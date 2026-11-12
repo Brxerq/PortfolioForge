@@ -1,0 +1,36 @@
+{
+  "name": "@portfolioforge/builder",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3200",
+    "build": "next build",
+    "start": "next start --port 3200",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@portfolioforge/decor": "workspace:*",
+    "@portfolioforge/demo-data": "workspace:*",
+    "@portfolioforge/engine": "workspace:*",
+    "@portfolioforge/schema": "workspace:*",
+    "@portfolioforge/sections": "workspace:*",
+    "@portfolioforge/themes": "workspace:*",
+    "@portfolioforge/ui": "workspace:*",
+    "lucide-react": "1.66.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.6.2",
+    "postcss": "8.5.32",
+    "tailwindcss": "3.4.19",
+    "typescript": "6.0.3"
+  }
+}

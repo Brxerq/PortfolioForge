@@ -1,0 +1,20 @@
+{
+  "name": "@portfolioforge/engine",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./page.css": "./src/page.css"
+  },
+  "dependencies": {
+    "@portfolioforge/schema": "workspace:*",
+    "@portfolioforge/decor": "workspace:*",
+    "@portfolioforge/themes": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  }
+}

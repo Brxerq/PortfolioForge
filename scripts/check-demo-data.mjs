@@ -1,0 +1,58 @@
+// Fails if a word from the maintainer's local deny-list appears in any file git tracks or would track.
+// The list lives in .private-denylist.txt (gitignored, never committed). See CONTRIBUTING.md.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const DENYLIST_FILE = '.private-denylist.txt';
+
+/** One word or phrase per line; blank lines and `#` comments are skipped. Matching ignores case. @param {string} text */
+export function parseDenylist(text) {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .map((line) => line.toLowerCase());
+}
+
+/** @param {{ path: string, text: string }[]} files @param {string[]} words */
+export function findHits(files, words) {
+  /** @type {{ path: string, line: number, word: string }[]} */
+  const hits = [];
+  for (const { path, text } of files) {
+    const lines = text.toLowerCase().split(/\r?\n/);
+    lines.forEach((line, i) => {
+      for (const word of words) if (line.includes(word)) hits.push({ path, line: i + 1, word });
+    });
+  }
+  return hits;
+}
+
+function main() {
+  const root = resolve(fileURLToPath(import.meta.url), '../..');
+  const listPath = resolve(root, DENYLIST_FILE);
+  if (!existsSync(listPath)) {
+    console.log(`check-demo-data: no ${DENYLIST_FILE}, skipped.`);
+    return;
+  }
+  const words = parseDenylist(readFileSync(listPath, 'utf8'));
+  const paths = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
+    cwd: root,
+    encoding: 'utf8'
+  })
+    .split('\0')
+    .filter((p) => p && existsSync(resolve(root, p)));
+  const files = paths.map((path) => ({ path, text: readFileSync(resolve(root, path), 'utf8') }));
+  const hits = findHits(files, words);
+  if (!hits.length) {
+    console.log(`check-demo-data: ${files.length} files clean.`);
+    return;
+  }
+  // Print only where, never the word itself, so CI logs do not leak the list.
+  for (const h of hits) console.error(`${h.path}:${h.line}: matches deny-list entry #${words.indexOf(h.word) + 1}`);
+  console.error(`check-demo-data: ${hits.length} hit(s).`);
+  process.exitCode = 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

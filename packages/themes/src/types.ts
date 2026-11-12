@@ -1,0 +1,63 @@
+import type { ComponentType, ReactNode } from 'react';
+import type { Chrome, Decor, Look, Profile, SectionKind, ThemeId } from '@portfolioforge/schema';
+
+/** The colour half of the token contract (docs/tokens.md). Names are the CSS variables without `--`. */
+export const COLOR_TOKENS = [
+  'bg',
+  'surface',
+  'surface-2',
+  'fg',
+  'fg-muted',
+  'border',
+  'accent',
+  'accent-fg',
+  'link',
+  'focus',
+  'danger',
+  'success',
+  'hatch',
+  'heat-0',
+  'heat-1',
+  'heat-2',
+  'heat-3',
+  'heat-4'
+] as const;
+
+export type ColorToken = (typeof COLOR_TOKENS)[number];
+export type ColorTokens = Record<ColorToken, string>;
+
+export type Palette = { id: string; label: string; light: ColorTokens; dark: ColorTokens };
+
+export type Theme = {
+  id: ThemeId;
+  label: string;
+  /** The first palette is the theme's default. */
+  palettes: [Palette, ...Palette[]];
+  /** Font pairs the theme can wear. The first is the default. The CSS for each lives in the theme's own styles. */
+  fonts: [{ id: string; label: string }, ...{ id: string; label: string }[]];
+  /** What picking this theme sets; the user can change each value afterwards. */
+  defaults: { look: Partial<Look>; decor: Partial<Decor>; chrome: Partial<Chrome> };
+  /** Extra rules for the page's token style block, built from the theme's own curated values. */
+  css?: string;
+  /** The theme's own page around the sections (nav, footer, dock). Without one the engine draws a plain column. */
+  Shell?: ComponentType<ShellProps>;
+  /** The theme's own divider for the `hatch` separator. */
+  Divider?: ComponentType;
+  /** Section kinds that sit against the section above, with no divider. */
+  joined?: SectionKind[];
+};
+
+/** What a theme's own page shell gets from the engine. Plain data and ready-made nodes only. */
+export type ShellProps = {
+  name: string;
+  /** The person's picture for the top bar, already drawn. */
+  avatar: ReactNode;
+  socials: Profile['socials'];
+  /** The enabled sections in page order, for menus. */
+  sections: { id: string; title: string; kind: SectionKind }[];
+  rails: boolean;
+  footer: boolean;
+  dock: boolean;
+  skipLabel: string;
+  children: ReactNode;
+};

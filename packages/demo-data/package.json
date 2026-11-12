@@ -1,0 +1,13 @@
+{
+  "name": "@portfolioforge/demo-data",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@portfolioforge/schema": "workspace:*"
+  }
+}

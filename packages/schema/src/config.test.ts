@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { demoConfig } from '@portfolioforge/demo-data';
+import { isSafeHref, parseConfig, serializeConfig, type PortfolioConfig } from './index';
+
+const clone = (): PortfolioConfig => structuredClone(demoConfig);
+
+describe('isSafeHref', () => {
+  it.each([
+    'https://example.com',
+    'https://example.com/a?b=1#c',
+    'mailto:hassaan@example.com',
+    'tel:+15550100',
+    '#projects'
+  ])('accepts %s', (href) => expect(isSafeHref(href)).toBe(true));
+  it.each([
+    'javascript:alert(1)',
+    'JaVaScRiPt:alert(1)',
+    'data:text/html,hi',
+    'http://example.com',
+    '//example.com',
+    ' https://example.com',
+    'https://exa mple.com',
+    'https:/example.com',
+    '#',
+    '#1abc',
+    'vbscript:x',
+    ''
+  ])('rejects %j', (href) => expect(isSafeHref(href)).toBe(false));
+});
+
+describe('parseConfig', () => {
+  it('accepts the demo config', () => {
+    const r = parseConfig(clone());
+    expect(r.ok ? [] : r.issues).toEqual([]);
+  });
+
+  it('round-trips to byte-identical JSON', () => {
+    const first = parseConfig(clone());
+    if (!first.ok) throw new Error('demo invalid');
+    const once = serializeConfig(first.config);
+    const second = parseConfig(JSON.parse(once));
+    if (!second.ok) throw new Error('re-parse failed');
+    expect(serializeConfig(second.config)).toBe(once);
+  });
+
+  it('rejects unknown keys', () => {
+    const c = { ...clone(), extra: 1 };
+    expect(parseConfig(c).ok).toBe(false);
+  });
+
+  it('reports duplicate section ids with a path', () => {
+    const c = clone();
+    c.sections.push({ ...c.sections[0]! });
+    const r = parseConfig(c);
+    expect(r.ok).toBe(false);
+    if (!r.ok)
+      expect(r.issues).toContainEqual({
+        path: `sections[${c.sections.length - 1}].id`,
+        message: 'Duplicate section id'
+      });
+  });
+
+  it('says "Required" for an empty required text', () => {
+    const c = clone();
+    c.profile.name = '';
+    const r = parseConfig(c);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.issues).toContainEqual({ path: 'profile.name', message: 'Required' });
+  });
+
+  it('reports a missing asset and an unsafe social link', () => {
+    const c = clone();
+    c.profile.avatar = { asset: 'me' };
+    c.profile.socials[0]!.href = 'javascript:alert(1)';
+    const r = parseConfig(c);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.issues.map((i) => i.path)).toContain('profile.avatar.asset');
+      expect(r.issues.map((i) => i.path)).toContain('profile.socials[0].href');
+    }
+  });
+
+  it('needs alt text unless the image is decorative', () => {
+    const c = clone();
+    const meta = { path: 'uploads/a1.webp', width: 10, height: 10, alt: '', decorative: false, bytes: 1 };
+    c.assets = { a1: meta };
+    expect(parseConfig(c).ok).toBe(false);
+    c.assets = { a1: { ...meta, decorative: true } };
+    expect(parseConfig(c).ok).toBe(true);
+  });
+
+  it('accepts only an https site url', () => {
+    const c = clone();
+    c.site.url = 'https://example.com';
+    expect(parseConfig(c).ok).toBe(true);
+    for (const url of ['http://example.com', 'javascript:alert(1)', 'example.com']) {
+      c.site.url = url;
+      expect(parseConfig(c).ok).toBe(false);
+    }
+  });
+
+  it('rejects section ids that are not anchors or are reserved', () => {
+    for (const id of ['1abc', 'Hero', 'main', 'hero-title', 'a b']) {
+      const c = clone();
+      c.sections[0]!.id = id;
+      expect(parseConfig(c).ok, id).toBe(false);
+    }
+  });
+
+  it('rejects unsafe custom colours', () => {
+    const c = clone();
+    c.look.palette = { kind: 'custom', base: 'red;}body{x:', accent: '#fff' } as never;
+    expect(parseConfig(c).ok).toBe(false);
+  });
+});
+
+describe('schema version 2', () => {
+  it('reads a version 1 file as version 2', () => {
+    const r = parseConfig({ ...structuredClone(demoConfig), schemaVersion: 1 });
+    expect(r.ok && r.config.schemaVersion).toBe(2);
+  });
+
+  it('accepts the new social kinds and a logo, and checks the logo reference', () => {
+    const c = structuredClone(demoConfig);
+    c.profile.socials.push({ kind: 'discord', handle: 'hassaan', href: 'https://example.com/discord' });
+    c.site.logo = { asset: 'builtin:pixel-dev' };
+    expect(parseConfig(c).ok).toBe(true);
+    c.site.logo = { asset: 'missing' };
+    const r = parseConfig(c);
+    expect(!r.ok && r.issues.map((i) => i.path)).toContain('site.logo.asset');
+  });
+});

@@ -1,0 +1,28 @@
+import { z } from 'zod';
+import { Href, ImageRef } from '@portfolioforge/schema';
+
+export const projectsSchema = z.strictObject({
+  items: z
+    .array(
+      z.strictObject({
+        /** Also the id of the row's text (<id>-text), so it must be unique on the page. */
+        id: z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, { message: 'Use lowercase letters, numbers and dashes' }),
+        title: z.string().min(1).max(80),
+        role: z.string().max(120),
+        link: Href.optional(),
+        logo: ImageRef.optional(),
+        /** A picture of the site. It opens behind the row. */
+        cover: ImageRef.optional(),
+        description: z.string().max(1000).optional(),
+        skills: z.array(z.string().min(1).max(40)).max(20),
+        /** Made for a client: listed apart, under "Websites for clients". */
+        client: z.boolean()
+      })
+    )
+    .max(40)
+});
+
+export type ProjectsContent = z.infer<typeof projectsSchema>;
+export type ProjectItemData = ProjectsContent['items'][number];
+
+export const projectsDefaults: ProjectsContent = { items: [] };

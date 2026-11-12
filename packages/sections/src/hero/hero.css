@@ -1,0 +1,165 @@
+.pf-hero-headline {
+  font-size: var(--step-1);
+  color: var(--fg-muted);
+}
+
+.pf-hero-meta {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+.pf-hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+.pf-hero-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 25%, transparent);
+}
+
+.pf-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+}
+
+.pf-hero-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  font-size: var(--step-1);
+  text-decoration-thickness: 1px;
+}
+
+/* Centred big type */
+.pf-hero-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+  padding-block: var(--space-7);
+}
+
+.pf-hero-centered-avatar {
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--border);
+  object-fit: cover;
+}
+
+.pf-hero-centered-name {
+  font-size: var(--step-5);
+  font-weight: 800;
+}
+
+.pf-hero-centered .pf-hero-ctas {
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+
+/* Split with avatar */
+.pf-hero-split {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.pf-hero-split-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.pf-hero-split-name {
+  font-size: var(--step-4);
+  font-weight: 750;
+}
+
+.pf-hero-split-frame {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 15rem);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.pf-hero-split-frame::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--space-3) * -1) calc(var(--space-3) * -1) auto auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-top: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+  border-top-right-radius: var(--radius-lg);
+}
+
+.pf-hero-split-avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+@media (min-width: 40rem) {
+  .pf-hero-split {
+    grid-template-columns: 1fr auto;
+  }
+
+  .pf-hero-split-frame {
+    width: 13rem;
+  }
+}
+
+/* Editorial: huge name, small avatar */
+.pf-hero-editorial-name {
+  font-size: clamp(3rem, 1.2rem + 9vw, 7.5rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.pf-hero-editorial-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--fg);
+}
+
+.pf-hero-editorial-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.pf-hero-editorial-avatar {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+}

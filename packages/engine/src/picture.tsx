@@ -1,0 +1,36 @@
+import type { ImageRef, PortfolioConfig } from '@portfolioforge/schema';
+import { BUILTINS } from './builtins';
+
+export type PictureProps = {
+  image: ImageRef;
+  assets: PortfolioConfig['assets'];
+  /** Prefix for uploaded files, for a site served under a sub-path (GitHub Pages). */
+  basePath: string;
+  /** Alt text for built-in pictures; uploads use their own alt text. */
+  fallbackAlt: string;
+  className?: string;
+  /** Above the fold: load at once instead of lazily. */
+  eager?: boolean;
+};
+
+/** The one place that turns an image reference into markup, so every URL gets the base path. */
+export function Picture({ image, assets, basePath, fallbackAlt, className, eager }: PictureProps) {
+  if (image.asset.startsWith('builtin:')) {
+    const Builtin = BUILTINS[image.asset.slice('builtin:'.length)];
+    return Builtin ? <Builtin label={fallbackAlt} className={className} /> : null;
+  }
+  const meta = assets[image.asset];
+  if (!meta) return null;
+  return (
+    <img
+      className={className}
+      src={`${basePath}/${meta.path}`}
+      width={meta.width}
+      height={meta.height}
+      alt={meta.decorative ? '' : meta.alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      style={meta.focal ? { objectPosition: `${meta.focal.x * 100}% ${meta.focal.y * 100}%` } : undefined}
+    />
+  );
+}

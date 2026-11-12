@@ -1,0 +1,185 @@
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import type { ImageRef, Issue, PortfolioConfig, SectionInstance } from '@portfolioforge/schema';
+import { toIssues } from '@portfolioforge/schema';
+import { DecorLayers, GridLayer, Separator } from '@portfolioforge/decor';
+import { getTheme, themes } from '@portfolioforge/themes';
+import { BUILTINS } from './builtins';
+import { Picture } from './picture';
+import type { SectionDef, SectionRegistry } from './section';
+import { stringsFor } from './strings';
+
+export type PreparedSection = { instance: SectionInstance; def: SectionDef; variant: string; content: unknown };
+
+/** Checks each enabled section against its kind's schema. Returns parsed content or issues with paths. */
+export function prepareSections(config: PortfolioConfig, registry: SectionRegistry) {
+  const sections: PreparedSection[] = [];
+  const issues: Issue[] = [];
+  config.sections.forEach((instance, i) => {
+    if (!instance.enabled) return;
+    const at = (p: string) => `sections[${i}]${p}`;
+    const def = registry[instance.kind];
+    if (!def)
+      return void issues.push({ path: at('.kind'), message: `No section kind "${instance.kind}" is installed` });
+    const knownVariant = instance.variant in def.variants;
+    if (!knownVariant)
+      issues.push({
+        path: at('.variant'),
+        message: `Unknown variant "${instance.variant}". Use one of: ${Object.keys(def.variants).join(', ')}`
+      });
+    const parsed = def.schema.safeParse(instance.content);
+    if (!parsed.success)
+      return void issues.push(...toIssues(parsed.error).map((x) => ({ ...x, path: at(`.content.${x.path}`) })));
+    if (!knownVariant) return;
+    sections.push({ instance, def, variant: instance.variant, content: parsed.data });
+  });
+  return { sections, issues };
+}
+
+/**
+ * Everything the schema cannot know on its own: is this theme, palette, font pair or built-in picture
+ * installed, and does each section's content fit its kind. Nothing may fall back silently.
+ */
+export function renderIssues(config: PortfolioConfig, registry: SectionRegistry): Issue[] {
+  const issues: Issue[] = [];
+  const { look } = config;
+  const theme = themes[look.theme];
+  if (!theme)
+    issues.push({
+      path: 'look.theme',
+      message: `Theme "${look.theme}" is not built yet. Use one of: ${Object.keys(themes).join(', ')}`
+    });
+  else if (typeof look.palette !== 'string' || !theme.palettes.some((p) => p.id === look.palette))
+    issues.push({
+      path: 'look.palette',
+      message: `Use one of the ${theme.id} palettes: ${theme.palettes.map((p) => p.id).join(', ')}`
+    });
+  if (theme && !theme.fonts.some((f) => f.id === look.fonts))
+    issues.push({ path: 'look.fonts', message: `Use one of: ${theme.fonts.map((f) => f.id).join(', ')}` });
+  const refs: [ImageRef | undefined, string][] = [
+    [config.profile.avatar, 'profile.avatar.asset'],
+    [config.site.ogImage, 'site.ogImage.asset'],
+    [config.site.favicon, 'site.favicon.asset'],
+    [config.site.logo, 'site.logo.asset'],
+    [config.decor.background.image, 'decor.background.image.asset']
+  ];
+  for (const [ref, path] of refs)
+    if (ref?.asset.startsWith('builtin:') && !(ref.asset.slice(8) in BUILTINS))
+      issues.push({
+        path,
+        message: `No built-in picture "${ref.asset}". Use one of: ${Object.keys(BUILTINS)
+          .map((id) => `builtin:${id}`)
+          .join(', ')}`
+      });
+  return [...issues, ...prepareSections(config, registry).issues];
+}
+
+export class ConfigError extends Error {
+  constructor(public issues: Issue[]) {
+    super(`portfolio.config.json is not valid:\n${issues.map((i) => `  ${i.path}: ${i.message}`).join('\n')}`);
+  }
+}
+
+/** The whole page body for a config. Throws ConfigError so a build never ships a broken page. */
+export function Page({
+  config,
+  registry,
+  basePath = ''
+}: {
+  config: PortfolioConfig;
+  registry: SectionRegistry;
+  basePath?: string;
+}) {
+  const issues = renderIssues(config, registry);
+  if (issues.length) throw new ConfigError(issues);
+  const { sections } = prepareSections(config, registry);
+  const strings = stringsFor(config.site.language);
+  const theme = getTheme(config.look.theme);
+  const { Shell, Divider } = theme;
+  // A theme's own divider stands in for the hatch separator; its joined kinds sit against the section above.
+  const separator: ReactNode =
+    Divider && config.chrome.separator === 'hatch' ? <Divider /> : <Separator kind={config.chrome.separator} />;
+  const body = (
+    <>
+      {sections.map(({ instance, def, variant, content }, i) => {
+        const { Component } = def.variants[variant]!;
+        const headingId = `${instance.id}-title`;
+        return (
+          <Fragment key={instance.id}>
+            {i > 0 && !(Shell && theme.joined?.includes(instance.kind)) && separator}
+            <section
+              id={instance.id}
+              className="pf-section"
+              data-kind={instance.kind}
+              data-variant={variant}
+              data-align={instance.style?.align}
+              data-density={instance.style?.density}
+              aria-labelledby={headingId}
+              style={instance.style?.accent ? ({ '--accent': instance.style.accent } as CSSProperties) : undefined}
+            >
+              <Component
+                content={content}
+                style={instance.style}
+                tokens={config.look}
+                ctx={{
+                  profile: config.profile,
+                  assets: config.assets,
+                  basePath,
+                  strings,
+                  headingId,
+                  title: instance.title
+                }}
+              />
+            </section>
+          </Fragment>
+        );
+      })}
+    </>
+  );
+  // A theme with its own shell draws the skip link, <main>, the frame and the chrome itself.
+  if (Shell) {
+    const { profile } = config;
+    return (
+      <Shell
+        name={profile.name}
+        avatar={
+          // A logo keeps its own shape; an avatar is cropped to a circle.
+          (config.site.logo ?? profile.avatar) && (
+            <Picture
+              image={(config.site.logo ?? profile.avatar)!}
+              assets={config.assets}
+              basePath={basePath}
+              fallbackAlt=""
+              className={config.site.logo ? 'size-8 object-contain' : 'size-8 rounded-full object-cover'}
+              eager
+            />
+          )
+        }
+        socials={profile.socials}
+        sections={sections.map(({ instance, def }) => ({
+          id: instance.id,
+          title: instance.title ?? def.label,
+          kind: instance.kind
+        }))}
+        rails={config.decor.frame.variant === 'rails'}
+        footer={config.chrome.footer !== 'none'}
+        dock={config.chrome.dock !== 'none'}
+        skipLabel={strings.skipToContent}
+      >
+        <GridLayer grid={config.decor.grid} />
+        {body}
+        {sections.length > 0 && separator}
+      </Shell>
+    );
+  }
+  return (
+    <>
+      <a className="pf-skip" href="#main">
+        {strings.skipToContent}
+      </a>
+      <DecorLayers decor={config.decor} />
+      <main id="main" tabIndex={-1} className="pf-column">
+        {body}
+      </main>
+    </>
+  );
+}

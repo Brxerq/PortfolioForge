@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["types", "packages/*/src", "scripts", "tests", "*.config.ts", "*.config.mjs"]
+}

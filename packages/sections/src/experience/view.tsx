@@ -1,0 +1,198 @@
+'use client';
+import { useState, type ReactNode } from 'react';
+import { differenceInMonths, parse } from 'date-fns';
+import { BriefcaseBusinessIcon, InfinityIcon } from 'lucide-react';
+import { IconTile, Panel, PanelHeading, ShowMore, Tag, VerticalDivider } from '@portfolioforge/themes/classic';
+import type { ExperienceItemData } from './schema';
+
+const MAX = 3;
+type Position = ExperienceItemData['positions'][number];
+/** An item with its logo already drawn (a picture cannot be made in the browser part). */
+type Entry = { item: ExperienceItemData; logo: ReactNode };
+
+export function ExperienceView({ id, title, entries }: { id: string; title: string; entries: Entry[] }) {
+  const [open, setOpen] = useState(false);
+  /** Two groups, each in data order. The main roles past the first three stay behind "Show more". */
+  const main = entries.filter((e) => !e.item.side);
+  const side = entries.filter((e) => e.item.side);
+  const visible = open ? main : main.slice(0, MAX);
+  const list = (group: Entry[]) =>
+    group.map(({ item, logo }) => (
+      <ExperienceItem key={item.id} anchor={`${id}-${item.id}`} experience={item} logo={logo} />
+    ));
+
+  return (
+    <Panel>
+      <PanelHeading id={id} title={title} />
+
+      <div className="px-4">{list(visible)}</div>
+
+      {main.length > MAX ? <ShowMore open={open} onToggle={() => setOpen((value) => !value)} /> : null}
+
+      {side.length > 0 ? (
+        <div className="screen-line-top px-4">
+          <h3 className="pt-4 text-sm font-semibold">Part-time</h3>
+          {list(side)}
+        </div>
+      ) : null}
+    </Panel>
+  );
+}
+
+function ExperienceItem({
+  anchor,
+  experience,
+  logo
+}: {
+  anchor: string;
+  experience: ExperienceItemData;
+  logo: ReactNode;
+}) {
+  return (
+    <div id={anchor} className="screen-line-bottom scroll-mt-14 space-y-4 py-4">
+      <div className="flex items-start gap-3 sm:items-center">
+        <div className="flex size-6 shrink-0 items-center justify-center select-none">
+          {logo ? <IconTile>{logo}</IconTile> : <span className="flex size-2 rounded-full bg-muted-foreground/40" />}
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 pr-1">
+          <h3 className="text-lg leading-6 font-semibold">
+            {experience.href ? (
+              <a
+                href={experience.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground underline-offset-4 hover:underline"
+              >
+                {experience.company}
+              </a>
+            ) : (
+              experience.company
+            )}
+          </h3>
+          {experience.current ? (
+            <span className="relative flex size-2.5 items-center justify-center">
+              <span className="absolute inline-flex size-2.5 animate-ping rounded-full bg-info opacity-50 motion-reduce:animate-none" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-info" />
+              <span className="sr-only">Current</span>
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="relative space-y-4 before:absolute before:left-3 before:h-full before:w-px before:bg-border">
+        {experience.positions.map((position, index) => (
+          <ExperiencePositionItem key={index} position={position} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ExperiencePositionItem({ position }: { position: Position }) {
+  const { start, end } = position;
+  const isOngoing = !end;
+  const duration = formatDuration(start, end);
+
+  return (
+    <div className="group/experience-position relative">
+      <div className="pointer-events-none absolute bottom-0 left-3 hidden size-4 bg-background group-last/experience-position:flex">
+        <span className="size-full -translate-y-2 rounded-bl-sm border-b border-l border-line" />
+      </div>
+
+      <div className="relative z-[1] mb-1 flex items-start gap-3 text-base">
+        <IconTile>
+          <BriefcaseBusinessIcon />
+        </IconTile>
+        <h4 className="flex-1 font-medium text-balance">{position.title}</h4>
+      </div>
+
+      <dl className="flex items-center gap-2 pl-9 text-sm text-muted-foreground">
+        <div>
+          <dt className="sr-only">Employment Period</dt>
+          <dd className="flex items-center gap-0.5 tabular-nums">
+            <span>{start}</span>
+            <span className="font-mono">—</span>
+            {isOngoing ? (
+              <InfinityIcon className="size-4 translate-y-px" aria-label="Present" strokeWidth={1.5} />
+            ) : (
+              <span>{end}</span>
+            )}
+          </dd>
+        </div>
+        {duration ? (
+          // A <dl> may hold only groups, so the rule is drawn inside the second one.
+          <div className="flex items-center gap-2">
+            <VerticalDivider />
+            <dt className="sr-only">Duration</dt>
+            {/* A job still going counts up to today, so the built page can be a month behind the browser. */}
+            <dd className="tabular-nums" suppressHydrationWarning>
+              {duration}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+
+      {position.where || position.description || position.highlights.length ? (
+        <div className="space-y-2 pt-3 pl-9 text-sm text-muted-foreground">
+          {position.where ? <p className="font-mono text-xs">{position.where}</p> : null}
+          {position.description ? <p className="text-pretty">{position.description}</p> : null}
+          {position.highlights.length ? (
+            <ul className="list-[square] space-y-1 pl-4 marker:text-[var(--node)]">
+              {position.highlights.map((item) => (
+                <li key={item} className="text-pretty">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
+      {position.skills.length ? (
+        <ul className="flex flex-wrap gap-1.5 pt-3 pl-9">
+          {position.skills.map((skill) => (
+            <li key={skill} className="flex">
+              <Tag>{skill}</Tag>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+export function formatDuration(start: string, end?: string, now = new Date()): string {
+  const startHasMonth = start.includes('.');
+  const endHasMonth = end ? end.includes('.') : true;
+
+  // A start with only a year, still going: the month is not known, so a count of months would be a guess.
+  if (!startHasMonth && !end) {
+    return '';
+  }
+
+  if (!startHasMonth && end && !endHasMonth) {
+    const years = parseInt(end, 10) - parseInt(start, 10);
+    return years > 0 ? `${years}y` : '';
+  }
+
+  const startDate = parsePeriodDate(start, 'first');
+  const endDate = end ? parsePeriodDate(end, 'last') : now;
+  const totalMonths = differenceInMonths(endDate, startDate) + 1;
+  if (totalMonths <= 0) {
+    return '';
+  }
+  if (totalMonths < 12) {
+    return `${totalMonths}m`;
+  }
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+  return months === 0 ? `${years}y` : `${years}y ${months}m`;
+}
+
+function parsePeriodDate(str: string, fallbackMonth: 'first' | 'last'): Date {
+  if (str.includes('.')) {
+    return parse(str, 'MM.yyyy', new Date());
+  }
+  return parse(`${fallbackMonth === 'last' ? '12' : '01'}.${str}`, 'MM.yyyy', new Date());
+}

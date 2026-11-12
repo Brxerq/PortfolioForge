@@ -1,0 +1,118 @@
+/*
+ * Decoration layers. Fixed, behind the content, no pointer events, hidden from assistive tech.
+ * Colour comes from --decor-color (set per layer by the engine) mixed by --decor-strength.
+ */
+.pf-layer {
+  position: fixed;
+  pointer-events: none;
+}
+
+/* Frame: hatch rails just outside the content column, the full height of the screen. */
+.pf-frame-rails {
+  inset-block: 0;
+  left: 50%;
+  width: min(100% - 1rem, var(--content-width));
+  transform: translateX(-50%);
+  z-index: -1;
+  --rail: color-mix(in oklab, var(--decor-color) var(--decor-strength), transparent);
+}
+
+.pf-frame-rails::before,
+.pf-frame-rails::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 1.5rem;
+  background-image: repeating-linear-gradient(315deg, var(--rail) 0, var(--rail) 1px, transparent 0, transparent 50%);
+  background-size: 10px 10px;
+}
+
+.pf-frame-rails::before {
+  right: 100%;
+  border-left: var(--border-width) solid var(--border);
+}
+
+.pf-frame-rails::after {
+  left: 100%;
+  border-right: var(--border-width) solid var(--border);
+}
+
+/* Grid: covers the whole screen behind everything, fixed so it does not scroll. */
+.pf-grid {
+  inset: 0;
+  z-index: -2;
+  --grid: color-mix(in oklab, var(--decor-color) var(--decor-strength), transparent);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+.pf-grid-lines {
+  background-image:
+    linear-gradient(to right, var(--grid) var(--border-width), transparent 0),
+    linear-gradient(to bottom, var(--grid) var(--border-width), transparent 0);
+}
+
+.pf-grid-dots {
+  background-image: radial-gradient(circle, var(--grid) 1.5px, transparent 0);
+}
+
+/* Dividers between sections. The stripe runs past the column edge to the screen edges. */
+.pf-sep {
+  position: relative;
+  height: var(--space-6);
+}
+
+.pf-sep::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: -100vw;
+  width: 200vw;
+  border-block: var(--border-width) solid var(--border);
+}
+
+.pf-sep-hatch::before {
+  background-image: repeating-linear-gradient(315deg, var(--hatch) 0, var(--hatch) 1px, transparent 0, transparent 50%);
+  background-size: 10px 10px;
+}
+
+.pf-sep-line {
+  height: 0;
+}
+
+.pf-sep-line::before {
+  border-bottom: none;
+}
+
+.pf-sep-dotted {
+  height: 0;
+}
+
+.pf-sep-dotted::before {
+  border: none;
+  border-top: var(--border-width) dotted var(--fg-muted);
+  opacity: 0.6;
+}
+
+.pf-sep-ruler {
+  height: var(--space-3);
+}
+
+.pf-sep-ruler::before {
+  border-top: none;
+  background-image:
+    linear-gradient(to right, var(--border) var(--border-width), transparent 0),
+    linear-gradient(to right, var(--fg-muted) var(--border-width), transparent 0);
+  background-size:
+    8px 40%,
+    80px 100%;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+}
+
+.pf-sep-none {
+  height: var(--section-gap);
+}
+
+.pf-sep-none::before {
+  content: none;
+}

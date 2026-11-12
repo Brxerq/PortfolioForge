@@ -1,0 +1,25 @@
+{
+  "name": "@portfolioforge/sections",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@headlessui/react": "2.2.10",
+    "@portfolioforge/engine": "workspace:*",
+    "@portfolioforge/schema": "workspace:*",
+    "@portfolioforge/themes": "workspace:*",
+    "@portfolioforge/ui": "workspace:*",
+    "date-fns": "4.4.0",
+    "framer-motion": "12.43.0",
+    "lucide-react": "1.66.0",
+    "react-icons": "4.12.0",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  }
+}

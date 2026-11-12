@@ -1,0 +1,57 @@
+/* Builder form controls. Tokens only (docs/tokens.md). */
+.pf-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.pf-field label,
+.pf-group legend {
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+.pf-field input,
+.pf-field textarea,
+.pf-select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  min-height: 2.75rem;
+  width: 100%;
+}
+.pf-field textarea {
+  resize: vertical;
+}
+.pf-field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.pf-field-hint {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.pf-field-error {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--danger);
+}
+.pf-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+}
+.pf-check input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--accent);
+}
+.pf-group {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+}

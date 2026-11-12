@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "builder",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev:builder"],
+      "port": 3200
+    },
+    {
+      "name": "site-static",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve-static.mjs", "apps/site/out", "4173"],
+      "port": 4173
+    }
+  ]
+}

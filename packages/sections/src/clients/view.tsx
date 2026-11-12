@@ -1,0 +1,76 @@
+'use client';
+import { useState } from 'react';
+import { cn, GLOBE_SIZE, Panel, PanelHeading, useGlobe } from '@portfolioforge/themes/classic';
+import type { ClientsContent } from './schema';
+
+export function ClientsView({ id, title, home, places }: ClientsContent & { id: string; title: string }) {
+  const { canvas, aim } = useGlobe(home, places);
+  const [active, setActive] = useState<number | null>(null);
+
+  const choose = (i: number | null) => {
+    setActive(i);
+    aim(i === null ? null : (places[i] ?? null));
+  };
+
+  const chosen = active === null ? null : places[active];
+
+  return (
+    <Panel>
+      <PanelHeading id={id} title={title} sup={`${places.length} places`} />
+
+      <div className="grid sm:grid-cols-[16rem_1fr]">
+        <figure className="flex flex-col items-center justify-center gap-3 border-b border-line p-6 sm:border-r sm:border-b-0">
+          <canvas
+            ref={canvas}
+            width={GLOBE_SIZE}
+            height={GLOBE_SIZE}
+            role="img"
+            aria-label={`Dotted globe. A pin marks each of my ${places.length} client places. ${home.label} is amber.`}
+            className="aspect-square w-48 [image-rendering:pixelated]"
+            data-globe
+          />
+          <figcaption
+            className="min-h-[2.5rem] text-center text-xs text-pretty text-muted-foreground"
+            aria-live="polite"
+          >
+            {chosen ? chosen.description : `Based in ${home.label}. Pick a place to see the work there.`}
+          </figcaption>
+        </figure>
+
+        {/* The rows share the height of the globe column, so the list ends where the globe does. */}
+        <ol className="grid auto-rows-fr grid-cols-2" aria-label="Where my clients are">
+          {places.map((c, i) => (
+            <li
+              key={c.name}
+              className="border-b border-line [&:nth-child(odd)]:border-r [&:nth-last-child(-n+2)]:border-b-0"
+            >
+              <button
+                type="button"
+                aria-pressed={active === i}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse') choose(i);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === 'mouse') choose(null);
+                }}
+                // a mouse already chose this row on hover, so its click keeps it; a tap or a key toggles it
+                onClick={(e) =>
+                  choose(active === i && (e.nativeEvent as PointerEvent).pointerType !== 'mouse' ? null : i)
+                }
+                className={cn(
+                  'flex h-full w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-[background-color] duration-150 hover:bg-accent-muted',
+                  active === i && 'bg-muted'
+                )}
+              >
+                <span className="font-mono text-xs text-muted-foreground" aria-hidden>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {c.name}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Panel>
+  );
+}

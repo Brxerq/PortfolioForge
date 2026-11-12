@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+
+# Local secrets and the maintainer's own demo-data deny-list (never commit it)
+.env*.local
+.private-denylist.txt
+# The maintainer's build notes hold real details; keep them local
+BUILD_PROMPT.md
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

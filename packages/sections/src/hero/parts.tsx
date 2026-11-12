@@ -1,0 +1,53 @@
+import { Picture, type VariantProps } from '@portfolioforge/engine';
+import type { HeroContent } from './schema';
+
+export type HeroProps = VariantProps<HeroContent>;
+
+const external = (href: string) => href.startsWith('https:');
+
+export function Avatar({ content, ctx, className }: HeroProps & { className: string }) {
+  const { avatar, name } = ctx.profile;
+  if (!content.showAvatar || !avatar) return null;
+  return (
+    <Picture
+      image={avatar}
+      assets={ctx.assets}
+      basePath={ctx.basePath}
+      fallbackAlt={ctx.strings.avatarAlt(name)}
+      className={className}
+      eager
+    />
+  );
+}
+
+export function Status({ content, ctx }: HeroProps) {
+  const { availability } = ctx.profile;
+  if (!content.showAvailability || !availability) return null;
+  return (
+    <p className="pf-hero-status">
+      <span className="pf-hero-dot" aria-hidden="true" />
+      {availability}
+    </p>
+  );
+}
+
+/** The first button is the primary one. `asLinks` draws plain arrow links instead of buttons. */
+export function Ctas({ content, asLinks }: HeroProps & { asLinks?: boolean }) {
+  if (!content.ctas.length) return null;
+  return (
+    <div className="pf-hero-ctas">
+      {content.ctas.map((cta, i) => (
+        <a
+          key={cta.href + i}
+          href={cta.href}
+          className={asLinks ? 'pf-hero-link' : 'pf-button'}
+          data-primary={!asLinks && i === 0 ? '' : undefined}
+          {...(external(cta.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {cta.label}
+          {asLinks && <span aria-hidden="true"> →</span>}
+        </a>
+      ))}
+    </div>
+  );
+}

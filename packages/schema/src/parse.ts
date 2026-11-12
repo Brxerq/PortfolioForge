@@ -1,0 +1,42 @@
+import { z } from 'zod';
+import { PortfolioConfig, SCHEMA_VERSION } from './config';
+
+export type Issue = { path: string; message: string };
+export type ParseResult = { ok: true; config: PortfolioConfig } | { ok: false; issues: Issue[] };
+
+/** Upgrades an older config to the current version. Add one step per version bump. */
+export function migrate(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const version = (raw as { schemaVersion?: unknown }).schemaVersion;
+  if (version === SCHEMA_VERSION) return raw;
+  // v2 only adds choices (social kinds, overview icons) and the optional site.logo, so a v1 file is a valid v2 file.
+  if (version === 1) return { ...raw, schemaVersion: 2 };
+  return raw;
+}
+
+const formatPath = (path: PropertyKey[]) =>
+  path.reduce<string>(
+    (out, key) => (typeof key === 'number' ? `${out}[${key}]` : out ? `${out}.${String(key)}` : String(key)),
+    ''
+  ) || '(root)';
+
+/** zod's own words for size limits are for developers; people filling a form get these. */
+function plain(i: z.core.$ZodIssue): string {
+  if (i.code === 'too_small' && i.origin === 'string')
+    return Number(i.minimum) <= 1 ? 'Required' : `Use at least ${i.minimum} characters`;
+  if (i.code === 'too_big' && i.origin === 'string') return `Use ${i.maximum} characters or fewer`;
+  if (i.code === 'too_small' && i.origin === 'array') return `Add at least ${i.minimum}`;
+  if (i.code === 'too_big' && i.origin === 'array') return `Keep ${i.maximum} or fewer`;
+  return i.message;
+}
+
+export const toIssues = (error: z.ZodError): Issue[] =>
+  error.issues.map((i) => ({ path: formatPath(i.path), message: plain(i) }));
+
+export function parseConfig(raw: unknown): ParseResult {
+  const result = PortfolioConfig.safeParse(migrate(raw));
+  return result.success ? { ok: true, config: result.data } : { ok: false, issues: toIssues(result.error) };
+}
+
+/** The one way to write a config to disk: schema key order, 2-space indent, trailing newline. */
+export const serializeConfig = (config: PortfolioConfig) => JSON.stringify(config, null, 2) + '\n';

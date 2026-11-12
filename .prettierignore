@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+.next
+out
+dist
+coverage
+playwright-report
+test-results
+BUILD_PROMPT.md
+# Written by serializeConfig; its exact bytes are part of the round-trip test.
+portfolio.config.json

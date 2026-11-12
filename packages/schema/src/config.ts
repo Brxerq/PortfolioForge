@@ -1,0 +1,262 @@
+import { z } from 'zod';
+import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
+
+export const SCHEMA_VERSION = 2;
+
+const text = (max: number) => z.string().max(max);
+const Intensity = z.number().int().min(0).max(100);
+const DecorColor = z.union([z.enum(['border', 'accent']), HexColor]);
+
+export const THEME_IDS = ['classic', 'terminal', 'forge', 'paper', 'studio'] as const;
+export const SECTION_KINDS = [
+  'hero',
+  'about',
+  'socials',
+  'experience',
+  'projects',
+  'skills',
+  'education',
+  'activity',
+  'testimonials',
+  'clients',
+  'open-source',
+  'showcase',
+  'writing',
+  'services',
+  'stats',
+  'certificates',
+  'contact',
+  'custom'
+] as const;
+export const SOCIAL_KINDS = [
+  'github',
+  'gitlab',
+  'linkedin',
+  'x',
+  'bluesky',
+  'mastodon',
+  'instagram',
+  'youtube',
+  'dribbble',
+  'behance',
+  'codepen',
+  'stackoverflow',
+  'medium',
+  'devto',
+  'huggingface',
+  'website',
+  'email',
+  'rss',
+  // Added in schema version 2.
+  'facebook',
+  'threads',
+  'tiktok',
+  'twitch',
+  'discord',
+  'telegram',
+  'whatsapp',
+  'reddit',
+  'pinterest',
+  'spotify',
+  'soundcloud',
+  'vimeo',
+  'figma',
+  'kaggle',
+  'npm',
+  'bitbucket',
+  'hashnode',
+  'producthunt',
+  'researchgate',
+  'orcid',
+  'patreon',
+  'phone',
+  'calendar'
+] as const;
+
+export const ThemeId = z.enum(THEME_IDS);
+export const SectionKind = z.enum(SECTION_KINDS);
+export const SocialKind = z.enum(SOCIAL_KINDS);
+export const PanelFrame = z.enum(['hairline', 'open', 'header', 'brackets']);
+export const Density = z.enum(['compact', 'comfortable', 'airy']);
+
+export const CustomPalette = z.strictObject({ kind: z.literal('custom'), base: HexColor, accent: HexColor });
+
+export const Look = z.strictObject({
+  theme: ThemeId,
+  mode: z.enum(['light', 'dark', 'system']),
+  palette: z.union([Slug, CustomPalette]),
+  fonts: Slug,
+  radius: z.enum(['sharp', 'soft', 'round', 'pill']),
+  density: Density,
+  width: z.enum(['narrow', 'standard', 'wide']),
+  motion: z.enum(['none', 'subtle', 'lively'])
+});
+
+export const Decor = z.strictObject({
+  frame: z.strictObject({
+    variant: z.enum(['rails', 'outline', 'brackets', 'none']),
+    intensity: Intensity,
+    color: DecorColor
+  }),
+  grid: z.strictObject({
+    variant: z.enum(['lines', 'dots', 'blueprint', 'crosshair', 'none']),
+    size: z.union([z.literal(24), z.literal(32), z.literal(48)]),
+    intensity: Intensity,
+    color: DecorColor
+  }),
+  rulers: z.strictObject({
+    variant: z.enum(['top', 'left', 'both', 'none']),
+    unit: z.enum(['px', 'cm']),
+    intensity: Intensity,
+    color: DecorColor
+  }),
+  texture: z.strictObject({ variant: z.enum(['none', 'noise', 'scanlines', 'grain']), intensity: Intensity }),
+  nodes: z.strictObject({
+    variant: z.enum(['pixels', 'plus', 'dots', 'none']),
+    intensity: Intensity,
+    color: DecorColor
+  }),
+  pointer: z.strictObject({
+    variant: z.enum(['none', 'spotlight', 'crosshair', 'magnetic']),
+    intensity: Intensity
+  }),
+  background: z.strictObject({
+    variant: z.enum(['flat', 'wash', 'mesh', 'image']),
+    image: ImageRef.optional(),
+    blur: z.number().int().min(0).max(40),
+    dim: Intensity,
+    intensity: Intensity
+  })
+});
+
+export const Chrome = z.strictObject({
+  nav: z.enum(['top', 'pill', 'rail', 'floating']),
+  footer: z.enum(['line', 'columns', 'signature', 'none']),
+  dock: z.enum(['none', 'pill', 'command', 'themed']),
+  separator: z.enum(['hatch', 'line', 'dotted', 'ruler', 'none'])
+});
+
+export const SectionStyle = z.strictObject({
+  accent: HexColor.optional(),
+  align: z.enum(['left', 'center']).optional(),
+  density: Density.optional(),
+  frame: PanelFrame.optional()
+});
+
+export const SectionInstance = z.strictObject({
+  /** Also the page anchor (#id), so it follows the anchor grammar. `main` and `*-title` are taken by the page. */
+  id: z
+    .string()
+    .regex(/^[a-z][a-z0-9-]{0,63}$/, { message: 'Use lowercase letters, numbers and dashes, starting with a letter' })
+    .refine((id) => id !== 'main' && !id.endsWith('-title'), { message: 'This id is reserved' }),
+  kind: SectionKind,
+  variant: Slug,
+  enabled: z.boolean(),
+  title: text(120).optional(),
+  /** Checked by the section kind's own schema (see packages/sections). */
+  content: z.unknown(),
+  style: SectionStyle.optional()
+});
+
+const isTimeZone = (tz: string) => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const Profile = z.strictObject({
+  name: text(80).min(1),
+  headline: text(160),
+  flipHeadlines: z.array(text(160)).max(8).optional(),
+  /** Paragraphs in the safe Markdown subset: **bold**, *italic*, [link](https://...), lists. */
+  bio: z.array(text(2000)).max(10),
+  avatar: ImageRef.optional(),
+  location: text(80).optional(),
+  email: z.email().optional(),
+  availability: text(120).optional(),
+  timeZone: z.string().refine(isTimeZone, { message: 'Use an IANA time zone like Europe/Berlin' }).optional(),
+  socials: z.array(z.strictObject({ kind: SocialKind, handle: text(120), href: Href })).max(20)
+});
+
+export const Site = z.strictObject({
+  title: text(120).min(1),
+  description: text(300),
+  url: z.url({ protocol: /^https$/ }).optional(),
+  /** BCP 47 language tag, for example en, en-GB, pt-BR. */
+  language: z.string().regex(/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/),
+  ogImage: ImageRef.optional(),
+  favicon: ImageRef.optional(),
+  /** Shown in the top bar instead of the avatar. Added in schema version 2. */
+  logo: ImageRef.optional()
+});
+
+export const AssetMeta = z
+  .strictObject({
+    path: z.string().regex(/^uploads\/[a-z0-9-]+\.(webp|avif|png|jpg|gif|svg)$/),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    alt: text(300),
+    decorative: z.boolean(),
+    bytes: z.number().int().nonnegative(),
+    /** Tiny blurred preview shown while the image loads. */
+    placeholder: z
+      .string()
+      .regex(/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/)
+      .max(4000)
+      .optional(),
+    /** Crop focal point, 0 to 1 from the top left. */
+    focal: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional()
+  })
+  .refine((a) => a.decorative || a.alt.trim().length > 0, {
+    message: 'Add alt text or mark the image as decorative',
+    path: ['alt']
+  });
+
+export const PortfolioConfig = z
+  .strictObject({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    profile: Profile,
+    site: Site,
+    look: Look,
+    decor: Decor,
+    chrome: Chrome,
+    sections: z.array(SectionInstance).max(60),
+    assets: z.record(
+      AssetId.refine((id) => !id.startsWith('builtin:'), { message: 'Reserved prefix' }),
+      AssetMeta
+    )
+  })
+  .superRefine((config, ctx) => {
+    const seen = new Set<string>();
+    config.sections.forEach((s, i) => {
+      if (seen.has(s.id))
+        ctx.addIssue({ code: 'custom', message: 'Duplicate section id', path: ['sections', i, 'id'] });
+      seen.add(s.id);
+    });
+    const refs: [string, (string | number)[]][] = [];
+    if (config.profile.avatar) refs.push([config.profile.avatar.asset, ['profile', 'avatar', 'asset']]);
+    if (config.site.ogImage) refs.push([config.site.ogImage.asset, ['site', 'ogImage', 'asset']]);
+    if (config.site.favicon) refs.push([config.site.favicon.asset, ['site', 'favicon', 'asset']]);
+    if (config.site.logo) refs.push([config.site.logo.asset, ['site', 'logo', 'asset']]);
+    if (config.decor.background.image)
+      refs.push([config.decor.background.image.asset, ['decor', 'background', 'image', 'asset']]);
+    for (const [id, path] of refs)
+      if (!id.startsWith('builtin:') && !(id in config.assets))
+        ctx.addIssue({ code: 'custom', message: `Unknown asset "${id}"`, path });
+  });
+
+export type PortfolioConfig = z.infer<typeof PortfolioConfig>;
+export type Profile = z.infer<typeof Profile>;
+export type Look = z.infer<typeof Look>;
+export type Decor = z.infer<typeof Decor>;
+export type Chrome = z.infer<typeof Chrome>;
+export type SectionInstance = z.infer<typeof SectionInstance>;
+export type SectionStyle = z.infer<typeof SectionStyle>;
+export type AssetMeta = z.infer<typeof AssetMeta>;
+export type ThemeId = z.infer<typeof ThemeId>;
+export type SectionKind = z.infer<typeof SectionKind>;
+export type SocialKind = z.infer<typeof SocialKind>;
+export type CustomPalette = z.infer<typeof CustomPalette>;

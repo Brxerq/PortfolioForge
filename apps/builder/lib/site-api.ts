@@ -1,0 +1,51 @@
+import { parseConfig, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
+
+export type SiteResult = { ok: true; config: PortfolioConfig } | { ok: false; message: string };
+
+const FAIL = 'The builder could not reach the site folder. Run it on your own computer with pnpm dev:builder.';
+
+async function reply(res: Response): Promise<SiteResult> {
+  let body: { config?: unknown; issues?: Issue[]; error?: string } = {};
+  try {
+    body = await res.json();
+  } catch {
+    return { ok: false, message: FAIL };
+  }
+  if (res.ok) {
+    const parsed = parseConfig(body.config);
+    return parsed.ok ? { ok: true, config: parsed.config } : { ok: false, message: 'The reply was not a portfolio' };
+  }
+  if (body.issues?.length) {
+    const first = body.issues[0]!;
+    return { ok: false, message: `${first.path}: ${first.message}` };
+  }
+  return { ok: false, message: body.error ?? FAIL };
+}
+
+const call = async (init?: RequestInit): Promise<SiteResult> => {
+  try {
+    return await reply(await fetch('/api/site', { cache: 'no-store', ...init }));
+  } catch {
+    return { ok: false, message: FAIL };
+  }
+};
+
+/** Reads the config saved in apps/site. */
+export const loadFromSite = () => call();
+
+/** Writes the config into apps/site, after the server checks it with the same rules as the site build. */
+export const saveToSite = (config: PortfolioConfig) =>
+  call({ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) });
+
+export type Upload = { path: string; width: number; height: number; bytes: number };
+
+/** Sends one picture to apps/site/public/uploads. The server names the file. */
+export async function uploadImage(blob: Blob): Promise<{ ok: true; upload: Upload } | { ok: false; message: string }> {
+  try {
+    const res = await fetch('/api/assets', { method: 'POST', body: blob, cache: 'no-store' });
+    const body = (await res.json()) as Upload & { error?: string };
+    return res.ok ? { ok: true, upload: body } : { ok: false, message: body.error ?? FAIL };
+  } catch {
+    return { ok: false, message: FAIL };
+  }
+}

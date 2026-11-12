@@ -1,0 +1,691 @@
+/*
+ * Builder chrome. Tokens only (docs/tokens.md).
+ * Layout: page structure on the left, the live page in the middle, the editor on the right.
+ * DOM order stays list, editor, preview, so the keyboard reaches the form before the page.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    var(--step-0) / var(--leading-normal) 'Inter',
+    var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+h2 {
+  margin: 0;
+}
+svg {
+  flex: none;
+}
+.pf-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pf-loading {
+  padding: var(--space-6);
+}
+
+/* ---------- Shell ---------- */
+.pf-builder {
+  --rail: 15rem;
+  --inspector: 25rem;
+  --control: 2.25rem;
+  --stripes: repeating-linear-gradient(315deg, var(--hatch) 0, var(--hatch) 1px, transparent 0, transparent 50%);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--fg) 10%, transparent);
+  --hover: color-mix(in srgb, var(--fg) 6%, transparent);
+  --selected: color-mix(in srgb, var(--accent) 14%, transparent);
+  display: grid;
+  height: 100dvh;
+  grid-template-columns: var(--rail) minmax(0, 1fr) var(--inspector);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'bar bar bar'
+    'notice notice notice'
+    'rail stage inspector';
+  font-size: var(--step--1);
+  /* scrollbars match the chrome instead of the OS default */
+  scrollbar-color: color-mix(in srgb, var(--fg) 25%, transparent) transparent;
+  scrollbar-width: thin;
+}
+@media (max-width: 80rem) {
+  .pf-builder {
+    --rail: 13rem;
+    --inspector: 21rem;
+  }
+}
+@media (pointer: coarse) {
+  .pf-builder {
+    --control: 2.75rem;
+  }
+}
+svg.lucide {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* ---------- Top bar ---------- */
+.pf-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  background: var(--surface);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.pf-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: calc(var(--rail) - var(--space-4) - var(--space-3));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.pf-brand::before {
+  content: '';
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  background: var(--accent);
+}
+.pf-bar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+}
+.pf-bar-group .pf-icon-button,
+.pf-bar-group .pf-chip {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.pf-bar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+.pf-save {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 var(--space-2) 0 0;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.pf-save::before {
+  content: '';
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--success);
+}
+.pf-save[data-state='pending']::before {
+  background: var(--fg-muted);
+}
+.pf-save:is([data-state='invalid'], [data-state='full'], [data-state='blocked']) {
+  color: var(--danger);
+}
+.pf-save:is([data-state='invalid'], [data-state='full'], [data-state='blocked'])::before {
+  background: var(--danger);
+}
+.pf-notice {
+  grid-area: notice;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface-2);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.pf-notice p {
+  margin: 0;
+}
+.pf-site-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--fg);
+}
+.pf-site-note[data-ok='false'] {
+  color: var(--danger);
+}
+.pf-link-button {
+  font: inherit;
+  padding: 0;
+  color: var(--link);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.pf-tabs {
+  display: none;
+}
+
+/* ---------- Buttons and controls ---------- */
+.pf-button,
+.pf-icon-button,
+.pf-chip,
+.pf-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.pf-icon-button {
+  min-width: var(--control);
+  padding: 0;
+}
+.pf-button:not(:disabled):hover,
+.pf-icon-button:not(:disabled):hover,
+.pf-chip:hover {
+  background: var(--hover);
+}
+.pf-button:disabled,
+.pf-icon-button:disabled {
+  color: var(--fg-muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+.pf-button[data-primary] {
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.pf-button[data-primary]:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--fg));
+}
+.pf-chip[aria-pressed='true'],
+.pf-icon-button[aria-pressed='true'] {
+  color: var(--fg);
+  background: var(--selected);
+}
+.pf-button.pf-danger {
+  justify-self: start;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+}
+.pf-add {
+  justify-self: start;
+  border-style: dashed;
+  box-shadow: none;
+}
+.pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* Form controls in the builder: one height, one radius. */
+.pf-builder .pf-field input:not([type='checkbox']),
+.pf-builder .pf-field textarea,
+.pf-builder .pf-select {
+  min-height: var(--control);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.pf-builder .pf-field textarea {
+  padding-block: var(--space-2);
+}
+.pf-builder .pf-field input:hover,
+.pf-builder .pf-field textarea:hover,
+.pf-builder .pf-select:hover {
+  border-color: color-mix(in srgb, var(--fg) 30%, var(--border));
+}
+.pf-builder .pf-check {
+  min-height: var(--control);
+}
+/* A phone zooms into inputs smaller than 16px. */
+@media (pointer: coarse) {
+  .pf-builder .pf-field input,
+  .pf-builder .pf-field textarea,
+  .pf-builder .pf-select {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Panes ---------- */
+.pf-pane {
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+}
+.pf-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-2);
+  overflow-x: hidden;
+  background: var(--surface);
+  border-inline-end: var(--border-width) solid var(--border);
+}
+.pf-inspector {
+  grid-area: inspector;
+  background: var(--surface);
+  border-inline-start: var(--border-width) solid var(--border);
+}
+.pf-stage {
+  grid-area: stage;
+  display: flex;
+  padding: var(--space-4);
+  overflow: hidden;
+  background-color: var(--surface-2);
+  background-image: var(--stripes);
+  background-size: 10px 10px;
+}
+
+/* ---------- Left: page structure ---------- */
+.pf-page-steps,
+.pf-section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+.pf-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-step svg {
+  color: var(--fg-muted);
+}
+.pf-step:hover {
+  background: var(--hover);
+}
+.pf-step[aria-current] {
+  background: var(--selected);
+  font-weight: 600;
+}
+.pf-step[aria-current] svg {
+  color: var(--accent);
+}
+.pf-rail-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-6) var(--space-2) var(--space-2);
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.pf-rail-heading span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.pf-section-list li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline-start: var(--space-1);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 2px 0 transparent;
+}
+.pf-section-list li:hover {
+  background: var(--hover);
+}
+.pf-section-list li:has(.pf-step[aria-current]) {
+  background: var(--selected);
+}
+.pf-section-list li .pf-step:hover,
+.pf-section-list li .pf-step[aria-current] {
+  background: none;
+}
+.pf-section-list li[data-drop] {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.pf-section-list li[data-enabled='false'] .pf-step {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+.pf-grip {
+  color: var(--fg-muted);
+  cursor: grab;
+}
+.pf-show {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0 var(--space-1);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.pf-section-list .pf-icon-button {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--fg-muted);
+}
+/* With a mouse the move arrows show on the row in use; they stay in the tab order and appear on focus. */
+@media (hover: hover) and (pointer: fine) {
+  .pf-section-list li:not(:hover, :focus-within, :has([aria-current])) .pf-icon-button {
+    opacity: 0;
+  }
+}
+.pf-add-section {
+  display: grid;
+  gap: var(--space-2);
+  margin: auto var(--space-1) 0;
+  padding-top: var(--space-4);
+  font-weight: 600;
+}
+.pf-add-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.pf-add-row .pf-select {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+}
+
+/* ---------- Middle: the live page ---------- */
+.pf-viewport {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+.pf-frame {
+  flex: none;
+  transform-origin: top center;
+  background: var(--bg);
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 0 0 var(--border-width) var(--border),
+    0 8px 24px -8px color-mix(in srgb, var(--fg) 25%, transparent);
+}
+
+/* ---------- Right: the editor ---------- */
+.pf-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: 0 var(--space-4) var(--space-8);
+}
+.pf-inspector .pf-form > h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: var(--leading-tight);
+  background: var(--surface);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.pf-builder .pf-field label,
+.pf-builder .pf-group legend,
+.pf-list-label {
+  font-weight: 500;
+  font-size: inherit;
+  color: var(--fg);
+}
+.pf-builder .pf-group {
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+}
+.pf-builder .pf-group legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+.pf-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.pf-list-label {
+  margin: 0;
+}
+.pf-list-label span {
+  font-weight: 400;
+  color: var(--fg-muted);
+}
+.pf-item {
+  min-width: 0;
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+}
+.pf-item[data-invalid] {
+  border-color: var(--danger);
+}
+.pf-item summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  padding: 0 var(--space-3);
+  font-weight: 500;
+  cursor: pointer;
+}
+.pf-item summary:hover {
+  background: var(--hover);
+}
+.pf-item[open] summary {
+  border-bottom: var(--border-width) solid var(--border);
+}
+.pf-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-item-error {
+  color: var(--danger);
+}
+.pf-item-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.pf-upload {
+  position: relative;
+  margin-block-start: var(--space-2);
+}
+/* The field styles give inputs full width; the hidden file input must stay 1px. */
+.pf-upload .pf-visually-hidden {
+  inset: 0 auto auto 0;
+  width: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+.pf-upload:focus-within .pf-button {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pf-picture-meta {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.pf-picture-meta > img {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  max-inline-size: 100%;
+  height: auto;
+}
+.pf-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.pf-swatch {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 3px solid;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 var(--border-width) var(--border);
+}
+.pf-swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--fg);
+}
+
+.pf-wizard {
+  width: min(28rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-6);
+  color: var(--fg);
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 48px -12px color-mix(in srgb, var(--fg) 35%, transparent);
+}
+.pf-wizard::backdrop {
+  background: color-mix(in srgb, var(--fg) 40%, transparent);
+}
+
+/* ---------- Narrow screens: one pane at a time, picked with the tab bar ---------- */
+@media (max-width: 60rem) {
+  .pf-builder {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: 'bar' 'notice' 'tabs' 'pane';
+  }
+  .pf-bar {
+    flex-wrap: wrap;
+    padding: var(--space-2) var(--space-3);
+  }
+  .pf-brand {
+    inline-size: auto;
+    margin-inline-end: auto;
+  }
+  .pf-bar > .pf-bar-group {
+    display: none;
+  }
+  /* Phone bar: brand and save state on row 1, every control as an icon on row 2. */
+  .pf-bar-end {
+    display: contents;
+  }
+  .pf-brand {
+    order: -3;
+  }
+  .pf-save {
+    order: -2;
+  }
+  .pf-bar {
+    gap: var(--space-1);
+  }
+  .pf-bar .pf-button {
+    padding-inline: 0;
+    inline-size: var(--control);
+    justify-content: center;
+  }
+  .pf-bar::before {
+    content: '';
+    order: -1;
+    flex-basis: 100%;
+  }
+  .pf-bar-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .pf-tabs {
+    grid-area: tabs;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-1);
+    padding: var(--space-2);
+    background: var(--surface);
+    border-bottom: var(--border-width) solid var(--border);
+  }
+  .pf-tabs [aria-pressed='true'] {
+    background: var(--selected);
+    border-color: var(--accent);
+  }
+  .pf-pane {
+    grid-area: pane;
+    display: none;
+    border: 0;
+  }
+  .pf-builder[data-tab='steps'] .pf-rail {
+    display: flex;
+  }
+  .pf-builder[data-tab='edit'] .pf-inspector {
+    display: block;
+  }
+  .pf-builder[data-tab='preview'] .pf-stage {
+    display: flex;
+    padding: 0;
+  }
+  .pf-frame {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

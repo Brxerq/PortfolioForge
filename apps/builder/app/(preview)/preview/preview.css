@@ -1,0 +1,26 @@
+/* Builder-only outlines on top of the real page. Tokens only. */
+.pf-section {
+  position: relative;
+  cursor: pointer;
+}
+.pf-section:hover,
+.pf-section[data-pf-selected] {
+  outline: 2px dashed var(--focus);
+  outline-offset: var(--space-2);
+}
+.pf-section[data-pf-selected] {
+  outline-style: solid;
+}
+.pf-section:hover::after,
+.pf-section[data-pf-selected]::after {
+  content: attr(data-kind);
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-2));
+  inset-inline-start: calc(-1 * var(--space-2));
+  z-index: 1;
+  padding: 0 var(--space-2);
+  font: 600 var(--step--1) / 1.6 var(--font-mono);
+  background: var(--focus);
+  color: var(--bg);
+  pointer-events: none;
+}
