@@ -44,7 +44,7 @@ export const mix = (a: string, b: string, t: number) =>
     )
     .join('');
 /** A ten-step scale around one colour, for palettes that publish a single accent. */
-const ramp = (accent: string, light: string, dark: string) => [
+export const ramp = (accent: string, light: string, dark: string) => [
   mix(accent, light, 0.92),
   mix(accent, light, 0.84),
   mix(accent, light, 0.68),

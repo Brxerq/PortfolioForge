@@ -10,7 +10,7 @@ export function ShowMore({ open, onToggle, className }: { open: boolean; onToggl
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="prism prism-sheen inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-transform duration-150 ease-out active:scale-[0.97]"
+        className="pf-btn prism prism-sheen inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-transform duration-150 ease-out active:scale-[0.97]"
       >
         <span>{open ? 'Show less' : 'Show more'}</span>
         <ChevronDownIcon

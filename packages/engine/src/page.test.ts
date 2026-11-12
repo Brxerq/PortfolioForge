@@ -19,11 +19,17 @@ describe('renderIssues', () => {
     expect(paths(c)).toEqual(['look.theme', 'profile.avatar.asset', 'sections[0].variant']);
   });
 
-  it('reports unknown and custom palettes and font pairs', () => {
+  it('reports unknown palettes and font pairs', () => {
     const c = structuredClone(demoConfig);
-    c.look.palette = { kind: 'custom', base: '#112233', accent: '#ff8800' };
+    c.look.palette = 'nope';
     c.look.fonts = 'comic';
     expect(paths(c)).toEqual(['look.palette', 'look.fonts']);
+  });
+
+  it('accepts own colours when the theme can make them', () => {
+    const c = structuredClone(demoConfig);
+    c.look.palette = { kind: 'custom', base: '#112233', accent: '#ff8800' };
+    expect(paths(c)).toEqual([]);
   });
 
   it('reports bad section content with its full path', () => {
@@ -32,5 +38,17 @@ describe('renderIssues', () => {
     expect(paths(c)).toEqual(['sections[0].content.ctas[0].href']);
     c.sections[0]!.variant = 'nope';
     expect(paths(c)).toEqual(['sections[0].variant', 'sections[0].content.ctas[0].href']);
+  });
+});
+
+describe('htmlAttributes', () => {
+  it('sets every style part as a kebab-case attribute, defaulting to the first option', async () => {
+    const { htmlAttributes } = await import('./tokens');
+    const c = structuredClone(demoConfig);
+    c.look.style = { avatarRing: 'dashed' };
+    const attrs = htmlAttributes(c) as Record<string, string>;
+    expect(attrs['data-avatar-ring']).toBe('dashed');
+    expect(attrs['data-avatar']).toBe('circle');
+    expect(attrs['data-button-hover']).toBe('sheen');
   });
 });

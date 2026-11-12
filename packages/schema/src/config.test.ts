@@ -114,12 +114,24 @@ describe('parseConfig', () => {
   });
 });
 
-describe('schema version 2', () => {
-  it('reads a version 1 file as version 2', () => {
-    const r = parseConfig({ ...structuredClone(demoConfig), schemaVersion: 1 });
-    expect(r.ok && r.config.schemaVersion).toBe(2);
+describe('schema version 3', () => {
+  it('reads version 1 and 2 files as version 3', () => {
+    for (const schemaVersion of [1, 2]) {
+      const r = parseConfig({ ...structuredClone(demoConfig), schemaVersion });
+      expect(r.ok && r.config.schemaVersion).toBe(3);
+    }
   });
 
+  it('accepts look.style parts and rejects an unknown option', () => {
+    const c = structuredClone(demoConfig);
+    c.look.style = { avatar: 'hexagon', nodes: 'plus', background: 'aurora' };
+    expect(parseConfig(c).ok).toBe(true);
+    c.look.style = { avatar: 'star' as never };
+    expect(parseConfig(c).ok).toBe(false);
+  });
+});
+
+describe('schema version 2', () => {
   it('accepts the new social kinds and a logo, and checks the logo reference', () => {
     const c = structuredClone(demoConfig);
     c.profile.socials.push({ kind: 'discord', handle: 'hassaan', href: 'https://example.com/discord' });

@@ -24,7 +24,7 @@ export default function Classic({ content, ctx }: HeroProps) {
             className="screen-line-top shrink-0 border-r border-line sm:flex sm:flex-1 sm:flex-col sm:justify-center"
           >
             <div className="mx-0.5 my-[3px] flex outline-none">
-              <div className="relative z-[2] size-[7.5rem] rounded-full min-[24rem]:size-32 sm:size-40">
+              <div className="pf-avatar relative z-[2] size-[7.5rem] rounded-full min-[24rem]:size-32 sm:size-40">
                 <AvatarFx src={upload ? `${basePath}/${upload.path}` : undefined} alt={upload?.alt || alt}>
                   <Picture image={avatar} assets={assets} basePath={basePath} fallbackAlt={alt} eager />
                 </AvatarFx>
@@ -72,7 +72,7 @@ export default function Classic({ content, ctx }: HeroProps) {
               <a
                 key={cta.href + i}
                 href={cta.href}
-                className="prism prism-sheen inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-foreground no-underline"
+                className="pf-btn prism prism-sheen inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-foreground no-underline"
                 {...(cta.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 {cta.label}

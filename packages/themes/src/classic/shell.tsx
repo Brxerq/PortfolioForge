@@ -3,8 +3,10 @@ import { useRef } from 'react';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { CanvasFx } from './canvas-fx';
 import Footer from './footer';
 import { useSyncDark } from './mode';
+import { PointerFx } from './pointer-fx';
 import { ScoreboardDock } from './scoreboard-dock';
 import TopNav from './top-nav';
 import { useReveal } from './use-reveal';
@@ -70,6 +72,8 @@ export function ClassicShell({
         </main>
         {footer ? <Footer name={name} socials={socials} /> : null}
         {dock ? <ScoreboardDock /> : null}
+        <CanvasFx />
+        <PointerFx />
       </div>
     </TooltipProvider>
   );

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -26,7 +26,9 @@ export const SECTION_KINDS = [
   'stats',
   'certificates',
   'contact',
-  'custom'
+  'custom',
+  // Added in schema version 3.
+  'gallery'
 ] as const;
 export const SOCIAL_KINDS = [
   'github',
@@ -81,6 +83,42 @@ export const Density = z.enum(['compact', 'comfortable', 'airy']);
 
 export const CustomPalette = z.strictObject({ kind: z.literal('custom'), base: HexColor, accent: HexColor });
 
+/**
+ * Swappable parts of the page look. Added in schema version 3. Each list starts with the default,
+ * which is the look the theme had before this block existed.
+ */
+export const STYLE_OPTIONS = {
+  avatar: ['circle', 'rounded', 'square', 'hexagon', 'blob'],
+  avatarRing: ['spin', 'glow', 'solid', 'dashed', 'none'],
+  button: ['classic', 'solid', 'outline', 'soft', 'brutal'],
+  buttonHover: ['sheen', 'lift', 'glow', 'grow', 'none'],
+  iconHover: ['none', 'bounce', 'spin', 'wiggle', 'pop'],
+  card: ['lines', 'bordered', 'shadow', 'glass', 'plain'],
+  tag: ['mono', 'pill', 'outline', 'solid', 'plain'],
+  title: ['classic', 'plain', 'underline', 'bar', 'highlight'],
+  entrance: ['fade', 'slide', 'zoom', 'blur', 'none'],
+  nodes: ['square', 'dot', 'ring', 'plus', 'none'],
+  background: ['wash', 'flat', 'gradient', 'aurora', 'horizon'],
+  canvas: ['none', 'particles', 'stars', 'waves', 'rain']
+} as const;
+export type StylePart = keyof typeof STYLE_OPTIONS;
+export const STYLE_PARTS = Object.keys(STYLE_OPTIONS) as StylePart[];
+
+export const Style = z.strictObject({
+  avatar: z.enum(STYLE_OPTIONS.avatar).optional(),
+  avatarRing: z.enum(STYLE_OPTIONS.avatarRing).optional(),
+  button: z.enum(STYLE_OPTIONS.button).optional(),
+  buttonHover: z.enum(STYLE_OPTIONS.buttonHover).optional(),
+  iconHover: z.enum(STYLE_OPTIONS.iconHover).optional(),
+  card: z.enum(STYLE_OPTIONS.card).optional(),
+  tag: z.enum(STYLE_OPTIONS.tag).optional(),
+  title: z.enum(STYLE_OPTIONS.title).optional(),
+  entrance: z.enum(STYLE_OPTIONS.entrance).optional(),
+  nodes: z.enum(STYLE_OPTIONS.nodes).optional(),
+  background: z.enum(STYLE_OPTIONS.background).optional(),
+  canvas: z.enum(STYLE_OPTIONS.canvas).optional()
+});
+
 export const Look = z.strictObject({
   theme: ThemeId,
   mode: z.enum(['light', 'dark', 'system']),
@@ -89,7 +127,8 @@ export const Look = z.strictObject({
   radius: z.enum(['sharp', 'soft', 'round', 'pill']),
   density: Density,
   width: z.enum(['narrow', 'standard', 'wide']),
-  motion: z.enum(['none', 'subtle', 'lively'])
+  motion: z.enum(['none', 'subtle', 'lively']),
+  style: Style.optional()
 });
 
 export const Decor = z.strictObject({
@@ -117,7 +156,7 @@ export const Decor = z.strictObject({
     color: DecorColor
   }),
   pointer: z.strictObject({
-    variant: z.enum(['none', 'spotlight', 'crosshair', 'magnetic']),
+    variant: z.enum(['none', 'spotlight', 'crosshair', 'magnetic', 'trail']),
     intensity: Intensity
   }),
   background: z.strictObject({

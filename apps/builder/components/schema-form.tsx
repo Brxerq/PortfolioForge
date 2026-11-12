@@ -8,6 +8,8 @@ import { PictureField } from './picture-field';
 
 const LABELS: Record<string, string> = {
   href: 'Link',
+  // The section's own "Layout" picker sits above; this one arranges the pictures.
+  layout: 'Arrangement',
   at: 'Place',
   lat: 'Latitude',
   lon: 'Longitude',
@@ -301,6 +303,7 @@ function ListField({
   const set = (i: number, v: unknown) => onChange(value.map((x, j) => (j === i ? v : x)));
   const titleOf = (v: unknown, i: number) => {
     if (typeof v === 'string') return v.slice(0, 60) || `${i + 1}`;
+    if (isPicture(item)) return `Picture ${i + 1}`;
     const first = Object.entries((v as Record<string, unknown>) ?? {}).find(
       ([k, x]) => k !== 'id' && typeof x === 'string' && x
     )?.[1];
@@ -326,7 +329,14 @@ function ListField({
               {broken && <span className="pf-item-error">Needs a fix</span>}
             </summary>
             <div className="pf-item-body">
-              {item.type === 'object' ? (
+              {isPicture(item) ? (
+                <PictureField
+                  label={`${label} ${i + 1}`}
+                  value={v as { asset: string } | undefined}
+                  required
+                  onChange={(x) => set(i, x)}
+                />
+              ) : item.type === 'object' ? (
                 <SchemaForm
                   schema={item}
                   value={v as Record<string, unknown>}

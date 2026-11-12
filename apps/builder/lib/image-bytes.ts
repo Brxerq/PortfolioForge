@@ -1,5 +1,11 @@
 export type ImageInfo = { ext: 'png' | 'jpg' | 'webp' | 'gif'; width: number; height: number };
 
+/** The largest upload the assets route takes. */
+export const MAX_BYTES = 5_000_000;
+/** An animated GIF is stored as it is, so nothing makes it smaller: it must be small already. */
+export const GIF_MAX_SIDE = 4000;
+export const GIF_TOO_BIG = 'GIF too big: max 5 MB and 4000 px a side';
+
 const MAX_SIDE = 8000;
 const ascii = (b: Uint8Array, at: number, n: number) => String.fromCharCode(...b.subarray(at, at + n));
 const be32 = (b: Uint8Array, at: number) =>
@@ -44,8 +50,21 @@ function webp(b: Uint8Array): ImageInfo | null {
   return null;
 }
 
+/** True for a GIF file, from its first six bytes. */
+export const isGif = (b: Uint8Array) => ['GIF87a', 'GIF89a'].includes(ascii(b, 0, 6));
+
 function gif(b: Uint8Array): ImageInfo | null {
-  return b.length >= 10 ? { ext: 'gif', width: le16(b, 6), height: le16(b, 8) } : null;
+  if (b.length < 10 || !isGif(b)) return null;
+  const info: ImageInfo = { ext: 'gif', width: le16(b, 6), height: le16(b, 8) };
+  return Math.max(info.width, info.height) > GIF_MAX_SIDE ? null : info;
+}
+
+/**
+ * Says why a GIF cannot be stored as it is, or null when it can. `head` is the first 10 bytes or more.
+ * A size of zero is refused too: the size cannot be checked.
+ */
+export function gifProblem(head: Uint8Array, bytes: number): string | null {
+  return bytes <= MAX_BYTES && gif(head)?.width && gif(head)?.height ? null : GIF_TOO_BIG;
 }
 
 /** Decides the file type from the bytes alone, never from a name. Returns null for anything else, or for files that carry camera data. */

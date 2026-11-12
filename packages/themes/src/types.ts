@@ -37,6 +37,11 @@ export type Theme = {
   fonts: [{ id: string; label: string }, ...{ id: string; label: string }[]];
   /** What picking this theme sets; the user can change each value afterwards. */
   defaults: { look: Partial<Look>; decor: Partial<Decor>; chrome: Partial<Chrome> };
+  /**
+   * Builds a palette from the user's own two colours (look.palette kind "custom"): the contract tokens
+   * and the theme's own rules for data-palette="custom". Without it, a custom palette shows the default.
+   */
+  customPalette?: (base: string, accent: string) => { palette: Palette; css: string };
   /** Extra rules for the page's token style block, built from the theme's own curated values. */
   css?: string;
   /** The theme's own page around the sections (nav, footer, dock). Without one the engine draws a plain column. */

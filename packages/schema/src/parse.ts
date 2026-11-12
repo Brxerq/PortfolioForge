@@ -10,7 +10,9 @@ export function migrate(raw: unknown): unknown {
   const version = (raw as { schemaVersion?: unknown }).schemaVersion;
   if (version === SCHEMA_VERSION) return raw;
   // v2 only adds choices (social kinds, overview icons) and the optional site.logo, so a v1 file is a valid v2 file.
-  if (version === 1) return { ...raw, schemaVersion: 2 };
+  // v3 only adds the optional look.style block, the gallery section kind, the 'trail' pointer and the optional
+  // projects gallery, so a v2 file is a valid v3 file. Writing, services, stats and certificates were already kinds.
+  if (version === 1 || version === 2) return { ...raw, schemaVersion: 3 };
   return raw;
 }
 

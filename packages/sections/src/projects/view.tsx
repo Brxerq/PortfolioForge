@@ -1,13 +1,15 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowUpRightIcon, BoxIcon, ChevronsUpDownIcon } from 'lucide-react';
+import { ArrowUpRightIcon, BoxIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon, XIcon } from 'lucide-react';
 import { cn, IconTile, Panel, PanelHeading, ShowMore, Tag, Tooltip } from '@portfolioforge/themes/classic';
 import type { ProjectItemData } from './schema';
 
 const MAX = 5;
+/** One gallery picture, drawn small for the row and large for the lightbox. */
+type Shot = { thumb: ReactNode; full: ReactNode };
 /** A project with its pictures already drawn. */
-type Entry = { project: ProjectItemData; logo: ReactNode; cover: ReactNode };
+type Entry = { project: ProjectItemData; logo: ReactNode; cover: ReactNode; gallery: Shot[] };
 
 /** The sticky header (3.5rem) plus a small gap. */
 const TOP = 64;
@@ -87,12 +89,13 @@ export function ProjectsView({ id, title, entries }: { id: string; title: string
 
   const list = (group: Entry[]) => (
     <ul>
-      {group.map(({ project, logo, cover }) => (
+      {group.map(({ project, logo, cover, gallery }) => (
         <li key={project.id} className="border-b border-line last:border-b-0">
           <ProjectItem
             project={project}
             logo={logo}
             cover={cover}
+            gallery={gallery}
             open={isOpen(project.id)}
             onMouse={(event) => {
               // A scroll under a still mouse fires a move at the same place. It must not open rows.
@@ -146,6 +149,7 @@ function ProjectItem({
   project,
   logo,
   cover,
+  gallery,
   open,
   onMouse,
   onOpen,
@@ -154,6 +158,7 @@ function ProjectItem({
   project: ProjectItemData;
   logo: ReactNode;
   cover: ReactNode;
+  gallery: Shot[];
   /** The picture and the text are open. */
   open: boolean;
   /** The mouse moved on the row. */
@@ -240,6 +245,7 @@ function ProjectItem({
         <div className="min-h-0 overflow-hidden">
           <div className="space-y-4 border-t border-line p-4">
             {project.description ? <p className="text-sm text-muted-foreground">{project.description}</p> : null}
+            {gallery.length > 0 ? <Gallery title={project.title} shots={gallery} /> : null}
             {project.skills.length > 0 ? (
               <ul className="flex flex-wrap gap-1.5">
                 {project.skills.map((skill) => (
@@ -252,6 +258,78 @@ function ProjectItem({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+const ROUND =
+  'flex size-9 items-center justify-center rounded-full border border-line bg-background text-foreground hover:bg-muted';
+
+/** Small pictures in a row. A click opens one large, in a dialog of the browser: Esc closes it. */
+function Gallery({ title, shots }: { title: string; shots: Shot[] }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  /** The small picture that opened the dialog. The focus goes back to it. */
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const [at, setAt] = useState(0);
+  const many = shots.length > 1;
+  const move = (by: number) => setAt((i) => (i + by + shots.length) % shots.length);
+
+  return (
+    // One box: the dialog must not take the spacing between the blocks of the row text.
+    <div>
+      <ul className="flex flex-wrap gap-2">
+        {shots.map((shot, i) => (
+          <li key={i} className="flex">
+            <button
+              type="button"
+              className="size-16 overflow-hidden rounded-md border border-line"
+              aria-label={`Open picture ${i + 1} of ${shots.length} of ${title}`}
+              onClick={(event) => {
+                opener.current = event.currentTarget;
+                setAt(i);
+                dialog.current?.showModal();
+              }}
+            >
+              {shot.thumb}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <dialog
+        ref={dialog}
+        className="m-auto max-h-[95vh] max-w-[95vw] bg-transparent p-0 backdrop:bg-background/90"
+        aria-label={`Pictures of ${title}`}
+        // Not every browser puts the focus on a button at a click, so it cannot find the way back alone.
+        onClose={() => opener.current?.focus()}
+        onKeyDown={(event) => {
+          if (!many) return;
+          if (event.key === 'ArrowLeft') move(-1);
+          if (event.key === 'ArrowRight') move(1);
+        }}
+      >
+        <div className="flex flex-col items-center gap-3">
+          {shots[at]?.full}
+          <div className="flex items-center gap-2">
+            {many ? (
+              <>
+                <button type="button" className={ROUND} aria-label="Previous picture" onClick={() => move(-1)}>
+                  <ChevronLeftIcon className="size-4" />
+                </button>
+                <p className="font-mono text-xs text-muted-foreground" aria-live="polite">
+                  {at + 1} / {shots.length}
+                </p>
+                <button type="button" className={ROUND} aria-label="Next picture" onClick={() => move(1)}>
+                  <ChevronRightIcon className="size-4" />
+                </button>
+              </>
+            ) : null}
+            <button type="button" className={ROUND} aria-label="Close" onClick={() => dialog.current?.close()}>
+              <XIcon className="size-4" />
+            </button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

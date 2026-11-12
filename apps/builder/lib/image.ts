@@ -1,12 +1,29 @@
+import { gifProblem, isGif } from './image-bytes';
+
 const LIMITS: Limits = { maxSide: 2000, type: 'image/webp' };
 const QUALITY = 0.85;
+
+export type Limits = { maxSide: number; type: 'image/webp' | 'image/png' | 'image/jpeg' };
+
+/**
+ * The bytes to upload for a picked file. A GIF goes as it is, so an animation keeps its frames;
+ * one that is too big is refused, never flattened. With `limits` (site icon, social image) every
+ * file is drawn again, because those need a PNG or a JPEG.
+ */
+export async function forUpload(file: File, limits?: Limits): Promise<Blob> {
+  if (limits) return reencode(file, limits);
+  // The type comes from the bytes: a file's own type can be empty or wrong.
+  const head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+  if (!isGif(head)) return reencode(file);
+  const problem = gifProblem(head, file.size);
+  if (problem) throw new Error(problem);
+  return file.slice(0, file.size, 'image/gif');
+}
 
 /**
  * Draws the picture on a canvas and saves it again. That drops camera data such as GPS,
  * turns an SVG into pixels (so no script can ride along) and keeps the page light.
- * An animated GIF keeps only its first frame.
  */
-export type Limits = { maxSide: number; type: 'image/webp' | 'image/png' | 'image/jpeg' };
 
 export async function reencode(file: File, { maxSide, type }: Limits = LIMITS): Promise<Blob> {
   const url = URL.createObjectURL(file);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { refuse } from './guard';
-import { inspectImage } from './image-bytes';
+import { GIF_TOO_BIG, MAX_BYTES, gifProblem, inspectImage, isGif } from './image-bytes';
 
 const bytes = (...parts: (number[] | string)[]) =>
   Uint8Array.from(parts.flatMap((p) => (typeof p === 'string' ? [...p].map((c) => c.charCodeAt(0)) : p)));
@@ -27,6 +27,26 @@ describe('inspectImage', () => {
 
   it('reads a GIF size', () => {
     expect(inspectImage(bytes('GIF89a', [7, 0, 5, 0, 0, 0]))).toEqual({ ext: 'gif', width: 7, height: 5 });
+    expect(inspectImage(bytes('GIF87a', [7, 0, 5, 0, 0, 0]))).toEqual({ ext: 'gif', width: 7, height: 5 });
+  });
+
+  it('refuses a GIF with a wrong signature or a side over 4000', () => {
+    expect(inspectImage(bytes('GIFxxx', [7, 0, 5, 0, 0, 0]))).toBeNull();
+    // 4000 = 0x0fa0, 4001 = 0x0fa1, little-endian.
+    expect(inspectImage(bytes('GIF89a', [0xa0, 0x0f, 5, 0]))).toEqual({ ext: 'gif', width: 4000, height: 5 });
+    expect(inspectImage(bytes('GIF89a', [0xa1, 0x0f, 5, 0]))).toBeNull();
+    expect(inspectImage(bytes('GIF89a', [5, 0, 0xa1, 0x0f]))).toBeNull();
+  });
+
+  it('says when a GIF is too big to store as it is', () => {
+    const head = bytes('GIF89a', [0xa0, 0x0f, 0xa0, 0x0f]);
+    expect(isGif(head)).toBe(true);
+    expect(isGif(bytes(PNG_SIG))).toBe(false);
+    expect(gifProblem(head, MAX_BYTES)).toBeNull();
+    expect(gifProblem(head, MAX_BYTES + 1)).toBe(GIF_TOO_BIG);
+    expect(gifProblem(bytes('GIF89a', [0xa1, 0x0f, 5, 0]), 100)).toBe(GIF_TOO_BIG);
+    expect(gifProblem(bytes('GIF89a', [0, 0, 5, 0]), 100)).toBe(GIF_TOO_BIG);
+    expect(GIF_TOO_BIG).toBe('GIF too big: max 5 MB and 4000 px a side');
   });
 
   it('reads a lossless WebP and refuses an EXIF chunk', () => {

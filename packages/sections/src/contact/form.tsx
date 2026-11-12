@@ -56,7 +56,7 @@ export function ContactForm({ email }: { email: string }) {
       <div className="flex flex-wrap items-center gap-x-4 sm:col-span-2 sm:flex-row-reverse">
         <button
           type="submit"
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-foreground px-5 py-2 text-sm font-medium text-background transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] sm:w-auto"
+          className="pf-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-foreground px-5 py-2 text-sm font-medium text-background transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] sm:w-auto"
         >
           Send message
         </button>

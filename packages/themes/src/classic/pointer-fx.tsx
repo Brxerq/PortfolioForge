@@ -1,0 +1,118 @@
+'use client';
+import { useEffect, useRef } from 'react';
+
+/**
+ * Cursor effects (decor.pointer). Reads data-pointer and data-motion from <html> so the builder can
+ * switch it live. Only for a fine pointer that can hover, never with reduced motion or motion "none".
+ * - spotlight: a soft light follows the pointer (CSS, from --px/--py).
+ * - crosshair: two thin guide lines cross at the pointer.
+ * - magnetic: buttons lean a little toward the pointer.
+ * - trail: a short fading trail of dots.
+ */
+const MAGNET = '.pf-btn, [data-classic] a:has(> svg:only-child)';
+
+export function PointerFx() {
+  const layer = useRef<HTMLDivElement>(null);
+  const trail = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let stop = () => {};
+
+    const start = () => {
+      stop();
+      const kind = html.getAttribute('data-pointer') ?? 'none';
+      const on = kind !== 'none' && fine.matches && !reduce.matches && html.getAttribute('data-motion') !== 'none';
+      layer.current!.hidden = !on || (kind !== 'spotlight' && kind !== 'crosshair');
+      layer.current!.dataset.kind = kind;
+      trail.current!.hidden = !on || kind !== 'trail';
+      if (!on) return;
+
+      const dots: { x: number; y: number; a: number }[] = [];
+      const ctx = trail.current!.getContext('2d');
+      let raf = 0;
+      let pulled: HTMLElement | null = null;
+
+      const move = (e: PointerEvent) => {
+        html.style.setProperty('--px', `${e.clientX}px`);
+        html.style.setProperty('--py', `${e.clientY}px`);
+        if (kind === 'trail') dots.push({ x: e.clientX, y: e.clientY, a: 1 });
+        if (kind === 'magnetic') {
+          const el = (e.target as Element | null)?.closest<HTMLElement>(MAGNET) ?? null;
+          if (pulled && pulled !== el) pulled.style.translate = '';
+          pulled = el;
+          if (el) {
+            const r = el.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width / 2)) * 0.25;
+            const dy = (e.clientY - (r.top + r.height / 2)) * 0.25;
+            el.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+          }
+        }
+      };
+      addEventListener('pointermove', move, { passive: true });
+
+      if (kind === 'trail' && ctx) {
+        const c = trail.current!;
+        const resize = () => {
+          c.width = innerWidth;
+          c.height = innerHeight;
+        };
+        resize();
+        addEventListener('resize', resize);
+        const color = getComputedStyle(c).color;
+        const frame = () => {
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.fillStyle = color;
+          for (const d of dots) {
+            d.a -= 0.04;
+            ctx.globalAlpha = Math.max(d.a, 0) * 0.6;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 3 * d.a + 1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          while (dots.length && dots[0]!.a <= 0) dots.shift();
+          if (dots.length > 60) dots.splice(0, dots.length - 60);
+          raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+        stop = () => {
+          cancelAnimationFrame(raf);
+          removeEventListener('pointermove', move);
+          removeEventListener('resize', resize);
+        };
+        return;
+      }
+      stop = () => {
+        removeEventListener('pointermove', move);
+        if (pulled) pulled.style.translate = '';
+      };
+    };
+
+    start();
+    const watch = new MutationObserver(start);
+    watch.observe(html, { attributes: true, attributeFilter: ['data-pointer', 'data-motion'] });
+    fine.addEventListener('change', start);
+    reduce.addEventListener('change', start);
+    return () => {
+      stop();
+      watch.disconnect();
+      fine.removeEventListener('change', start);
+      reduce.removeEventListener('change', start);
+    };
+  }, []);
+
+  return (
+    <>
+      <div ref={layer} hidden aria-hidden className="pf-pointer pointer-events-none fixed inset-0 z-[55]" />
+      <canvas
+        ref={trail}
+        hidden
+        aria-hidden
+        style={{ color: 'var(--colors-accent-400)' }}
+        className="pointer-events-none fixed inset-0 z-[55] size-full"
+      />
+    </>
+  );
+}

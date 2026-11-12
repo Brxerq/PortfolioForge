@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { BUILTINS } from '@portfolioforge/engine';
 import { CheckField, TextField } from '@portfolioforge/ui';
-import { reencode, type Limits } from '../lib/image';
+import { forUpload, type Limits } from '../lib/image';
 import { uploadImage } from '../lib/site-api';
 import { useBuilder } from '../lib/store';
 
@@ -46,7 +46,7 @@ export function PictureField({
     setBusy(true);
     setProblem('');
     try {
-      const sent = await uploadImage(await reencode(file, limits));
+      const sent = await uploadImage(await forUpload(file, limits));
       if (!sent.ok) throw new Error(sent.message);
       const { path, width, height, bytes } = sent.upload;
       const id = path.replace(/^uploads\//, '').replace(/\.\w+$/, '');

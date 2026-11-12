@@ -1,10 +1,9 @@
 import path from 'node:path';
-import { inspectImage } from '../../../lib/image-bytes';
+import { MAX_BYTES, inspectImage } from '../../../lib/image-bytes';
 import { refuse } from '../../../lib/guard';
 import { hashName, uploadsDir, writeAtomic } from '../../../lib/site-files';
 
 export const dynamic = 'force-dynamic';
-const MAX_BYTES = 5_000_000;
 
 const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 

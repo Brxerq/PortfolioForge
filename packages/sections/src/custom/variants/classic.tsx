@@ -33,7 +33,7 @@ export default function Classic({ content, ctx }: VariantProps<CustomContent>) {
               <li key={i}>
                 <a
                   href={b.href}
-                  className="inline-flex items-center rounded-full border border-line px-3 py-1.5 text-sm no-underline hover:bg-muted"
+                  className="pf-btn inline-flex items-center rounded-full border border-line px-3 py-1.5 text-sm no-underline hover:bg-muted"
                   {...(b.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 >
                   {b.label}

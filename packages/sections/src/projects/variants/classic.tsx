@@ -17,7 +17,21 @@ export default function Classic({ content, ctx }: VariantProps<ProjectsContent>)
             {...picture}
             className="site-shot absolute inset-0 -z-[1] size-full object-cover object-top"
           />
-        ) : null
+        ) : null,
+        // A reference to nothing draws nothing, and must not leave an empty button.
+        gallery: (project.gallery ?? [])
+          .filter((image) => image.asset.startsWith('builtin:') || image.asset in ctx.assets)
+          .map((image) => ({
+            thumb: <Picture image={image} {...picture} className="!size-full object-cover" />,
+            full: (
+              <Picture
+                image={image}
+                {...picture}
+                fallbackAlt={`Picture of ${project.title}`}
+                className="h-auto max-h-[85vh] w-[min(64rem,90vw)] rounded-md object-contain"
+              />
+            )
+          }))
       }))}
     />
   );

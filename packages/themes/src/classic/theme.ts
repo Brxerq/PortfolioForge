@@ -1,6 +1,6 @@
 import { contrast } from '../contrast';
 import type { ColorTokens, Palette, Theme } from '../types';
-import { mix, paletteCss, PALETTES, type Palette as ClassicPalette } from './palettes';
+import { mix, paletteCss, PALETTES, ramp, type Palette as ClassicPalette } from './palettes';
 import { StripeSeparator } from './separator';
 import { ClassicShell } from './shell';
 
@@ -92,6 +92,53 @@ function tokens(p: ClassicPalette, mode: 'light' | 'dark'): ColorTokens {
   };
 }
 
+/**
+ * A Classic palette from two colours: `base` tints the page, `accent` is the brand colour.
+ * Text and link colours are moved toward black or white until they pass AA, like the ported palettes.
+ */
+export function customClassicPalette(base: string, accent: string): ClassicPalette {
+  // The schema also allows #abc; the mixer needs #aabbcc.
+  const long = (hex: string) =>
+    (hex.length === 4 ? '#' + [...hex.slice(1)].map((c) => c + c).join('') : hex).toLowerCase();
+  base = long(base);
+  accent = long(accent);
+  const lightBg = mix(base, '#ffffff', 0.94);
+  const darkBg = mix(base, '#000000', 0.86);
+  const light = {
+    background: lightBg,
+    foreground: readable(mix(base, '#000000', 0.86), '#000000', 7, lightBg),
+    border: mix(base, '#ffffff', 0.72),
+    muted: mix(base, '#ffffff', 0.86),
+    mutedForeground: readable(mix(base, '#000000', 0.55), '#000000', 4.5, lightBg, mix(base, '#ffffff', 0.86)),
+    popover: lightBg,
+    popoverForeground: readable(mix(base, '#000000', 0.86), '#000000', 7, lightBg),
+    info: readable('#d97706', '#000000', 3, lightBg),
+    link: readable(accent, '#000000', 4.5, lightBg),
+    linkHover: readable(mix(accent, '#000000', 0.3), '#000000', 4.5, lightBg)
+  };
+  const dark = {
+    background: darkBg,
+    foreground: readable(mix(base, '#ffffff', 0.9), '#ffffff', 7, darkBg),
+    border: mix(base, '#000000', 0.6),
+    muted: mix(base, '#000000', 0.74),
+    mutedForeground: readable(mix(base, '#ffffff', 0.6), '#ffffff', 4.5, darkBg, mix(base, '#000000', 0.74)),
+    popover: mix(base, '#000000', 0.8),
+    popoverForeground: readable(mix(base, '#ffffff', 0.9), '#ffffff', 7, darkBg),
+    info: readable('#fbbf24', '#ffffff', 3, darkBg),
+    link: readable(accent, '#ffffff', 4.5, darkBg, mix(base, '#000000', 0.8)),
+    linkHover: readable(mix(accent, '#ffffff', 0.3), '#ffffff', 4.5, darkBg)
+  };
+  return {
+    id: 'custom',
+    name: 'Own colours',
+    source: 'look.palette',
+    note: 'Built from the two colours in the config.',
+    accent: ramp(accent, lightBg, darkBg),
+    light,
+    dark
+  };
+}
+
 /** Clean framed column with hatch rails and stripe dividers. */
 export const classic: Theme = {
   id: 'classic',
@@ -113,6 +160,13 @@ export const classic: Theme = {
   },
   // Every palette's rules, so a visitor can switch without a reload.
   css: PALETTES.map(paletteCss).join(''),
+  customPalette: (base, accent) => {
+    const p = customClassicPalette(base, accent);
+    return {
+      palette: { id: 'custom', label: p.name, light: tokens(p, 'light'), dark: tokens(p, 'dark') },
+      css: paletteCss(p)
+    };
+  },
   Shell: ClassicShell,
   Divider: StripeSeparator,
   // The social links, the overview and the activity graph share one frame, with no stripe between them.

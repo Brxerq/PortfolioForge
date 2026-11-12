@@ -1,4 +1,4 @@
-import type { Look, PortfolioConfig } from '@portfolioforge/schema';
+import { STYLE_OPTIONS, STYLE_PARTS, type Look, type PortfolioConfig } from '@portfolioforge/schema';
 import { COLOR_TOKENS, getTheme, type ColorTokens, type Palette } from '@portfolioforge/themes';
 
 const RADIUS: Record<Look['radius'], [string, string, string]> = {
@@ -15,12 +15,19 @@ const STATIC_TOKENS = `--font-heading:ui-sans-serif,system-ui,-apple-system,'Seg
 
 const colorBlock = (t: ColorTokens) => COLOR_TOKENS.map((k) => `--${k}:${t[k]}`).join(';');
 
-/** The palette a config names, or the theme's default for a custom or unknown one. */
+/** The theme's palette built from the user's own colours, when the config asks for one and the theme can. */
+function customPalette(config: PortfolioConfig) {
+  const { palette } = config.look;
+  if (typeof palette === 'string') return undefined;
+  return getTheme(config.look.theme).customPalette?.(palette.base, palette.accent);
+}
+
+/** The palette a config names, or the theme's default for an unknown one. */
 export function resolvePalette(config: PortfolioConfig): Palette {
   const theme = getTheme(config.look.theme);
   const { palette } = config.look;
-  // shortcut: custom palettes render with the theme default until the OKLCH generator lands in phase 4.
-  return (typeof palette === 'string' && theme.palettes.find((p) => p.id === palette)) || theme.palettes[0];
+  if (typeof palette !== 'string') return customPalette(config)?.palette ?? theme.palettes[0];
+  return theme.palettes.find((p) => p.id === palette) || theme.palettes[0];
 }
 
 /**
@@ -38,7 +45,8 @@ export function buildTokenCss(config: PortfolioConfig): string {
     `:root{${STATIC_TOKENS};${shape};${colorBlock(p.light)};color-scheme:light}` +
     `:root[data-mode='dark']{${colorBlock(p.dark)};color-scheme:dark}` +
     `@media (prefers-color-scheme:dark){:root:not([data-mode]){${colorBlock(p.dark)};color-scheme:dark}}` +
-    (theme.css ?? '')
+    (theme.css ?? '') +
+    (customPalette(config)?.css ?? '')
   );
 }
 
@@ -51,6 +59,17 @@ export function htmlAttributes(config: PortfolioConfig) {
     'data-palette': resolvePalette(config).id,
     'data-fonts': look.fonts,
     'data-motion': look.motion,
+    'data-radius': look.radius,
+    'data-density': look.density,
+    'data-pointer': config.decor.pointer.variant,
+    // Every part is always set (default = first option), so a preview that reuses <html> never keeps a stale one.
+    ...Object.fromEntries(
+      STYLE_PARTS.map((part) => [
+        // HTML lowercases attribute names, so avatarRing becomes data-avatar-ring.
+        `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+        look.style?.[part] ?? STYLE_OPTIONS[part][0]
+      ])
+    ),
     ...(look.mode === 'system' ? {} : { 'data-mode': look.mode })
   };
 }

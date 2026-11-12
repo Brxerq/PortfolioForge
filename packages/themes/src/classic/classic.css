@@ -1055,3 +1055,397 @@ html[data-fonts='grotesk'] {
 html[data-fonts='mono'] {
   --font-inter: 'JetBrains Mono', ui-monospace, monospace;
 }
+
+/*
+ * Swappable parts (look.style, schema v3). The page sets one data-* attribute per part on <html>;
+ * the first option of each list is the look above, so it needs no rule here.
+ */
+
+/* Avatar shape: the hero photo (.pf-avatar) and the top-bar ring. Children use rounded-[inherit]. */
+html[data-avatar='rounded'] :is(.pf-avatar, .avatar-ring) {
+  border-radius: 28%;
+}
+html[data-avatar='square'] :is(.pf-avatar, .avatar-ring) {
+  border-radius: 0.125rem;
+}
+html[data-avatar='blob'] :is(.pf-avatar, .avatar-ring) {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+}
+/*
+ * The hexagon clips the picture, not the link around it, so the link's focus outline is never cut off.
+ * Its ring is a drop shadow, which follows the clipped shape; a box shadow would draw a square.
+ */
+html[data-avatar='hexagon'] :is(.pf-avatar, .avatar-ring) {
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-avatar='hexagon'] .pf-avatar > *,
+html[data-avatar='hexagon'] .avatar-ring > :not(span) {
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+html[data-avatar='hexagon']:not([data-avatar-ring='none']) :is(.pf-avatar, .avatar-ring) {
+  filter: drop-shadow(1.5px 0 0 var(--colors-accent-400)) drop-shadow(-1.5px 0 0 var(--colors-accent-400))
+    drop-shadow(0 1.5px 0 var(--colors-accent-400)) drop-shadow(0 -1.5px 0 var(--colors-accent-400));
+}
+html[data-avatar='hexagon'][data-avatar-ring='glow'] :is(.pf-avatar, .avatar-ring) {
+  filter: drop-shadow(0 0 0.375rem var(--colors-accent-400));
+}
+
+/* Avatar ring. The spinning line is drawn with a round mask, so other shapes fall back to a solid line. */
+html:not([data-avatar='circle']) .avatar-ring :is(.avatar-ring-line, .avatar-ring-glow),
+html:not([data-avatar-ring='spin']) .avatar-ring :is(.avatar-ring-line, .avatar-ring-glow) {
+  display: none;
+}
+html:not([data-avatar='circle'], [data-avatar='hexagon'])[data-avatar-ring='spin'] :is(.pf-avatar, .avatar-ring),
+html:not([data-avatar='hexagon'])[data-avatar-ring='solid'] :is(.pf-avatar, .avatar-ring) {
+  box-shadow: 0 0 0 2px var(--colors-accent-400);
+}
+html:not([data-avatar='hexagon'])[data-avatar-ring='glow'] :is(.pf-avatar, .avatar-ring) {
+  box-shadow:
+    0 0 0 1px var(--colors-accent-400),
+    0 0 1rem color-mix(in oklab, var(--colors-accent-400) 55%, transparent);
+}
+/* Dashed is a pseudo-element, not an outline, so the keyboard focus outline stays free. */
+html:not([data-avatar='hexagon'])[data-avatar-ring='dashed'] :is(.pf-avatar, .avatar-ring) {
+  box-shadow: none;
+}
+html:not([data-avatar='hexagon'])[data-avatar-ring='dashed'] :is(.pf-avatar, .avatar-ring)::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px dashed var(--colors-accent-400);
+  border-radius: inherit;
+  pointer-events: none;
+}
+html[data-avatar-ring='none'] .avatar-ring {
+  box-shadow: none;
+}
+
+/* Buttons (.pf-btn: hero buttons, Show more, custom section buttons, contact Send). */
+html[data-button='solid'] [data-classic] .pf-btn {
+  color: var(--background);
+  background: var(--foreground);
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-button='outline'] [data-classic] .pf-btn {
+  color: var(--foreground);
+  background: transparent;
+  border: 1.5px solid var(--foreground);
+  box-shadow: none;
+}
+html[data-button='soft'] [data-classic] .pf-btn {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--colors-accent-400) 18%, var(--background));
+  border-color: transparent;
+  border-radius: 999px;
+  box-shadow: none;
+}
+html[data-button='brutal'] [data-classic] .pf-btn {
+  color: var(--foreground);
+  background: var(--background);
+  border: 2px solid var(--foreground);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--foreground);
+}
+
+/* Button hover. "sheen" is the light sweep above; every other choice turns the sweep off. */
+html:not([data-button-hover='sheen']) [data-classic] .pf-btn::after {
+  display: none;
+}
+@media (hover: hover) {
+  html[data-button-hover='glow'] [data-classic] .pf-btn:hover {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--colors-accent-400) 35%, transparent),
+      0 0 1.25rem color-mix(in srgb, var(--colors-accent-400) 45%, transparent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:is([data-button-hover='lift'], [data-button-hover='grow']) [data-classic] .pf-btn {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  html[data-button-hover='lift'] [data-classic] .pf-btn:hover {
+    transform: translateY(-2px);
+  }
+  html[data-button-hover='grow'] [data-classic] .pf-btn:hover {
+    transform: scale(1.05);
+  }
+}
+
+/* Icon hover: an icon that is the direct child of a link or button moves when that control is hovered. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-icon-hover='bounce'] [data-classic] :is(a, button):hover > svg {
+    animation: pf-icon-bounce 420ms ease-out;
+  }
+  html[data-icon-hover='spin'] [data-classic] :is(a, button):hover > svg {
+    animation: pf-icon-spin 500ms ease-out;
+  }
+  html[data-icon-hover='wiggle'] [data-classic] :is(a, button):hover > svg {
+    animation: pf-icon-wiggle 400ms ease-in-out;
+  }
+  html[data-icon-hover='pop'] [data-classic] :is(a, button) > svg {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  html[data-icon-hover='pop'] [data-classic] :is(a, button):hover > svg {
+    transform: scale(1.25);
+  }
+}
+@keyframes pf-icon-bounce {
+  40% {
+    transform: translateY(-4px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+@keyframes pf-icon-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pf-icon-wiggle {
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+/* Cards: each section's panel. "lines" is the open frame above. */
+html[data-card='bordered'] [data-classic] [data-slot='panel'] {
+  margin: 0.75rem 0.5rem;
+  border: 1.5px solid color-mix(in oklab, var(--colors-accent-400) 45%, var(--line));
+  border-radius: 0.75rem;
+}
+html[data-card='shadow'] [data-classic] [data-slot='panel'] {
+  border-color: transparent;
+  border-radius: 0.75rem;
+  background: var(--background);
+  box-shadow: 0 0.75rem 2rem -1rem rgb(0 0 0 / 0.45);
+}
+html[data-card='glass'] [data-classic] [data-slot='panel'] {
+  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--background) 60%, transparent);
+  backdrop-filter: blur(8px);
+}
+html[data-card='plain'] [data-classic] [data-slot='panel'] {
+  border-color: transparent;
+}
+html:not([data-card='lines']) [data-classic] [data-slot='panel']::before,
+html:not([data-card='lines']) [data-classic] [data-slot='panel']::after {
+  display: none;
+}
+
+/* Tags. "mono" is the glass chip above. */
+html[data-tag='pill'] [data-classic] [data-slot='tag'] {
+  border-radius: 999px;
+}
+html[data-tag='outline'] [data-classic] [data-slot='tag'] {
+  background: transparent;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+html[data-tag='solid'] [data-classic] [data-slot='tag'] {
+  color: var(--background);
+  background: var(--foreground);
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-tag='plain'] [data-classic] [data-slot='tag'] {
+  padding-inline: 0;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Section titles. "classic" has the 01, 02 index at the right end. */
+html:not([data-title='classic']) [data-classic] .site-frame [data-slot='panel-header']::before {
+  content: none;
+}
+html[data-title='underline'] [data-classic] [data-slot='panel-title'] {
+  text-decoration: underline 3px var(--colors-accent-400);
+  text-underline-offset: 0.3em;
+}
+html[data-title='bar'] [data-classic] [data-slot='panel-title'] {
+  border-inline-start: 4px solid var(--colors-accent-400);
+  padding-inline-start: 0.625rem;
+}
+html[data-title='highlight'] [data-classic] [data-slot='panel-title'] {
+  padding-inline: 0.25rem;
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--colors-accent-400) 40%, transparent) 58%);
+}
+
+/* Entrance animation for content that scrolls into view. "fade" is classic-reveal above. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-entrance='slide'] [data-classic] [data-seen] {
+    animation-name: pf-enter-slide;
+    animation-duration: 360ms;
+  }
+  html[data-entrance='zoom'] [data-classic] [data-seen] {
+    animation-name: pf-enter-zoom;
+    animation-duration: 320ms;
+  }
+  html[data-entrance='blur'] [data-classic] [data-seen] {
+    animation-name: pf-enter-blur;
+    animation-duration: 420ms;
+  }
+  html[data-entrance='none'] [data-classic] [data-wait] {
+    opacity: 1;
+  }
+  html[data-entrance='none'] [data-classic] [data-seen] {
+    animation: none;
+  }
+}
+@keyframes pf-enter-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+@keyframes pf-enter-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes pf-enter-blur {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+/* Grid squares: the nodes where stripe edges meet the column lines. "square" is the 7px pixel above. */
+html[data-nodes='dot'] [data-classic] .stripe-divider::after,
+html[data-nodes='dot'] [data-classic] .rail-nodes {
+  --n: radial-gradient(circle, var(--amber) 2.6px, transparent 3.1px);
+}
+html[data-nodes='ring'] [data-classic] .stripe-divider::after,
+html[data-nodes='ring'] [data-classic] .rail-nodes {
+  --n: radial-gradient(circle, transparent 1.6px, var(--amber) 2px 3px, transparent 3.4px);
+}
+html[data-nodes='plus'] [data-classic] .stripe-divider::after,
+html[data-nodes='plus'] [data-classic] .rail-nodes {
+  background:
+    var(--n) left 0 top 2.75px / 7px 1.5px no-repeat,
+    var(--n) left 2.75px top 0 / 1.5px 7px no-repeat,
+    var(--n) right 0 top 2.75px / 7px 1.5px no-repeat,
+    var(--n) right 2.75px top 0 / 1.5px 7px no-repeat,
+    var(--n) left 0 bottom 2.75px / 7px 1.5px no-repeat,
+    var(--n) left 2.75px bottom 0 / 1.5px 7px no-repeat,
+    var(--n) right 0 bottom 2.75px / 7px 1.5px no-repeat,
+    var(--n) right 2.75px bottom 0 / 1.5px 7px no-repeat;
+}
+html[data-nodes='none'] [data-classic] .stripe-divider::after,
+html[data-nodes='none'] [data-classic] .rail-nodes {
+  display: none;
+}
+
+/* Page background. "wash" is the hero's light above. */
+html[data-background='flat'] [data-classic] {
+  background-image: none;
+}
+html[data-background='gradient'] [data-classic] {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--colors-accent-400) 16%, transparent),
+    transparent 40rem
+  );
+}
+html[data-background='aurora'] [data-classic] {
+  background-image:
+    radial-gradient(
+      40rem 22rem at 15% -4rem,
+      color-mix(in oklab, var(--colors-accent-400) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(36rem 20rem at 85% 2rem, color-mix(in oklab, var(--info) 18%, transparent), transparent 70%);
+}
+html[data-background='horizon'] [data-classic] {
+  background-image: radial-gradient(70rem 30rem at 50% 100%, var(--wash), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Explicit "off" choices: no hover ring on buttons; a title with nothing added (its index is removed above). */
+html[data-button-hover='none'] [data-classic] .pf-btn:hover {
+  --prism-ring: transparent;
+}
+html[data-title='plain'] [data-classic] [data-slot='panel-title'] {
+  text-decoration: none;
+}
+
+/* Moving background (look.style.canvas): drawn by canvas-fx.tsx. Listed here so every option has a rule. */
+html:is([data-canvas='particles'], [data-canvas='stars'], [data-canvas='waves'], [data-canvas='rain'])
+  [data-classic]
+  .site-frame {
+  /* The column stays readable over the moving layer. */
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+}
+
+/* Cursor effects (decor.pointer): pointer-fx.tsx sets --px and --py on <html>. */
+.pf-pointer[data-kind='spotlight'] {
+  background: radial-gradient(
+    18rem circle at var(--px, -50rem) var(--py, -50rem),
+    color-mix(in srgb, var(--colors-accent-400) 14%, transparent),
+    transparent 70%
+  );
+}
+.pf-pointer[data-kind='crosshair'] {
+  --c: color-mix(in srgb, var(--colors-accent-400) 35%, transparent);
+  background:
+    linear-gradient(var(--c), var(--c)) var(--px, -10rem) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 var(--py, -10rem) / 100% 1px no-repeat;
+}
+html[data-pointer='magnetic'] [data-classic] :is(.pf-btn, a:has(> svg:only-child)) {
+  transition: translate 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+html[data-pointer='trail'] [data-classic] {
+  /* The trail is a canvas (pointer-fx.tsx); nothing to style on the page. */
+  --pointer-trail: 1;
+}
+
+/* Corner radius (look.radius). "soft" is Classic's own rounded-md. :where keeps the part styles above in charge. */
+html[data-radius='sharp'] [data-classic] :where(.pf-btn, [data-slot='tag'], .prism) {
+  border-radius: 0;
+}
+html[data-radius='round'] [data-classic] :where(.pf-btn, [data-slot='tag'], .prism) {
+  border-radius: 0.875rem;
+}
+html[data-radius='pill'] [data-classic] :where(.pf-btn, [data-slot='tag'], .prism) {
+  border-radius: 999px;
+}
+
+/* Spacing (look.density). "comfortable" is Classic's own. */
+html[data-density='compact'] [data-classic] .site-frame {
+  --separator-height: 0.75rem;
+}
+html[data-density='compact'] [data-classic] [data-slot='panel-body'] {
+  padding: 0.625rem 0.75rem;
+}
+html[data-density='airy'] [data-classic] .site-frame {
+  --separator-height: 3.5rem;
+}
+html[data-density='airy'] [data-classic] [data-slot='panel-body'] {
+  padding: 1.75rem 1.5rem;
+}
+
+/* Motion "lively": bigger, slower entrances. "subtle" is the default above; "none" is in page.css. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='lively'] [data-classic] [data-seen] {
+    animation-duration: 560ms;
+  }
+  html[data-motion='lively'][data-entrance='fade'] [data-classic] [data-seen] {
+    animation-name: pf-enter-lively;
+  }
+  html[data-motion='lively'] [data-classic] .pf-btn:hover {
+    transition-duration: 260ms;
+  }
+}
+@keyframes pf-enter-lively {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.98);
+  }
+}

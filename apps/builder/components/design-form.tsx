@@ -1,11 +1,28 @@
 'use client';
 import { useId } from 'react';
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import { STYLE_OPTIONS, STYLE_PARTS, type PortfolioConfig, type StylePart } from '@portfolioforge/schema';
 import { getTheme } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
+import { applyPreset, PRESETS } from '../lib/presets';
 import type { Store } from '../lib/store';
 
 type Props = { config: PortfolioConfig; store: Store };
+
+const PART_LABELS: Record<StylePart, string> = {
+  avatar: 'Avatar shape',
+  avatarRing: 'Avatar ring',
+  button: 'Buttons',
+  buttonHover: 'Button hover',
+  iconHover: 'Icon hover',
+  card: 'Cards',
+  tag: 'Tags',
+  title: 'Section titles',
+  entrance: 'Entrance animation',
+  nodes: 'Grid squares',
+  background: 'Page background',
+  canvas: 'Moving background'
+};
+const optionLabel = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
 
 /** Colours, motion and decoration. Only controls the current theme draws are shown. */
 export function DesignForm({ config, store }: Props) {
@@ -21,6 +38,20 @@ export function DesignForm({ config, store }: Props) {
   return (
     <div className="pf-form">
       <h2>Design</h2>
+      <FieldGroup legend="Ready-made looks">
+        <div className="pf-chips">
+          {PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="pf-chip"
+              onClick={() => store.change(`preset:${p.id}`, (c) => applyPreset(c, p))}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </FieldGroup>
       <FieldGroup legend="Colours">
         <div className="pf-swatches">
           {theme.palettes.map((p) => (
@@ -36,6 +67,39 @@ export function DesignForm({ config, store }: Props) {
             />
           ))}
         </div>
+        <CheckField
+          label="Own colours"
+          checked={typeof look.palette !== 'string'}
+          onChange={(on) =>
+            setLook('palette', {
+              palette: on
+                ? { kind: 'custom', base: '#64748b', accent: theme.palettes[0].light.accent }
+                : theme.palettes[0].id
+            })
+          }
+        />
+        {typeof look.palette !== 'string' && (
+          <div className="pf-color-row">
+            <ColorField
+              label="Page tint"
+              value={look.palette.base}
+              onChange={(base) =>
+                setLook('palette-base', {
+                  palette: { ...(look.palette as { kind: 'custom'; base: string; accent: string }), base }
+                })
+              }
+            />
+            <ColorField
+              label="Accent"
+              value={look.palette.accent}
+              onChange={(accent) =>
+                setLook('palette-accent', {
+                  palette: { ...(look.palette as { kind: 'custom'; base: string; accent: string }), accent }
+                })
+              }
+            />
+          </div>
+        )}
         <Choice
           label="Mode"
           value={look.mode}
@@ -56,6 +120,56 @@ export function DesignForm({ config, store }: Props) {
           options={{ narrow: 'Narrow', standard: 'Standard', wide: 'Wide' }}
           onChange={(width) => setLook('width', { width })}
         />
+      </FieldGroup>
+      <FieldGroup legend="Shape and motion">
+        <Chips
+          label="Corners"
+          value={look.radius}
+          options={['sharp', 'soft', 'round', 'pill']}
+          onChange={(radius) => setLook('radius', { radius: radius as PortfolioConfig['look']['radius'] })}
+        />
+        <Chips
+          label="Spacing"
+          value={look.density}
+          options={['compact', 'comfortable', 'airy']}
+          onChange={(density) => setLook('density', { density: density as PortfolioConfig['look']['density'] })}
+        />
+        <Chips
+          label="Motion"
+          value={look.motion}
+          options={['none', 'subtle', 'lively']}
+          onChange={(motion) => setLook('motion', { motion: motion as PortfolioConfig['look']['motion'] })}
+        />
+        <Chips
+          label="Cursor effect"
+          value={decor.pointer.variant}
+          options={['none', 'spotlight', 'crosshair', 'magnetic', 'trail']}
+          onChange={(variant) =>
+            store.change('pointer', (c) => ({
+              ...c,
+              decor: {
+                ...c.decor,
+                pointer: { ...c.decor.pointer, variant: variant as PortfolioConfig['decor']['pointer']['variant'] }
+              }
+            }))
+          }
+        />
+      </FieldGroup>
+      <FieldGroup legend="Parts">
+        {STYLE_PARTS.map((part) => (
+          <Chips
+            key={part}
+            label={PART_LABELS[part]}
+            value={look.style?.[part] ?? STYLE_OPTIONS[part][0]}
+            options={STYLE_OPTIONS[part]}
+            onChange={(v) =>
+              store.change(`style:${part}`, (c) => ({
+                ...c,
+                look: { ...c.look, style: { ...c.look.style, [part]: v } }
+              }))
+            }
+          />
+        ))}
       </FieldGroup>
       <FieldGroup legend="Grid lines">
         <Choice
@@ -133,6 +247,49 @@ function Choice<T extends string>({
           </option>
         ))}
       </select>
+    </div>
+  );
+}
+
+/** One row of toggle chips: every option stays visible, so the choice is one click. */
+function Chips({
+  label,
+  value,
+  options,
+  onChange
+}: {
+  label: string;
+  value: string;
+  options: readonly string[];
+  onChange: (v: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="pf-field" role="group" aria-labelledby={id}>
+      <span id={id} className="pf-label">
+        {label}
+      </span>
+      <div className="pf-chips">
+        {options.map((o) => (
+          <button key={o} type="button" className="pf-chip" aria-pressed={value === o} onClick={() => onChange(o)}>
+            {optionLabel(o)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A colour picker with its hex value beside it. The schema only takes #rrggbb, which the picker gives. */
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const id = useId();
+  return (
+    <div className="pf-field">
+      <label htmlFor={id}>{label}</label>
+      <span className="pf-color">
+        <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} />
+        <code>{value}</code>
+      </span>
     </div>
   );
 }

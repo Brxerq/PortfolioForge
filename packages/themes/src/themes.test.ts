@@ -23,3 +23,26 @@ for (const theme of Object.values(themes)) {
     }
   }
 }
+
+describe('Classic own colours', () => {
+  const build = themes.classic!.customPalette!;
+  // Pale, dark, saturated and grey inputs, plus the short #abc form.
+  const inputs: [string, string][] = [
+    ['#ffffff', '#ffff00'],
+    ['#000000', '#000080'],
+    ['#ff0000', '#00ff00'],
+    ['#64748b', '#2e5ce6'],
+    ['#abc', '#f0f']
+  ];
+  for (const [base, accent] of inputs) {
+    for (const mode of ['light', 'dark'] as const) {
+      it.each(CONTRAST_PAIRS)(`${base}/${accent} ${mode}: %s on %s passes %d:1`, (fg, bg, min) => {
+        const t = build(base, accent).palette[mode];
+        expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(min);
+      });
+    }
+  }
+  it('writes rules for data-palette="custom"', () => {
+    expect(build('#64748b', '#2e5ce6').css).toContain("html[data-palette='custom']");
+  });
+});

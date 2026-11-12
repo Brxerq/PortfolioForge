@@ -48,7 +48,7 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
       path: 'look.theme',
       message: `Theme "${look.theme}" is not built yet. Use one of: ${Object.keys(themes).join(', ')}`
     });
-  else if (typeof look.palette !== 'string' || !theme.palettes.some((p) => p.id === look.palette))
+  else if (typeof look.palette === 'string' ? !theme.palettes.some((p) => p.id === look.palette) : !theme.customPalette)
     issues.push({
       path: 'look.palette',
       message: `Use one of the ${theme.id} palettes: ${theme.palettes.map((p) => p.id).join(', ')}`
@@ -149,7 +149,7 @@ export function Page({
               assets={config.assets}
               basePath={basePath}
               fallbackAlt=""
-              className={config.site.logo ? 'size-8 object-contain' : 'size-8 rounded-full object-cover'}
+              className={config.site.logo ? 'size-8 object-contain' : 'size-8 rounded-[inherit] object-cover'}
               eager
             />
           )

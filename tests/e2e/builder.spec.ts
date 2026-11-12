@@ -55,6 +55,45 @@ for (const mode of ['light', 'dark'] as const) {
   });
 }
 
+// Each ready-made look changes many parts at once; check that none of them breaks contrast or names.
+for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`ready-made look ${preset} applies and passes axe, ${colorScheme}`, async ({ page, isMobile }) => {
+      await page.emulateMedia({ colorScheme });
+      await open(page);
+      await showPane(page, isMobile, 'Sections');
+      await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+      await showPane(page, isMobile, 'Edit');
+      await page.getByRole('group', { name: 'Ready-made looks' }).getByRole('button', { name: preset }).click();
+      await expect(preview(page).locator('html')).not.toHaveAttribute('data-avatar', 'circle');
+      // On a phone the preview is hidden while editing; axe must see it.
+      await showPane(page, isMobile, 'Preview');
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(result.violations).toEqual([]);
+    });
+  }
+}
+
+test('own colours, moving background and cursor effect reach the preview and still save', async ({
+  page,
+  isMobile
+}) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  await page.getByLabel('Own colours', { exact: true }).check();
+  await page.getByLabel('Accent', { exact: true }).fill('#22c55e');
+  await page.getByRole('group', { name: 'Moving background' }).getByRole('button', { name: 'Stars' }).click();
+  await page.getByRole('group', { name: 'Cursor effect' }).getByRole('button', { name: 'Spotlight' }).click();
+  const html = preview(page).locator('html');
+  await expect(html).toHaveAttribute('data-palette', 'custom');
+  await expect(html).toHaveAttribute('data-canvas', 'stars');
+  await expect(html).toHaveAttribute('data-pointer', 'spotlight');
+  await expect(page.getByText('Not saved: fix the problems')).toHaveCount(0);
+});
+
 test('no part of the builder is wider than its pane', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop widths only.');
   await open(page);
@@ -65,18 +104,20 @@ test('no part of the builder is wider than its pane', async ({ page, isMobile })
     await page.setViewportSize({ width, height: 800 });
     for (let i = 0; i < (await steps.count()); i++) {
       await steps.nth(i).click();
-      const sizes = await page.evaluate(() => {
-        const pane = document.querySelector('.pf-inspector')!;
-        const doc = document.documentElement;
-        // Also catch content clipped by an inner box: no visible child may end past the pane's right edge.
-        const right = pane.getBoundingClientRect().right + 1;
-        const past = [...pane.querySelectorAll('*')].filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.width > 1 && r.right > right;
-        }).length;
-        return { doc: doc.scrollWidth - doc.clientWidth, pane: pane.scrollWidth - pane.clientWidth, past };
-      });
-      expect(sizes, `width ${width}, step ${i}`).toEqual({ doc: 0, pane: 0, past: 0 });
+      // Polled: right after a click the pane can be mid-render for a frame.
+      const measure = () =>
+        page.evaluate(() => {
+          const pane = document.querySelector('.pf-inspector')!;
+          const doc = document.documentElement;
+          // Also catch content clipped by an inner box: no visible child may end past the pane's right edge.
+          const right = pane.getBoundingClientRect().right + 1;
+          const past = [...pane.querySelectorAll('*')].filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 1 && r.right > right;
+          }).length;
+          return { doc: doc.scrollWidth - doc.clientWidth, pane: pane.scrollWidth - pane.clientWidth, past };
+        });
+      await expect.poll(measure, { message: `width ${width}, step ${i}` }).toEqual({ doc: 0, pane: 0, past: 0 });
     }
   }
 });
@@ -219,6 +260,22 @@ test('save to site writes a checked config and load reads it back', async ({ pag
   const served = await request.get(`/uploads/${file}`);
   expect(served.headers()['content-type']).toBe('image/webp');
   expect((await request.get('/uploads/not-a-real-name.webp')).status()).toBe(404);
+
+  // A GIF is stored byte for byte, so an animated one keeps moving.
+  const GIF = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64');
+  await page.getByLabel('Upload a picture').setInputFiles({ name: 'move.gif', mimeType: 'image/gif', buffer: GIF });
+  // The new picture's empty alt field takes the focus once it is there.
+  await expect(page.getByLabel('Alt text')).toHaveValue('');
+  await expect(page.getByLabel('Alt text')).toBeFocused();
+  await page.getByLabel('Alt text').fill('A moving dot');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  await page.getByRole('button', { name: 'Save to site' }).click();
+  await expect.poll(() => fs.readdirSync(uploads).find((f) => f.endsWith('.gif')) ?? '').toMatch(/\.gif$/);
+  const gif = fs.readdirSync(uploads).find((f) => f.endsWith('.gif'))!;
+  expect(fs.readFileSync(path.join(uploads, gif)).equals(GIF)).toBe(true);
+  expect((await request.get(`/uploads/${gif}`)).headers()['content-type']).toBe('image/gif');
+  // The button is off while a save runs; wait so the next click counts.
+  await expect(page.getByRole('button', { name: 'Save to site' })).toBeEnabled();
 
   // A picture the page stops using does not stay in the folder.
   await page.getByLabel('Avatar').selectOption('');
