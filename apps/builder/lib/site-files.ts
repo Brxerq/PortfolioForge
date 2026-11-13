@@ -32,13 +32,14 @@ async function busyRetry<T>(run: () => Promise<T>): Promise<T> {
 }
 
 /** Write to a side file, then rename, so a crash never leaves half a file. */
-export function writeAtomic(file: string, data: string | Uint8Array): Promise<void> {
+export function writeAtomic(file: string, data: string | Uint8Array, mode?: number): Promise<void> {
   const run = queue.then(async () => {
     await mkdir(path.dirname(file), { recursive: true });
     const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
     try {
       // A write that fails half way (disk full) must not leave the side file behind either.
-      await writeFile(tmp, data);
+      // `mode` is set when the side file is made, so the file is never readable by others, not even briefly.
+      await writeFile(tmp, data, { mode });
       await busyRetry(() => rename(tmp, file));
     } catch (error) {
       await rm(tmp, { force: true });

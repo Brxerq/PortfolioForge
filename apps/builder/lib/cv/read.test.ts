@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { docxText, pdfText } from './read';
 
@@ -20,6 +21,12 @@ describe('CV file text', () => {
 
   it('reads the paragraphs of a .docx, with tabs and entities', () => {
     expect(docxText(fixture('cv.docx')).split('\n')).toEqual([...LINES, 'Tools:\tReact & TypeScript']);
+  });
+
+  it('keeps a character reference past the last code point as written, without throwing', () => {
+    const xml = '<w:document><w:p><w:t>A&#x110000;B&#99999999;C&#65;</w:t></w:p></w:document>';
+    const docx = zipSync({ 'word/document.xml': strToU8(xml) });
+    expect(docxText(docx)).toBe('A&#x110000;B&#99999999;CA');
   });
 
   it('refuses bytes that are not a .docx', () => {

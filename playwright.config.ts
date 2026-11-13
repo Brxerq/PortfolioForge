@@ -42,7 +42,8 @@ export default defineConfig({
         PF_EXPORT_DIR: path.resolve('test-results', 'export'),
         PF_AI_FAKE: '1'
       },
-      reuseExistingServer: !process.env.CI
+      // Never a builder started by hand: it would hold the real settings file and no fake provider.
+      reuseExistingServer: false
     }
   ],
   projects: [

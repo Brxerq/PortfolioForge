@@ -1,4 +1,4 @@
-import { chmod } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { providers, type Provider, type ProviderSettings } from './ai/providers';
@@ -10,11 +10,19 @@ import { readText, writeAtomic } from './site-files';
 // A key comes in once, to be saved. After that only this file's readers on the server see it: no route
 // returns it, and it is never logged or put in an error message.
 
+/** The repo root: the nearest folder up from where the builder runs that holds `pnpm-workspace.yaml`. */
+export function repoRoot(from = process.cwd()): string {
+  for (let dir = path.resolve(/*turbopackIgnore: true*/ from); ; dir = path.dirname(dir)) {
+    if (existsSync(path.join(dir, 'pnpm-workspace.yaml'))) return dir;
+    // No workspace above: the folder it runs in.
+    if (path.dirname(dir) === dir) return path.resolve(/*turbopackIgnore: true*/ from);
+  }
+}
+
 /** `.portfolioforge.local.json` in the repo root. Tests point PF_SETTINGS_FILE at a scratch file. */
 export const settingsFile = () =>
   path.resolve(
-    /*turbopackIgnore: true*/ process.env.PF_SETTINGS_FILE ??
-      path.join(process.cwd(), '..', '..', '.portfolioforge.local.json')
+    /*turbopackIgnore: true*/ process.env.PF_SETTINGS_FILE || path.join(repoRoot(), '.portfolioforge.local.json')
   );
 
 export const MODEL_OK = /^[\w.:-]{1,80}$/;
@@ -47,9 +55,8 @@ export async function readSettings(): Promise<Settings> {
 }
 
 export async function writeSettings(settings: Settings): Promise<void> {
-  await writeAtomic(settingsFile(), JSON.stringify(settings, null, 2) + '\n');
   // Keys are in it: on systems with file modes, only the owner may read it.
-  await chmod(settingsFile(), 0o600).catch(() => undefined);
+  await writeAtomic(settingsFile(), JSON.stringify(settings, null, 2) + '\n', 0o600);
 }
 
 /** The provider in use: the saved one while it is still on offer, else the first. */
@@ -64,9 +71,7 @@ export const providerSettings = (s: Settings, p: Provider): ProviderSettings => 
 
 /** The folder "Export" writes to. Tests point PF_EXPORT_DIR at a scratch folder. */
 export const exportDir = (s: Settings) =>
-  path.resolve(
-    /*turbopackIgnore: true*/ process.env.PF_EXPORT_DIR || s.exportDir || path.join(process.cwd(), '..', '..', 'export')
-  );
+  path.resolve(/*turbopackIgnore: true*/ process.env.PF_EXPORT_DIR || s.exportDir || path.join(repoRoot(), 'export'));
 
 export type PublicProvider = Pick<Provider, 'id' | 'label' | 'kind' | 'fields'> & {
   model: string;

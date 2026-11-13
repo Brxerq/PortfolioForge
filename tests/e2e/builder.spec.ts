@@ -868,7 +868,8 @@ test('an API key goes to the settings route once and is never kept in the browse
   // Without a key nothing can be sent, and the screen says why.
   await expect(ai.getByRole('button', { name: 'Send' })).toBeDisabled();
   await expect(ai.getByText('Add your API key first.')).toBeVisible();
-  const old = ai.getByRole('group', { name: 'API key from an older version' });
+  // The builder offers it at load, in its notices, before the AI helper is opened.
+  const old = page.getByRole('group', { name: 'API key from an older version' });
   await page.evaluate(() => sessionStorage.setItem('moved', '1'));
   await old.getByRole('button', { name: 'Move the key' }).click();
   await expect(old).toHaveCount(0);

@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,7 @@ import {
   providerSettings,
   publicSettings,
   readSettings,
+  repoRoot,
   settingsFile,
   writeSettings
 } from './settings';
@@ -210,22 +211,80 @@ describe('the key stays out of everything but the settings file', () => {
     expect(naming.map((f) => path.basename(f))).toEqual(['settings.ts']);
     const client = builder.filter((f) => /^'use client';/.test(readFileSync(f, 'utf8')));
     expect(client.length).toBeGreaterThan(5);
-    for (const f of client)
-      expect(readFileSync(f, 'utf8'), f).not.toMatch(
-        /import \{[^}]*\} from '[^']*\/(settings|ai\/server|ai\/providers)'/
-      );
+    // Any import that is not `import type`: named, default, namespace or side effect.
+    const serverImport =
+      /^import\s+(?!type\s)(?:[^;]*?\sfrom\s+)?'[^']*\/(settings|ai\/server|ai\/providers)(\/[^']*)?'/m;
+    for (const line of [
+      "import { readSettings } from '../lib/settings';",
+      "import * as settings from '../settings';",
+      "import settings from './lib/settings';",
+      "import '../lib/ai/server';",
+      "import { anthropic } from '../ai/providers/anthropic';"
+    ])
+      expect(line).toMatch(serverImport);
+    expect("import type { PublicSettings } from '../settings';").not.toMatch(serverImport);
+    for (const f of client) expect(readFileSync(f, 'utf8'), f).not.toMatch(serverImport);
   });
 
-  it('a built site, when there is one, does not hold a saved key', async () => {
-    // The author's own settings file, if this checkout has one: its keys must not be in apps/site/out.
-    vi.unstubAllEnvs();
-    const out = path.join(root, 'apps', 'site', 'out');
-    if (!existsSync(settingsFile()) || !existsSync(out)) return;
-    const keys = Object.values((await readSettings()).providers).flatMap((p) => (p.key ? [p.key] : []));
-    const files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
-    for (const e of files) {
-      const text = readFileSync(path.join(e.parentPath, e.name), 'latin1');
-      for (const key of keys) expect(text.includes(key), e.name).toBe(false);
-    }
+  /** The files under `folders` (those that exist) that hold any of `secrets`, and how many files were read. */
+  const holding = (folders: string[], secrets: string[]) => {
+    const files = folders
+      .filter((f) => existsSync(f))
+      .flatMap((f) =>
+        statSync(f).isFile()
+          ? [f]
+          : readdirSync(f, { recursive: true, withFileTypes: true })
+              .filter((e) => e.isFile())
+              .map((e) => path.join(e.parentPath, e.name))
+      );
+    const found = files.filter((file) => {
+      const text = readFileSync(file, 'latin1');
+      return secrets.some((s) => text.includes(s));
+    });
+    return { found, read: files.length };
+  };
+
+  it('the scan finds a key where there is one', () => {
+    writeFileSync(path.join(dir, 'page.js'), `const x = "${KEY}";`);
+    expect(holding([dir], [KEY]).found).toEqual([path.join(dir, 'page.js')]);
+  });
+
+  it('a key saved through the route is in the settings file only: not in the site, its build or the browser bundles', async () => {
+    expect((await put({ provider: 'openai', key: KEY })).status).toBe(200);
+    expect(readFileSync(settingsFile(), 'utf8')).toContain(KEY);
+    // The author's own saved keys too, when this checkout has a settings file.
+    const own = path.join(repoRoot(), '.portfolioforge.local.json');
+    const theirs = existsSync(own)
+      ? Object.values(JSON.parse(readFileSync(own, 'utf8')).providers ?? {}).flatMap((p) =>
+          typeof (p as { key?: unknown }).key === 'string' ? [(p as { key: string }).key] : []
+        )
+      : [];
+    const site = path.join(root, 'apps', 'site');
+    const { found, read } = holding(
+      [
+        path.join(site, 'portfolio.config.json'),
+        path.join(site, 'public'),
+        path.join(site, 'out'),
+        path.join(root, 'apps', 'builder', '.next', 'static')
+      ],
+      [KEY, ...theirs]
+    );
+    expect(read).toBeGreaterThan(0);
+    expect(found).toEqual([]);
+  });
+
+  it('the repo root is found from any folder inside it, and the file is written for its owner only', async () => {
+    expect(repoRoot(path.join(root, 'apps', 'builder', 'lib'))).toBe(root);
+    expect(repoRoot(root)).toBe(root);
+    await writeSettings({ providers: {} });
+    // Windows has no owner-only mode bits to check.
+    if (process.platform !== 'win32') expect(statSync(settingsFile()).mode & 0o777).toBe(0o600);
+  });
+
+  it('an empty PF_SETTINGS_FILE or PF_EXPORT_DIR is not used', () => {
+    vi.stubEnv('PF_SETTINGS_FILE', '');
+    vi.stubEnv('PF_EXPORT_DIR', '');
+    expect(settingsFile()).toBe(path.join(repoRoot(), '.portfolioforge.local.json'));
+    expect(exportDir({ providers: {} })).toBe(path.join(repoRoot(), 'export'));
   });
 });

@@ -28,11 +28,12 @@ export async function pdfText(bytes: Uint8Array): Promise<string> {
 
 const ENTITY: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const decode = (s: string) =>
-  s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, e: string) =>
-    e[0] === '#'
-      ? String.fromCodePoint(e[1]!.toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)))
-      : (ENTITY[e] ?? all)
-  );
+  s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, e: string) => {
+    if (e[0] !== '#') return ENTITY[e] ?? all;
+    const code = e[1]!.toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+    // A number past the last code point is not a character: keep it as written.
+    return code <= 0x10ffff ? String.fromCodePoint(code) : all;
+  });
 
 /** The text of a Word .docx file, one line per paragraph. Throws when the file is not a .docx. */
 export function docxText(bytes: Uint8Array): string {
