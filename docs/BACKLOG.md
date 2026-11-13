@@ -16,6 +16,10 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - Phase 5 gate (hero games): green at `29fbf4a` (see Phase 5). One e2e failure seen once, logged there as open.
 - Phase 6 gate (pixel-art pack): green at `ed62702` (see Phase 6).
 - After Phase 6: open Phase 1 "Not built yet" items. Done: duplicate a section.
+- Late fixes at `2575d1e` (all 8 checks pass, e2e 97): neutral first paint for games, Spark catcher pad by
+  keyboard, the game unit test now runs, the Classic hero avatar follows a new pick, site reads retry a busy
+  file. See Phase 5 and Phase 6. Gate runs there: e2e 3 in a row, 97 passed each; builder spec
+  `--repeat-each=3`: 258 passed, no flaky.
 - Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Its kind,
   "awards", was also the example kind in `AGENTS.md` then. The recipe changed after the proof (kind list step,
   look-at-it step, theme recipe) and was not proven again. Two proof
