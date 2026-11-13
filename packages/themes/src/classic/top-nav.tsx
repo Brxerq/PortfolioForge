@@ -51,8 +51,8 @@ export default function TopNav({
       <div
         className={cn(
           'screen-line-top screen-line-bottom mx-auto flex h-[var(--header-height)] items-center gap-2 border-x border-line screen-line-bottom-border screen-line-top-border pl-4 pr-2 after:z-[1] site-frame',
-          // Same width as the content column (look.width).
-          'md:max-w-[var(--content-width,48rem)]'
+          // As wide as the content column (look.width), but never under 48rem: the bar's links do not fit in less.
+          'md:max-w-[max(var(--content-width,48rem),48rem)]'
         )}
       >
         {pageLinks.length > 0 ? (

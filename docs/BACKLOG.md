@@ -87,10 +87,13 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - [ ] Nav, footer and dock variants (5 each, `STYLE_OPTIONS` pattern).
 - [ ] Icon set swap. Frame and grid line colour controls. Background image (`decor.background.image`).
 - [ ] Pick which sections appear in the nav (now fixed to four kinds in `shell.tsx`).
-- [x] Top bar and footer follow the page width (`look.width`): both read `--content-width` like the column
-      (`top-nav.tsx`, `footer.tsx`). The guide rails did not: with `wide` they ran through the content and hid
-      part of the search button. Now they read it too (`classic.css`). Checked by `style-parts.test.ts` and widths
-      measured on a built wide site (bar, column, footer and rails all 1152 px at 1440, 374 px at 390).
+- [x] Top bar, footer and guide rails follow the page width (`look.width`), but never go under 48rem: in 40rem
+      the bar's links wrap. With `wide` the rails used to run through the content and hide part of the search
+      button. Checked by `style-parts.test.ts` and on built sites: `wide` bar, column, footer and rails all 1152
+      px at 1440; `narrow` bar 864 px, column 720 px, no wrapped links at 1440, 1024, 800 and 768, light and
+      dark; 390 wide all 374 px.
+- [ ] With `narrow`, a grid node square of the column draws inside the top bar, beside the mode button. Not new:
+      the geometry is the same as before the width change.
 - [ ] Per-section style (card, title, spacing override).
 - [ ] 3 real layouts for hero, projects, experience, skills, contact.
 - [ ] Builder: swatches or tiny previews on option chips, search in the section list, duplicate a section,
@@ -115,7 +118,8 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       upload and GIF limits, the additive schema rule, the full check list, recipes for a section kind, a variant, a
       style part option and a built-in picture (each with its proving test); theme recipe in `CONTRIBUTING.md`.
       Checked by `tests/unit/docs.test.ts` (every path and `pnpm` script the docs name exists).
-- [ ] "Add a game" recipe: no game hook exists yet (Phase 5). `AGENTS.md` says so instead of inventing one.
+- [!] "Add a game" recipe: blocked by phase order, no game hook until Phase 5. `AGENTS.md` says so instead of
+      inventing one. This keeps the Phase 2 gate from being green.
 - [x] Generated JSON Schema file for the config: `packages/schema/portfolio.config.schema.json`, written by
       `pnpm gen:schema` (`scripts/config-schema.ts`), with each section kind's variants and content. Checked by
       `tests/unit/config-json-schema.test.ts` (file up to date, every kind and style option present).

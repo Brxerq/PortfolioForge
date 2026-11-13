@@ -37,14 +37,20 @@ describe('Classic corners', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
     expect(dock).toContain('var(--pf-dock-pad,');
   });
-  it.each(['shell.tsx', 'top-nav.tsx', 'footer.tsx'])('page width (look.width) reaches %s', (file) => {
+  // The column follows look.width. The top bar, footer and rails follow it too, but never go under 48rem: the
+  // bar's links wrap in less.
+  it.each([
+    ['shell.tsx', 'md:max-w-[var(--content-width,48rem)]'],
+    ['top-nav.tsx', 'md:max-w-[max(var(--content-width,48rem),48rem)]'],
+    ['footer.tsx', 'md:max-w-[max(var(--content-width,48rem),48rem)]']
+  ])('page width (look.width) reaches %s', (file, width) => {
     const src = readFileSync(fileURLToPath(new URL(`./${file}`, import.meta.url)), 'utf8');
-    expect(src).toContain('md:max-w-[var(--content-width,48rem)]');
+    expect(src).toContain(width);
     expect(src).not.toMatch(/md:max-w-(3xl|6xl)/);
   });
   it('page width (look.width) reaches the guide rails', () => {
     const rails = css.split('.guide-rails {')[1]?.split('}')[0] ?? '';
-    expect(rails).toContain('var(--content-width, 48rem)');
+    expect(rails).toContain('max(var(--content-width, 48rem), 48rem)');
   });
   it('the dock and its colour tiles follow them', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
