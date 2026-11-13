@@ -402,6 +402,32 @@ test('a pixel pack portrait picked as the avatar shows in the preview at once', 
   await expect(avatar).not.toHaveAttribute('src', before!);
 });
 
+test('Download SVG saves the picked built-in picture and the Forge name plate as files', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Edit');
+  // Several picture fields can show the same built-in: this is the avatar's.
+  const avatar = page.locator('.pf-picture').filter({ has: page.locator('label', { hasText: /^Avatar/ }) });
+  await avatar.locator('select').selectOption('builtin:pixel-beard');
+  const saved = async (button: ReturnType<Page['getByRole']>) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+    return { name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8') };
+  };
+  const picture = await saved(avatar.getByRole('button', { name: 'Download SVG: Pixel beard' }));
+  expect(picture.name).toBe('pixel-beard.svg');
+  expect(picture.text).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 16 16"/);
+  expect(picture.text).not.toContain('var(');
+
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  await expect(page.getByRole('button', { name: 'Download SVG: name plate' })).toHaveCount(0);
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Forge' }).click();
+  const plate = await saved(page.getByRole('button', { name: 'Download SVG: name plate' }));
+  expect(plate.name).toBe('name-plate.svg');
+  expect(plate.text).toMatch(/^<svg /);
+  expect(plate.text).toContain('<title>Hassaan</title>');
+});
+
 test('duplicate a section: the copy goes just below and Undo removes it', async ({ page, isMobile }) => {
   await open(page);
   await preview(page).locator('section#experience').click();

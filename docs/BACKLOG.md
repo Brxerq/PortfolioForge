@@ -382,6 +382,15 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
 - [x] Deploy to GitHub Pages for people without a domain: `.github/workflows/pages.yml` builds and deploys on each
   push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
   domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.
+- [x] Export pieces as SVG: "Download SVG" under a picture field saves the picked built-in picture (pixel pack,
+  marks, covers) as `<id>.svg`; with Forge, Design, Text, "Name plate" saves the name as `name-plate.svg`. A file
+  has no CSS variables, so every colour is the hex of the palette and mode picked then ("Follow the device" asks
+  the device). Pixel art keeps `shape-rendering="crispEdges"` and its merged runs; files are at least 512 px wide.
+  The page's name plate is text in Geist Pixel Square, which a file cannot carry: the file draws the name in
+  5 by 7 pixel capitals drawn in this repo, so its letters differ a little from the page's. A character with no
+  letter (not A to Z, 0 to 9 or `. , - ' &`) draws as a box and the builder names it. Made in the browser, no
+  request. No schema change. Proof: `export-svg.test.ts` (every built-in in every palette, light and dark),
+  `forge.test.ts` (the letters) and the e2e test "Download SVG" (written, not yet run).
 
 ## Gaps found in a read-through (not started; the author picks which to fix)
 

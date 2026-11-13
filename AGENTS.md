@@ -47,6 +47,7 @@ Rules for the config:
 - Galleries: the `gallery` kind has `layout` `grid`, `masonry` or `carousel` and up to 24 pictures, each with an optional caption (200 characters). A project can have its own `gallery` of up to 6 pictures. Pictures open in a lightbox.
 - Hero game: the `hero` section's optional `game`: `pairs` (a memory grid), `football` (pixel football, one on one against the computer), `volleyball` (beach volleyball against the computer) or `cricket` (pixel cricket: chase a target against the computer bowler). Leave it out for no game. It loads only when a visitor presses Play, keeps a best score in that browser only, and a game that moves does not run with reduced motion.
 - Uploads (through the builder only): PNG, JPG, WebP or GIF, under 5 MB. Photos are re-encoded to WebP, at most 2000 px a side, and camera data is removed. An animated GIF is stored byte for byte so it keeps moving: max 5 MB and 4000 px a side.
+- Pictures as files (through the builder only): "Download SVG" under a picture field saves the picked built-in picture as `<id>.svg`; with the Forge theme, Design, Text, "Name plate" saves the name as `name-plate.svg`. The file has the colours of the palette and mode picked then, as hex, and is made in the browser.
 
 ## B. Work on PortfolioForge itself (contributors)
 

@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
-import { BUILTIN_GROUPS } from '@portfolioforge/engine';
+import { BUILTIN_GROUPS, BUILTINS, builtinSvg } from '@portfolioforge/engine';
 import { CheckField, TextField } from '@portfolioforge/ui';
+import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { forUpload, type Limits } from '../lib/image';
 import { uploadImage } from '../lib/site-api';
 import { useBuilder } from '../lib/store';
@@ -35,6 +36,9 @@ export function PictureField({
   const assets = snap.history.config.assets;
   const current = value?.asset ?? '';
   const meta = assets[current];
+  // A built-in picture the engine knows: it can be saved as a file.
+  const id = current.replace(/^builtin:/, '');
+  const builtin = id !== current && id in BUILTINS ? id : '';
 
   // After an upload the next job is the alt text, so the cursor goes there.
   useEffect(() => {
@@ -112,6 +116,18 @@ export function PictureField({
           }}
         />
       </div>
+      {builtin && (
+        <div className="pf-upload">
+          <button
+            type="button"
+            className="pf-button"
+            aria-label={`Download SVG: ${words(builtin)}`}
+            onClick={() => downloadSvg(builtin, builtinSvg(builtin, colorsNow(snap.history.config), words(builtin)))}
+          >
+            Download SVG
+          </button>
+        </div>
+      )}
       {problem && (
         <p className="pf-field-error" role="alert">
           {problem}
