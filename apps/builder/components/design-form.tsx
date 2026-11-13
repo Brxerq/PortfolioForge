@@ -1,7 +1,7 @@
 'use client';
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 import { STYLE_OPTIONS, STYLE_PARTS, type PortfolioConfig, type StylePart } from '@portfolioforge/schema';
-import { getTheme, themes } from '@portfolioforge/themes';
+import { getTheme, PART_COLOR_TARGETS, themes } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { applyPreset, PRESETS, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
@@ -23,6 +23,9 @@ const PART_LABELS: Record<StylePart, string> = {
   canvas: 'Moving background'
 };
 const optionLabel = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
+/** The parts that can have their own colour (look.colors). */
+const isColorPart = (part: StylePart): part is keyof NonNullable<PortfolioConfig['look']['colors']> & StylePart =>
+  part === 'canvas' || part in PART_COLOR_TARGETS;
 /** The accent the page shows now (light mode), as a starting point for a picked colour. */
 function accentOf(c: PortfolioConfig) {
   const { palette } = c.look;
@@ -176,49 +179,51 @@ export function DesignForm({ config, store }: Props) {
       </FieldGroup>
       <FieldGroup legend="Parts">
         {STYLE_PARTS.map((part) => (
-          <Chips
-            key={part}
-            label={PART_LABELS[part]}
-            value={look.style?.[part] ?? STYLE_OPTIONS[part][0]}
-            options={STYLE_OPTIONS[part]}
-            onChange={(v) =>
-              store.change(`style:${part}`, (c) => ({
-                ...c,
-                look: { ...c.look, style: { ...c.look.style, [part]: v } }
-              }))
-            }
-          />
-        ))}
-        {(look.style?.canvas ?? 'none') !== 'none' && (
-          <>
-            <CheckField
-              label="Own moving background colour"
-              checked={Boolean(look.colors?.canvas)}
-              onChange={(on) =>
-                store.change('colors:canvas', (c) => {
-                  const look = { ...c.look, colors: { ...c.look.colors } };
-                  if (on) look.colors.canvas = accentOf(c);
-                  else delete look.colors.canvas;
-                  // Turning it off removes the key, and an empty block with it.
-                  if (!Object.keys(look.colors).length) delete (look as Partial<typeof look>).colors;
-                  return { ...c, look };
-                })
+          <Fragment key={part}>
+            <Chips
+              label={PART_LABELS[part]}
+              value={look.style?.[part] ?? STYLE_OPTIONS[part][0]}
+              options={STYLE_OPTIONS[part]}
+              onChange={(v) =>
+                store.change(`style:${part}`, (c) => ({
+                  ...c,
+                  look: { ...c.look, style: { ...c.look.style, [part]: v } }
+                }))
               }
             />
-            {look.colors?.canvas && (
-              <ColorField
-                label="Moving background colour"
-                value={look.colors.canvas}
-                onChange={(canvas) =>
-                  store.change('colors:canvas', (c) => ({
-                    ...c,
-                    look: { ...c.look, colors: { ...c.look.colors, canvas } }
-                  }))
-                }
-              />
+            {/* The moving background's colour shows only while one is on. */}
+            {isColorPart(part) && (part !== 'canvas' || (look.style?.canvas ?? 'none') !== 'none') && (
+              <>
+                <CheckField
+                  label={`Own ${PART_LABELS[part].toLowerCase()} colour`}
+                  checked={Boolean(look.colors?.[part])}
+                  onChange={(on) =>
+                    store.change(`colors:${part}`, (c) => {
+                      const look = { ...c.look, colors: { ...c.look.colors } };
+                      if (on) look.colors[part] = accentOf(c);
+                      else delete look.colors[part];
+                      // Turning it off removes the key, and an empty block with it.
+                      if (!Object.keys(look.colors).length) delete (look as Partial<typeof look>).colors;
+                      return { ...c, look };
+                    })
+                  }
+                />
+                {look.colors?.[part] && (
+                  <ColorField
+                    label={`${PART_LABELS[part]} colour`}
+                    value={look.colors[part]}
+                    onChange={(v) =>
+                      store.change(`colors:${part}`, (c) => ({
+                        ...c,
+                        look: { ...c.look, colors: { ...c.look.colors, [part]: v } }
+                      }))
+                    }
+                  />
+                )}
+              </>
             )}
-          </>
-        )}
+          </Fragment>
+        ))}
       </FieldGroup>
       <FieldGroup legend="Grid lines">
         <Choice

@@ -164,6 +164,36 @@ for (const theme of ['Classic', 'Terminal', 'Forge']) {
   });
 }
 
+for (const theme of ['Classic', 'Terminal', 'Forge']) {
+  test(`theme ${theme}: own part colours reach their parts and keep text readable`, async ({ page, isMobile }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await open(page);
+    await showPane(page, isMobile, 'Sections');
+    await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+    await showPane(page, isMobile, 'Edit');
+    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    // A hard pick: pure yellow is unreadable on a light page and must be moved.
+    for (const part of ['buttons', 'tags', 'section titles']) {
+      await page.getByLabel(`Own ${part} colour`, { exact: true }).check();
+      await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)} colour`, { exact: true }).fill('#ffff00');
+    }
+    await page.getByLabel('Mode').selectOption('light');
+    await showPane(page, isMobile, 'Preview');
+    // The ramp's middle step is the pick itself, on the part only.
+    const step = (sel: string) =>
+      preview(page)
+        .locator(sel)
+        .first()
+        .evaluate((el) => getComputedStyle(el).getPropertyValue('--colors-accent-500').trim());
+    expect(await step('#main .pf-btn')).toBe('#ffff00');
+    expect(await step("[data-slot='tag']")).toBe('#ffff00');
+    expect(await step('#main')).not.toBe('#ffff00');
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(result.violations).toEqual([]);
+  });
+}
+
 test('own colours, moving background and cursor effect reach the preview and still save', async ({
   page,
   isMobile

@@ -5,6 +5,7 @@ import { forge } from './forge/theme';
 import type { Theme } from './types';
 
 export * from './contrast';
+export * from './part-colors';
 export * from './types';
 
 /** Add a theme: create its file and add one line here. */

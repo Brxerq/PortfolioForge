@@ -1,5 +1,5 @@
 import { STYLE_OPTIONS, STYLE_PARTS, type Look, type PortfolioConfig } from '@portfolioforge/schema';
-import { COLOR_TOKENS, getTheme, type ColorTokens, type Palette } from '@portfolioforge/themes';
+import { COLOR_TOKENS, getTheme, partColorCss, type ColorTokens, type Palette } from '@portfolioforge/themes';
 
 const RADIUS: Record<Look['radius'], [string, string, string]> = {
   sharp: ['0', '0', '0'],
@@ -48,7 +48,11 @@ export function buildTokenCss(config: PortfolioConfig): string {
     `:root[data-mode='dark']{${colorBlock(p.dark)};color-scheme:dark}` +
     `@media (prefers-color-scheme:dark){:root:not([data-mode]){${colorBlock(p.dark)};color-scheme:dark}}` +
     (theme.css ?? '') +
-    (customPalette(config)?.css ?? '')
+    (customPalette(config)?.css ?? '') +
+    // Own part colours, checked against every palette the visitor can switch to (only the own one with own colours).
+    (look.colors
+      ? partColorCss(look.colors, typeof look.palette === 'string' ? theme.palettes : [resolvePalette(config)])
+      : '')
   );
 }
 

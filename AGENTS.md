@@ -41,7 +41,7 @@ Rules for the config:
   - `nodes` (grid corners): square, dot, ring, plus, none
   - `background`: wash, flat, gradient, aurora, horizon
   - `canvas` (moving background): none, particles, stars, waves, rain
-- `look.colors` (optional): `canvas` is the moving background's colour, a hex like `#2d6a4f`, the same in light and dark. Without it the moving background uses the accent.
+- `look.colors` (optional): `canvas` is the moving background's colour, a hex like `#2d6a4f`, the same in light and dark. Without it the moving background uses the accent. `avatarRing`, `button`, `tag` and `title` give that one part its own colour; the theme moves it darker or lighter where needed so text stays readable (WCAG AA).
 - `decor`: frame, grid, rulers, texture and pointer effects. `chrome`: nav, footer, dock and the separator between sections. See the JSON Schema for their values.
 - Section kinds: `hero`, `about`, `socials`, `experience`, `projects`, `skills`, `education`, `activity`, `testimonials`, `clients`, `open-source`, `showcase`, `writing`, `services`, `stats`, `certificates`, `contact`, `custom`, `gallery`.
 - Galleries: the `gallery` kind has `layout` `grid`, `masonry` or `carousel` and up to 24 pictures, each with an optional caption (200 characters). A project can have its own `gallery` of up to 6 pictures. Pictures open in a lightbox.

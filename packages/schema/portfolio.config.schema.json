@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 9
+      "const": 10
     },
     "profile": {
       "type": "object",
@@ -428,6 +428,22 @@
           "type": "object",
           "properties": {
             "canvas": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+            },
+            "avatarRing": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+            },
+            "button": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+            },
+            "tag": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+            },
+            "title": {
               "type": "string",
               "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
             }

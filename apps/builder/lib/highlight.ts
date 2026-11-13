@@ -26,7 +26,11 @@ const LOOK_TARGETS: Record<string, string> = {
   'look:width': '#main',
   'look:fonts': "h1, [data-slot='panel-title']",
   'chrome:separator': '.pf-sep, .stripe-divider',
-  'chrome:footer': 'footer'
+  'chrome:footer': 'footer',
+  'colors:avatarRing': PART_TARGETS.avatarRing!,
+  'colors:button': PART_TARGETS.button!,
+  'colors:tag': PART_TARGETS.tag!,
+  'colors:title': PART_TARGETS.title!
 };
 
 /** The selector for the parts a change (its store key) touches, or null for none. */

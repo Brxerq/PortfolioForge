@@ -141,7 +141,11 @@ describe('schema version 3', () => {
     expect(parseConfig(c).ok).toBe(true);
     for (const canvas of ['red', '#ffff', 'ff0000'])
       expect(parseConfig({ ...c, look: { ...c.look, colors: { canvas } } }).ok).toBe(false);
-    expect(parseConfig({ ...c, look: { ...c.look, colors: { button: '#ff0000' } } }).ok).toBe(false);
+    // v10: four parts can have a colour; any other key is still refused.
+    const parts = { avatarRing: '#ff0000', button: '#f00', tag: '#00ff00', title: '#0000ff' };
+    expect(parseConfig({ ...c, look: { ...c.look, colors: parts } }).ok).toBe(true);
+    expect(parseConfig({ ...c, look: { ...c.look, colors: { button: 'red' } } }).ok).toBe(false);
+    expect(parseConfig({ ...c, look: { ...c.look, colors: { card: '#ff0000' } } }).ok).toBe(false);
   });
 
   it.each(['sparks', 'orbit'])('gives a v7 hero with the removed game %s the memory grid', (game) => {

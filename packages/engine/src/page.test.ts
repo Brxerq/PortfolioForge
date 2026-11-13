@@ -69,6 +69,15 @@ describe('buildTokenCss', () => {
     c.look.colors = { canvas: '#ff0000' };
     expect(buildTokenCss(c)).toContain('--canvas-color:#ff0000');
   });
+
+  it('re-colours only the parts the person picked a colour for', async () => {
+    const { buildTokenCss } = await import('./tokens');
+    const c = structuredClone(demoConfig);
+    expect(buildTokenCss(c)).not.toContain('.pf-btn{');
+    c.look.colors = { button: '#ff0000' };
+    expect(buildTokenCss(c)).toContain('[data-classic] .pf-btn{--colors-accent-50:');
+    expect(buildTokenCss(c)).not.toContain("[data-slot='tag']{");
+  });
 });
 
 describe('htmlAttributes', () => {

@@ -8,6 +8,8 @@ describe('targetsFor', () => {
     expect(targetsFor('style:avatar')).toContain('.pf-avatar');
     expect(targetsFor('look:radius')).toContain('.pf-btn');
     expect(targetsFor('chrome:footer')).toBe('footer');
+    expect(targetsFor('colors:button')).toBe('.pf-btn');
+    expect(targetsFor('colors:title')).toBe(targetsFor('style:title'));
   });
 
   it('outlines nothing for a change to the whole page', () => {
