@@ -79,11 +79,13 @@ Swappable parts (`look.style`, schema v3) add one attribute each: `data-avatar`,
 
 With mode `system`, no `data-mode` is set and a `prefers-color-scheme` media query picks the dark values, so it works without JavaScript.
 
+`look.visitorThemes` (schema v11) lets a visitor switch to other built themes. Then `<html>` also carries `data-visitor-looks`: a JSON map from theme id to that theme's attributes (enums and palette ids only), the page's own theme first. The token CSS gains, for each other theme, its shape and contract colours under `:root[data-theme='<id>']` (its defaults and first palette) and its palettes' rules. The switch (`packages/themes/src/classic/theme-switch.tsx`) sets the attributes of the picked theme, and `VisitorShell` (`packages/themes/src/visitor-shell.tsx`) draws that theme's shell around the same sections. The pick is saved as `pf-theme`. Own colours stay on the page's own theme; `look.colors` part colours are checked against the palettes of every offered theme. A page without the list has none of this.
+
 ## The only two inline blocks
 
 The generated page has exactly two inline blocks in `<head>`, both made by `packages/engine/src/tokens.ts`:
 
 1. `<style>`: the token CSS, built only from curated palette values and schema-validated values (enums and `#hex` colours).
-2. `<script>`: a fixed string with no user data. It applies a visitor's saved light/dark choice before the first paint.
+2. `<script>`: a fixed string with no user data. It applies a visitor's saved theme (only one in `data-visitor-looks`), palette and light/dark choice before the first paint.
 
 No other `dangerouslySetInnerHTML` is allowed, except the sanitised rich-text renderer.

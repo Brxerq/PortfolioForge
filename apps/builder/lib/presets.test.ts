@@ -65,6 +65,15 @@ describe('theme picker', () => {
     expect(out.look.palette).toEqual(own);
   });
 
+  it('takes the new theme off the list visitors can switch to', () => {
+    const offer = (visitorThemes: PortfolioConfig['look']['visitorThemes']) =>
+      switchTheme({ ...base, look: { ...base.look, visitorThemes } }, terminal);
+    expect(offer(['terminal', 'forge']).look.visitorThemes).toEqual(['forge']);
+    // An empty list is no list.
+    expect(offer(['terminal']).look).not.toHaveProperty('visitorThemes');
+    expect(parseConfig(offer(['terminal'])).ok).toBe(true);
+  });
+
   it('every preset names its own theme', () => {
     for (const p of PRESETS) expect(themes[p.theme], p.id).toBeDefined();
   });

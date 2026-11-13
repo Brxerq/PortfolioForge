@@ -9,6 +9,7 @@ import { PaletteOptions, paletteOption } from '../classic/palette-switch';
 import { PointerFx } from '../classic/pointer-fx';
 import { StripeSeparator } from '../classic/separator';
 import { socialIcon, socialTitle } from '../classic/social-icons';
+import { ThemeSwitch } from '../classic/theme-switch';
 import { useReveal } from '../classic/use-reveal';
 import { TERMINAL_PALETTES } from './palettes';
 import { TerminalDock } from './dock';
@@ -107,6 +108,7 @@ export function TerminalShell({ name, socials, sections, rails, footer, dock, sk
                 sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
               />
               <ModeToggle />
+              <ThemeSwitch className="h-8 border border-line px-2 text-xs lowercase text-muted-foreground hover:text-foreground" />
             </div>
           </div>
         </header>

@@ -141,20 +141,23 @@ export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
 
 /**
  * Picks another theme. Its defaults apply; a palette or font it does not have falls back to its first.
- * Sections, profile, pictures and part choices are kept.
+ * Sections, profile, pictures and part choices are kept. The new theme leaves the list visitors can switch to.
  */
 export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
-  const { palette, fonts } = c.look;
+  const { visitorThemes, ...look } = c.look;
+  const { palette, fonts } = look;
   const keepPalette =
     typeof palette === 'string' ? theme.palettes.some((p) => p.id === palette) : Boolean(theme.customPalette);
+  const others = visitorThemes?.filter((id) => id !== theme.id);
   return {
     ...c,
     look: {
-      ...c.look,
+      ...look,
       ...theme.defaults.look,
       theme: theme.id,
       palette: keepPalette ? palette : theme.palettes[0].id,
-      fonts: theme.fonts.some((f) => f.id === fonts) ? fonts : theme.fonts[0].id
+      fonts: theme.fonts.some((f) => f.id === fonts) ? fonts : theme.fonts[0].id,
+      ...(others?.length && { visitorThemes: others })
     },
     decor: { ...c.decor, ...theme.defaults.decor },
     chrome: { ...c.chrome, ...theme.defaults.chrome }

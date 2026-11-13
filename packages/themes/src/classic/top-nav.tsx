@@ -5,6 +5,7 @@ import { AiOutlineClose } from 'react-icons/ai';
 import type { ReactNode } from 'react';
 import { ColorModeSwitcher } from './mode-switch';
 import { CommandMenu, type CommandMenuProps } from './command-menu';
+import { ThemeSwitch } from './theme-switch';
 import { cn } from './cn';
 
 interface NavLinkProps {
@@ -89,6 +90,7 @@ export default function TopNav({
           <CommandMenu {...menu} />
           <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
           <ColorModeSwitcher />
+          <ThemeSwitch className="ml-1 h-8 rounded-md border border-line px-2 text-xs font-medium text-muted-foreground hover:text-foreground" />
         </div>
       </div>
 

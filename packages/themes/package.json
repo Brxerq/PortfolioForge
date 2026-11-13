@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./visitor-shell": "./src/visitor-shell.tsx",
     "./themes.css": "./src/themes.css",
     "./classic": "./src/classic/kit.ts",
     "./classic.css": "./src/classic/classic.css",

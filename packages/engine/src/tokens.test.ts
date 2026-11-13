@@ -12,6 +12,9 @@ function run(attrs: Record<string, string>, saved: Record<string, string>) {
     setAttribute(k: string, v: string) {
       this.attrs[k] = v;
     },
+    removeAttribute(k: string) {
+      delete this.attrs[k];
+    },
     classList: { add: (c: string) => el.classes.push(c) }
   };
   const storage = { getItem: (k: string) => saved[k] ?? null };
@@ -41,5 +44,44 @@ describe('pre-paint script', () => {
       run({ 'data-theme': 'terminal', 'data-palette': 'phosphor' }, { 'pf-palette': 'nord' }).attrs['data-palette']
     ).toBe('phosphor');
     expect(run({ 'data-theme': 'terminal' }, { 'pf-mode': 'dark' }).classes).toContain('dark');
+  });
+
+  const looks = JSON.stringify({
+    classic: { 'data-theme': 'classic', 'data-palette': 'default', 'data-radius': 'soft' },
+    terminal: { 'data-theme': 'terminal', 'data-palette': 'phosphor', 'data-radius': 'sharp', 'data-mode': 'dark' }
+  });
+  const page = {
+    'data-theme': 'classic',
+    'data-palette': 'default',
+    'data-radius': 'soft',
+    'data-visitor-looks': looks
+  };
+
+  it("puts on a visitor's saved theme, then that theme's saved palette and the saved mode", () => {
+    const el = run(page, { 'pf-theme': 'terminal' });
+    expect(el.attrs).toMatchObject({ 'data-theme': 'terminal', 'data-palette': 'phosphor', 'data-radius': 'sharp' });
+    expect(el.attrs['data-mode']).toBe('dark');
+    expect(el.classes).toContain('dark');
+    const saved = { 'pf-theme': 'terminal', 'pf-palette': 'nord', 'pf-palette-terminal': 'amber', 'pf-mode': 'light' };
+    const picked = run(page, saved);
+    expect(picked.attrs).toMatchObject({ 'data-theme': 'terminal', 'data-palette': 'amber', 'data-mode': 'light' });
+    expect(picked.classes).not.toContain('dark');
+  });
+
+  it('drops the mode of the page when the saved theme follows the system', () => {
+    const el = run({ ...page, 'data-theme': 'terminal', 'data-mode': 'dark' }, { 'pf-theme': 'classic' });
+    expect(el.attrs['data-theme']).toBe('classic');
+    expect(el.attrs).not.toHaveProperty('data-mode');
+    expect(el.classes).not.toContain('dark');
+  });
+
+  it('ignores a saved theme the page does not offer', () => {
+    for (const saved of ['forge', '__proto__', 'constructor', 'toString']) {
+      const el = run(page, { 'pf-theme': saved, 'pf-mode': 'dark' });
+      expect(el.attrs['data-theme']).toBe('classic');
+      // The rest of the script still ran.
+      expect(el.classes).toContain('dark');
+    }
+    expect(run({ 'data-theme': 'classic' }, { 'pf-theme': 'terminal' }).attrs['data-theme']).toBe('classic');
   });
 });

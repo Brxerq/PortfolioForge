@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 10
+      "const": 11
     },
     "profile": {
       "type": "object",
@@ -449,6 +449,20 @@
             }
           },
           "additionalProperties": false
+        },
+        "visitorThemes": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "terminal",
+              "forge",
+              "paper",
+              "studio"
+            ]
+          }
         }
       },
       "required": [

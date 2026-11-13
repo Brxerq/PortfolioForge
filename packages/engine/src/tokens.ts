@@ -1,5 +1,13 @@
 import { STYLE_OPTIONS, STYLE_PARTS, type Look, type PortfolioConfig } from '@portfolioforge/schema';
-import { COLOR_TOKENS, getTheme, partColorCss, type ColorTokens, type Palette } from '@portfolioforge/themes';
+import {
+  COLOR_TOKENS,
+  getTheme,
+  partColorCss,
+  themes,
+  type ColorTokens,
+  type Palette,
+  type Theme
+} from '@portfolioforge/themes';
 
 const RADIUS: Record<Look['radius'], [string, string, string]> = {
   sharp: ['0', '0', '0'],
@@ -30,6 +38,44 @@ export function resolvePalette(config: PortfolioConfig): Palette {
   return theme.palettes.find((p) => p.id === palette) || theme.palettes[0];
 }
 
+/** The other themes a visitor may switch to (look.visitorThemes): built, with a shell, and not the page's own. */
+export function visitorThemes(config: PortfolioConfig): Theme[] {
+  return [...new Set(config.look.visitorThemes)].flatMap((id) => {
+    const theme = themes[id];
+    return theme?.Shell && id !== config.look.theme ? [theme] : [];
+  });
+}
+
+/**
+ * The page as a visitor sees it after a switch to `theme`: the theme's defaults, first palette and first font
+ * pair, as when the builder picks a theme. Own colours (look.palette kind "custom") stay on the page's own theme.
+ */
+export function visitorConfig(config: PortfolioConfig, theme: Theme): PortfolioConfig {
+  return {
+    ...config,
+    look: {
+      ...config.look,
+      ...theme.defaults.look,
+      theme: theme.id,
+      palette: theme.palettes[0].id,
+      fonts: theme.fonts[0].id
+    },
+    decor: { ...config.decor, ...theme.defaults.decor },
+    chrome: { ...config.chrome, ...theme.defaults.chrome }
+  };
+}
+
+const shapeOf = (look: Look) => {
+  const [sm, md, lg] = RADIUS[look.radius];
+  return `--radius-sm:${sm};--radius-md:${md};--radius-lg:${lg};--section-gap:${GAP[look.density]};--content-width:${WIDTH[look.width]}`;
+};
+
+/** A palette's contract colours under `root`: light, dark with data-mode, and dark when the system asks for it. */
+const modeBlocks = (root: string, head: string, p: Palette) =>
+  `${root}{${head};${colorBlock(p.light)};color-scheme:light}` +
+  `${root}[data-mode='dark']{${colorBlock(p.dark)};color-scheme:dark}` +
+  `@media (prefers-color-scheme:dark){${root}:not([data-mode]){${colorBlock(p.dark)};color-scheme:dark}}`;
+
 /**
  * The page's token CSS. Light values sit on :root; dark values apply with data-mode="dark", or with
  * mode "system" when the OS asks for dark (no JS needed, since no data-mode is set then).
@@ -39,28 +85,37 @@ export function buildTokenCss(config: PortfolioConfig): string {
   const { look } = config;
   const p = resolvePalette(config);
   const theme = getTheme(look.theme);
-  const [sm, md, lg] = RADIUS[look.radius];
-  const shape = `--radius-sm:${sm};--radius-md:${md};--radius-lg:${lg};--section-gap:${GAP[look.density]};--content-width:${WIDTH[look.width]}`;
+  const extras = visitorThemes(config);
   // The person's own moving background colour (a validated #rrggbb), the same in light and dark.
   const canvas = look.colors?.canvas ? `;--canvas-color:${look.colors.canvas}` : '';
   return (
-    `:root{${STATIC_TOKENS};${shape}${canvas};${colorBlock(p.light)};color-scheme:light}` +
-    `:root[data-mode='dark']{${colorBlock(p.dark)};color-scheme:dark}` +
-    `@media (prefers-color-scheme:dark){:root:not([data-mode]){${colorBlock(p.dark)};color-scheme:dark}}` +
+    modeBlocks(':root', `${STATIC_TOKENS};${shapeOf(look)}${canvas}`, p) +
     (theme.css ?? '') +
     (customPalette(config)?.css ?? '') +
-    // Own part colours, checked against every palette the visitor can switch to (only the own one with own colours).
+    // Each theme a visitor may switch to: its shape and colours keyed on data-theme, and its palettes' rules.
+    // They come after the page's own blocks, which they tie with, so they win while that theme is on.
+    extras
+      .map(
+        (t) =>
+          modeBlocks(`:root[data-theme='${t.id}']`, shapeOf(visitorConfig(config, t).look), t.palettes[0]) +
+          (t.css ?? '')
+      )
+      .join('') +
+    // Own part colours, checked against every palette the visitor can switch to (only the own one with own
+    // colours), in every theme the visitor can switch to.
     (look.colors
-      ? partColorCss(look.colors, typeof look.palette === 'string' ? theme.palettes : [resolvePalette(config)])
+      ? partColorCss(look.colors, [
+          ...(typeof look.palette === 'string' ? theme.palettes : [resolvePalette(config)]),
+          ...extras.flatMap((t) => t.palettes)
+        ] as [Palette, ...Palette[]])
       : '')
   );
 }
 
-/** Attributes for <html>. Mode "system" sets no data-mode, so the media query decides. */
-export function htmlAttributes(config: PortfolioConfig) {
+/** The attributes of <html> that a theme switch changes: all but the language. */
+function lookAttributes(config: PortfolioConfig): Record<string, string> {
   const { look } = config;
   return {
-    lang: config.site.language,
     'data-theme': look.theme,
     'data-palette': resolvePalette(config).id,
     'data-fonts': look.fonts,
@@ -81,7 +136,25 @@ export function htmlAttributes(config: PortfolioConfig) {
 }
 
 /**
- * Runs in <head> before the first paint. A visitor's saved mode (from the optional visitor switcher)
+ * Attributes for <html>. Mode "system" sets no data-mode, so the media query decides. When a visitor may switch
+ * theme, data-visitor-looks holds each theme's attributes (enums and palette ids only), for the pre-paint script
+ * and the switch.
+ */
+export function htmlAttributes(config: PortfolioConfig) {
+  const own = lookAttributes(config);
+  const looks = visitorThemes(config).map((t) => [t.id, lookAttributes(visitorConfig(config, t))]);
+  return {
+    lang: config.site.language,
+    ...own,
+    ...(looks.length > 0 && {
+      'data-visitor-looks': JSON.stringify(Object.fromEntries([[config.look.theme, own], ...looks]))
+    })
+  };
+}
+
+/**
+ * Runs in <head> before the first paint. A visitor's saved theme (`pf-theme`, when it is one of data-visitor-looks)
+ * goes on first. Then a visitor's saved mode (from the optional visitor switcher)
  * wins over the config, except over the owner's own colours. Each theme keeps its own saved palette. It is a fixed string with no user data, so it is safe to inline.
  */
-export const PREPAINT_SCRIPT = `try{var d=document.documentElement,m=localStorage.getItem('pf-mode');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);var t=d.getAttribute('data-theme'),p=localStorage.getItem(t==='classic'?'pf-palette':'pf-palette-'+t);if(p&&d.getAttribute('data-palette')!=='custom'&&/^[a-z][a-z0-9-]*$/.test(p))d.setAttribute('data-palette',p);m=d.getAttribute('data-mode');if(m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark')}catch(e){}`;
+export const PREPAINT_SCRIPT = `try{var d=document.documentElement,v=d.getAttribute('data-visitor-looks'),s=localStorage.getItem('pf-theme'),l=v&&s&&JSON.parse(v),k;if(l&&Object.prototype.hasOwnProperty.call(l,s)){l=l[s];d.removeAttribute('data-mode');for(k in l)d.setAttribute(k,l[k])}var m=localStorage.getItem('pf-mode');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);var t=d.getAttribute('data-theme'),p=localStorage.getItem(t==='classic'?'pf-palette':'pf-palette-'+t);if(p&&d.getAttribute('data-palette')!=='custom'&&/^[a-z][a-z0-9-]*$/.test(p))d.setAttribute('data-palette',p);m=d.getAttribute('data-mode');if(m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark')}catch(e){}`;

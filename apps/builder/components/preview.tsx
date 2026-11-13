@@ -43,6 +43,8 @@ export function Preview() {
     if (!config) return;
     const html = document.documentElement;
     html.removeAttribute('data-mode');
+    // Set only while visitors may switch theme (look.visitorThemes).
+    html.removeAttribute('data-visitor-looks');
     for (const [k, v] of Object.entries(htmlAttributes(config))) html.setAttribute(k, v);
   }, [config]);
 

@@ -148,6 +148,17 @@ describe('schema version 3', () => {
     expect(parseConfig({ ...c, look: { ...c.look, colors: { card: '#ff0000' } } }).ok).toBe(false);
   });
 
+  it('takes up to three theme ids a visitor may switch to', () => {
+    const c = clone();
+    c.look.visitorThemes = ['terminal', 'forge'];
+    expect(parseConfig(c).ok).toBe(true);
+    const bad = (visitorThemes: unknown) => parseConfig({ ...c, look: { ...c.look, visitorThemes } });
+    const r = bad(['neon']);
+    expect(!r.ok && r.issues[0]?.path).toBe('look.visitorThemes[0]');
+    expect(bad(['terminal', 'forge', 'paper', 'studio']).ok).toBe(false);
+    expect(bad('terminal').ok).toBe(false);
+  });
+
   it.each(['sparks', 'orbit'])('gives a v7 hero with the removed game %s the memory grid', (game) => {
     const old = { ...clone(), schemaVersion: 7 };
     const hero = old.sections.find((s) => s.kind === 'hero')!;
