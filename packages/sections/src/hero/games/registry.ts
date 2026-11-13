@@ -23,6 +23,10 @@ export type GameEntry = {
   realtime: boolean;
   /** For the score: "Score" counts up; "Moves" counts down to a best (fewer is better). */
   score: 'Score' | 'Moves';
+  /** Draws its own scoreboard in the field (two sides, a clock), so the frame hides its own while it plays. */
+  ownBoard?: boolean;
+  /** Plays on a field half as tall as it is wide (2:1) instead of the wide strip, like a pitch popped out. */
+  tall?: boolean;
   load: () => Promise<{ default: ComponentType<GameProps> }>;
 };
 
@@ -51,5 +55,14 @@ export const GAMES: Record<GameId, GameEntry> = {
     realtime: false,
     score: 'Moves',
     load: () => import('./pairs')
+  },
+  football: {
+    label: 'Pixel football',
+    help: 'Run with the arrow keys or A and D, jump with Up or W, kick with Space, chip with Down or S. On a phone, use the buttons. Score more goals than the computer before the clock runs out.',
+    realtime: true,
+    score: 'Score',
+    ownBoard: true,
+    tall: true,
+    load: () => import('./football/game')
   }
 };

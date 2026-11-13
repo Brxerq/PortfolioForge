@@ -44,7 +44,7 @@ Rules for the config:
 - `decor`: frame, grid, rulers, texture and pointer effects. `chrome`: nav, footer, dock and the separator between sections. See the JSON Schema for their values.
 - Section kinds: `hero`, `about`, `socials`, `experience`, `projects`, `skills`, `education`, `activity`, `testimonials`, `clients`, `open-source`, `showcase`, `writing`, `services`, `stats`, `certificates`, `contact`, `custom`, `gallery`.
 - Galleries: the `gallery` kind has `layout` `grid`, `masonry` or `carousel` and up to 24 pictures, each with an optional caption (200 characters). A project can have its own `gallery` of up to 6 pictures. Pictures open in a lightbox.
-- Hero game: the `hero` section's optional `game`: `sparks` (catch falling sparks), `orbit` (switch between two rings) or `pairs` (a memory grid). Leave it out for no game. It loads only when a visitor presses Play, keeps a best score in that browser only, and a game that moves does not run with reduced motion.
+- Hero game: the `hero` section's optional `game`: `sparks` (catch falling sparks), `orbit` (switch between two rings), `pairs` (a memory grid) or `football` (pixel football, one on one against the computer). Leave it out for no game. It loads only when a visitor presses Play, keeps a best score in that browser only, and a game that moves does not run with reduced motion.
 - Uploads (through the builder only): PNG, JPG, WebP or GIF, under 5 MB. Photos are re-encoded to WebP, at most 2000 px a side, and camera data is removed. An animated GIF is stored byte for byte so it keeps moving: max 5 MB and 4000 px a side.
 
 ## B. Work on PortfolioForge itself (contributors)

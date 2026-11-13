@@ -335,3 +335,18 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   person's name (`profile.name`) and changes as they type; the back of each pairs tile shows its first letter.
   Proof: `games.test.ts` (the scoreboard carries the name); the e2e hero game tests. No schema change.
 - [ ] Games outside the hero (for example a section kind of its own): only if the author wants it.
+- [x] Football, from the author's own site (schema v5 adds `football` to `GAME_IDS`). The rules, the drawing
+  and the 240 by 120 pitch are the author's; the stadium name, the ad boards and the opponent are demo words.
+  The field grows to 2:1 while a match runs, the game draws its own scoreboard (the person's name, the clock,
+  the computer), and phones get buttons for run, jump, chip and kick (under the pitch on a narrow screen).
+  Proof: `football/rules.test.ts`; the e2e hero game test plays it by keyboard.
+  The players use the author's own sprite sheet (inlined in `football/players.ts`); simple drawn players with
+  hair show until it loads.
+- [ ] Football, later: the demo match before Play, match settings and key remap, sound (the repo rule says no
+  sound).
+- [ ] Own players: a prompt people can give an image model to draw their own sprite sheet in the same grid
+  (224 by 672, 4 by 12 frames of 56 pixels), and a way to upload it.
+- [ ] Volleyball and Cricket from the author's site, one at a time, the same way as Football.
+- [ ] Remove Spark catcher and Two rings (the author does not like them); a site that picked one gets Pixel
+  pairs. Not additive: needs a `migrate` step and the author's yes.
+- [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.

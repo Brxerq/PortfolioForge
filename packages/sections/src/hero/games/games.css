@@ -17,6 +17,16 @@
   background: var(--bg);
 }
 
+/* A game played on a pitch grows to 2:1 while a round runs. */
+.pf-game-field[data-tall] {
+  aspect-ratio: 2 / 1;
+}
+
+/* Pixel art scaled up: square pixels, no blur. */
+.pf-game-pixel {
+  image-rendering: pixelated;
+}
+
 .pf-game-poster,
 .pf-game-play,
 .pf-game-canvas {
@@ -114,11 +124,40 @@
   pointer-events: auto;
 }
 
+/* A group of buttons in one corner. */
+.pf-game-pad > span {
+  display: flex;
+  gap: var(--space-1);
+}
+
 /* Small keys, so they do not cover the field. */
 .pf-game-pad .pf-button {
   min-height: 2rem;
   padding: var(--space-1) var(--space-2);
   font-size: var(--step--1);
+}
+
+/* On a phone the buttons of a pitch game go under the pitch, so they do not cover the players. */
+@media (max-width: 33em) {
+  .pf-game-field[data-tall] {
+    aspect-ratio: auto;
+  }
+
+  .pf-game-field[data-tall] .pf-game-play,
+  .pf-game-field[data-tall] .pf-game-pad {
+    position: static;
+  }
+
+  .pf-game-field[data-tall] .pf-game-canvas {
+    position: static;
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+
+  .pf-game-field[data-tall] .pf-game-pad {
+    padding: var(--space-2);
+    background: var(--surface);
+  }
 }
 
 /* On a phone the bar keeps the keys and Pause; the game's name is still read out. */

@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 4
+      "const": 5
     },
     "profile": {
       "type": "object",
@@ -930,7 +930,8 @@
                       "enum": [
                         "sparks",
                         "orbit",
-                        "pairs"
+                        "pairs",
+                        "football"
                       ]
                     }
                   },

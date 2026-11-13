@@ -1,0 +1,200 @@
+'use client';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import type { GameProps } from '../registry';
+import { H, MATCH, OPPONENT_NAME, W } from './config';
+import { SCALE, draw, stadium } from './draw';
+import { PLAYERS } from './players';
+import { kickoff, step, type Input } from './rules';
+
+type Action = 'left' | 'right' | 'jump' | 'kick' | 'chip';
+const KEYS: Record<string, Action> = {
+  ArrowLeft: 'left',
+  KeyA: 'left',
+  ArrowRight: 'right',
+  KeyD: 'right',
+  ArrowUp: 'jump',
+  KeyW: 'jump',
+  Space: 'kick',
+  ArrowDown: 'chip',
+  KeyS: 'chip'
+};
+// A kick pressed mid-swing waits briefly instead of being dropped.
+const KICK_BUFFER = 0.15;
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/**
+ * Pixel football, one on one against the computer. Score more goals before the clock runs out; level at full
+ * time goes to golden goal. The pitch is drawn at 240 by 120 pixels and scaled up. The score is the person's goals.
+ */
+export default function Football({ running, onScore, onOver, label, name }: GameProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const s = useRef(kickoff());
+  const input = useRef({ held: new Set<Action>(), jump: false, kick: 0, chip: false });
+  const [board, setBoard] = useState({ score: 0, cpu: 0, time: MATCH.duration, golden: false });
+  const [said, setSaid] = useState('');
+  const latest = useRef({ onScore, onOver, name });
+  latest.current = { onScore, onOver, name };
+
+  useEffect(() => {
+    const cv = canvas.current!;
+    const ctx = cv.getContext('2d');
+    const backdrop = document.createElement('canvas');
+    backdrop.width = cv.width;
+    backdrop.height = cv.height;
+    const bg = backdrop.getContext('2d');
+    if (!ctx || !bg) return;
+    const html = document.documentElement;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    // Simple drawn players until the sprite sheet has loaded.
+    let atlas: HTMLImageElement | null = null;
+    const paint = () => draw(ctx, s.current, backdrop, atlas, reduced.matches);
+    const image = new Image();
+    image.onload = () => {
+      atlas = image;
+      paint();
+    };
+    image.src = PLAYERS;
+    // Day or night stadium, following the page's colour mode.
+    let night: boolean | undefined;
+    const sync = () => {
+      const dark = html.classList.contains('dark');
+      if (dark === night) return;
+      night = dark;
+      stadium(bg, dark);
+      paint();
+    };
+    const watch = new MutationObserver(sync);
+    watch.observe(html, { attributes: true, attributeFilter: ['class'] });
+    sync();
+    paint();
+    if (!running) return () => watch.disconnect();
+
+    let raf = 0;
+    let last = performance.now();
+    let acc = 0;
+    const tick = (t: number) => {
+      const g = s.current;
+      const k = input.current;
+      acc += Math.min(MATCH.maxFrame, Math.max(0, (t - last) / 1000));
+      last = t;
+      const before = { score: g.score, cpu: g.cpu };
+      while (acc >= MATCH.step && !g.over) {
+        acc -= MATCH.step;
+        const move: Input = {
+          x: Number(k.held.has('right')) - Number(k.held.has('left')),
+          jump: k.jump,
+          kick: k.kick > 0,
+          chip: k.chip || k.held.has('chip')
+        };
+        k.jump = false;
+        k.kick -= MATCH.step;
+        step(g, move);
+        if (g.p.kick >= 0 && g.p.kick <= MATCH.step) k.kick = 0;
+      }
+      paint();
+      const time = Math.ceil(g.time);
+      setBoard((b) =>
+        b.score === g.score && b.cpu === g.cpu && b.time === time && b.golden === g.golden
+          ? b
+          : { score: g.score, cpu: g.cpu, time, golden: g.golden }
+      );
+      if (g.score !== before.score || g.cpu !== before.cpu) {
+        latest.current.onScore(g.score);
+        setSaid(`Goal. ${latest.current.name} ${g.score}, ${OPPONENT_NAME} ${g.cpu}.`);
+      }
+      if (g.over) {
+        const won = g.score > g.cpu;
+        setSaid(`Full time. ${won ? latest.current.name : OPPONENT_NAME} wins, ${g.score} to ${g.cpu}.`);
+        latest.current.onOver();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      watch.disconnect();
+      input.current.held.clear();
+    };
+  }, [running]);
+
+  const press = (a: Action) => {
+    const k = input.current;
+    if (a === 'jump') k.jump = true;
+    else if (a === 'kick' || a === 'chip') {
+      k.kick = KICK_BUFFER;
+      k.chip = a === 'chip';
+    } else k.held.add(a);
+  };
+  const release = (a: Action) => input.current.held.delete(a);
+  const key = (e: KeyboardEvent, down: boolean) => {
+    const a = KEYS[e.code];
+    if (!a || !running || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (!down) release(a);
+    else if (!e.repeat) press(a);
+  };
+  // Hold to run, tap to jump, kick or chip: buttons, not swipes (WCAG 2.5.7).
+  const hold = (a: Action) => ({
+    onPointerDown: () => press(a),
+    onPointerUp: () => release(a),
+    onPointerLeave: () => release(a),
+    onPointerCancel: () => release(a),
+    // Enter or Space on a focused button (a click with no pointer) runs a short step.
+    onClick: (e: { detail: number }) => {
+      if (e.detail !== 0) return;
+      press(a);
+      setTimeout(() => release(a), 150);
+    }
+  });
+  const tap = (a: Action) => ({ onClick: () => press(a) });
+
+  return (
+    <div className="pf-game-play">
+      <canvas
+        ref={canvas}
+        className="pf-game-canvas pf-game-pixel"
+        width={W * SCALE}
+        height={H * SCALE}
+        tabIndex={0}
+        role="img"
+        aria-label={label}
+        onKeyDown={(e) => key(e, true)}
+        onKeyUp={(e) => key(e, false)}
+      />
+      <p className="pf-game-board">
+        <span className="pf-game-name">{name}</span>
+        <span>{board.score}</span>
+        <span role="timer" aria-label="Time left">
+          {board.golden ? 'Golden goal' : clock(board.time)}
+        </span>
+        <span>{board.cpu}</span>
+        <span>{OPPONENT_NAME}</span>
+      </p>
+      <div className="pf-game-pad">
+        <span>
+          <button type="button" className="pf-button" aria-label="Run left" disabled={!running} {...hold('left')}>
+            ◀
+          </button>
+          <button type="button" className="pf-button" aria-label="Run right" disabled={!running} {...hold('right')}>
+            ▶
+          </button>
+        </span>
+        <span>
+          <button type="button" className="pf-button" disabled={!running} {...tap('jump')}>
+            Jump
+          </button>
+          <button type="button" className="pf-button" disabled={!running} {...tap('chip')}>
+            Chip
+          </button>
+          <button type="button" className="pf-button" disabled={!running} {...tap('kick')}>
+            Kick
+          </button>
+        </span>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {said}
+      </p>
+    </div>
+  );
+}

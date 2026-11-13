@@ -15,6 +15,7 @@ export function migrate(raw: unknown): unknown {
   // v3 only adds the optional look.style block, the gallery section kind, the 'trail' pointer and the optional
   // projects gallery. Writing, services, stats and certificates were already kinds.
   // v4 only adds the optional hero game (hero content `game`, one of GAME_IDS).
+  // v5 only adds the 'football' game to GAME_IDS.
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...raw, schemaVersion: SCHEMA_VERSION };

@@ -126,7 +126,7 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
   return (
     <div ref={root} className="pf-game" role="group" aria-labelledby={titleId} aria-describedby={helpId}>
       {/* The field: a wide strip with the scoreboard on top and Play in the middle, as on a pitch. */}
-      <div className="pf-game-field" data-state={state}>
+      <div className="pf-game-field" data-state={state} data-tall={game.tall && state !== 'idle' ? '' : undefined}>
         {Game && state !== 'idle' ? (
           <Game
             key={round}
@@ -139,13 +139,15 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
         ) : (
           <div className="pf-game-poster" aria-hidden="true" />
         )}
-        <p className="pf-game-board">
-          <span className="pf-game-name">{name}</span>
-          <span>
-            {game.score} {score}
-          </span>
-          {best > 0 && <span>Best {best}</span>}
-        </p>
+        {!(game.ownBoard && Game && state !== 'idle') && (
+          <p className="pf-game-board">
+            <span className="pf-game-name">{name}</span>
+            <span>
+              {game.score} {score}
+            </span>
+            {best > 0 && <span>Best {best}</span>}
+          </p>
+        )}
         {ready && state !== 'playing' && (
           <button type="button" className="pf-button pf-game-start" data-primary="" onClick={play}>
             {state === 'paused' ? 'Resume' : state === 'over' ? 'Play again' : 'Play'}
