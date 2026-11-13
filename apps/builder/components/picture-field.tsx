@@ -6,8 +6,35 @@ import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { forUpload, type Limits } from '../lib/image';
 import { uploadImage } from '../lib/site-api';
 import { useBuilder } from '../lib/store';
+import './picture-field.css';
 
 const words = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
+type Found = { type: string; data: string; width: number; height: number };
+
+/** Asks the builder's server for a site's own icon. Nothing is saved yet. */
+async function getLogo(domain: string): Promise<{ ok: true; found: Found } | { ok: false; message: string }> {
+  try {
+    const res = await fetch('/api/logo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ domain }),
+      cache: 'no-store'
+    });
+    const body = (await res.json()) as Found & { error?: string };
+    if (res.ok) return { ok: true, found: body };
+    const none = res.status === 404 || res.status === 422;
+    return {
+      ok: false,
+      message: `${body.error ?? 'No logo found'}.${none ? ' Pick a built-in picture instead.' : ''}`
+    };
+  } catch {
+    return {
+      ok: false,
+      message: 'The builder could not look for a logo. Run it on your own computer with pnpm dev:builder.'
+    };
+  }
+}
 
 /** Choose a built-in picture, reuse an upload, or upload a new one. An upload needs alt text or "Decorative". */
 export function PictureField({
@@ -16,6 +43,7 @@ export function PictureField({
   required,
   uploadsOnly = false,
   limits,
+  logo = label === 'Logo',
   onChange
 }: {
   label: string;
@@ -25,6 +53,8 @@ export function PictureField({
   uploadsOnly?: boolean;
   /** Size and format, for files other programs read: a tab icon is a small PNG, a share image a JPEG. */
   limits?: Limits;
+  /** Offer "Get logo": a company's own icon from its website. On by default for a field called "Logo". */
+  logo?: boolean;
   onChange: (v: unknown) => void;
 }) {
   const [snap, store] = useBuilder();
@@ -33,6 +63,12 @@ export function PictureField({
   const [fresh, setFresh] = useState('');
   const box = useRef<HTMLDivElement>(null);
   const fileId = useId();
+  const [domain, setDomain] = useState('');
+  const [found, setFound] = useState<Found | null>(null);
+  const [logoAlt, setLogoAlt] = useState('');
+  const [logoDecorative, setLogoDecorative] = useState(false);
+  const [logoNote, setLogoNote] = useState('');
+  const [looking, setLooking] = useState(false);
   const assets = snap.history.config.assets;
   const current = value?.asset ?? '';
   const meta = assets[current];
@@ -45,8 +81,9 @@ export function PictureField({
     if (fresh && fresh === current) box.current?.querySelector<HTMLInputElement>('.pf-picture-meta input')?.focus();
   }, [fresh, current]);
 
-  const upload = async (file: File | undefined) => {
-    if (!file) return;
+  /** `words`: alt text already written for it (a logo is accepted only with them). */
+  const upload = async (file: File | undefined, words?: { alt: string; decorative: boolean }) => {
+    if (!file) return false;
     setBusy(true);
     setProblem('');
     try {
@@ -55,15 +92,38 @@ export function PictureField({
       const { path, width, height, bytes } = sent.upload;
       const id = path.replace(/^uploads\//, '').replace(/\.\w+$/, '');
       // The same picture twice keeps the words already written for it.
-      store.stage(id, assets[id] ?? { path, width, height, bytes, alt: '', decorative: false });
+      store.stage(id, { ...(assets[id] ?? { path, width, height, bytes, alt: '', decorative: false }), ...words });
       onChange({ asset: id });
-      setFresh(id);
+      if (!words) setFresh(id);
+      return true;
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The picture could not be added');
+      return false;
     } finally {
       setBusy(false);
     }
   };
+
+  const look = async () => {
+    setLooking(true);
+    setLogoNote('');
+    setFound(null);
+    const got = await getLogo(domain);
+    setLooking(false);
+    if (got.ok) {
+      setFound(got.found);
+      setLogoAlt('');
+      setLogoDecorative(false);
+    } else setLogoNote(got.message);
+  };
+
+  const acceptLogo = async () => {
+    if (!found) return;
+    const bytes = Uint8Array.from(atob(found.data), (c) => c.charCodeAt(0));
+    const file = new File([bytes], `logo.${found.type.split('/')[1]}`, { type: found.type });
+    if (await upload(file, { alt: logoAlt.trim(), decorative: logoDecorative })) setFound(null);
+  };
+  const logoReady = logoAlt.trim() !== '' || logoDecorative;
 
   const patch = (key: string, change: { alt?: string; decorative?: boolean }) =>
     store.change(`asset-${key}-${current}`, (c) => ({
@@ -95,7 +155,7 @@ export function PictureField({
           ))}
           {uploads.map((id) => (
             <option key={id} value={id}>
-              Upload: {assets[id]?.alt || id}
+              Upload: {assets[id]?.alt || `Picture with no description (${id.slice(0, 6)})`}
             </option>
           ))}
         </select>
@@ -116,6 +176,54 @@ export function PictureField({
           }}
         />
       </div>
+      {logo && (
+        <div className="pf-logo" role="group" aria-label={`${label} from a website`}>
+          <TextField
+            label="Domain"
+            hint="A domain, like example.com. Get logo connects only to that site."
+            value={domain}
+            onChange={setDomain}
+          />
+          <button type="button" className="pf-button" disabled={looking || !domain.trim()} onClick={() => void look()}>
+            {looking ? 'Looking…' : 'Get logo'}
+          </button>
+          {logoNote && (
+            <p className="pf-field-error" role="alert">
+              {logoNote}
+            </p>
+          )}
+          {found && (
+            <div className="pf-picture-meta">
+              <img
+                src={`data:${found.type};base64,${found.data}`}
+                alt="The logo found"
+                width={64}
+                height={Math.max(1, Math.round((64 * found.height) / found.width))}
+              />
+              <TextField
+                label="Logo alt text"
+                hint="Say what the logo shows. Needed before you can use it, unless it is decorative."
+                value={logoAlt}
+                onChange={setLogoAlt}
+              />
+              <CheckField label="Decorative logo" checked={logoDecorative} onChange={setLogoDecorative} />
+              <div className="pf-logo-actions">
+                <button
+                  type="button"
+                  className="pf-button"
+                  disabled={!logoReady || busy}
+                  onClick={() => void acceptLogo()}
+                >
+                  {busy ? 'Adding…' : 'Use this logo'}
+                </button>
+                <button type="button" className="pf-button" onClick={() => setFound(null)}>
+                  Discard
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       {builtin && (
         <div className="pf-upload">
           <button
