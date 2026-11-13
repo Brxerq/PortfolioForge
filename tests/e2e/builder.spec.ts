@@ -191,6 +191,51 @@ test('a Day/Night pick in the preview stays through other design edits', async (
   await expect(html).not.toHaveClass(/\bdark\b/);
 });
 
+test('a visitor can switch to another theme and back by keyboard, and the content stays', async ({
+  page,
+  isMobile
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  const html = preview(page).locator('html');
+  const themeSwitch = preview(page).getByRole('button', { name: /: switch to this theme$/ });
+  const h1 = preview(page).getByRole('heading', { level: 1, name: 'Hassaan' });
+  // No switch until the owner offers another theme.
+  await expect(themeSwitch).toHaveCount(0);
+  await page.getByRole('group', { name: 'Visitors can also switch to' }).getByLabel('Terminal theme').check();
+  await showPane(page, isMobile, 'Preview');
+  await expect(themeSwitch).toHaveAccessibleName('Terminal: switch to this theme');
+  await themeSwitch.focus();
+  await page.keyboard.press('Enter');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await expect(html).toHaveAttribute('data-palette', 'phosphor');
+  await expect(preview(page).locator('[data-terminal]')).toBeVisible();
+  await expect(h1).toBeVisible();
+  // The whole shell was swapped: the new shell's switch has the focus and names the way back.
+  await expect(themeSwitch).toBeFocused();
+  await expect(themeSwitch).toHaveAccessibleName('Classic: switch to this theme');
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(result.violations).toEqual([]);
+  await page.keyboard.press('Enter');
+  await expect(html).toHaveAttribute('data-theme', 'classic');
+  await expect(preview(page).locator('[data-terminal]')).toHaveCount(0);
+  await expect(themeSwitch).toBeFocused();
+  await expect(h1).toBeVisible();
+  // A visitor's theme pick in the preview stays through another design edit.
+  await page.keyboard.press('Enter');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Solid' }).click();
+  await expect(html).toHaveAttribute('data-button', 'solid');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  expect(errors).toEqual([]);
+});
+
 for (const theme of ['Classic', 'Terminal', 'Forge']) {
   test(`theme ${theme}: a design change outlines the parts it changes and scrolls to them`, async ({
     page,

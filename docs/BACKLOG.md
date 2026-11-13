@@ -403,6 +403,19 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
   through axe yet.
 - [ ] AI helper, later: PDF and Word CVs, a chat with more than one turn, changes to the look.
+- [x] More than one theme on one site (schema v11 adds the optional `look.visitorThemes`, up to 3 built themes):
+  a visitor theme switch. In Design, under Theme, "Visitors can also switch to" ticks the other themes. The page
+  opens with `look.theme`; a button in each theme's top bar, next to the light and dark switch, goes to the next
+  theme and names it. The other theme shows with its own defaults, first palette and first font pair, its own
+  shell and its own palette switch; the sections stay. The pick is saved in that browser (`pf-theme`) and the
+  pre-paint script puts its colours, type and shape on before the first paint; the shell (top bar, footer,
+  dock) swaps when the page's script starts, and the sections are drawn again with it (their entrance replays).
+  In the builder preview a visitor's theme pick stays through other edits. Own colours stay on the page's own theme; part colours work in every theme.
+  A page without the list is unchanged. Proof: `page.test.ts`, `tokens.test.ts`, `theme-switch.test.ts`,
+  `presets.test.ts`, `config.test.ts` and the e2e test "a visitor can switch to another theme".
+- [ ] Visitor theme switch, later: separators and joined sections are drawn for the page's own theme only (every
+  built theme shares them); a switch draws the page again, so a running hero game stops; Classic's corner dock
+  still lists only Classic.
 
 ## Gaps found in a read-through (not started; the author picks which to fix)
 

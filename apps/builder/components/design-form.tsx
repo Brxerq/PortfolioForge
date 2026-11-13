@@ -70,6 +70,26 @@ export function DesignForm({ config, store }: Props) {
           if (next && next.id !== theme.id) store.change(`theme:${id}`, (c) => switchTheme(c, next));
         }}
       />
+      <FieldGroup legend="Visitors can also switch to">
+        {Object.values(themes)
+          .filter((t) => t.id !== theme.id)
+          .map((t) => (
+            <CheckField
+              key={t.id}
+              label={`${t.label} theme`}
+              checked={look.visitorThemes?.includes(t.id) ?? false}
+              onChange={(on) =>
+                store.change('look:visitorThemes', (c) => {
+                  const { visitorThemes = [], ...rest } = c.look;
+                  const others = visitorThemes.filter((id) => id !== t.id);
+                  const list = on ? [...others, t.id] : others;
+                  // Unticking the last one removes the key.
+                  return { ...c, look: list.length ? { ...rest, visitorThemes: list } : rest };
+                })
+              }
+            />
+          ))}
+      </FieldGroup>
       {presets.length > 0 && (
         <FieldGroup legend="Ready-made looks">
           <div className="pf-chips">

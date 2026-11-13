@@ -23,6 +23,12 @@ describe('part colours', () => {
     });
   }
 
+  it("a part's text passes AA on the palettes of every theme a visitor can switch to (look.visitorThemes)", () => {
+    const all = Object.values(themes).flatMap((t) => t.palettes);
+    pass(all, 'all themes');
+    pass([themes.classic!.customPalette!('#2d6a4f', '#e76f51').palette, ...themes.forge!.palettes], 'own and forge');
+  });
+
   it('lists the page colours of every palette among the backdrops', () => {
     const all = partBackdrops('#808080', themes.classic!.palettes, 'dark');
     for (const p of themes.classic!.palettes) expect(all).toContain(p.dark.surface.toLowerCase());

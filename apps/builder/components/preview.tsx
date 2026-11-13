@@ -55,7 +55,14 @@ export function Preview() {
   useEffect(() => {
     if (!config) return;
     const html = document.documentElement;
-    const attrs: Record<string, string | undefined> = htmlAttributes(config);
+    let attrs: Record<string, string | undefined> = htmlAttributes(config);
+    // Set only while visitors may switch theme (look.visitorThemes).
+    if (!attrs['data-visitor-looks']) html.removeAttribute('data-visitor-looks');
+    // A visitor's theme pick in the preview stays while the config keeps its own theme and still offers that one.
+    const looks: Record<string, Record<string, string>> = JSON.parse(attrs['data-visitor-looks'] ?? '{}');
+    const shown = html.getAttribute('data-theme');
+    if (shown && shown !== attrs['data-theme'] && applied.current['data-theme'] === attrs['data-theme'] && looks[shown])
+      attrs = { ...attrs, ...looks[shown] };
     for (const [k, v] of Object.entries(attrs)) {
       // A visitor's own pick in the preview stays until the config changes that same setting.
       if (VISITOR_ATTRS.includes(k) && applied.current[k] === v && html.hasAttribute(k)) continue;
@@ -65,6 +72,7 @@ export function Preview() {
     if (attrs['data-mode'] === undefined && applied.current['data-mode'] !== undefined)
       html.removeAttribute('data-mode');
     for (const k of VISITOR_ATTRS) applied.current[k] = attrs[k];
+    applied.current['data-theme'] = config.look.theme;
   }, [config]);
 
   const selected = state?.selected;

@@ -35,6 +35,7 @@ export function migrate(raw: unknown): unknown {
   // v8 removes the 'sparks' and 'orbit' games (dropOldGames above).
   // v9 only adds the optional look.colors block (look.colors.canvas).
   // v10 only adds look.colors.avatarRing, button, tag and title.
+  // v11 only adds the optional look.visitorThemes list (themes a visitor may switch to).
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };

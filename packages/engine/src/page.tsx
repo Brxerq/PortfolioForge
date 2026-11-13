@@ -3,10 +3,12 @@ import type { ImageRef, Issue, PortfolioConfig, SectionInstance } from '@portfol
 import { explain, toIssues } from '@portfolioforge/schema';
 import { DecorLayers, GridLayer, Separator } from '@portfolioforge/decor';
 import { getTheme, themes } from '@portfolioforge/themes';
+import { VisitorShell } from '@portfolioforge/themes/visitor-shell';
 import { BUILTINS } from './builtins';
 import { Picture } from './picture';
 import type { SectionDef, SectionRegistry } from './section';
 import { stringsFor } from './strings';
+import { visitorConfig, visitorThemes } from './tokens';
 
 export type PreparedSection = { instance: SectionInstance; def: SectionDef; variant: string; content: unknown };
 
@@ -60,6 +62,14 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
     });
   if (theme && !theme.fonts.some((f) => f.id === look.fonts))
     issues.push({ path: 'look.fonts', message: `Use one of: ${theme.fonts.map((f) => f.id).join(', ')}` });
+  look.visitorThemes?.forEach((id, i, list) => {
+    const path = `look.visitorThemes[${i}]`;
+    if (!themes[id])
+      issues.push({ path, message: `Theme "${id}" is not built yet. Use one of: ${Object.keys(themes).join(', ')}` });
+    else if (id === look.theme)
+      issues.push({ path, message: `"${id}" is the page's own theme (look.theme). List only the other themes` });
+    else if (list.indexOf(id) < i) issues.push({ path, message: `"${id}" is listed twice` });
+  });
   const refs: [ImageRef | undefined, string][] = [
     [config.profile.avatar, 'profile.avatar.asset'],
     [config.site.ogImage, 'site.ogImage.asset'],
@@ -163,36 +173,57 @@ export function Page({
   // A theme with its own shell draws the skip link, <main>, the frame and the chrome itself.
   if (Shell) {
     const { profile } = config;
-    return (
-      <Shell
-        name={profile.name}
-        avatar={
-          // A logo keeps its own shape; an avatar is cropped to a circle.
-          (config.site.logo ?? profile.avatar) && (
-            <Picture
-              image={(config.site.logo ?? profile.avatar)!}
-              assets={config.assets}
-              basePath={basePath}
-              fallbackAlt=""
-              className={config.site.logo ? 'size-8 object-contain' : 'size-8 rounded-[inherit] object-cover'}
-              eager
-            />
-          )
-        }
-        socials={profile.socials}
-        sections={sections.map(({ instance, def }) => ({
-          id: instance.id,
-          title: instance.title ?? def.label,
-          kind: instance.kind
-        }))}
-        rails={config.decor.frame.variant === 'rails'}
-        footer={config.chrome.footer !== 'none'}
-        dock={config.chrome.dock !== 'none'}
-        skipLabel={strings.skipToContent}
-      >
+    const shared = {
+      name: profile.name,
+      // A logo keeps its own shape; an avatar is cropped to a circle.
+      avatar: (config.site.logo ?? profile.avatar) && (
+        <Picture
+          image={(config.site.logo ?? profile.avatar)!}
+          assets={config.assets}
+          basePath={basePath}
+          fallbackAlt=""
+          className={config.site.logo ? 'size-8 object-contain' : 'size-8 rounded-[inherit] object-cover'}
+          eager
+        />
+      ),
+      socials: profile.socials,
+      sections: sections.map(({ instance, def }) => ({
+        id: instance.id,
+        title: instance.title ?? def.label,
+        kind: instance.kind
+      })),
+      skipLabel: strings.skipToContent
+    };
+    const chrome = (c: PortfolioConfig) => ({
+      rails: c.decor.frame.variant === 'rails',
+      footer: c.chrome.footer !== 'none',
+      dock: c.chrome.dock !== 'none'
+    });
+    const inside = (
+      <>
         <GridLayer grid={config.decor.grid} />
         {body}
         {sections.length > 0 && separator}
+      </>
+    );
+    const extras = visitorThemes(config);
+    // shortcut: the sections, separators and joined kinds are drawn once, for the page's own theme. Every built
+    // theme shares them; a theme with its own divider or joined kinds needs them drawn per theme.
+    if (extras.length)
+      return (
+        <VisitorShell
+          {...shared}
+          looks={[
+            { id: theme.id, ...chrome(config) },
+            ...extras.map((t) => ({ id: t.id, ...chrome(visitorConfig(config, t)) }))
+          ]}
+        >
+          {inside}
+        </VisitorShell>
+      );
+    return (
+      <Shell {...shared} {...chrome(config)}>
+        {inside}
       </Shell>
     );
   }

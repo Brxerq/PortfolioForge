@@ -9,6 +9,7 @@ import { PaletteOptions, apply, paletteOption, useActivePalette } from '../class
 import { PointerFx } from '../classic/pointer-fx';
 import { StripeSeparator } from '../classic/separator';
 import { socialIcon, socialTitle } from '../classic/social-icons';
+import { ThemeSwitch } from '../classic/theme-switch';
 import { useReveal } from '../classic/use-reveal';
 import { FORGE_PALETTES } from './palettes';
 
@@ -107,6 +108,7 @@ export function ForgeShell({ name, socials, sections, rails, footer, dock, skipL
                 sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
               />
               <ModeToggle />
+              <ThemeSwitch className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground" />
             </div>
           </div>
         </header>
