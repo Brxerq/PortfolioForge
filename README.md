@@ -19,6 +19,8 @@ pnpm dev:builder
 
 The builder runs at `http://localhost:3200`. It edits the config with a live preview. Click "Load from site" to start from your config, and "Save to site" to write it back. Upload your own pictures there.
 
+The builder's "AI helper" is optional. It works with your own Anthropic or OpenAI API key, which stays in your browser. When you press its button, the text you chose (your CV, or one section) goes to that provider and nowhere else. The built site never calls it.
+
 ## Edit with an AI agent
 
 Ask Claude Code or Codex to build your portfolio. `AGENTS.md` tells it what to ask you and how to edit and check the config.
@@ -35,7 +37,7 @@ Ask Claude Code or Codex to build your portfolio. `AGENTS.md` tells it what to a
 pnpm build:site
 ```
 
-The static site is in `apps/site/out`.
+The static site is in `apps/site/out`. To put it online for free without a domain, see [Deploy to GitHub Pages](docs/deploy-github-pages.md).
 
 ## Repo layout
 

@@ -73,15 +73,19 @@ Own colours (`look.palette: { kind: 'custom', base, accent }`) set `data-palette
 
 `look.colors.canvas` sets `--canvas-color` on `:root`, the same in light and dark. Only the moving background reads it, with the accent as the fallback. It is decoration, so no contrast rule applies to it.
 
+`look.colors.avatarRing`, `button`, `tag` and `title` re-colour one part each (`partColorCss` in `packages/themes/src/part-colors.ts`). On that part only, the accent scale becomes a ramp of the pick, and the text variables (`--foreground`, `--muted-foreground`, `--link-color`, `--link-hover-color`, `--term-ink`) become the pick moved toward black (light) or white (dark) until it passes 4.5:1 on `bg`, `surface` and `surface-2` of every palette of the theme, and on every fill Classic mixes from them for that part (`partBackdrops`: the glass of the default button and tag, the soft button and the highlight title). In dark mode a very light pick also darkens the part's accent scale, just enough that light text passes on those fills. The theme's own rules for each `look.style` option then draw the part. The avatar picture keeps the page's values.
+
 Swappable parts (`look.style`, schema v3) add one attribute each: `data-avatar`, `data-avatar-ring`, `data-button`, `data-button-hover`, `data-icon-hover`, `data-card`, `data-tag`, `data-title`, `data-entrance`, `data-nodes`, `data-background`, `data-canvas`. `data-canvas` and `data-pointer` are drawn by client scripts (`canvas-fx.tsx`, `pointer-fx.tsx`) that stop for `data-motion="none"`, reduced motion and hidden tabs. The values are in `STYLE_OPTIONS` (`packages/schema/src/config.ts`). Each is always set; the first option is the theme's own look. A theme draws the other options with rules keyed on these attributes, and `packages/themes/src/classic/style-parts.test.ts` fails if one has no rule.
 
 With mode `system`, no `data-mode` is set and a `prefers-color-scheme` media query picks the dark values, so it works without JavaScript.
+
+`look.visitorThemes` (schema v11) lets a visitor switch to other built themes. Then `<html>` also carries `data-visitor-looks`: a JSON map from theme id to that theme's attributes (enums and palette ids only), the page's own theme first. The token CSS gains, for each other theme, its shape and contract colours under `:root[data-theme='<id>']` (its defaults and first palette) and its palettes' rules. The switch (`packages/themes/src/classic/theme-switch.tsx`) sets the attributes of the picked theme, and `VisitorShell` (`packages/themes/src/visitor-shell.tsx`) draws that theme's shell around the same sections. The pick is saved as `pf-theme`. Own colours stay on the page's own theme; `look.colors` part colours are checked against the palettes of every offered theme. A page without the list has none of this.
 
 ## The only two inline blocks
 
 The generated page has exactly two inline blocks in `<head>`, both made by `packages/engine/src/tokens.ts`:
 
 1. `<style>`: the token CSS, built only from curated palette values and schema-validated values (enums and `#hex` colours).
-2. `<script>`: a fixed string with no user data. It applies a visitor's saved light/dark choice before the first paint.
+2. `<script>`: a fixed string with no user data. It applies a visitor's saved theme (only one in `data-visitor-looks`), palette and light/dark choice before the first paint.
 
 No other `dangerouslySetInnerHTML` is allowed, except the sanitised rich-text renderer.

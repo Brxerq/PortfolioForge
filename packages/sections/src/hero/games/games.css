@@ -232,3 +232,14 @@
   font-size: var(--step--1);
   color: var(--fg-muted);
 }
+
+/* The Sound switch sits in the field's top right corner, small, so the bar stays short on a phone. */
+.pf-game-sound {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--step--1);
+}

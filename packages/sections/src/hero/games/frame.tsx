@@ -2,6 +2,7 @@
 import { type ComponentType, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { GameId } from '@portfolioforge/schema';
 import { GAMES, type GameProps } from './registry';
+import { play as sound, setSoundOn, soundOn } from './sound';
 
 type State = 'idle' | 'playing' | 'paused' | 'over';
 
@@ -49,11 +50,15 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
   const scoreRef = useRef(0);
   const [best, setBest] = useState(0);
   const [said, setSaid] = useState('');
+  const [loud, setLoud] = useState(true);
   const stopped = still === true && game.realtime;
   // A game that moves shows Play only once the page knows motion is allowed.
   const ready = !stopped && (still === false || !game.realtime);
 
-  useEffect(() => setBest(readBest(id)), [id]);
+  useEffect(() => {
+    setBest(readBest(id));
+    setLoud(soundOn());
+  }, [id]);
 
   // Off-screen or a hidden tab: pause, so nothing runs where nobody sees it.
   useEffect(() => {
@@ -102,11 +107,13 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
     }
     setSaid('');
     setState('playing');
+    sound('start');
   };
 
   const over = () => {
     const s = scoreRef.current;
     setState('over');
+    sound('over');
     const better = best === 0 || (game.score === 'Moves' ? s < best : s > best);
     if (better && s > 0) {
       setBest(s);
@@ -119,6 +126,7 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
     setSaid(`Round over. ${game.score} ${s}.`);
   };
   const onScore = (s: number) => {
+    if (s !== scoreRef.current && s !== 0) sound('point');
     scoreRef.current = s;
     setScore(s);
   };
@@ -153,6 +161,17 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
             {state === 'paused' ? 'Resume' : state === 'over' ? 'Play again' : 'Play'}
           </button>
         )}
+        <button
+          type="button"
+          className="pf-button pf-game-sound"
+          aria-pressed={loud}
+          onClick={() => {
+            setSoundOn(!loud);
+            setLoud(!loud);
+          }}
+        >
+          Sound
+        </button>
       </div>
       <div className="pf-game-bar">
         <span id={titleId} className="pf-game-title">

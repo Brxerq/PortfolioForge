@@ -342,8 +342,7 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   Proof: `football/rules.test.ts`; the e2e hero game test plays it by keyboard.
   The players use the author's own sprite sheet (inlined in `football/players.ts`); simple drawn players with
   hair show until it loads.
-- [ ] Football, later: the demo match before Play, match settings and key remap, sound (the repo rule says no
-  sound).
+- [ ] Football, later: the demo match before Play, match settings and key remap.
 - [ ] Own players: a prompt people can give an image model to draw their own sprite sheet in the same grid
   (224 by 672, 4 by 12 frames of 56 pixels), and a way to upload it.
 - [x] Volleyball, from the author's own site (schema v6 adds `volleyball`): the author's rules, beach (day in
@@ -354,12 +353,86 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   dusk in dark mode) and sprite sheet, as lossless WebP in `cricket/art.ts` (about 520 KB, loaded only with the game).
   Normal level, 2 overs. Keys as on the author's site; on a phone, buttons for aim left and right, Loft and Swing
   (no drag or swipe). Proof: `cricket/rules.test.ts`; the e2e hero game test plays it by keyboard.
-- [ ] Cricket later: the demo innings before Play, match settings (level and overs), sound (the repo rule says no
-  sound), and the pop-out with Close.
+- [ ] Cricket later: the demo innings before Play, match settings (level and overs), and the pop-out with Close.
+- [x] Game sound (the author asked for it): short WebAudio sounds from the frame on Play, a point and the end, no
+  files, no network. A Sound switch in the game bar, kept in this browser (`pf-game-sound`). The builder labels now read
+  "Buttons: own colour" and "Buttons: colour". The cricket art is saved again, same pixels.
 - [x] Removed Spark catcher and Two rings (the author's yes): schema v8 drops `sparks` and `orbit` from
   `GAME_IDS`; `migrate` gives a hero that picked one `pairs`. Proof: `config.test.ts` loads a v7 file with each.
 - [x] Canvas colours (schema v9 adds the optional `look.colors.canvas`): the person picks the moving background's
   colour in Design, Parts ("Own moving background colour"). It is `--canvas-color` on `:root`; without it the accent.
   One hex for light and dark. The games keep their own art; Pixel pairs keeps the theme colours (contrast).
   Proof: `config.test.ts`, `page.test.ts` (`buildTokenCss`) and the e2e test reads red pixels from the canvas.
-- [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.
+- [x] Highlight what a design option changes: after a click in Design, the preview outlines the changed parts for
+  1.6 s and scrolls to one if none is in view. Parts: avatar, buttons, icons, cards, tags, section titles, grid
+  squares, corners, spacing, width, fonts, separator, footer. The palette, mode, theme, ready-made looks, motion,
+  cursor effect, page background, moving background and entrance change the whole page: no outline. On a phone the
+  Edit pane covers the preview, so the outline is not seen there. Proof: `highlight.test.ts`; e2e test per theme.
+- [x] Colour per part (schema v10 adds `look.colors.avatarRing`, `button`, `tag` and `title`): in Design, Parts,
+  "Own … colour" under each of those parts. Every style option of the part keeps working: the part's own accent
+  and text variables are set from the pick, moved toward black or white until text passes AA on every palette of
+  the theme, and on the fills mixed from them. The ring colour shows with Glow, Solid and Dashed in every theme;
+  Spin draws only in Classic's top bar, so elsewhere the control is hidden. Cards, links and icons have no colour
+  of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
+  and an e2e test per theme (axe colour contrast).
+- [x] Pick a part in the preview: a click shows the section and the part under the pointer (button, tag, section
+  title, card, avatar) in the top bar, with Edit (its content form) and Design (that part's options, focused).
+  Design options are site-wide, so the button says `Design all buttons`. A right-click opens the same two actions
+  as a menu (arrows, Enter, Esc). A visitor's Day/Night or palette pick in the preview now stays through other
+  design edits. Proof: `highlight.test.ts`; e2e tests for the bar, the menu and the Day pick.
+- [x] Deploy to GitHub Pages for people without a domain: `.github/workflows/pages.yml` builds and deploys on each
+  push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
+  domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.
+- [x] Export pieces as SVG: "Download SVG" under a picture field saves the picked built-in picture (pixel pack,
+  marks, covers) as `<id>.svg`; with Forge, Design, Text, "Name plate" saves the name as `name-plate.svg`. A file
+  has no CSS variables, so every colour is the hex of the palette and mode picked then ("Follow the device" asks
+  the device). Pixel art keeps `shape-rendering="crispEdges"` and its merged runs; files are at least 512 px wide.
+  The page's name plate is text in Geist Pixel Square, which a file cannot carry: the file draws the name in
+  5 by 7 pixel capitals drawn in this repo, so its letters differ a little from the page's. A character with no
+  letter (not A to Z, 0 to 9 or `. , - ' &`) draws as a box and the builder names it. Made in the browser, no
+  request. No schema change. Proof: `export-svg.test.ts` (every built-in in every palette, light and dark),
+  `forge.test.ts` (the letters) and the e2e test "Download SVG".
+- [x] CV upload with AI provider: in the builder, "AI helper", "Fill from my CV". The person pastes the text or
+  picks a .txt or .md file (no PDF or Word: that needs a new dependency) and brings their own Anthropic or OpenAI
+  API key. The key stays in this browser (`pf-builder-ai`), never in the config or `apps/site`. The reply fills the
+  profile, experience, education, skills and projects, is checked by the same zod schemas as the build, is shown
+  as a list of changes, and Apply is one Undo step. Nothing is sent before a button press. No subscription
+  sign-in: Anthropic's terms do not allow it in other apps. Proof: `apps/builder/lib/ai.test.ts` (provider fetch
+  mocked). No real provider call was made.
+- [x] Component chat (core): "Ask AI" in a section's form sends that one section and an instruction, and shows
+  the changes before Apply. "Ask AI" is also in the top bar after a click in the preview, and in its right-click
+  menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
+  through axe yet.
+- [ ] AI helper, later: PDF and Word CVs, a chat with more than one turn, changes to the look.
+- [x] More than one theme on one site (schema v11 adds the optional `look.visitorThemes`, up to 3 built themes):
+  a visitor theme switch. In Design, under Theme, "Visitors can also switch to" ticks the other themes. The page
+  opens with `look.theme`; a button in each theme's top bar, next to the light and dark switch, goes to the next
+  theme and names it. The other theme shows with its own defaults, first palette and first font pair, its own
+  shell and its own palette switch; the sections stay. The pick is saved in that browser (`pf-theme`) and the
+  pre-paint script puts its colours, type and shape on before the first paint; the shell (top bar, footer,
+  dock) swaps when the page's script starts, and the sections are drawn again with it (their entrance replays).
+  In the builder preview a visitor's theme pick stays through other edits. Own colours stay on the page's own theme; part colours work in every theme.
+  A page without the list is unchanged. Proof: `page.test.ts`, `tokens.test.ts`, `theme-switch.test.ts`,
+  `presets.test.ts`, `config.test.ts` and the e2e test "a visitor can switch to another theme".
+- [ ] Visitor theme switch, later: separators and joined sections are drawn for the page's own theme only (every
+  built theme shares them); a switch draws the page again, so a running hero game stops; Classic's corner dock
+  still lists only Classic.
+
+## Gaps found in a read-through (not started; the author picks which to fix)
+
+Size: S small, M medium, L large.
+
+- [ ] Contact form only opens the visitor's mail app (`mailto:`); no way to send without one. (M)
+- [ ] No `sitemap.xml` or `robots.txt` in the built site. (S)
+- [ ] Canonical link and share tags need `site.url`; nothing warns when it is empty. (S)
+- [ ] No custom 404 page. (S)
+- [ ] No CV download and no print stylesheet. (M)
+- [ ] The first-run wizard asks only for name and headline. (M)
+- [ ] The writing section has links only; no posts on the site itself. (L)
+- [ ] `paper` and `studio` theme ids are accepted but show Classic with no warning. (S)
+- [ ] "Not saved: fix the problems" does not point to the field with the problem. (S)
+- [ ] No cropping for uploaded pictures. (M)
+- [ ] A picture that is too big is refused, not made smaller. (S)
+- [ ] Editing in the builder on a phone is not checked end to end. (M)
+- [ ] The site's own words (buttons, labels) are English only. (M)
+- [ ] No warning when the builder tab closes with edits not saved to the site. (S)

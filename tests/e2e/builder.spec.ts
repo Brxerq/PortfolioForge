@@ -137,6 +137,175 @@ test('Undo steps back from Terminal through the palette and the mode to Classic'
   expect(errors).toEqual([]);
 });
 
+test('a part picked in the preview shows in the top bar with Edit and Design', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Preview');
+  await preview(page).locator('#main .pf-btn').first().click();
+  const bar = page.getByRole('group', { name: 'Selected: Hero · Buttons' });
+  await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
+  await bar.getByRole('button', { name: 'Design all buttons' }).click();
+  await expect(bar.getByRole('button', { name: 'Design all buttons' })).toHaveAttribute('aria-pressed', 'true');
+  // The Buttons options get focus, so they are in view.
+  await expect(page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Classic' })).toBeFocused();
+  await bar.getByRole('button', { name: 'Edit' }).click();
+  await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
+  await bar.getByRole('button', { name: 'Ask AI' }).click();
+  await expect(page.getByRole('group', { name: 'Ask AI' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'false');
+  // The bar and the open Ask AI form pass axe.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  const withBar = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(withBar.violations).toEqual([]);
+  if (isMobile) return;
+  // Right-click: the same two actions in a menu, by keyboard too.
+  await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
+  const menu = page.getByRole('menu');
+  await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+  const withMenu = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(withMenu.violations).toEqual([]);
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem', { name: 'Ask AI' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem', { name: 'Design all tags' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
+  await menu.getByRole('menuitem', { name: 'Design all tags' }).click();
+  await expect(page.getByRole('group', { name: 'Tags' }).getByRole('button', { name: 'Mono' })).toBeFocused();
+});
+
+test('a Day/Night pick in the preview stays through other design edits', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  await page.getByLabel('Mode').selectOption('light');
+  const html = preview(page).locator('html');
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  await showPane(page, isMobile, 'Preview');
+  await preview(page).getByRole('button', { name: 'Toggle color mode' }).first().click();
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Solid' }).click();
+  await expect(html).toHaveAttribute('data-button', 'solid');
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+  // A Mode change in Design still wins over the visitor's pick.
+  await page.getByLabel('Mode').selectOption('dark');
+  await page.getByLabel('Mode').selectOption('light');
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  await expect(html).not.toHaveClass(/\bdark\b/);
+});
+
+test('a visitor can switch to another theme and back by keyboard, and the content stays', async ({
+  page,
+  isMobile
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  const html = preview(page).locator('html');
+  const themeSwitch = preview(page).getByRole('button', { name: /: switch to this theme$/ });
+  const h1 = preview(page).getByRole('heading', { level: 1, name: 'Hassaan' });
+  // No switch until the owner offers another theme.
+  await expect(themeSwitch).toHaveCount(0);
+  await page.getByRole('group', { name: 'Visitors can also switch to' }).getByLabel('Terminal theme').check();
+  await showPane(page, isMobile, 'Preview');
+  await expect(themeSwitch).toHaveAccessibleName('Terminal: switch to this theme');
+  await themeSwitch.focus();
+  await page.keyboard.press('Enter');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await expect(html).toHaveAttribute('data-palette', 'phosphor');
+  await expect(preview(page).locator('[data-terminal]')).toBeVisible();
+  await expect(h1).toBeVisible();
+  // The whole shell was swapped: the new shell's switch has the focus and names the way back.
+  await expect(themeSwitch).toBeFocused();
+  await expect(themeSwitch).toHaveAccessibleName('Classic: switch to this theme');
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(result.violations).toEqual([]);
+  await page.keyboard.press('Enter');
+  await expect(html).toHaveAttribute('data-theme', 'classic');
+  await expect(preview(page).locator('[data-terminal]')).toHaveCount(0);
+  await expect(themeSwitch).toBeFocused();
+  await expect(h1).toBeVisible();
+  // A visitor's theme pick in the preview stays through another design edit.
+  await page.keyboard.press('Enter');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Solid' }).click();
+  await expect(html).toHaveAttribute('data-button', 'solid');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  // The Terminal shell stays too (on a phone the Edit pane hides the preview, so only check it is there).
+  await expect(preview(page).locator('[data-terminal]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+for (const theme of ['Classic', 'Terminal', 'Forge']) {
+  test(`theme ${theme}: a design change outlines the parts it changes and scrolls to them`, async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(isMobile, 'On a phone the Edit pane covers the preview.');
+    await open(page);
+    await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    const marks = preview(page).locator('[data-pf-changed]');
+    // The avatar sits at the top: scroll the preview to the bottom, and the change brings it back into view.
+    await preview(page)
+      .locator('html')
+      .evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.getByRole('group', { name: 'Avatar shape' }).getByRole('button', { name: 'Square' }).click();
+    await expect(preview(page).locator('#main .pf-avatar[data-pf-changed]').first()).toBeInViewport();
+    await expect(marks).toHaveCount(0, { timeout: 5000 });
+    await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Outline' }).click();
+    await expect(preview(page).locator('.pf-btn[data-pf-changed]').first()).toBeAttached();
+    await expect(marks).toHaveCount(0, { timeout: 5000 });
+    // A change to the whole page outlines nothing.
+    await page.getByRole('group', { name: 'Moving background' }).getByRole('button', { name: 'Stars' }).click();
+    await expect(preview(page).locator('html')).toHaveAttribute('data-canvas', 'stars');
+    await expect(marks).toHaveCount(0);
+  });
+}
+
+for (const theme of ['Classic', 'Terminal', 'Forge']) {
+  test(`theme ${theme}: own part colours reach their parts and keep text readable`, async ({ page, isMobile }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await open(page);
+    await showPane(page, isMobile, 'Sections');
+    await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+    await showPane(page, isMobile, 'Edit');
+    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    // A solid ring draws in every theme (a spinning one only in Classic's top bar).
+    await page.getByRole('group', { name: 'Avatar ring' }).getByRole('button', { name: 'Solid' }).click();
+    // A hard pick: pure yellow is unreadable on a light page and must be moved.
+    for (const part of ['avatar ring', 'buttons', 'tags', 'section titles']) {
+      await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)}: own colour`, { exact: true }).check();
+      await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)}: colour`, { exact: true }).fill('#ffff00');
+    }
+    await page.getByLabel('Mode').selectOption('light');
+    await showPane(page, isMobile, 'Preview');
+    // The ramp's middle step is the pick itself, on the part only.
+    const step = (sel: string) =>
+      preview(page)
+        .locator(sel)
+        .first()
+        .evaluate((el) => getComputedStyle(el).getPropertyValue('--colors-accent-500').trim());
+    expect(await step('#main .pf-btn')).toBe('#ffff00');
+    expect(await step("[data-slot='tag']")).toBe('#ffff00');
+    expect(await step('#main')).not.toBe('#ffff00');
+    // The ring takes the colour; the picture inside keeps the page's own.
+    expect(await step('#main .pf-avatar')).toBe('#ffff00');
+    expect(await step('#main .pf-avatar > *')).not.toBe('#ffff00');
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(result.violations).toEqual([]);
+  });
+}
+
 test('own colours, moving background and cursor effect reach the preview and still save', async ({
   page,
   isMobile
@@ -157,8 +326,8 @@ test('own colours, moving background and cursor effect reach the preview and sti
   await expect(page.getByText('Not saved: fix the problems')).toHaveCount(0);
   // A picked colour reaches the moving background: the canvas draws pure red stars.
   await showPane(page, isMobile, 'Edit');
-  await page.getByLabel('Own moving background colour', { exact: true }).check();
-  await page.getByLabel('Moving background colour', { exact: true }).fill('#ff0000');
+  await page.getByLabel('Moving background: own colour', { exact: true }).check();
+  await page.getByLabel('Moving background: colour', { exact: true }).fill('#ff0000');
   const red = () =>
     preview(page)
       .locator('canvas[class*="-z-10"]')
@@ -289,6 +458,32 @@ test('a pixel pack portrait picked as the avatar shows in the preview at once', 
     .selectOption('builtin:pixel-beard');
   await showPane(page, isMobile, 'Preview');
   await expect(avatar).not.toHaveAttribute('src', before!);
+});
+
+test('Download SVG saves the picked built-in picture and the Forge name plate as files', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Edit');
+  // Several picture fields can show the same built-in: this is the avatar's.
+  const avatar = page.locator('.pf-picture').filter({ has: page.locator('label', { hasText: /^Avatar/ }) });
+  await avatar.locator('select').selectOption('builtin:pixel-beard');
+  const saved = async (button: ReturnType<Page['getByRole']>) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+    return { name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8') };
+  };
+  const picture = await saved(avatar.getByRole('button', { name: 'Download SVG: Pixel beard' }));
+  expect(picture.name).toBe('pixel-beard.svg');
+  expect(picture.text).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 16 16"/);
+  expect(picture.text).not.toContain('var(');
+
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  await expect(page.getByRole('button', { name: 'Download SVG: name plate' })).toHaveCount(0);
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Forge' }).click();
+  const plate = await saved(page.getByRole('button', { name: 'Download SVG: name plate' }));
+  expect(plate.name).toBe('name-plate.svg');
+  expect(plate.text).toMatch(/^<svg /);
+  expect(plate.text).toContain('<title>Hassaan</title>');
 });
 
 test('duplicate a section: the copy goes just below and Undo removes it', async ({ page, isMobile }) => {
@@ -559,4 +754,57 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   await page.getByLabel('Game').selectOption('');
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).locator('.pf-game')).toHaveCount(0);
+});
+
+test('Ask AI on a section: send, see the preview, Apply, Undo', async ({ page, isMobile }) => {
+  // No provider is called: the builder's own route is answered here.
+  const sent: { key?: string; body?: unknown } = {};
+  await page.route('**/api/ai', async (route) => {
+    sent.key = route.request().headers()['x-ai-key'];
+    sent.body = route.request().postDataJSON();
+    await route.fulfill({ json: { result: { items: [{ name: 'Forge welding', group: 'Craft' }] } } });
+  });
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Stack', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Stack' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ask AI' }).click();
+  const ai = page.getByRole('group', { name: 'Ask AI' });
+  const send = ai.getByRole('button', { name: 'Send' });
+  // Nothing can be sent without a key and an instruction.
+  await expect(send).toBeDisabled();
+  await ai.getByLabel('API key').fill('test-key');
+  await ai.getByLabel('What to change').fill('Keep only forge welding');
+  await send.click();
+  await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('Forge welding');
+  expect(sent.key).toBe('test-key');
+  expect(sent.body).toMatchObject({
+    provider: 'anthropic',
+    model: 'claude-sonnet-5-5',
+    task: 'section',
+    payload: { kind: 'skills', instruction: 'Keep only forge welding' }
+  });
+  // Until Apply it is only a proposal.
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
+  await showPane(page, isMobile, 'Edit');
+  await ai.getByRole('button', { name: 'Apply' }).click();
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
+  await expect(preview(page).getByText('Vitest')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  // The key is kept apart from the portfolio.
+  const stored = await page.evaluate(() => ({
+    config: localStorage.getItem('pf-builder-config') ?? '',
+    ai: localStorage.getItem('pf-builder-ai') ?? ''
+  }));
+  expect(stored.config).toContain('Forge welding');
+  expect(stored.config).not.toContain('test-key');
+  expect(stored.ai).toContain('test-key');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
+  await expect(preview(page).getByText('Vitest').first()).toBeAttached();
 });

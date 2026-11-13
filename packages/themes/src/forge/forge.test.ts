@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../contrast';
+import { PLATE_GLYPHS } from './name-plate';
 import { FORGE_PALETTES } from './palettes';
 
 const read = (file: string) =>
@@ -68,4 +69,15 @@ describe('Forge palettes', () => {
       });
     }
   }
+});
+
+// The letters of the name plate file (name-plate.ts): a letter of another size would shift the rest.
+describe('Forge name plate letters', () => {
+  it.each(Object.entries(PLATE_GLYPHS))('%s is 5 wide and 7 high', (_, glyph) => {
+    expect(glyph).toMatch(/^[#.]{5}( [#.]{5}){6}$/);
+  });
+
+  it('has every capital and digit', () => {
+    expect([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].filter((ch) => !(ch in PLATE_GLYPHS))).toEqual([]);
+  });
 });

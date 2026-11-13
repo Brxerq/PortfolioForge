@@ -1,8 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buildTokenCss, htmlAttributes, Page } from '@portfolioforge/engine';
 import { registry } from '@portfolioforge/sections';
-import { targetsFor } from '../lib/highlight';
+import { partAt, targetsFor } from '../lib/highlight';
 import type { FromPreview, ToPreview } from '../lib/messages';
 
 const post = (msg: FromPreview) => window.parent.postMessage(msg, location.origin);
@@ -10,6 +10,8 @@ const post = (msg: FromPreview) => window.parent.postMessage(msg, location.origi
 const MARK_MS = 1600;
 /** Enough to show the change, few enough to stay cheap on a long page. */
 const MARK_MAX = 24;
+/** <html> attributes a visitor can change from inside the page. */
+const VISITOR_ATTRS = ['data-mode', 'data-palette'];
 
 /** Renders the real engine inside the builder's iframe. It only ever receives valid configs. */
 export function Preview() {
@@ -20,30 +22,57 @@ export function Preview() {
       if (e.origin !== location.origin || e.source !== window.parent || e.data?.type !== 'config') return;
       setState(e.data);
     };
-    // Links must not navigate the preview away; a click selects the section instead.
-    const onClick = (e: MouseEvent) => {
+    // Links must not navigate the preview away; a click selects the section (and the part under it) instead.
+    const pick = (e: MouseEvent, menu?: boolean) => {
       const target = e.target as Element;
-      if (target.closest('a')) e.preventDefault();
       // A tap in a hero game plays the game; on a phone a select would switch away to the form.
       if (target.closest('.pf-game')) return;
-      const section = target.closest<HTMLElement>('.pf-section');
-      if (section) post({ type: 'select', id: section.id });
+      const id = target.closest<HTMLElement>('.pf-section')?.id ?? '';
+      const part = partAt(target);
+      if (!id && !part) return;
+      if (menu) e.preventDefault();
+      post({ type: 'select', id, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined });
     };
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest('a')) e.preventDefault();
+      pick(e);
+    };
+    const onMenu = (e: MouseEvent) => pick(e, true);
     window.addEventListener('message', onMessage);
     document.addEventListener('click', onClick);
+    document.addEventListener('contextmenu', onMenu);
     post({ type: 'ready' });
     return () => {
       window.removeEventListener('message', onMessage);
       document.removeEventListener('click', onClick);
+      document.removeEventListener('contextmenu', onMenu);
     };
   }, []);
 
   const config = state?.config;
+  // What the config last set for the parts a visitor can switch in the page (Day/Night, palette).
+  const applied = useRef<Record<string, string | undefined>>({});
   useEffect(() => {
     if (!config) return;
     const html = document.documentElement;
-    html.removeAttribute('data-mode');
-    for (const [k, v] of Object.entries(htmlAttributes(config))) html.setAttribute(k, v);
+    let attrs: Record<string, string | undefined> = htmlAttributes(config);
+    // Set only while visitors may switch theme (look.visitorThemes).
+    if (!attrs['data-visitor-looks']) html.removeAttribute('data-visitor-looks');
+    // A visitor's theme pick in the preview stays while the config keeps its own theme and still offers that one.
+    const looks: Record<string, Record<string, string>> = JSON.parse(attrs['data-visitor-looks'] ?? '{}');
+    const shown = html.getAttribute('data-theme');
+    if (shown && shown !== attrs['data-theme'] && applied.current['data-theme'] === attrs['data-theme'] && looks[shown])
+      attrs = { ...attrs, ...looks[shown] };
+    for (const [k, v] of Object.entries(attrs)) {
+      // A visitor's own pick in the preview stays until the config changes that same setting.
+      if (VISITOR_ATTRS.includes(k) && applied.current[k] === v && html.hasAttribute(k)) continue;
+      if (v !== undefined) html.setAttribute(k, v);
+    }
+    // Mode "system" sets no data-mode: drop it only when the config itself moved to system.
+    if (attrs['data-mode'] === undefined && applied.current['data-mode'] !== undefined)
+      html.removeAttribute('data-mode');
+    for (const k of VISITOR_ATTRS) applied.current[k] = attrs[k];
+    applied.current['data-theme'] = config.look.theme;
   }, [config]);
 
   const selected = state?.selected;
@@ -74,7 +103,7 @@ export function Preview() {
     if (!pool.some(inView)) {
       const distance = (el: HTMLElement) => Math.abs(el.getBoundingClientRect().top - innerHeight / 2);
       const nearest = pool.reduce((a, b) => (distance(b) < distance(a) ? b : a));
-      // Centre, so the sticky top bar does not cover it. Instant: a smooth scroll does not run in every frame.
+      // Centre, so the sticky top bar does not cover it. Instant: in testing, a smooth scroll did not move this iframe.
       nearest.scrollIntoView({ block: 'center' });
     }
     for (const el of marks) el.setAttribute('data-pf-changed', '');

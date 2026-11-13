@@ -4,3 +4,4 @@ export * from './section';
 export * from './strings';
 export * from './tokens';
 export { BUILTIN_GROUPS, BUILTINS } from './builtins';
+export { builtinSvg } from './export-svg';

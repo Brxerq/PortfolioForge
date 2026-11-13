@@ -19,6 +19,21 @@ export const PART_TARGETS: Record<StylePart, string | null> = {
   canvas: null
 };
 
+/** The parts a click in the preview can pick, to jump to their Design options. */
+export const PICK_PARTS = ['button', 'tag', 'title', 'card', 'avatar'] as const satisfies readonly StylePart[];
+export type PickPart = (typeof PICK_PARTS)[number];
+export const isPickPart = (p: unknown): p is PickPart => PICK_PARTS.includes(p as PickPart);
+
+/** The innermost pickable part at `el` (a button inside a card is the button), or undefined. */
+export function partAt(el: Element): PickPart | undefined {
+  let best: { part: PickPart; el: Element } | undefined;
+  for (const part of PICK_PARTS) {
+    const hit = el.closest(PART_TARGETS[part]!);
+    if (hit && (!best || best.el.contains(hit))) best = { part, el: hit };
+  }
+  return best?.part;
+}
+
 /** The other Design controls, by their exact change key. A key that is not here outlines nothing. */
 const LOOK_TARGETS: Record<string, string> = {
   'look:radius': ".pf-btn, [data-slot='panel'], [data-slot='tag']",
@@ -26,7 +41,11 @@ const LOOK_TARGETS: Record<string, string> = {
   'look:width': '#main',
   'look:fonts': "h1, [data-slot='panel-title']",
   'chrome:separator': '.pf-sep, .stripe-divider',
-  'chrome:footer': 'footer'
+  'chrome:footer': 'footer',
+  'colors:avatarRing': PART_TARGETS.avatarRing!,
+  'colors:button': PART_TARGETS.button!,
+  'colors:tag': PART_TARGETS.tag!,
+  'colors:title': PART_TARGETS.title!
 };
 
 /** The selector for the parts a change (its store key) touches, or null for none. */

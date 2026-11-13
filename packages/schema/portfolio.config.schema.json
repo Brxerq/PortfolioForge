@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 9
+      "const": 11
     },
     "profile": {
       "type": "object",
@@ -430,9 +430,39 @@
             "canvas": {
               "type": "string",
               "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+            },
+            "avatarRing": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+            },
+            "button": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+            },
+            "tag": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
             }
           },
           "additionalProperties": false
+        },
+        "visitorThemes": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "terminal",
+              "forge",
+              "paper",
+              "studio"
+            ]
+          }
         }
       },
       "required": [

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 11;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -129,7 +129,12 @@ export const Style = z.strictObject({
 /** Colours the person picks for single parts. Added in schema version 9. A missing key keeps the theme's colour. */
 export const LookColors = z.strictObject({
   /** The moving background (look.style.canvas). Default: the accent. */
-  canvas: HexColor.optional()
+  canvas: HexColor.optional(),
+  /** Own colours for single parts. The theme moves each toward black or white until its text passes AA. */
+  avatarRing: HexColor.optional(),
+  button: HexColor.optional(),
+  tag: HexColor.optional(),
+  title: HexColor.optional()
 });
 
 export const Look = z.strictObject({
@@ -142,7 +147,12 @@ export const Look = z.strictObject({
   width: z.enum(['narrow', 'standard', 'wide']),
   motion: z.enum(['none', 'subtle', 'lively']),
   style: Style.optional(),
-  colors: LookColors.optional()
+  colors: LookColors.optional(),
+  /**
+   * Other built themes a visitor may switch to with a button on the page. Added in schema version 11. Each shows
+   * with its own defaults, first palette and first font pair; `theme` stays the one the page opens with.
+   */
+  visitorThemes: z.array(ThemeId).max(3).optional()
 });
 
 export const Decor = z.strictObject({

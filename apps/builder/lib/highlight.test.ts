@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STYLE_OPTIONS } from '@portfolioforge/schema';
-import { PART_TARGETS, targetsFor } from './highlight';
+import { PART_TARGETS, partAt, targetsFor } from './highlight';
 
 describe('targetsFor', () => {
   it('names the parts a style change touches', () => {
@@ -8,6 +8,8 @@ describe('targetsFor', () => {
     expect(targetsFor('style:avatar')).toContain('.pf-avatar');
     expect(targetsFor('look:radius')).toContain('.pf-btn');
     expect(targetsFor('chrome:footer')).toBe('footer');
+    expect(targetsFor('colors:button')).toBe('.pf-btn');
+    expect(targetsFor('colors:title')).toBe(targetsFor('style:title'));
   });
 
   it('outlines nothing for a change to the whole page', () => {
@@ -29,5 +31,26 @@ describe('targetsFor', () => {
 
   it('has an entry for every style part', () => {
     expect(Object.keys(PART_TARGETS).sort()).toEqual(Object.keys(STYLE_OPTIONS).sort());
+  });
+});
+
+describe('partAt', () => {
+  // A stand-in for the DOM: each matched selector gives a node; `inner` sits inside `outer`.
+  const fake = (hits: Record<string, string>) => {
+    const nodes: Record<string, { name: string; contains: (o: unknown) => boolean }> = {};
+    const node = (name: string) =>
+      (nodes[name] ??= { name, contains: (o) => o === nodes[name] || (name === 'outer' && o === nodes.inner) });
+    return {
+      closest: (sel: string) => (hits[sel] ? node(hits[sel]) : null)
+    } as unknown as Element;
+  };
+
+  it('picks the innermost part: a button inside a card is the button', () => {
+    expect(partAt(fake({ [PART_TARGETS.card!]: 'outer', [PART_TARGETS.button!]: 'inner' }))).toBe('button');
+    expect(partAt(fake({ [PART_TARGETS.button!]: 'inner', [PART_TARGETS.card!]: 'outer' }))).toBe('button');
+  });
+
+  it('finds nothing outside a part', () => {
+    expect(partAt(fake({}))).toBeUndefined();
   });
 });

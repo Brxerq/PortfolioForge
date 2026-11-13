@@ -10,6 +10,7 @@ import {
   Plus,
   Redo2,
   Smartphone,
+  Sparkles,
   Undo2,
   Upload,
   UserRound,
@@ -25,17 +26,32 @@ import type { FromPreview, ToPreview } from '../lib/messages';
 import { loadFromSite, saveToSite } from '../lib/site-api';
 import { useBuilder, type SaveState, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
-import { DesignForm } from './design-form';
+import { isPickPart, type PickPart } from '../lib/highlight';
+import { AiHelper, AiSectionEdit } from './ai';
+import { DesignForm, PART_LABELS } from './design-form';
 import { ModeSwitch } from './mode-switch';
 import { SchemaForm } from './schema-form';
 import { Wizard } from './wizard';
 
-type Selection = { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'section'; id: string };
+type Selection =
+  { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'ai' } | { step: 'section'; id: string };
 type Tab = 'steps' | 'preview' | 'edit';
+/** What was last clicked in the preview: a section (empty id: outside one) and the design part under the pointer. */
+type Picked = { id: string; part?: PickPart };
+type Action = { label: string; pressed: boolean; run: () => void };
+/** Design options are site-wide: the label says so, so nobody expects one button to change alone. */
+const DESIGN_LABEL: Record<PickPart, string> = {
+  button: 'Design all buttons',
+  tag: 'Design all tags',
+  title: 'Design all section titles',
+  card: 'Design all cards',
+  avatar: 'Design the avatar'
+};
 const PAGE_STEPS: [Exclude<Selection['step'], 'section'>, string, LucideIcon][] = [
   ['profile', 'Profile', UserRound],
   ['site', 'Site', Globe],
-  ['design', 'Design', Palette]
+  ['design', 'Design', Palette],
+  ['ai', 'AI helper', Sparkles]
 ];
 type Device = 'desktop' | 'phone';
 
@@ -91,6 +107,62 @@ export function Builder() {
     setTab('edit');
   };
 
+  // The picked part's actions, for the top bar and the right-click menu: edit its content, or its design.
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [jump, setJump] = useState<PickPart | null>(null);
+  const [aiFor, setAiFor] = useState<string | null>(null);
+  const pickedSection = picked?.id ? config.sections.find((s) => s.id === picked.id) : undefined;
+  const pickedName =
+    picked && (pickedSection || !picked.id)
+      ? [pickedSection ? sectionLabel(pickedSection) : 'Profile', picked.part && PART_LABELS[picked.part]]
+          .filter(Boolean)
+          .join(' · ')
+      : null;
+  const pickedShows =
+    pickedName &&
+    (selection.step === 'design' ||
+      (selection.step === 'section' && selection.id === picked?.id) ||
+      (selection.step === 'profile' && !picked?.id));
+  const actions: Action[] = picked
+    ? [
+        {
+          label: 'Edit',
+          pressed: selection.step !== 'design' && aiFor !== picked.id,
+          run: () => {
+            setAiFor(null);
+            select(picked.id ? { step: 'section', id: picked.id } : { step: 'profile' });
+          }
+        },
+        ...(pickedSection && registry[pickedSection.kind]
+          ? [
+              {
+                label: 'Ask AI',
+                pressed: selection.step === 'section' && aiFor === picked.id,
+                run: () => {
+                  select({ step: 'section', id: picked.id });
+                  setAiFor(picked.id);
+                }
+              }
+            ]
+          : []),
+        {
+          label: picked.part ? DESIGN_LABEL[picked.part] : 'Design',
+          pressed: selection.step === 'design',
+          run: () => {
+            select({ step: 'design' });
+            setJump(picked.part ?? null);
+          }
+        }
+      ]
+    : [];
+  // After "Design": focus the part's current option, which scrolls it into view.
+  useEffect(() => {
+    if (!jump || selection.step !== 'design') return;
+    document.querySelector<HTMLElement>(`.pf-inspector [data-part='${jump}'] [aria-pressed='true']`)?.focus();
+    setJump(null);
+  }, [jump, selection]);
+
   const tell = (ok: boolean, text: string) => {
     setSiteNote({ ok, text });
     setAnnounce(text);
@@ -116,6 +188,18 @@ export function Builder() {
     <div className="pf-builder" data-tab={tab}>
       <header className="pf-bar">
         <span className="pf-brand">PortfolioForge</span>
+        {pickedShows && (
+          <div className="pf-picked" role="group" aria-label={`Selected: ${pickedName}`}>
+            <span className="pf-picked-name" title={pickedName}>
+              {pickedName}
+            </span>
+            {actions.map((a) => (
+              <button key={a.label} type="button" className="pf-chip" aria-pressed={a.pressed} onClick={a.run}>
+                {a.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="pf-bar-group" role="group" aria-label="Preview size">
           {(['desktop', 'phone'] as const).map((d) => (
             <button key={d} type="button" className="pf-chip" aria-pressed={device === d} onClick={() => setDevice(d)}>
@@ -202,6 +286,8 @@ export function Builder() {
       <section className="pf-pane pf-inspector" aria-label="Editor">
         {selection.step === 'design' ? (
           <DesignForm config={config} store={store} />
+        ) : selection.step === 'ai' ? (
+          <AiHelper />
         ) : selection.step === 'site' ? (
           <div className="pf-form">
             <h2>Site</h2>
@@ -230,6 +316,8 @@ export function Builder() {
             store={store}
             onRemoved={() => setSelection({ step: 'profile' })}
             onDuplicated={(copy) => select({ step: 'section', id: copy })}
+            aiFor={aiFor}
+            setAiFor={setAiFor}
           />
         )}
       </section>
@@ -241,9 +329,15 @@ export function Builder() {
           changed={
             snap.history.lastKey && snap.history.lastAt ? { key: snap.history.lastKey, at: snap.history.lastAt } : null
           }
-          onSelect={(id) => select({ step: 'section', id })}
+          onPick={({ id, part, menu }) => {
+            setPicked({ id, part: isPickPart(part) ? part : undefined });
+            if (menu) setMenu(menu);
+            // A plain click opens the section's form, as before; outside a section it only picks.
+            else if (id) select({ step: 'section', id });
+          }}
         />
       </main>
+      {menu && pickedName && <PickMenu at={menu} name={pickedName} actions={actions} onClose={() => setMenu(null)} />}
       {snap.firstRun && <Wizard profile={config.profile} store={store} />}
     </div>
   );
@@ -406,22 +500,25 @@ function PreviewFrame({
   config,
   selected,
   changed,
-  onSelect
+  onPick
 }: {
   device: Device;
   config: PortfolioConfig;
   selected: string | null;
   changed: ToPreview['changed'];
-  onSelect: (id: string) => void;
+  onPick: (pick: { id: string; part?: string; menu?: { x: number; y: number } }) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const latest = useRef({ config, selected, changed, onSelect });
-  latest.current = { config, selected, changed, onSelect };
+  const latest = useRef({ config, selected, changed, onPick });
+  latest.current = { config, selected, changed, onPick };
 
-  // Only a send for a new config or selection carries the last edit; a resend after a reload does not replay it.
-  const send = (withChange = true) => {
+  // Each edit is sent once: a later send (a new selection, a reload) does not outline it again.
+  const sentAt = useRef(latest.current.changed?.at);
+  const send = () => {
     const { config, selected, changed } = latest.current;
-    const msg: ToPreview = { type: 'config', config, selected, changed: withChange ? changed : null };
+    const fresh = changed && changed.at !== sentAt.current ? changed : null;
+    sentAt.current = changed?.at;
+    const msg: ToPreview = { type: 'config', config, selected, changed: fresh };
     frame.current?.contentWindow?.postMessage(msg, location.origin);
   };
   useEffect(send, [config, selected]);
@@ -429,8 +526,18 @@ function PreviewFrame({
   useEffect(() => {
     const onMessage = (e: MessageEvent<FromPreview>) => {
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
-      if (e.data?.type === 'ready') send(false);
-      if (e.data?.type === 'select' && typeof e.data.id === 'string') latest.current.onSelect(e.data.id);
+      if (e.data?.type === 'ready') send();
+      if (e.data?.type !== 'select' || typeof e.data.id !== 'string') return;
+      const { id, part, menu } = e.data;
+      // The menu point comes in preview pixels; the preview may be scaled down to fit.
+      const f = frame.current;
+      const r = f?.getBoundingClientRect();
+      const scale = f && r && f.offsetWidth ? r.width / f.offsetWidth : 1;
+      const at =
+        menu && r && Number.isFinite(menu.x) && Number.isFinite(menu.y)
+          ? { x: r.left + menu.x * scale, y: r.top + menu.y * scale }
+          : undefined;
+      latest.current.onPick({ id, part, menu: at });
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -478,6 +585,68 @@ function PreviewFrame({
 
 const DEVICE_WIDTH: Record<Device, number> = { desktop: 1280, phone: 390 };
 
+/** The right-click menu: the same actions as the top bar. Arrows move, Esc, Tab or a click away closes it. */
+function PickMenu({
+  at,
+  name,
+  actions,
+  onClose
+}: {
+  at: { x: number; y: number };
+  name: string;
+  actions: Action[];
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && close.current();
+    // A click back in the preview moves focus into its frame: this window blurs.
+    const blur = () => close.current();
+    document.addEventListener('pointerdown', away);
+    window.addEventListener('blur', blur);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      window.removeEventListener('blur', blur);
+    };
+  }, []);
+  const onKeyDown = (e: { key: string; preventDefault: () => void }) => {
+    if (e.key === 'Escape' || e.key === 'Tab') return onClose();
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+  };
+  return (
+    <div
+      ref={ref}
+      role="menu"
+      aria-label={name}
+      className="pf-menu"
+      style={{ left: Math.min(at.x, innerWidth - 288), top: Math.min(at.y, innerHeight - 120) }}
+      onKeyDown={onKeyDown}
+    >
+      {actions.map((a) => (
+        <button
+          key={a.label}
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={() => {
+            onClose();
+            a.run();
+          }}
+        >
+          {a.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 type AnyEditor = ComponentType<EditorProps<unknown>>;
 const editors = new Map<string, AnyEditor>();
 const editorFor = (kind: string): AnyEditor | null => {
@@ -511,7 +680,9 @@ function SectionInspector({
   issues,
   store,
   onRemoved,
-  onDuplicated
+  onDuplicated,
+  aiFor,
+  setAiFor
 }: {
   config: PortfolioConfig;
   id: string;
@@ -519,6 +690,9 @@ function SectionInspector({
   store: Store;
   onRemoved: () => void;
   onDuplicated: (copy: string) => void;
+  /** The section whose Ask AI box is open: picking another section closes it. */
+  aiFor: string | null;
+  setAiFor: (id: string | null) => void;
 }) {
   const index = config.sections.findIndex((s) => s.id === id);
   const section = config.sections[index];
@@ -532,6 +706,20 @@ function SectionInspector({
   return (
     <div className="pf-form">
       <h2>{label}</h2>
+      {def && (
+        <div className="pf-actions">
+          <button
+            type="button"
+            className="pf-button"
+            aria-expanded={aiFor === id}
+            onClick={() => setAiFor(aiFor === id ? null : id)}
+          >
+            <Sparkles aria-hidden />
+            Ask AI
+          </button>
+        </div>
+      )}
+      {def && aiFor === id && <AiSectionEdit sectionId={id} onClose={() => setAiFor(null)} />}
       <CheckField
         label="Show on page"
         checked={section.enabled}
