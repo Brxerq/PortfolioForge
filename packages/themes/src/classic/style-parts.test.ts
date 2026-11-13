@@ -52,6 +52,11 @@ describe('Classic corners', () => {
     const rails = css.split('.guide-rails {')[1]?.split('}')[0] ?? '';
     expect(rails).toContain('max(var(--content-width, 48rem), 48rem)');
   });
+  // With narrow the rails stay at 48rem, so the nodes on their outer lines move out with them, not into the top bar.
+  it('the rail nodes follow the rails', () => {
+    const nodes = css.split('@media (min-width: 48rem) {\n  [data-classic] .rail-nodes {')[1]?.split('}')[0] ?? '';
+    expect(nodes).toContain('max(var(--content-width, 48rem), 48rem)');
+  });
   it('the dock and its colour tiles follow them', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
     expect(dock).toContain('var(--pf-r-xl,');

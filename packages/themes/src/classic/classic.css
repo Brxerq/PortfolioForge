@@ -851,6 +851,17 @@ a.nav-link:hover {
   z-index: 51;
 }
 
+/* From md the column is --content-width, but the rails are never under 48rem (look.width narrow). Move the nodes out onto the rails, or they sit inside the top bar. */
+@media (min-width: 48rem) {
+  [data-classic] .rail-nodes {
+    inset-inline: calc(
+      -4px - 1.5rem -
+        (min(100vw - 1rem, max(var(--content-width, 48rem), 48rem)) - min(100vw - 1rem, var(--content-width, 48rem))) /
+        2
+    );
+  }
+}
+
 [data-classic] .site-frame {
   counter-reset: section;
 }
