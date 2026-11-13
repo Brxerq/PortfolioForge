@@ -445,3 +445,62 @@ test('gallery lightbox: arrow keys move, Esc closes, focus goes back', async ({ 
   await expect(dialog).toBeHidden();
   await expect(second).toBeFocused();
 });
+
+// Hero games: picked in the hero editor, loaded on Play, played by keyboard, paused, and still with reduced motion.
+const GAME_PLAY = [
+  { id: 'sparks', label: 'Spark catcher', keys: ['ArrowLeft', 'ArrowRight'] },
+  { id: 'orbit', label: 'Two rings', keys: [' ', ' '] },
+  { id: 'pairs', label: 'Pixel pairs', keys: [] }
+] as const;
+for (const g of GAME_PLAY) {
+  test(`hero game ${g.id}: picked, loaded on Play, played by keyboard, paused`, async ({ page, isMobile }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page);
+    await preview(page).locator('section[data-kind="hero"]').click();
+    await page.getByLabel('Game').selectOption(g.id);
+    await showPane(page, isMobile, 'Preview');
+    const game = preview(page).getByRole('group', { name: g.label, exact: true });
+    await expect(game).toBeVisible();
+    // Nothing loaded or moving before Play.
+    await expect(game.locator('canvas, .pf-game-tile')).toHaveCount(0);
+    await game.getByRole('button', { name: 'Play' }).click();
+    if (g.id === 'pairs') {
+      await game.getByRole('button', { name: 'Tile 1, hidden' }).click();
+      await game.getByRole('button', { name: /^Tile 2, / }).click();
+      await expect(game.getByText('Moves 1')).toBeVisible();
+    } else {
+      const area = game.getByRole('img', { name: `${g.label}, play area` });
+      await area.focus();
+      for (const key of g.keys) await page.keyboard.press(key);
+      await expect(area).toBeFocused();
+    }
+    await game.getByRole('button', { name: 'Pause' }).click();
+    await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await expect(game.getByText(/^Paused\./)).toBeAttached();
+    expect(errors).toEqual([]);
+  });
+}
+
+test('hero games stay still with reduced motion; the memory grid still plays', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await preview(page).locator('section[data-kind="hero"]').click();
+  await page.getByLabel('Game').selectOption('sparks');
+  await showPane(page, isMobile, 'Preview');
+  const sparks = preview(page).getByRole('group', { name: 'Spark catcher', exact: true });
+  await expect(sparks.getByText('Motion is off, so this game does not run.')).toBeVisible();
+  await expect(sparks.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  await showPane(page, isMobile, 'Edit');
+  await page.getByLabel('Game').selectOption('pairs');
+  await showPane(page, isMobile, 'Preview');
+  await expect(
+    preview(page).getByRole('group', { name: 'Pixel pairs', exact: true }).getByRole('button', { name: 'Play' })
+  ).toBeVisible();
+  // None turns the game off.
+  await showPane(page, isMobile, 'Edit');
+  await page.getByLabel('Game').selectOption('');
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).locator('.pf-game')).toHaveCount(0);
+});

@@ -19,6 +19,8 @@ export function Preview() {
     const onClick = (e: MouseEvent) => {
       const target = e.target as Element;
       if (target.closest('a')) e.preventDefault();
+      // A tap in a hero game plays the game; on a phone a select would switch away to the form.
+      if (target.closest('.pf-game')) return;
       const section = target.closest<HTMLElement>('.pf-section');
       if (section) post({ type: 'select', id: section.id });
     };

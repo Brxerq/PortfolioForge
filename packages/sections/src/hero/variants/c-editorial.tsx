@@ -1,4 +1,4 @@
-import { Avatar, Ctas, Status, type HeroProps } from '../parts';
+import { Avatar, Ctas, Game, Status, type HeroProps } from '../parts';
 
 export default function Editorial(props: HeroProps) {
   const { profile, headingId } = props.ctx;
@@ -15,6 +15,7 @@ export default function Editorial(props: HeroProps) {
         </div>
       </div>
       <Ctas {...props} asLinks />
+      <Game {...props} />
     </div>
   );
 }

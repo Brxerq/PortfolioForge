@@ -1,4 +1,4 @@
-import { Avatar, Ctas, Status, type HeroProps } from '../parts';
+import { Avatar, Ctas, Game, Status, type HeroProps } from '../parts';
 
 export default function Centered(props: HeroProps) {
   const { profile, headingId } = props.ctx;
@@ -11,6 +11,7 @@ export default function Centered(props: HeroProps) {
       </h1>
       {profile.headline && <p className="pf-hero-headline">{profile.headline}</p>}
       <Ctas {...props} />
+      <Game {...props} />
     </div>
   );
 }

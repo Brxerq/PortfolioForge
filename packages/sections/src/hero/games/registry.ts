@@ -1,0 +1,53 @@
+import type { ComponentType } from 'react';
+import type { GameId } from '@portfolioforge/schema';
+
+/** What the frame gives a game. The frame owns the score, the pause and the high score. */
+export type GameProps = {
+  /** False while paused, off-screen or in a hidden tab: stop the loop and ignore input. */
+  running: boolean;
+  /** The score so far; call on every change. */
+  onScore: (score: number) => void;
+  /** The round is over. */
+  onOver: () => void;
+  /** Accessible name of the play area. */
+  label: string;
+};
+
+export type GameEntry = {
+  label: string;
+  /** How to play: keys and touch. Shown under the game. */
+  help: string;
+  /** Moves by itself in real time. Such a game stays still with reduced motion or look.motion "none". */
+  realtime: boolean;
+  /** For the score: "Score" counts up; "Moves" counts down to a best (fewer is better). */
+  score: 'Score' | 'Moves';
+  load: () => Promise<{ default: ComponentType<GameProps> }>;
+};
+
+/**
+ * The hero games (hero content `game`). Each module is loaded only when the visitor presses Play.
+ * Every id in GAME_IDS (packages/schema) has one entry; `games.test.tsx` checks it.
+ */
+export const GAMES: Record<GameId, GameEntry> = {
+  sparks: {
+    label: 'Spark catcher',
+    help: 'Move the bucket with the arrow keys, or hold the ◀ and ▶ buttons. Catch the sparks. Three misses end the round.',
+    realtime: true,
+    score: 'Score',
+    load: () => import('./sparks')
+  },
+  orbit: {
+    label: 'Two rings',
+    help: 'Press Space or the Switch button to jump between the inner and the outer ring. Miss the blocks.',
+    realtime: true,
+    score: 'Score',
+    load: () => import('./orbit')
+  },
+  pairs: {
+    label: 'Pixel pairs',
+    help: 'Turn two tiles with Enter, Space or a tap. Find all eight pairs in as few moves as you can.',
+    realtime: false,
+    score: 'Moves',
+    load: () => import('./pairs')
+  }
+};

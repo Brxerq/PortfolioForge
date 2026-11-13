@@ -1,6 +1,6 @@
 import { Picture } from '@portfolioforge/engine';
 import { AvatarFx, cn, FlipSentences, LocalTime } from '@portfolioforge/themes/classic';
-import type { HeroProps } from '../parts';
+import { Game, type HeroProps } from '../parts';
 import { rich } from '../rich';
 
 /**
@@ -80,6 +80,7 @@ export default function Classic({ content, ctx }: HeroProps) {
             ))}
           </div>
         ) : null}
+        <Game content={content} />
       </div>
     </div>
   );

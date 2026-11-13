@@ -1,5 +1,6 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { HeroContent } from './schema';
+import { HeroGame } from './games/frame';
 
 export type HeroProps = VariantProps<HeroContent>;
 
@@ -50,4 +51,10 @@ export function Ctas({ content, asLinks }: HeroProps & { asLinks?: boolean }) {
       ))}
     </div>
   );
+}
+
+/** The hero game the owner picked (content.game), under the hero. */
+export function Game({ content }: Pick<HeroProps, 'content'>) {
+  // The key starts a new frame for a new game, so no state of the last game is kept.
+  return content.game ? <HeroGame key={content.game} id={content.game} /> : null;
 }

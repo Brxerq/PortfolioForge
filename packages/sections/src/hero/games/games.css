@@ -1,0 +1,112 @@
+/* Hero games (hero content `game`). Tokens only (docs/tokens.md). */
+.pf-game {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: start;
+}
+
+.pf-game-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.pf-game-title {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.pf-game-score {
+  margin-inline-end: auto;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+.pf-game-stage {
+  min-height: 12rem;
+}
+
+/* Before Play: an empty field of dots, still. */
+.pf-game-poster {
+  height: 12rem;
+  border-radius: var(--radius-sm);
+  background: radial-gradient(circle, var(--border) 0 1.5px, transparent 2px) 0 0 / 1rem 1rem;
+}
+
+.pf-game-play {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pf-game-canvas {
+  display: block;
+  width: 100%;
+  height: 12rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.pf-game-canvas:focus-visible,
+.pf-game-tile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pf-game-pad {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Hold-to-move buttons: no text selection or page scroll while a finger is on them. */
+.pf-game-pad .pf-button {
+  min-width: 3rem;
+  touch-action: none;
+  user-select: none;
+}
+
+.pf-game-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 3.5rem));
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.pf-game-grid[data-paused] {
+  opacity: 0.5;
+}
+
+.pf-game-tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  /* Muted text colour: a tile edge needs 3:1 to read as a control. */
+  border: var(--border-width) solid var(--fg-muted);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.pf-game-tile[data-up] {
+  background: var(--bg);
+}
+
+.pf-game-glyph {
+  width: 60%;
+  height: 60%;
+  fill: currentColor;
+}
+
+.pf-game-help {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
