@@ -246,7 +246,7 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - Note: `pnpm check:demo-data` skips with "no .private-denylist.txt" in a fresh worktree; the denylist is
   the author's private file. My runs use a scratch copy of the check that reads it from the main checkout.
 
-### Gate (green at the commit after `6c88514`)
+### Gate (green at `29fbf4a`)
 
 - Three original games (`sparks`, `orbit`, `pairs`) as a hero option; the builder picks one or None. Schema
   v4 is additive with a migration line; `config.test.ts` loads every older version.
@@ -261,4 +261,16 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
 ## Phase 6: Pixel-art pack
 
-- [ ] At least 12 avatars, 8 covers, 8 marks, 4 backgrounds as built-ins. Not started (gate order).
+- [x] Pixel pack in `packages/engine/src/pixel-pack.ts`, drawn in this repo as pixel rows: 13 portraits
+      (with `pixel-dev`; 12 people and styles, a robot and a cat), 8 covers, 8 icons, 4 backgrounds. No real
+      person, no brand, no known game sprite. Covers, icons and backgrounds use palette colours only, so they
+      follow every theme, palette and mode; portraits keep fixed hair and skin colours.
+- [x] Every picture picker lists them in groups (Portraits, Covers, Marks and icons, Backgrounds). The
+      favicon and share-image pickers stay upload-only: they need a PNG or JPEG file, and a built-in is an
+      inline SVG.
+- [x] Sharp at any size: inline SVG with `shape-rendering="crispEdges"`. `image-rendering: pixelated` does
+      nothing for inline SVG, so it is not added.
+- [x] Seen in Classic, Terminal and Forge, light and dark, at 1440 and 390: all pictures draw, no overflow,
+      axe clean, no page errors. Wide pictures fill a square gallery tile by a centre crop.
+- Backgrounds are pictures to pick (gallery, project cover, custom). No config field takes a page
+  background picture; adding one is a schema feature nobody asked for.

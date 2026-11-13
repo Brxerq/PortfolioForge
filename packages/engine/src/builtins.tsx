@@ -1,18 +1,32 @@
 import type { ComponentType, ReactNode } from 'react';
+import { PIXEL_BACKGROUNDS, PIXEL_COVERS, PIXEL_ICONS, PIXEL_PORTRAITS } from './pixel-pack';
 
 /*
  * Built-in pictures, drawn in-repo so a new site has an image at once. Like a photo, the person keeps
  * fixed colours in light and dark; only the backdrop and the shirt follow the palette.
- * Letters map to colours in PIXEL_FILL.
+ * Letters map to colours in PIXEL_FILL. The pixel pack's rows are in pixel-pack.ts.
  */
-const PIXEL_FILL: Record<string, string> = {
+export const PIXEL_FILL: Record<string, string> = {
+  // Palette colours: every picture may use these.
   b: 'var(--surface-2)',
+  u: 'var(--surface)',
+  w: 'var(--bg)',
+  f: 'var(--fg)',
+  q: 'var(--fg-muted)',
+  l: 'var(--border)',
+  c: 'var(--accent)',
+  h: 'var(--accent-fg)',
+  // Fixed colours: portraits only (hair, eyes, skin, mouth).
   o: '#2b1d16',
+  n: '#6b4226',
+  r: '#b5502a',
+  y: '#e3c16f',
+  g: '#b4b4b4',
   e: '#1a1210',
   s: '#f1c8a0',
-  m: '#c4655a',
-  c: 'var(--accent)',
-  h: 'var(--accent-fg)'
+  t: '#d9a066',
+  d: '#8d5524',
+  m: '#c4655a'
 };
 
 // prettier-ignore
@@ -51,14 +65,15 @@ export function pixelRuns(rows: string[]) {
   return runs;
 }
 
-function pixelArt(rows: string[]): ComponentType<{ label: string; className?: string }> {
+/** A pixel picture. `slice` crops a wide one to fill its box, like a photo. */
+function pixelArt(rows: string[], slice = false): ComponentType<{ label: string; className?: string }> {
   const runs = pixelRuns(rows);
-  const size = rows.length;
   return function PixelArt({ label, className }) {
     return (
       <svg
         className={className}
-        viewBox={`0 0 ${size} ${size}`}
+        viewBox={`0 0 ${rows[0]!.length} ${rows.length}`}
+        preserveAspectRatio={slice ? 'xMidYMid slice' : undefined}
         role={label ? 'img' : undefined}
         aria-label={label || undefined}
         aria-hidden={label ? undefined : true}
@@ -194,8 +209,17 @@ const COVERS: Record<string, Builtin> = {
   ])
 };
 
-export const BUILTINS: Record<string, Builtin> = {
-  'pixel-dev': pixelArt(DEV),
-  ...MARKS,
-  ...COVERS
-};
+const pixels = (set: Record<string, string[]>, slice = false) =>
+  Object.fromEntries(Object.entries(set).map(([id, rows]) => [id, pixelArt(rows, slice)]));
+
+/** The picture picker shows the built-ins in these groups. `pixel-dev` stays first: a new picture field starts with it. */
+const GROUPS: { label: string; items: Record<string, Builtin> }[] = [
+  { label: 'Portraits', items: { 'pixel-dev': pixelArt(DEV), ...pixels(PIXEL_PORTRAITS) } },
+  { label: 'Covers', items: { ...COVERS, ...pixels(PIXEL_COVERS, true) } },
+  { label: 'Marks and icons', items: { ...MARKS, ...pixels(PIXEL_ICONS) } },
+  { label: 'Backgrounds', items: pixels(PIXEL_BACKGROUNDS, true) }
+];
+
+export const BUILTIN_GROUPS = GROUPS.map((g) => ({ label: g.label, ids: Object.keys(g.items) }));
+
+export const BUILTINS: Record<string, Builtin> = Object.assign({}, ...GROUPS.map((g) => g.items));

@@ -114,11 +114,11 @@ Proof: `packages/themes/src/themes.test.ts` checks that every palette defines ev
 
 **Add a built-in picture** (for example a cover):
 
-1. Add an entry to `MARKS` or `COVERS` in `packages/engine/src/builtins.tsx`, built with `drawing()` or `cover()`. Use palette colours only (`fill('accent')`). Pixel portraits go in `BUILTINS` with `pixelArt()`.
-2. Use it in a config as `{ "asset": "builtin:<id>" }`. The builder picture picker lists it by itself.
-3. Record its licence in `docs/assets.md` if it is not drawn in this repo.
+1. A pixel picture: add its rows to `PIXEL_PORTRAITS`, `PIXEL_COVERS`, `PIXEL_ICONS` or `PIXEL_BACKGROUNDS` in `packages/engine/src/pixel-pack.ts`. One string per row, all rows the same length; each letter is a colour in `PIXEL_FILL` in `builtins.tsx`. Only portraits may use the fixed hair and skin letters; all others use palette letters. A shape drawing: add it to `MARKS` or `COVERS` in `builtins.tsx` with `drawing()` or `cover()`, palette colours only (`fill('accent')`). Never rename a shipped id: configs point at it.
+2. Use it in a config as `{ "asset": "builtin:<id>" }`. The builder picture picker lists it by itself, in its group.
+3. Add its id to its row in `docs/assets.md` (a pixel pack picture) or a new row with its licence.
 
-Proof: `packages/engine/src/builtins.test.ts` renders every built-in picture and checks its label and colours.
+Proof: `packages/engine/src/builtins.test.ts` renders every built-in picture and checks its label and colours, and for the pixel pack the counts, the row lengths, the letters and the `docs/assets.md` entry.
 
 **Add a game** (`<id>` in lowercase letters, for example `tile-flip`; the game must be original: no name, art, levels or sounds of a known game):
 

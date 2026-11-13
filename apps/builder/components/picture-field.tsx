@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
-import { BUILTINS } from '@portfolioforge/engine';
+import { BUILTIN_GROUPS } from '@portfolioforge/engine';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { forUpload, type Limits } from '../lib/image';
 import { uploadImage } from '../lib/site-api';
@@ -80,10 +80,14 @@ export function PictureField({
           onChange={(e) => onChange(e.target.value ? { asset: e.target.value } : undefined)}
         >
           {(!required || uploadsOnly) && <option value="">None</option>}
-          {(uploadsOnly ? [] : Object.keys(BUILTINS)).map((id) => (
-            <option key={id} value={`builtin:${id}`}>
-              {words(id)}
-            </option>
+          {(uploadsOnly ? [] : BUILTIN_GROUPS).map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.ids.map((id) => (
+                <option key={id} value={`builtin:${id}`}>
+                  {words(id)}
+                </option>
+              ))}
+            </optgroup>
           ))}
           {uploads.map((id) => (
             <option key={id} value={id}>
