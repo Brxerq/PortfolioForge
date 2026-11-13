@@ -5,7 +5,7 @@ import { toJson } from '../json-schema';
 import { dropNulls } from './schema';
 import { scopes, type Scope, type ScopeId, type Target } from './scopes';
 import type { Skill } from './skills/types';
-import { INSTRUCTION_MAX, RULES, type Ask } from './types';
+import { fence, INSTRUCTION_MAX, RULES, type Ask } from './types';
 
 // The one path every AI change takes: ask, check the reply, show it as a proposal, and on Accept put it
 // into the config as it is then, in one step.
@@ -29,8 +29,22 @@ const refused = (i: Issue) => fail(`This reply cannot be used. ${i.path}: ${i.me
 // shortcut: `check` stops at the schema stage, so while the config has a schema problem a new render problem
 // (a picture that is not there) is not seen here; Save still refuses it. Upgrade if `check` reports both stages.
 export function newIssues(before: PortfolioConfig, after: unknown): Issue[] {
-  const old = new Set(check(before).issues.map((i) => `${i.path}\n${i.message}`));
-  return check(after).issues.filter((i) => !old.has(`${i.path}\n${i.message}`));
+  const old = new Set(check(before).issues.map((i) => issueKey(before, i)));
+  return check(after).issues.filter((i) => !old.has(issueKey(after, i)));
+}
+
+/**
+ * An issue's path with list places swapped for item ids where the item has one (`sections.#hero.title`), so a
+ * reorder does not make an old problem look new. `config` is the config the issue was found in.
+ */
+function issueKey(config: unknown, issue: Issue): string {
+  let at: unknown = config;
+  const parts = issue.path.split('.').map((part) => {
+    const item: unknown = Array.isArray(at) && /^\d+$/.test(part) ? at[Number(part)] : undefined;
+    at = isObject(at) || Array.isArray(at) ? (at as Record<string, unknown>)[part] : undefined;
+    return isObject(item) && typeof item.id === 'string' ? `#${item.id}` : part;
+  });
+  return `${parts.join('.')}\n${issue.message}`;
 }
 
 /** A proposal from a config a change produced, refused when the change brings a new problem. */
@@ -92,7 +106,7 @@ export async function propose(input: {
 You get its content as JSON and the person's instruction. Return the whole new content.
 Change only what the instruction asks for. Keep everything else exactly as it is, including ids and pictures ("asset").
 ${RULES}`,
-    user: `Content:\n${JSON.stringify(scope.read(config, target))}\n\nInstruction:\n${instruction}${part}`,
+    user: `Content:\n${fence('content', JSON.stringify(scope.read(config, target)))}\n\nInstruction:\n${instruction}${part}`,
     apply: (c, value) => scope.write(c, target, value),
     ask: input.ask,
     signal: input.signal,
@@ -129,10 +143,57 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 class Conflict extends Error {}
 
+type WithId = Record<string, unknown> & { id: string };
+/** The list's items when every one is an object with its own unique string `id`, else null. */
+const byId = (list: unknown[]): Map<string, WithId> | null => {
+  const map = new Map<string, WithId>();
+  for (const item of list) {
+    if (!isObject(item) || typeof item.id !== 'string' || map.has(item.id)) return null;
+    map.set(item.id, item as WithId);
+  }
+  return map;
+};
+
+/**
+ * Lists whose items carry ids (sections, jobs, projects) merge item by item, so a reorder on one side and an
+ * edit on the other both stay. Both sides reordering differently, or one side removing an item the other
+ * changed, is a conflict.
+ */
+function mergeById(base: unknown[], current: unknown[], next: unknown[]): unknown[] {
+  const [b, c, n] = [byId(base), byId(current), byId(next)];
+  if (!b || !c || !n) throw new Conflict();
+  // The order of the items all three share; the side that changed it gives the order.
+  const shared = (m: Map<string, WithId>) => [...m.keys()].filter((id) => b.has(id) && c.has(id) && n.has(id));
+  const [ob, oc, on] = [shared(b), shared(c), shared(n)];
+  const nextOrdered = !same(ob, on);
+  if (nextOrdered && !same(ob, oc) && !same(oc, on)) throw new Conflict();
+  const [lead, other] = nextOrdered ? [n, c] : [c, n];
+  const merged = (id: string) => merge3(b.get(id), c.get(id), n.get(id));
+  const out: [string, unknown][] = [];
+  for (const id of lead.keys()) {
+    const v = merged(id);
+    if (v !== undefined) out.push([id, v]);
+  }
+  // Items only the other side added go in after the item they follow there.
+  let after = -1;
+  for (const id of other.keys()) {
+    const at = out.findIndex(([k]) => k === id);
+    if (at >= 0) {
+      after = at;
+      continue;
+    }
+    const v = merged(id);
+    if (v === undefined) continue;
+    out.splice(after + 1, 0, [id, v]);
+    after++;
+  }
+  return out.map(([, v]) => v);
+}
+
 /**
  * Three-way merge of JSON values: `next` is a change made to `base`; `current` is what `base` has become
  * since. A value only one side changed takes that side's. A value both changed differently is a conflict:
- * neither is dropped silently.
+ * neither is dropped silently. A value one side removed and the other changed is a conflict too.
  */
 export function merge3(base: unknown, current: unknown, next: unknown): unknown {
   if (same(base, next) || same(current, next)) return current;
@@ -145,9 +206,8 @@ export function merge3(base: unknown, current: unknown, next: unknown): unknown 
     }
     return out;
   }
-  if (Array.isArray(base) && Array.isArray(current) && Array.isArray(next))
-    if (base.length === current.length && base.length === next.length)
-      return base.map((b, i) => merge3(b, current[i], next[i]));
+  // Lists without ids cannot be matched item by item: both sides changed it, so neither change is guessed.
+  if (Array.isArray(base) && Array.isArray(current) && Array.isArray(next)) return mergeById(base, current, next);
   throw new Conflict();
 }
 
@@ -175,10 +235,20 @@ export function rebase(
   return issue ? refused(issue) : { ok: true, config: next };
 }
 
-/** Accept: one `store.change` call, so one Undo step, on the config as it is when the button is pressed. */
-export function accept(p: Proposal, change: (key: string, update: (c: PortfolioConfig) => PortfolioConfig) => void) {
+/**
+ * Accept: one `store.change` call, so one Undo step, on the config as it is when the button is pressed.
+ * Returns the rebase result: when it failed nothing was written, and `message` says why.
+ */
+export function accept(
+  p: Proposal,
+  change: (key: string, update: (c: PortfolioConfig) => PortfolioConfig) => void
+): { ok: true } | { ok: false; message: string } {
+  let result: { ok: true } | { ok: false; message: string } = { ok: true };
   change(`ai:${Date.now()}`, (current) => {
     const r = rebase(p, current);
-    return r.ok ? r.config : current;
+    if (r.ok) return r.config;
+    result = r;
+    return current;
   });
+  return result;
 }

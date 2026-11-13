@@ -165,7 +165,7 @@ describe('Accept', () => {
     expect(content(after)).toEqual(oneSkill);
   });
 
-  it('merges inside the scope: an edit to another value of the same section stays', async () => {
+  it('a list without ids that both sides changed is refused, not guessed item by item', async () => {
     const two = {
       items: [
         { name: 'TypeScript', group: 'Languages' },
@@ -178,15 +178,20 @@ describe('Accept', () => {
     const current = updateSection(base, skillsSection.id, {
       content: { items: [two.items[0], { name: 'React', group: 'UI' }] }
     });
-    const r = rebase(p, current);
-    expect(r.ok && content(r.config)).toEqual({
-      items: [
-        { name: 'TS', group: 'Languages' },
-        { name: 'React', group: 'UI' }
-      ]
-    });
+    expect(rebase(p, current)).toMatchObject({ ok: false, message: expect.stringMatching(/changed here/) });
   });
 
+  it('sections merge by id: a reorder made while waiting and the AI change both stay', async () => {
+    const p = await proposed();
+    const hero = demoConfig.sections.find((s) => s.kind === 'hero')!;
+    const moved = { ...demoConfig, sections: [...demoConfig.sections].reverse() };
+    const current = updateSection(moved, hero.id, { title: 'Hello' });
+    // A whole-config proposal (as a skill makes) goes through the same merge.
+    const r = rebase({ base: p.base, proposed: p.proposed }, current);
+    expect(r.ok && r.config.sections.map((s) => s.id)).toEqual(moved.sections.map((s) => s.id));
+    expect(r.ok && content(r.config)).toEqual(oneSkill);
+    expect(r.ok && r.config.sections.find((s) => s.id === hero.id)!.title).toBe('Hello');
+  });
   it('refuses when both changed the same value, and writes nothing', async () => {
     const two = { items: [{ name: 'TypeScript', group: 'Languages' }] };
     const base = updateSection(demoConfig, skillsSection.id, { content: two });
@@ -199,7 +204,7 @@ describe('Accept', () => {
       message: expect.stringMatching(/changed here after you asked/)
     });
     const s = store(current);
-    accept(p, s.change);
+    expect(accept(p, s.change)).toMatchObject({ ok: false, message: expect.stringMatching(/changed here/) });
     expect(s.get().config).toBe(current);
     expect(s.get().past).toHaveLength(0);
   });
@@ -223,9 +228,35 @@ describe('merge3', () => {
     expect(merge3({ a: 1 }, { a: 2 }, { a: 2 })).toEqual({ a: 2 });
   });
 
-  it('throws when both changed one value differently, or both changed a list’s length', () => {
+  it('throws when both changed one value differently, or both changed a list without ids', () => {
     expect(() => merge3({ a: 1 }, { a: 2 }, { a: 3 })).toThrow();
     expect(() => merge3([1], [1, 2], [1, 3, 4])).toThrow();
+    // Same length is no excuse: places do not say which item is which.
+    expect(() => merge3([1, 2], [3, 2], [1, 4])).toThrow();
+  });
+
+  it('throws when one side removed a value the other changed', () => {
+    expect(() => merge3({ a: 1, b: 1 }, { a: 1 }, { a: 1, b: 2 })).toThrow();
+    expect(() => merge3({ a: 1, b: 1 }, { a: 1, b: 2 }, { a: 1 })).toThrow();
+  });
+
+  const a = { id: 'a', v: 1 };
+  const b = { id: 'b', v: 1 };
+  const c = { id: 'c', v: 1 };
+
+  it('merges lists of items with ids by id: a reorder on one side and an edit on the other both stay', () => {
+    expect(merge3([a, b, c], [c, a, b], [a, { ...b, v: 2 }, c])).toEqual([c, a, { ...b, v: 2 }]);
+    expect(merge3([a, b, c], [a, { ...b, v: 2 }, c], [c, b, a])).toEqual([c, { ...b, v: 2 }, a]);
+    // A swap on one side, an item added on the other: it goes in after the item it follows.
+    const d = { id: 'd', v: 1 };
+    expect(merge3([a, b], [b, a], [a, d, b])).toEqual([b, a, d]);
+    // Removed on one side, left alone on the other: removed.
+    expect(merge3([a, b, c], [a, c], [a, b, { ...c, v: 2 }])).toEqual([a, { ...c, v: 2 }]);
+  });
+
+  it('refuses two different reorders, and an item removed on one side and changed on the other', () => {
+    expect(() => merge3([a, b, c], [b, a, c], [a, c, b])).toThrow();
+    expect(() => merge3([a, b, c], [a, c], [a, { ...b, v: 3 }, c])).toThrow();
   });
 });
 

@@ -97,6 +97,8 @@ describe('POST /api/ai', () => {
     expect(await status({ provider: 'anthropic', model: 'a b' })).toBe(400);
     expect(await status({ provider: 'anthropic', user: ' ' })).toBe(400);
     expect(await status({ provider: 'anthropic', schema: undefined })).toBe(400);
+    expect(await status({ provider: 'anthropic', schema: null })).toBe(400);
+    expect(await status({ provider: 'anthropic', schema: [] })).toBe(400);
     expect(await status({ provider: 'anthropic', user: 'x'.repeat(400_001) })).toBe(413);
     const notJson = new Request('http://localhost:3200/api/ai', { method: 'POST', body: '{ not json' });
     expect((await handleAi(notJson)).status).toBe(400);

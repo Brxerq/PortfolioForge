@@ -22,7 +22,14 @@ export async function handleAi(req: Request, timeoutMs = TIMEOUT_MS): Promise<Re
   const b = (body.value ?? {}) as Record<string, unknown>;
   const provider = providerById(b.provider);
   if (!provider) return send({ error: 'Unknown provider' }, 400);
-  if (typeof b.system !== 'string' || typeof b.user !== 'string' || !b.user.trim() || typeof b.schema !== 'object')
+  if (
+    typeof b.system !== 'string' ||
+    typeof b.user !== 'string' ||
+    !b.user.trim() ||
+    !b.schema ||
+    typeof b.schema !== 'object' ||
+    Array.isArray(b.schema)
+  )
     return send({ error: 'Nothing to send' }, 400);
   if (b.model !== undefined && (typeof b.model !== 'string' || !MODEL_OK.test(b.model)))
     return send({ error: 'Enter a model id' }, 400);

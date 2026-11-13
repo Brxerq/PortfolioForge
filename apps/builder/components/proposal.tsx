@@ -1,5 +1,5 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { changes } from '../lib/ai/diff';
 import { accept, rebase, type Proposal } from '../lib/ai/propose';
 import { useBuilder } from '../lib/store';
@@ -14,6 +14,7 @@ export function ProposalView({ proposal, onDone }: { proposal: Proposal; onDone:
   const config = snap.history.config;
   const merged = useMemo(() => rebase(proposal, config), [proposal, config]);
   const list = useMemo(() => (merged.ok ? changes(config, merged.config) : []), [merged, config]);
+  const [failed, setFailed] = useState('');
   return (
     <div className="pf-ai-proposal">
       {!merged.ok ? (
@@ -32,6 +33,11 @@ export function ProposalView({ proposal, onDone }: { proposal: Proposal; onDone:
       ) : (
         <p className="pf-field-hint">The AI changed nothing.</p>
       )}
+      {failed && (
+        <p className="pf-field-error" role="alert">
+          {failed}
+        </p>
+      )}
       <div className="pf-actions">
         <button
           type="button"
@@ -39,8 +45,9 @@ export function ProposalView({ proposal, onDone }: { proposal: Proposal; onDone:
           data-primary=""
           disabled={!list.length}
           onClick={() => {
-            accept(proposal, store.change);
-            onDone(true);
+            const r = accept(proposal, store.change);
+            if (r.ok) onDone(true);
+            else setFailed(r.message);
           }}
         >
           Accept

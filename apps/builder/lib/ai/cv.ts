@@ -3,7 +3,7 @@ import { Profile, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { addSection, updateSection } from '../history';
 import { proposeValue, type Proposed } from './propose';
-import { CV_MAX, RULES, type Ask } from './types';
+import { CV_MAX, fence, RULES, type Ask } from './types';
 
 // "Fill from my CV": what is asked for, and how the reply goes into the config.
 
@@ -93,7 +93,7 @@ Use only what the CV says. Leave out every optional field the CV does not state,
 Dates in experience are "03.2024" or "2024". A job that is still going has no end and "current": true.
 "side" is true for part-time or freelance work beside a main job; "client" is true for a project made for a client; "open" is false.
 ${RULES}`,
-    user: `CV:\n${text}`,
+    user: `The CV:\n${fence('cv', text)}`,
     apply: applyCv,
     ask: input.ask,
     signal: input.signal
