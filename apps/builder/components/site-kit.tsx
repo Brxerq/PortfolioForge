@@ -1,0 +1,284 @@
+'use client';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { BUILTINS, builtinSvg } from '@portfolioforge/engine';
+import type { PortfolioConfig } from '@portfolioforge/schema';
+import { askServer, useAiSettings } from '../lib/ai/client';
+import { colorsNow } from '../lib/download-svg';
+import { askSvg, SIZE, type Kind } from '../lib/site-kit/ai';
+import { colors, savePicture, svgToImage } from '../lib/site-kit/draw';
+import {
+  FAVICON_SHAPES,
+  FAVICON_SIZE,
+  faviconSvg,
+  SHARE,
+  SHARE_TEMPLATES,
+  shareSvg,
+  type FaviconShape,
+  type ShareTemplate
+} from '../lib/site-kit/templates';
+import { warnings } from '../lib/site-kit/warnings';
+import { SendButton } from './ai-connect';
+import type { SlotProps } from './slots/types';
+import './site-kit.css';
+
+type Note = { ok: boolean; text: string } | null;
+type Save = (field: 'favicon' | 'ogImage', blob: Blob, alt: string) => Promise<boolean>;
+
+const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+/** The profile photo for a share image: an upload, or a built-in picture in the current colours. */
+function photoSrc(config: PortfolioConfig) {
+  const id = config.profile.avatar?.asset;
+  if (!id) return null;
+  const meta = config.assets[id];
+  if (meta) return `/${meta.path}`;
+  const builtin = id.replace(/^builtin:/, '');
+  return builtin in BUILTINS ? svgUrl(builtinSvg(builtin, colorsNow(config), config.profile.name)) : null;
+}
+
+const host = (url?: string) => {
+  try {
+    return url ? new URL(url).host : '';
+  } catch {
+    return '';
+  }
+};
+
+/** Favicon and share image designs, "Make with AI", a link card preview and warnings, under the Site form. */
+export function SiteKit({ config, store }: SlotProps) {
+  const id = useId();
+  const [note, setNote] = useState<Note>(null);
+  const [busy, setBusy] = useState(false);
+  // The palette is read in the browser only (light or dark may follow the device).
+  const [c, setC] = useState<ReturnType<typeof colors> | null>(null);
+  useEffect(() => setC(colors(config)), [config]);
+  const photo = photoSrc(config);
+  const save: Save = async (field, blob, alt) => {
+    setBusy(true);
+    setNote(null);
+    const failed = await savePicture(store, config, field, blob, alt);
+    setBusy(false);
+    setNote(
+      failed
+        ? { ok: false, text: failed }
+        : { ok: true, text: field === 'favicon' ? 'Set as the site icon.' : 'Set as the share image.' }
+    );
+    return !failed;
+  };
+  const draw = async (field: 'favicon' | 'ogImage', make: () => Promise<Blob>, alt: string) => {
+    try {
+      await save(field, await make(), alt);
+    } catch (e) {
+      setBusy(false);
+      setNote({ ok: false, text: e instanceof Error ? e.message : 'The picture could not be drawn' });
+    }
+  };
+  const shareAlt = `${config.profile.name}: ${config.profile.headline}`.slice(0, 300);
+  const found = warnings(config.site);
+
+  return (
+    <section className="pf-site-kit" aria-labelledby={`${id}-title`}>
+      <h3 id={`${id}-title`}>Search and share</h3>
+      {found.length > 0 && (
+        <ul className="pf-site-kit-warnings" aria-label="Warnings">
+          {found.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      )}
+
+      <h4>Site icon</h4>
+      <div className="pf-site-kit-picks" role="group" aria-label="Site icon designs">
+        {c &&
+          (Object.keys(FAVICON_SHAPES) as FaviconShape[]).map((shape) => {
+            const svg = faviconSvg(shape, config.profile.name, c);
+            return (
+              <button
+                key={shape}
+                type="button"
+                className="pf-site-kit-pick"
+                disabled={busy}
+                aria-label={`Use the ${FAVICON_SHAPES[shape].label.toLowerCase()} site icon`}
+                onClick={() => draw('favicon', () => svgToImage(svg, FAVICON_SIZE, FAVICON_SIZE), '')}
+              >
+                <img src={svgUrl(svg)} alt="" width={48} height={48} />
+                <span>{FAVICON_SHAPES[shape].label}</span>
+              </button>
+            );
+          })}
+      </div>
+      {c && <MakeWithAi kind="favicon" config={config} save={save} busy={busy} />}
+
+      <h4>Share image</h4>
+      <div className="pf-site-kit-picks" role="group" aria-label="Share image designs">
+        {c &&
+          (Object.keys(SHARE_TEMPLATES) as ShareTemplate[]).map((t) => {
+            const { svg, photo: slot } = shareSvg(t, config, c, !!photo);
+            return (
+              <button
+                key={t}
+                type="button"
+                className="pf-site-kit-pick"
+                disabled={busy}
+                aria-label={`Use the ${SHARE_TEMPLATES[t].label.toLowerCase()} share image`}
+                onClick={() =>
+                  draw(
+                    'ogImage',
+                    () =>
+                      svgToImage(svg, SHARE.width, SHARE.height, {
+                        type: 'image/jpeg',
+                        photo: photo && slot ? { src: photo, slot } : undefined
+                      }),
+                    shareAlt
+                  )
+                }
+              >
+                <img src={svgUrl(svg)} alt="" width={120} height={63} />
+                <span>{SHARE_TEMPLATES[t].label}</span>
+              </button>
+            );
+          })}
+      </div>
+      {c && <MakeWithAi kind="share" config={config} save={save} busy={busy} />}
+      <p className="pf-field-hint">
+        {photo ? 'The photo is drawn in when you pick a design.' : 'Add a photo in Profile to put it in the design.'} To
+        use your own picture, upload it in the fields above.
+      </p>
+      <p className={note?.ok === false ? 'pf-field-error' : 'pf-field-hint'} aria-live="polite">
+        {note?.text}
+      </p>
+
+      <LinkCards config={config} />
+    </section>
+  );
+}
+
+/** A link to the site as a social app shows it: a large card and a small one, from the site's own words. */
+function LinkCards({ config }: { config: PortfolioConfig }) {
+  const { site } = config;
+  const meta = site.ogImage && config.assets[site.ogImage.asset];
+  const where = host(site.url) || 'No site address';
+  const image = meta ? <img src={`/${meta.path}`} alt="" /> : <span className="pf-site-kit-none">No share image</span>;
+  return (
+    <>
+      <h4>Link card preview</h4>
+      <div className="pf-site-kit-cards">
+        <figure className="pf-site-kit-card" data-size="large" aria-label="Large link card">
+          <div className="pf-site-kit-card-image">{image}</div>
+          <figcaption>
+            <span className="pf-site-kit-host">{where}</span>
+            <strong>{site.title}</strong>
+            <span>{site.description}</span>
+          </figcaption>
+        </figure>
+        <figure className="pf-site-kit-card" data-size="small" aria-label="Small link card">
+          <div className="pf-site-kit-card-image">{image}</div>
+          <figcaption>
+            <strong>{site.title}</strong>
+            <span>{site.description}</span>
+            <span className="pf-site-kit-host">{where}</span>
+          </figcaption>
+        </figure>
+      </div>
+      {meta && !site.url && (
+        <p className="pf-field-hint">Social apps show the share image only when the site address is set.</p>
+      )}
+    </>
+  );
+}
+
+/** Asks the connected AI for a design. Shown only when one is connected; saved only on Accept. */
+function MakeWithAi({
+  kind,
+  config,
+  save,
+  busy: saving
+}: {
+  kind: Kind;
+  config: PortfolioConfig;
+  save: Save;
+  busy: boolean;
+}) {
+  const { settings } = useAiSettings();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [made, setMade] = useState<{ url: string; blob: Blob; removed: string[] } | null>(null);
+  const running = useRef<AbortController | null>(null);
+  useEffect(() => () => running.current?.abort(), []);
+  useEffect(() => () => void (made && URL.revokeObjectURL(made.url)), [made]);
+  const ready = useMemo(() => settings?.providers.find((p) => p.id === settings.provider)?.ready, [settings]);
+  if (!settings || !ready) return null;
+  const label = kind === 'favicon' ? 'site icon' : 'share image';
+  const { width, height } = SIZE[kind];
+
+  const send = async () => {
+    const control = new AbortController();
+    running.current = control;
+    setBusy(true);
+    setError('');
+    setMade(null);
+    const r = await askSvg(kind, config, colors(config), askServer(settings), control.signal);
+    try {
+      if (!r.ok) {
+        if (!('cancelled' in r && r.cancelled) && !control.signal.aborted) setError(r.message);
+        return;
+      }
+      const blob = await svgToImage(r.svg, width, height, { type: kind === 'favicon' ? 'image/png' : 'image/jpeg' });
+      setMade({ url: URL.createObjectURL(blob), blob, removed: r.removed });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The design could not be drawn');
+    } finally {
+      running.current = null;
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="pf-site-kit-ai" role="group" aria-label={`Make a ${label} with AI`}>
+      <SendButton
+        busy={busy}
+        disabled={saving}
+        what={kind === 'favicon' ? 'your name and colours' : 'your name, headline and colours'}
+        onClick={send}
+        onCancel={() => running.current?.abort()}
+      >
+        Make with AI
+      </SendButton>
+      {error && (
+        <p className="pf-field-error" role="alert">
+          {error}
+        </p>
+      )}
+      {made && (
+        <div className="pf-site-kit-made">
+          <img
+            src={made.url}
+            alt={`The ${label} from the AI`}
+            width={kind === 'favicon' ? 96 : 240}
+            height={kind === 'favicon' ? 96 : 126}
+          />
+          {made.removed.length > 0 && (
+            <p className="pf-field-hint">Removed from the design: {made.removed.join(', ')}.</p>
+          )}
+          <div className="pf-actions">
+            <button
+              type="button"
+              className="pf-button"
+              data-primary=""
+              disabled={saving}
+              onClick={async () => {
+                const alt = `${config.profile.name}: ${config.profile.headline}`.slice(0, 300);
+                if (await save(kind === 'favicon' ? 'favicon' : 'ogImage', made.blob, alt)) setMade(null);
+              }}
+            >
+              Accept
+            </button>
+            <button type="button" className="pf-button" onClick={() => setMade(null)}>
+              Reject
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
