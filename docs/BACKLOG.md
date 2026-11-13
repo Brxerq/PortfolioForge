@@ -3,6 +3,82 @@
 One line per item: what is wrong or missing, where, how we know it is fixed. Grouped by phase, most visible first.
 `[x]` done, `[ ]` open, `[!]` blocked.
 
+## All-in-one run
+
+Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: the maintainer's local
+`ALL_IN_ONE_PROMPT.md`. Started 2026-11-14.
+
+### Workstreams
+
+| Wave | Workstream                             | Branch         | State       | Next step       |
+| ---- | -------------------------------------- | -------------- | ----------- | --------------- |
+| 0    | Audit (gates, browser, code, research) | none           | done        | none            |
+| 1    | Base                                   | `run/base`     | not started | start           |
+| 2    | 1 Connect and models                   | `run/connect`  | not started | wait for Wave 1 |
+| 2    | 2 Midnight                             | `run/midnight` | not started | wait for Wave 1 |
+| 2    | 3 Company logos                        | `run/logos`    | not started | wait for Wave 1 |
+| 2    | 4 SEO kit                              | `run/seo-kit`  | not started | wait for Wave 1 |
+| 2    | 5 Score, local part                    | `run/score`    | not started | wait for Wave 1 |
+| 3    | 6 CV import and start flow             | `run/cv`       | not started | wait for Wave 2 |
+| 3    | 7 AI edit everywhere                   | `run/ai-edit`  | not started | wait for Wave 2 |
+| 3    | 8 Skills and AI score                  | `run/skills`   | not started | wait for Wave 2 |
+| 3    | 9 Export and hosting                   | `run/export`   | not started | wait for Wave 2 |
+| 3    | 10 GitHub profile README               | `run/readme`   | not started | wait for Wave 2 |
+| 4    | Polish and proof                       | none           | not started | wait for Wave 3 |
+
+### Decisions taken in this run
+
+- Claude and Codex subscriptions: the terms are not clear (Anthropic allows a person to sign in to the
+  unmodified Claude Code app with their own plan, but not third-party apps routing requests through a plan; no
+  clear OpenAI rule). The author answered: connect like T3 Code does. So both CLI choices are built: the
+  person's own installed app and login, the builder never reads the login token. API key stays available.
+- GitHub README SVGs: no official GitHub source on CSS or SMIL animation in README images. Cards must look right
+  with no animation; animation is extra.
+
+### Problems found in Wave 0 (worst for the person first)
+
+Gate audit at `3d684d3`: lint, typecheck, test (1241), validate, build:site, build:builder, e2e (138) pass;
+check:demo-data skipped (no deny-list in the worktree); `pnpm format:check` fails on 23 files.
+
+- [ ] Data loss: with no draft, a failed or slow site read keeps the demo, and "Save to site" then overwrites
+      `apps/site` with it; no message (`apps/builder/lib/store.ts:95`). Owner: base.
+- [ ] Every site read error says "No saved config yet" (`app/api/site/route.ts:20`). Owner: base.
+- [ ] Save prunes uploads the config does not use, but the draft keeps them and the picker still offers them;
+      picking one gives a broken picture and a 422 on the next save (`app/api/site/route.ts:59`,
+      `components/builder.tsx:172`, `components/picture-field.tsx:96`). Owner: base.
+- [ ] AI Apply writes the content captured at Send time, so edits made while waiting are reverted
+      (`components/ai.tsx:244`, `:323`). Owner: base (one `propose` path).
+- [ ] AI reply check runs `check()` on the whole config and blames the reply for a problem elsewhere
+      (`components/ai.tsx:149`, `:164`). Owner: base.
+- [ ] API key in browser storage and a request header (`lib/ai-client.ts:176`, `:214`,
+      `lib/ai-provider.ts:170`); `AGENTS.md` and this file say the key never goes to a file. Owner: base (local
+      settings file), lead (docs).
+- [ ] No Cancel for an AI request; leaving the step loses pasted CV text and the reply (`components/ai.tsx:121`,
+      `:260`; `components/builder.tsx:289`). Owner: base (Cancel), connect, cv.
+- [ ] `pnpm format:check` fails on 23 files (games, `docs/assets.md`, `lib/messages.ts`,
+      `classic/tooltip.tsx`). Owner: base.
+- [ ] Hero avatar may stay invisible after a full builder load: no fallback if the IntersectionObserver or
+      `requestAnimationFrame` never fires (`packages/themes/src/classic/pixel-avatar.tsx`). Seen in a hidden browser
+      pane only. Owner: base.
+- [ ] Unclear AI errors: any other 4xx says "Check the model id" (`lib/ai-provider.ts:95`); any fetch failure
+      says "run pnpm dev:builder" (`lib/ai-client.ts:222`). Owner: connect.
+- [ ] `file.text()` not in a try (`components/ai.tsx:288`). Owner: cv.
+- [ ] Pixel pairs at phone width: tiles 35x23 px; the Sound button covers the top-right tiles at every width
+      (`packages/sections/src/hero/games/pairs.tsx`, `frame.tsx`). Owner: base.
+- [ ] Game touch pad buttons are 32 px high on phone (football, volleyball, cricket). Owner: base.
+- [ ] Hero Classic `min-[24rem]:size-32` is never compiled (screens are `em`,
+      `packages/sections/src/hero/variants/d-classic.tsx:27`). Owner: base.
+- [ ] Builder phone width: section "Show" checkboxes are 16x16 px. Owner: base.
+- [ ] `next dev` writes an untracked `apps/builder/AGENTS.md`; not in `.gitignore`. Owner: base.
+- [ ] Motion "None": a realtime game shows "Motion is off" but still shows the Sound button. Owner: base.
+- [ ] Preview iframe has no loading or failed state; empty section list has no empty state; Save disabled with
+      issues does not point to the field (`components/builder.tsx:582`, `:380`, `:249`). Owner: polish.
+- [ ] Uploads without alt show the hash name in the picker (`components/picture-field.tsx:98`). Owner: logos.
+- [ ] Body read before the size check in three routes; `writeFile` outside the try leaves a `.tmp` file
+      (`lib/site-files.ts:38`). Owner: base.
+- [ ] Dead code: `components/profile-form.tsx` has no importer. Design form option lists copied from the schema
+      (`components/design-form.tsx:199`). Owner: base (dead code), midnight (lists).
+
 ## Hand-over
 
 Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
@@ -315,108 +391,108 @@ The author compared Terminal and Forge with their own site and asked for them to
 more than one theme, SVG export, CV upload, component chat, gaps). One piece at a time, each shown to the author.
 
 - [x] Terminal looked like Classic. No frame lines, column borders, hatch or grid squares by default;
-  `~ whoami` and a lower-case name with a block cursor; a dotted, tinted square photo; outline keys; tags in
-  six scheme colours; titles as `$ cat x.log`; bare social icons. Only the default option of each part is
-  re-skinned, so a part picked in Parts still shows (`terminal.css`). New schemes Gruvbox and Dracula, light and
-  dark. Proof: `terminal.test.ts` (scoped rules, AA for text and the six tag inks on every surface).
+      `~ whoami` and a lower-case name with a block cursor; a dotted, tinted square photo; outline keys; tags in
+      six scheme colours; titles as `$ cat x.log`; bare social icons. Only the default option of each part is
+      re-skinned, so a part picked in Parts still shows (`terminal.css`). New schemes Gruvbox and Dracula, light and
+      dark. Proof: `terminal.test.ts` (scoped rules, AA for text and the six tag inks on every surface).
 - [ ] Terminal, later: a text-art photo built from the pixel portrait, projects as a folder list, the corner
-  dock as a shell listing, a letter-rain intro.
+      dock as a shell listing, a letter-rain intro.
 - [x] Forge looked like Classic with big pixel type. No frame lines, column borders or grid squares by default;
-  the name is a small pixel nameplate in capitals with the photo as a small rounded square beside it and the bio
-  full width below; section titles in the sans with a short bar of heat above; dark plate buttons and quiet chips;
-  the top bar mark in spaced capitals. Only each part's default option is re-skinned (`forge.css`). New metals
-  Gold, Silver and Bronze, light and dark. Proof: `forge.test.ts` (scoped rules, AA on every surface); the e2e
-  theme test now runs every Terminal and Forge palette in light and dark.
+      the name is a small pixel nameplate in capitals with the photo as a small rounded square beside it and the bio
+      full width below; section titles in the sans with a short bar of heat above; dark plate buttons and quiet chips;
+      the top bar mark in spaced capitals. Only each part's default option is re-skinned (`forge.css`). New metals
+      Gold, Silver and Bronze, light and dark. Proof: `forge.test.ts` (scoped rules, AA on every surface); the e2e
+      theme test now runs every Terminal and Forge palette in light and dark.
 - [ ] Forge, later: the Plan, Design, Build, Ship row, an experience strip, picture cards for projects, the
-  smelter dock, the status dot by the name.
+      smelter dock, the status dot by the name.
 - [x] Hero games in a pitch-like box, as on the author's own site: one wide field (height 29% of the width) with
-  a scoreboard over its top middle and Play in the middle, a thin bar under it with the name of the game, the keys
-  and Pause. Pairs is two rows of eight. Touch buttons sit in the field's bottom corners. The scoreboard shows the
-  person's name (`profile.name`) and changes as they type; the back of each pairs tile shows its first letter.
-  Proof: `games.test.ts` (the scoreboard carries the name); the e2e hero game tests. No schema change.
+      a scoreboard over its top middle and Play in the middle, a thin bar under it with the name of the game, the keys
+      and Pause. Pairs is two rows of eight. Touch buttons sit in the field's bottom corners. The scoreboard shows the
+      person's name (`profile.name`) and changes as they type; the back of each pairs tile shows its first letter.
+      Proof: `games.test.ts` (the scoreboard carries the name); the e2e hero game tests. No schema change.
 - [ ] Games outside the hero (for example a section kind of its own): only if the author wants it.
 - [x] Football, from the author's own site (schema v5 adds `football` to `GAME_IDS`). The rules, the drawing
-  and the 240 by 120 pitch are the author's; the stadium name, the ad boards and the opponent are demo words.
-  The field grows to 2:1 while a match runs, the game draws its own scoreboard (the person's name, the clock,
-  the computer), and phones get buttons for run, jump, chip and kick (under the pitch on a narrow screen).
-  Proof: `football/rules.test.ts`; the e2e hero game test plays it by keyboard.
-  The players use the author's own sprite sheet (inlined in `football/players.ts`); simple drawn players with
-  hair show until it loads.
+      and the 240 by 120 pitch are the author's; the stadium name, the ad boards and the opponent are demo words.
+      The field grows to 2:1 while a match runs, the game draws its own scoreboard (the person's name, the clock,
+      the computer), and phones get buttons for run, jump, chip and kick (under the pitch on a narrow screen).
+      Proof: `football/rules.test.ts`; the e2e hero game test plays it by keyboard.
+      The players use the author's own sprite sheet (inlined in `football/players.ts`); simple drawn players with
+      hair show until it loads.
 - [ ] Football, later: the demo match before Play, match settings and key remap.
 - [ ] Own players: a prompt people can give an image model to draw their own sprite sheet in the same grid
-  (224 by 672, 4 by 12 frames of 56 pixels), and a way to upload it.
+      (224 by 672, 4 by 12 frames of 56 pixels), and a way to upload it.
 - [x] Volleyball, from the author's own site (schema v6 adds `volleyball`): the author's rules, beach (day in
-  light mode, dusk in dark mode) and players, inlined as lossless WebP. The opponent is "CPU". Its own
-  scoreboard (the person's name, first to 7), a 2:1 field while a match runs, and phone buttons for run, jump,
-  dive, set and hit. Proof: `volleyball/rules.test.ts`; the e2e hero game test plays it by keyboard.
+      light mode, dusk in dark mode) and players, inlined as lossless WebP. The opponent is "CPU". Its own
+      scoreboard (the person's name, first to 7), a 2:1 field while a match runs, and phone buttons for run, jump,
+      dive, set and hit. Proof: `volleyball/rules.test.ts`; the e2e hero game test plays it by keyboard.
 - [x] Cricket from the author's site (schema v7 adds `cricket`): the author's rules, stadium (day in light mode,
-  dusk in dark mode) and sprite sheet, as lossless WebP in `cricket/art.ts` (about 520 KB, loaded only with the game).
-  Normal level, 2 overs. Keys as on the author's site; on a phone, buttons for aim left and right, Loft and Swing
-  (no drag or swipe). Proof: `cricket/rules.test.ts`; the e2e hero game test plays it by keyboard.
+      dusk in dark mode) and sprite sheet, as lossless WebP in `cricket/art.ts` (about 520 KB, loaded only with the game).
+      Normal level, 2 overs. Keys as on the author's site; on a phone, buttons for aim left and right, Loft and Swing
+      (no drag or swipe). Proof: `cricket/rules.test.ts`; the e2e hero game test plays it by keyboard.
 - [ ] Cricket later: the demo innings before Play, match settings (level and overs), and the pop-out with Close.
 - [x] Game sound (the author asked for it): short WebAudio sounds from the frame on Play, a point and the end, no
-  files, no network. A Sound switch in the game bar, kept in this browser (`pf-game-sound`). The builder labels now read
-  "Buttons: own colour" and "Buttons: colour". The cricket art is saved again, same pixels.
+      files, no network. A Sound switch in the game bar, kept in this browser (`pf-game-sound`). The builder labels now read
+      "Buttons: own colour" and "Buttons: colour". The cricket art is saved again, same pixels.
 - [x] Removed Spark catcher and Two rings (the author's yes): schema v8 drops `sparks` and `orbit` from
-  `GAME_IDS`; `migrate` gives a hero that picked one `pairs`. Proof: `config.test.ts` loads a v7 file with each.
+      `GAME_IDS`; `migrate` gives a hero that picked one `pairs`. Proof: `config.test.ts` loads a v7 file with each.
 - [x] Canvas colours (schema v9 adds the optional `look.colors.canvas`): the person picks the moving background's
-  colour in Design, Parts ("Own moving background colour"). It is `--canvas-color` on `:root`; without it the accent.
-  One hex for light and dark. The games keep their own art; Pixel pairs keeps the theme colours (contrast).
-  Proof: `config.test.ts`, `page.test.ts` (`buildTokenCss`) and the e2e test reads red pixels from the canvas.
+      colour in Design, Parts ("Own moving background colour"). It is `--canvas-color` on `:root`; without it the accent.
+      One hex for light and dark. The games keep their own art; Pixel pairs keeps the theme colours (contrast).
+      Proof: `config.test.ts`, `page.test.ts` (`buildTokenCss`) and the e2e test reads red pixels from the canvas.
 - [x] Highlight what a design option changes: after a click in Design, the preview outlines the changed parts for
-  1.6 s and scrolls to one if none is in view. Parts: avatar, buttons, icons, cards, tags, section titles, grid
-  squares, corners, spacing, width, fonts, separator, footer. The palette, mode, theme, ready-made looks, motion,
-  cursor effect, page background, moving background and entrance change the whole page: no outline. On a phone the
-  Edit pane covers the preview, so the outline is not seen there. Proof: `highlight.test.ts`; e2e test per theme.
+      1.6 s and scrolls to one if none is in view. Parts: avatar, buttons, icons, cards, tags, section titles, grid
+      squares, corners, spacing, width, fonts, separator, footer. The palette, mode, theme, ready-made looks, motion,
+      cursor effect, page background, moving background and entrance change the whole page: no outline. On a phone the
+      Edit pane covers the preview, so the outline is not seen there. Proof: `highlight.test.ts`; e2e test per theme.
 - [x] Colour per part (schema v10 adds `look.colors.avatarRing`, `button`, `tag` and `title`): in Design, Parts,
-  "Own … colour" under each of those parts. Every style option of the part keeps working: the part's own accent
-  and text variables are set from the pick, moved toward black or white until text passes AA on every palette of
-  the theme, and on the fills mixed from them. The ring colour shows with Glow, Solid and Dashed in every theme;
-  Spin draws only in Classic's top bar, so elsewhere the control is hidden. Cards, links and icons have no colour
-  of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
-  and an e2e test per theme (axe colour contrast).
+      "Own … colour" under each of those parts. Every style option of the part keeps working: the part's own accent
+      and text variables are set from the pick, moved toward black or white until text passes AA on every palette of
+      the theme, and on the fills mixed from them. The ring colour shows with Glow, Solid and Dashed in every theme;
+      Spin draws only in Classic's top bar, so elsewhere the control is hidden. Cards, links and icons have no colour
+      of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
+      and an e2e test per theme (axe colour contrast).
 - [x] Pick a part in the preview: a click shows the section and the part under the pointer (button, tag, section
-  title, card, avatar) in the top bar, with Edit (its content form) and Design (that part's options, focused).
-  Design options are site-wide, so the button says `Design all buttons`. A right-click opens the same two actions
-  as a menu (arrows, Enter, Esc). A visitor's Day/Night or palette pick in the preview now stays through other
-  design edits. Proof: `highlight.test.ts`; e2e tests for the bar, the menu and the Day pick.
+      title, card, avatar) in the top bar, with Edit (its content form) and Design (that part's options, focused).
+      Design options are site-wide, so the button says `Design all buttons`. A right-click opens the same two actions
+      as a menu (arrows, Enter, Esc). A visitor's Day/Night or palette pick in the preview now stays through other
+      design edits. Proof: `highlight.test.ts`; e2e tests for the bar, the menu and the Day pick.
 - [x] Deploy to GitHub Pages for people without a domain: `.github/workflows/pages.yml` builds and deploys on each
-  push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
-  domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.
+      push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
+      domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.
 - [x] Export pieces as SVG: "Download SVG" under a picture field saves the picked built-in picture (pixel pack,
-  marks, covers) as `<id>.svg`; with Forge, Design, Text, "Name plate" saves the name as `name-plate.svg`. A file
-  has no CSS variables, so every colour is the hex of the palette and mode picked then ("Follow the device" asks
-  the device). Pixel art keeps `shape-rendering="crispEdges"` and its merged runs; files are at least 512 px wide.
-  The page's name plate is text in Geist Pixel Square, which a file cannot carry: the file draws the name in
-  5 by 7 pixel capitals drawn in this repo, so its letters differ a little from the page's. A character with no
-  letter (not A to Z, 0 to 9 or `. , - ' &`) draws as a box and the builder names it. Made in the browser, no
-  request. No schema change. Proof: `export-svg.test.ts` (every built-in in every palette, light and dark),
-  `forge.test.ts` (the letters) and the e2e test "Download SVG".
+      marks, covers) as `<id>.svg`; with Forge, Design, Text, "Name plate" saves the name as `name-plate.svg`. A file
+      has no CSS variables, so every colour is the hex of the palette and mode picked then ("Follow the device" asks
+      the device). Pixel art keeps `shape-rendering="crispEdges"` and its merged runs; files are at least 512 px wide.
+      The page's name plate is text in Geist Pixel Square, which a file cannot carry: the file draws the name in
+      5 by 7 pixel capitals drawn in this repo, so its letters differ a little from the page's. A character with no
+      letter (not A to Z, 0 to 9 or `. , - ' &`) draws as a box and the builder names it. Made in the browser, no
+      request. No schema change. Proof: `export-svg.test.ts` (every built-in in every palette, light and dark),
+      `forge.test.ts` (the letters) and the e2e test "Download SVG".
 - [x] CV upload with AI provider: in the builder, "AI helper", "Fill from my CV". The person pastes the text or
-  picks a .txt or .md file (no PDF or Word: that needs a new dependency) and brings their own Anthropic or OpenAI
-  API key. The key stays in this browser (`pf-builder-ai`), never in the config or `apps/site`. The reply fills the
-  profile, experience, education, skills and projects, is checked by the same zod schemas as the build, is shown
-  as a list of changes, and Apply is one Undo step. Nothing is sent before a button press. No subscription
-  sign-in: Anthropic's terms do not allow it in other apps. Proof: `apps/builder/lib/ai.test.ts` (provider fetch
-  mocked). No real provider call was made.
+      picks a .txt or .md file (no PDF or Word: that needs a new dependency) and brings their own Anthropic or OpenAI
+      API key. The key stays in this browser (`pf-builder-ai`), never in the config or `apps/site`. The reply fills the
+      profile, experience, education, skills and projects, is checked by the same zod schemas as the build, is shown
+      as a list of changes, and Apply is one Undo step. Nothing is sent before a button press. No subscription
+      sign-in: Anthropic's terms do not allow it in other apps. Proof: `apps/builder/lib/ai.test.ts` (provider fetch
+      mocked). No real provider call was made.
 - [x] Component chat (core): "Ask AI" in a section's form sends that one section and an instruction, and shows
-  the changes before Apply. "Ask AI" is also in the top bar after a click in the preview, and in its right-click
-  menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
-  through axe yet.
+      the changes before Apply. "Ask AI" is also in the top bar after a click in the preview, and in its right-click
+      menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
+      through axe yet.
 - [ ] AI helper, later: PDF and Word CVs, a chat with more than one turn, changes to the look.
 - [x] More than one theme on one site (schema v11 adds the optional `look.visitorThemes`, up to 3 built themes):
-  a visitor theme switch. In Design, under Theme, "Visitors can also switch to" ticks the other themes. The page
-  opens with `look.theme`; a button in each theme's top bar, next to the light and dark switch, goes to the next
-  theme and names it. The other theme shows with its own defaults, first palette and first font pair, its own
-  shell and its own palette switch; the sections stay. The pick is saved in that browser (`pf-theme`) and the
-  pre-paint script puts its colours, type and shape on before the first paint; the shell (top bar, footer,
-  dock) swaps when the page's script starts, and the sections are drawn again with it (their entrance replays).
-  In the builder preview a visitor's theme pick stays through other edits. Own colours stay on the page's own theme; part colours work in every theme.
-  A page without the list is unchanged. Proof: `page.test.ts`, `tokens.test.ts`, `theme-switch.test.ts`,
-  `presets.test.ts`, `config.test.ts` and the e2e test "a visitor can switch to another theme".
+      a visitor theme switch. In Design, under Theme, "Visitors can also switch to" ticks the other themes. The page
+      opens with `look.theme`; a button in each theme's top bar, next to the light and dark switch, goes to the next
+      theme and names it. The other theme shows with its own defaults, first palette and first font pair, its own
+      shell and its own palette switch; the sections stay. The pick is saved in that browser (`pf-theme`) and the
+      pre-paint script puts its colours, type and shape on before the first paint; the shell (top bar, footer,
+      dock) swaps when the page's script starts, and the sections are drawn again with it (their entrance replays).
+      In the builder preview a visitor's theme pick stays through other edits. Own colours stay on the page's own theme; part colours work in every theme.
+      A page without the list is unchanged. Proof: `page.test.ts`, `tokens.test.ts`, `theme-switch.test.ts`,
+      `presets.test.ts`, `config.test.ts` and the e2e test "a visitor can switch to another theme".
 - [ ] Visitor theme switch, later: separators and joined sections are drawn for the page's own theme only (every
-  built theme shares them); a switch draws the page again, so a running hero game stops; Classic's corner dock
-  still lists only Classic.
+      built theme shares them); a switch draws the page again, so a running hero game stops; Classic's corner dock
+      still lists only Classic.
 
 ## Gaps found in a read-through (not started; the author picks which to fix)
 
