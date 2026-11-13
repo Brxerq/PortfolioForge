@@ -153,11 +153,17 @@ test('a part picked in the preview shows in the top bar with Edit and Design', a
   await bar.getByRole('button', { name: 'Ask AI' }).click();
   await expect(page.getByRole('group', { name: 'Ask AI' })).toBeVisible();
   await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'false');
+  // The bar and the open Ask AI form pass axe.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  const withBar = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(withBar.violations).toEqual([]);
   if (isMobile) return;
   // Right-click: the same two actions in a menu, by keyboard too.
   await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
   const menu = page.getByRole('menu');
   await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+  const withMenu = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(withMenu.violations).toEqual([]);
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Ask AI' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -233,6 +239,8 @@ test('a visitor can switch to another theme and back by keyboard, and the conten
   await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Solid' }).click();
   await expect(html).toHaveAttribute('data-button', 'solid');
   await expect(html).toHaveAttribute('data-theme', 'terminal');
+  // The Terminal shell stays too (on a phone the Edit pane hides the preview, so only check it is there).
+  await expect(preview(page).locator('[data-terminal]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
