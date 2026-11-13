@@ -379,4 +379,6 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   Design options are site-wide, so the button says `Design all buttons`. A right-click opens the same two actions
   as a menu (arrows, Enter, Esc). A visitor's Day/Night or palette pick in the preview now stays through other
   design edits. Proof: `highlight.test.ts`; e2e tests for the bar, the menu and the Day pick.
-- [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.
+- [x] Deploy to GitHub Pages for people without a domain: `.github/workflows/pages.yml` builds and deploys on each
+  push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
+  domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.
