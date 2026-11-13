@@ -11,6 +11,13 @@ test-results/
 playwright-report/
 blob-report/
 
+# The builder's local settings and AI keys (one file), and the default export folder.
+# The leading slash keeps packages/export tracked.
+.portfolioforge.local.json
+/export/
+# Written by `next dev`; apps/site keeps its own copy
+apps/builder/AGENTS.md
+
 # Local secrets and the maintainer's own demo-data deny-list (never commit it)
 .env*.local
 .private-denylist.txt

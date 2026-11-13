@@ -2,29 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { closeWizard, fakeSays, noSavedSite, open, preview, showPane } from './helpers';
 
 // The builder starts from apps/site when it has no draft, and all tests share one scratch folder,
 // so every test but the save test sees "no saved site" and starts from the demo.
 test.beforeEach(async ({ page }, info) => {
   if (info.title.startsWith('save to site')) return;
-  await page.route('**/api/site', (route) =>
-    route.request().method() === 'GET' ? route.fulfill({ status: 404, json: { error: 'none' } }) : route.continue()
-  );
+  await noSavedSite(page);
 });
-
-const preview = (page: Page) => page.frameLocator('iframe[title="Preview of your portfolio"]');
-
-async function open(page: Page) {
-  await page.goto('/');
-  await expect(page.getByRole('dialog', { name: 'Start your portfolio' })).toBeVisible();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeAttached();
-}
-
-/** On a phone only one pane shows at a time. */
-async function showPane(page: Page, isMobile: boolean, name: 'Sections' | 'Preview' | 'Edit') {
-  if (isMobile) await page.getByRole('navigation', { name: 'Panels' }).getByRole('button', { name }).click();
-}
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`builder passes axe, ${colorScheme}`, async ({ page }) => {
@@ -32,7 +17,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/');
     const wizard = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(wizard.violations).toEqual([]);
-    await page.getByRole('button', { name: 'Skip' }).click();
+    await closeWizard(page);
     await expect(preview(page).locator('.pf-section').first()).toBeAttached();
     const shell = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(shell.violations).toEqual([]);
@@ -507,7 +492,10 @@ test('duplicate a section: the copy goes just below and Undo removes it', async 
 test('hide a section from the list', async ({ page, isMobile }) => {
   await open(page);
   await showPane(page, isMobile, 'Sections');
-  await page.getByRole('checkbox', { name: 'Show Hero' }).uncheck();
+  const show = page.getByRole('checkbox', { name: 'Show Hero' });
+  // Large enough for a finger on a phone (WCAG 2.5.8: 24 px).
+  if (isMobile) expect((await show.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  await show.uncheck();
   await expect(preview(page).locator('section[data-kind="hero"]')).toHaveCount(0);
   await page.keyboard.press('Control+Z');
   await expect(preview(page).locator('section[data-kind="hero"]')).toHaveCount(1);
@@ -714,6 +702,11 @@ for (const g of GAME_PLAY) {
       await game.getByRole('button', { name: 'Tile 1, hidden' }).click();
       await game.getByRole('button', { name: /^Tile 2, / }).click();
       await expect(game.getByText('Moves 1')).toBeVisible();
+      // Tiles a finger can hit on a phone, and none under the Sound switch at any width.
+      const tile = (await game.locator('.pf-game-tile').first().boundingBox())!;
+      const sound = (await game.getByRole('button', { name: 'Sound' }).boundingBox())!;
+      if (isMobile) expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
+      expect(sound.y + sound.height).toBeLessThanOrEqual(tile.y);
     } else {
       const area = game.getByRole('img', { name: `${g.label}, play area` });
       await area.focus();
@@ -723,6 +716,7 @@ for (const g of GAME_PLAY) {
     if (g.id === 'football') {
       // The pad buttons work by keyboard too: Enter on a focused button runs one step.
       const right = game.getByRole('button', { name: 'Run right' });
+      if (isMobile) expect((await right.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await right.focus();
       await page.keyboard.press('Enter');
       await expect(right).toBeFocused();
@@ -743,6 +737,8 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   const football = preview(page).getByRole('group', { name: 'Pixel football', exact: true });
   await expect(football.getByText('Motion is off, so this game does not run.')).toBeVisible();
   await expect(football.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  // A game that cannot run offers no Sound switch.
+  await expect(football.getByRole('button', { name: 'Sound' })).toHaveCount(0);
   await showPane(page, isMobile, 'Edit');
   await page.getByLabel('Game').selectOption('pairs');
   await showPane(page, isMobile, 'Preview');
@@ -756,14 +752,8 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   await expect(preview(page).locator('.pf-game')).toHaveCount(0);
 });
 
-test('Ask AI on a section: send, see the preview, Apply, Undo', async ({ page, isMobile }) => {
-  // No provider is called: the builder's own route is answered here.
-  const sent: { key?: string; body?: unknown } = {};
-  await page.route('**/api/ai', async (route) => {
-    sent.key = route.request().headers()['x-ai-key'];
-    sent.body = route.request().postDataJSON();
-    await route.fulfill({ json: { result: { items: [{ name: 'Forge welding', group: 'Craft' }] } } });
-  });
+/** Opens "Ask AI" on the Stack (skills) section. */
+async function askAiOnStack(page: Page, isMobile: boolean) {
   await open(page);
   await showPane(page, isMobile, 'Sections');
   await page
@@ -772,39 +762,199 @@ test('Ask AI on a section: send, see the preview, Apply, Undo', async ({ page, i
     .click();
   await expect(page.getByRole('heading', { level: 2, name: 'Stack' })).toBeVisible();
   await page.getByRole('button', { name: 'Ask AI' }).click();
-  const ai = page.getByRole('group', { name: 'Ask AI' });
+  return page.getByRole('group', { name: 'Ask AI' });
+}
+
+test('Ask AI on a section: send, see the changes, Accept, Undo', async ({ page, isMobile }) => {
+  // The builder's own route answers, with the fake provider: no key, no network.
+  const sent: { headers?: Record<string, string>; body?: Record<string, unknown> } = {};
+  page.on('request', (r) => {
+    if (!r.url().endsWith('/api/ai')) return;
+    sent.headers = r.headers();
+    sent.body = r.postDataJSON();
+  });
+  const ai = await askAiOnStack(page, isMobile);
   const send = ai.getByRole('button', { name: 'Send' });
-  // Nothing can be sent without a key and an instruction.
+  // Nothing can be sent without an instruction, and the screen says what goes where.
   await expect(send).toBeDisabled();
-  await ai.getByLabel('API key').fill('test-key');
-  await ai.getByLabel('What to change').fill('Keep only forge welding');
+  await expect(ai.getByText(/This sends this section's text and your instruction to Fake provider/)).toBeVisible();
+  await ai
+    .getByLabel('What to change')
+    .fill(`Keep only forge welding\n${fakeSays({ reply: { items: [{ name: 'Forge welding', group: 'Craft' }] } })}`);
   await send.click();
   await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('Forge welding');
-  expect(sent.key).toBe('test-key');
-  expect(sent.body).toMatchObject({
-    provider: 'anthropic',
-    model: 'claude-sonnet-5-5',
-    task: 'section',
-    payload: { kind: 'skills', instruction: 'Keep only forge welding' }
-  });
-  // Until Apply it is only a proposal.
+  expect(sent.headers).not.toHaveProperty('x-ai-key');
+  expect(sent.body).toMatchObject({ provider: 'fake', model: 'fake-1' });
+  expect(sent.body).not.toHaveProperty('key');
+  expect(String(sent.body?.user)).toContain('Keep only forge welding');
+  // Until Accept it is only a proposal.
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
   await showPane(page, isMobile, 'Edit');
-  await ai.getByRole('button', { name: 'Apply' }).click();
+  await ai.getByRole('button', { name: 'Accept' }).click();
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
   await expect(preview(page).getByText('Vitest')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Saved');
-  // The key is kept apart from the portfolio.
-  const stored = await page.evaluate(() => ({
-    config: localStorage.getItem('pf-builder-config') ?? '',
-    ai: localStorage.getItem('pf-builder-ai') ?? ''
-  }));
-  expect(stored.config).toContain('Forge welding');
-  expect(stored.config).not.toContain('test-key');
-  expect(stored.ai).toContain('test-key');
+  // One Undo takes the whole change back.
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
   await expect(preview(page).getByText('Vitest').first()).toBeAttached();
+});
+
+test('Ask AI: a reply that does not fit is refused with its path, Reject writes nothing, Cancel stops a request', async ({
+  page,
+  isMobile
+}) => {
+  const ai = await askAiOnStack(page, isMobile);
+  const box = ai.getByLabel('What to change');
+  const send = ai.getByRole('button', { name: 'Send' });
+  await box.fill(`Shorter\n${fakeSays({ reply: { items: [{ name: 'React' }] } })}`);
+  await send.click();
+  await expect(ai.getByRole('alert')).toContainText('items.0.group');
+  await box.fill(`Shorter\n${fakeSays({ reply: { items: [{ name: 'Forge welding', group: 'Craft' }] } })}`);
+  await send.click();
+  await ai.getByRole('button', { name: 'Reject' }).click();
+  await expect(ai.getByRole('list', { name: 'Changes' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  // A request that waits can be cancelled, and that is not an error.
+  await box.fill(`Shorter\n${fakeSays({ wait: 60_000, reply: {} })}`);
+  await send.click();
+  await ai.getByRole('button', { name: 'Cancel' }).click();
+  await expect(send).toBeEnabled();
+  await expect(ai.getByRole('alert')).toHaveCount(0);
+  await expect(ai.getByRole('list', { name: 'Changes' })).toHaveCount(0);
+});
+
+test('an API key goes to the settings route once and is never kept in the browser', async ({ page, isMobile }) => {
+  const KEY = 'sk-test-0123456789abcdWXYZ';
+  // All tests share one settings file, so this one answers the settings route itself.
+  const provider = (hasKey: boolean) => ({
+    id: 'anthropic',
+    label: 'Anthropic',
+    kind: 'key',
+    fields: ['key'],
+    model: 'model-1',
+    baseUrl: '',
+    keyLast4: hasKey ? 'WXYZ' : '',
+    hasKey,
+    ready: hasKey,
+    message: hasKey ? undefined : 'Add your API key first.'
+  });
+  const settings = (hasKey: boolean) => ({
+    provider: 'anthropic',
+    model: 'model-1',
+    baseUrl: '',
+    keyLast4: hasKey ? 'WXYZ' : '',
+    exportDir: '',
+    providers: [provider(hasKey)]
+  });
+  const saves: Record<string, unknown>[] = [];
+  await page.route('**/api/settings', async (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: settings(false) });
+    saves.push(route.request().postDataJSON());
+    await route.fulfill({ json: settings(true) });
+  });
+  // An older version kept the key in this browser's storage.
+  await page.addInitScript(
+    (old) =>
+      localStorage.getItem('pf-builder-ai') === null &&
+      !sessionStorage.getItem('moved') &&
+      localStorage.setItem('pf-builder-ai', old),
+    JSON.stringify({ provider: 'anthropic', model: 'model-1', key: KEY })
+  );
+  const ai = await askAiOnStack(page, isMobile);
+  await ai.getByLabel('What to change').fill('Shorter');
+  // Without a key nothing can be sent, and the screen says why.
+  await expect(ai.getByRole('button', { name: 'Send' })).toBeDisabled();
+  await expect(ai.getByText('Add your API key first.')).toBeVisible();
+  // The builder offers it at load, in its notices, before the AI helper is opened.
+  const old = page.getByRole('group', { name: 'API key from an older version' });
+  await page.evaluate(() => sessionStorage.setItem('moved', '1'));
+  await old.getByRole('button', { name: 'Move the key' }).click();
+  await expect(old).toHaveCount(0);
+  expect(saves).toEqual([{ provider: 'anthropic', key: KEY }]);
+  await expect(ai.getByRole('button', { name: 'Send' })).toBeEnabled();
+  // With a key the settings fold away; opened, they show its last 4 characters only.
+  await ai.getByText('Provider and key').click();
+  await expect(ai.getByText(/A key ending in WXYZ is saved/)).toBeVisible();
+  // A new key typed in the field goes the same way, and the field is emptied.
+  await ai.getByLabel('API key').fill(`${KEY}2`);
+  await ai.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(ai.getByLabel('API key')).toHaveValue('');
+  expect(saves[1]).toMatchObject({ provider: 'anthropic', key: `${KEY}2` });
+  const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+  expect(stored).not.toContain(KEY);
+  expect(stored).not.toContain('pf-builder-ai');
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the Score step, the Export dialog and Ask AI pass axe, ${colorScheme}`, async ({ page, isMobile }) => {
+    await page.emulateMedia({ colorScheme });
+    const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+    const ai = await askAiOnStack(page, isMobile);
+    await ai
+      .getByLabel('What to change')
+      .fill(`Keep one\n${fakeSays({ reply: { items: [{ name: 'Forge welding', group: 'Craft' }] } })}`);
+    await ai.getByRole('button', { name: 'Send' }).click();
+    await expect(ai.getByRole('list', { name: 'Changes' })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+    // The Score step is a slot in the rail; the keyboard opens it.
+    await showPane(page, isMobile, 'Sections');
+    await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Score' }).press('Enter');
+    await expect(page.getByRole('heading', { level: 2, name: 'Score' })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+    // Export is a slot in the top bar; Esc closes its dialog.
+    await page.getByRole('button', { name: 'Export' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export' });
+    await expect(dialog).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+}
+
+test('a saved site that cannot be read turns Save off until the person allows it', async ({ page }) => {
+  // This answer replaces the "no saved site" one from beforeEach.
+  await page.route('**/api/site', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ status: 500, json: { error: 'The saved config could not be read. EIO' } })
+      : route.continue()
+  );
+  await open(page);
+  const alert = page.getByRole('alert').filter({ hasText: 'could not be read' });
+  await expect(alert).toContainText('nothing there is overwritten');
+  const save = page.getByRole('button', { name: 'Save to site' });
+  await expect(save).toBeDisabled();
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations
+  ).toEqual([]);
+  await alert.getByRole('button', { name: 'Allow saving over it' }).click();
+  await expect(alert).toHaveCount(0);
+  await expect(save).toBeEnabled();
+});
+
+test('Fill from my CV: send the text, see the changes, Accept fills the profile', async ({ page, isMobile }) => {
+  const fill = {
+    profile: { name: 'Hassaan', headline: 'Pipe welder at Acme Labs' },
+    experience: [],
+    education: [],
+    certifications: [],
+    skills: [{ name: 'Forge welding', group: 'Craft' }],
+    projects: []
+  };
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('button', { name: 'AI helper' }).click();
+  const cv = page.getByRole('group', { name: 'Fill from my CV' });
+  await cv.getByLabel('CV text').fill(`Hassaan, pipe welder at Acme Labs\n${fakeSays({ reply: fill })}`);
+  await cv.getByRole('button', { name: 'Read my CV' }).click();
+  await expect(cv.getByRole('list', { name: 'Changes' })).toContainText('Pipe welder at Acme Labs');
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations
+  ).toEqual([]);
+  await cv.getByRole('button', { name: 'Accept' }).click();
+  await expect(cv.getByText('Applied.')).toBeVisible();
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
 });

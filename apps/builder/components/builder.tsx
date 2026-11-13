@@ -27,14 +27,27 @@ import { loadFromSite, saveToSite } from '../lib/site-api';
 import { useBuilder, type SaveState, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
-import { AiHelper, AiSectionEdit } from './ai';
+import { AiHelper } from './ai';
+import { OldKey } from './ai-connect';
+import { AiEdit } from './ai-edit';
 import { DesignForm, PART_LABELS } from './design-form';
 import { ModeSwitch } from './mode-switch';
 import { SchemaForm } from './schema-form';
+import { BAR_ACTIONS } from './slots/bar-actions';
+import { RAIL_STEPS } from './slots/rail-steps';
+import { SITE_KIT } from './slots/site-kit';
 import { Wizard } from './wizard';
 
 type Selection =
-  { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'ai' } | { step: 'section'; id: string };
+  | { step: 'profile' }
+  | { step: 'site' }
+  | { step: 'design' }
+  | { step: 'ai' }
+  | { step: 'section'; id: string }
+  /** A step from `slots/rail-steps.ts`. */
+  | { step: 'slot'; id: string };
+/** The section whose Ask AI box is open, and the design part it was opened from, if any. */
+type AiFor = { id: string; part?: PickPart };
 type Tab = 'steps' | 'preview' | 'edit';
 /** What was last clicked in the preview: a section (empty id: outside one) and the design part under the pointer. */
 type Picked = { id: string; part?: PickPart };
@@ -47,7 +60,7 @@ const DESIGN_LABEL: Record<PickPart, string> = {
   card: 'Design all cards',
   avatar: 'Design the avatar'
 };
-const PAGE_STEPS: [Exclude<Selection['step'], 'section'>, string, LucideIcon][] = [
+const PAGE_STEPS: [Exclude<Selection['step'], 'section' | 'slot'>, string, LucideIcon][] = [
   ['profile', 'Profile', UserRound],
   ['site', 'Site', Globe],
   ['design', 'Design', Palette],
@@ -111,7 +124,10 @@ export function Builder() {
   const [picked, setPicked] = useState<Picked | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [jump, setJump] = useState<PickPart | null>(null);
-  const [aiFor, setAiFor] = useState<string | null>(null);
+  const [aiFor, setAiFor] = useState<AiFor | null>(null);
+  const [barAction, setBarAction] = useState<string | null>(null);
+  const BarDialog = BAR_ACTIONS.find((a) => a.id === barAction)?.Dialog;
+  const slot = { config, issues: snap.issues, store };
   const pickedSection = picked?.id ? config.sections.find((s) => s.id === picked.id) : undefined;
   const pickedName =
     picked && (pickedSection || !picked.id)
@@ -128,7 +144,7 @@ export function Builder() {
     ? [
         {
           label: 'Edit',
-          pressed: selection.step !== 'design' && aiFor !== picked.id,
+          pressed: selection.step !== 'design' && aiFor?.id !== picked.id,
           run: () => {
             setAiFor(null);
             select(picked.id ? { step: 'section', id: picked.id } : { step: 'profile' });
@@ -138,10 +154,11 @@ export function Builder() {
           ? [
               {
                 label: 'Ask AI',
-                pressed: selection.step === 'section' && aiFor === picked.id,
+                pressed: selection.step === 'section' && aiFor?.id === picked.id,
                 run: () => {
                   select({ step: 'section', id: picked.id });
-                  setAiFor(picked.id);
+                  // The picked design part goes along, so the request can say what was pointed at.
+                  setAiFor({ id: picked.id, part: picked.part });
                 }
               }
             ]
@@ -171,6 +188,7 @@ export function Builder() {
     setBusy(true);
     const r = await saveToSite(config);
     setBusy(false);
+    if (r.ok) store.saved(config, r.config);
     tell(r.ok, r.ok ? 'Saved to apps/site. Run pnpm build:site to publish.' : r.message);
   };
   const loadSite = async () => {
@@ -179,6 +197,7 @@ export function Builder() {
     setBusy(false);
     if (r.ok) {
       store.change('load-site', () => r.config);
+      store.siteKnown();
       setSelection({ step: 'profile' });
     }
     tell(r.ok, r.ok ? 'Loaded from apps/site. Undo brings your edits back.' : r.message);
@@ -246,33 +265,66 @@ export function Builder() {
             className="pf-button"
             data-primary
             title="Save to site"
-            disabled={busy || snap.issues.length > 0}
+            disabled={busy || snap.issues.length > 0 || snap.site !== 'ok'}
             onClick={saveSite}
           >
             <Upload aria-hidden />
             <span className="pf-bar-label">Save to site</span>
           </button>
+          {BAR_ACTIONS.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" className="pf-button" title={label} onClick={() => setBarAction(id)}>
+              <Icon aria-hidden />
+              <span className="pf-bar-label">{label}</span>
+            </button>
+          ))}
         </div>
         <p className="pf-visually-hidden" aria-live="polite">
           {announce}
         </p>
       </header>
-      {(snap.restoreFailed || siteNote) && (
-        <div className="pf-notice">
-          {snap.restoreFailed && (
-            <p role="alert">Your saved portfolio could not be read. The builder started from the demo.</p>
-          )}
-          {siteNote && (
-            <p className="pf-site-note" data-ok={siteNote.ok}>
-              {/* The live region already reads this text out. */}
-              <span aria-hidden="true">{siteNote.text}</span>
-              <button type="button" className="pf-link-button" onClick={() => setSiteNote(null)}>
-                Dismiss
-              </button>
-            </p>
-          )}
-        </div>
-      )}
+      {/* Hidden by CSS while empty. */}
+      <div className="pf-notice">
+        <OldKey />
+        {snap.site === 'failed' && (
+          <p className="pf-site-note" data-ok="false" role="alert">
+            <span>
+              The site saved in apps/site could not be read, so “Save to site” is off and nothing there is overwritten.{' '}
+              {snap.siteError}
+            </span>
+            <button type="button" className="pf-link-button" disabled={busy} onClick={loadSite}>
+              Try again
+            </button>
+            <button type="button" className="pf-link-button" onClick={store.siteKnown}>
+              Allow saving over it
+            </button>
+          </p>
+        )}
+        {snap.loadedOver && (
+          <p className="pf-site-note" data-ok="true" role="status">
+            <span>
+              The page saved in apps/site was loaded over the edits you made while it was read. Undo brings them back.
+            </span>
+            <button type="button" className="pf-link-button" onClick={store.dismissLoadedOver}>
+              Dismiss
+            </button>
+          </p>
+        )}
+        {snap.restoreFailed && (
+          <p role="alert">
+            Your saved portfolio could not be read. The builder started from the page saved in apps/site, or the demo
+            when there is none.
+          </p>
+        )}
+        {siteNote && (
+          <p className="pf-site-note" data-ok={siteNote.ok}>
+            {/* The live region already reads this text out. */}
+            <span aria-hidden="true">{siteNote.text}</span>
+            <button type="button" className="pf-link-button" onClick={() => setSiteNote(null)}>
+              Dismiss
+            </button>
+          </p>
+        )}
+      </div>
       <nav className="pf-tabs" aria-label="Panels">
         {(['steps', 'edit', 'preview'] as const).map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>
@@ -297,7 +349,12 @@ export function Builder() {
               errors={issuesUnder(snap.issues, 'site.')}
               onChange={(v) => store.change('site', (c) => ({ ...c, site: v as PortfolioConfig['site'] }))}
             />
+            {SITE_KIT.map(({ id, Component }) => (
+              <Component key={id} {...slot} />
+            ))}
           </div>
+        ) : selection.step === 'slot' ? (
+          RAIL_STEPS.filter((s) => s.id === selection.id).map(({ id, Component }) => <Component key={id} {...slot} />)
         ) : selection.step === 'profile' ? (
           <div className="pf-form">
             <h2>Profile</h2>
@@ -338,7 +395,8 @@ export function Builder() {
         />
       </main>
       {menu && pickedName && <PickMenu at={menu} name={pickedName} actions={actions} onClose={() => setMenu(null)} />}
-      {snap.firstRun && <Wizard profile={config.profile} store={store} />}
+      {BarDialog && <BarDialog {...slot} onClose={() => setBarAction(null)} />}
+      {snap.firstRun && <Wizard {...slot} />}
     </div>
   );
 }
@@ -367,6 +425,19 @@ function Rail({
               className="pf-step"
               aria-current={selection.step === step || undefined}
               onClick={() => onSelect({ step } as Selection)}
+            >
+              <Icon aria-hidden />
+              {label}
+            </button>
+          </li>
+        ))}
+        {RAIL_STEPS.map(({ id, label, icon: Icon }) => (
+          <li key={id}>
+            <button
+              type="button"
+              className="pf-step"
+              aria-current={(selection.step === 'slot' && selection.id === id) || undefined}
+              onClick={() => onSelect({ step: 'slot', id })}
             >
               <Icon aria-hidden />
               {label}
@@ -691,8 +762,8 @@ function SectionInspector({
   onRemoved: () => void;
   onDuplicated: (copy: string) => void;
   /** The section whose Ask AI box is open: picking another section closes it. */
-  aiFor: string | null;
-  setAiFor: (id: string | null) => void;
+  aiFor: AiFor | null;
+  setAiFor: (ai: AiFor | null) => void;
 }) {
   const index = config.sections.findIndex((s) => s.id === id);
   const section = config.sections[index];
@@ -711,15 +782,17 @@ function SectionInspector({
           <button
             type="button"
             className="pf-button"
-            aria-expanded={aiFor === id}
-            onClick={() => setAiFor(aiFor === id ? null : id)}
+            aria-expanded={aiFor?.id === id}
+            onClick={() => setAiFor(aiFor?.id === id ? null : { id })}
           >
             <Sparkles aria-hidden />
             Ask AI
           </button>
         </div>
       )}
-      {def && aiFor === id && <AiSectionEdit sectionId={id} onClose={() => setAiFor(null)} />}
+      {def && aiFor?.id === id && (
+        <AiEdit scope="section" target={{ sectionId: id, part: aiFor.part }} onClose={() => setAiFor(null)} />
+      )}
       <CheckField
         label="Show on page"
         checked={section.enabled}

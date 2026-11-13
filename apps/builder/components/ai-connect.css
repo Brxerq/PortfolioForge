@@ -1,0 +1,24 @@
+/* The provider, model and key form, and the row with Send and Cancel. Tokens only. */
+.pf-ai-settings {
+  display: grid;
+  gap: var(--space-3);
+}
+details > .pf-ai-settings {
+  padding-block-start: var(--space-3);
+}
+details:has(> .pf-ai-settings) summary {
+  font-weight: 500;
+  cursor: pointer;
+}
+/* A key found in this browser from an older version, in the builder's notices: move it or delete it. */
+.pf-ai-old-key {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.pf-ai-old-key p {
+  margin: 0;
+}

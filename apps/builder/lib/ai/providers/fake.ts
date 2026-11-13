@@ -1,0 +1,58 @@
+import { readFile } from 'node:fs/promises';
+import type { Provider } from './types';
+
+/**
+ * What a test tells the fake to do. It rides in the request itself, so tests that share one server do not
+ * get each other's replies: a line `FAKE {...}` in the text that is sent (an instruction, a CV), for example
+ * `FAKE {"reply":{"items":[]}}`.
+ */
+export type FakeRule = {
+  /** The reply, as the JSON value a model would send. */
+  reply?: unknown;
+  /** Wait this many milliseconds first; a Cancel during the wait ends it. */
+  wait?: number;
+  /** Fail with this message and status instead. */
+  error?: string;
+  status?: number;
+};
+
+const RULE = /^FAKE (\{.*\})\s*$/gm;
+
+/** The last `FAKE {...}` line in the text, if any. */
+export function fakeRule(text: string): FakeRule | null {
+  const found = [...text.matchAll(RULE)].at(-1)?.[1];
+  if (!found) return null;
+  try {
+    return JSON.parse(found) as FakeRule;
+  } catch {
+    return { error: 'The FAKE line is not valid JSON.', status: 400 };
+  }
+}
+
+/**
+ * A provider for tests: no network, no key, the same reply every time. It is listed only when the builder
+ * runs with `PF_AI_FAKE=1`. Without a `FAKE` line in the request it replies with the JSON in the file that
+ * `PF_AI_FAKE_REPLY` names, or with `{}`.
+ */
+export const fake: Provider = {
+  id: 'fake',
+  label: 'Fake provider (tests)',
+  kind: 'cli',
+  fields: [],
+  defaultModel: 'fake-1',
+  status: () => ({ ready: true }),
+  listModels: async () => ({ ok: true, models: ['fake-1', 'fake-2'] }),
+  async ask(req, _settings, signal) {
+    const rule = fakeRule(req.user) ?? {};
+    if (rule.wait)
+      await new Promise<void>((done) => {
+        const timer = setTimeout(done, rule.wait);
+        signal.addEventListener('abort', () => (clearTimeout(timer), done()), { once: true });
+      });
+    if (signal.aborted) return { ok: false, status: 502, message: 'The fake provider was stopped.' };
+    if (rule.error) return { ok: false, status: rule.status ?? 502, message: rule.error };
+    if ('reply' in rule) return { ok: true, value: rule.reply };
+    const file = process.env.PF_AI_FAKE_REPLY;
+    return { ok: true, value: file ? JSON.parse(await readFile(file, 'utf8')) : {} };
+  }
+};

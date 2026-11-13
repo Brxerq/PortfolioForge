@@ -18,8 +18,10 @@
     "@portfolioforge/sections": "workspace:*",
     "@portfolioforge/themes": "workspace:*",
     "@portfolioforge/ui": "workspace:*",
+    "fflate": "0.8.3",
     "lucide-react": "1.66.0",
     "next": "16.4.6",
+    "pdfjs-dist": "5.4.624",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"

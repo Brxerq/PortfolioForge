@@ -18,8 +18,13 @@ export function beach(g: CanvasRenderingContext2D, scene: HTMLImageElement | nul
     g.fillRect(0, 0, W * SCALE, H * SCALE);
   }
   g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-  const px = (x: number, y: number, w: number, h: number, color: string) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
-  const ink = '#11111b', gold = '#e9b64f', shade = '#b07f2a';
+  const px = (x: number, y: number, w: number, h: number, color: string) => {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  };
+  const ink = '#11111b',
+    gold = '#e9b64f',
+    shade = '#b07f2a';
 
   // The post, from the sand up past the top of the net, with a cap and a foot.
   px(NET_X - 1.5, NET_TOP - 5, 3, GROUND - NET_TOP + 6, ink);
@@ -30,7 +35,9 @@ export function beach(g: CanvasRenderingContext2D, scene: HTMLImageElement | nul
   px(NET_X - 2, GROUND - 0.5, 4, 2, '#585b70');
 
   // The net hangs off the post, seen a little from the side: a white band on top, a mesh, a band below.
-  const top = NET_TOP, depth = 22, half = 4;
+  const top = NET_TOP,
+    depth = 22,
+    half = 4;
   g.globalAlpha = 0.85;
   for (let y = top + 3; y < top + depth; y += 2.5) px(NET_X - half, y, half * 2, 0.5, ink);
   for (let x = NET_X - half; x <= NET_X + half; x += 2) px(x, top, 0.5, depth, ink);
@@ -51,7 +58,14 @@ function frameOf(s: State, o: Player, still: boolean) {
 }
 
 /** Draws `rect` from `image` with its anchor at canvas point (x, y), flipped when it faces left. */
-function sprite(ctx: CanvasRenderingContext2D, image: HTMLImageElement, rect: Rect, x: number, y: number, flip = false) {
+function sprite(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  rect: Rect,
+  x: number,
+  y: number,
+  flip = false
+) {
   const [sx = 0, sy = 0, w = 0, h = 0, ax = w / 2] = rect;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
@@ -69,7 +83,13 @@ function shadow(ctx: CanvasRenderingContext2D, x: number, width: number) {
   ctx.globalAlpha = 1;
 }
 
-export function draw(ctx: CanvasRenderingContext2D, s: State, backdrop: HTMLCanvasElement, art: Art | null, still: boolean) {
+export function draw(
+  ctx: CanvasRenderingContext2D,
+  s: State,
+  backdrop: HTMLCanvasElement,
+  art: Art | null,
+  still: boolean
+) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(backdrop, 0, 0);
@@ -87,13 +107,17 @@ export function draw(ctx: CanvasRenderingContext2D, s: State, backdrop: HTMLCanv
     sprite(ctx, art.props, rect, d.x * SCALE, GROUND * SCALE + 3);
   }
 
-  for (const [o, rects] of [[s.p, sprites.you], [s.c, sprites.cpu]] as const) {
+  for (const [o, rects] of [
+    [s.p, sprites.you],
+    [s.c, sprites.cpu]
+  ] as const) {
     sprite(ctx, art.players, rects[poseIndex[frameOf(s, o, still)] ?? 0]!, o.x * SCALE, o.y * SCALE, o.dir < 0);
   }
 
   // The ball turns through four frames as it spins.
   const turn = ((b.angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-  const ball = sprites.ball[still ? 0 : Math.floor((turn / (2 * Math.PI)) * sprites.ball.length) % sprites.ball.length]!;
+  const ball =
+    sprites.ball[still ? 0 : Math.floor((turn / (2 * Math.PI)) * sprites.ball.length) % sprites.ball.length]!;
   sprite(ctx, art.props, ball, b.x * SCALE, b.y * SCALE + (ball[3] ?? 0) / 2);
 
   // A spark where a hand meets the ball. A spike gets the big burst.

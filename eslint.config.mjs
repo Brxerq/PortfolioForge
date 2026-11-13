@@ -11,6 +11,8 @@ export default tseslint.config(
       '**/coverage/**',
       'playwright-report/**',
       'test-results/**',
+      // The builder's default export folder, not packages/export.
+      'export/**',
       '**/next-env.d.ts'
     ]
   },

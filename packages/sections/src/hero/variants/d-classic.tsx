@@ -24,7 +24,7 @@ export default function Classic({ content, ctx }: HeroProps) {
             className="screen-line-top shrink-0 border-r border-line sm:flex sm:flex-1 sm:flex-col sm:justify-center"
           >
             <div className="mx-0.5 my-[3px] flex outline-none">
-              <div className="pf-avatar relative z-[2] size-[7.5rem] rounded-full min-[24rem]:size-32 sm:size-40">
+              <div className="pf-avatar relative z-[2] size-[7.5rem] rounded-full min-[24em]:size-32 sm:size-40">
                 {/* The key draws the effect again when the picture changes. */}
                 <AvatarFx
                   key={avatar.asset}
