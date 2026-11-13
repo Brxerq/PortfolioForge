@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(fileURLToPath(new URL('./classic.css', import.meta.url)), 'utf8');
+// A Windows checkout may have CRLF line ends.
+const css = readFileSync(fileURLToPath(new URL('./classic.css', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 const attr = (part: string) => `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 // The first option is the theme's own look; every other option must have a rule, or picking it does nothing.
@@ -29,6 +30,12 @@ describe('Classic corners', () => {
   it('the Tailwind preset reads them', () => {
     const preset = readFileSync(fileURLToPath(new URL('../../tailwind-preset.cjs', import.meta.url)), 'utf8');
     for (const size of ['md', 'lg', 'xl']) expect(preset).toContain(`var(--pf-r-${size},`);
+  });
+  it.each(['compact', 'airy'])('spacing %s moves cards, separators, form fields and the dock', (density) => {
+    for (const target of ['.site-frame {', "[data-slot='panel-body'] {", "[data-slot='field'] {", '{\n  --pf-dock-pad'])
+      expect(css).toContain(`html[data-density='${density}'] [data-classic] ${target}`);
+    const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
+    expect(dock).toContain('var(--pf-dock-pad,');
   });
   it('the dock and its colour tiles follow them', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');

@@ -12,7 +12,7 @@
   z-index: 52;
   display: none;
   width: 276px;
-  padding: 12px;
+  padding: var(--pf-dock-pad, 12px);
   border-radius: var(--pf-r-xl, 14px);
   --sb-lit: var(--link-color);
   --sb-cell: color-mix(in oklab, var(--link-color) 10%, var(--background));

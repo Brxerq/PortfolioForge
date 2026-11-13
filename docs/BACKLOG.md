@@ -34,8 +34,9 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
       `config.test.ts`.
 - [x] The upload route cuts GIF comment and app blocks, keeps the loop block and frames (`stripGifMeta`).
       Checked by `image-bytes.test.ts`; e2e GIF byte-for-byte test still passes.
-- [x] Spacing (`look.density`): checked by eye on a three-way sheet. The gap between sections and the panel
-      padding change clearly; rows inside a card keep their own spacing. Good enough; no change.
+- [x] Spacing (`look.density`) now also moves the contact form fields (`data-slot="field"`) and the dock padding
+      (`--pf-dock-pad`), on top of section gaps and card padding. Checked by eye (three-way sheet) and
+      `style-parts.test.ts`. The avatar frame stays out of corners and spacing: it has its own Avatar shape part.
 
 ### Never seen by eye
 
@@ -83,9 +84,7 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 
 ### Gate
 
-- [x] Phase 1 gate green at `a0e969a`: `pnpm test:e2e` three runs in a row, 59 passed each (5 skipped: desktop- or
-      phone-only tests); `pnpm test:e2e tests/e2e/builder.spec.ts --repeat-each=3`, 144 passed, no flaky.
-      "Not built yet" items stay open: the gate does not need them.
+- [ ] Phase 1 gate: re-run after the spacing change (three e2e runs, `--repeat-each=3` on the builder spec).
 
 ### Test harness
 

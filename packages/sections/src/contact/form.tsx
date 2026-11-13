@@ -35,7 +35,15 @@ export function ContactForm({ email }: { email: string }) {
     >
       <label className={label}>
         Name
-        <input name="name" type="text" autoComplete="name" required maxLength={120} className={field} />
+        <input
+          name="name"
+          type="text"
+          autoComplete="name"
+          required
+          maxLength={120}
+          data-slot="field"
+          className={field}
+        />
       </label>
       <label className={label}>
         Email
@@ -46,12 +54,20 @@ export function ContactForm({ email }: { email: string }) {
           inputMode="email"
           required
           maxLength={200}
+          data-slot="field"
           className={field}
         />
       </label>
       <label className={cn(label, 'sm:col-span-2')}>
         Message
-        <textarea name="message" rows={5} required maxLength={5000} className={cn(field, 'min-h-28 resize-y')} />
+        <textarea
+          data-slot="field"
+          name="message"
+          rows={5}
+          required
+          maxLength={5000}
+          className={cn(field, 'min-h-28 resize-y')}
+        />
       </label>
       <div className="flex flex-wrap items-center gap-x-4 sm:col-span-2 sm:flex-row-reverse">
         <button

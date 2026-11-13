@@ -1445,15 +1445,27 @@ html[data-radius='pill'] [data-classic] :where(.pf-btn, [data-slot='tag'], .pris
   border-radius: 999px;
 }
 
-/* Spacing (look.density). "comfortable" is Classic's own. */
+/* Spacing (look.density): section gaps, card padding, form fields and the dock. "comfortable" is Classic's own. */
+html[data-density='compact'] [data-classic] {
+  --pf-dock-pad: 8px;
+}
 html[data-density='compact'] [data-classic] .site-frame {
   --separator-height: 0.75rem;
+}
+html[data-density='compact'] [data-classic] [data-slot='field'] {
+  padding-block: 0.375rem;
 }
 html[data-density='compact'] [data-classic] [data-slot='panel-body'] {
   padding: 0.625rem 0.75rem;
 }
+html[data-density='airy'] [data-classic] {
+  --pf-dock-pad: 16px;
+}
 html[data-density='airy'] [data-classic] .site-frame {
   --separator-height: 3.5rem;
+}
+html[data-density='airy'] [data-classic] [data-slot='field'] {
+  padding-block: 0.875rem;
 }
 html[data-density='airy'] [data-classic] [data-slot='panel-body'] {
   padding: 1.75rem 1.5rem;
