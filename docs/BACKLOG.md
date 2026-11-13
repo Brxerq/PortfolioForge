@@ -13,7 +13,8 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
   Phase 5 (written and proven with the game hook), and Phase 2 counts as green for every other item.
 - Phase 3 gate (Terminal): green at `2fab924` (see Phase 3).
 - Phase 4 gate (Forge): green at `e4b02e7` (see Phase 4).
-- Now in Phase 5 (hero games). Then pixel art, then the open Phase 1 items.
+- Phase 5 gate (hero games): green (see Phase 5). One e2e failure seen once, logged there as open.
+- Now in Phase 6 (pixel-art pack). Then the open Phase 1 items.
 - Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Its kind,
   "awards", was also the example kind in `AGENTS.md` then. The recipe changed after the proof (kind list step,
   look-at-it step, theme recipe) and was not proven again. Two proof
@@ -223,7 +224,40 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       a hidden tab, axe clean, no page errors. Found and fixed: a new game kept the last game's state (the
       frame is now keyed on the id); on a phone a tap in the game selected the section and left the preview
       (taps in `.pf-game` no longer select); hidden tiles had a faint edge (now `--fg-muted`).
-- [ ] "Add a game" recipe in `AGENTS.md`: written; fresh-agent proof in progress.
+- [x] Played by touch at 390 (real touch events): a held ◀ or ▶ moves the bucket, also with a small finger
+      slide; a tap on Switch moves the runner. The pad buttons have `touch-action: none` so a scroll does not
+      cancel a hold. With `Math.random` fixed in the page: the score rises in all three games, a round ends,
+      the best score is kept in this browser (for `pairs` the lowest move count, saved only at the end of a
+      round). Design, Motion: none (`data-motion="none"`) in the middle of a round stops the canvas and shows
+      the motion-off text with no Play.
+- [x] "Add a game" recipe in `AGENTS.md`, proven. A fresh agent in its own worktree (`proof-game`, branch
+      `proof/game`, from `6c88514`) got only "Work in <folder>. Add a hero game called Drift." It added an
+      original one-button dodge, raised the schema to v5, and its 8 checks passed (re-run by me: lint,
+      typecheck, test, validate, check:demo-data, both builds 0; e2e 95 passed). It found two gaps, now steps
+      in the recipe: add the id to the "Hero game" line, and a round must not end in its first 3 seconds (the
+      e2e presses Pause after the keys). The example id is now `tile-flip` (it named a known game). Its work
+      is not merged. Its first e2e run by me failed against its own leftover server on 4174; the re-run with
+      free ports passed.
+- [ ] e2e "save to site writes a checked config and load reads it back" failed once in about 13 full runs
+      (desktop): after the storage clear and reload the builder showed the demo and the start dialog, not the
+      saved site. Alone it passed 10 of 10 on one worker; the next full run passed. Likely cause, not proven:
+      in `apps/builder/lib/store.ts` the site load is dropped when the config changes before `/api/site`
+      answers. Not changed: the test stays as it is.
+- Note: `pnpm check:demo-data` skips with "no .private-denylist.txt" in a fresh worktree; the denylist is
+  the author's private file. My runs use a scratch copy of the check that reads it from the main checkout.
+
+### Gate (green at the commit after `6c88514`)
+
+- Three original games (`sparks`, `orbit`, `pairs`) as a hero option; the builder picks one or None. Schema
+  v4 is additive with a migration line; `config.test.ts` loads every older version.
+- Lazy (built site), tokens only, keyboard and touch, Pause, visible score, a group name and instructions,
+  pause off-screen and on a hidden tab, a still poster with reduced motion and `data-motion="none"`, no
+  sound, no network, only a best score in this browser.
+- Checks on `0792217`: lint, typecheck, test, validate, check:demo-data, both builds 0; e2e three runs in a
+  row 93 passed each (5 skipped); builder spec `--repeat-each=3` 246 passed, no flaky. After the
+  `touch-action` rule and the recipe steps: all checks 0 again except one e2e failure logged above; the
+  next full e2e run passed (93).
+- Recipe proven by a fresh agent (see above).
 
 ## Phase 6: Pixel-art pack
 

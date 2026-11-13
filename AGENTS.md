@@ -120,12 +120,13 @@ Proof: `packages/themes/src/themes.test.ts` checks that every palette defines ev
 
 Proof: `packages/engine/src/builtins.test.ts` renders every built-in picture and checks its label and colours.
 
-**Add a game** (`<id>` in lowercase letters, for example `snake-free`; the game must be original: no name, art, levels or sounds of a known game):
+**Add a game** (`<id>` in lowercase letters, for example `tile-flip`; the game must be original: no name, art, levels or sounds of a known game):
 
 1. Add the id to the end of `GAME_IDS` in `packages/schema/src/config.ts`. A new id is a schema change: follow the schema rule above (raise `SCHEMA_VERSION`, add a `migrate` line, raise `"schemaVersion"` in `apps/site/portfolio.config.json`, run `pnpm gen:schema`).
 2. Add `packages/sections/src/hero/games/<id>.tsx`: a default export that takes `GameProps` from `games/registry.ts`. Copy `pairs.tsx` for a turn-based game or `sparks.tsx` for one that moves (it uses `useCanvasLoop` from `games/canvas.ts`, which draws a still frame when the game is not running). Stop and ignore input when `running` is false. Call `onScore` on each change and `onOver` at the end. Play by keyboard on a focused element and by tap or button (no drag needed). Colours come from the tokens only; no sound, no network.
 3. Add its entry to `GAMES` in `packages/sections/src/hero/games/registry.ts`: `label`, `help` (keys and touch), `realtime` (true if it moves by itself: then it does not run with reduced motion), `score`, and `load: () => import('./<id>')`. The frame (`games/frame.tsx`) adds Play, Pause, the score, the best score, the off-screen pause and the motion rule. The hero editor lists the game by itself.
-4. Add a line to `GAME_PLAY` in `tests/e2e/builder.spec.ts`: its id, label and the keys that play it (empty for a game played by buttons; then copy how the test plays `pairs`).
-5. Look at it: `pnpm dev:builder`, open the hero section, pick the game under "Game", press Play. Check keyboard, a phone width, light and dark, and the browser's reduced-motion setting.
+4. Add a line to `GAME_PLAY` in `tests/e2e/builder.spec.ts`: its id, label and the keys that play it (empty for a game played by buttons; then copy how the test plays `pairs`). The test presses Pause after the keys, so a round must not end in its first 3 seconds.
+5. Add the id and a few words on it to the "Hero game" line under "What the config can do" in this file.
+6. Look at it: `pnpm dev:builder`, open the hero section, pick the game under "Game", press Play. Check keyboard, a phone width, light and dark, and the browser's reduced-motion setting.
 
 Proof: `packages/sections/src/hero/games/games.test.tsx` fails for an id with no entry or no module and checks the still frame; `packages/schema/src/config.test.ts` checks that older files load; the e2e test "hero game" in `tests/e2e/builder.spec.ts` plays each game.

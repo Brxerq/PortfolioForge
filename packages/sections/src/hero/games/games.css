@@ -66,6 +66,11 @@
   gap: var(--space-3);
 }
 
+/* A held button keeps moving when the finger slides a little: no scroll starts and cancels it. */
+.pf-game-pad button {
+  touch-action: none;
+}
+
 /* Hold-to-move buttons: no text selection or page scroll while a finger is on them. */
 .pf-game-pad .pf-button {
   min-width: 3rem;
