@@ -356,6 +356,6 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   (no drag or swipe). Proof: `cricket/rules.test.ts`; the e2e hero game test plays it by keyboard.
 - [ ] Cricket later: the demo innings before Play, match settings (level and overs), sound (the repo rule says no
   sound), and the pop-out with Close.
-- [ ] Remove Spark catcher and Two rings (the author does not like them); a site that picked one gets Pixel
-  pairs. Not additive: needs a `migrate` step and the author's yes.
+- [x] Removed Spark catcher and Two rings (the author's yes): schema v8 drops `sparks` and `orbit` from
+  `GAME_IDS`; `migrate` gives a hero that picked one `pairs`. Proof: `config.test.ts` loads a v7 file with each.
 - [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.

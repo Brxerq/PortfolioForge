@@ -135,6 +135,14 @@ describe('schema version 3', () => {
     expect(parseConfig({ ...structuredClone(demoConfig), schemaVersion: SCHEMA_VERSION + 1 }).ok).toBe(false);
   });
 
+  it.each(['sparks', 'orbit'])('gives a v7 hero with the removed game %s the memory grid', (game) => {
+    const old = { ...clone(), schemaVersion: 7 };
+    const hero = old.sections.find((s) => s.kind === 'hero')!;
+    (hero.content as { game?: string }).game = game;
+    const r = parseConfig(old);
+    expect(r.ok && r.config.sections.find((s) => s.kind === 'hero')?.content).toMatchObject({ game: 'pairs' });
+  });
+
   it('accepts look.style parts and rejects an unknown option', () => {
     const c = structuredClone(demoConfig);
     c.look.style = { avatar: 'hexagon', nodes: 'plus', background: 'aurora' };

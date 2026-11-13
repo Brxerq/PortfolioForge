@@ -480,8 +480,6 @@ test('gallery lightbox: arrow keys move, Esc closes, focus goes back', async ({ 
 
 // Hero games: picked in the hero editor, loaded on Play, played by keyboard, paused, and still with reduced motion.
 const GAME_PLAY = [
-  { id: 'sparks', label: 'Spark catcher', keys: ['ArrowLeft', 'ArrowRight'] },
-  { id: 'orbit', label: 'Two rings', keys: [' ', ' '] },
   { id: 'pairs', label: 'Pixel pairs', keys: [] },
   { id: 'football', label: 'Pixel football', keys: ['ArrowRight', ' ', 'ArrowUp'] },
   { id: 'volleyball', label: 'Beach volleyball', keys: ['ArrowLeft', 'ArrowUp', ' '] },
@@ -511,9 +509,9 @@ for (const g of GAME_PLAY) {
       for (const key of g.keys) await page.keyboard.press(key);
       await expect(area).toBeFocused();
     }
-    if (g.id === 'sparks') {
-      // The pad buttons work by keyboard too: Enter on a focused button moves one step.
-      const right = game.getByRole('button', { name: 'Move right' });
+    if (g.id === 'football') {
+      // The pad buttons work by keyboard too: Enter on a focused button runs one step.
+      const right = game.getByRole('button', { name: 'Run right' });
       await right.focus();
       await page.keyboard.press('Enter');
       await expect(right).toBeFocused();
@@ -529,11 +527,11 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   await preview(page).locator('section[data-kind="hero"]').click();
-  await page.getByLabel('Game').selectOption('sparks');
+  await page.getByLabel('Game').selectOption('football');
   await showPane(page, isMobile, 'Preview');
-  const sparks = preview(page).getByRole('group', { name: 'Spark catcher', exact: true });
-  await expect(sparks.getByText('Motion is off, so this game does not run.')).toBeVisible();
-  await expect(sparks.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  const football = preview(page).getByRole('group', { name: 'Pixel football', exact: true });
+  await expect(football.getByText('Motion is off, so this game does not run.')).toBeVisible();
+  await expect(football.getByRole('button', { name: 'Play' })).toHaveCount(0);
   await showPane(page, isMobile, 'Edit');
   await page.getByLabel('Game').selectOption('pairs');
   await showPane(page, isMobile, 'Preview');

@@ -35,20 +35,6 @@ export type GameEntry = {
  * Every id in GAME_IDS (packages/schema) has one entry; `games.test.ts` checks it.
  */
 export const GAMES: Record<GameId, GameEntry> = {
-  sparks: {
-    label: 'Spark catcher',
-    help: 'Move the bucket with the arrow keys, or hold the ◀ and ▶ buttons. Catch the sparks. Three misses end the round.',
-    realtime: true,
-    score: 'Score',
-    load: () => import('./sparks')
-  },
-  orbit: {
-    label: 'Two rings',
-    help: 'Press Space or the Switch button to jump between the inner and the outer ring. Miss the blocks.',
-    realtime: true,
-    score: 'Score',
-    load: () => import('./orbit')
-  },
   pairs: {
     label: 'Pixel pairs',
     help: 'Turn two tiles with Enter, Space or a tap. Find all eight pairs in as few moves as you can.',

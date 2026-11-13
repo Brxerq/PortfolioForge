@@ -4,13 +4,27 @@ import { PortfolioConfig, SCHEMA_VERSION } from './config';
 export type Issue = { path: string; message: string };
 export type ParseResult = { ok: true; config: PortfolioConfig } | { ok: false; issues: Issue[] };
 
+type Section = { kind?: unknown; content?: { game?: unknown } };
+/** v8 removes the 'sparks' and 'orbit' hero games: a hero that picked one gets 'pairs'. */
+function dropOldGames(raw: object): object {
+  const sections = (raw as { sections?: unknown }).sections;
+  if (!Array.isArray(sections)) return raw;
+  const swap = (s: Section) =>
+    s?.kind === 'hero' && (s.content?.game === 'sparks' || s.content?.game === 'orbit')
+      ? { ...s, content: { ...(s.content as object), game: 'pairs' } }
+      : s;
+  return { ...raw, sections: (sections as Section[]).map(swap) };
+}
+
 /** Upgrades an older config to the current version. Add one step per version bump. */
 export function migrate(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
   const version = (raw as { schemaVersion?: unknown }).schemaVersion;
   if (version === SCHEMA_VERSION) return raw;
-  // Every version so far only adds things, so an older file is a valid current file once its number is raised.
-  // A version that renames or removes something needs its own step here, before this line.
+  // v8 removes two games, so an older file needs this step first.
+  const file = typeof version === 'number' && version < 8 ? dropOldGames(raw) : raw;
+  // Apart from that, every version only adds things, so an older file is a valid current file once its number is
+  // raised. A version that renames or removes something needs its own step here, before this line.
   // v2 only adds choices (social kinds, overview icons) and the optional site.logo.
   // v3 only adds the optional look.style block, the gallery section kind, the 'trail' pointer and the optional
   // projects gallery. Writing, services, stats and certificates were already kinds.
@@ -18,9 +32,10 @@ export function migrate(raw: unknown): unknown {
   // v5 only adds the 'football' game to GAME_IDS.
   // v6 only adds the 'volleyball' game to GAME_IDS.
   // v7 only adds the 'cricket' game to GAME_IDS.
+  // v8 removes the 'sparks' and 'orbit' games (dropOldGames above).
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
-    return { ...raw, schemaVersion: SCHEMA_VERSION };
+    return { ...file, schemaVersion: SCHEMA_VERSION };
   return raw;
 }
 
