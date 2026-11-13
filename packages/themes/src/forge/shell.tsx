@@ -85,9 +85,6 @@ export function ForgeShell({ name, socials, sections, rails, footer, dock, skipL
           <div className="site-frame mx-auto flex h-[var(--header-height)] items-center gap-4 px-2 md:max-w-[max(var(--content-width,48rem),48rem)]">
             <a href="#main" aria-label="Home" className="forge-mark shrink-0 text-foreground no-underline">
               {name}
-              <span className="forge-accent" aria-hidden>
-                .
-              </span>
             </a>
             <nav
               aria-label="Sections"

@@ -78,8 +78,8 @@ for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
 // Each theme: picking it keeps the content, and every palette passes axe in light and dark (one test each:
 // an axe run of the builder and its preview takes several seconds).
 const THEMES: { name: string; palettes: [string, ...string[]] }[] = [
-  { name: 'Terminal', palettes: ['Phosphor', 'Amber', 'Ice'] },
-  { name: 'Forge', palettes: ['Ember', 'Cobalt', 'Verdigris'] }
+  { name: 'Terminal', palettes: ['Phosphor', 'Amber', 'Ice', 'Gruvbox', 'Dracula'] },
+  { name: 'Forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] }
 ];
 for (const { name, palettes } of THEMES)
   for (const palette of palettes)

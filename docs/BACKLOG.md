@@ -321,3 +321,11 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   dark. Proof: `terminal.test.ts` (scoped rules, AA for text and the six tag inks on every surface).
 - [ ] Terminal, later: a text-art photo built from the pixel portrait, projects as a folder list, the corner
   dock as a shell listing, a letter-rain intro.
+- [x] Forge looked like Classic with big pixel type. No frame lines, column borders or grid squares by default;
+  the name is a small pixel nameplate in capitals with the photo as a small rounded square beside it and the bio
+  full width below; section titles in the sans with a short bar of heat above; dark plate buttons and quiet chips;
+  the top bar mark in spaced capitals. Only each part's default option is re-skinned (`forge.css`). New metals
+  Gold, Silver and Bronze, light and dark. Proof: `forge.test.ts` (scoped rules, AA on every surface); the e2e
+  theme test now runs every Terminal and Forge palette in light and dark.
+- [ ] Forge, later: the Plan, Design, Build, Ship row, an experience strip, picture cards for projects, the
+  smelter dock, the status dot by the name.

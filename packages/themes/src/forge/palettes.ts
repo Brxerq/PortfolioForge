@@ -98,5 +98,98 @@ export const FORGE_PALETTES: [Palette, ...Palette[]] = [
       link: '#3ddc84',
       linkHover: '#8aeab4'
     }
+  },
+  {
+    id: 'gold',
+    name: 'Gold',
+    source: 'PortfolioForge',
+    note: 'Cast gold: warm cream text, a gold glow.',
+    accent: ramp('#f2c14e', '#f6f1e3', '#0b0a07'),
+    light: {
+      background: '#f6f1e3',
+      foreground: '#1d1a12',
+      border: '#dccfae',
+      muted: '#ece4cf',
+      mutedForeground: '#5a5240',
+      popover: '#fbf8ef',
+      popoverForeground: '#1d1a12',
+      info: '#7a5a00',
+      link: '#735300',
+      linkHover: '#523b00'
+    },
+    dark: {
+      background: '#0b0a07',
+      foreground: '#fbf3dc',
+      border: '#2a2416',
+      muted: '#15130d',
+      mutedForeground: '#aaa38f',
+      popover: '#121008',
+      popoverForeground: '#fbf3dc',
+      info: '#ffe7a3',
+      link: '#f2c14e',
+      linkHover: '#ffd97f'
+    }
+  },
+  {
+    id: 'silver',
+    name: 'Silver',
+    source: 'PortfolioForge',
+    note: 'Polished silver: cool white light on blue-black.',
+    accent: ramp('#c6d4ea', '#eff1f4', '#08090c'),
+    light: {
+      background: '#eff1f4',
+      foreground: '#14171c',
+      border: '#d0d5dd',
+      muted: '#e3e7ec',
+      mutedForeground: '#4c5461',
+      popover: '#f8f9fb',
+      popoverForeground: '#14171c',
+      info: '#4a5568',
+      link: '#3f5170',
+      linkHover: '#2b3a54'
+    },
+    dark: {
+      background: '#08090c',
+      foreground: '#f2f5fa',
+      border: '#1f232b',
+      muted: '#111419',
+      mutedForeground: '#a5adba',
+      popover: '#0e1116',
+      popoverForeground: '#f2f5fa',
+      info: '#eaf0f8',
+      link: '#c6d4ea',
+      linkHover: '#e3ebf7'
+    }
+  },
+  {
+    id: 'bronze',
+    name: 'Bronze',
+    source: 'PortfolioForge',
+    note: 'Bronze: a brown-orange glow on warm black.',
+    accent: ramp('#dc9658', '#f5efe8', '#0b0908'),
+    light: {
+      background: '#f5efe8',
+      foreground: '#1f150e',
+      border: '#dccbb9',
+      muted: '#ebe1d5',
+      mutedForeground: '#5d4b3c',
+      popover: '#fbf7f2',
+      popoverForeground: '#1f150e',
+      info: '#8a4b1c',
+      link: '#8c4a1a',
+      linkHover: '#66340f'
+    },
+    dark: {
+      background: '#0b0908',
+      foreground: '#f6ebe0',
+      border: '#2a201a',
+      muted: '#16110e',
+      mutedForeground: '#aa9d90',
+      popover: '#120e0b',
+      popoverForeground: '#f6ebe0',
+      info: '#f4c59c',
+      link: '#dc9658',
+      linkHover: '#f0b583'
+    }
   }
 ];

@@ -32,26 +32,103 @@ html[data-theme='forge'] [data-forge] {
   font-family: var(--font-inter);
 }
 
-/* Large pixel headings: the name, the section titles and the mark in the top bar. */
-html[data-theme='forge'] [data-forge] :where(h1, [data-slot='panel-title'], .forge-mark) {
+/* The name is a pixel nameplate: small capitals, stamped. Everything else stays in the sans. */
+html[data-theme='forge'] [data-forge] h1 {
   font-family: var(--font-pixel);
   font-weight: 500;
-  letter-spacing: 0.02em;
-}
-html[data-theme='forge'] [data-forge] h1 {
-  font-size: clamp(2.5rem, 8vw, 4.25rem);
-  line-height: 1.05;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 html[data-theme='forge'] [data-forge] [data-slot='panel-title'] {
   position: relative;
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  line-height: 1.15;
-}
-html[data-theme='forge'] [data-forge] [data-slot='panel-title'] a {
-  font-weight: 500;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 html[data-theme='forge'] [data-forge] .forge-mark {
-  font-size: 1.125rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* A short bar of heat over each section title. */
+html[data-theme='forge'] [data-forge] [data-slot='panel-title']::before {
+  content: '';
+  display: block;
+  width: 1.75rem;
+  height: 2px;
+  margin: 0.25rem 0 0.75rem;
+  background: linear-gradient(90deg, var(--link-color), transparent);
+}
+
+/*
+ * No Classic frame: one dark room lit from the top. The full-width lines, column borders, the cell
+ * lines inside the hero and the stack, and the grid squares all go; the seam between sections stays.
+ */
+html[data-theme='forge'] [data-forge] .screen-line-top::before,
+html[data-theme='forge'] [data-forge] .screen-line-bottom::after {
+  content: none;
+}
+html[data-theme='forge'] [data-forge] :is(.pf-section > .border-x, .pf-section > [data-slot='panel'], .stripe-divider) {
+  border-inline-color: transparent;
+}
+html[data-theme='forge'] [data-forge] .pf-section:is([data-kind='hero'], [data-kind='skills']) .border-line,
+html[data-theme='forge'] [data-forge] .pf-section[data-kind='skills'] .border-r {
+  border-color: transparent;
+}
+html[data-theme='forge'][data-nodes='square'] [data-forge] .stripe-divider::after,
+html[data-theme='forge'][data-nodes='square'] [data-forge] .rail-nodes {
+  display: none;
+}
+
+/*
+ * The hero: a small photo beside the name, the bio across the full width below them.
+ * The default round photo becomes a rounded square; another shape picked in Parts still shows.
+ */
+html[data-theme='forge'] [data-forge] .pf-section[data-kind='hero'] > div > div:first-child {
+  grid-row: span 1;
+}
+html[data-theme='forge'] [data-forge] .pf-section[data-kind='hero'] > div > div:last-child {
+  grid-column: 1 / -1;
+}
+html[data-theme='forge'] [data-forge] .pf-section[data-kind='hero'] .pf-avatar {
+  width: 4rem;
+  height: 4rem;
+  margin: 0.875rem 0 0 1rem;
+}
+html[data-theme='forge'][data-avatar='circle'] [data-forge] .pf-section[data-kind='hero'] .pf-avatar {
+  border-radius: 0.875rem;
+}
+
+/* The default button: a dark plate with a thin edge that warms on hover. */
+html[data-theme='forge'][data-button='classic'] [data-forge] .pf-btn {
+  color: var(--foreground);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  box-shadow: none;
+  font-size: 0.8125rem;
+}
+html[data-theme='forge'][data-button='classic'] [data-forge] .pf-btn::after {
+  content: none;
+}
+@media (hover: hover) {
+  html[data-theme='forge'][data-button='classic'] [data-forge] .pf-btn:hover {
+    border-color: color-mix(in oklab, var(--link-color) 60%, var(--border));
+  }
+}
+
+/* The default tag: a quiet chip with a thin edge. */
+html[data-theme='forge'][data-tag='mono'] [data-forge] [data-slot='tag'] {
+  color: var(--muted-foreground);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  box-shadow: none;
 }
 
 /* What is lit glows a little at night. */
