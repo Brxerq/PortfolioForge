@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildTokenCss, htmlAttributes, Page } from '@portfolioforge/engine';
 import { registry } from '@portfolioforge/sections';
-import { targetsFor } from '../lib/highlight';
+import { partAt, targetsFor } from '../lib/highlight';
 import type { FromPreview, ToPreview } from '../lib/messages';
 
 const post = (msg: FromPreview) => window.parent.postMessage(msg, location.origin);
@@ -22,21 +22,30 @@ export function Preview() {
       if (e.origin !== location.origin || e.source !== window.parent || e.data?.type !== 'config') return;
       setState(e.data);
     };
-    // Links must not navigate the preview away; a click selects the section instead.
-    const onClick = (e: MouseEvent) => {
+    // Links must not navigate the preview away; a click selects the section (and the part under it) instead.
+    const pick = (e: MouseEvent, menu?: boolean) => {
       const target = e.target as Element;
-      if (target.closest('a')) e.preventDefault();
       // A tap in a hero game plays the game; on a phone a select would switch away to the form.
       if (target.closest('.pf-game')) return;
-      const section = target.closest<HTMLElement>('.pf-section');
-      if (section) post({ type: 'select', id: section.id });
+      const id = target.closest<HTMLElement>('.pf-section')?.id ?? '';
+      const part = partAt(target);
+      if (!id && !part) return;
+      if (menu) e.preventDefault();
+      post({ type: 'select', id, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined });
     };
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest('a')) e.preventDefault();
+      pick(e);
+    };
+    const onMenu = (e: MouseEvent) => pick(e, true);
     window.addEventListener('message', onMessage);
     document.addEventListener('click', onClick);
+    document.addEventListener('contextmenu', onMenu);
     post({ type: 'ready' });
     return () => {
       window.removeEventListener('message', onMessage);
       document.removeEventListener('click', onClick);
+      document.removeEventListener('contextmenu', onMenu);
     };
   }, []);
 

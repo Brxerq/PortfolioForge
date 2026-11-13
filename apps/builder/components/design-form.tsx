@@ -8,7 +8,7 @@ import type { Store } from '../lib/store';
 
 type Props = { config: PortfolioConfig; store: Store };
 
-const PART_LABELS: Record<StylePart, string> = {
+export const PART_LABELS: Record<StylePart, string> = {
   avatar: 'Avatar shape',
   avatarRing: 'Avatar ring',
   button: 'Buttons',
@@ -191,6 +191,7 @@ export function DesignForm({ config, store }: Props) {
         {STYLE_PARTS.map((part) => (
           <Fragment key={part}>
             <Chips
+              part={part}
               label={PART_LABELS[part]}
               value={look.style?.[part] ?? STYLE_OPTIONS[part][0]}
               options={STYLE_OPTIONS[part]}
@@ -316,11 +317,13 @@ function Choice<T extends string>({
 
 /** One row of toggle chips: every option stays visible, so the choice is one click. */
 function Chips({
+  part,
   label,
   value,
   options,
   onChange
 }: {
+  part?: StylePart;
   label: string;
   value: string;
   options: readonly string[];
@@ -328,7 +331,7 @@ function Chips({
 }) {
   const id = useId();
   return (
-    <div className="pf-field" role="group" aria-labelledby={id}>
+    <div className="pf-field" role="group" aria-labelledby={id} data-part={part}>
       <span id={id} className="pf-label">
         {label}
       </span>

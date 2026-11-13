@@ -374,4 +374,9 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   Spin draws only in Classic's top bar, so elsewhere the control is hidden. Cards, links and icons have no colour
   of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
   and an e2e test per theme (axe colour contrast).
+- [x] Pick a part in the preview: a click shows the section and the part under the pointer (button, tag, section
+  title, card, avatar) in the top bar, with Edit (its content form) and Design (that part's options, focused).
+  Design options are site-wide, so the button says `Design all buttons`. A right-click opens the same two actions
+  as a menu (arrows, Enter, Esc). A visitor's Day/Night or palette pick in the preview now stays through other
+  design edits. Proof: `highlight.test.ts`; e2e tests for the bar, the menu and the Day pick.
 - [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.

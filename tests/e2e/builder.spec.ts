@@ -137,6 +137,33 @@ test('Undo steps back from Terminal through the palette and the mode to Classic'
   expect(errors).toEqual([]);
 });
 
+test('a part picked in the preview shows in the top bar with Edit and Design', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Preview');
+  await preview(page).locator('#main .pf-btn').first().click();
+  const bar = page.getByRole('group', { name: 'Selected: Hero · Buttons' });
+  await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
+  await bar.getByRole('button', { name: 'Design all buttons' }).click();
+  await expect(bar.getByRole('button', { name: 'Design all buttons' })).toHaveAttribute('aria-pressed', 'true');
+  // The Buttons options get focus, so they are in view.
+  await expect(page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Classic' })).toBeFocused();
+  await bar.getByRole('button', { name: 'Edit' }).click();
+  await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
+  if (isMobile) return;
+  // Right-click: the same two actions in a menu, by keyboard too.
+  await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
+  const menu = page.getByRole('menu');
+  await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem', { name: 'Design all tags' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
+  await menu.getByRole('menuitem', { name: 'Design all tags' }).click();
+  await expect(page.getByRole('group', { name: 'Tags' }).getByRole('button', { name: 'Mono' })).toBeFocused();
+});
+
 test('a Day/Night pick in the preview stays through other design edits', async ({ page, isMobile }) => {
   await open(page);
   await showPane(page, isMobile, 'Sections');
