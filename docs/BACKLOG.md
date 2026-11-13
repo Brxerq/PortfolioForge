@@ -11,7 +11,8 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
   it. Done from it this run: top bar, footer and rails follow `look.width`.
 - Phase 2: green. On 2026-11-13 the author said to go on through every phase: the "add a game" recipe moved to
   Phase 5 (written and proven with the game hook), and Phase 2 counts as green for every other item.
-- Now in Phase 3 (Terminal theme). Then Forge, hero games, pixel art, then the open Phase 1 items.
+- Phase 3 gate (Terminal): green at `2fab924` (see Phase 3).
+- Now in Phase 4 (Forge theme). Then hero games, pixel art, then the open Phase 1 items.
 - Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Its kind,
   "awards", was also the example kind in `AGENTS.md` then. The recipe changed after the proof (kind list step,
   look-at-it step, theme recipe) and was not proven again. Two proof
@@ -166,12 +167,28 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
 ## Phase 3: Terminal theme
 
-- [ ] Terminal theme: shell, palettes (light and dark), scoped skin over the shared section kit, builder theme
-      picker that keeps the content. Gate: the Phase 3 list in the run brief.
+- [x] Terminal theme: shell, palettes (light and dark), scoped skin over the shared section kit, builder theme
+      picker that keeps the content. Done at `2fab924`.
+- [x] An Undo step for a click on the choice that was already picked (`apps/builder/lib/history.ts`). Fixed: an
+      edit that leaves the config equal adds no step. Checked by `apps/builder/lib/history.test.ts`.
+
+### Gate (green at `2fab924`)
+
+- Contract: palettes `phosphor`, `amber`, `ice` (light and dark), fonts JetBrains Mono and Cascadia Code,
+  defaults, own shell, divider, own colours. `terminal.test.ts`: scoped rules, every part option has a rule,
+  cursor blink only with motion allowed, no raw colours, AA for text, muted text and links on every surface.
+- All 19 section kinds drawn under Terminal at 1440 and 390, light and dark, and with own colours: no
+  overflow, axe clean, the colour switch hides for own colours. Every Design control changes the page.
+- Builder: Theme chips; switching keeps the content; Undo goes back to Classic (e2e).
+- Checks: lint, typecheck, test, validate, check:demo-data, both builds: 0. e2e three runs in a row: 73
+  passed each (5 skipped). Builder spec `--repeat-each=3`: 186 passed, no flaky.
+- Built site from a non-default Terminal config (amber, Cascadia, light, rails, stars, spotlight) matches the
+  preview (0.06 % pixel difference), no page errors, no outside requests.
 
 ## Phase 4: Forge theme
 
-- [ ] Forge theme. Not started (gate order).
+- [ ] Forge theme: dark film frame, large pixel headings (Geist Pixel Square), sparks, palettes `ember`,
+      `cobalt`, `verdigris` (light and dark). In progress.
 
 ## Phase 5: Hero games
 
