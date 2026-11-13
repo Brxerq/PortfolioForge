@@ -11,6 +11,12 @@ describe('check-demo-data', () => {
     expect(hits).toEqual([{ path: 'a.ts', line: 2, word: 'acme real' }]);
   });
 
+  it('skips base64 picture data but still checks the text around it', () => {
+    const text = "a: 'data:image/webp;base64,QWxpcXFoxyzAcme+/=', b: 'acme'";
+    expect(findHits([{ path: 'c.ts', text }], ['xyzacme'])).toEqual([]);
+    expect(findHits([{ path: 'c.ts', text }], ['acme'])).toEqual([{ path: 'c.ts', line: 1, word: 'acme' }]);
+  });
+
   it('passes clean files', () => {
     expect(findHits([{ path: 'b.ts', text: 'Hassaan at example.com' }], ['foo'])).toEqual([]);
   });
