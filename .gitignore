@@ -16,6 +16,7 @@ blob-report/
 .private-denylist.txt
 # The maintainer's build notes hold real details; keep them local
 BUILD_PROMPT.md
+AGENT_RUN_PROMPT.md
 
 # OS and editor files
 .DS_Store

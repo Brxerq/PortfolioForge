@@ -21,7 +21,11 @@ export function findHits(files, words) {
   /** @type {{ path: string, line: number, word: string }[]} */
   const hits = [];
   for (const { path, text } of files) {
-    const lines = text.toLowerCase().split(/\r?\n/);
+    // Base64 picture data is random letters, so a short word matches by chance; the text around it is still checked.
+    const lines = text
+      .toLowerCase()
+      .replace(/data:[a-z0-9.+/-]+;base64,[a-z0-9+/=]+/g, 'data:')
+      .split(/\r?\n/);
     lines.forEach((line, i) => {
       for (const word of words) if (line.includes(word)) hits.push({ path, line: i + 1, word });
     });
