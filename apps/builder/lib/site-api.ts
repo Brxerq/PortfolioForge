@@ -1,7 +1,6 @@
 import { parseConfig, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 
-/** 
-one: there is no saved site yet (the only failure that is safe to save over). */
+/** `none`: there is no saved site yet (the only failure that is safe to save over). */
 export type SiteResult = { ok: true; config: PortfolioConfig } | { ok: false; message: string; none?: boolean };
 
 const FAIL = 'The builder could not reach the site folder. Run it on your own computer with pnpm dev:builder.';

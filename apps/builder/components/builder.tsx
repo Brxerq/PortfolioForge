@@ -28,6 +28,7 @@ import { useBuilder, type SaveState, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
 import { AiHelper } from './ai';
+import { OldKey } from './ai-connect';
 import { AiEdit } from './ai-edit';
 import { DesignForm, PART_LABELS } from './design-form';
 import { ModeSwitch } from './mode-switch';
@@ -281,36 +282,49 @@ export function Builder() {
           {announce}
         </p>
       </header>
-      {(snap.restoreFailed || siteNote || snap.site === 'failed') && (
-        <div className="pf-notice">
-          {snap.site === 'failed' && (
-            <p className="pf-site-note" data-ok="false" role="alert">
-              <span>
-                The site saved in apps/site could not be read, so “Save to site” is off and nothing there is
-                overwritten. {snap.siteError}
-              </span>
-              <button type="button" className="pf-link-button" disabled={busy} onClick={loadSite}>
-                Try again
-              </button>
-              <button type="button" className="pf-link-button" onClick={store.siteKnown}>
-                Allow saving over it
-              </button>
-            </p>
-          )}
-          {snap.restoreFailed && (
-            <p role="alert">Your saved portfolio could not be read. The builder started from the demo.</p>
-          )}
-          {siteNote && (
-            <p className="pf-site-note" data-ok={siteNote.ok}>
-              {/* The live region already reads this text out. */}
-              <span aria-hidden="true">{siteNote.text}</span>
-              <button type="button" className="pf-link-button" onClick={() => setSiteNote(null)}>
-                Dismiss
-              </button>
-            </p>
-          )}
-        </div>
-      )}
+      {/* Hidden by CSS while empty. */}
+      <div className="pf-notice">
+        <OldKey />
+        {snap.site === 'failed' && (
+          <p className="pf-site-note" data-ok="false" role="alert">
+            <span>
+              The site saved in apps/site could not be read, so “Save to site” is off and nothing there is overwritten.{' '}
+              {snap.siteError}
+            </span>
+            <button type="button" className="pf-link-button" disabled={busy} onClick={loadSite}>
+              Try again
+            </button>
+            <button type="button" className="pf-link-button" onClick={store.siteKnown}>
+              Allow saving over it
+            </button>
+          </p>
+        )}
+        {snap.loadedOver && (
+          <p className="pf-site-note" data-ok="true" role="status">
+            <span>
+              The page saved in apps/site was loaded over the edits you made while it was read. Undo brings them back.
+            </span>
+            <button type="button" className="pf-link-button" onClick={store.dismissLoadedOver}>
+              Dismiss
+            </button>
+          </p>
+        )}
+        {snap.restoreFailed && (
+          <p role="alert">
+            Your saved portfolio could not be read. The builder started from the page saved in apps/site, or the demo
+            when there is none.
+          </p>
+        )}
+        {siteNote && (
+          <p className="pf-site-note" data-ok={siteNote.ok}>
+            {/* The live region already reads this text out. */}
+            <span aria-hidden="true">{siteNote.text}</span>
+            <button type="button" className="pf-link-button" onClick={() => setSiteNote(null)}>
+              Dismiss
+            </button>
+          </p>
+        )}
+      </div>
       <nav className="pf-tabs" aria-label="Panels">
         {(['steps', 'edit', 'preview'] as const).map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>

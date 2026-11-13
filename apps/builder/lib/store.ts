@@ -21,7 +21,7 @@ export type Snapshot = {
   valid: PortfolioConfig;
   save: SaveState;
   firstRun: boolean;
-  /** The saved config could not be read, so the builder started from the demo. */
+  /** The draft in this browser could not be read, so the builder started without it. */
   restoreFailed: boolean;
   /**
    * What is known about the config saved in apps/site. `reading`: not yet read. `failed`: it could not be
@@ -30,6 +30,8 @@ export type Snapshot = {
    */
   site: 'ok' | 'reading' | 'failed';
   siteError: string;
+  /** Edits made while the site was first read were replaced by it; Undo brings them back. Shown until dismissed. */
+  loadedOver: boolean;
 };
 
 const read = (storage: Storage, key: string) => {
@@ -62,9 +64,11 @@ function load(): Snapshot {
     save: 'saved',
     firstRun: stored === null && read(localStorage, SEEN_KEY) === null,
     restoreFailed: stored !== null && restored === null,
-    // A draft in this browser is the person's own work: it is not replaced by what the site holds.
-    site: stored === null ? 'reading' : 'ok',
-    siteError: ''
+    // A usable draft in this browser is the person's own work: it is not replaced by what the site holds.
+    // With none (or one that cannot be read) the builder shows the demo, so the site must be read first.
+    site: restored === null ? 'reading' : 'ok',
+    siteError: '',
+    loadedOver: false
   };
 }
 
@@ -116,8 +120,12 @@ function createStore() {
       snap = { ...snap, site: 'ok', firstRun: snap.firstRun && isDemo };
       if (snap.history.config === first && !snap.history.past.length)
         snap = { ...snap, history: start(r.config), valid: r.config };
-      // Edited while the read ran: the saved site still wins, and Undo brings those edits back.
-      else set(edit(snap.history, 'load-site', r.config, Date.now()));
+      // Edited while the read ran: the saved site still wins (those edits started from the demo), the notice
+      // says so, and Undo brings them back.
+      else {
+        set(edit(snap.history, 'load-site', r.config, Date.now()));
+        snap = { ...snap, loadedOver: true };
+      }
       emit();
     });
   }
@@ -140,6 +148,10 @@ function createStore() {
       snap = { ...snap, site: 'ok', siteError: '' };
       emit();
     },
+    dismissLoadedOver: () => {
+      snap = { ...snap, loadedOver: false };
+      emit();
+    },
     /**
      * After "Save to site": the save dropped the uploads `sent` listed but did not use, and deleted their
      * files. Drop them from the draft too, so the picture picker stops offering them. Not an Undo step,
@@ -152,10 +164,17 @@ function createStore() {
         (id) => !(id in kept.assets) && id in config.assets && !(id in used)
       );
       if (!gone.length) return;
-      const assets = Object.fromEntries(Object.entries(config.assets).filter(([id]) => !gone.includes(id)));
-      const next = { ...config, assets };
+      const strip = (c: PortfolioConfig): PortfolioConfig => ({
+        ...c,
+        assets: Object.fromEntries(Object.entries(c.assets).filter(([id]) => !gone.includes(id)))
+      });
+      const next = strip(config);
+      // Undo and Redo must not bring a deleted file back: steps that still show one are dropped.
+      const keep = (list: PortfolioConfig[]) => list.map(strip).filter((c) => check(c).config !== null);
+      const { past, future } = snap.history;
+      const history = { ...snap.history, config: next, past: keep(past), future: keep(future) };
       const { issues } = check(next);
-      snap = { ...snap, history: { ...snap.history, config: next }, issues, valid: issues.length ? snap.valid : next };
+      snap = { ...snap, history, issues, valid: issues.length ? snap.valid : next };
       if (issues.length) emit();
       else persist();
     },

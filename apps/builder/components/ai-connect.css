@@ -10,7 +10,7 @@ details:has(> .pf-ai-settings) summary {
   font-weight: 500;
   cursor: pointer;
 }
-/* A key found in this browser from an older version: move it or delete it. */
+/* A key found in this browser from an older version, in the builder's notices: move it or delete it. */
 .pf-ai-old-key {
   display: grid;
   gap: var(--space-2);

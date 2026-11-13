@@ -21,12 +21,16 @@ function providerName(settings: PublicSettings) {
   return { current, name: `${current.label}${host}` };
 }
 
-/** A key an older version kept in this browser: offered once to be moved into the settings file, then removed. */
-function OldKey({ settings }: { settings: PublicSettings }) {
+/**
+ * A key an older version kept in this browser: checked once when the builder loads, and offered to be moved
+ * into the settings file or deleted. Shown at the top of the builder, so it is seen without opening the AI helper.
+ */
+export function OldKey() {
+  const { settings } = useAiSettings();
   const [old, setOld] = useState<ReturnType<typeof oldStoredKey>>(null);
   const [error, setError] = useState('');
   useEffect(() => setOld(oldStoredKey()), []);
-  if (!old) return null;
+  if (!old || !settings) return null;
   const known = settings.providers.find((p) => p.id === old.provider && p.fields.includes('key'));
   const done = () => {
     forgetOldKey();
@@ -96,7 +100,6 @@ export function AiConnect() {
   };
   return (
     <div className="pf-ai-settings">
-      <OldKey settings={settings} />
       <div className="pf-field">
         <label htmlFor={`${id}-provider`}>Provider</label>
         <select
