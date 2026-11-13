@@ -88,7 +88,9 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - [ ] Icon set swap. Frame and grid line colour controls. Background image (`decor.background.image`).
 - [ ] Pick which sections appear in the nav (now fixed to four kinds in `shell.tsx`).
 - [x] Top bar and footer follow the page width (`look.width`): both read `--content-width` like the column
-      (`top-nav.tsx`, `footer.tsx`). Checked by `style-parts.test.ts` and widths measured on a built wide site.
+      (`top-nav.tsx`, `footer.tsx`). The guide rails did not: with `wide` they ran through the content and hid
+      part of the search button. Now they read it too (`classic.css`). Checked by `style-parts.test.ts` and widths
+      measured on a built wide site (bar, column, footer and rails all 1152 px at 1440, 374 px at 390).
 - [ ] Per-section style (card, title, spacing override).
 - [ ] 3 real layouts for hero, projects, experience, skills, contact.
 - [ ] Builder: swatches or tiny previews on option chips, search in the section list, duplicate a section,

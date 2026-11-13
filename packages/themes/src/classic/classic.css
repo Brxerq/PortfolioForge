@@ -767,7 +767,7 @@ a.nav-link:hover {
   inset-block: 0;
   left: 50%;
   z-index: 51;
-  width: min(100% - 1rem, 48rem);
+  width: min(100% - 1rem, var(--content-width, 48rem));
   transform: translateX(-50%);
   pointer-events: none;
 }

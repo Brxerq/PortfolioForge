@@ -42,6 +42,10 @@ describe('Classic corners', () => {
     expect(src).toContain('md:max-w-[var(--content-width,48rem)]');
     expect(src).not.toMatch(/md:max-w-(3xl|6xl)/);
   });
+  it('page width (look.width) reaches the guide rails', () => {
+    const rails = css.split('.guide-rails {')[1]?.split('}')[0] ?? '';
+    expect(rails).toContain('var(--content-width, 48rem)');
+  });
   it('the dock and its colour tiles follow them', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
     expect(dock).toContain('var(--pf-r-xl,');
