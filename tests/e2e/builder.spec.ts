@@ -137,6 +137,28 @@ test('Undo steps back from Terminal through the palette and the mode to Classic'
   expect(errors).toEqual([]);
 });
 
+test('a Day/Night pick in the preview stays through other design edits', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  await page.getByLabel('Mode').selectOption('light');
+  const html = preview(page).locator('html');
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  await showPane(page, isMobile, 'Preview');
+  await preview(page).getByRole('button', { name: 'Toggle color mode' }).first().click();
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Solid' }).click();
+  await expect(html).toHaveAttribute('data-button', 'solid');
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+  // A Mode change in Design still wins over the visitor's pick.
+  await page.getByLabel('Mode').selectOption('dark');
+  await page.getByLabel('Mode').selectOption('light');
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  await expect(html).not.toHaveClass(/\bdark\b/);
+});
+
 for (const theme of ['Classic', 'Terminal', 'Forge']) {
   test(`theme ${theme}: a design change outlines the parts it changes and scrolls to them`, async ({
     page,

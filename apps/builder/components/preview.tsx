@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buildTokenCss, htmlAttributes, Page } from '@portfolioforge/engine';
 import { registry } from '@portfolioforge/sections';
 import { targetsFor } from '../lib/highlight';
@@ -10,6 +10,8 @@ const post = (msg: FromPreview) => window.parent.postMessage(msg, location.origi
 const MARK_MS = 1600;
 /** Enough to show the change, few enough to stay cheap on a long page. */
 const MARK_MAX = 24;
+/** <html> attributes a visitor can change from inside the page. */
+const VISITOR_ATTRS = ['data-mode', 'data-palette'];
 
 /** Renders the real engine inside the builder's iframe. It only ever receives valid configs. */
 export function Preview() {
@@ -39,11 +41,21 @@ export function Preview() {
   }, []);
 
   const config = state?.config;
+  // What the config last set for the parts a visitor can switch in the page (Day/Night, palette).
+  const applied = useRef<Record<string, string | undefined>>({});
   useEffect(() => {
     if (!config) return;
     const html = document.documentElement;
-    html.removeAttribute('data-mode');
-    for (const [k, v] of Object.entries(htmlAttributes(config))) html.setAttribute(k, v);
+    const attrs: Record<string, string | undefined> = htmlAttributes(config);
+    for (const [k, v] of Object.entries(attrs)) {
+      // A visitor's own pick in the preview stays until the config changes that same setting.
+      if (VISITOR_ATTRS.includes(k) && applied.current[k] === v && html.hasAttribute(k)) continue;
+      if (v !== undefined) html.setAttribute(k, v);
+    }
+    // Mode "system" sets no data-mode: drop it only when the config itself moved to system.
+    if (attrs['data-mode'] === undefined && applied.current['data-mode'] !== undefined)
+      html.removeAttribute('data-mode');
+    for (const k of VISITOR_ATTRS) applied.current[k] = attrs[k];
   }, [config]);
 
   const selected = state?.selected;
