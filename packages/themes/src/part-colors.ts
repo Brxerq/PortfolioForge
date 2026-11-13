@@ -1,4 +1,4 @@
-import { readable } from './classic/theme';
+import { contrast } from './contrast';
 import { mix, ramp } from './classic/palettes';
 import type { Palette } from './types';
 
@@ -15,16 +15,53 @@ export type ColorPart = keyof typeof PART_COLOR_TARGETS;
 const long = (hex: string) =>
   (hex.length === 4 ? '#' + [...hex.slice(1)].map((c) => c + c).join('') : hex).toLowerCase();
 
+const pagesOf = (palettes: Palette[], mode: 'light' | 'dark') =>
+  palettes.flatMap((p) => [p[mode].bg, p[mode].surface, p[mode]['surface-2']]).map(long);
+
 /**
- * The text colour of a part with its own colour, for one mode: the pick moved toward black (light) or white
- * (dark) until it passes AA on every page colour of every palette the visitor can switch to, and on a light
- * tint of the pick (the soft button and the highlight sit on one).
+ * The part's accent scale: a ramp of the pick between the first palette's light and dark page. In dark mode a
+ * very light pick is darkened first, just enough that white text still passes AA on the fills mixed from it
+ * (a yellow highlight under light text).
  */
-export function partInk(pick: string, palettes: Palette[], mode: 'light' | 'dark') {
+function scaleOf(pick: string, palettes: Palette[], mode: 'light' | 'dark') {
+  const make = (c: string) => ramp(c, long(palettes[0]!.light.bg), long(palettes[0]!.dark.bg));
   pick = long(pick);
-  const pages = palettes.flatMap((p) => [p[mode].bg, p[mode].surface, p[mode]['surface-2']]).map(long);
-  const tints = pages.map((bg) => mix(bg, pick, 0.2));
-  return readable(pick, mode === 'light' ? '#000000' : '#ffffff', 4.5, ...pages, ...tints);
+  if (mode === 'light') return make(pick);
+  const pages = pagesOf(palettes, 'dark');
+  for (let t = 0; t < 1; t += 0.05) {
+    const s = make(mix(pick, '#000000', t));
+    const fills = pages.flatMap((bg) => [mix(bg, s[4]!, 0.4), mix(bg, s[4]!, 0.18), mix(bg, s[5]!, 0.14)]);
+    if (fills.every((f) => contrast('#ffffff', f) >= 4.5)) return s;
+  }
+  return make('#000000');
+}
+
+/**
+ * Every colour a part's text can sit on, for one mode: each page colour of every palette the visitor can switch
+ * to, and the fills Classic mixes from it (classic.css): the glass of the default button and tag (.prism, white or
+ * accent-100 over the page), the soft button (18% of accent-400) and the highlight title (40% of accent-400).
+ */
+export function partBackdrops(pick: string, palettes: Palette[], mode: 'light' | 'dark') {
+  const scale = scaleOf(pick, palettes, mode);
+  const [a100, a400, a500] = [scale[1]!, scale[4]!, scale[5]!];
+  const pages = pagesOf(palettes, mode);
+  const glass =
+    mode === 'light'
+      ? pages.flatMap((bg) => [mix(bg, '#ffffff', 0.9), mix(bg, a100, 0.6)])
+      : pages.flatMap((bg) => [mix(bg, '#ffffff', 0.1), mix(bg, a500, 0.14)]);
+  return [...pages, ...glass, ...pages.flatMap((bg) => [mix(bg, a400, 0.18), mix(bg, a400, 0.4)])];
+}
+
+/** A part's text colour for one mode: the pick moved toward black (light) or white (dark) until it passes AA on every backdrop. */
+export function partInk(pick: string, palettes: Palette[], mode: 'light' | 'dark') {
+  const on = partBackdrops(pick, palettes, mode);
+  const toward = mode === 'light' ? '#000000' : '#ffffff';
+  // Whole steps up to t = 1 exactly, so pure black or white is always tried.
+  for (let i = 0; i <= 20; i++) {
+    const ink = mix(long(pick), toward, i / 20);
+    if (on.every((bg) => contrast(ink, bg) >= 4.5)) return ink;
+  }
+  return toward;
 }
 
 /**
@@ -32,7 +69,6 @@ export function partInk(pick: string, palettes: Palette[], mode: 'light' | 'dark
  * look.style option keeps working. `!important` beats the themes' per-item variables (Terminal's tag colours).
  */
 export function partColorCss(colors: Partial<Record<ColorPart, string>>, palettes: [Palette, ...Palette[]]) {
-  const [first] = palettes;
   const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((s) => `colors-accent-${s}`);
   const INKS = ['foreground', 'muted-foreground', 'link-color', 'link-hover-color', 'term-ink', 'avatar-ring-color'];
   let css = '';
@@ -40,12 +76,11 @@ export function partColorCss(colors: Partial<Record<ColorPart, string>>, palette
     const pick = colors[part];
     if (!pick) continue;
     const sel = `[data-classic] ${PART_COLOR_TARGETS[part]}`;
-    const scale = ramp(long(pick), long(first.light.bg), long(first.dark.bg))
-      .map((c, i) => `--${STEPS[i]}:${c} !important;`)
-      .join('');
-    const ink = (c: string) => INKS.map((v) => `--${v}:${c} !important;`).join('');
-    css += `${sel}{${scale}${ink(partInk(pick, palettes, 'light'))}}`;
-    css += `.dark ${sel}{${ink(partInk(pick, palettes, 'dark'))}}`;
+    const vars = (mode: 'light' | 'dark') =>
+      scaleOf(pick, palettes, mode)
+        .map((c, i) => `--${STEPS[i]}:${c} !important;`)
+        .join('') + INKS.map((v) => `--${v}:${partInk(pick, palettes, mode)} !important;`).join('');
+    css += `${sel}{${vars('light')}}.dark ${sel}{${vars('dark')}}`;
   }
   // The ring's colour stays on the ring: the picture inside gets the page's own values back (Terminal tints it).
   if (colors.avatarRing) {

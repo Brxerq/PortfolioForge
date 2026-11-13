@@ -172,8 +172,10 @@ for (const theme of ['Classic', 'Terminal', 'Forge']) {
     await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
     await showPane(page, isMobile, 'Edit');
     await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    // A solid ring draws in every theme (a spinning one only in Classic's top bar).
+    await page.getByRole('group', { name: 'Avatar ring' }).getByRole('button', { name: 'Solid' }).click();
     // A hard pick: pure yellow is unreadable on a light page and must be moved.
-    for (const part of ['buttons', 'tags', 'section titles']) {
+    for (const part of ['avatar ring', 'buttons', 'tags', 'section titles']) {
       await page.getByLabel(`Own ${part} colour`, { exact: true }).check();
       await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)} colour`, { exact: true }).fill('#ffff00');
     }
@@ -188,6 +190,9 @@ for (const theme of ['Classic', 'Terminal', 'Forge']) {
     expect(await step('#main .pf-btn')).toBe('#ffff00');
     expect(await step("[data-slot='tag']")).toBe('#ffff00');
     expect(await step('#main')).not.toBe('#ffff00');
+    // The ring takes the colour; the picture inside keeps the page's own.
+    expect(await step('#main .pf-avatar')).toBe('#ffff00');
+    expect(await step('#main .pf-avatar > *')).not.toBe('#ffff00');
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(result.violations).toEqual([]);

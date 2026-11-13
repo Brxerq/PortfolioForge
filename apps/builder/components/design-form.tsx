@@ -26,6 +26,16 @@ const optionLabel = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
 /** The parts that can have their own colour (look.colors). */
 const isColorPart = (part: StylePart): part is keyof NonNullable<PortfolioConfig['look']['colors']> & StylePart =>
   part === 'canvas' || part in PART_COLOR_TARGETS;
+/**
+ * A part's own colour shows only where it draws: the moving background while one is on, and the avatar ring
+ * unless it is off, or spinning outside Classic (only Classic's top bar has a spinning ring).
+ */
+function colorShows(part: StylePart, c: PortfolioConfig) {
+  const option = c.look.style?.[part] ?? STYLE_OPTIONS[part][0];
+  if (part === 'canvas') return option !== 'none';
+  if (part === 'avatarRing') return option !== 'none' && (option !== 'spin' || c.look.theme === 'classic');
+  return true;
+}
 /** The accent the page shows now (light mode), as a starting point for a picked colour. */
 function accentOf(c: PortfolioConfig) {
   const { palette } = c.look;
@@ -191,8 +201,7 @@ export function DesignForm({ config, store }: Props) {
                 }))
               }
             />
-            {/* The moving background's colour shows only while one is on. */}
-            {isColorPart(part) && (part !== 'canvas' || (look.style?.canvas ?? 'none') !== 'none') && (
+            {isColorPart(part) && colorShows(part, config) && (
               <>
                 <CheckField
                   label={`Own ${PART_LABELS[part].toLowerCase()} colour`}

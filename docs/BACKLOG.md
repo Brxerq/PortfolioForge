@@ -370,6 +370,8 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
 - [x] Colour per part (schema v10 adds `look.colors.avatarRing`, `button`, `tag` and `title`): in Design, Parts,
   "Own … colour" under each of those parts. Every style option of the part keeps working: the part's own accent
   and text variables are set from the pick, moved toward black or white until text passes AA on every palette of
-  the theme. Cards, links and icons have no colour of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
+  the theme, and on the fills mixed from them. The ring colour shows with Glow, Solid and Dashed in every theme;
+  Spin draws only in Classic's top bar, so elsewhere the control is hidden. Cards, links and icons have no colour
+  of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
   and an e2e test per theme (axe colour contrast).
 - [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.
