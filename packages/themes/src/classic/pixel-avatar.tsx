@@ -76,7 +76,9 @@ export default function PixelAvatar({
       hRaf = 0,
       hLast = 0,
       hReady = false,
-      started = false;
+      started = false,
+      // A browser that never calls the observer or a frame (a hidden pane) must still show the picture.
+      rescue = 0;
     type Part = {
       tx: number;
       ty: number;
@@ -337,6 +339,8 @@ export default function PixelAvatar({
         }
       };
       raf = requestAnimationFrame(frame);
+      clearTimeout(rescue);
+      rescue = setTimeout(showFinal, total + 500);
     };
 
     /* ---------- press / click: replay the intro ---------- */
@@ -361,6 +365,7 @@ export default function PixelAvatar({
     const watch = () => {
       io = new IntersectionObserver(
         ([en]) => {
+          clearTimeout(rescue);
           if (en.isIntersecting && !started) {
             started = true;
             io?.disconnect();
@@ -371,6 +376,11 @@ export default function PixelAvatar({
         { threshold: 0.35 }
       );
       io.observe(wrap);
+      rescue = setTimeout(() => {
+        started = true;
+        io?.disconnect();
+        showFinal();
+      }, 1500);
     };
     img.onload = () => {
       if (still()) {
@@ -391,6 +401,7 @@ export default function PixelAvatar({
     return () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(hRaf);
+      clearTimeout(rescue);
       io?.disconnect();
       wrap.removeEventListener('pointermove', onMove);
       wrap.removeEventListener('pointerdown', onDown);

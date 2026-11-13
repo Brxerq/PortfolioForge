@@ -161,17 +161,20 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
             {state === 'paused' ? 'Resume' : state === 'over' ? 'Play again' : 'Play'}
           </button>
         )}
-        <button
-          type="button"
-          className="pf-button pf-game-sound"
-          aria-pressed={loud}
-          onClick={() => {
-            setSoundOn(!loud);
-            setLoud(!loud);
-          }}
-        >
-          Sound
-        </button>
+        {/* A game that does not run makes no sound. */}
+        {!stopped && (
+          <button
+            type="button"
+            className="pf-button pf-game-sound"
+            aria-pressed={loud}
+            onClick={() => {
+              setSoundOn(!loud);
+              setLoud(!loud);
+            }}
+          >
+            Sound
+          </button>
+        )}
       </div>
       <div className="pf-game-bar">
         <span id={titleId} className="pf-game-title">
