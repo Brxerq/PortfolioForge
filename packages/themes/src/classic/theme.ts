@@ -62,7 +62,7 @@ function readable(color: string, toward: string, min: number, ...on: string[]) {
  * variables (palettes.ts); these are for anything that speaks only the contract, so text colours are
  * nudged where needed to pass its contrast rules.
  */
-function tokens(p: ClassicPalette, mode: 'light' | 'dark'): ColorTokens {
+export function contractTokens(p: ClassicPalette, mode: 'light' | 'dark'): ColorTokens {
   const c = p[mode];
   const accent = p.accent[mode === 'light' ? 5 : 4]!;
   const surfaces = [c.background, c.popover, c.muted];
@@ -151,7 +151,12 @@ export const classic: Theme = {
   ],
   palettes: [
     base,
-    ...PALETTES.map((p) => ({ id: p.id, label: p.name, light: tokens(p, 'light'), dark: tokens(p, 'dark') }))
+    ...PALETTES.map((p) => ({
+      id: p.id,
+      label: p.name,
+      light: contractTokens(p, 'light'),
+      dark: contractTokens(p, 'dark')
+    }))
   ],
   defaults: {
     look: { radius: 'soft', density: 'comfortable', width: 'standard' },
@@ -163,7 +168,7 @@ export const classic: Theme = {
   customPalette: (base, accent) => {
     const p = customClassicPalette(base, accent);
     return {
-      palette: { id: 'custom', label: p.name, light: tokens(p, 'light'), dark: tokens(p, 'dark') },
+      palette: { id: 'custom', label: p.name, light: contractTokens(p, 'light'), dark: contractTokens(p, 'dark') },
       css: paletteCss(p)
     };
   },

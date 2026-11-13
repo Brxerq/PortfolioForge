@@ -20,12 +20,16 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe('pnpm new:theme', () => {
   it('adds the theme file and its registry line', () => {
-    newTheme(root, 'terminal');
-    expect(existsSync(join(root, 'packages/themes/src/terminal/theme.ts'))).toBe(true);
-    expect(read('packages/themes/src/terminal/theme.ts')).toContain("id: 'terminal'");
+    // The last id in THEME_IDS: it stays unbuilt the longest.
+    newTheme(root, 'studio');
+    expect(existsSync(join(root, 'packages/themes/src/studio/theme.ts'))).toBe(true);
+    const file = read('packages/themes/src/studio/theme.ts');
+    expect(file).toContain("id: 'studio'");
+    // It starts with a page shell, so its page draws at once.
+    expect(file).toContain('Shell: ClassicShell');
     const index = read('packages/themes/src/index.ts');
-    expect(index).toContain("import { terminal } from './terminal/theme';");
-    expect(index).toContain('= { classic, terminal };');
+    expect(index).toContain("import { studio } from './studio/theme';");
+    expect(index).toMatch(/= \{ classic, [a-z, ]*studio \};/);
   });
 
   it('refuses an id outside THEME_IDS or one that exists, and changes nothing', () => {

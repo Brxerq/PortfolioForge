@@ -39,6 +39,10 @@ describe('history', () => {
     expect(h.past).toHaveLength(HISTORY_LIMIT);
   });
 
+  it('an edit that changes nothing adds no step', () => {
+    const h = start(demoConfig);
+    expect(edit(h, 'palette', structuredClone(demoConfig), 0)).toBe(h);
+  });
   it('a new edit clears redo', () => {
     const h = undo(edit(start(demoConfig), 'name', named('A'), 0));
     expect(edit(h, 'name', named('B'), 5000).future).toEqual([]);

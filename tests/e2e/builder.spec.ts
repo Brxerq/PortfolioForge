@@ -75,6 +75,67 @@ for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
   }
 }
 
+// Each theme: picking it keeps the content, and every palette passes axe in light and dark (one test each:
+// an axe run of the builder and its preview takes several seconds).
+const THEMES: { name: string; palettes: [string, ...string[]] }[] = [
+  { name: 'Terminal', palettes: ['Phosphor', 'Amber', 'Ice'] }
+];
+for (const { name, palettes } of THEMES)
+  for (const palette of palettes)
+    for (const colorScheme of ['light', 'dark'] as const) {
+      test(`theme ${name} keeps the content and passes axe, ${palette} ${colorScheme}`, async ({ page, isMobile }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.emulateMedia({ colorScheme });
+        await open(page);
+        await showPane(page, isMobile, 'Sections');
+        await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+        await showPane(page, isMobile, 'Edit');
+        await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name }).click();
+        const html = preview(page).locator('html');
+        await expect(html).toHaveAttribute('data-theme', name.toLowerCase());
+        await expect(html).toHaveAttribute('data-palette', palettes[0].toLowerCase());
+        await expect(page.getByRole('group', { name: 'Ready-made looks' })).toHaveCount(0);
+        await page.getByLabel('Mode').selectOption(colorScheme);
+        await page.getByRole('button', { name: palette, exact: true }).click();
+        await expect(html).toHaveAttribute('data-palette', palette.toLowerCase());
+        await showPane(page, isMobile, 'Preview');
+        await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeVisible();
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+        const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(result.violations).toEqual([]);
+        expect(errors).toEqual([]);
+      });
+    }
+
+test('Undo steps back from Terminal through the palette and the mode to Classic', async ({ page, isMobile }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Terminal' }).click();
+  const html = preview(page).locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await page.getByLabel('Mode').selectOption('light');
+  await page.getByRole('button', { name: 'Amber', exact: true }).click();
+  await expect(html).toHaveAttribute('data-palette', 'amber');
+  // Three edits with different controls: three steps back.
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await undo.click();
+  await expect(html).toHaveAttribute('data-palette', 'phosphor');
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  await undo.click();
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await undo.click();
+  await expect(html).toHaveAttribute('data-theme', 'classic');
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeAttached();
+  expect(errors).toEqual([]);
+});
+
 test('own colours, moving background and cursor effect reach the preview and still save', async ({
   page,
   isMobile

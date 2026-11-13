@@ -33,4 +33,13 @@ describe('pre-paint script', () => {
     const el = run({ 'data-theme': 'classic', 'data-palette': 'custom' }, { 'pf-palette': 'nord' });
     expect(el.attrs['data-palette']).toBe('custom');
   });
+
+  it("keeps each theme's pick apart", () => {
+    const saved = { 'pf-palette': 'nord', 'pf-palette-terminal': 'amber' };
+    expect(run({ 'data-theme': 'terminal', 'data-palette': 'phosphor' }, saved).attrs['data-palette']).toBe('amber');
+    expect(
+      run({ 'data-theme': 'terminal', 'data-palette': 'phosphor' }, { 'pf-palette': 'nord' }).attrs['data-palette']
+    ).toBe('phosphor');
+    expect(run({ 'data-theme': 'terminal' }, { 'pf-mode': 'dark' }).classes).toContain('dark');
+  });
 });

@@ -76,6 +76,6 @@ export function htmlAttributes(config: PortfolioConfig) {
 
 /**
  * Runs in <head> before the first paint. A visitor's saved mode (from the optional visitor switcher)
- * wins over the config, except over the owner's own colours. It is a fixed string with no user data, so it is safe to inline.
+ * wins over the config, except over the owner's own colours. Each theme keeps its own saved palette. It is a fixed string with no user data, so it is safe to inline.
  */
-export const PREPAINT_SCRIPT = `try{var d=document.documentElement,m=localStorage.getItem('pf-mode');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);if(d.getAttribute('data-theme')==='classic'){var p=localStorage.getItem('pf-palette');if(p&&d.getAttribute('data-palette')!=='custom'&&/^[a-z][a-z0-9-]*$/.test(p))d.setAttribute('data-palette',p);m=d.getAttribute('data-mode');if(m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark')}}catch(e){}`;
+export const PREPAINT_SCRIPT = `try{var d=document.documentElement,m=localStorage.getItem('pf-mode');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);var t=d.getAttribute('data-theme'),p=localStorage.getItem(t==='classic'?'pf-palette':'pf-palette-'+t);if(p&&d.getAttribute('data-palette')!=='custom'&&/^[a-z][a-z0-9-]*$/.test(p))d.setAttribute('data-palette',p);m=d.getAttribute('data-mode');if(m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark')}catch(e){}`;

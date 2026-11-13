@@ -1,9 +1,9 @@
 'use client';
 import { useId } from 'react';
 import { STYLE_OPTIONS, STYLE_PARTS, type PortfolioConfig, type StylePart } from '@portfolioforge/schema';
-import { getTheme } from '@portfolioforge/themes';
+import { getTheme, themes } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
-import { applyPreset, PRESETS } from '../lib/presets';
+import { applyPreset, PRESETS, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
 
 type Props = { config: PortfolioConfig; store: Store };
@@ -34,24 +34,36 @@ export function DesignForm({ config, store }: Props) {
     store.change(`grid:${key}`, (c) => ({ ...c, decor: { ...c.decor, grid: { ...c.decor.grid, ...patch } } }));
   const setChrome = (key: string, patch: Partial<PortfolioConfig['chrome']>) =>
     store.change(`chrome:${key}`, (c) => ({ ...c, chrome: { ...c.chrome, ...patch } }));
+  const presets = PRESETS.filter((p) => p.theme === theme.id);
 
   return (
     <div className="pf-form">
       <h2>Design</h2>
-      <FieldGroup legend="Ready-made looks">
-        <div className="pf-chips">
-          {PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className="pf-chip"
-              onClick={() => store.change(`preset:${p.id}`, (c) => applyPreset(c, p))}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </FieldGroup>
+      <Chips
+        label="Theme"
+        value={theme.id}
+        options={Object.keys(themes)}
+        onChange={(id) => {
+          const next = themes[id as keyof typeof themes];
+          if (next && next.id !== theme.id) store.change(`theme:${id}`, (c) => switchTheme(c, next));
+        }}
+      />
+      {presets.length > 0 && (
+        <FieldGroup legend="Ready-made looks">
+          <div className="pf-chips">
+            {presets.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="pf-chip"
+                onClick={() => store.change(`preset:${p.id}`, (c) => applyPreset(c, p))}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </FieldGroup>
+      )}
       <FieldGroup legend="Colours">
         <div className="pf-swatches">
           {theme.palettes.map((p) => (

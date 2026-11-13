@@ -1,0 +1,155 @@
+/*
+ * The Terminal theme. It wears the shared section kit (classic.css draws panels, parts and nodes on
+ * [data-classic]); these rules re-skin it, scoped to html[data-theme='terminal']. Colours come from the
+ * palette variables only (terminal/palettes.ts).
+ */
+
+/* Mono type everywhere, a little smaller, as on a terminal. */
+html[data-theme='terminal'] {
+  --font-inter: 'JetBrains Mono', ui-monospace, monospace;
+  --header-height: 3rem;
+}
+html[data-theme='terminal'][data-fonts='cascadia'] {
+  --font-inter: 'Cascadia Code', ui-monospace, monospace;
+}
+html[data-theme='terminal'] [data-terminal] {
+  font-family: var(--font-inter);
+  font-size: 0.9375rem;
+}
+
+/* Section titles are commands: a prompt sign before each, smaller and lighter than Classic's. */
+html[data-theme='terminal'] [data-terminal] [data-slot='panel-title'] {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+html[data-theme='terminal'] [data-terminal] [data-slot='panel-title']::before {
+  content: '$ ';
+  color: var(--link-color);
+}
+html[data-theme='terminal'] [data-terminal] h1 {
+  letter-spacing: -0.01em;
+}
+
+/* Lit characters glow a little in the dark: the prompt, the accent marks and the name. */
+html[data-theme='terminal'].dark [data-terminal] :where(.term-prompt, .term-accent, h1) {
+  text-shadow: 0 0 14px color-mix(in oklab, var(--link-color) 40%, transparent);
+}
+html[data-theme='terminal'] [data-terminal] .term-accent {
+  color: var(--link-color);
+}
+
+/* The prompt's cursor blinks a few times, then stays. */
+html[data-theme='terminal'] [data-terminal] .term-cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.9em;
+  margin-left: 0.25em;
+  vertical-align: -0.1em;
+  background: var(--link-color);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='terminal'] [data-terminal] .term-cursor {
+    animation: term-blink 1s steps(2, jump-none) 6;
+  }
+}
+@keyframes term-blink {
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+ * The tube: fine scan lines over the page and a dark edge. Fixed, takes no clicks, never moves.
+ * Light mode is paper, so it only gets the faintest lines.
+ */
+html[data-theme='terminal'] [data-terminal] .term-tube {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--foreground) 3%, transparent) 0 1px,
+    transparent 1px 3px
+  );
+}
+html[data-theme='terminal'].dark [data-terminal] .term-tube {
+  background:
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px),
+    radial-gradient(125% 95% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.45));
+}
+
+/* The divider between sections: a dashed rule across the column, in place of Classic's stripes. */
+html[data-theme='terminal'] [data-terminal] .stripe-divider::before {
+  left: 0;
+  width: 100%;
+  z-index: 0;
+  background: linear-gradient(90deg, var(--line) 50%, transparent 50%) left center / 0.75rem 1px repeat-x;
+}
+
+/* The side rails: a dotted column, like a gutter of a text screen. */
+html[data-theme='terminal'] [data-terminal] .guide-rails::before,
+html[data-theme='terminal'] [data-terminal] .guide-rails::after {
+  background-image: radial-gradient(circle, var(--hatch) 0 1px, transparent 1.5px);
+  background-size: 0.5rem 0.5rem;
+}
+html[data-theme='terminal'] [data-terminal] .guide-rails-top::before,
+html[data-theme='terminal'] [data-terminal] .guide-rails-top::after {
+  background-color: var(--background);
+}
+
+/* The nav scrolls sideways when it does not fit; no scroll bar. */
+html[data-theme='terminal'] .term-scroll {
+  scrollbar-width: none;
+}
+html[data-theme='terminal'] .term-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* The corner dock, on wide screens with a mouse. */
+html[data-theme='terminal'] .term-dock {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 52;
+  display: none;
+  width: 15rem;
+  border: 1px solid var(--border);
+  background: var(--background);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+@media (min-width: 96em) and (hover: hover) and (pointer: fine) {
+  html[data-theme='terminal'] .term-dock {
+    display: block;
+  }
+}
+html[data-theme='terminal'] .term-dock-bar {
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--link-color);
+}
+html[data-theme='terminal'] .term-dock ul {
+  padding: 0.4rem 0.25rem;
+}
+html[data-theme='terminal'] .term-dock button {
+  display: block;
+  width: 100%;
+  padding: 0.2rem 0.5rem;
+  text-align: left;
+  color: var(--muted-foreground);
+  white-space: pre;
+}
+html[data-theme='terminal'] .term-dock button:hover,
+html[data-theme='terminal'] .term-dock button[aria-pressed='true'] {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Selected text in the accent, as on a terminal. */
+html[data-theme='terminal'] [data-terminal] ::selection {
+  background: color-mix(in oklab, var(--link-color) 30%, transparent);
+  color: var(--foreground);
+}

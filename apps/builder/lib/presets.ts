@@ -1,4 +1,5 @@
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import type { PortfolioConfig, ThemeId } from '@portfolioforge/schema';
+import type { Theme } from '@portfolioforge/themes';
 
 type Look = PortfolioConfig['look'];
 type Grid = PortfolioConfig['decor']['grid'];
@@ -8,6 +9,8 @@ type Chrome = PortfolioConfig['chrome'];
 export type Preset = {
   id: string;
   label: string;
+  /** The theme whose palettes and fonts the preset names. Shown only on that theme. */
+  theme: ThemeId;
   look: Partial<Omit<Look, 'theme'>>;
   grid: Partial<Grid>;
   chrome: Partial<Chrome>;
@@ -18,6 +21,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'original',
     label: 'Original',
+    theme: 'classic',
     look: {
       palette: 'default',
       fonts: 'default',
@@ -29,6 +33,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'blueprint',
     label: 'Blueprint',
+    theme: 'classic',
     look: {
       palette: 'nord',
       fonts: 'mono',
@@ -51,6 +56,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'soft',
     label: 'Soft',
+    theme: 'classic',
     look: {
       palette: 'rosepine',
       fonts: 'grotesk',
@@ -73,6 +79,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'bold',
     label: 'Bold',
+    theme: 'classic',
     look: {
       palette: 'flexoki',
       fonts: 'grotesk',
@@ -94,6 +101,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'paper',
     label: 'Paper',
+    theme: 'classic',
     look: {
       palette: 'catppuccin',
       fonts: 'serif',
@@ -128,5 +136,27 @@ export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
       pointer: { ...c.decor.pointer, variant: p.pointer ?? 'none' }
     },
     chrome: { ...c.chrome, separator: 'hatch', ...p.chrome }
+  };
+}
+
+/**
+ * Picks another theme. Its defaults apply; a palette or font it does not have falls back to its first.
+ * Sections, profile, pictures and part choices are kept.
+ */
+export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
+  const { palette, fonts } = c.look;
+  const keepPalette =
+    typeof palette === 'string' ? theme.palettes.some((p) => p.id === palette) : Boolean(theme.customPalette);
+  return {
+    ...c,
+    look: {
+      ...c.look,
+      ...theme.defaults.look,
+      theme: theme.id,
+      palette: keepPalette ? palette : theme.palettes[0].id,
+      fonts: theme.fonts.some((f) => f.id === fonts) ? fonts : theme.fonts[0].id
+    },
+    decor: { ...c.decor, ...theme.defaults.decor },
+    chrome: { ...c.chrome, ...theme.defaults.chrome }
   };
 }

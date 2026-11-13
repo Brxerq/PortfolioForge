@@ -53,10 +53,12 @@ const COLOURS = `    light: {
 /** @param {string} id */
 const themeFile = (id) => {
   const label = id.charAt(0).toUpperCase() + id.slice(1);
-  return `import type { Theme } from '../types';
+  return `import { StripeSeparator } from '../classic/separator';
+import { ClassicShell } from '../classic/shell';
+import type { Theme } from '../types';
 
-// The ${label} theme. It starts with Classic's colours and no page shell of its own (the engine draws a plain
-// column). Change the palette, then add font pairs, \`css\` and a \`Shell\` as the theme needs (see types.ts).
+// The ${label} theme. It starts with Classic's colours, page shell and divider, so its page draws at once.
+// Then give it its own palettes, font pairs, \`css\` and \`Shell\` (see types.ts and terminal/ for an example).
 export const ${id}: Theme = {
   id: '${id}',
   label: '${label}',
@@ -67,8 +69,10 @@ export const ${id}: Theme = {
 ${COLOURS.replace(/^/gm, '  ')}
     }
   ],
-  fonts: [{ id: 'default', label: 'System' }],
-  defaults: { look: {}, decor: {}, chrome: {} }
+  fonts: [{ id: 'default', label: 'Inter' }],
+  defaults: { look: {}, decor: {}, chrome: {} },
+  Shell: ClassicShell,
+  Divider: StripeSeparator
 };
 `;
 };

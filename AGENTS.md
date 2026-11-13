@@ -26,8 +26,8 @@ Rules for the config:
 
 ### What the config can do
 
-- `look.theme`: only `classic` is built now. `look.mode`: `light`, `dark` or `system`. `look.radius` (corners): `sharp`, `soft`, `round`, `pill`. `look.density` (spacing): `compact`, `comfortable`, `airy`. `look.width`: `narrow`, `standard`, `wide`. `look.motion`: `none`, `subtle`, `lively`. Visitors who ask for reduced motion get none.
-- `look.palette`: a palette id of the theme (see `packages/themes/src/classic/palettes.ts`), or own colours: `{ "kind": "custom", "base": "#2d6a4f", "accent": "#e76f51" }`. The theme keeps text readable (WCAG AA) whatever the two colours are. With own colours, the visitor's palette switch is hidden.
+- `look.theme`: `classic` or `terminal` (mono type, a prompt for a nav; palettes `phosphor`, `amber`, `ice`). The other ids in `THEME_IDS` are not built yet. Each theme has its own palettes and fonts: switch both with the theme, or `pnpm validate` lists the allowed ones. `look.mode`: `light`, `dark` or `system`. `look.radius` (corners): `sharp`, `soft`, `round`, `pill`. `look.density` (spacing): `compact`, `comfortable`, `airy`. `look.width`: `narrow`, `standard`, `wide`. `look.motion`: `none`, `subtle`, `lively`. Visitors who ask for reduced motion get none.
+- `look.palette`: a palette id of the theme (see `packages/themes/src/classic/palettes.ts` and `packages/themes/src/terminal/palettes.ts`), or own colours: `{ "kind": "custom", "base": "#2d6a4f", "accent": "#e76f51" }`. The theme keeps text readable (WCAG AA) whatever the two colours are. With own colours, the visitor's palette switch is hidden.
 - `look.style` (optional) swaps parts of the look. Each list starts with the default:
   - `avatar`: circle, rounded, square, hexagon, blob
   - `avatarRing`: spin, glow, solid, dashed, none
@@ -101,14 +101,15 @@ Proof: `packages/sections/src/sections.test.ts` renders every variant and checks
 
 Proof: `packages/themes/src/classic/style-parts.test.ts` fails for any option without a rule. Look at it in light and dark mode.
 
-**Add a theme** (`<id>` must already be in `THEME_IDS` in `packages/schema/src/config.ts`: `terminal`, `forge`, `paper` or `studio`; a new id is a schema change):
+**Add a theme** (`<id>` must already be in `THEME_IDS` in `packages/schema/src/config.ts`: `forge`, `paper` or `studio`; a new id is a schema change). `packages/themes/src/terminal/` is a full example:
 
-1. Run `pnpm new:theme <id>`. It writes `packages/themes/src/<id>/theme.ts`, starting from Classic's colours, and adds the theme to `themes` in `packages/themes/src/index.ts`.
-2. Change its palettes. Each palette sets every colour token for light and dark.
-3. Add what the theme needs, as described in `packages/themes/src/types.ts`: more palettes and font pairs, `defaults`, `css`, a `Shell` (its own nav, footer and dock) and `customPalette` for own colours. Scope its CSS to `html[data-theme='<id>']`, like Classic in `packages/themes/src/themes.css`.
-4. Set `look.theme` to the id in a test config and look at it in light and dark mode, on desktop and phone.
+1. Run `pnpm new:theme <id>`. It writes `packages/themes/src/<id>/theme.ts`, starting from Classic's colours, shell and divider so the page draws at once, and adds the theme to `themes` in `packages/themes/src/index.ts`. The builder's "Theme" chips list it by itself.
+2. Give it its own palettes. The section kit reads Classic's palette variables, so write them in the shape of `packages/themes/src/classic/palettes.ts`, turn them into contract tokens with `contractTokens` and into CSS with `paletteCss` (see `terminal/theme.ts`). Each palette sets light and dark.
+3. Add what the theme needs, as described in `packages/themes/src/types.ts`: font pairs, `defaults`, `css`, its own `Shell` (nav, footer, dock) and `customPalette` for own colours. Keep `data-classic` on the shell's root: the section kit and every `look.style` part key on it. Put the theme's rules in `packages/themes/src/<id>/<id>.css`, each scoped to `html[data-theme='<id>']`, export it in `packages/themes/package.json` and import it in `apps/site/app/layout.tsx` and `apps/builder/app/(preview)/preview/layout.tsx`.
+4. Add a test like `packages/themes/src/terminal/terminal.test.ts` (scoped rules, part rules reach the page, palette contrast) and an e2e test like "theme Terminal keeps the content and passes axe" in `tests/e2e/builder.spec.ts`.
+5. Pick it in the builder (`pnpm dev:builder`, Design, Theme) and look at it in light and dark mode, on desktop and phone.
 
-Proof: `packages/themes/src/themes.test.ts` checks that every palette defines every token and passes the contrast rules in `docs/tokens.md`.
+Proof: `packages/themes/src/themes.test.ts` checks that every palette defines every token and passes the contrast rules in `docs/tokens.md`; the theme's own test and e2e test check the rest.
 
 **Add a built-in picture** (for example a cover):
 

@@ -1,12 +1,13 @@
 import type { ThemeId } from '@portfolioforge/schema';
 import { classic } from './classic/theme';
+import { terminal } from './terminal/theme';
 import type { Theme } from './types';
 
 export * from './contrast';
 export * from './types';
 
 /** Add a theme: create its file and add one line here. */
-export const themes: Partial<Record<ThemeId, Theme>> = { classic };
+export const themes: Partial<Record<ThemeId, Theme>> = { classic, terminal };
 
 /** Falls back to Classic for a theme that is not built yet. */
 export const getTheme = (id: ThemeId): Theme => themes[id] ?? classic;

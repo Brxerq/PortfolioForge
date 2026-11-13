@@ -43,7 +43,7 @@ The static site is in `apps/site/out`.
 - `apps/builder`: the local builder.
 - `packages/schema`: the config schema and its JSON Schema.
 - `packages/sections`: one folder per section kind.
-- `packages/themes`: themes, palettes and the Classic look.
+- `packages/themes`: themes and palettes: Classic and Terminal.
 - `packages/engine`: renders a config into a page, and the built-in pictures.
 - `packages/decor`: frame, grid and other page decoration.
 - `packages/ui`: form controls for the builder.

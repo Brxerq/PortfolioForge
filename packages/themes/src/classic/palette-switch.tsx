@@ -1,9 +1,20 @@
 'use client';
-import { type CSSProperties, type MouseEvent, useId, useSyncExternalStore } from 'react';
-import { PALETTES } from './palettes';
+import { createContext, type CSSProperties, type MouseEvent, useContext, useId, useSyncExternalStore } from 'react';
+import { PALETTES, type Palette } from './palettes';
 import { Tooltip } from './tooltip';
 import { lensSwitch } from './lens-switch';
 import { cn } from './cn';
+
+/** A switch option from a palette of any theme: its page colours, link colours and amber. */
+export const paletteOption = (p: Palette) => ({
+  id: p.id,
+  name: p.name,
+  light: p.light.background,
+  dark: p.dark.background,
+  accent: p.light.link,
+  darkAccent: p.dark.link,
+  info: p.light.info
+});
 
 /** The page's own colours (classic.css), then the palettes in palettes.ts. */
 export const OPTIONS = [
@@ -16,16 +27,15 @@ export const OPTIONS = [
     darkAccent: '#5b84f7',
     info: '#e8930c'
   },
-  ...PALETTES.map((p) => ({
-    id: p.id,
-    name: p.name,
-    light: p.light.background,
-    dark: p.dark.background,
-    accent: p.light.link,
-    darkAccent: p.dark.link,
-    info: p.light.info
-  }))
+  ...PALETTES.map((p) => paletteOption(p))
 ];
+/** The palettes the switch offers. A theme's shell provides its own; Classic's are the default. */
+export const PaletteOptions = createContext(OPTIONS);
+
+/** Where the visitor's pick is kept: one key per theme, so Classic's pick never lands on another theme. */
+export const paletteKey = (theme: string | null) =>
+  !theme || theme === 'classic' ? 'pf-palette' : `pf-palette-${theme}`;
+
 /** A swatch cell (size-7) plus the gap (gap-0.5): the sliding ring moves in these steps. In rem, as the page scales on desktop. */
 const STEP = '1.875rem';
 
@@ -33,7 +43,7 @@ const STEP = '1.875rem';
 export function apply(id: string) {
   document.documentElement.setAttribute('data-palette', id);
   try {
-    localStorage.setItem('pf-palette', id);
+    localStorage.setItem(paletteKey(document.documentElement.getAttribute('data-theme')), id);
   } catch {
     // storage is blocked: the choice lasts for this visit
   }
@@ -56,9 +66,10 @@ export const useActivePalette = () => useSyncExternalStore(subscribe, read, () =
  */
 export function PaletteSwitch({ className, framed = true }: { className?: string; framed?: boolean }) {
   const active = useActivePalette();
+  const options = useContext(PaletteOptions);
   const index = Math.max(
     0,
-    OPTIONS.findIndex((o) => o.id === active)
+    options.findIndex((o) => o.id === active)
   );
   // The row shows twice (the dock and the social links), so each gets its own radio group.
   const name = useId();
@@ -90,7 +101,7 @@ export function PaletteSwitch({ className, framed = true }: { className?: string
         )}
         style={{ transform: `translateX(calc(${index} * ${STEP}))` }}
       />
-      {OPTIONS.map((o, i) => (
+      {options.map((o, i) => (
         <Tooltip key={o.id} label={o.name}>
           <label
             onClick={(event) => {

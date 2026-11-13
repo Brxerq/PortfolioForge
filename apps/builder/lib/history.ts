@@ -16,7 +16,8 @@ export const start = (config: PortfolioConfig): History => ({ config, past: [], 
 
 /** Applies a change. `key` names the field, so fast repeated edits to it merge into one step. */
 export function edit(h: History, key: string, next: PortfolioConfig, now: number): History {
-  if (next === h.config) return h;
+  // A click on the choice that is already picked makes an equal copy: no Undo step for it.
+  if (next === h.config || JSON.stringify(next) === JSON.stringify(h.config)) return h;
   const merge = key === h.lastKey && h.lastAt !== undefined && now - h.lastAt < MERGE_MS;
   return {
     config: next,

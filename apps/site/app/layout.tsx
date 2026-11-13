@@ -5,6 +5,7 @@ import '@portfolioforge/engine/page.css';
 import '@portfolioforge/decor/decor.css';
 import '@portfolioforge/themes/themes.css';
 import '@portfolioforge/themes/classic.css';
+import '@portfolioforge/themes/terminal.css';
 import '@portfolioforge/themes/classic-fonts';
 import { config } from '../lib/config';
 

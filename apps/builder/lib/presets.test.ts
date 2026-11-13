@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig as base } from '@portfolioforge/demo-data';
 import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
-import { applyPreset, PRESETS } from './presets';
+import { themes } from '@portfolioforge/themes';
+import { applyPreset, PRESETS, switchTheme } from './presets';
 
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
@@ -37,5 +38,34 @@ describe('ready-made looks', () => {
 
   it('every preset gives a valid config', () => {
     for (const p of PRESETS) expect(parseConfig(applyPreset(base, p)).ok, p.id).toBe(true);
+  });
+});
+
+describe('theme picker', () => {
+  const terminal = themes.terminal!;
+  const classic = themes.classic!;
+
+  it('keeps the content and gives the new theme a palette and font it has', () => {
+    const c = { ...base, look: { ...base.look, palette: 'nord', fonts: 'serif', style: { card: 'glass' as const } } };
+    const out = switchTheme(c, terminal);
+    expect(out.look).toMatchObject({ theme: 'terminal', palette: 'phosphor', fonts: 'default', mode: 'dark' });
+    expect(out.look.style).toEqual({ card: 'glass' });
+    expect(out.sections).toBe(c.sections);
+    expect(out.profile).toBe(c.profile);
+    expect(out.assets).toBe(c.assets);
+    expect(parseConfig(out).ok).toBe(true);
+    const back = switchTheme(out, classic);
+    expect(back.look).toMatchObject({ theme: 'classic', palette: 'default' });
+    expect(back.sections).toBe(c.sections);
+  });
+
+  it('keeps own colours on a theme that can draw them', () => {
+    const own = { kind: 'custom' as const, base: '#2d6a4f', accent: '#e76f51' };
+    const out = switchTheme({ ...base, look: { ...base.look, palette: own } }, terminal);
+    expect(out.look.palette).toEqual(own);
+  });
+
+  it('every preset names its own theme', () => {
+    for (const p of PRESETS) expect(themes[p.theme], p.id).toBeDefined();
   });
 });

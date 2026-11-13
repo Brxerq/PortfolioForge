@@ -9,8 +9,10 @@ interface TooltipProps {
 }
 
 export const Tooltip = ({ label, children, placement = 'top' }: TooltipProps) => {
+  // Its own provider, so sections draw under any theme's shell, or none.
   return (
-    <TooltipPrimitive.Root>
+    <TooltipPrimitive.Provider delayDuration={200}>
+      <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
@@ -21,6 +23,7 @@ export const Tooltip = ({ label, children, placement = 'top' }: TooltipProps) =>
           <TooltipPrimitive.Arrow className="fill-foreground" />
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
-    </TooltipPrimitive.Root>
+      </TooltipPrimitive.Root>
+    </TooltipPrimitive.Provider>
   );
 };

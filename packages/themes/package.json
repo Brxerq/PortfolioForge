@@ -9,6 +9,7 @@
     "./themes.css": "./src/themes.css",
     "./classic": "./src/classic/kit.ts",
     "./classic.css": "./src/classic/classic.css",
+    "./terminal.css": "./src/terminal/terminal.css",
     "./classic-fonts": "./src/classic/fonts.ts",
     "./tailwind-preset": "./tailwind-preset.cjs"
   },
