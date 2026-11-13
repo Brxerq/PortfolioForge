@@ -119,7 +119,7 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       style part option and a built-in picture (each with its proving test); theme recipe in `CONTRIBUTING.md`.
       Checked by `tests/unit/docs.test.ts` (every path and `pnpm` script the docs name exists).
 - [!] "Add a game" recipe: blocked by phase order, no game hook until Phase 5. `AGENTS.md` says so instead of
-      inventing one. This keeps the Phase 2 gate from being green.
+  inventing one. This keeps the Phase 2 gate from being green.
 - [x] Generated JSON Schema file for the config: `packages/schema/portfolio.config.schema.json`, written by
       `pnpm gen:schema` (`scripts/config-schema.ts`), with each section kind's variants and content. Checked by
       `tests/unit/config-json-schema.test.ts` (file up to date, every kind and style option present).
