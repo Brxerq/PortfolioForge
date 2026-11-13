@@ -7,14 +7,21 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 
 Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
-- Phase 1 gate: green (see Gate below). The "Not built yet" list stays open; the gate does not need it.
-- Phase 2: validate messages, JSON Schema, scaffolds, docs and docs test are done. Open: "add a game" recipe
-  (no game hook until Phase 5).
+- Phase 1 gate: green at `1914d72` (see Gate below). The "Not built yet" list stays open; the gate does not need
+  it. Done from it this run: top bar, footer and rails follow `look.width`.
+- Phase 2: every item done except the "add a game" recipe (`[!]`): there is no game hook until Phase 5, so by
+  phase order this gate cannot be green yet, and Phase 3 was not started. The author decides: accept that, or
+  let Phase 3 start.
+- Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Two proof
+  worktrees are left as they are, uncommitted and not merged: `.claude/worktrees/agent-a74a20d211b01c993`
+  (branch `worktree-agent-a74a20d211b01c993`, from `main`, not valid) and `.claude/worktrees/proof-awards-2`
+  (branch `proof/awards-2`, the awards kind).
 - Harness change for the author to know: `workers: 4` in `playwright.config.ts` (8 workers with live motion
   starved axe past its timeout). No timeout raised, no assertion changed.
 - Not proven by a test: the JSON Schema accepts the real config. Checked once by hand with the ajv 6 that is
   already installed (draft-07 rules only, `$schema` removed): the site config and a non-default config pass, a
   bad radius fails. The JSON Schema also checks disabled sections; `pnpm validate` skips them.
+- No page has been drawn with a scaffolded theme; only its palette contrast and types are checked.
 - `pnpm format:check` can fail locally on Windows for files git checked out with CRLF line ends; the committed
   bytes are clean.
 - Scratch tools (sheets, axe runs, probes) are in `node_modules/.pf-shots/` and are not committed.
@@ -102,11 +109,18 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
 ### Gate
 
-- [x] Phase 1 gate green at `1e44510`: full checks pass; `pnpm test:e2e` three runs in a row, 59 passed each (5
-      skipped: desktop- or phone-only tests); builder spec `--repeat-each=3`, 144 passed, no flaky. "Not built yet"
-      items stay open: the gate does not need them.
+- [x] Phase 1 gate green again at `1914d72`, after the width and save changes: full checks pass; `pnpm test:e2e`
+      three runs in a row, 59 passed each (5 skipped: desktop- or phone-only); builder spec `--repeat-each=3`, 144
+      passed, no flaky; "save to site" `--repeat-each=12 --workers=1`, 12 passed. First green at `1e44510`.
+      "Not built yet" items stay open: the gate does not need them.
 
 ### Test harness
+
+- [x] Two saves at once failed on Windows (`EPERM` on rename in `writeAtomic`, `apps/builder/lib/site-files.ts`),
+      seen when copies of the save test ran in parallel. Writes now go one at a time and a failed rename removes
+      its side file. Checked by `site-files.test.ts` (30 writes at once; failed 3 of 3 before, passes 5 of 5).
+      Parallel copies of the save test still fail on their shared fixture folder: the test is not built to run
+      twice at once, which the normal suite never does.
 
 - [x] `pnpm test:e2e` failed 8 desktop axe tests by timeout: 8 workers with live page motion starve axe
       (one run alone: 6 s; with reduced motion all 8 pass). Set `workers: 4` in `playwright.config.ts` with a
