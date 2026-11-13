@@ -339,6 +339,16 @@ test('an unset optional choice shows None, not the first option', async ({ page,
   await expect(page.getByRole('status')).toHaveText('Saved');
 });
 
+test('social links show their real names, not raw values', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByLabel('Add a section').selectOption({ label: 'Social links' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await showPane(page, isMobile, 'Edit');
+  await expect(page.locator('.pf-item-title', { hasText: /^GitHub$/ })).toBeVisible();
+  await expect(page.locator('.pf-item-title', { hasText: /^github$/ })).toHaveCount(0);
+});
+
 test('gallery lightbox: arrow keys move, Esc closes, focus goes back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard test');
   await open(page);

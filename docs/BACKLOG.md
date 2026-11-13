@@ -53,6 +53,12 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 - [x] Stats count up when scrolled into view and show the final number at once with reduced motion. Writing,
       Services, Certificates read well at 390 (built-site phone shot).
 
+- [x] Every section form in the builder at 390 wide (all 19 kinds, every item open): no sideways scroll, no
+      field off screen, axe clean. Fixed raw labels (`Id`, `Seed`, `Meta`, `Side`, …) and the Writing date hint
+      (a month alone is allowed). Label helpers moved to `apps/builder/lib/labels.ts`, checked by
+      `labels.test.ts`. Social links list showed `github`: choices now use the site's names ("GitHub"),
+      checked by e2e `social links show their real names`.
+
 ### Not built yet
 
 - [ ] Nav, footer and dock variants (5 each, `STYLE_OPTIONS` pattern).

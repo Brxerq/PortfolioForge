@@ -1,46 +1,13 @@
 'use client';
 import { useId, useState } from 'react';
 import { BUILTINS } from '@portfolioforge/engine';
+import { SOCIAL_KINDS, type SocialKind } from '@portfolioforge/schema';
+import { socialTitle } from '@portfolioforge/themes/classic';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import type { Limits } from '../lib/image';
 import type { Json } from '../lib/json-schema';
+import { hintFor, labelFor, LINK_KEYS } from '../lib/labels';
 import { PictureField } from './picture-field';
-
-const LABELS: Record<string, string> = {
-  href: 'Link',
-  // The section's own "Layout" picker sits above; this one arranges the pictures.
-  layout: 'Arrangement',
-  at: 'Place',
-  lat: 'Latitude',
-  lon: 'Longitude',
-  ctas: 'Buttons',
-  flipHeadlines: 'Rotating headlines',
-  timeZone: 'Time zone',
-  url: 'Web address',
-  ogImage: 'Social image'
-};
-export const labelFor = (key: string) =>
-  LABELS[key] ??
-  key.charAt(0).toUpperCase() +
-    key
-      .slice(1)
-      .replace(/([A-Z])/g, ' $1')
-      .toLowerCase();
-
-const LINK_KEYS = new Set(['href', 'link', 'page']);
-// Input formats must be visible before the user gets them wrong.
-function hintFor(key: string, s: Json): string | undefined {
-  if (LINK_KEYS.has(key)) return 'https://…, mailto:…, tel:… or #section';
-  if (key === 'bio') return 'Use **bold**, *italic* and [link](https://…).';
-  if (key === 'timeZone') return 'Like Europe/Berlin';
-  if (key === 'url') return 'Your site address, like https://example.com. The social image needs it.';
-  if (key === 'language' && s.pattern) return 'Like en or en-GB';
-  if (!s.pattern) return undefined;
-  if (s.pattern.includes('\\d{4}-\\d{2}-\\d{2}')) return 'Like 2026-01-31';
-  if (s.pattern.includes('\\d{4}')) return 'Like 03.2024 or 2024';
-  if (s.pattern.startsWith('^[a-z')) return 'Lowercase letters, numbers and dashes';
-  return undefined;
-}
 
 /** A starting value that has every required field. */
 export function blank(s: Json, key = ''): unknown {
@@ -219,6 +186,10 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
   }
 }
 
+// A choice shows a readable name. Social kinds use the names the site shows ("GitHub", not "Github").
+const optionText = (o: string) =>
+  (SOCIAL_KINDS as readonly string[]).includes(o) ? socialTitle(o as SocialKind) : labelFor(o);
+
 const firstUnder = (errors: Record<string, string>, path: string) =>
   Object.entries(errors).find(([k]) => k === path || k.startsWith(`${path}[`))?.[1];
 
@@ -243,7 +214,7 @@ function SelectField({
         {optional && <option value="">None</option>}
         {options.map((o) => (
           <option key={o} value={o}>
-            {labelFor(o)}
+            {optionText(o)}
           </option>
         ))}
       </select>
@@ -318,8 +289,11 @@ function ListField({
     if (isPicture(item)) return `Picture ${i + 1}`;
     const first = Object.entries((v as Record<string, unknown>) ?? {}).find(
       ([k, x]) => k !== 'id' && typeof x === 'string' && x
-    )?.[1];
-    return (first as string | undefined)?.slice(0, 60) || `${i + 1}`;
+    );
+    if (!first) return `${i + 1}`;
+    const [key, text] = first as [string, string];
+    // A choice like "github" shows as the select shows it.
+    return item.properties?.[key]?.enum ? optionText(text) : text.slice(0, 60);
   };
   return (
     <div className="pf-list" role="group" aria-label={label}>
