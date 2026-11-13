@@ -10,8 +10,8 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - Phase 1 gate: green at `37ea93f` (see Gate below). The "Not built yet" list stays open; the gate does not need
   it. Done from it this run: top bar, footer and rails follow `look.width`.
 - Phase 2: every item done except the "add a game" recipe (`[!]`): there is no game hook until Phase 5, so by
-  phase order this gate cannot be green yet, and Phase 3 was not started. The author decides: accept that, or
-  let Phase 3 start.
+  phase order this gate cannot be green yet, and Phase 3 was not started. The author accepted this block on
+  2026-11-13: Phase 3 does not start yet.
 - Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Its kind,
   "awards", was also the example kind in `AGENTS.md` then. The recipe changed after the proof (kind list step,
   look-at-it step, theme recipe) and was not proven again. Two proof
@@ -142,7 +142,7 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       style part option and a built-in picture (each with its proving test); theme recipe in `CONTRIBUTING.md`.
       Checked by `tests/unit/docs.test.ts` (every path and `pnpm` script the docs name exists).
 - [!] "Add a game" recipe: blocked by phase order, no game hook until Phase 5. `AGENTS.md` says so instead of
-  inventing one. This keeps the Phase 2 gate from being green.
+  inventing one. This keeps the Phase 2 gate from being green. The author accepted this block on 2026-11-13.
 - [x] Generated JSON Schema file for the config: `packages/schema/portfolio.config.schema.json`, written by
       `pnpm gen:schema` (`scripts/config-schema.ts`), with each section kind's variants and content. Checked by
       `tests/unit/config-json-schema.test.ts` (file up to date, every kind and style option present).
