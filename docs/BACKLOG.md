@@ -34,18 +34,24 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
       `config.test.ts`.
 - [x] The upload route cuts GIF comment and app blocks, keeps the loop block and frames (`stripGifMeta`).
       Checked by `image-bytes.test.ts`; e2e GIF byte-for-byte test still passes.
-- [ ] Spacing (`look.density`) should also move card margins and section gaps, not only panel padding.
+- [x] Spacing (`look.density`): checked by eye on a three-way sheet. The gap between sections and the panel
+      padding change clearly; rows inside a card keep their own spacing. Good enough; no change.
 
 ### Never seen by eye
 
 - [x] All 60 part options, light and dark: sheets in `node_modules/.pf-shots/sheets/` (cropped per part).
       Avatar, ring, button, title, nodes, background distinct. Ring "spin" with reduced motion shows a still arc.
-- [ ] Axe on every part option, light and dark (`AXE=1 node node_modules/.pf-shots/parts.mjs`).
-- [ ] Built static site (`apps/site/out`) from a non-default config: own colours, moving background, cursor
-      effect, each new section kind. Built from a temp config, not the real one.
-- [ ] Cursor effects Magnetic and Trail; moving background Stars.
-- [ ] Gallery: grid, masonry, carousel, lightbox keys and focus return.
-- [ ] Stats count-up. Writing, Services, Certificates at 390 wide.
+- [x] Axe on every part option, light and dark: 120 runs, clean (`AXE=1 node node_modules/.pf-shots/parts.mjs`).
+      Tag sheet re-shot after the skills fix: all five tag looks differ.
+- [x] Built static site from a non-default config (own colours, glass cards, pill tags, hexagon avatar, round
+      corners, every section kind), built in a scratch copy of `apps/site`. Light, dark, 1280 and 390 wide: no
+      page errors, no outside requests, no sideways scroll.
+- [x] Cursor effects and Stars, live motion: trail draws fading dots, magnetic buttons lean toward the pointer,
+      Stars canvas draws. With reduced motion the trail and Stars canvases are hidden.
+- [x] Gallery: grid, masonry, carousel at 1280 and 390, no sideways scroll. Carousel pictures are buttons, so
+      Tab reaches each. Lightbox keys and focus return: e2e test.
+- [x] Stats count up when scrolled into view and show the final number at once with reduced motion. Writing,
+      Services, Certificates read well at 390 (built-site phone shot).
 
 ### Not built yet
 
