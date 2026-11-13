@@ -34,4 +34,5 @@ describe('hero games', () => {
     expect(html).toMatch(/aria-pressed="true"[^>]*>Sound</);
     expect(() => play('point')).not.toThrow();
     for (const notes of Object.values(TUNES)) for (const hz of notes) expect(hz).toBeGreaterThan(0);
-  });});
+  });
+});

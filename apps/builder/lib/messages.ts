@@ -15,5 +15,4 @@ export type ToPreview = {
  * (`part`, a PICK_PARTS key); a right-click also asks for the menu at `menu` (pointer position in the preview).
  */
 export type FromPreview =
-  | { type: 'ready' }
-  | { type: 'select'; id: string; part?: string; menu?: { x: number; y: number } };
+  { type: 'ready' } | { type: 'select'; id: string; part?: string; menu?: { x: number; y: number } };

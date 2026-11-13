@@ -1,5 +1,21 @@
 import {
-  AIMS, BALL, BOWL, DELIVERIES, FIELDING, HOME, LEVELS, MATCH, OVAL, PITCH, RUN, SHOT, SPOTS, SWING, VIEW, WIDE_LINE, type Kind
+  AIMS,
+  BALL,
+  BOWL,
+  DELIVERIES,
+  FIELDING,
+  HOME,
+  LEVELS,
+  MATCH,
+  OVAL,
+  PITCH,
+  RUN,
+  SHOT,
+  SPOTS,
+  SWING,
+  VIEW,
+  WIDE_LINE,
+  type Kind
 } from './config';
 
 /** The aim: -2 is square left, 0 straight, 2 square right (an index into AIMS, less 2). */
@@ -19,33 +35,64 @@ export type UV = { u: number; v: number };
  * `caught`, `runs` is what a dropped catch would give.
  */
 export type Plan = {
-  du: number; dv: number; v0: number; loft: boolean; carry: number; air: number;
-  end: 'four' | 'six' | 'caught' | 'fielded'; at: number; by: number; u: number; v: number; runs: number;
+  du: number;
+  dv: number;
+  v0: number;
+  loft: boolean;
+  carry: number;
+  air: number;
+  end: 'four' | 'six' | 'caught' | 'fielded';
+  at: number;
+  by: number;
+  u: number;
+  v: number;
+  runs: number;
 };
 export type State = {
-  phase: Phase; timer: number; t: number; seed: number;
-  level: 0 | 1 | 2; overs: number; target: number;
-  runs: number; wickets: number; balls: number; over: boolean;
+  phase: Phase;
+  timer: number;
+  t: number;
+  seed: number;
+  level: 0 | 1 | 2;
+  overs: number;
+  target: number;
+  runs: number;
+  wickets: number;
+  balls: number;
+  over: boolean;
   /** Identity at the striker's end at the start of this ball; completed odd runs exchange the pair. */
   striker: 0 | 1;
-  kind: Kind; pitch: number; line: number; bounced: boolean; gravity: number;
+  kind: Kind;
+  pitch: number;
+  line: number;
+  bounced: boolean;
+  gravity: number;
   /** The ball in metres: x across, y down the pitch, h up. `gone` is out of sight. */
   ball: { x: number; y: number; h: number; vx: number; vy: number; vh: number; spin: number; gone: boolean };
   /** `swing` is the seconds since the swing began, or -1. `angle` is where the shot went, in degrees. */
   bat: { aim: Aim; swing: number; loft: boolean; hit: 'shot' | 'edge' | 'miss' | null; angle: number };
   bowler: { y: number; arm: number; stride: number };
   /** Where the fielders stand for this over, and where they are now. The bowler is fielder 0. `first` is the field the match began with. */
-  field: UV[]; fielders: UV[]; first: number;
+  field: UV[];
+  fielders: UV[];
+  first: number;
   /** The hit in play, the seconds since it, the result it will give, and the runs the batter is running. */
-  plan: Plan | null; playT: number; pending: Result | null; trips: number;
+  plan: Plan | null;
+  playT: number;
+  pending: Result | null;
+  trips: number;
   /** When the ball passed the bat, or -1. A contact is decided once per swing. */
-  passed: number; decided: boolean;
+  passed: number;
+  decided: boolean;
   /** The last ball's result, how many results there have been, and how many times the bat has met the ball (for sounds and the aria-live text). */
-  result: Result | null; n: number; hits: number;
+  result: Result | null;
+  n: number;
+  hits: number;
   /** The results of this over's balls, for the scoreboard. */
   thisOver: string[];
   /** Seconds since the bails flew and since the bat met the ball. */
-  bails: number; impact: { x: number; y: number; h: number; age: number };
+  bails: number;
+  impact: { x: number; y: number; h: number; age: number };
   /** Where the ball last bounced on the pitch, and how long ago. */
   dust: { x: number; y: number; age: number };
   brain: Brain;
@@ -71,7 +118,8 @@ export const toField = (x: number, y: number): UV => ({ u: x / OVAL.a, v: (y - O
 
 const KINDS = Object.keys(DELIVERIES) as Kind[];
 function pickKind(s: State): Kind {
-  const mix = LEVELS[s.level]!.mix, total = mix.reduce((a, b) => a + b, 0);
+  const mix = LEVELS[s.level]!.mix,
+    total = mix.reduce((a, b) => a + b, 0);
   let r = rand(s) * total;
   for (let i = 0; i < KINDS.length; i++) if ((r -= mix[i]!) < 0) return KINDS[i]!;
   return 'good';
@@ -81,11 +129,14 @@ export const pace = (s: State) => LEVELS[s.level]!.pace * DELIVERIES[s.kind].pac
 /** A straight ball that is missed hits the stumps. A wide misses them, and a bouncer goes over. */
 export const straight = (s: State) => s.kind !== 'wide' && s.kind !== 'bouncer';
 /** The pitch mark shows for the last part of the run-up (sooner on Easy), and until the ball bounces. */
-export const cue = (s: State) => (s.phase === 'runup' && s.timer <= LEVELS[s.level]!.cue) || (s.phase === 'flight' && !s.bounced);
+export const cue = (s: State) =>
+  (s.phase === 'runup' && s.timer <= LEVELS[s.level]!.cue) || (s.phase === 'flight' && !s.bounced);
 
 /** Seconds until the ball reaches the bat, or Infinity when it is not on its way. */
 export function arrival(s: State) {
-  const { ball: b } = s, speed = Math.abs(b.vy), at = PITCH.reach;
+  const { ball: b } = s,
+    speed = Math.abs(b.vy),
+    at = PITCH.reach;
   if (s.phase === 'runup') {
     const v = pace(s);
     return s.timer + (BOWL.release - s.pitch) / v + (s.pitch - at) / (v * BOWL.keep);
@@ -96,13 +147,15 @@ export function arrival(s: State) {
 
 /** Where a hit ball is `t` seconds after the bat, in field units, and its height in metres. */
 export function ballAt(p: Plan, t: number) {
-  let r: number, h = 0;
+  let r: number,
+    h = 0;
   if (p.loft && t < p.air) {
     const k = t / p.air;
     r = p.carry * k;
     h = 4 * SHOT.peak * (p.carry / SHOT.carry) * k * (1 - k);
   } else {
-    const roll = p.loft ? (p.carry / p.air) * SHOT.roll : p.v0, since = p.loft ? t - p.air : t;
+    const roll = p.loft ? (p.carry / p.air) * SHOT.roll : p.v0,
+      since = p.loft ? t - p.air : t;
     r = (p.loft ? p.carry : 0) + (roll / SHOT.drag) * (1 - Math.exp(-SHOT.drag * since));
   }
   return { u: HOME.u + p.du * r, v: HOME.v + p.dv * r, h };
@@ -116,24 +169,56 @@ export function ballAt(p: Plan, t: number) {
  * randomness, so the demo and the robots can try a shot before they play it.
  */
 export function resolve(fielders: UV[], angle: number, q: number, loft: boolean): Plan {
-  const a = (angle * Math.PI) / 180, power = (least: number) => least + (1 - least) * q;
+  const a = (angle * Math.PI) / 180,
+    power = (least: number) => least + (1 - least) * q;
   // The rope is nearer square than straight, so a square loft carries less: a six is as hard either way.
   const carry = loft ? SHOT.carry * power(SHOT.short) * (1 - SHOT.square * Math.abs(Math.sin(a))) : 0;
   const p: Plan = {
-    du: Math.sin(a), dv: Math.cos(a), v0: SHOT.speed * power(SHOT.weak), loft, carry, air: SHOT.air[0]! + SHOT.air[1]! * carry,
-    end: 'fielded', at: 12, by: 0, u: 0, v: 0, runs: 0,
+    du: Math.sin(a),
+    dv: Math.cos(a),
+    v0: SHOT.speed * power(SHOT.weak),
+    loft,
+    carry,
+    air: SHOT.air[0]! + SHOT.air[1]! * carry,
+    end: 'fielded',
+    at: 12,
+    by: 0,
+    u: 0,
+    v: 0,
+    runs: 0
   };
   const nearest = (b: UV) => {
-    let by = 0, best = Infinity;
-    fielders.forEach((f, i) => { const d = Math.hypot(f.u - b.u, f.v - b.v); if (d < best) { best = d; by = i; } });
+    let by = 0,
+      best = Infinity;
+    fielders.forEach((f, i) => {
+      const d = Math.hypot(f.u - b.u, f.v - b.v);
+      if (d < best) {
+        best = d;
+        by = i;
+      }
+    });
     return { by, best };
   };
   for (let t = 1 / 60; t < 12; t += 1 / 60) {
-    const b = ballAt(p, t), flying = loft && t < p.air, { by, best } = nearest(b);
+    const b = ballAt(p, t),
+      flying = loft && t < p.air,
+      { by, best } = nearest(b);
     const over = b.u * b.u + b.v * b.v >= 1;
-    if (!over && (flying && b.h > FIELDING.hands)) continue;
-    if (!over && best > (flying ? FIELDING.catchReach : FIELDING.reach) + (flying ? FIELDING.under : FIELDING.speed) * Math.max(0, t - FIELDING.react)) continue;
-    Object.assign(p, { end: over ? (flying ? 'six' : 'four') : flying ? 'caught' : 'fielded', at: t, by, u: b.u, v: b.v });
+    if (!over && flying && b.h > FIELDING.hands) continue;
+    if (
+      !over &&
+      best >
+        (flying ? FIELDING.catchReach : FIELDING.reach) +
+          (flying ? FIELDING.under : FIELDING.speed) * Math.max(0, t - FIELDING.react)
+    )
+      continue;
+    Object.assign(p, {
+      end: over ? (flying ? 'six' : 'four') : flying ? 'caught' : 'fielded',
+      at: t,
+      by,
+      u: b.u,
+      v: b.v
+    });
     break;
   }
   // The batter runs until the throw is back at the stumps.
@@ -144,10 +229,15 @@ export function resolve(fielders: UV[], angle: number, q: number, loft: boolean)
 
 /** The aim that scores most against this field for a shot of quality `q`. A likely catch counts as a loss. */
 export function bestAim(s: State, loft: boolean, q = 0.8): Aim {
-  let best: Aim = 0, most = -Infinity;
+  let best: Aim = 0,
+    most = -Infinity;
   for (const aim of [0, -1, 1, -2, 2] as const) {
-    const p = resolve(s.field, AIMS[aim + 2]!, q, loft), worth = p.end === 'caught' ? -4 : p.runs;
-    if (worth > most) { most = worth; best = aim; }
+    const p = resolve(s.field, AIMS[aim + 2]!, q, loft),
+      worth = p.end === 'caught' ? -4 : p.runs;
+    if (worth > most) {
+      most = worth;
+      best = aim;
+    }
   }
   return best;
 }
@@ -157,14 +247,21 @@ export function bestAim(s: State, loft: boolean, q = 0.8): Aim {
  * the camera, and whether they are still running. Each run goes from one crease to the other.
  */
 export function runner(s: State, other = false) {
-  const live = s.phase === 'play' || s.phase === 'shot', trips = live ? s.trips : 0;
-  const p = clamp((s.playT - RUN.delay) / RUN.trip, 0, trips), leg = Math.floor(p), part = p - leg;
-  const running = p > 0 && p < trips, far = leg % 2 === 1;
+  const live = s.phase === 'play' || s.phase === 'shot',
+    trips = live ? s.trips : 0;
+  const p = clamp((s.playT - RUN.delay) / RUN.trip, 0, trips),
+    leg = Math.floor(p),
+    part = p - leg;
+  const running = p > 0 && p < trips,
+    far = leg % 2 === 1;
   const y = (far ? 1 - part : part) * PITCH.length;
   return {
     x: p > 0 ? RUN.lane * (other ? -1 : 1) : other ? 1.8 : PITCH.batter,
-    y: other ? PITCH.length - y : y, away: other ? far : !far, running, p,
-    id: other ? 1 - s.striker : s.striker,
+    y: other ? PITCH.length - y : y,
+    away: other ? far : !far,
+    running,
+    p,
+    id: other ? 1 - s.striker : s.striker
   };
 }
 
@@ -174,7 +271,8 @@ function nextBall(s: State) {
   s.timer = MATCH.wait;
   if (s.balls % MATCH.perOver === 0 && s.result?.legal) s.thisOver = [];
   // The bowler sets a new field each over. He fields too, from where his follow-through ends.
-  const lv = LEVELS[s.level]!, spots = lv.fields[(s.first + Math.floor(s.balls / MATCH.perOver)) % lv.fields.length]!;
+  const lv = LEVELS[s.level]!,
+    spots = lv.fields[(s.first + Math.floor(s.balls / MATCH.perOver)) % lv.fields.length]!;
   s.field = [toField(0.5, BOWL.release - 2), ...spots.map((name) => toField(SPOTS[name][0], SPOTS[name][1]))];
   s.fielders = s.field.map((f) => ({ ...f }));
   s.kind = pickKind(s);
@@ -192,17 +290,38 @@ function nextBall(s: State) {
   s.bails = Infinity;
   s.impact.age = Infinity;
   // The demo's plan: mostly at the best gap, a timing error up to 0.1 s either way (small ones are likelier), a loft now and then.
-  const loft = rand(s) < 0.25, smart = rand(s) < 0.75, any = Math.floor(rand(s) * 5) - 2;
-  s.brain = { err: (rand(s) - rand(s)) * 0.1, loft, aim: smart ? bestAim(s, loft) : (any as Aim), swing: s.kind !== 'wide' };
+  const loft = rand(s) < 0.25,
+    smart = rand(s) < 0.75,
+    any = Math.floor(rand(s) * 5) - 2;
+  s.brain = {
+    err: (rand(s) - rand(s)) * 0.1,
+    loft,
+    aim: smart ? bestAim(s, loft) : (any as Aim),
+    swing: s.kind !== 'wide'
+  };
 }
 
 export function newMatch(level: 0 | 1 | 2 = 1, overs: number = MATCH.overs, seed = 1): State {
   overs = clamp(Math.round(overs), MATCH.minOvers, MATCH.maxOvers);
   const s = {
-    t: 0, seed: seed | 0, level, overs, target: overs * LEVELS[level]!.rate,
-    runs: 0, wickets: 0, balls: 0, over: false, striker: 0, gravity: 0, result: null, n: 0, hits: 0, thisOver: [],
+    t: 0,
+    seed: seed | 0,
+    level,
+    overs,
+    target: overs * LEVELS[level]!.rate,
+    runs: 0,
+    wickets: 0,
+    balls: 0,
+    over: false,
+    striker: 0,
+    gravity: 0,
+    result: null,
+    n: 0,
+    hits: 0,
+    thisOver: [],
     ball: { x: 0, y: 0, h: 0, vx: 0, vy: 0, vh: 0, spin: 0, gone: false },
-    impact: { x: 0, y: 0, h: 0, age: Infinity }, dust: { x: 0, y: 0, age: Infinity },
+    impact: { x: 0, y: 0, h: 0, age: Infinity },
+    dust: { x: 0, y: 0, age: Infinity }
   } as unknown as State;
   s.first = Math.floor(rand(s) * LEVELS[level]!.fields.length);
   nextBall(s);
@@ -213,7 +332,15 @@ export const maxBalls = (s: State) => s.overs * MATCH.perOver;
 export const ballsLeft = (s: State) => maxBalls(s) - s.balls;
 export const won = (s: State) => s.runs >= s.target;
 
-const SHORT: Record<string, string> = { FOUR: '4', SIX: '6', 'Dot ball': '0', 'Wide +1': 'wd', '1 run': '1', '2 runs': '2', '3 runs': '3' };
+const SHORT: Record<string, string> = {
+  FOUR: '4',
+  SIX: '6',
+  'Dot ball': '0',
+  'Wide +1': 'wd',
+  '1 run': '1',
+  '2 runs': '2',
+  '3 runs': '3'
+};
 function finish(s: State, result: Result) {
   s.result = result;
   s.pending = null;
@@ -234,7 +361,10 @@ const caught: Result = { text: 'OUT - caught', runs: 0, out: true, legal: true, 
 /** The bat reaches the ball's line `err` seconds late (negative is early). Timing and the aim pick where it goes. */
 function decide(s: State, err: number) {
   s.decided = true;
-  const lv = LEVELS[s.level]!, bat = s.bat, b = s.ball, a = Math.abs(err) / lv.window;
+  const lv = LEVELS[s.level]!,
+    bat = s.bat,
+    b = s.ball,
+    a = Math.abs(err) / lv.window;
   if (s.kind === 'wide' || a > 1) {
     bat.hit = 'miss';
     return;
@@ -299,15 +429,21 @@ function fly(s: State, dt: number) {
 
 /** The ball in the field: along its plan, then in the fielder's hands, then thrown back to the stumps. */
 function field(s: State, plan: Plan) {
-  const b = s.ball, t = s.playT, chaser = s.fielders[plan.by]!, from = s.field[plan.by]!;
+  const b = s.ball,
+    t = s.playT,
+    chaser = s.fielders[plan.by]!,
+    from = s.field[plan.by]!;
   // The nearest fielder runs for the ball. He is there by `plan.at` when he fields or catches it.
-  const gap = Math.hypot(plan.u - from.u, plan.v - from.v), run = Math.min(gap, FIELDING.speed * Math.max(0, t - FIELDING.react));
+  const gap = Math.hypot(plan.u - from.u, plan.v - from.v),
+    run = Math.min(gap, FIELDING.speed * Math.max(0, t - FIELDING.react));
   chaser.u = from.u + ((plan.u - from.u) * run) / (gap || 1);
   chaser.v = from.v + ((plan.v - from.v) * run) / (gap || 1);
-  let at = ballAt(plan, t), h = at.h;
+  let at = ballAt(plan, t),
+    h = at.h;
   const held = t >= plan.at && (plan.end === 'fielded' || plan.end === 'caught');
   if (held) {
-    const back = Math.hypot(plan.u - HOME.u, plan.v - HOME.v) / FIELDING.throw, k = plan.end === 'caught' ? 0 : clamp((t - plan.at - FIELDING.pick) / back, 0, 1);
+    const back = Math.hypot(plan.u - HOME.u, plan.v - HOME.v) / FIELDING.throw,
+      k = plan.end === 'caught' ? 0 : clamp((t - plan.at - FIELDING.pick) / back, 0, 1);
     at = { u: plan.u + (HOME.u - plan.u) * k, v: plan.v + (HOME.v - plan.v) * k, h: 0 };
     // A catch that went down (a lofted ball fielded before it landed) lies at the fielder's feet until he picks it up.
     h = k === 0 && plan.end === 'fielded' && plan.loft && plan.at < plan.air ? BALL : 1.3 + 14 * back * k * (1 - k);
@@ -316,13 +452,16 @@ function field(s: State, plan: Plan) {
   b.spin += Math.hypot(w.x - b.x, w.y - b.y);
   Object.assign(b, { x: w.x, y: w.y, h: Math.max(BALL, h) });
   // A boundary is out of sight soon after the rope: into the crowd, or under the boards. A throw is out of sight when it is back.
-  const home = plan.end === 'fielded' && t >= plan.at + FIELDING.pick + Math.hypot(plan.u - HOME.u, plan.v - HOME.v) / FIELDING.throw;
+  const home =
+    plan.end === 'fielded' &&
+    t >= plan.at + FIELDING.pick + Math.hypot(plan.u - HOME.u, plan.v - HOME.v) / FIELDING.throw;
   b.gone = held ? home : t > plan.at + (plan.end === 'six' ? 0.5 : 0.15);
 }
 
 /** The demo, or a test robot: aims, then swings so the bat is `plan.err` seconds late. */
 export function bot(s: State, plan: Brain): Input {
-  const swing = plan.swing && s.phase === 'flight' && s.bat.swing < 0 && s.passed < 0 && arrival(s) <= SWING.contact - plan.err;
+  const swing =
+    plan.swing && s.phase === 'flight' && s.bat.swing < 0 && s.passed < 0 && arrival(s) <= SWING.contact - plan.err;
   return { swing, loft: plan.loft, aim: plan.aim };
 }
 export const demo = (s: State): Input => bot(s, s.brain);
@@ -343,11 +482,15 @@ export function step(s: State, input: Input, dt = MATCH.step): State {
   }
 
   if (s.phase === 'wait') {
-    if ((s.timer -= dt) <= 0) { s.phase = 'runup'; s.timer = MATCH.runup; }
+    if ((s.timer -= dt) <= 0) {
+      s.phase = 'runup';
+      s.timer = MATCH.runup;
+    }
     return s;
   }
   if (s.phase === 'runup') {
-    const elapsed = MATCH.runup - s.timer, y = BOWL.from + (BOWL.release + 0.3 - BOWL.from) * (elapsed / MATCH.runup);
+    const elapsed = MATCH.runup - s.timer,
+      y = BOWL.from + (BOWL.release + 0.3 - BOWL.from) * (elapsed / MATCH.runup);
     bowler.stride += Math.abs(y - bowler.y);
     bowler.y = y;
     // A slower ball comes from a slower arm: the cue to wait for it.
@@ -357,8 +500,16 @@ export function step(s: State, input: Input, dt = MATCH.step): State {
     if ((s.timer -= dt) > 0) return s;
     // The release: the ball is solved to pitch on its mark, and drifts from the hand to its line.
     s.phase = 'flight';
-    const v = pace(s), time = (BOWL.release - s.pitch) / v;
-    Object.assign(b, { x: 0.8, y: BOWL.release, h: BOWL.height, vx: ((s.line - 0.8) * v) / BOWL.release, vy: -v, vh: -0.3 });
+    const v = pace(s),
+      time = (BOWL.release - s.pitch) / v;
+    Object.assign(b, {
+      x: 0.8,
+      y: BOWL.release,
+      h: BOWL.height,
+      vx: ((s.line - 0.8) * v) / BOWL.release,
+      vy: -v,
+      vh: -0.3
+    });
     s.gravity = Math.max(0, (2 * (BOWL.height - BALL - 0.3 * time)) / (time * time));
     return s;
   }
