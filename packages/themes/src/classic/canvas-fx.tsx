@@ -10,7 +10,7 @@ type Kind = 'particles' | 'stars' | 'waves' | 'rain';
 const KINDS = new Set<string>(['particles', 'stars', 'waves', 'rain']);
 const GLYPHS = '01<>/{}[]=+*#';
 
-/** The accent colour as rgb(), read from a probe so it follows the palette and light or dark. */
+/** The person's canvas colour, or else the accent, as rgb(), read from a probe so it follows the palette and light or dark. */
 function accent(probe: HTMLElement) {
   return getComputedStyle(probe).color || 'rgb(120 140 255)';
 }
@@ -151,7 +151,7 @@ export function CanvasFx() {
 
   return (
     <>
-      <span ref={probe} hidden style={{ color: 'var(--colors-accent-400)' }} />
+      <span ref={probe} hidden style={{ color: 'var(--canvas-color, var(--colors-accent-400))' }} />
       <canvas ref={ref} hidden aria-hidden className="pointer-events-none fixed inset-0 -z-10 size-full" />
     </>
   );

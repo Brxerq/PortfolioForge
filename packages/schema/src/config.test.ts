@@ -135,6 +135,15 @@ describe('schema version 3', () => {
     expect(parseConfig({ ...structuredClone(demoConfig), schemaVersion: SCHEMA_VERSION + 1 }).ok).toBe(false);
   });
 
+  it('takes a hex moving background colour and nothing else', () => {
+    const c = clone();
+    c.look.colors = { canvas: '#ff0000' };
+    expect(parseConfig(c).ok).toBe(true);
+    for (const canvas of ['red', '#ffff', 'ff0000'])
+      expect(parseConfig({ ...c, look: { ...c.look, colors: { canvas } } }).ok).toBe(false);
+    expect(parseConfig({ ...c, look: { ...c.look, colors: { button: '#ff0000' } } }).ok).toBe(false);
+  });
+
   it.each(['sparks', 'orbit'])('gives a v7 hero with the removed game %s the memory grid', (game) => {
     const old = { ...clone(), schemaVersion: 7 };
     const hero = old.sections.find((s) => s.kind === 'hero')!;

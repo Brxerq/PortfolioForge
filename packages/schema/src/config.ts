@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -126,6 +126,12 @@ export const Style = z.strictObject({
   canvas: z.enum(STYLE_OPTIONS.canvas).optional()
 });
 
+/** Colours the person picks for single parts. Added in schema version 9. A missing key keeps the theme's colour. */
+export const LookColors = z.strictObject({
+  /** The moving background (look.style.canvas). Default: the accent. */
+  canvas: HexColor.optional()
+});
+
 export const Look = z.strictObject({
   theme: ThemeId,
   mode: z.enum(['light', 'dark', 'system']),
@@ -135,7 +141,8 @@ export const Look = z.strictObject({
   density: Density,
   width: z.enum(['narrow', 'standard', 'wide']),
   motion: z.enum(['none', 'subtle', 'lively']),
-  style: Style.optional()
+  style: Style.optional(),
+  colors: LookColors.optional()
 });
 
 export const Decor = z.strictObject({

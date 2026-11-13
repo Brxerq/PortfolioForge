@@ -61,6 +61,16 @@ describe('renderIssues', () => {
   });
 });
 
+describe('buildTokenCss', () => {
+  it('sets --canvas-color only when the person picked one', async () => {
+    const { buildTokenCss } = await import('./tokens');
+    const c = structuredClone(demoConfig);
+    expect(buildTokenCss(c)).not.toContain('--canvas-color');
+    c.look.colors = { canvas: '#ff0000' };
+    expect(buildTokenCss(c)).toContain('--canvas-color:#ff0000');
+  });
+});
+
 describe('htmlAttributes', () => {
   it('sets every style part as a kebab-case attribute, defaulting to the first option', async () => {
     const { htmlAttributes } = await import('./tokens');

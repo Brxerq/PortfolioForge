@@ -141,6 +141,7 @@ test('own colours, moving background and cursor effect reach the preview and sti
   page,
   isMobile
 }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await open(page);
   await showPane(page, isMobile, 'Sections');
   await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
@@ -153,6 +154,21 @@ test('own colours, moving background and cursor effect reach the preview and sti
   await expect(html).toHaveAttribute('data-palette', 'custom');
   await expect(html).toHaveAttribute('data-canvas', 'stars');
   await expect(html).toHaveAttribute('data-pointer', 'spotlight');
+  await expect(page.getByText('Not saved: fix the problems')).toHaveCount(0);
+  // A picked colour reaches the moving background: the canvas draws pure red stars.
+  await showPane(page, isMobile, 'Edit');
+  await page.getByLabel('Own moving background colour', { exact: true }).check();
+  await page.getByLabel('Moving background colour', { exact: true }).fill('#ff0000');
+  const red = () =>
+    preview(page)
+      .locator('canvas[class*="-z-10"]')
+      .evaluate((c: HTMLCanvasElement) => {
+        const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+        for (let i = 0; i < d.length; i += 4)
+          if (d[i + 3]! > 0 && d[i]! > 0 && d[i + 1] === 0 && d[i + 2] === 0) return true;
+        return false;
+      });
+  await expect.poll(red).toBe(true);
   await expect(page.getByText('Not saved: fix the problems')).toHaveCount(0);
 });
 

@@ -358,4 +358,8 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   sound), and the pop-out with Close.
 - [x] Removed Spark catcher and Two rings (the author's yes): schema v8 drops `sparks` and `orbit` from
   `GAME_IDS`; `migrate` gives a hero that picked one `pairs`. Proof: `config.test.ts` loads a v7 file with each.
+- [x] Canvas colours (schema v9 adds the optional `look.colors.canvas`): the person picks the moving background's
+  colour in Design, Parts ("Own moving background colour"). It is `--canvas-color` on `:root`; without it the accent.
+  One hex for light and dark. The games keep their own art; Pixel pairs keeps the theme colours (contrast).
+  Proof: `config.test.ts`, `page.test.ts` (`buildTokenCss`) and the e2e test reads red pixels from the canvas.
 - [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.

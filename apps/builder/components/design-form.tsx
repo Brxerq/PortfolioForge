@@ -23,6 +23,13 @@ const PART_LABELS: Record<StylePart, string> = {
   canvas: 'Moving background'
 };
 const optionLabel = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
+/** The accent the page shows now (light mode), as a starting point for a picked colour. */
+function accentOf(c: PortfolioConfig) {
+  const { palette } = c.look;
+  if (typeof palette !== 'string') return palette.accent;
+  const theme = getTheme(c.look.theme);
+  return (theme.palettes.find((p) => p.id === palette) ?? theme.palettes[0]).light.accent;
+}
 
 /** Colours, motion and decoration. Only controls the current theme draws are shown. */
 export function DesignForm({ config, store }: Props) {
@@ -182,6 +189,36 @@ export function DesignForm({ config, store }: Props) {
             }
           />
         ))}
+        {(look.style?.canvas ?? 'none') !== 'none' && (
+          <>
+            <CheckField
+              label="Own moving background colour"
+              checked={Boolean(look.colors?.canvas)}
+              onChange={(on) =>
+                store.change('colors:canvas', (c) => {
+                  const look = { ...c.look, colors: { ...c.look.colors } };
+                  if (on) look.colors.canvas = accentOf(c);
+                  else delete look.colors.canvas;
+                  // Turning it off removes the key, and an empty block with it.
+                  if (!Object.keys(look.colors).length) delete (look as Partial<typeof look>).colors;
+                  return { ...c, look };
+                })
+              }
+            />
+            {look.colors?.canvas && (
+              <ColorField
+                label="Moving background colour"
+                value={look.colors.canvas}
+                onChange={(canvas) =>
+                  store.change('colors:canvas', (c) => ({
+                    ...c,
+                    look: { ...c.look, colors: { ...c.look.colors, canvas } }
+                  }))
+                }
+              />
+            )}
+          </>
+        )}
       </FieldGroup>
       <FieldGroup legend="Grid lines">
         <Choice

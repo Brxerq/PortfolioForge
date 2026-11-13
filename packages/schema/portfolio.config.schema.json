@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 8
+      "const": 9
     },
     "profile": {
       "type": "object",
@@ -420,6 +420,16 @@
                 "waves",
                 "rain"
               ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "canvas": {
+              "type": "string",
+              "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6})$"
             }
           },
           "additionalProperties": false

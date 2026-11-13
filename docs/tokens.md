@@ -71,6 +71,8 @@ Contrast rules (checked for every curated and custom palette):
 
 Own colours (`look.palette: { kind: 'custom', base, accent }`) set `data-palette="custom"`. The theme's `customPalette()` builds the full set of tokens from the two colours and keeps text contrast at WCAG AA.
 
+`look.colors.canvas` sets `--canvas-color` on `:root`, the same in light and dark. Only the moving background reads it, with the accent as the fallback. It is decoration, so no contrast rule applies to it.
+
 Swappable parts (`look.style`, schema v3) add one attribute each: `data-avatar`, `data-avatar-ring`, `data-button`, `data-button-hover`, `data-icon-hover`, `data-card`, `data-tag`, `data-title`, `data-entrance`, `data-nodes`, `data-background`, `data-canvas`. `data-canvas` and `data-pointer` are drawn by client scripts (`canvas-fx.tsx`, `pointer-fx.tsx`) that stop for `data-motion="none"`, reduced motion and hidden tabs. The values are in `STYLE_OPTIONS` (`packages/schema/src/config.ts`). Each is always set; the first option is the theme's own look. A theme draws the other options with rules keyed on these attributes, and `packages/themes/src/classic/style-parts.test.ts` fails if one has no rule.
 
 With mode `system`, no `data-mode` is set and a `prefers-color-scheme` media query picks the dark values, so it works without JavaScript.

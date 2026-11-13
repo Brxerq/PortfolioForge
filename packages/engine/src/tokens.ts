@@ -41,8 +41,10 @@ export function buildTokenCss(config: PortfolioConfig): string {
   const theme = getTheme(look.theme);
   const [sm, md, lg] = RADIUS[look.radius];
   const shape = `--radius-sm:${sm};--radius-md:${md};--radius-lg:${lg};--section-gap:${GAP[look.density]};--content-width:${WIDTH[look.width]}`;
+  // The person's own moving background colour (a validated #rrggbb), the same in light and dark.
+  const canvas = look.colors?.canvas ? `;--canvas-color:${look.colors.canvas}` : '';
   return (
-    `:root{${STATIC_TOKENS};${shape};${colorBlock(p.light)};color-scheme:light}` +
+    `:root{${STATIC_TOKENS};${shape}${canvas};${colorBlock(p.light)};color-scheme:light}` +
     `:root[data-mode='dark']{${colorBlock(p.dark)};color-scheme:dark}` +
     `@media (prefers-color-scheme:dark){:root:not([data-mode]){${colorBlock(p.dark)};color-scheme:dark}}` +
     (theme.css ?? '') +
