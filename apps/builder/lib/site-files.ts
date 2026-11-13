@@ -16,6 +16,20 @@ export const hashName = (bytes: Uint8Array, ext: string) =>
 // One write at a time: on Windows two renames onto the same file at once fail with EPERM.
 let queue: Promise<unknown> = Promise.resolve();
 
+// Windows also refuses a rename for a moment while another program has the file open (a reader, antivirus).
+const BUSY = new Set(['EPERM', 'EACCES', 'EBUSY']);
+async function renameRetry(from: string, to: string) {
+  for (let wait = 10; ; wait *= 2) {
+    try {
+      return await rename(from, to);
+    } catch (error) {
+      // About 1.3 s in all, then give up.
+      if (wait > 640 || !BUSY.has((error as NodeJS.ErrnoException).code ?? '')) throw error;
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
+
 /** Write to a side file, then rename, so a crash never leaves half a file. */
 export function writeAtomic(file: string, data: string | Uint8Array): Promise<void> {
   const run = queue.then(async () => {
@@ -23,7 +37,7 @@ export function writeAtomic(file: string, data: string | Uint8Array): Promise<vo
     const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
     await writeFile(tmp, data);
     try {
-      await rename(tmp, file);
+      await renameRetry(tmp, file);
     } catch (error) {
       await rm(tmp, { force: true });
       throw error;
