@@ -329,3 +329,9 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   theme test now runs every Terminal and Forge palette in light and dark.
 - [ ] Forge, later: the Plan, Design, Build, Ship row, an experience strip, picture cards for projects, the
   smelter dock, the status dot by the name.
+- [x] Hero games in a pitch-like box, as on the author's own site: one wide field (height 29% of the width) with
+  a scoreboard over its top middle and Play in the middle, a thin bar under it with the name of the game, the keys
+  and Pause. Pairs is two rows of eight. Touch buttons sit in the field's bottom corners. The scoreboard shows the
+  person's name (`profile.name`) and changes as they type; the back of each pairs tile shows its first letter.
+  Proof: `games.test.ts` (the scoreboard carries the name); the e2e hero game tests. No schema change.
+- [ ] Games outside the hero (for example a section kind of its own): only if the author wants it.

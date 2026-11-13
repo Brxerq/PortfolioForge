@@ -11,6 +11,8 @@ export type GameProps = {
   onOver: () => void;
   /** Accessible name of the play area. */
   label: string;
+  /** The person's name (profile.name). It can change while the game runs: draw the latest value. */
+  name: string;
 };
 
 export type GameEntry = {

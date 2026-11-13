@@ -35,7 +35,8 @@ const shuffle = <T,>(list: T[]) => {
 };
 
 /** Sixteen face-down tiles, eight pairs. Turn two; a pair stays up. The score is the number of moves. */
-export default function Pairs({ running, onScore, onOver, label }: GameProps) {
+export default function Pairs({ running, onScore, onOver, label, name }: GameProps) {
+  const initial = [...name.trim()][0] ?? '';
   const [tiles] = useState(() => shuffle([...NAMES, ...NAMES]));
   const [open, setOpen] = useState<number[]>([]);
   const [found, setFound] = useState<Set<string>>(() => new Set());
@@ -75,7 +76,14 @@ export default function Pairs({ running, onScore, onOver, label }: GameProps) {
               aria-label={`Tile ${i + 1}, ${up ? name : 'hidden'}${found.has(name) ? ', found' : ''}`}
               onClick={() => turn(i)}
             >
-              {up && <Glyph name={name} />}
+              {up ? (
+                <Glyph name={name} />
+              ) : (
+                // The back of a tile carries the person's first letter.
+                <span className="pf-game-back" aria-hidden="true">
+                  {initial}
+                </span>
+              )}
             </button>
           );
         })}

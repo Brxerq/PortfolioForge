@@ -48,9 +48,10 @@ export default function Orbit({ running, onScore, onOver, label }: GameProps) {
       // A passed block leaves once it is well behind.
       g.blocks = g.blocks.filter((b) => !b.passed || (b.a - g.a + TAU) % TAU > TAU - 1);
     }
+    // A little below the middle: the scoreboard sits on top of the field.
     const cx = w / 2;
-    const cy = h / 2;
-    const r = [Math.min(w, h) * 0.24, Math.min(w, h) * 0.4];
+    const cy = h * 0.58;
+    const r = [h * 0.2, h * 0.34];
     ctx.clearRect(0, 0, w, h);
     ctx.lineWidth = 1;
     ctx.strokeStyle = ink.line;

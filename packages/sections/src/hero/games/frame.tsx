@@ -36,7 +36,7 @@ function readBest(id: GameId) {
  * loaded on the first Play. A round pauses when the game leaves the screen or the tab is hidden. A game that
  * moves by itself does not run with reduced motion. The only stored data is the best score, in this browser.
  */
-export function HeroGame({ id }: { id: GameId }) {
+export function HeroGame({ id, name }: { id: GameId; name: string }) {
   const game = GAMES[id];
   const root = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -80,6 +80,17 @@ export function HeroGame({ id }: { id: GameId }) {
     if (state === 'paused') setSaid(`Paused. ${game.score} ${scoreRef.current}.`);
   }, [state, game.score]);
 
+  // Play and Pause swap places, so the pressed button goes away: keep the keyboard focus in the game.
+  useEffect(() => {
+    if (state === 'idle' || document.activeElement !== document.body) return;
+    const field = root.current?.querySelector('.pf-game-field');
+    const next =
+      state === 'playing'
+        ? field?.querySelector<HTMLElement>('[tabindex="0"], .pf-game-tile:not(:disabled)')
+        : field?.querySelector<HTMLElement>('.pf-game-start');
+    next?.focus({ preventScroll: true });
+  }, [state, Game]);
+
   const play = async () => {
     if (!Game) {
       const mod = await game.load();
@@ -114,26 +125,8 @@ export function HeroGame({ id }: { id: GameId }) {
 
   return (
     <div ref={root} className="pf-game" role="group" aria-labelledby={titleId} aria-describedby={helpId}>
-      <div className="pf-game-bar">
-        <span id={titleId} className="pf-game-title">
-          {game.label}
-        </span>
-        <span className="pf-game-score">
-          {game.score} {score}
-          {best > 0 && <span className="pf-game-best"> · Best {best}</span>}
-        </span>
-        {ready &&
-          (state === 'playing' ? (
-            <button type="button" className="pf-button" onClick={() => setState('paused')}>
-              Pause
-            </button>
-          ) : (
-            <button type="button" className="pf-button" data-primary="" onClick={play}>
-              {state === 'paused' ? 'Resume' : state === 'over' ? 'Play again' : 'Play'}
-            </button>
-          ))}
-      </div>
-      <div className="pf-game-stage">
+      {/* The field: a wide strip with the scoreboard on top and Play in the middle, as on a pitch. */}
+      <div className="pf-game-field" data-state={state}>
         {Game && state !== 'idle' ? (
           <Game
             key={round}
@@ -141,14 +134,37 @@ export function HeroGame({ id }: { id: GameId }) {
             onScore={onScore}
             onOver={over}
             label={`${game.label}, play area`}
+            name={name}
           />
         ) : (
           <div className="pf-game-poster" aria-hidden="true" />
         )}
+        <p className="pf-game-board">
+          <span className="pf-game-name">{name}</span>
+          <span>
+            {game.score} {score}
+          </span>
+          {best > 0 && <span>Best {best}</span>}
+        </p>
+        {ready && state !== 'playing' && (
+          <button type="button" className="pf-button pf-game-start" data-primary="" onClick={play}>
+            {state === 'paused' ? 'Resume' : state === 'over' ? 'Play again' : 'Play'}
+          </button>
+        )}
       </div>
-      <p id={helpId} className="pf-game-help">
-        {stopped ? 'Motion is off, so this game does not run.' : game.help}
-      </p>
+      <div className="pf-game-bar">
+        <span id={titleId} className="pf-game-title">
+          {game.label}
+        </span>
+        <span id={helpId} className="pf-game-help">
+          {stopped ? 'Motion is off, so this game does not run.' : game.help}
+        </span>
+        {ready && state === 'playing' && (
+          <button type="button" className="pf-button" onClick={() => setState('paused')}>
+            Pause
+          </button>
+        )}
+      </div>
       <p className="sr-only" aria-live="polite">
         {said}
       </p>

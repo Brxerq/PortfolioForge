@@ -85,7 +85,7 @@ export default function Classic({ content, ctx }: HeroProps) {
             ))}
           </div>
         ) : null}
-        <Game content={content} />
+        <Game content={content} ctx={ctx} />
       </div>
     </div>
   );

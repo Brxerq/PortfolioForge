@@ -54,7 +54,7 @@ export function Ctas({ content, asLinks }: HeroProps & { asLinks?: boolean }) {
 }
 
 /** The hero game the owner picked (content.game), under the hero. */
-export function Game({ content }: Pick<HeroProps, 'content'>) {
+export function Game({ content, ctx }: Pick<HeroProps, 'content' | 'ctx'>) {
   // The key starts a new frame for a new game, so no state of the last game is kept.
-  return content.game ? <HeroGame key={content.game} id={content.game} /> : null;
+  return content.game ? <HeroGame key={content.game} id={content.game} name={ctx.profile.name} /> : null;
 }
