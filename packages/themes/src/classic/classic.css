@@ -1430,7 +1430,7 @@ html[data-radius='round'] [data-classic] {
   --pf-r-xl: 1.125rem;
 }
 html[data-radius='pill'] [data-classic] {
-  --pf-r-md: 999px;
+  --pf-r-md: 0.75rem;
   --pf-r-lg: 1.25rem;
   --pf-r-xl: 1.5rem;
 }

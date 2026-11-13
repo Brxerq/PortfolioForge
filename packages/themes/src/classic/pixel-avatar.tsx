@@ -41,7 +41,9 @@ export default function PixelAvatar({
     const hover = hoverRef.current!;
     const ictx = intro.getContext('2d')!,
       hctx = hover.getContext('2d')!;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The OS setting and the owner's motion "none" both stop it; read at use, as the builder can switch it live.
+    const still = () =>
+      matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'none';
     const showFinal = () => setShow(true);
 
     const DURATION = 850,
@@ -205,7 +207,7 @@ export default function PixelAvatar({
 
     const onMove = (e: PointerEvent) => {
       // Held down, the avatar is being dragged: no scatter.
-      if (!hReady || e.buttons) return;
+      if (!hReady || e.buttons || still()) return;
       const r = wrap.getBoundingClientRect();
       const mx = e.clientX - r.left,
         my = e.clientY - r.top,
@@ -339,7 +341,7 @@ export default function PixelAvatar({
 
     /* ---------- press / click: replay the intro ---------- */
     const replay = () => {
-      if (!started || reduce) return;
+      if (!started || still()) return;
       cancelAnimationFrame(raf);
       cancelAnimationFrame(hRaf);
       hRaf = 0;
@@ -362,7 +364,8 @@ export default function PixelAvatar({
           if (en.isIntersecting && !started) {
             started = true;
             io?.disconnect();
-            runIntro();
+            if (still()) showFinal();
+            else runIntro();
           }
         },
         { threshold: 0.35 }
@@ -370,7 +373,7 @@ export default function PixelAvatar({
       io.observe(wrap);
     };
     img.onload = () => {
-      if (reduce) {
+      if (still()) {
         showFinal();
         return;
       }

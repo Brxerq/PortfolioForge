@@ -13,7 +13,7 @@
   display: none;
   width: 276px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: var(--pf-r-xl, 14px);
   --sb-lit: var(--link-color);
   --sb-cell: color-mix(in oklab, var(--link-color) 10%, var(--background));
   background: color-mix(in oklab, var(--link-color) 5%, var(--background));
@@ -173,7 +173,7 @@
   height: 36px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--pf-r-md, 6px);
   background: var(--sb-cell);
   cursor: pointer;
   transition:

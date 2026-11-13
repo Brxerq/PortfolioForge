@@ -339,6 +339,22 @@ test('an unset optional choice shows None, not the first option', async ({ page,
   await expect(page.getByRole('status')).toHaveText('Saved');
 });
 
+test('motion "none" shows the pixel avatar at once, with no intro', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('group', { name: 'Motion', exact: true }).getByRole('button', { name: /none/i }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  await page.reload();
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).locator('html')).toHaveAttribute('data-motion', 'none');
+  // The intro takes about two seconds; with motion off the sharp picture is there as soon as it loads.
+  await expect(preview(page).locator('section[data-kind="hero"] canvas.opacity-0').first()).toBeAttached({
+    timeout: 800
+  });
+});
+
 test('social links show their real names, not raw values', async ({ page, isMobile }) => {
   await open(page);
   await showPane(page, isMobile, 'Sections');

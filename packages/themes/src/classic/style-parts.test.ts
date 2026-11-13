@@ -20,9 +20,19 @@ describe('Classic corners', () => {
   it.each(['sharp', 'round', 'pill'])('%s sets the rounded-md, -lg and -xl sizes', (radius) => {
     const block = css.split(`html[data-radius='${radius}'] [data-classic] {`)[1]?.split('}')[0] ?? '';
     for (const size of ['md', 'lg', 'xl']) expect(block).toContain(`--pf-r-${size}:`);
+    // Text boxes and pictures use these too: a huge radius turns them into ovals. Pill buttons and tags have
+    // their own rule.
+    for (const [, value] of block.matchAll(/--pf-r-\w+:\s*([\d.]+)rem/g))
+      expect(Number(value)).toBeLessThanOrEqual(1.5);
+    expect(block).not.toMatch(/--pf-r-\w+:\s*\d+px/);
   });
   it('the Tailwind preset reads them', () => {
     const preset = readFileSync(fileURLToPath(new URL('../../tailwind-preset.cjs', import.meta.url)), 'utf8');
     for (const size of ['md', 'lg', 'xl']) expect(preset).toContain(`var(--pf-r-${size},`);
+  });
+  it('the dock and its colour tiles follow them', () => {
+    const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
+    expect(dock).toContain('var(--pf-r-xl,');
+    expect(dock).toContain('var(--pf-r-md,');
   });
 });

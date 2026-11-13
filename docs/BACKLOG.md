@@ -59,6 +59,16 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
       `labels.test.ts`. Social links list showed `github`: choices now use the site's names ("GitHub"),
       checked by e2e `social links show their real names`.
 
+- [x] Corners "pill" made `rounded-md` 999px: the message box and lightbox pictures turned into ovals. Now
+      0.75rem; pill buttons and tags keep their own rule. The dock and its colour tiles follow corners too.
+      Checked by eye (sharp, soft, round, pill) and `style-parts.test.ts` (no radius over 1.5rem, dock reads it).
+- [x] The pixel avatar played its intro and hover effect with motion "none" (it only read the OS setting).
+      Now both stop it (`pixel-avatar.tsx`). Checked by e2e `motion "none" shows the pixel avatar at once`.
+- [x] Options outside `look.style` that the builder offers: separator (5), grid (3), frame rails on/off, cursor
+      spotlight and crosshair. All differ, light and dark. Nav and dock variants are not offered (see below).
+- [x] Builder preview vs built site, same non-default config: same page height at 1280 and 390, 0.002% of
+      pixels differ (the live clock). Built site axe clean with own colours, light and dark.
+
 ### Not built yet
 
 - [ ] Nav, footer and dock variants (5 each, `STYLE_OPTIONS` pattern).
