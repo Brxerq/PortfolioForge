@@ -40,7 +40,7 @@ function Thumb({ config, theme }: { config: PortfolioConfig; theme: Theme }) {
   useEffect(() => {
     const timer = setTimeout(send, SEND_DELAY_MS);
     return () => clearTimeout(timer);
-  });
+  }, [config]);
   useEffect(() => {
     const onMessage = (e: MessageEvent<FromPreview>) => {
       if (e.origin === location.origin && e.source === frame.current?.contentWindow && e.data?.type === 'ready') send();
