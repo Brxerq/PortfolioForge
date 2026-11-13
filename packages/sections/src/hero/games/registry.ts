@@ -64,5 +64,14 @@ export const GAMES: Record<GameId, GameEntry> = {
     ownBoard: true,
     tall: true,
     load: () => import('./football/game')
+  },
+  volleyball: {
+    label: 'Beach volleyball',
+    help: 'Run with the arrow keys or A and D, jump with Up or W, hit with Space (in a jump near the net it is a spike), set with Down or S, and dive with Down or S while running. On a phone, use the buttons. The first to 7 points wins.',
+    realtime: true,
+    score: 'Score',
+    ownBoard: true,
+    tall: true,
+    load: () => import('./volleyball/game')
   }
 };

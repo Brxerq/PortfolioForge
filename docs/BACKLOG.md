@@ -346,7 +346,11 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   sound).
 - [ ] Own players: a prompt people can give an image model to draw their own sprite sheet in the same grid
   (224 by 672, 4 by 12 frames of 56 pixels), and a way to upload it.
-- [ ] Volleyball and Cricket from the author's site, one at a time, the same way as Football.
+- [x] Volleyball, from the author's own site (schema v6 adds `volleyball`): the author's rules, beach (day in
+  light mode, dusk in dark mode) and players, inlined as lossless WebP. The opponent is "CPU". Its own
+  scoreboard (the person's name, first to 7), a 2:1 field while a match runs, and phone buttons for run, jump,
+  dive, set and hit. Proof: `volleyball/rules.test.ts`; the e2e hero game test plays it by keyboard.
+- [ ] Cricket from the author's site, the same way.
 - [ ] Remove Spark catcher and Two rings (the author does not like them); a site that picked one gets Pixel
   pairs. Not additive: needs a `migrate` step and the author's yes.
 - [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.
