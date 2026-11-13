@@ -9,7 +9,10 @@ test.beforeEach(async ({ page }) => {
 async function openScore(page: Page, isMobile: boolean) {
   await open(page);
   await showPane(page, isMobile, 'Sections');
-  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Score' }).click();
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Score', exact: true })
+    .click();
   return page.getByRole('region', { name: 'Editor' });
 }
 
@@ -36,10 +39,16 @@ test('the score goes up when a suggestion is fixed', async ({ page, isMobile }) 
   const editor = await openScore(page, isMobile);
   const before = Number(await editor.locator('.pf-score-number').textContent());
   await showPane(page, isMobile, 'Sections');
-  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Site' }).click();
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Site', exact: true })
+    .click();
   await editor.getByLabel('Web address').fill('https://example.com');
   await showPane(page, isMobile, 'Sections');
-  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Score' }).click();
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Score', exact: true })
+    .click();
   await expect(editor.getByText('Add the web address the site will live at.')).toHaveCount(0);
   expect(Number(await editor.locator('.pf-score-number').textContent())).toBeGreaterThan(before);
 });
@@ -52,7 +61,10 @@ test.fixme('a suggestion click opens its field', async ({ page, isMobile }) => {
   await expect(editor.getByLabel('Web address')).toBeFocused();
   // A field inside a list item: the item opens.
   await showPane(page, isMobile, 'Sections');
-  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Score' }).click();
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Score', exact: true })
+    .click();
   await editor.getByRole('button', { name: /^Add a link to / }).click();
   await expect(editor.getByLabel('Link', { exact: true })).toBeFocused();
 });
