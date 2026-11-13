@@ -374,4 +374,6 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   Spin draws only in Classic's top bar, so elsewhere the control is hidden. Cards, links and icons have no colour
   of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
   and an e2e test per theme (axe colour contrast).
-- [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.
+- [x] Deploy to GitHub Pages for people without a domain: `.github/workflows/pages.yml` builds and deploys on each
+  push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
+  domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.

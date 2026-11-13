@@ -8,6 +8,7 @@ import '@portfolioforge/themes/classic.css';
 import '@portfolioforge/themes/terminal.css';
 import '@portfolioforge/themes/forge.css';
 import '@portfolioforge/themes/classic-fonts';
+import { basePath } from '../lib/base-path';
 import { config } from '../lib/config';
 
 const { site } = config;
@@ -26,7 +27,8 @@ export const metadata: Metadata = {
   title: site.title,
   description: site.description,
   ...(site.url && { metadataBase: new URL(site.url), alternates: { canonical: '/' } }),
-  ...(icon && { icons: { icon: icon.url } }),
+  // Next adds the base path to its own files only. The share image gets it from the site address instead.
+  ...(icon && { icons: { icon: `${basePath}${icon.url}` } }),
   openGraph: { type: 'website', title: site.title, description: site.description, ...(share && { images: [share] }) },
   twitter: {
     card: share ? 'summary_large_image' : 'summary',

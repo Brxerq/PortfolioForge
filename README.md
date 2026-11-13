@@ -35,7 +35,7 @@ Ask Claude Code or Codex to build your portfolio. `AGENTS.md` tells it what to a
 pnpm build:site
 ```
 
-The static site is in `apps/site/out`.
+The static site is in `apps/site/out`. To put it online for free without a domain, see [Deploy to GitHub Pages](docs/deploy-github-pages.md).
 
 ## Repo layout
 
