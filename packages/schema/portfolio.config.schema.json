@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 6
+      "const": 7
     },
     "profile": {
       "type": "object",
@@ -932,7 +932,8 @@
                         "orbit",
                         "pairs",
                         "football",
-                        "volleyball"
+                        "volleyball",
+                        "cricket"
                       ]
                     }
                   },

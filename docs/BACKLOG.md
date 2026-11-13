@@ -350,7 +350,12 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   light mode, dusk in dark mode) and players, inlined as lossless WebP. The opponent is "CPU". Its own
   scoreboard (the person's name, first to 7), a 2:1 field while a match runs, and phone buttons for run, jump,
   dive, set and hit. Proof: `volleyball/rules.test.ts`; the e2e hero game test plays it by keyboard.
-- [ ] Cricket from the author's site, the same way.
+- [x] Cricket from the author's site (schema v7 adds `cricket`): the author's rules, stadium (day in light mode,
+  dusk in dark mode) and sprite sheet, as lossless WebP in `cricket/art.ts` (about 520 KB, loaded only with the game).
+  Normal level, 2 overs. Keys as on the author's site; on a phone, buttons for aim left and right, Loft and Swing
+  (no drag or swipe). Proof: `cricket/rules.test.ts`; the e2e hero game test plays it by keyboard.
+- [ ] Cricket later: the demo innings before Play, match settings (level and overs), sound (the repo rule says no
+  sound), and the pop-out with Close.
 - [ ] Remove Spark catcher and Two rings (the author does not like them); a site that picked one gets Pixel
   pairs. Not additive: needs a `migrate` step and the author's yes.
 - [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.

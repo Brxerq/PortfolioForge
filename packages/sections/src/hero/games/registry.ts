@@ -73,5 +73,14 @@ export const GAMES: Record<GameId, GameEntry> = {
     ownBoard: true,
     tall: true,
     load: () => import('./volleyball/game')
+  },
+  cricket: {
+    label: 'Pixel cricket',
+    help: 'Aim with A, W and D or the arrow keys (two together aim between), swing with Space as the ball reaches you, and hold S, Shift or Down while you swing to loft it. On a phone, use the buttons. Score the target before you lose 3 wickets or run out of balls.',
+    realtime: true,
+    score: 'Score',
+    ownBoard: true,
+    tall: true,
+    load: () => import('./cricket/game')
   }
 };

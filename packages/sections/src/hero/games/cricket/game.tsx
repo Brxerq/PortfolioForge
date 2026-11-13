@@ -1,0 +1,204 @@
+'use client';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import type { GameProps } from '../registry';
+import { ART } from './art';
+import { CONTROLS, H, MATCH, W } from './config';
+import { SCALE, draw, stadium } from './draw';
+import { ballsLeft, newMatch, step, won, type Aim, type State } from './rules';
+
+const GAME_KEYS = [CONTROLS.swing, ...CONTROLS.loft, ...CONTROLS.left, ...CONTROLS.straight, ...CONTROLS.right];
+const seed = () => Math.floor(Math.random() * 2 ** 31);
+type Images = Record<keyof typeof ART, HTMLImageElement>;
+
+const need = (s: State) => {
+  const balls = ballsLeft(s);
+  return `Need ${Math.max(0, s.target - s.runs)} off ${balls} ${balls === 1 ? 'ball' : 'balls'}`;
+};
+const ending = (s: State) => (won(s) ? 'You win' : s.wickets >= MATCH.wickets ? 'Bowled out' : 'Out of balls');
+const sentence = (s: State) => `${s.runs} for ${s.wickets}, ${ballsLeft(s)} balls left, target ${s.target}.`;
+
+/**
+ * Pixel cricket: chase a target against the computer bowler, seen from behind the stumps. Pick the aim, then swing
+ * as the ball reaches the bat; a loft can go for six but can be caught. The score is the person's runs.
+ */
+export default function Cricket({ running, onScore, onOver, label, name }: GameProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const s = useRef<State>(null as unknown as State);
+  s.current ??= newMatch(1, MATCH.overs, seed());
+  // A swing is a press: it goes into the next tick once. The aim stays for the next ball.
+  const input = useRef({ held: new Set<string>(), swing: false, loft: false, aim: 0 as Aim });
+  const [board, setBoard] = useState(() => ({ runs: 0, wickets: 0, need: need(s.current), target: s.current.target }));
+  const [said, setSaid] = useState('');
+  const latest = useRef({ onScore, onOver });
+  latest.current = { onScore, onOver };
+
+  useEffect(() => {
+    const cv = canvas.current!;
+    const ctx = cv.getContext('2d');
+    const backdrop = document.createElement('canvas');
+    backdrop.width = cv.width;
+    backdrop.height = cv.height;
+    const bg = backdrop.getContext('2d');
+    if (!ctx || !bg) return;
+    const html = document.documentElement;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const images = {} as Images;
+    const loaded = new Set<keyof Images>();
+    const paint = () => draw(ctx, s.current, backdrop, loaded.has('sprites') ? images.sprites : null, still.matches);
+    // The day stadium in light mode, the dusk stadium in dark mode.
+    let night: boolean | undefined;
+    const sync = (redraw = false) => {
+      const dark = html.classList.contains('dark');
+      if (dark === night && !redraw) return;
+      night = dark;
+      const scene = dark ? 'dusk' : 'day';
+      stadium(bg, loaded.has(scene) ? images[scene] : null, dark);
+      paint();
+    };
+    for (const key of Object.keys(ART) as (keyof Images)[]) {
+      const image = new Image();
+      image.onload = () => {
+        loaded.add(key);
+        sync(true);
+      };
+      image.src = ART[key];
+      images[key] = image;
+    }
+    const watch = new MutationObserver(() => sync());
+    watch.observe(html, { attributes: true, attributeFilter: ['class'] });
+    sync(true);
+    if (!running) return () => watch.disconnect();
+
+    let raf = 0;
+    let last = performance.now();
+    let acc = 0;
+    let results = s.current.n;
+    const tick = (t: number) => {
+      const g = s.current;
+      const k = input.current;
+      acc += Math.min(MATCH.maxFrame, Math.max(0, (t - last) / 1000));
+      last = t;
+      while (acc >= MATCH.step && !g.over) {
+        acc -= MATCH.step;
+        const loft = k.loft || CONTROLS.loft.some((code) => k.held.has(code));
+        step(g, { swing: k.swing, loft, aim: k.aim });
+        k.swing = k.loft = false;
+      }
+      paint();
+      if (g.n !== results) {
+        results = g.n;
+        setBoard({ runs: g.runs, wickets: g.wickets, need: g.over ? ending(g) : need(g), target: g.target });
+        latest.current.onScore(g.runs);
+        if (!g.over) setSaid(`${g.result!.text}. ${sentence(g)}`);
+      }
+      if (g.over) {
+        setSaid(`${g.result!.text}. Match over. ${ending(g)}. ${sentence(g)}`);
+        latest.current.onOver();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      watch.disconnect();
+      input.current.held.clear();
+    };
+  }, [running]);
+
+  const swing = (loft = false) => {
+    input.current.swing = true;
+    input.current.loft = loft;
+  };
+  const turn = (by: -1 | 1) => {
+    const k = input.current;
+    k.aim = Math.max(-2, Math.min(2, k.aim + by)) as Aim;
+  };
+  // The aim keys held at a press give the aim: A left, W straight, D right, and two together the aim between them.
+  const aimKeys = () => {
+    const k = input.current;
+    const down = (codes: string[]) => codes.some((code) => k.held.has(code));
+    const l = down(CONTROLS.left);
+    const w = down(CONTROLS.straight);
+    const r = down(CONTROLS.right);
+    if (l !== r) k.aim = l ? (w ? -1 : -2) : w ? 1 : 2;
+    else if (w || l) k.aim = 0;
+  };
+  const key = (e: KeyboardEvent, isDown: boolean) => {
+    if (!running || !GAME_KEYS.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    const held = input.current.held;
+    if (!isDown) return void held.delete(e.code);
+    if (e.repeat) return;
+    held.add(e.code);
+    if (e.code === CONTROLS.swing) swing();
+    else aimKeys();
+  };
+  // The timing window is short, so a swing goes on pointer down, not on release. Enter on the button still swings.
+  const press = (loft: boolean) => ({
+    onPointerDown: () => swing(loft),
+    onClick: (e: { detail: number }) => {
+      if (e.detail === 0) swing(loft);
+    }
+  });
+
+  return (
+    <div className="pf-game-play">
+      <canvas
+        ref={canvas}
+        className="pf-game-canvas"
+        width={W * SCALE}
+        height={H * SCALE}
+        tabIndex={0}
+        role="img"
+        aria-label={label}
+        onKeyDown={(e) => key(e, true)}
+        onKeyUp={(e) => key(e, false)}
+        onPointerDown={(e) => {
+          if (running && e.button === 0) swing();
+        }}
+      />
+      <p className="pf-game-board">
+        <span className="pf-game-name">{name}</span>
+        <span>
+          {board.runs}/{board.wickets}
+        </span>
+        <span>{board.need}</span>
+        <span>Target {board.target}</span>
+      </p>
+      <div className="pf-game-pad">
+        <span>
+          <button
+            type="button"
+            className="pf-button"
+            aria-label="Aim left"
+            disabled={!running}
+            onClick={() => turn(-1)}
+          >
+            ◀
+          </button>
+          <button
+            type="button"
+            className="pf-button"
+            aria-label="Aim right"
+            disabled={!running}
+            onClick={() => turn(1)}
+          >
+            ▶
+          </button>
+        </span>
+        <span>
+          <button type="button" className="pf-button" disabled={!running} {...press(true)}>
+            Loft
+          </button>
+          <button type="button" className="pf-button" disabled={!running} {...press(false)}>
+            Swing
+          </button>
+        </span>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {said}
+      </p>
+    </div>
+  );
+}

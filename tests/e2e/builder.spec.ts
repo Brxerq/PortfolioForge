@@ -484,7 +484,8 @@ const GAME_PLAY = [
   { id: 'orbit', label: 'Two rings', keys: [' ', ' '] },
   { id: 'pairs', label: 'Pixel pairs', keys: [] },
   { id: 'football', label: 'Pixel football', keys: ['ArrowRight', ' ', 'ArrowUp'] },
-  { id: 'volleyball', label: 'Beach volleyball', keys: ['ArrowLeft', 'ArrowUp', ' '] }
+  { id: 'volleyball', label: 'Beach volleyball', keys: ['ArrowLeft', 'ArrowUp', ' '] },
+  { id: 'cricket', label: 'Pixel cricket', keys: ['KeyA', ' ', 'ArrowRight'] }
 ] as const;
 for (const g of GAME_PLAY) {
   test(`hero game ${g.id}: picked, loaded on Play, played by keyboard, paused`, async ({ page, isMobile }) => {

@@ -17,6 +17,7 @@ export function migrate(raw: unknown): unknown {
   // v4 only adds the optional hero game (hero content `game`, one of GAME_IDS).
   // v5 only adds the 'football' game to GAME_IDS.
   // v6 only adds the 'volleyball' game to GAME_IDS.
+  // v7 only adds the 'cricket' game to GAME_IDS.
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...raw, schemaVersion: SCHEMA_VERSION };
