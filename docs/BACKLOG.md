@@ -84,7 +84,9 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 
 ### Gate
 
-- [ ] Phase 1 gate: re-run after the spacing change (three e2e runs, `--repeat-each=3` on the builder spec).
+- [x] Phase 1 gate green at `1e44510`: full checks pass; `pnpm test:e2e` three runs in a row, 59 passed each (5
+      skipped: desktop- or phone-only tests); builder spec `--repeat-each=3`, 144 passed, no flaky. "Not built yet"
+      items stay open: the gate does not need them.
 
 ### Test harness
 
