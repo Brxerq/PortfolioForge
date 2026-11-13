@@ -74,7 +74,7 @@ export function Preview() {
     if (!pool.some(inView)) {
       const distance = (el: HTMLElement) => Math.abs(el.getBoundingClientRect().top - innerHeight / 2);
       const nearest = pool.reduce((a, b) => (distance(b) < distance(a) ? b : a));
-      // Centre, so the sticky top bar does not cover it. Instant: a smooth scroll does not run in every frame.
+      // Centre, so the sticky top bar does not cover it. Instant: in testing, a smooth scroll did not move this iframe.
       nearest.scrollIntoView({ block: 'center' });
     }
     for (const el of marks) el.setAttribute('data-pf-changed', '');

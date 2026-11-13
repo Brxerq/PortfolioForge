@@ -99,7 +99,7 @@ Proof: `packages/sections/src/sections.test.ts` renders every variant and checks
 
 1. Add the option to the end of its list in `STYLE_OPTIONS` in `packages/schema/src/config.ts`. Never move the first option: it is the default. This is a schema change, so follow the schema rule above.
 2. Add its rule to `packages/themes/src/classic/classic.css`, keyed on the `<html>` attribute, for example `html[data-card='outline'] [data-classic] [data-slot='panel'] { ... }`. Use tokens only.
-3. The builder shows the new option by itself (`apps/builder/components/design-form.tsx` reads `STYLE_OPTIONS`). A new part also needs a name in `PART_LABELS` there.
+3. The builder shows the new option by itself (`apps/builder/components/design-form.tsx` reads `STYLE_OPTIONS`). A new part also needs a name in `PART_LABELS` there, and the page parts it changes in `PART_TARGETS` in `apps/builder/lib/highlight.ts` (the preview outlines them after a change).
 
 Proof: `packages/themes/src/classic/style-parts.test.ts` fails for any option without a rule. Look at it in light and dark mode.
 

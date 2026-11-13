@@ -418,10 +418,13 @@ function PreviewFrame({
   const latest = useRef({ config, selected, changed, onSelect });
   latest.current = { config, selected, changed, onSelect };
 
-  // Only a send for a new config or selection carries the last edit; a resend after a reload does not replay it.
-  const send = (withChange = true) => {
+  // Each edit is sent once: a later send (a new selection, a reload) does not outline it again.
+  const sentAt = useRef(latest.current.changed?.at);
+  const send = () => {
     const { config, selected, changed } = latest.current;
-    const msg: ToPreview = { type: 'config', config, selected, changed: withChange ? changed : null };
+    const fresh = changed && changed.at !== sentAt.current ? changed : null;
+    sentAt.current = changed?.at;
+    const msg: ToPreview = { type: 'config', config, selected, changed: fresh };
     frame.current?.contentWindow?.postMessage(msg, location.origin);
   };
   useEffect(send, [config, selected]);
@@ -429,7 +432,7 @@ function PreviewFrame({
   useEffect(() => {
     const onMessage = (e: MessageEvent<FromPreview>) => {
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
-      if (e.data?.type === 'ready') send(false);
+      if (e.data?.type === 'ready') send();
       if (e.data?.type === 'select' && typeof e.data.id === 'string') latest.current.onSelect(e.data.id);
     };
     window.addEventListener('message', onMessage);

@@ -362,4 +362,9 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   colour in Design, Parts ("Own moving background colour"). It is `--canvas-color` on `:root`; without it the accent.
   One hex for light and dark. The games keep their own art; Pixel pairs keeps the theme colours (contrast).
   Proof: `config.test.ts`, `page.test.ts` (`buildTokenCss`) and the e2e test reads red pixels from the canvas.
+- [x] Highlight what a design option changes: after a click in Design, the preview outlines the changed parts for
+  1.6 s and scrolls to one if none is in view. Parts: avatar, buttons, icons, cards, tags, section titles, grid
+  squares, corners, spacing, width, fonts, separator, footer. The palette, mode, theme, ready-made looks, motion,
+  cursor effect, page background, moving background and entrance change the whole page: no outline. On a phone the
+  Edit pane covers the preview, so the outline is not seen there. Proof: `highlight.test.ts`; e2e test per theme.
 - [ ] Deploy to GitHub Pages for people without a domain: a workflow file and a short guide.

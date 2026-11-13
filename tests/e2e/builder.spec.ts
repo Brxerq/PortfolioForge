@@ -137,6 +137,33 @@ test('Undo steps back from Terminal through the palette and the mode to Classic'
   expect(errors).toEqual([]);
 });
 
+for (const theme of ['Classic', 'Terminal', 'Forge']) {
+  test(`theme ${theme}: a design change outlines the parts it changes and scrolls to them`, async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(isMobile, 'On a phone the Edit pane covers the preview.');
+    await open(page);
+    await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    const marks = preview(page).locator('[data-pf-changed]');
+    // The avatar sits at the top: scroll the preview to the bottom, and the change brings it back into view.
+    await preview(page)
+      .locator('html')
+      .evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.getByRole('group', { name: 'Avatar shape' }).getByRole('button', { name: 'Square' }).click();
+    await expect(preview(page).locator('#main .pf-avatar[data-pf-changed]').first()).toBeInViewport();
+    await expect(marks).toHaveCount(0, { timeout: 5000 });
+    await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Outline' }).click();
+    await expect(preview(page).locator('.pf-btn[data-pf-changed]').first()).toBeAttached();
+    await expect(marks).toHaveCount(0, { timeout: 5000 });
+    // A change to the whole page outlines nothing.
+    await page.getByRole('group', { name: 'Moving background' }).getByRole('button', { name: 'Stars' }).click();
+    await expect(preview(page).locator('html')).toHaveAttribute('data-canvas', 'stars');
+    await expect(marks).toHaveCount(0);
+  });
+}
+
 test('own colours, moving background and cursor effect reach the preview and still save', async ({
   page,
   isMobile
