@@ -399,9 +399,9 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   sign-in: Anthropic's terms do not allow it in other apps. Proof: `apps/builder/lib/ai.test.ts` (provider fetch
   mocked). No real provider call was made.
 - [x] Component chat (core): "Ask AI" in a section's form sends that one section and an instruction, and shows
-  the changes before Apply. `AiSectionEdit` (`apps/builder/components/ai.tsx`) is exported for the selection bar.
-  Proof: `ai.test.ts`. The e2e test "Ask AI on a section" (route mocked) is written but was not run yet, and the
-  new forms were not looked at in a browser or run through axe.
+  the changes before Apply. "Ask AI" is also in the top bar after a click in the preview, and in its right-click
+  menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
+  through axe yet.
 - [ ] AI helper, later: PDF and Word CVs, a chat with more than one turn, changes to the look.
 
 ## Gaps found in a read-through (not started; the author picks which to fix)
