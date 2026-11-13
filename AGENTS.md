@@ -72,13 +72,14 @@ pnpm test:e2e
 
 ### Recipes
 
-**Add a section kind** (`<kind>` is its name in lowercase letters and dashes, for example `awards`):
+**Add a section kind** (`<kind>` is its name in lowercase letters and dashes, for example `case-studies`):
 
 1. Run `pnpm new:section <kind>`. It writes `packages/sections/src/<kind>/` (`schema.ts`, `index.ts`, `variants/classic.tsx`), adds the import and the line in `packages/sections/src/index.ts`, adds the kind to `SECTION_KINDS` and raises the schema version (all the steps in the schema rule above), then runs `pnpm gen:schema`.
 2. Change `schema.ts` to the fields the section needs, with real limits (`.max()`). Defaults use demo data only.
 3. Change `variants/classic.tsx` to draw them. Use `Panel` and `PanelHeading` from `@portfolioforge/themes/classic`, Tailwind token classes (`text-muted-foreground`, `border-line`) and no raw colours.
 4. If a field name reads badly in the builder form, add a label in `apps/builder/lib/labels.ts`. A field with a pattern needs a hint there.
-5. Run `pnpm gen:schema` again, then the checks above.
+5. Add the kind to the "Section kinds" list in this file (`tests/unit/docs.test.ts` checks it).
+6. Run `pnpm gen:schema` again, then the checks above.
 
 Proof: `packages/sections/src/sections.test.ts` checks the defaults against the schema, renders every variant and checks the token rule. `apps/builder/lib/labels.test.ts` checks the form labels. `tests/unit/config-json-schema.test.ts` checks that the JSON Schema is current. `packages/schema/src/config.test.ts` checks that older files load.
 

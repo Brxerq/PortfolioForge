@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { SECTION_KINDS, STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
 
 // The docs agents and people follow must not name files or scripts that do not exist.
 const root = resolve(import.meta.dirname, '../..');
@@ -20,6 +21,13 @@ describe.each(DOCS)('%s', (doc) => {
       .map((s) => s.replace(/\/$/, ''))
       .filter((s) => !MADE_LATER.includes(s));
     expect(paths.filter((p) => !existsSync(resolve(root, p)))).toEqual([]);
+  });
+
+  it.runIf(doc === 'AGENTS.md')('lists every section kind and every look.style option', () => {
+    const kinds = text.match(/^- Section kinds: (.*)\.$/m)?.[1]?.match(/`[a-z-]+`/g);
+    expect(kinds?.map((k) => k.slice(1, -1)).sort()).toEqual([...SECTION_KINDS].sort());
+    for (const part of STYLE_PARTS)
+      expect(text).toMatch(new RegExp(`\`${part}\`[^:\\n]*: ${STYLE_OPTIONS[part].join(', ')}\\n`));
   });
 
   it('names only pnpm scripts that exist', () => {

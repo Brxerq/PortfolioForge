@@ -34,30 +34,29 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+// Sample names no real kind will take, and no check on which kind is last: adding a real kind must not break this.
 describe('pnpm new:section', () => {
   it('adds the files, the registry line, the kind and one schema version', () => {
     const before = version('packages/schema/src/config.ts');
-    newSection(root, 'case-studies');
+    newSection(root, 'test-kind');
     for (const file of ['schema.ts', 'index.ts', 'variants/classic.tsx'])
-      expect(existsSync(join(root, 'packages/sections/src/case-studies', file))).toBe(true);
-    expect(read('packages/sections/src/case-studies/index.ts')).toContain("kind: 'case-studies'");
+      expect(existsSync(join(root, 'packages/sections/src/test-kind', file))).toBe(true);
+    expect(read('packages/sections/src/test-kind/index.ts')).toContain("kind: 'test-kind'");
     const registry = read('packages/sections/src/index.ts');
-    expect(registry).toContain("import { caseStudies } from './case-studies';");
-    expect(registry).toMatch(/,\n {2}'case-studies': caseStudies\n\};/);
+    expect(registry).toContain("import { testKind } from './test-kind';");
+    expect(registry).toMatch(/,\n {2}'test-kind': testKind\n\};/);
     const config = read('packages/schema/src/config.ts');
     expect(config).toMatch(
-      new RegExp(`'gallery',\\n {2}// Added in schema version ${before + 1}\\.\\n {2}'case-studies'\\n\\] as const;`)
+      new RegExp(`',\\n {2}// Added in schema version ${before + 1}\\.\\n {2}'test-kind'\\n\\] as const;`)
     );
     expect(version('packages/schema/src/config.ts')).toBe(before + 1);
     expect(version('apps/site/portfolio.config.json')).toBe(before + 1);
-    expect(read('packages/schema/src/parse.ts')).toContain(
-      `// v${before + 1} only adds the case-studies section kind.`
-    );
+    expect(read('packages/schema/src/parse.ts')).toContain(`// v${before + 1} only adds the test-kind section kind.`);
   });
 
   it('a kind without dashes uses the short registry line', () => {
-    newSection(root, 'awards');
-    expect(read('packages/sections/src/index.ts')).toMatch(/,\n {2}awards\n\};/);
+    newSection(root, 'testkind');
+    expect(read('packages/sections/src/index.ts')).toMatch(/,\n {2}testkind\n\};/);
   });
 
   it('refuses a bad, taken or reserved name and changes nothing', () => {

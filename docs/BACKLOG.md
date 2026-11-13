@@ -129,7 +129,13 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - [x] Built-in pictures: `packages/engine/src/builtins.test.ts` renders each with its label and palette colours.
 - [x] `CONTRIBUTING.md` (full checks, scaffolds, theme recipe) and new `README.md` match the code;
       `docs/tokens.md` no longer says draft.
-- [ ] Fresh-agent proof: an agent given only "add a section called X" does it from the docs alone.
+- [x] Fresh-agent proof. Run 1 was not valid: its worktree started from `main`, so it had none of the new docs
+      (it reused Certificates titled "Awards" and asked about the schema). Run 2, in a worktree from `d7678b4`,
+      got only "Work in <folder>. Add a section called Awards." It ran `pnpm new:section awards`, wrote the
+      schema and variant, bumped to v4, and lint, typecheck, test, validate, both builds and e2e passed (re-run by
+      me in its worktree). It found two gaps, now fixed: `scripts/new-section.test.mjs` broke once a real kind
+      was added (it named the last kind and used `awards`), and the recipe did not say to add the kind to the
+      list in `AGENTS.md` (now a step, checked by `docs.test.ts`). Its work is not merged.
 
 ## Phases 3 to 6
 
