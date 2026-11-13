@@ -391,6 +391,18 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   letter (not A to Z, 0 to 9 or `. , - ' &`) draws as a box and the builder names it. Made in the browser, no
   request. No schema change. Proof: `export-svg.test.ts` (every built-in in every palette, light and dark),
   `forge.test.ts` (the letters) and the e2e test "Download SVG".
+- [x] CV upload with AI provider: in the builder, "AI helper", "Fill from my CV". The person pastes the text or
+  picks a .txt or .md file (no PDF or Word: that needs a new dependency) and brings their own Anthropic or OpenAI
+  API key. The key stays in this browser (`pf-builder-ai`), never in the config or `apps/site`. The reply fills the
+  profile, experience, education, skills and projects, is checked by the same zod schemas as the build, is shown
+  as a list of changes, and Apply is one Undo step. Nothing is sent before a button press. No subscription
+  sign-in: Anthropic's terms do not allow it in other apps. Proof: `apps/builder/lib/ai.test.ts` (provider fetch
+  mocked). No real provider call was made.
+- [x] Component chat (core): "Ask AI" in a section's form sends that one section and an instruction, and shows
+  the changes before Apply. `AiSectionEdit` (`apps/builder/components/ai.tsx`) is exported for the selection bar.
+  Proof: `ai.test.ts`. The e2e test "Ask AI on a section" (route mocked) is written but was not run yet, and the
+  new forms were not looked at in a browser or run through axe.
+- [ ] AI helper, later: PDF and Word CVs, a chat with more than one turn, changes to the look.
 
 ## Gaps found in a read-through (not started; the author picks which to fix)
 

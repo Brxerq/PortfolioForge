@@ -10,6 +10,7 @@ import {
   Plus,
   Redo2,
   Smartphone,
+  Sparkles,
   Undo2,
   Upload,
   UserRound,
@@ -26,12 +27,14 @@ import { loadFromSite, saveToSite } from '../lib/site-api';
 import { useBuilder, type SaveState, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
+import { AiHelper, AiSectionEdit } from './ai';
 import { DesignForm, PART_LABELS } from './design-form';
 import { ModeSwitch } from './mode-switch';
 import { SchemaForm } from './schema-form';
 import { Wizard } from './wizard';
 
-type Selection = { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'section'; id: string };
+type Selection =
+  { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'ai' } | { step: 'section'; id: string };
 type Tab = 'steps' | 'preview' | 'edit';
 /** What was last clicked in the preview: a section (empty id: outside one) and the design part under the pointer. */
 type Picked = { id: string; part?: PickPart };
@@ -47,7 +50,8 @@ const DESIGN_LABEL: Record<PickPart, string> = {
 const PAGE_STEPS: [Exclude<Selection['step'], 'section'>, string, LucideIcon][] = [
   ['profile', 'Profile', UserRound],
   ['site', 'Site', Globe],
-  ['design', 'Design', Palette]
+  ['design', 'Design', Palette],
+  ['ai', 'AI helper', Sparkles]
 ];
 type Device = 'desktop' | 'phone';
 
@@ -107,6 +111,7 @@ export function Builder() {
   const [picked, setPicked] = useState<Picked | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [jump, setJump] = useState<PickPart | null>(null);
+  const [aiFor, setAiFor] = useState<string | null>(null);
   const pickedSection = picked?.id ? config.sections.find((s) => s.id === picked.id) : undefined;
   const pickedName =
     picked && (pickedSection || !picked.id)
@@ -123,9 +128,24 @@ export function Builder() {
     ? [
         {
           label: 'Edit',
-          pressed: selection.step !== 'design',
-          run: () => select(picked.id ? { step: 'section', id: picked.id } : { step: 'profile' })
+          pressed: selection.step !== 'design' && aiFor !== picked.id,
+          run: () => {
+            setAiFor(null);
+            select(picked.id ? { step: 'section', id: picked.id } : { step: 'profile' });
+          }
         },
+        ...(pickedSection && registry[pickedSection.kind]
+          ? [
+              {
+                label: 'Ask AI',
+                pressed: selection.step === 'section' && aiFor === picked.id,
+                run: () => {
+                  select({ step: 'section', id: picked.id });
+                  setAiFor(picked.id);
+                }
+              }
+            ]
+          : []),
         {
           label: picked.part ? DESIGN_LABEL[picked.part] : 'Design',
           pressed: selection.step === 'design',
@@ -266,6 +286,8 @@ export function Builder() {
       <section className="pf-pane pf-inspector" aria-label="Editor">
         {selection.step === 'design' ? (
           <DesignForm config={config} store={store} />
+        ) : selection.step === 'ai' ? (
+          <AiHelper />
         ) : selection.step === 'site' ? (
           <div className="pf-form">
             <h2>Site</h2>
@@ -294,6 +316,8 @@ export function Builder() {
             store={store}
             onRemoved={() => setSelection({ step: 'profile' })}
             onDuplicated={(copy) => select({ step: 'section', id: copy })}
+            aiFor={aiFor}
+            setAiFor={setAiFor}
           />
         )}
       </section>
@@ -656,7 +680,9 @@ function SectionInspector({
   issues,
   store,
   onRemoved,
-  onDuplicated
+  onDuplicated,
+  aiFor,
+  setAiFor
 }: {
   config: PortfolioConfig;
   id: string;
@@ -664,6 +690,9 @@ function SectionInspector({
   store: Store;
   onRemoved: () => void;
   onDuplicated: (copy: string) => void;
+  /** The section whose Ask AI box is open: picking another section closes it. */
+  aiFor: string | null;
+  setAiFor: (id: string | null) => void;
 }) {
   const index = config.sections.findIndex((s) => s.id === id);
   const section = config.sections[index];
@@ -677,6 +706,20 @@ function SectionInspector({
   return (
     <div className="pf-form">
       <h2>{label}</h2>
+      {def && (
+        <div className="pf-actions">
+          <button
+            type="button"
+            className="pf-button"
+            aria-expanded={aiFor === id}
+            onClick={() => setAiFor(aiFor === id ? null : id)}
+          >
+            <Sparkles aria-hidden />
+            Ask AI
+          </button>
+        </div>
+      )}
+      {def && aiFor === id && <AiSectionEdit sectionId={id} onClose={() => setAiFor(null)} />}
       <CheckField
         label="Show on page"
         checked={section.enabled}

@@ -150,11 +150,16 @@ test('a part picked in the preview shows in the top bar with Edit and Design', a
   await expect(page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Classic' })).toBeFocused();
   await bar.getByRole('button', { name: 'Edit' }).click();
   await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
+  await bar.getByRole('button', { name: 'Ask AI' }).click();
+  await expect(page.getByRole('group', { name: 'Ask AI' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'false');
   if (isMobile) return;
   // Right-click: the same two actions in a menu, by keyboard too.
   await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
   const menu = page.getByRole('menu');
   await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem', { name: 'Ask AI' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Design all tags' })).toBeFocused();
   await page.keyboard.press('Escape');
@@ -696,4 +701,57 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   await page.getByLabel('Game').selectOption('');
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).locator('.pf-game')).toHaveCount(0);
+});
+
+test('Ask AI on a section: send, see the preview, Apply, Undo', async ({ page, isMobile }) => {
+  // No provider is called: the builder's own route is answered here.
+  const sent: { key?: string; body?: unknown } = {};
+  await page.route('**/api/ai', async (route) => {
+    sent.key = route.request().headers()['x-ai-key'];
+    sent.body = route.request().postDataJSON();
+    await route.fulfill({ json: { result: { items: [{ name: 'Forge welding', group: 'Craft' }] } } });
+  });
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Stack', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Stack' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ask AI' }).click();
+  const ai = page.getByRole('group', { name: 'Ask AI' });
+  const send = ai.getByRole('button', { name: 'Send' });
+  // Nothing can be sent without a key and an instruction.
+  await expect(send).toBeDisabled();
+  await ai.getByLabel('API key').fill('test-key');
+  await ai.getByLabel('What to change').fill('Keep only forge welding');
+  await send.click();
+  await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('Forge welding');
+  expect(sent.key).toBe('test-key');
+  expect(sent.body).toMatchObject({
+    provider: 'anthropic',
+    model: 'claude-sonnet-5-5',
+    task: 'section',
+    payload: { kind: 'skills', instruction: 'Keep only forge welding' }
+  });
+  // Until Apply it is only a proposal.
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
+  await showPane(page, isMobile, 'Edit');
+  await ai.getByRole('button', { name: 'Apply' }).click();
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
+  await expect(preview(page).getByText('Vitest')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  // The key is kept apart from the portfolio.
+  const stored = await page.evaluate(() => ({
+    config: localStorage.getItem('pf-builder-config') ?? '',
+    ai: localStorage.getItem('pf-builder-ai') ?? ''
+  }));
+  expect(stored.config).toContain('Forge welding');
+  expect(stored.config).not.toContain('test-key');
+  expect(stored.ai).toContain('test-key');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
+  await expect(preview(page).getByText('Vitest').first()).toBeAttached();
 });
