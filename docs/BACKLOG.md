@@ -10,21 +10,21 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 
 ### Workstreams
 
-| Wave | Workstream                             | Branch         | State       | Next step                                         |
-| ---- | -------------------------------------- | -------------- | ----------- | ------------------------------------------------- |
-| 0    | Audit (gates, browser, code, research) | none           | done        | none                                              |
-| 1    | Base                                   | `run/base`     | working     | settings file, `lib/ai/` registries, slots, fixes |
-| 2    | 1 Connect and models                   | `run/connect`  | not started | wait for Wave 1                                   |
-| 2    | 2 Midnight                             | `run/midnight` | not started | wait for Wave 1                                   |
-| 2    | 3 Company logos                        | `run/logos`    | not started | wait for Wave 1                                   |
-| 2    | 4 SEO kit                              | `run/seo-kit`  | not started | wait for Wave 1                                   |
-| 2    | 5 Score, local part                    | `run/score`    | not started | wait for Wave 1                                   |
-| 3    | 6 CV import and start flow             | `run/cv`       | not started | wait for Wave 2                                   |
-| 3    | 7 AI edit everywhere                   | `run/ai-edit`  | not started | wait for Wave 2                                   |
-| 3    | 8 Skills and AI score                  | `run/skills`   | not started | wait for Wave 2                                   |
-| 3    | 9 Export and hosting                   | `run/export`   | not started | wait for Wave 2                                   |
-| 3    | 10 GitHub profile README               | `run/readme`   | not started | wait for Wave 2                                   |
-| 4    | Polish and proof                       | none           | not started | wait for Wave 3                                   |
+| Wave | Workstream                             | Branch         | State       | Next step       |
+| ---- | -------------------------------------- | -------------- | ----------- | --------------- |
+| 0    | Audit (gates, browser, code, research) | none           | done        | none            |
+| 1    | Base                                   | `run/base`     | merged      | none            |
+| 2    | 1 Connect and models                   | `run/connect`  | not started | brief           |
+| 2    | 2 Midnight                             | `run/midnight` | not started | brief           |
+| 2    | 3 Company logos                        | `run/logos`    | not started | brief           |
+| 2    | 4 SEO kit                              | `run/seo-kit`  | not started | brief           |
+| 2    | 5 Score, local part                    | `run/score`    | not started | brief           |
+| 3    | 6 CV import and start flow             | `run/cv`       | not started | wait for Wave 2 |
+| 3    | 7 AI edit everywhere                   | `run/ai-edit`  | not started | wait for Wave 2 |
+| 3    | 8 Skills and AI score                  | `run/skills`   | not started | wait for Wave 2 |
+| 3    | 9 Export and hosting                   | `run/export`   | not started | wait for Wave 2 |
+| 3    | 10 GitHub profile README               | `run/readme`   | not started | wait for Wave 2 |
+| 4    | Polish and proof                       | none           | not started | wait for Wave 3 |
 
 ### Decisions taken in this run
 
@@ -40,41 +40,41 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 Gate audit at `3d684d3`: lint, typecheck, test (1241), validate, build:site, build:builder, e2e (138) pass;
 check:demo-data skipped (no deny-list in the worktree); `pnpm format:check` fails on 23 files.
 
-- [ ] Data loss: with no draft, a failed or slow site read keeps the demo, and "Save to site" then overwrites
+- [x] Data loss: with no draft, a failed or slow site read keeps the demo, and "Save to site" then overwrites
       `apps/site` with it; no message (`apps/builder/lib/store.ts:95`). Owner: base.
-- [ ] Every site read error says "No saved config yet" (`app/api/site/route.ts:20`). Owner: base.
-- [ ] Save prunes uploads the config does not use, but the draft keeps them and the picker still offers them;
+- [x] Every site read error says "No saved config yet" (`app/api/site/route.ts:20`). Owner: base.
+- [x] Save prunes uploads the config does not use, but the draft keeps them and the picker still offers them;
       picking one gives a broken picture and a 422 on the next save (`app/api/site/route.ts:59`,
       `components/builder.tsx:172`, `components/picture-field.tsx:96`). Owner: base.
-- [ ] AI Apply writes the content captured at Send time, so edits made while waiting are reverted
+- [x] AI Apply writes the content captured at Send time, so edits made while waiting are reverted
       (`components/ai.tsx:244`, `:323`). Owner: base (one `propose` path).
-- [ ] AI reply check runs `check()` on the whole config and blames the reply for a problem elsewhere
+- [x] AI reply check runs `check()` on the whole config and blames the reply for a problem elsewhere
       (`components/ai.tsx:149`, `:164`). Owner: base.
-- [ ] API key in browser storage and a request header (`lib/ai-client.ts:176`, `:214`,
+- [x] API key in browser storage and a request header (`lib/ai-client.ts:176`, `:214`,
       `lib/ai-provider.ts:170`); `AGENTS.md` and this file say the key never goes to a file. Owner: base (local
       settings file), lead (docs).
 - [ ] No Cancel for an AI request; leaving the step loses pasted CV text and the reply (`components/ai.tsx:121`,
       `:260`; `components/builder.tsx:289`). Owner: base (Cancel), connect, cv.
-- [ ] `pnpm format:check` fails on 23 files (games, `docs/assets.md`, `lib/messages.ts`,
+- [x] `pnpm format:check` fails on 23 files (games, `docs/assets.md`, `lib/messages.ts`,
       `classic/tooltip.tsx`). Owner: base.
-- [ ] Hero avatar may stay invisible after a full builder load: no fallback if the IntersectionObserver or
+- [x] Hero avatar may stay invisible after a full builder load: no fallback if the IntersectionObserver or
       `requestAnimationFrame` never fires (`packages/themes/src/classic/pixel-avatar.tsx`). Seen in a hidden browser
       pane only. Owner: base.
 - [ ] Unclear AI errors: any other 4xx says "Check the model id" (`lib/ai-provider.ts:95`); any fetch failure
       says "run pnpm dev:builder" (`lib/ai-client.ts:222`). Owner: connect.
 - [ ] `file.text()` not in a try (`components/ai.tsx:288`). Owner: cv.
-- [ ] Pixel pairs at phone width: tiles 35x23 px; the Sound button covers the top-right tiles at every width
+- [x] Pixel pairs at phone width: tiles 35x23 px; the Sound button covers the top-right tiles at every width
       (`packages/sections/src/hero/games/pairs.tsx`, `frame.tsx`). Owner: base.
-- [ ] Game touch pad buttons are 32 px high on phone (football, volleyball, cricket). Owner: base.
-- [ ] Hero Classic `min-[24rem]:size-32` is never compiled (screens are `em`,
+- [x] Game touch pad buttons are 32 px high on phone (football, volleyball, cricket). Owner: base.
+- [x] Hero Classic `min-[24rem]:size-32` is never compiled (screens are `em`,
       `packages/sections/src/hero/variants/d-classic.tsx:27`). Owner: base.
-- [ ] Builder phone width: section "Show" checkboxes are 16x16 px. Owner: base.
-- [ ] `next dev` writes an untracked `apps/builder/AGENTS.md`; not in `.gitignore`. Owner: base.
-- [ ] Motion "None": a realtime game shows "Motion is off" but still shows the Sound button. Owner: base.
+- [x] Builder phone width: section "Show" checkboxes are 16x16 px. Owner: base.
+- [x] `next dev` writes an untracked `apps/builder/AGENTS.md`; not in `.gitignore`. Owner: base.
+- [x] Motion "None": a realtime game shows "Motion is off" but still shows the Sound button. Owner: base.
 - [ ] Preview iframe has no loading or failed state; empty section list has no empty state; Save disabled with
       issues does not point to the field (`components/builder.tsx:582`, `:380`, `:249`). Owner: polish.
 - [ ] Uploads without alt show the hash name in the picker (`components/picture-field.tsx:98`). Owner: logos.
-- [ ] Body read before the size check in three routes; `writeFile` outside the try leaves a `.tmp` file
+- [x] Body read before the size check in three routes; `writeFile` outside the try leaves a `.tmp` file
       (`lib/site-files.ts:38`). Owner: base.
 - [ ] Dead code: `components/profile-form.tsx` has no importer. Design form option lists copied from the schema
       (`components/design-form.tsx:199`). Owner: base (dead code), midnight (lists).
