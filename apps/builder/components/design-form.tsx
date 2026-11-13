@@ -1,13 +1,43 @@
 'use client';
 import { Fragment, useId } from 'react';
-import { STYLE_OPTIONS, STYLE_PARTS, type PortfolioConfig, type StylePart } from '@portfolioforge/schema';
+import {
+  Chrome,
+  Decor,
+  Look,
+  STYLE_OPTIONS,
+  STYLE_PARTS,
+  type PortfolioConfig,
+  type StylePart
+} from '@portfolioforge/schema';
 import { getTheme, namePlateSvg, namePlateUnknown, PART_COLOR_TARGETS, themes } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { applyPreset, PRESETS, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
+import { ThemeCards } from './theme-cards';
 
 type Props = { config: PortfolioConfig; store: Store };
+
+// Option lists come from the schema. A new choice there fails the typecheck here until it has a name.
+const SEPARATOR_LABELS: Record<PortfolioConfig['chrome']['separator'], string> = {
+  hatch: 'Stripes',
+  line: 'Line',
+  dotted: 'Dotted line',
+  ruler: 'Ruler',
+  none: 'Space only'
+};
+const SEPARATORS = Object.fromEntries(Chrome.shape.separator.options.map((o) => [o, SEPARATOR_LABELS[o]])) as Record<
+  keyof typeof SEPARATOR_LABELS,
+  string
+>;
+const GRID_SIZE_LABELS: Record<PortfolioConfig['decor']['grid']['size'], string> = {
+  24: 'Small',
+  32: 'Medium',
+  48: 'Large'
+};
+const GRID_SIZES = Object.fromEntries(
+  Decor.shape.grid.shape.size.options.map(({ value }) => [String(value), `${GRID_SIZE_LABELS[value]} (${value} px)`])
+);
 
 export const PART_LABELS: Record<StylePart, string> = {
   avatar: 'Avatar shape',
@@ -61,13 +91,10 @@ export function DesignForm({ config, store }: Props) {
   return (
     <div className="pf-form">
       <h2>Design</h2>
-      <Chips
-        label="Theme"
-        value={theme.id}
-        options={Object.keys(themes)}
-        onChange={(id) => {
-          const next = themes[id as keyof typeof themes];
-          if (next && next.id !== theme.id) store.change(`theme:${id}`, (c) => switchTheme(c, next));
+      <ThemeCards
+        config={config}
+        onPick={(next) => {
+          if (next.id !== theme.id) store.change(`theme:${next.id}`, (c) => switchTheme(c, next));
         }}
       />
       <FieldGroup legend="Visitors can also switch to">
@@ -196,25 +223,25 @@ export function DesignForm({ config, store }: Props) {
         <Chips
           label="Corners"
           value={look.radius}
-          options={['sharp', 'soft', 'round', 'pill']}
+          options={Look.shape.radius.options}
           onChange={(radius) => setLook('radius', { radius: radius as PortfolioConfig['look']['radius'] })}
         />
         <Chips
           label="Spacing"
           value={look.density}
-          options={['compact', 'comfortable', 'airy']}
+          options={Look.shape.density.options}
           onChange={(density) => setLook('density', { density: density as PortfolioConfig['look']['density'] })}
         />
         <Chips
           label="Motion"
           value={look.motion}
-          options={['none', 'subtle', 'lively']}
+          options={Look.shape.motion.options}
           onChange={(motion) => setLook('motion', { motion: motion as PortfolioConfig['look']['motion'] })}
         />
         <Chips
           label="Cursor effect"
           value={decor.pointer.variant}
-          options={['none', 'spotlight', 'crosshair', 'magnetic', 'trail']}
+          options={Decor.shape.pointer.shape.variant.options}
           onChange={(variant) =>
             store.change('pointer', (c) => ({
               ...c,
@@ -286,7 +313,7 @@ export function DesignForm({ config, store }: Props) {
             <Choice
               label="Cell size"
               value={String(decor.grid.size)}
-              options={{ '24': 'Small (24 px)', '32': 'Medium (32 px)', '48': 'Large (48 px)' }}
+              options={GRID_SIZES}
               onChange={(s) => setGrid('size', { size: Number(s) as 24 | 32 | 48 })}
             />
             <TextField
@@ -315,7 +342,7 @@ export function DesignForm({ config, store }: Props) {
         <Choice
           label="Between sections"
           value={chrome.separator}
-          options={{ hatch: 'Stripes', line: 'Line', dotted: 'Dotted line', ruler: 'Ruler', none: 'Space only' }}
+          options={SEPARATORS}
           onChange={(separator) => setChrome('separator', { separator })}
         />
         <CheckField
