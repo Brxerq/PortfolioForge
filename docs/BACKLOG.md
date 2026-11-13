@@ -98,7 +98,9 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 
 - [ ] `AGENTS.md` current: `look.style` and every option, all section kinds, own colours, galleries, GIF limits,
       recipes (section kind, variant, style part option, theme, game, built-in picture).
-- [ ] Generated JSON Schema file for the config.
+- [x] Generated JSON Schema file for the config: `packages/schema/portfolio.config.schema.json`, written by
+      `pnpm gen:schema` (`scripts/config-schema.ts`), with each section kind's variants and content. Checked by
+      `tests/unit/config-json-schema.test.ts` (file up to date, every kind and style option present).
 - [x] `pnpm validate` errors name the path and the allowed values. Unknown keys now list the allowed keys
       (`explain` in `packages/schema/src/parse.ts`); a section content error says `sections[0].content`, not
       `content.(root)`. Checked by `config.test.ts` and `page.test.ts`.
