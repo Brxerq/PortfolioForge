@@ -1,0 +1,203 @@
+import { chmod } from 'node:fs/promises';
+import path from 'node:path';
+import { z } from 'zod';
+import { providers, type Provider, type ProviderSettings } from './ai/providers';
+import { KEY_OK } from './ai/providers/http';
+import { readJson } from './body';
+import { readText, writeAtomic } from './site-files';
+
+// The builder's local settings and the person's AI keys: one gitignored file in the repo root. Server only.
+// A key comes in once, to be saved. After that only this file's readers on the server see it: no route
+// returns it, and it is never logged or put in an error message.
+
+/** `.portfolioforge.local.json` in the repo root. Tests point PF_SETTINGS_FILE at a scratch file. */
+export const settingsFile = () =>
+  path.resolve(
+    /*turbopackIgnore: true*/ process.env.PF_SETTINGS_FILE ??
+      path.join(process.cwd(), '..', '..', '.portfolioforge.local.json')
+  );
+
+export const MODEL_OK = /^[\w.:-]{1,80}$/;
+
+const Stored = z.looseObject({
+  /** The provider in use. */
+  provider: z.string().optional(),
+  /** What each provider has saved, by provider id, so one vendor's key never goes to another. */
+  providers: z
+    .record(
+      z.string(),
+      z.looseObject({ key: z.string().optional(), model: z.string().optional(), baseUrl: z.string().optional() })
+    )
+    .default({}),
+  /** Where "Export" writes. Empty: the `export` folder in the repo root. */
+  exportDir: z.string().optional()
+});
+export type Settings = z.infer<typeof Stored>;
+
+/** The settings on disk. No file yet gives empty settings; a file that cannot be read or parsed throws. */
+export async function readSettings(): Promise<Settings> {
+  let text: string;
+  try {
+    text = await readText(settingsFile());
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { providers: {} };
+    throw error;
+  }
+  return Stored.parse(JSON.parse(text));
+}
+
+export async function writeSettings(settings: Settings): Promise<void> {
+  await writeAtomic(settingsFile(), JSON.stringify(settings, null, 2) + '\n');
+  // Keys are in it: on systems with file modes, only the owner may read it.
+  await chmod(settingsFile(), 0o600).catch(() => undefined);
+}
+
+/** The provider in use: the saved one while it is still on offer, else the first. */
+export const currentProvider = (s: Settings): Provider =>
+  providers().find((p) => p.id === s.provider) ?? providers()[0]!;
+
+/** What a provider's `status`, `listModels` and `ask` get: its own saved values, defaults filled in. */
+export const providerSettings = (s: Settings, p: Provider): ProviderSettings => {
+  const own = s.providers[p.id] ?? {};
+  return { key: own.key ?? '', model: own.model || p.defaultModel, baseUrl: own.baseUrl ?? '' };
+};
+
+/** The folder "Export" writes to. Tests point PF_EXPORT_DIR at a scratch folder. */
+export const exportDir = (s: Settings) =>
+  path.resolve(
+    /*turbopackIgnore: true*/ process.env.PF_EXPORT_DIR || s.exportDir || path.join(process.cwd(), '..', '..', 'export')
+  );
+
+export type PublicProvider = Pick<Provider, 'id' | 'label' | 'kind' | 'fields'> & {
+  model: string;
+  baseUrl: string;
+  /** The last 4 characters of the saved key, or '' (no key, or a key too short to show part of). */
+  keyLast4: string;
+  hasKey: boolean;
+  /** Whether a request can be sent now; if not, `message` says what is missing. */
+  ready: boolean;
+  message?: string;
+};
+
+/** What the browser may know: everything but the keys. `model`, `baseUrl` and `keyLast4` are the current provider's. */
+export type PublicSettings = {
+  provider: string;
+  model: string;
+  baseUrl: string;
+  keyLast4: string;
+  exportDir: string;
+  providers: PublicProvider[];
+};
+
+export function publicSettings(s: Settings): PublicSettings {
+  const list = providers().map((p): PublicProvider => {
+    const own = providerSettings(s, p);
+    return {
+      id: p.id,
+      label: p.label,
+      kind: p.kind,
+      fields: p.fields,
+      model: own.model,
+      baseUrl: own.baseUrl,
+      keyLast4: own.key.length >= 12 ? own.key.slice(-4) : '',
+      hasKey: !!own.key,
+      ...p.status(own)
+    };
+  });
+  const current = list.find((p) => p.id === currentProvider(s).id)!;
+  return {
+    provider: current.id,
+    model: current.model,
+    baseUrl: current.baseUrl,
+    keyLast4: current.keyLast4,
+    exportDir: exportDir(s),
+    providers: list
+  };
+}
+
+/**
+ * A save from the browser. `provider` picks the provider in use; `model`, `baseUrl` and `key` are saved for
+ * it. An empty or missing `key` keeps the saved one; `disconnect` removes it. An empty `model` or `baseUrl`
+ * goes back to the default.
+ */
+const Patch = z.strictObject({
+  provider: z.string().optional(),
+  model: z.union([z.literal(''), z.string().regex(MODEL_OK, 'Enter a model id')]).optional(),
+  baseUrl: z
+    .union([
+      z.literal(''),
+      z.url({ protocol: /^https$/, error: 'Use an https:// address' }).max(300),
+      // A model server on this computer.
+      z.string().regex(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/\S*)?$/)
+    ])
+    .optional(),
+  key: z
+    .union([z.literal(''), z.string().regex(KEY_OK, 'The key has a space or a character a key cannot have')])
+    .optional(),
+  disconnect: z.literal(true).optional(),
+  exportDir: z
+    .string()
+    .max(500)
+    // eslint-disable-next-line no-control-regex
+    .regex(/^[^\x00-\x1f]*$/)
+    .optional()
+});
+export type SettingsPatch = z.infer<typeof Patch>;
+
+/** The settings after a save, or why the save is refused. */
+export function applyPatch(
+  s: Settings,
+  raw: unknown
+): { ok: true; settings: Settings } | { ok: false; message: string } {
+  const parsed = Patch.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]!;
+    return { ok: false, message: `${first.path.join('.') || 'settings'}: ${first.message}` };
+  }
+  const patch = parsed.data;
+  const p = patch.provider === undefined ? currentProvider(s) : providers().find((x) => x.id === patch.provider);
+  if (!p) return { ok: false, message: 'Unknown provider' };
+  for (const field of ['key', 'baseUrl'] as const)
+    if (patch[field] && !p.fields.includes(field)) return { ok: false, message: `${p.label} takes no ${field}` };
+  const own = { ...s.providers[p.id] };
+  if (patch.model !== undefined) own.model = patch.model || undefined;
+  if (patch.baseUrl !== undefined) own.baseUrl = patch.baseUrl || undefined;
+  if (patch.key) own.key = patch.key;
+  if (patch.disconnect) own.key = undefined;
+  return {
+    ok: true,
+    settings: {
+      ...s,
+      provider: p.id,
+      providers: { ...s.providers, [p.id]: own },
+      exportDir: patch.exportDir === undefined ? s.exportDir : patch.exportDir || undefined
+    }
+  };
+}
+
+const MAX_BYTES = 10_000;
+const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+
+/** GET and PUT /api/settings, after the local-only guard. Every reply is `PublicSettings` or `{ error }`. */
+export async function handleSettings(req: Request): Promise<Response> {
+  let settings: Settings;
+  try {
+    settings = await readSettings();
+  } catch {
+    return send(
+      { error: `The settings file ${path.basename(settingsFile())} could not be read. Fix or delete it.` },
+      500
+    );
+  }
+  if (req.method === 'GET') return send(publicSettings(settings));
+  const body = await readJson(req, MAX_BYTES);
+  if ('refused' in body) return body.refused;
+  const next = applyPatch(settings, body.value);
+  if (!next.ok) return send({ error: next.message }, 400);
+  try {
+    await writeSettings(next.settings);
+  } catch {
+    return send({ error: `The settings file ${path.basename(settingsFile())} could not be written.` }, 500);
+  }
+  return send(publicSettings(next.settings));
+}

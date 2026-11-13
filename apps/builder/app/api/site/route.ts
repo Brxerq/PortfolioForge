@@ -1,6 +1,7 @@
 import { access, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { serializeConfig } from '@portfolioforge/schema';
+import { readJson } from '../../../lib/body';
 import { check, pruneAssets } from '../../../lib/check';
 import { refuse } from '../../../lib/guard';
 import { configFile, NAME, readText, siteDir, uploadsDir, writeAtomic } from '../../../lib/site-files';
@@ -17,8 +18,13 @@ export async function GET(req: Request) {
   let text: string;
   try {
     text = await readText(configFile());
-  } catch {
-    return send({ error: 'No saved config yet' }, 404);
+  } catch (error) {
+    // Only a missing file means "nothing saved yet". Any other failure is said as it is, so the builder
+    // does not take a site it could not read for an empty one.
+    const { code, message } = error as NodeJS.ErrnoException;
+    return code === 'ENOENT'
+      ? send({ error: 'No saved config yet' }, 404)
+      : send({ error: `The saved config could not be read. ${message}` }, 500);
   }
   let raw: unknown;
   try {
@@ -34,15 +40,9 @@ export async function GET(req: Request) {
 export async function PUT(req: Request) {
   const no = refuse(req);
   if (no) return no;
-  const text = await req.text();
-  if (text.length > MAX_BYTES) return send({ error: 'Too large' }, 413);
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return send({ error: 'Not valid JSON' }, 400);
-  }
-  const { config, issues } = check(raw);
+  const body = await readJson(req, MAX_BYTES);
+  if ('refused' in body) return body.refused;
+  const { config, issues } = check(body.value);
   if (!config) return send({ issues }, 422);
   const pruned = pruneAssets(config);
   const missing: string[] = [];

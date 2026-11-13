@@ -36,8 +36,9 @@ export function writeAtomic(file: string, data: string | Uint8Array): Promise<vo
   const run = queue.then(async () => {
     await mkdir(path.dirname(file), { recursive: true });
     const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
-    await writeFile(tmp, data);
     try {
+      // A write that fails half way (disk full) must not leave the side file behind either.
+      await writeFile(tmp, data);
       await busyRetry(() => rename(tmp, file));
     } catch (error) {
       await rm(tmp, { force: true });

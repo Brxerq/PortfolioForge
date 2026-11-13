@@ -17,4 +17,11 @@ describe('writeAtomic', () => {
     expect(texts).toContain(readFileSync(file, 'utf8'));
     expect(readdirSync(dir)).toEqual(['portfolio.config.json']);
   });
+
+  it('a write that fails leaves no side file', async () => {
+    dir = mkdtempSync(path.join(tmpdir(), 'pf-write-'));
+    // Data `writeFile` refuses: the side file is opened, then the write throws.
+    await expect(writeAtomic(path.join(dir, 'a.json'), 5 as unknown as string)).rejects.toThrow();
+    expect(readdirSync(dir)).toEqual([]);
+  });
 });
