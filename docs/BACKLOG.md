@@ -258,7 +258,10 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - [x] First paint of a built page said "Motion is off" before the page knew the motion setting. Now it shows
       the help text, and a moving game shows Play only once motion is known to be allowed.
 - [x] Spark catcher: the ◀ ▶ buttons worked by pointer only. Enter or Space on a focused button now moves one
-      step (seen in a browser: 0.42, 0.52, 0.62). One e2e line checks it.
+      step (seen in a browser: 0.42, 0.52, 0.62). The e2e line checks focus and no error only; the move
+      itself was proven by the browser probe.
+- [x] Every hero variant (`centered`, `split`, `editorial`, `classic`) with a game, Forge, at 390 and 1440: no
+      overflow, axe clean, no errors. Preview and built page of the same config: same height and sections.
 - [x] Built site with Forge (cobalt), hero `split`, game `orbit` and pack pictures: 1440 and 390, light and
       dark, axe clean, no outside requests, buttons styled, Play by Enter works.
 - Note: `pnpm check:demo-data` skips with "no .private-denylist.txt" in a fresh worktree; the denylist is
