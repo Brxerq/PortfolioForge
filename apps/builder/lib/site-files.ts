@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /** The site folder this builder writes to. Tests point PF_SITE_DIR at a temp folder. */
@@ -13,12 +13,24 @@ export const NAME = /^[a-f0-9]{16}\.(webp|png|jpg|gif)$/;
 export const hashName = (bytes: Uint8Array, ext: string) =>
   `${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.${ext}`;
 
+// One write at a time: on Windows two renames onto the same file at once fail with EPERM.
+let queue: Promise<unknown> = Promise.resolve();
+
 /** Write to a side file, then rename, so a crash never leaves half a file. */
-export async function writeAtomic(file: string, data: string | Uint8Array) {
-  await mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
-  await writeFile(tmp, data);
-  await rename(tmp, file);
+export function writeAtomic(file: string, data: string | Uint8Array): Promise<void> {
+  const run = queue.then(async () => {
+    await mkdir(path.dirname(file), { recursive: true });
+    const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
+    await writeFile(tmp, data);
+    try {
+      await rename(tmp, file);
+    } catch (error) {
+      await rm(tmp, { force: true });
+      throw error;
+    }
+  });
+  queue = run.catch(() => undefined);
+  return run;
 }
 
 export const readText = (file: string) => readFile(file, 'utf8');
