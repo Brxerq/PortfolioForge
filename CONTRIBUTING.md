@@ -50,10 +50,7 @@ pnpm test:e2e
 
 ## Add a theme
 
-1. Run `pnpm new:theme <id>`, with an id from `THEME_IDS` in `packages/schema/src/config.ts` (`terminal`, `forge`, `paper` or `studio`). It writes `packages/themes/src/<id>/theme.ts` and adds the theme to `themes` in `packages/themes/src/index.ts`.
-2. Change its palettes. Each palette sets every colour token for light and dark. `packages/themes/src/themes.test.ts` checks that each one defines every token and passes the contrast rules in `docs/tokens.md`.
-3. Add what the theme needs, as described in `packages/themes/src/types.ts`: more palettes and font pairs, `defaults`, `css`, a `Shell` (its own nav, footer and dock) and `customPalette` for own colours. Scope its CSS to `html[data-theme='<id>']`, like Classic in `packages/themes/src/themes.css`.
-4. Set `look.theme` to the id in a test config and look at it in light and dark mode, on desktop and phone.
+See "Add a theme" in `AGENTS.md`.
 
 ## The demo-data check
 

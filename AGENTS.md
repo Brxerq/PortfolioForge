@@ -80,6 +80,7 @@ pnpm test:e2e
 4. If a field name reads badly in the builder form, add a label in `apps/builder/lib/labels.ts`. A field with a pattern needs a hint there.
 5. Add the kind to the "Section kinds" list in this file (`tests/unit/docs.test.ts` checks it).
 6. Run `pnpm gen:schema` again, then the checks above.
+7. Look at it: run `pnpm dev:builder`, add the section with "Add a section", and check it in light and dark mode, on desktop and phone width. Do not click "Save to site" unless the person asks: it writes `apps/site`.
 
 Proof: `packages/sections/src/sections.test.ts` checks the defaults against the schema, renders every variant and checks the token rule. `apps/builder/lib/labels.test.ts` checks the form labels. `tests/unit/config-json-schema.test.ts` checks that the JSON Schema is current. `packages/schema/src/config.test.ts` checks that older files load.
 
@@ -88,6 +89,7 @@ Proof: `packages/sections/src/sections.test.ts` checks the defaults against the 
 1. Add `packages/sections/src/<kind>/variants/<name>.tsx`. Copy the shape of that kind's `variants/classic.tsx`: a default export that takes `VariantProps<...Content>`.
 2. Add one line to `variants` in `packages/sections/src/<kind>/index.ts`, for example `compact: { label: 'Compact', Component: Compact }`.
 3. Run `pnpm gen:schema`. No schema version change: a variant is not part of the schema.
+4. Look at it in the builder (`pnpm dev:builder`): pick the variant in the section's "Layout" list, light and dark, desktop and phone.
 
 Proof: `packages/sections/src/sections.test.ts` renders every variant and checks the token rule.
 
@@ -99,7 +101,14 @@ Proof: `packages/sections/src/sections.test.ts` renders every variant and checks
 
 Proof: `packages/themes/src/classic/style-parts.test.ts` fails for any option without a rule. Look at it in light and dark mode.
 
-**Add a theme**: see "Add a theme" in `CONTRIBUTING.md`.
+**Add a theme** (`<id>` must already be in `THEME_IDS` in `packages/schema/src/config.ts`: `terminal`, `forge`, `paper` or `studio`; a new id is a schema change):
+
+1. Run `pnpm new:theme <id>`. It writes `packages/themes/src/<id>/theme.ts`, starting from Classic's colours, and adds the theme to `themes` in `packages/themes/src/index.ts`.
+2. Change its palettes. Each palette sets every colour token for light and dark.
+3. Add what the theme needs, as described in `packages/themes/src/types.ts`: more palettes and font pairs, `defaults`, `css`, a `Shell` (its own nav, footer and dock) and `customPalette` for own colours. Scope its CSS to `html[data-theme='<id>']`, like Classic in `packages/themes/src/themes.css`.
+4. Set `look.theme` to the id in a test config and look at it in light and dark mode, on desktop and phone.
+
+Proof: `packages/themes/src/themes.test.ts` checks that every palette defines every token and passes the contrast rules in `docs/tokens.md`.
 
 **Add a built-in picture** (for example a cover):
 
