@@ -725,3 +725,29 @@ svg.lucide {
   background: var(--bg);
   cursor: pointer;
 }
+
+/* ---------- AI helper ---------- */
+.pf-ai-settings,
+.pf-ai-proposal {
+  display: grid;
+  gap: var(--space-3);
+}
+.pf-ai-settings {
+  padding-block-start: var(--space-3);
+}
+details:has(> .pf-ai-settings) summary {
+  font-weight: 500;
+  cursor: pointer;
+}
+/* A proposal lists paths and values of any length: they wrap, never widen the pane. */
+.pf-ai-changes {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+.pf-ai-changes del {
+  color: var(--fg-muted);
+}

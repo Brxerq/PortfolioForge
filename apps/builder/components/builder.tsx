@@ -10,6 +10,7 @@ import {
   Plus,
   Redo2,
   Smartphone,
+  Sparkles,
   Undo2,
   Upload,
   UserRound,
@@ -25,17 +26,20 @@ import type { FromPreview, ToPreview } from '../lib/messages';
 import { loadFromSite, saveToSite } from '../lib/site-api';
 import { useBuilder, type SaveState, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
+import { AiHelper, AiSectionEdit } from './ai';
 import { DesignForm } from './design-form';
 import { ModeSwitch } from './mode-switch';
 import { SchemaForm } from './schema-form';
 import { Wizard } from './wizard';
 
-type Selection = { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'section'; id: string };
+type Selection =
+  { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'ai' } | { step: 'section'; id: string };
 type Tab = 'steps' | 'preview' | 'edit';
 const PAGE_STEPS: [Exclude<Selection['step'], 'section'>, string, LucideIcon][] = [
   ['profile', 'Profile', UserRound],
   ['site', 'Site', Globe],
-  ['design', 'Design', Palette]
+  ['design', 'Design', Palette],
+  ['ai', 'AI helper', Sparkles]
 ];
 type Device = 'desktop' | 'phone';
 
@@ -202,6 +206,8 @@ export function Builder() {
       <section className="pf-pane pf-inspector" aria-label="Editor">
         {selection.step === 'design' ? (
           <DesignForm config={config} store={store} />
+        ) : selection.step === 'ai' ? (
+          <AiHelper />
         ) : selection.step === 'site' ? (
           <div className="pf-form">
             <h2>Site</h2>
@@ -523,6 +529,8 @@ function SectionInspector({
   onRemoved: () => void;
   onDuplicated: (copy: string) => void;
 }) {
+  // The section whose Ask AI box is open: picking another section closes it.
+  const [aiFor, setAiFor] = useState<string | null>(null);
   const index = config.sections.findIndex((s) => s.id === id);
   const section = config.sections[index];
   if (!section) return <p>Select a section in the preview or in the list.</p>;
@@ -535,6 +543,20 @@ function SectionInspector({
   return (
     <div className="pf-form">
       <h2>{label}</h2>
+      {def && (
+        <div className="pf-actions">
+          <button
+            type="button"
+            className="pf-button"
+            aria-expanded={aiFor === id}
+            onClick={() => setAiFor(aiFor === id ? null : id)}
+          >
+            <Sparkles aria-hidden />
+            Ask AI
+          </button>
+        </div>
+      )}
+      {def && aiFor === id && <AiSectionEdit sectionId={id} onClose={() => setAiFor(null)} />}
       <CheckField
         label="Show on page"
         checked={section.enabled}
