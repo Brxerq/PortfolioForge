@@ -165,28 +165,33 @@ export function ScoreboardDock() {
         <ThemeRow key={theme.title} index={index} current={index === 0} />
       ))}
 
-      <span className={styles.sub} aria-hidden>
-        Colours
-      </span>
-      <Flaps text={shownName} cells={NAME_CELLS} />
-      <span className={styles.tiles} role="group" aria-label="Colours" onMouseLeave={() => setHover(null)}>
-        {OPTIONS.map((option, index) => (
-          <button
-            key={option.id}
-            type="button"
-            className={styles.tile}
-            aria-label={option.name}
-            aria-pressed={option.id === active}
-            onMouseEnter={() => setHover(option.id)}
-            onFocus={() => setHover(option.id)}
-            onBlur={() => setHover(null)}
-            onClick={(event) => choose(event, option.id)}
-          >
-            {/* key: a new pick restarts the flip. */}
-            <Shirt key={option.id === active ? 'on' : 'off'} option={option} no={index + 1} />
-          </button>
-        ))}
-      </span>
+      {/* Own colours have no tile, so a visitor's pick could not come back to them. */}
+      {active === 'custom' ? null : (
+        <>
+          <span className={styles.sub} aria-hidden>
+            Colours
+          </span>
+          <Flaps text={shownName} cells={NAME_CELLS} />
+          <span className={styles.tiles} role="group" aria-label="Colours" onMouseLeave={() => setHover(null)}>
+            {OPTIONS.map((option, index) => (
+              <button
+                key={option.id}
+                type="button"
+                className={styles.tile}
+                aria-label={option.name}
+                aria-pressed={option.id === active}
+                onMouseEnter={() => setHover(option.id)}
+                onFocus={() => setHover(option.id)}
+                onBlur={() => setHover(null)}
+                onClick={(event) => choose(event, option.id)}
+              >
+                {/* key: a new pick restarts the flip. */}
+                <Shirt key={option.id === active ? 'on' : 'off'} option={option} no={index + 1} />
+              </button>
+            ))}
+          </span>
+        </>
+      )}
     </nav>
   );
 }

@@ -62,6 +62,8 @@ export function PaletteSwitch({ className, framed = true }: { className?: string
   );
   // The row shows twice (the dock and the social links), so each gets its own radio group.
   const name = useId();
+  // The owner's own colours have no swatch here: a visitor's pick could never come back to them.
+  if (active === 'custom') return null;
 
   const choose = (id: string, event?: MouseEvent<HTMLElement>) => {
     if (id === active) return;

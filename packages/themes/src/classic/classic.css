@@ -1216,18 +1216,26 @@ html:not([data-button-hover='sheen']) [data-classic] .pf-btn::after {
 html[data-card='bordered'] [data-classic] [data-slot='panel'] {
   margin: 0.75rem 0.5rem;
   border: 1.5px solid color-mix(in oklab, var(--colors-accent-400) 45%, var(--line));
-  border-radius: 0.75rem;
+  border-radius: var(--pf-r-xl, 0.75rem);
 }
 html[data-card='shadow'] [data-classic] [data-slot='panel'] {
   border-color: transparent;
-  border-radius: 0.75rem;
+  border-radius: var(--pf-r-xl, 0.75rem);
   background: var(--background);
   box-shadow: 0 0.75rem 2rem -1rem rgb(0 0 0 / 0.45);
 }
+/* A black shadow vanishes on a dark page: there the card is lifted by a lighter fill and a faint edge instead. */
+html.dark[data-card='shadow'] [data-classic] [data-slot='panel'] {
+  background: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent),
+    0 1rem 2.5rem -1rem rgb(0 0 0 / 0.9);
+}
 html[data-card='glass'] [data-classic] [data-slot='panel'] {
   border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--background) 60%, transparent);
+  border-radius: var(--pf-r-xl, 0.75rem);
+  background: color-mix(in srgb, var(--foreground) 4%, color-mix(in srgb, var(--background) 60%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 10%, transparent);
   backdrop-filter: blur(8px);
 }
 html[data-card='plain'] [data-classic] [data-slot='panel'] {
@@ -1252,6 +1260,10 @@ html[data-tag='solid'] [data-classic] [data-slot='tag'] {
   background: var(--foreground);
   border-color: transparent;
   box-shadow: none;
+}
+/* Skill icons are muted grey, which is too faint on a solid tag. */
+html[data-tag='solid'] [data-classic] [data-slot='tag'] svg {
+  color: inherit;
 }
 html[data-tag='plain'] [data-classic] [data-slot='tag'] {
   padding-inline: 0;
@@ -1406,6 +1418,22 @@ html[data-pointer='trail'] [data-classic] {
   --pointer-trail: 1;
 }
 
+/* Corner radius (look.radius) for everything drawn with rounded-md, -lg and -xl: pictures, inputs, menus, chips. */
+html[data-radius='sharp'] [data-classic] {
+  --pf-r-md: 0;
+  --pf-r-lg: 0;
+  --pf-r-xl: 0;
+}
+html[data-radius='round'] [data-classic] {
+  --pf-r-md: 0.625rem;
+  --pf-r-lg: 0.875rem;
+  --pf-r-xl: 1.125rem;
+}
+html[data-radius='pill'] [data-classic] {
+  --pf-r-md: 999px;
+  --pf-r-lg: 1.25rem;
+  --pf-r-xl: 1.5rem;
+}
 /* Corner radius (look.radius). "soft" is Classic's own rounded-md. :where keeps the part styles above in charge. */
 html[data-radius='sharp'] [data-classic] :where(.pf-btn, [data-slot='tag'], .prism) {
   border-radius: 0;

@@ -324,3 +324,36 @@ test('font and width change the page, and the Site step and social links are edi
   await expect(preview(page).locator('section#custom')).toBeAttached();
   await expect(preview(page).getByText('Write your own text here.')).toBeAttached();
 });
+
+test('an unset optional choice shows None, not the first option', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByLabel('Add a section').selectOption({ label: 'Services' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await showPane(page, isMobile, 'Edit');
+  const items = page.getByRole('group', { name: 'Items' });
+  await items.locator('summary').first().click();
+  const icon = items.getByLabel('Icon').first();
+  await icon.selectOption('');
+  await expect(icon).toHaveValue('');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+});
+
+test('gallery lightbox: arrow keys move, Esc closes, focus goes back', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard test');
+  await open(page);
+  await page.getByLabel('Add a section').selectOption({ label: 'Gallery' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  const frame = preview(page);
+  const second = frame.getByRole('button', { name: /Open picture 2 of 3/ });
+  await second.click();
+  const dialog = frame.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('2 / 3')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog.getByText('3 / 3')).toBeVisible();
+  await expect(dialog.getByText('Shop front')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(second).toBeFocused();
+});

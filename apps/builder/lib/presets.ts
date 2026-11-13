@@ -11,6 +11,7 @@ export type Preset = {
   look: Partial<Omit<Look, 'theme'>>;
   grid: Partial<Grid>;
   chrome: Partial<Chrome>;
+  pointer?: PortfolioConfig['decor']['pointer']['variant'];
 };
 
 export const PRESETS: Preset[] = [
@@ -113,11 +114,19 @@ export const PRESETS: Preset[] = [
   }
 ];
 
+/**
+ * Every part a preset owns starts from the Original look, so nothing from the last preset or a hand edit stays.
+ * Mode, width, content and pictures are the user's and are kept.
+ */
 export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
   return {
     ...c,
-    look: { ...c.look, ...p.look },
-    decor: { ...c.decor, grid: { ...c.decor.grid, ...p.grid } },
-    chrome: { ...c.chrome, ...p.chrome }
+    look: { ...c.look, radius: 'soft', density: 'comfortable', motion: 'subtle', ...p.look, style: p.look.style ?? {} },
+    decor: {
+      ...c.decor,
+      grid: { ...c.decor.grid, variant: 'none', ...p.grid },
+      pointer: { ...c.decor.pointer, variant: p.pointer ?? 'none' }
+    },
+    chrome: { ...c.chrome, separator: 'hatch', ...p.chrome }
   };
 }

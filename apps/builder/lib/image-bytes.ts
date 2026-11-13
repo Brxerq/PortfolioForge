@@ -77,3 +77,53 @@ export function inspectImage(b: Uint8Array): ImageInfo | null {
   if (!info || !info.width || !info.height || info.width > MAX_SIDE || info.height > MAX_SIDE) return null;
   return info;
 }
+
+/**
+ * A GIF without its comment blocks and without application blocks other than the loop count, which is what
+ * keeps an animation moving. Frames and timing stay byte for byte. Returns null for a GIF that does not parse.
+ */
+export function stripGifMeta(b: Uint8Array): Uint8Array | null {
+  if (b.length < 13 || !isGif(b)) return null;
+  const tableSize = (packed: number) => (packed & 0x80 ? 3 * 2 ** ((packed & 7) + 1) : 0);
+  const keep: Uint8Array[] = [];
+  let at = 13 + tableSize(b[10]!);
+  keep.push(b.subarray(0, at));
+  /** The end of a run of sub-blocks that starts at `from`. */
+  const subBlocks = (from: number) => {
+    let i = from;
+    while (i < b.length && b[i] !== 0) i += 1 + b[i]!;
+    return i < b.length ? i + 1 : -1;
+  };
+  while (at < b.length) {
+    const start = at;
+    const kind = b[at]!;
+    if (kind === 0x3b) {
+      keep.push(b.subarray(at, at + 1));
+      return concat(keep);
+    }
+    if (kind === 0x2c) {
+      if (at + 10 > b.length) return null;
+      at = subBlocks(at + 10 + tableSize(b[at + 9]!) + 1);
+      if (at < 0) return null;
+      keep.push(b.subarray(start, at));
+    } else if (kind === 0x21) {
+      const label = b[at + 1];
+      at = subBlocks(at + 2);
+      if (at < 0) return null;
+      const app = label === 0xff ? ascii(b, start + 3, 11) : '';
+      const drop = label === 0xfe || (label === 0xff && app !== 'NETSCAPE2.0' && app !== 'ANIMEXTS1.0');
+      if (!drop) keep.push(b.subarray(start, at));
+    } else return null;
+  }
+  return null;
+}
+
+function concat(parts: Uint8Array[]) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}

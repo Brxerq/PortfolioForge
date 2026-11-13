@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import { isSafeHref, parseConfig, serializeConfig, type PortfolioConfig } from './index';
+import { isRealDate, isSafeHref, parseConfig, serializeConfig, type PortfolioConfig } from './index';
 
 const clone = (): PortfolioConfig => structuredClone(demoConfig);
 
@@ -141,4 +141,11 @@ describe('schema version 2', () => {
     const r = parseConfig(c);
     expect(!r.ok && r.issues.map((i) => i.path)).toContain('site.logo.asset');
   });
+});
+
+describe('isRealDate', () => {
+  it.each(['2026-01', '2026-12', '2024-02-29', '2026-01-31'])('accepts %s', (d) => expect(isRealDate(d)).toBe(true));
+  it.each(['2026-13', '2026-00', '2025-02-29', '2026-04-31', '2026-01-00'])('rejects %s', (d) =>
+    expect(isRealDate(d)).toBe(false)
+  );
 });

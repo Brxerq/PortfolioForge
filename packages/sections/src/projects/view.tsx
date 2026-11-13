@@ -1,8 +1,18 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowUpRightIcon, BoxIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon, XIcon } from 'lucide-react';
-import { cn, IconTile, Panel, PanelHeading, ShowMore, Tag, Tooltip } from '@portfolioforge/themes/classic';
+import { ArrowUpRightIcon, BoxIcon, ChevronsUpDownIcon } from 'lucide-react';
+import {
+  cn,
+  IconTile,
+  Lightbox,
+  Panel,
+  PanelHeading,
+  ShowMore,
+  Tag,
+  Tooltip,
+  type LightboxOpen
+} from '@portfolioforge/themes/classic';
 import type { ProjectItemData } from './schema';
 
 const MAX = 5;
@@ -262,18 +272,9 @@ function ProjectItem({
   );
 }
 
-const ROUND =
-  'flex size-9 items-center justify-center rounded-full border border-line bg-background text-foreground hover:bg-muted';
-
-/** Small pictures in a row. A click opens one large, in a dialog of the browser: Esc closes it. */
+/** Small pictures in a row. A click opens one large in the shared lightbox. */
 function Gallery({ title, shots }: { title: string; shots: Shot[] }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  /** The small picture that opened the dialog. The focus goes back to it. */
-  const opener = useRef<HTMLButtonElement | null>(null);
-  const [at, setAt] = useState(0);
-  const many = shots.length > 1;
-  const move = (by: number) => setAt((i) => (i + by + shots.length) % shots.length);
-
+  const [open, setOpen] = useState<LightboxOpen | null>(null);
   return (
     // One box: the dialog must not take the spacing between the blocks of the row text.
     <div>
@@ -284,52 +285,15 @@ function Gallery({ title, shots }: { title: string; shots: Shot[] }) {
               type="button"
               className="size-16 overflow-hidden rounded-md border border-line"
               aria-label={`Open picture ${i + 1} of ${shots.length} of ${title}`}
-              onClick={(event) => {
-                opener.current = event.currentTarget;
-                setAt(i);
-                dialog.current?.showModal();
-              }}
+              aria-haspopup="dialog"
+              onClick={(event) => setOpen({ index: i, from: event.currentTarget })}
             >
               {shot.thumb}
             </button>
           </li>
         ))}
       </ul>
-
-      <dialog
-        ref={dialog}
-        className="m-auto max-h-[95vh] max-w-[95vw] bg-transparent p-0 backdrop:bg-background/90"
-        aria-label={`Pictures of ${title}`}
-        // Not every browser puts the focus on a button at a click, so it cannot find the way back alone.
-        onClose={() => opener.current?.focus()}
-        onKeyDown={(event) => {
-          if (!many) return;
-          if (event.key === 'ArrowLeft') move(-1);
-          if (event.key === 'ArrowRight') move(1);
-        }}
-      >
-        <div className="flex flex-col items-center gap-3">
-          {shots[at]?.full}
-          <div className="flex items-center gap-2">
-            {many ? (
-              <>
-                <button type="button" className={ROUND} aria-label="Previous picture" onClick={() => move(-1)}>
-                  <ChevronLeftIcon className="size-4" />
-                </button>
-                <p className="font-mono text-xs text-muted-foreground" aria-live="polite">
-                  {at + 1} / {shots.length}
-                </p>
-                <button type="button" className={ROUND} aria-label="Next picture" onClick={() => move(1)}>
-                  <ChevronRightIcon className="size-4" />
-                </button>
-              </>
-            ) : null}
-            <button type="button" className={ROUND} aria-label="Close" onClick={() => dialog.current?.close()}>
-              <XIcon className="size-4" />
-            </button>
-          </div>
-        </div>
-      </dialog>
+      <Lightbox label={`Pictures of ${title}`} shots={shots} open={open} onClose={() => setOpen(null)} />
     </div>
   );
 }

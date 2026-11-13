@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { refuse } from './guard';
-import { GIF_TOO_BIG, MAX_BYTES, gifProblem, inspectImage, isGif } from './image-bytes';
+import { GIF_TOO_BIG, MAX_BYTES, gifProblem, inspectImage, isGif, stripGifMeta } from './image-bytes';
 
 const bytes = (...parts: (number[] | string)[]) =>
   Uint8Array.from(parts.flatMap((p) => (typeof p === 'string' ? [...p].map((c) => c.charCodeAt(0)) : p)));
@@ -84,5 +84,30 @@ describe('refuse', () => {
     expect(refuse(req('localhost:3200', { method: 'PUT' }))?.status).toBe(403);
     expect(refuse(req('localhost:3200', { method: 'PUT', origin: 'http://evil.example.com' }))?.status).toBe(403);
     expect(refuse(req('localhost:3200', { method: 'PUT', origin: 'http://localhost:3200' }))).toBeNull();
+  });
+});
+
+describe('stripGifMeta', () => {
+  // 1x1 GIF: header, screen with a 2-colour table, a comment, an app block, the loop block, one frame, trailer.
+  const head = bytes('GIF89a', [1, 0, 1, 0, 0x80, 0, 0], [0, 0, 0, 255, 255, 255]);
+  const comment = bytes([0x21, 0xfe, 5], 'hello', [0]);
+  const xmp = bytes([0x21, 0xff, 11], 'XMP DataXMP', [3, 1, 2, 3, 0]);
+  const loop = bytes([0x21, 0xff, 11], 'NETSCAPE2.0', [3, 1, 0, 0, 0]);
+  const gce = bytes([0x21, 0xf9, 4, 0, 10, 0, 0, 0]);
+  const frame = bytes([0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 0x01, 0]);
+  const end = bytes([0x3b]);
+  const join = (...p: Uint8Array[]) => Uint8Array.from(p.flatMap((x) => [...x]));
+
+  it('drops comments and app blocks but keeps the loop count and frames', () => {
+    expect(stripGifMeta(join(head, comment, xmp, loop, gce, frame, end))).toEqual(join(head, loop, gce, frame, end));
+  });
+
+  it('leaves a clean GIF byte for byte', () => {
+    const clean = join(head, loop, gce, frame, end);
+    expect(stripGifMeta(clean)).toEqual(clean);
+  });
+
+  it('refuses a cut-off GIF', () => {
+    expect(stripGifMeta(join(head, gce, frame.subarray(0, 8)))).toBeNull();
   });
 });

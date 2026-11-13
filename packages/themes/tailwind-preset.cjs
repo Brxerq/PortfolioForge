@@ -113,6 +113,12 @@ module.exports = {
       },
       fontSize: {
         body: ['1.125rem', { lineHeight: '1.75rem' }]
+      },
+      // Follows look.radius (classic.css sets --pf-r-* per data-radius); the fallbacks are Tailwind's own sizes.
+      borderRadius: {
+        md: 'var(--pf-r-md, 0.375rem)',
+        lg: 'var(--pf-r-lg, 0.5rem)',
+        xl: 'var(--pf-r-xl, 0.75rem)'
       }
     }
   },

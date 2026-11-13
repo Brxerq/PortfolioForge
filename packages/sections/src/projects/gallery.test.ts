@@ -43,8 +43,8 @@ describe('project gallery', () => {
     expect(html).toContain('aria-label="Next picture"');
   });
 
-  it('draws nothing without pictures, or for a picture that does not exist', () => {
+  it('draws nothing without pictures, and refuses a picture that does not exist', () => {
     expect(render()).not.toContain('<dialog');
-    expect(render([{ asset: 'not-there' }])).not.toContain('<dialog');
+    expect(() => render([{ asset: 'not-there' }])).toThrow('sections[0].content.items[0].gallery[0].asset');
   });
 });

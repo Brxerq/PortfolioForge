@@ -14,3 +14,15 @@ describe('Classic draws every look.style option', () => {
     });
   }
 });
+
+// Corners reach everything Tailwind rounds (pictures, inputs, menus), not only buttons and tags.
+describe('Classic corners', () => {
+  it.each(['sharp', 'round', 'pill'])('%s sets the rounded-md, -lg and -xl sizes', (radius) => {
+    const block = css.split(`html[data-radius='${radius}'] [data-classic] {`)[1]?.split('}')[0] ?? '';
+    for (const size of ['md', 'lg', 'xl']) expect(block).toContain(`--pf-r-${size}:`);
+  });
+  it('the Tailwind preset reads them', () => {
+    const preset = readFileSync(fileURLToPath(new URL('../../tailwind-preset.cjs', import.meta.url)), 'utf8');
+    for (const size of ['md', 'lg', 'xl']) expect(preset).toContain(`var(--pf-r-${size},`);
+  });
+});

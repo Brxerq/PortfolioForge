@@ -131,7 +131,16 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
       />
     );
   if (s.enum)
-    return <SelectField label={label} options={s.enum} value={String(value ?? s.enum[0])} onChange={onChange} />;
+    return (
+      <SelectField
+        label={label}
+        options={s.enum}
+        // An optional choice can be unset: show that as "None", not as the first option.
+        value={value === undefined ? (required ? String(s.enum[0]) : '') : String(value)}
+        optional={!required}
+        onChange={(v) => onChange(v === '' ? undefined : v)}
+      />
+    );
   switch (s.type) {
     case 'boolean':
       return <CheckField label={label} checked={value === true} onChange={onChange} />;
@@ -217,11 +226,13 @@ function SelectField({
   label,
   options,
   value,
+  optional,
   onChange
 }: {
   label: string;
   options: string[];
   value: string;
+  optional?: boolean;
   onChange: (v: string) => void;
 }) {
   const id = useId();
@@ -229,6 +240,7 @@ function SelectField({
     <div className="pf-field">
       <label htmlFor={id}>{label}</label>
       <select id={id} className="pf-select" value={value} onChange={(e) => onChange(e.target.value)}>
+        {optional && <option value="">None</option>}
         {options.map((o) => (
           <option key={o} value={o}>
             {labelFor(o)}

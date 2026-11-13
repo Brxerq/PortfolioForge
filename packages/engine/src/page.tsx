@@ -70,7 +70,27 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
           .map((id) => `builtin:${id}`)
           .join(', ')}`
       });
+  // Pictures inside sections (covers, logos, galleries): the schema cannot see into section content.
+  config.sections.forEach((s, i) =>
+    eachPicture(s.content, `sections[${i}].content`, (id, path) => {
+      if (id.startsWith('builtin:') ? !(id.slice(8) in BUILTINS) : !(id in config.assets))
+        issues.push({
+          path,
+          message: id.startsWith('builtin:') ? `No built-in picture "${id}"` : `Unknown asset "${id}"`
+        });
+    })
+  );
   return [...issues, ...prepareSections(config, registry).issues];
+}
+
+/** Calls `visit` for every `{ asset: id }` in a value, with the path to its `asset` key. */
+function eachPicture(value: unknown, path: string, visit: (id: string, path: string) => void) {
+  if (Array.isArray(value)) value.forEach((v, i) => eachPicture(v, `${path}[${i}]`, visit));
+  else if (value && typeof value === 'object')
+    for (const [k, v] of Object.entries(value)) {
+      if (k === 'asset' && typeof v === 'string') visit(v, `${path}.asset`);
+      else eachPicture(v, `${path}.${k}`, visit);
+    }
 }
 
 export class ConfigError extends Error {

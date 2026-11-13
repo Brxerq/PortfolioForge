@@ -37,3 +37,12 @@ export type ImageRef = z.infer<typeof ImageRef>;
 export const Slug = z
   .string()
   .regex(/^[a-z][a-z0-9-]{0,47}$/, { message: 'Use lowercase letters, numbers and dashes' });
+
+/** True for a real calendar date written as YYYY-MM or YYYY-MM-DD: no month 13, no 31 February. */
+export function isRealDate(value: string): boolean {
+  const [y, m, d] = value.split('-').map(Number);
+  if (!y || !m || m > 12) return false;
+  if (d === undefined) return true;
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}

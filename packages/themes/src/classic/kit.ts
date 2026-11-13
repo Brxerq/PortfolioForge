@@ -6,6 +6,7 @@ export { FlipSentences } from './flip-sentences';
 export { GLOBE_SIZE, useGlobe, type GlobePlace } from './globe';
 export { IconTile } from './icon-tile';
 export { IntroItem, IntroItemContent, IntroItemIcon, IntroItemLink } from './intro-item';
+export { Lightbox, type LightboxOpen, type LightboxShot } from './lightbox';
 export { LinkRow } from './link-row';
 export { LocalTime } from './local-time';
 export { PaletteSwitch } from './palette-switch';

@@ -32,6 +32,18 @@ describe('renderIssues', () => {
     expect(paths(c)).toEqual([]);
   });
 
+  it('reports a missing picture inside a section', () => {
+    const c = structuredClone(demoConfig);
+    const i = c.sections.findIndex((s) => s.kind === 'projects');
+    const content = c.sections[i]!.content as { items: { cover?: { asset: string }; gallery?: { asset: string }[] }[] };
+    content.items[0]!.cover = { asset: 'builtin:nope' };
+    content.items[0]!.gallery = [{ asset: 'not-uploaded' }];
+    expect(paths(c)).toEqual([
+      `sections[${i}].content.items[0].cover.asset`,
+      `sections[${i}].content.items[0].gallery[0].asset`
+    ]);
+  });
+
   it('reports bad section content with its full path', () => {
     const c = structuredClone(demoConfig);
     c.sections[0]!.content = { showAvatar: true, showAvailability: true, ctas: [{ label: 'x', href: 'javascript:x' }] };

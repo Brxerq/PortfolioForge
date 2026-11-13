@@ -2,7 +2,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { PaletteSwitch, Panel, PanelContent, socialIcon, socialTitle, Tooltip } from '@portfolioforge/themes/classic';
 import type { SocialsContent } from '../schema';
 
-export default function Classic({ content, ctx }: VariantProps<SocialsContent>) {
+export default function Classic({ content, tokens, ctx }: VariantProps<SocialsContent>) {
   return (
     <Panel>
       <h2 id={ctx.headingId} className="sr-only">
@@ -26,7 +26,8 @@ export default function Classic({ content, ctx }: VariantProps<SocialsContent>) 
             </li>
           ))}
         </ul>
-        {content.showPalette ? (
+        {/* Own colours have no swatch, so a visitor's pick could not come back to them. */}
+        {content.showPalette && typeof tokens.palette === 'string' ? (
           <div className="flex flex-col items-end gap-2">
             {/* On a wide desktop the dots live in the theme dock (scoreboard-dock.tsx). */}
             <PaletteSwitch className="[@media(min-width:1536px)_and_(hover:hover)_and_(pointer:fine)]:hidden" />

@@ -78,7 +78,10 @@ export default function Classic({ content, ctx }: VariantProps<SkillsContent>) {
                   const Icon = ICONS[item.name.toLowerCase()];
                   return (
                     <li key={item.name} className="flex">
-                      <span className="bevel flex h-[var(--badge-height)] items-center gap-1.5 rounded-lg px-2.5 text-[0.8125rem] font-medium text-foreground">
+                      <span
+                        data-slot="tag"
+                        className="bevel flex h-[var(--badge-height)] items-center gap-1.5 rounded-lg px-2.5 text-[0.8125rem] font-medium text-foreground"
+                      >
                         {Icon ? (
                           <Icon className="pointer-events-none size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                         ) : (

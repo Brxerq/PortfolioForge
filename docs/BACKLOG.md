@@ -1,0 +1,79 @@
+# Backlog
+
+One line per item: what is wrong or missing, where, how we know it is fixed. Grouped by phase, most visible first.
+`[x]` done, `[ ]` open, `[!]` blocked.
+
+## Hand-over
+
+(Written at the end of each run.)
+
+## Phase 1: Classic and the builder
+
+### Likely bugs
+
+- [x] "Original" ready-made look kept corners, spacing, motion, cursor effect and canvas from the last preset
+      (`apps/builder/lib/presets.ts`). Fixed: every preset starts from the Original values; mode and width stay.
+      Checked by `apps/builder/lib/presets.test.ts`.
+- [x] A visitor's saved palette replaced the owner's own colours (`PREPAINT_SCRIPT`, `packages/engine/src/tokens.ts`).
+      Fixed: the script skips `data-palette="custom"`; the palette switch, the dock tiles and the socials row hide
+      for own colours (no swatch could bring them back). Checked by `packages/engine/src/tokens.test.ts`.
+- [x] Tags part did nothing on the Stack (skills) chips: they had no `data-slot="tag"`
+      (`packages/sections/src/skills/variants/classic.tsx`). Checked by eye on the tag sheet, light and dark.
+- [x] Card "shadow" was invisible in dark mode; "glass" looked like "lines" (`classic.css`). Dark shadow now lifts
+      the card with a lighter fill and a faint edge; glass has a tint and a top highlight. Checked by eye.
+- [x] Corners reach everything rounded with Tailwind `rounded-md/-lg/-xl` (pictures, inputs, menus, chips, cards):
+      the preset reads `--pf-r-*`, set per `data-radius` in `classic.css`. Checked by `style-parts.test.ts`.
+      Spacing still only moves panel padding and the separator (open: see below).
+- [x] Picture references inside sections are checked by `renderIssues` (`packages/engine/src/page.tsx`), with
+      the full path. Checked by `page.test.ts`; `projects/gallery.test.ts` now expects the error.
+- [x] One shared `Lightbox` (`packages/themes/src/classic/lightbox.tsx`) for the gallery and project rows.
+      Checked by e2e `gallery lightbox: arrow keys move, Esc closes, focus goes back` and `projects/gallery.test.ts`.
+- [x] Optional choices in builder forms show "None" when unset (`schema-form.tsx`). Checked by e2e
+      `an unset optional choice shows None`.
+- [x] Writing and Activity dates must exist (`isRealDate`, `packages/schema/src/primitives.ts`). Checked by
+      `config.test.ts`.
+- [x] The upload route cuts GIF comment and app blocks, keeps the loop block and frames (`stripGifMeta`).
+      Checked by `image-bytes.test.ts`; e2e GIF byte-for-byte test still passes.
+- [ ] Spacing (`look.density`) should also move card margins and section gaps, not only panel padding.
+
+### Never seen by eye
+
+- [x] All 60 part options, light and dark: sheets in `node_modules/.pf-shots/sheets/` (cropped per part).
+      Avatar, ring, button, title, nodes, background distinct. Ring "spin" with reduced motion shows a still arc.
+- [ ] Axe on every part option, light and dark (`AXE=1 node node_modules/.pf-shots/parts.mjs`).
+- [ ] Built static site (`apps/site/out`) from a non-default config: own colours, moving background, cursor
+      effect, each new section kind. Built from a temp config, not the real one.
+- [ ] Cursor effects Magnetic and Trail; moving background Stars.
+- [ ] Gallery: grid, masonry, carousel, lightbox keys and focus return.
+- [ ] Stats count-up. Writing, Services, Certificates at 390 wide.
+
+### Not built yet
+
+- [ ] Nav, footer and dock variants (5 each, `STYLE_OPTIONS` pattern).
+- [ ] Icon set swap. Frame and grid line colour controls. Background image (`decor.background.image`).
+- [ ] Pick which sections appear in the nav (now fixed to four kinds in `shell.tsx`).
+- [ ] Top bar and footer follow the page width.
+- [ ] Per-section style (card, title, spacing override).
+- [ ] 3 real layouts for hero, projects, experience, skills, contact.
+- [ ] Builder: swatches or tiny previews on option chips, search in the section list, duplicate a section,
+      import and export a config file, reset to default per group.
+- [ ] Scroll effects: reading progress, reveal variants, hero parallax. Off with reduced motion.
+
+### Test harness
+
+- [x] `pnpm test:e2e` failed 8 desktop axe tests by timeout: 8 workers with live page motion starve axe
+      (one run alone: 6 s; with reduced motion all 8 pass). Set `workers: 4` in `playwright.config.ts` with a
+      shortcut note. No timeout raised, no assertion changed.
+
+## Phase 2: Agent room
+
+- [ ] `AGENTS.md` current: `look.style` and every option, all section kinds, own colours, galleries, GIF limits,
+      recipes (section kind, variant, style part option, theme, game, built-in picture).
+- [ ] Generated JSON Schema file for the config.
+- [ ] `pnpm validate` errors name the path and the allowed values.
+- [ ] `pnpm new:section <kind>` and `pnpm new:theme <id>` scaffold scripts.
+- [ ] `CONTRIBUTING.md` and `README.md` match the code; fresh-agent proof.
+
+## Phases 3 to 6
+
+- [ ] Terminal theme. [ ] Forge theme. [ ] Hero games. [ ] Pixel-art pack. Not started (gate order).
