@@ -35,8 +35,17 @@ function plain(i: z.core.$ZodIssue): string {
 export const toIssues = (error: z.ZodError): Issue[] =>
   error.issues.map((i) => ({ path: formatPath(i.path), message: plain(i) }));
 
+/** Pass to `safeParse` as `{ error: explain }`: an unknown key also lists the keys that are allowed there. */
+export const explain: z.core.$ZodErrorMap = (iss) => {
+  if (iss.code !== 'unrecognized_keys') return undefined;
+  const shape = (iss.inst?._zod.def as { shape?: Record<string, unknown> } | undefined)?.shape;
+  if (!shape) return undefined;
+  const keys = iss.keys.map((k) => `"${k}"`).join(', ');
+  return `Unknown key${iss.keys.length > 1 ? 's' : ''} ${keys}. Allowed: ${Object.keys(shape).join(', ')}`;
+};
+
 export function parseConfig(raw: unknown): ParseResult {
-  const result = PortfolioConfig.safeParse(migrate(raw));
+  const result = PortfolioConfig.safeParse(migrate(raw), { error: explain });
   return result.success ? { ok: true, config: result.data } : { ok: false, issues: toIssues(result.error) };
 }
 

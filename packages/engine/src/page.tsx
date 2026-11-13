@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type { ImageRef, Issue, PortfolioConfig, SectionInstance } from '@portfolioforge/schema';
-import { toIssues } from '@portfolioforge/schema';
+import { explain, toIssues } from '@portfolioforge/schema';
 import { DecorLayers, GridLayer, Separator } from '@portfolioforge/decor';
 import { getTheme, themes } from '@portfolioforge/themes';
 import { BUILTINS } from './builtins';
@@ -26,9 +26,14 @@ export function prepareSections(config: PortfolioConfig, registry: SectionRegist
         path: at('.variant'),
         message: `Unknown variant "${instance.variant}". Use one of: ${Object.keys(def.variants).join(', ')}`
       });
-    const parsed = def.schema.safeParse(instance.content);
+    const parsed = def.schema.safeParse(instance.content, { error: explain });
     if (!parsed.success)
-      return void issues.push(...toIssues(parsed.error).map((x) => ({ ...x, path: at(`.content.${x.path}`) })));
+      return void issues.push(
+        ...toIssues(parsed.error).map((x) => ({
+          ...x,
+          path: at(x.path === '(root)' ? '.content' : `.content.${x.path}`)
+        }))
+      );
     if (!knownVariant) return;
     sections.push({ instance, def, variant: instance.variant, content: parsed.data });
   });

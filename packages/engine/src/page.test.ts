@@ -19,6 +19,14 @@ describe('renderIssues', () => {
     expect(paths(c)).toEqual(['look.theme', 'profile.avatar.asset', 'sections[0].variant']);
   });
 
+  it('names the section content path and its allowed keys for an unknown key', () => {
+    const c = structuredClone(demoConfig);
+    (c.sections[0]!.content as Record<string, unknown>).colour = 'red';
+    const [issue] = renderIssues(c, registry);
+    expect(issue?.path).toBe('sections[0].content');
+    expect(issue?.message).toMatch(/^Unknown key "colour"\. Allowed: \w+/);
+  });
+
   it('reports unknown palettes and font pairs', () => {
     const c = structuredClone(demoConfig);
     c.look.palette = 'nope';

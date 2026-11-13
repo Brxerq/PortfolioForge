@@ -48,6 +48,17 @@ describe('parseConfig', () => {
     expect(parseConfig(c).ok).toBe(false);
   });
 
+  it('names the allowed keys and values in its messages', () => {
+    const c = clone() as unknown as { look: Record<string, unknown> };
+    c.look.colour = 'red';
+    c.look.radius = 'huge';
+    const r = parseConfig(c);
+    expect(r.ok ? [] : r.issues).toEqual([
+      { path: 'look.radius', message: expect.stringContaining('"sharp"|"soft"|"round"|"pill"') },
+      { path: 'look', message: expect.stringMatching(/^Unknown key "colour"\. Allowed: theme, .*radius/) }
+    ]);
+  });
+
   it('reports duplicate section ids with a path', () => {
     const c = clone();
     c.sections.push({ ...c.sections[0]! });
