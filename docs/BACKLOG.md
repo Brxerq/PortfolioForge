@@ -208,7 +208,22 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
 ## Phase 5: Hero games
 
-- [ ] 3 to 4 original hero games, the game hook, and the "add a game" recipe in `AGENTS.md` with its proof.
+- [x] Game hook: hero `game` (schema v4, optional, migration line in `parse.ts`), a frame with Play, Pause, score,
+      best score (this browser only), pause off-screen and on a hidden tab, a still poster, and the motion rule.
+      Each game loads only on Play (checked in a built site: no game chunk before Play, one after; a site with
+      no game fetches none; no outside requests). The builder's hero form has a "Game" list with None.
+- [x] Three original games, drawn in this repo with theme tokens, no sound, no network. Origins:
+  - `sparks`, "Spark catcher": catch falling sparks in a bucket. A plain catch game (genre, no named game);
+    squares only.
+  - `orbit`, "Two rings": a runner on two rings switches ring to miss blocks. A plain lane-switch dodge;
+    squares and circles only.
+  - `pairs`, "Pixel pairs": a 4 by 4 memory grid. The old matching card game (no owner); its eight 5 by 5
+    glyphs are drawn here.
+- [x] Seen in the builder at 1440 and 390, light and dark: plays by keys and by tap, pauses off-screen and on
+      a hidden tab, axe clean, no page errors. Found and fixed: a new game kept the last game's state (the
+      frame is now keyed on the id); on a phone a tap in the game selected the section and left the preview
+      (taps in `.pf-game` no longer select); hidden tiles had a faint edge (now `--fg-muted`).
+- [ ] "Add a game" recipe in `AGENTS.md`: written; fresh-agent proof in progress.
 
 ## Phase 6: Pixel-art pack
 
