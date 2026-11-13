@@ -1,8 +1,9 @@
 'use client';
 import { Fragment, useId } from 'react';
 import { STYLE_OPTIONS, STYLE_PARTS, type PortfolioConfig, type StylePart } from '@portfolioforge/schema';
-import { getTheme, PART_COLOR_TARGETS, themes } from '@portfolioforge/themes';
+import { getTheme, namePlateSvg, namePlateUnknown, PART_COLOR_TARGETS, themes } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
+import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { applyPreset, PRESETS, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
 
@@ -55,6 +56,7 @@ export function DesignForm({ config, store }: Props) {
   const setChrome = (key: string, patch: Partial<PortfolioConfig['chrome']>) =>
     store.change(`chrome:${key}`, (c) => ({ ...c, chrome: { ...c.chrome, ...patch } }));
   const presets = PRESETS.filter((p) => p.theme === theme.id);
+  const unknown = [...new Set(namePlateUnknown(config.profile.name))];
 
   return (
     <div className="pf-form">
@@ -152,6 +154,23 @@ export function DesignForm({ config, store }: Props) {
           options={{ narrow: 'Narrow', standard: 'Standard', wide: 'Wide' }}
           onChange={(width) => setLook('width', { width })}
         />
+        {theme.id === 'forge' && (
+          <div className="pf-field">
+            <span className="pf-label">Name plate</span>
+            {/* The field is a grid: the div keeps the button at its own width. */}
+            <div>
+              <button
+                type="button"
+                className="pf-button"
+                aria-label="Download SVG: name plate"
+                onClick={() => downloadSvg('name-plate', namePlateSvg(config.profile.name, colorsNow(config)))}
+              >
+                Download SVG
+              </button>
+            </div>
+            {unknown.length > 0 && <p className="pf-field-hint">Drawn as a box in the file: {unknown.join(' ')}</p>}
+          </div>
+        )}
       </FieldGroup>
       <FieldGroup legend="Shape and motion">
         <Chips

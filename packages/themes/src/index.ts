@@ -6,6 +6,8 @@ import type { Theme } from './types';
 
 export * from './contrast';
 export * from './part-colors';
+export * from './svg-file';
+export { namePlateSvg, namePlateUnknown } from './forge/name-plate';
 export * from './types';
 
 /** Add a theme: create its file and add one line here. */
