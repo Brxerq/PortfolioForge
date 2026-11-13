@@ -26,8 +26,8 @@ Rules for the config:
 
 ### What the config can do
 
-- `look.theme`: `classic` or `terminal` (mono type, a prompt for a nav; palettes `phosphor`, `amber`, `ice`). The other ids in `THEME_IDS` are not built yet. Each theme has its own palettes and fonts: switch both with the theme, or `pnpm validate` lists the allowed ones. `look.mode`: `light`, `dark` or `system`. `look.radius` (corners): `sharp`, `soft`, `round`, `pill`. `look.density` (spacing): `compact`, `comfortable`, `airy`. `look.width`: `narrow`, `standard`, `wide`. `look.motion`: `none`, `subtle`, `lively`. Visitors who ask for reduced motion get none.
-- `look.palette`: a palette id of the theme (see `packages/themes/src/classic/palettes.ts` and `packages/themes/src/terminal/palettes.ts`), or own colours: `{ "kind": "custom", "base": "#2d6a4f", "accent": "#e76f51" }`. The theme keeps text readable (WCAG AA) whatever the two colours are. With own colours, the visitor's palette switch is hidden.
+- `look.theme`: `classic`, `terminal` (mono type, a prompt for a nav; palettes `phosphor`, `amber`, `ice`) or `forge` (dark film frame, large pixel headings, sparks; palettes `ember`, `cobalt`, `verdigris`). The other ids in `THEME_IDS` are not built yet. Each theme has its own palettes and fonts: switch both with the theme, or `pnpm validate` lists the allowed ones. `look.mode`: `light`, `dark` or `system`. `look.radius` (corners): `sharp`, `soft`, `round`, `pill`. `look.density` (spacing): `compact`, `comfortable`, `airy`. `look.width`: `narrow`, `standard`, `wide`. `look.motion`: `none`, `subtle`, `lively`. Visitors who ask for reduced motion get none.
+- `look.palette`: a palette id of the theme (see `packages/themes/src/classic/palettes.ts` `packages/themes/src/terminal/palettes.ts` and `packages/themes/src/forge/palettes.ts`), or own colours: `{ "kind": "custom", "base": "#2d6a4f", "accent": "#e76f51" }`. The theme keeps text readable (WCAG AA) whatever the two colours are. With own colours, the visitor's palette switch is hidden.
 - `look.style` (optional) swaps parts of the look. Each list starts with the default:
   - `avatar`: circle, rounded, square, hexagon, blob
   - `avatarRing`: spin, glow, solid, dashed, none
@@ -101,7 +101,7 @@ Proof: `packages/sections/src/sections.test.ts` renders every variant and checks
 
 Proof: `packages/themes/src/classic/style-parts.test.ts` fails for any option without a rule. Look at it in light and dark mode.
 
-**Add a theme** (`<id>` must already be in `THEME_IDS` in `packages/schema/src/config.ts`: `forge`, `paper` or `studio`; a new id is a schema change). `packages/themes/src/terminal/` is a full example:
+**Add a theme** (`<id>` must already be in `THEME_IDS` in `packages/schema/src/config.ts`: `paper` or `studio`; a new id is a schema change). `packages/themes/src/terminal/` is a full example:
 
 1. Run `pnpm new:theme <id>`. It writes `packages/themes/src/<id>/theme.ts`, starting from Classic's colours, shell and divider so the page draws at once, and adds the theme to `themes` in `packages/themes/src/index.ts`. The builder's "Theme" chips list it by itself.
 2. Give it its own palettes. The section kit reads Classic's palette variables, so write them in the shape of `packages/themes/src/classic/palettes.ts`, turn them into contract tokens with `contractTokens` and into CSS with `paletteCss` (see `terminal/theme.ts`). Each palette sets light and dark.

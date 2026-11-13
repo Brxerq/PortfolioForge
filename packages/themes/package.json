@@ -10,6 +10,7 @@
     "./classic": "./src/classic/kit.ts",
     "./classic.css": "./src/classic/classic.css",
     "./terminal.css": "./src/terminal/terminal.css",
+    "./forge.css": "./src/forge/forge.css",
     "./classic-fonts": "./src/classic/fonts.ts",
     "./tailwind-preset": "./tailwind-preset.cjs"
   },
