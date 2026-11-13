@@ -9,10 +9,14 @@ export function migrate(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
   const version = (raw as { schemaVersion?: unknown }).schemaVersion;
   if (version === SCHEMA_VERSION) return raw;
-  // v2 only adds choices (social kinds, overview icons) and the optional site.logo, so a v1 file is a valid v2 file.
+  // Every version so far only adds things, so an older file is a valid current file once its number is raised.
+  // A version that renames or removes something needs its own step here, before this line.
+  // v2 only adds choices (social kinds, overview icons) and the optional site.logo.
   // v3 only adds the optional look.style block, the gallery section kind, the 'trail' pointer and the optional
-  // projects gallery, so a v2 file is a valid v3 file. Writing, services, stats and certificates were already kinds.
-  if (version === 1 || version === 2) return { ...raw, schemaVersion: 3 };
+  // projects gallery. Writing, services, stats and certificates were already kinds.
+  // (`pnpm new:section` adds a line here for each kind it adds.)
+  if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
+    return { ...raw, schemaVersion: SCHEMA_VERSION };
   return raw;
 }
 

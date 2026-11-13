@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import { isRealDate, isSafeHref, parseConfig, serializeConfig, type PortfolioConfig } from './index';
+import { isRealDate, isSafeHref, parseConfig, SCHEMA_VERSION, serializeConfig, type PortfolioConfig } from './index';
 
 const clone = (): PortfolioConfig => structuredClone(demoConfig);
 
@@ -126,11 +126,13 @@ describe('parseConfig', () => {
 });
 
 describe('schema version 3', () => {
-  it('reads version 1 and 2 files as version 3', () => {
-    for (const schemaVersion of [1, 2]) {
+  it('reads every older version as the current one', () => {
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(3);
+    for (let schemaVersion = 1; schemaVersion < SCHEMA_VERSION; schemaVersion++) {
       const r = parseConfig({ ...structuredClone(demoConfig), schemaVersion });
-      expect(r.ok && r.config.schemaVersion).toBe(3);
+      expect(r.ok && r.config.schemaVersion).toBe(SCHEMA_VERSION);
     }
+    expect(parseConfig({ ...structuredClone(demoConfig), schemaVersion: SCHEMA_VERSION + 1 }).ok).toBe(false);
   });
 
   it('accepts look.style parts and rejects an unknown option', () => {
