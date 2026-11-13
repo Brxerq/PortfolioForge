@@ -12,7 +12,8 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - Phase 2: green. On 2026-11-13 the author said to go on through every phase: the "add a game" recipe moved to
   Phase 5 (written and proven with the game hook), and Phase 2 counts as green for every other item.
 - Phase 3 gate (Terminal): green at `2fab924` (see Phase 3).
-- Now in Phase 4 (Forge theme). Then hero games, pixel art, then the open Phase 1 items.
+- Phase 4 gate (Forge): green at `e4b02e7` (see Phase 4).
+- Now in Phase 5 (hero games). Then pixel art, then the open Phase 1 items.
 - Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Its kind,
   "awards", was also the example kind in `AGENTS.md` then. The recipe changed after the proof (kind list step,
   look-at-it step, theme recipe) and was not proven again. Two proof
@@ -187,8 +188,23 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
 ## Phase 4: Forge theme
 
-- [ ] Forge theme: dark film frame, large pixel headings (Geist Pixel Square), sparks, palettes `ember`,
-      `cobalt`, `verdigris` (light and dark). In progress.
+- [x] Forge theme: dark film frame, large pixel headings (Geist Pixel Square), sparks, palettes `ember`,
+      `cobalt`, `verdigris` (light and dark). Done at `e4b02e7`.
+
+### Gate (green at `e4b02e7`)
+
+- Contract: palettes `ember`, `cobalt`, `verdigris` (light and dark), fonts Geist and Inter, pixel headings in
+  Geist Pixel Square (OFL-1.1, self-hosted, in `docs/assets.md`), defaults, own shell, seam divider, own
+  colours. `forge.test.ts`: scoped rules, every part option has a rule, sparks only with motion allowed, no raw
+  colours, AA contrast.
+- All 19 section kinds drawn under Forge at 1440 and 390, light and dark, and with own colours: no overflow,
+  axe clean. Every Design control changes the page. Sparks run with motion allowed and stop with
+  `data-motion="none"` and reduced motion. No sound.
+- Builder: Forge in the Theme chips; switching keeps the content (e2e, one axe test per palette and mode).
+- Checks: lint, typecheck, test, validate, check:demo-data, both builds: 0. e2e three runs in a row: 85
+  passed each (5 skipped). Builder spec `--repeat-each=3`: 222 passed, no flaky.
+- Built site from a non-default Forge config (cobalt, Inter, light, stars, spotlight, bordered cards, bar
+  titles) matches the preview (0.021 % desktop, 0.040 % phone), no page errors.
 
 ## Phase 5: Hero games
 
