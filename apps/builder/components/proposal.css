@@ -1,0 +1,21 @@
+/* A proposal: the full list of changes, then Accept and Reject. Tokens only. */
+.pf-ai-proposal {
+  display: grid;
+  gap: var(--space-3);
+}
+/* Paths and values of any length wrap, never widen the pane. A long list scrolls inside its own box. */
+.pf-ai-changes {
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: 24rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6);
+  overflow: auto;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+.pf-ai-changes del {
+  color: var(--fg-muted);
+}
