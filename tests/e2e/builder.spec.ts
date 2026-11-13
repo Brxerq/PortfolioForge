@@ -261,6 +261,24 @@ test('add a section, remove it, and turn on grid lines', async ({ page, isMobile
   await expect(page.getByRole('status')).toHaveText('Saved');
 });
 
+test('duplicate a section: the copy goes just below and Undo removes it', async ({ page, isMobile }) => {
+  await open(page);
+  await preview(page).locator('section#experience').click();
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('button', { name: 'Duplicate section' }).click();
+  await showPane(page, isMobile, 'Preview');
+  const ids = () =>
+    preview(page)
+      .locator('main section[id]')
+      .evaluateAll((s) => s.map((x) => x.id));
+  await expect
+    .poll(async () => (await ids()).slice((await ids()).indexOf('experience'), (await ids()).indexOf('experience') + 2))
+    .toEqual(['experience', 'experience-2']);
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(preview(page).locator('section#experience-2')).toHaveCount(0);
+});
+
 test('hide a section from the list', async ({ page, isMobile }) => {
   await open(page);
   await showPane(page, isMobile, 'Sections');

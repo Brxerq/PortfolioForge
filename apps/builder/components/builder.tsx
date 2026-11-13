@@ -20,7 +20,7 @@ import type { EditorProps } from '@portfolioforge/engine';
 import { Profile, Site, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { CheckField, TextField } from '@portfolioforge/ui';
-import { addSection, moveSection, removeSection, updateSection } from '../lib/history';
+import { addSection, duplicateSection, moveSection, removeSection, updateSection } from '../lib/history';
 import type { FromPreview, ToPreview } from '../lib/messages';
 import { loadFromSite, saveToSite } from '../lib/site-api';
 import { useBuilder, type SaveState, type Store } from '../lib/store';
@@ -229,6 +229,7 @@ export function Builder() {
             issues={snap.issues}
             store={store}
             onRemoved={() => setSelection({ step: 'profile' })}
+            onDuplicated={(copy) => select({ step: 'section', id: copy })}
           />
         )}
       </section>
@@ -502,13 +503,15 @@ function SectionInspector({
   id,
   issues,
   store,
-  onRemoved
+  onRemoved,
+  onDuplicated
 }: {
   config: PortfolioConfig;
   id: string;
   issues: Issue[];
   store: Store;
   onRemoved: () => void;
+  onDuplicated: (copy: string) => void;
 }) {
   const index = config.sections.findIndex((s) => s.id === id);
   const section = config.sections[index];
@@ -566,6 +569,21 @@ function SectionInspector({
       )}
       {section.kind === 'socials' && <ProfileSocials config={config} issues={issues} store={store} />}
       {!section.enabled && <p className="pf-field-hint">Hidden sections are not checked or shown.</p>}
+      <button
+        type="button"
+        className="pf-button"
+        onClick={() => {
+          let copy = '';
+          store.change(`duplicate:${Date.now()}`, (c) => {
+            const r = duplicateSection(c, id);
+            copy = r.id;
+            return r.config;
+          });
+          onDuplicated(copy);
+        }}
+      >
+        Duplicate section
+      </button>
       <button
         type="button"
         className="pf-button pf-danger"

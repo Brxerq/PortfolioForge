@@ -13,14 +13,16 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
   Phase 5 (written and proven with the game hook), and Phase 2 counts as green for every other item.
 - Phase 3 gate (Terminal): green at `2fab924` (see Phase 3).
 - Phase 4 gate (Forge): green at `e4b02e7` (see Phase 4).
-- Phase 5 gate (hero games): green (see Phase 5). One e2e failure seen once, logged there as open.
-- Now in Phase 6 (pixel-art pack). Then the open Phase 1 items.
+- Phase 5 gate (hero games): green at `29fbf4a` (see Phase 5). One e2e failure seen once, logged there as open.
+- Phase 6 gate (pixel-art pack): green at `ed62702` (see Phase 6).
+- After Phase 6: open Phase 1 "Not built yet" items. Done: duplicate a section.
 - Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Its kind,
   "awards", was also the example kind in `AGENTS.md` then. The recipe changed after the proof (kind list step,
   look-at-it step, theme recipe) and was not proven again. Two proof
   worktrees are left as they are, uncommitted and not merged: `.claude/worktrees/agent-a74a20d211b01c993`
   (branch `worktree-agent-a74a20d211b01c993`, from `main`, not valid) and `.claude/worktrees/proof-awards-2`
-  (branch `proof/awards-2`, the awards kind).
+  (branch `proof/awards-2`, the awards kind). A third, `.claude/worktrees/proof-game` (branch `proof/game`), holds
+  the Phase 5 game-recipe proof (game "drift"), also uncommitted and not merged.
 - Harness change for the author to know: `workers: 4` in `playwright.config.ts` (8 workers with live motion
   starved axe past its timeout). No timeout raised, no assertion changed.
 - Not proven by a test: the JSON Schema accepts the real config. Checked once by hand with the ajv 6 that is
@@ -110,8 +112,10 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       `narrow`, `standard` and `wide` at 1440, 800, 770 and 390 px, light and dark; no node in the bar.
 - [ ] Per-section style (card, title, spacing override).
 - [ ] 3 real layouts for hero, projects, experience, skills, contact.
-- [ ] Builder: swatches or tiny previews on option chips, search in the section list, duplicate a section,
-      import and export a config file, reset to default per group.
+- [ ] Builder: swatches or tiny previews on option chips, search in the section list, import and export a
+      config file, reset to default per group.
+- [x] Builder: duplicate a section ("Duplicate section" in the section form; the copy goes just below and is
+      selected; Undo removes it). Checked by `history.test.ts` and the e2e test "duplicate a section".
 - [ ] Scroll effects: reading progress, reveal variants, hero parallax. Off with reduced motion.
 
 ### Gate
@@ -274,3 +278,11 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       axe clean, no page errors. Wide pictures fill a square gallery tile by a centre crop.
 - Backgrounds are pictures to pick (gallery, project cover, custom). No config field takes a page
   background picture; adding one is a schema feature nobody asked for.
+
+### Gate (green at `ed62702`)
+
+- Counts, row lengths, letters, palette-only colours outside portraits, `crispEdges` and the `docs/assets.md`
+  entry are checked for every pack picture by `packages/engine/src/builtins.test.ts`.
+- The site's client JS holds no pack picture (built-ins render on the server as inline SVG).
+- Checks: lint, typecheck, test, validate, check:demo-data, both builds 0. e2e three runs in a row: 93
+  passed each (5 skipped). Builder spec `--repeat-each=3`: 246 passed, no flaky.

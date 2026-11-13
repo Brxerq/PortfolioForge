@@ -61,6 +61,14 @@ export function addSection(
   return { config: { ...c, sections: [...c.sections, { ...section, id, enabled: true }] }, id };
 }
 
+/** Copies a section to just below the original, under a new id. The copy is shown even if the original is hidden. */
+export function duplicateSection(c: PortfolioConfig, id: string): { config: PortfolioConfig; id: string } {
+  const at = c.sections.findIndex((s) => s.id === id);
+  if (at < 0) return { config: c, id };
+  const added = addSection(c, c.sections[at]!);
+  return { config: moveSection(added.config, added.id, at + 1 - c.sections.length), id: added.id };
+}
+
 export const removeSection = (c: PortfolioConfig, id: string): PortfolioConfig => ({
   ...c,
   sections: c.sections.filter((s) => s.id !== id)

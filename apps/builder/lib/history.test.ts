@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import {
   addSection,
+  duplicateSection,
   edit,
   HISTORY_LIMIT,
   MERGE_MS,
@@ -67,6 +68,16 @@ describe('config changes', () => {
     expect(id).toBe(`${kind}-2`);
     expect(config.sections.at(-1)).toMatchObject({ id, kind, enabled: true });
     expect(removeSection(config, id).sections).toEqual(demoConfig.sections);
+  });
+
+  it('duplicates a section just below it, with a free id and the same content', () => {
+    const [first, second] = demoConfig.sections;
+    const { config, id } = duplicateSection(demoConfig, second!.id);
+    expect(id).toBe(`${second!.kind}-2`);
+    expect(config.sections.map((s) => s.id).slice(0, 3)).toEqual([first!.id, second!.id, id]);
+    expect(config.sections[2]).toEqual({ ...second, id, enabled: true });
+    expect(config.sections).toHaveLength(demoConfig.sections.length + 1);
+    expect(duplicateSection(demoConfig, 'nope').config).toBe(demoConfig);
   });
 
   it('moves a section several places, as a drag does', () => {
