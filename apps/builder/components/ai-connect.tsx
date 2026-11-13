@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { TextField } from '@portfolioforge/ui';
-import { askServer, forgetOldKey, oldStoredKey, saveAiSettings, useAiSettings } from '../lib/ai/client';
+import { askServer, forgetOldKey, listModels, oldStoredKey, saveAiSettings, useAiSettings } from '../lib/ai/client';
 import type { Proposal, Proposed } from '../lib/ai/propose';
 import type { Ask } from '../lib/ai/types';
-import type { PublicSettings } from '../lib/settings';
+import type { PublicProvider, PublicSettings } from '../lib/settings';
 import './ai-connect.css';
 
 const FILE = '.portfolioforge.local.json';
@@ -70,13 +70,20 @@ export function OldKey() {
   );
 }
 
-/** Provider, model and the person's own API key. The key is saved in the local settings file, by the Save button. */
+/** Whether the provider can be used: a program that passed Connect, or an API with its key (or a local base URL). */
+const isConnected = (p: PublicProvider) =>
+  p.kind === 'cli' ? p.ready : p.hasKey || (p.fields.includes('baseUrl') && !!p.baseUrl);
+
+/**
+ * The connection: Claude or Codex (the person's own program and login on this computer), or an API key.
+ * Says which one is connected, with Connect or Save and Disconnect, and the model to use.
+ */
 export function AiConnect() {
   const id = useId();
   const { settings, error } = useAiSettings();
-  const [model, setModel] = useState<string | null>(null);
   const [baseUrl, setBaseUrl] = useState<string | null>(null);
   const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   if (!settings)
     return error ? (
@@ -86,50 +93,115 @@ export function AiConnect() {
     ) : (
       <p className="pf-field-hint">Reading the settings…</p>
     );
-  const { current } = providerName(settings);
+  const { current, name } = providerName(settings);
   const { label } = current;
-  const dirty =
-    !!key || (model !== null && model !== current.model) || (baseUrl !== null && baseUrl !== current.baseUrl);
+  const programs = settings.providers.filter((p) => p.kind === 'cli');
+  const apis = settings.providers.filter((p) => p.kind === 'key');
+  const connected = isConnected(current);
+  const dirty = !!key || (baseUrl !== null && baseUrl !== current.baseUrl);
   const save = async (patch: Parameters<typeof saveAiSettings>[0], done: string) => {
+    setBusy(true);
     const failed = await saveAiSettings(patch);
+    setBusy(false);
     setNote(failed ? { ok: false, text: failed } : { ok: true, text: done });
     if (failed) return;
-    setModel(null);
     setBaseUrl(null);
     setKey('');
+  };
+  const choose = (provider: string) => {
+    if (provider === current.id) return;
+    setNote(null);
+    setBaseUrl(null);
+    setKey('');
+    void save({ provider }, '');
   };
   return (
     <div className="pf-ai-settings">
       <div className="pf-field">
-        <label htmlFor={`${id}-provider`}>Provider</label>
-        <select
-          id={`${id}-provider`}
-          className="pf-select"
-          value={current.id}
-          onChange={(e) => save({ provider: e.target.value }, 'Provider saved.')}
-        >
-          {settings.providers.map((p) => (
-            <option key={p.id} value={p.id}>
+        <span id={`${id}-with`} className="pf-ai-label">
+          Connect with
+        </span>
+        <div className="pf-ai-choices" role="group" aria-labelledby={`${id}-with`}>
+          {programs.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="pf-button"
+              aria-pressed={p.id === current.id}
+              disabled={busy}
+              onClick={() => choose(p.id)}
+            >
               {p.label}
-            </option>
+            </button>
           ))}
-        </select>
+          {apis.length > 0 && (
+            <button
+              type="button"
+              className="pf-button"
+              aria-pressed={current.kind === 'key'}
+              disabled={busy}
+              onClick={() => choose(current.kind === 'key' ? current.id : apis[0]!.id)}
+            >
+              API key
+            </button>
+          )}
+        </div>
       </div>
-      <TextField
-        label="Model"
-        hint={`A model id from ${label}'s model list.`}
-        value={model ?? current.model}
-        maxLength={80}
-        onChange={setModel}
-      />
+      <p className="pf-ai-state" data-connected={connected ? '' : undefined}>
+        {connected ? `Connected: ${name}` : `Not connected: ${name}`}
+      </p>
+      {current.kind === 'cli' && current.canConnect && (
+        <p className="pf-field-hint">
+          Uses the {label} program on this computer, with your own sign-in and plan. It runs with no tools, in an empty
+          folder.
+        </p>
+      )}
+      {current.kind === 'key' && apis.length > 1 && (
+        <div className="pf-field">
+          <label htmlFor={`${id}-provider`}>Provider</label>
+          <select
+            id={`${id}-provider`}
+            className="pf-select"
+            value={current.id}
+            disabled={busy}
+            onChange={(e) => choose(e.target.value)}
+          >
+            {apis.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {current.fields.includes('baseUrl') && (
-        <TextField
-          label="Base URL"
-          hint="An https:// address. Requests and your key go to this host."
-          value={baseUrl ?? current.baseUrl}
-          maxLength={300}
-          onChange={setBaseUrl}
-        />
+        <>
+          {!!current.presets?.length && (
+            <div className="pf-field">
+              <label htmlFor={`${id}-preset`}>Host</label>
+              <select
+                id={`${id}-preset`}
+                className="pf-select"
+                value={current.presets.find((p) => p.baseUrl === (baseUrl ?? current.baseUrl))?.baseUrl ?? ''}
+                onChange={(e) => setBaseUrl(e.target.value)}
+              >
+                <option value="">Other (type the base URL)</option>
+                {current.presets.map((p) => (
+                  <option key={p.baseUrl} value={p.baseUrl}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <TextField
+            label="Base URL"
+            hint="An https:// address, or http://localhost or http://127.0.0.1 for a model on this computer. Requests and your key go to this host only."
+            value={baseUrl ?? current.baseUrl}
+            maxLength={300}
+            onChange={setBaseUrl}
+          />
+        </>
       )}
       {current.fields.includes('key') && (
         <div className="pf-field">
@@ -146,30 +218,46 @@ export function AiConnect() {
           <p id={`${id}-key-hint`} className="pf-field-hint">
             {current.hasKey
               ? `A key${current.keyLast4 ? ` ending in ${current.keyLast4}` : ''} is saved. Type a new one to replace it.`
-              : `Your own ${label} API key.`}{' '}
+              : `Your own ${label} API key${current.fields.includes('baseUrl') ? ' (none for a model on this computer)' : ''}.`}{' '}
             Save writes it to {FILE} on this computer. It is never in your portfolio, the site or this browser.
           </p>
         </div>
       )}
       <div className="pf-actions">
-        <button
-          type="button"
-          className="pf-button"
-          disabled={!dirty}
-          onClick={() =>
-            save(
-              { provider: current.id, model: model ?? undefined, baseUrl: baseUrl ?? undefined, key: key || undefined },
-              'Saved.'
-            )
-          }
-        >
-          Save
-        </button>
-        {current.hasKey && (
+        {current.kind === 'key' && (
           <button
             type="button"
             className="pf-button"
-            onClick={() => save({ provider: current.id, disconnect: true }, 'The key is removed.')}
+            disabled={!dirty || busy}
+            onClick={() =>
+              save({ provider: current.id, baseUrl: baseUrl ?? undefined, key: key || undefined }, 'Saved.')
+            }
+          >
+            Save
+          </button>
+        )}
+        {current.canConnect && !connected && (
+          <button
+            type="button"
+            className="pf-button"
+            data-primary=""
+            disabled={busy}
+            onClick={() => save({ provider: current.id, connect: true }, `${label} is connected.`)}
+          >
+            {busy ? 'Checking…' : 'Connect'}
+          </button>
+        )}
+        {(current.kind === 'key' ? current.hasKey : current.canConnect && connected) && (
+          <button
+            type="button"
+            className="pf-button"
+            disabled={busy}
+            onClick={() =>
+              save(
+                { provider: current.id, disconnect: true },
+                current.kind === 'key' ? 'The key is removed.' : `${label} is disconnected.`
+              )
+            }
           >
             Disconnect
           </button>
@@ -178,6 +266,95 @@ export function AiConnect() {
       <p className={note?.ok === false ? 'pf-field-error' : 'pf-field-hint'} role="status">
         {note?.text}
       </p>
+      <ModelPick key={current.id} provider={current} />
+    </div>
+  );
+}
+
+/**
+ * The model: picked from the provider's own list (fetched on a button press), or typed when the list cannot
+ * be had. With none picked, a program uses its own default.
+ */
+function ModelPick({ provider }: { provider: PublicProvider }) {
+  const id = useId();
+  const [list, setList] = useState<Awaited<ReturnType<typeof listModels>> | null>(null);
+  const [typed, setTyped] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const pick = async (model: string) => {
+    const failed = await saveAiSettings({ provider: provider.id, model });
+    setError(failed ?? '');
+    if (!failed) setTyped(null);
+  };
+  const fetchList = async () => {
+    setBusy(true);
+    const r = await listModels(provider.id, list !== null);
+    setBusy(false);
+    setList(r);
+    // An API needs a model: with none picked yet, the first in its list.
+    if (r.ok && !provider.model && provider.kind === 'key' && r.models[0]) await pick(r.models[0]);
+  };
+  const shown = provider.model || (provider.kind === 'cli' ? `${provider.label}'s own default` : 'none picked');
+  return (
+    <div className="pf-ai-model">
+      {list?.ok ? (
+        <div className="pf-field">
+          <label htmlFor={`${id}-model`}>Model</label>
+          <select
+            id={`${id}-model`}
+            className="pf-select"
+            value={provider.model}
+            onChange={(e) => void pick(e.target.value)}
+          >
+            {provider.kind === 'cli' && <option value="">{provider.label}&apos;s own default</option>}
+            {!provider.model && provider.kind === 'key' && <option value="">Pick a model</option>}
+            {provider.model && !list.models.includes(provider.model) && (
+              <option value={provider.model}>{provider.model}</option>
+            )}
+            {list.models.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <p className="pf-ai-label">Model: {shown}</p>
+      )}
+      <div className="pf-actions">
+        <button type="button" className="pf-button" disabled={busy} onClick={fetchList}>
+          {busy ? 'Listing…' : list ? 'Refresh' : 'List models'}
+        </button>
+      </div>
+      {list && !list.ok && (
+        <>
+          <p className="pf-field-error" role="alert">
+            The model list could not be read. {list.message}
+          </p>
+          <TextField
+            label="Model id"
+            hint={`A model id ${provider.label} takes, as its own docs name it.`}
+            value={typed ?? provider.model}
+            maxLength={120}
+            onChange={setTyped}
+          />
+          <div className="pf-actions">
+            <button
+              type="button"
+              className="pf-button"
+              disabled={typed === null || typed === provider.model}
+              onClick={() => void pick(typed ?? '')}
+            >
+              Use this model
+            </button>
+          </div>
+        </>
+      )}
+      {error && (
+        <p className="pf-field-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

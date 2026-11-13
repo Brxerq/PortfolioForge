@@ -92,7 +92,7 @@ describe('saving', () => {
       anthropic: { key: KEY, model: 'model-2' },
       openai: { key: 'other-key-0123456789', model: 'model-1' }
     });
-    expect(providerSettings(s, anthropic)).toEqual({ key: KEY, model: 'model-2', baseUrl: '' });
+    expect(providerSettings(s, anthropic)).toEqual({ key: KEY, model: 'model-2', baseUrl: '', connected: false });
   });
 
   it('disconnect removes the key and only the key', () => {
@@ -101,9 +101,41 @@ describe('saving', () => {
     expect(publicSettings(s).providers.find((p) => p.id === 'openai')).toMatchObject({ hasKey: false, ready: false });
   });
 
-  it('an empty model goes back to the default', () => {
+  it('an empty model goes back to none: no model id is in the code', () => {
     const s = saved({ model: '' }, saved({ provider: 'anthropic', model: 'model-1' }));
-    expect(publicSettings(s).model).toBe(anthropic.defaultModel);
+    expect(publicSettings(s).model).toBe('');
+    expect(anthropic.defaultModel).toBeUndefined();
+    const keyed = saved({ provider: 'anthropic', key: KEY, model: '' });
+    expect(publicSettings(keyed).providers.find((p) => p.id === 'anthropic')).toMatchObject({
+      ready: false,
+      message: /Pick a model/
+    });
+  });
+
+  it('takes ids with a vendor part or a tag, never a leading dash or ..', () => {
+    for (const model of ['meta-llama/llama-5-70b', 'qwen3:8b', 'sonnet'])
+      expect(saved({ model }).providers).toBeTruthy();
+    for (const model of ['--dangerously-skip-permissions', '../../v1/files', 'a b'])
+      expect(applyPatch(base, { model }).ok).toBe(false);
+  });
+
+  it('a base URL is https://, or http:// on this computer only', () => {
+    const ok = (baseUrl: string) => applyPatch(base, { provider: 'openai-compatible', baseUrl }).ok;
+    expect(ok('https://openrouter.ai/api/v1')).toBe(true);
+    expect(ok('http://localhost:11434/v1')).toBe(true);
+    expect(ok('http://127.0.0.1:1234/v1')).toBe(true);
+    expect(ok('http://example.com/v1')).toBe(false);
+    expect(ok('http://localhost.example.com/v1')).toBe(false);
+    expect(ok('https://user:pass@example.com/v1')).toBe(false);
+    expect(ok('ftp://example.com')).toBe(false);
+  });
+
+  it('Connect is for a program with a check; Disconnect removes its connection', () => {
+    expect(applyPatch(base, { provider: 'anthropic', connect: true })).toMatchObject({ ok: false });
+    const s = saved({ provider: 'claude', connect: true });
+    expect(s.providers.claude).toEqual({ connected: true });
+    expect(publicSettings(s).providers[0]).toMatchObject({ id: 'claude', canConnect: true, ready: true });
+    expect(saved({ disconnect: true }, s).providers.claude).toEqual({});
   });
 
   it.each([
@@ -144,13 +176,17 @@ describe('/api/settings', () => {
     const res = await handleSettings(request('GET'));
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.json()).toMatchObject({
-      provider: 'anthropic',
-      model: anthropic.defaultModel,
+      provider: 'claude',
+      model: '',
       baseUrl: '',
       keyLast4: '',
       providers: [
+        { id: 'claude', label: 'Claude', kind: 'cli', fields: [], canConnect: true, ready: false },
+        { id: 'codex', kind: 'cli', ready: false },
         { id: 'anthropic', label: 'Anthropic', kind: 'key', fields: ['key'], hasKey: false, ready: false },
-        { id: 'openai', hasKey: false }
+        { id: 'openai', hasKey: false },
+        { id: 'gemini', hasKey: false },
+        { id: 'openai-compatible', fields: ['baseUrl', 'key'], presets: expect.any(Array) }
       ]
     });
   });
@@ -168,11 +204,14 @@ describe('/api/settings', () => {
     for (const r of replies) expect(r.text).not.toContain(KEY);
     // Only the last 4 characters, and only of a key long enough to show a part of.
     expect(JSON.parse(replies[0]!.text)).toMatchObject({ provider: 'openai', model: 'model-1', keyLast4: 'WXYZ' });
-    expect(JSON.parse(replies[4]!.text).providers[1]).toMatchObject({ id: 'openai', hasKey: true, keyLast4: 'WXYZ' });
+    expect(JSON.parse(replies[4]!.text).providers[3]).toMatchObject({ id: 'openai', hasKey: true, keyLast4: 'WXYZ' });
     expect(JSON.parse(replies[5]!.text)).toMatchObject({ provider: 'openai', keyLast4: '' });
     expect(readFileSync(settingsFile(), 'utf8')).not.toContain(KEY);
     await put({ provider: 'openai', key: 'short-key' });
-    expect(publicSettings(await readSettings())).toMatchObject({ keyLast4: '', providers: [{}, { hasKey: true }] });
+    expect(publicSettings(await readSettings())).toMatchObject({
+      keyLast4: '',
+      providers: [{}, {}, {}, { hasKey: true }, {}, {}]
+    });
   });
 
   it('refuses a body that is too large or not JSON, and writes nothing', async () => {

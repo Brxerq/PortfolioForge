@@ -7,6 +7,7 @@ import { registry } from '@portfolioforge/sections';
 import type { AskRequest } from '../types';
 import { anthropic, anthropicRequest, anthropicText } from './anthropic';
 import { fake, fakeRule } from './fake';
+import { gemini } from './gemini';
 import { openai, openaiRequest, openaiText } from './openai';
 import { providerById, providers } from './index';
 
@@ -62,23 +63,27 @@ describe('the provider registry', () => {
     for (const p of providers()) {
       expect(p.label).toBeTruthy();
       expect(['cli', 'key']).toContain(p.kind);
-      expect(p.defaultModel).toBeTruthy();
+      // No model id in code: only the test provider has one.
+      expect(p.defaultModel === undefined).toBe(p.id !== 'fake');
       for (const fn of [p.status, p.listModels, p.ask]) expect(fn).toBeTypeOf('function');
       expect(providerById(p.id)).toBe(p);
     }
   });
 
   it('the fake provider is on offer only with PF_AI_FAKE=1', () => {
-    expect(providers().map((p) => p.id)).toEqual(['anthropic', 'openai']);
+    const listed = ['claude', 'codex', 'anthropic', 'openai', 'gemini', 'openai-compatible'];
+    expect(providers().map((p) => p.id)).toEqual(listed);
     expect(providerById('fake')).toBeUndefined();
     vi.stubEnv('PF_AI_FAKE', '1');
-    expect(providers().map((p) => p.id)).toEqual(['fake', 'anthropic', 'openai']);
+    expect(providers().map((p) => p.id)).toEqual(['fake', ...listed]);
   });
 
   it('a key provider is not ready without a key', () => {
     expect(anthropic.status({ ...settings, key: '' })).toMatchObject({ ready: false, message: /API key/ });
     expect(openai.status({ ...settings, key: 'has a space' }).ready).toBe(false);
     expect(openai.status(settings)).toEqual({ ready: true });
+    // Then it needs a model: the person picks one from the list.
+    expect(gemini.status({ ...settings, model: '' })).toMatchObject({ ready: false, message: /Pick a model/ });
   });
 });
 
@@ -148,8 +153,10 @@ describe('ask', () => {
   it.each([
     [401, /API key/],
     [429, /limit/],
+    [403, /API key/],
     [529, /busy/],
-    [400, /model id/]
+    [404, /does not know this model/],
+    [400, /HTTP 400.*pick another/]
   ])('HTTP %i gets its own message, without the provider text or the key', async (status, message) => {
     mockFetch({ error: { message: `Incorrect key ${KEY}` } }, status);
     const r = await anthropic.ask(request, settings, never);
@@ -180,7 +187,8 @@ describe('ask', () => {
   it('lists model ids', async () => {
     const fetch = mockFetch({ data: [{ id: 'model-a' }, { id: 'model-b' }, { name: 'no id' }] });
     expect(await anthropic.listModels(settings, never)).toEqual({ ok: true, models: ['model-a', 'model-b'] });
-    expect(fetch.mock.calls[0]![0]).toBe('https://api.anthropic.com/v1/models');
+    expect(fetch.mock.calls[0]![0]).toBe('https://api.anthropic.com/v1/models?limit=1000');
+    expect((fetch.mock.calls[0]![1].headers as Record<string, string>)['x-api-key']).toBe(KEY);
     expect(await openai.listModels(settings, never)).toEqual({ ok: true, models: ['model-a', 'model-b'] });
     expect(fetch.mock.calls[1]![0]).toBe('https://api.openai.com/v1/models');
     expect((fetch.mock.calls[1]![1].headers as Record<string, string>).Authorization).toBe(`Bearer ${KEY}`);

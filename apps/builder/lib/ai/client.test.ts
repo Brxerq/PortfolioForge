@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { askServer, forgetOldKey, OLD_KEY, oldStoredKey, saveAiSettings } from './client';
+import { askServer, forgetOldKey, listModels, OLD_KEY, oldStoredKey, saveAiSettings } from './client';
 
 const KEY = 'sk-test-0123456789abcdWXYZ';
 const request = { system: 'You edit one section.', user: 'Instruction:\nAdd React', schema: {} };
@@ -105,5 +105,28 @@ describe('the key in the browser', () => {
     vi.unstubAllGlobals();
     expect(oldStoredKey()).toBeNull();
     expect(() => forgetOldKey()).not.toThrow();
+  });
+});
+
+describe('listModels and replies that are not JSON', () => {
+  it('asks the builder route for the list, with refresh only on Refresh', async () => {
+    const fetch = mockFetch({ models: ['model-a'] });
+    expect(await listModels('openai', false)).toEqual({ ok: true, models: ['model-a'] });
+    expect(fetch.mock.calls[0]![0]).toBe('/api/ai/models');
+    expect(JSON.parse(fetch.mock.calls[0]![1].body as string)).toEqual({ provider: 'openai' });
+    await listModels('openai', true);
+    expect(JSON.parse(fetch.mock.calls[1]![1].body as string)).toEqual({ provider: 'openai', refresh: true });
+    mockFetch({ error: 'The provider refused the API key.' }, 401);
+    expect(await listModels('openai', false)).toEqual({ ok: false, message: 'The provider refused the API key.' });
+  });
+
+  it('a reply that is not JSON is not "the builder could not be reached"', async () => {
+    vi.stubGlobal('fetch', async () => new Response('Wrong origin', { status: 403 }));
+    expect(await askServer({ provider: 'openai', model: 'm' })(request)).toMatchObject({
+      message: /refused this page/
+    });
+    vi.stubGlobal('fetch', async () => new Response('<html>crash</html>', { status: 500 }));
+    expect(await listModels('openai', false)).toMatchObject({ message: /could not be read \(HTTP 500\)/ });
+    expect(await saveAiSettings({ model: 'm' })).toMatch(/could not be read \(HTTP 500\)/);
   });
 });

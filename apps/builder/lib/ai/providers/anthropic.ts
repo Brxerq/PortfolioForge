@@ -1,8 +1,10 @@
 import { outputSchema } from '../schema';
 import type { AskRequest } from '../types';
-import { EMPTY, fetchJson, jsonReply, MAX_TOKENS, modelIds, needsKey, REFUSED, TOO_LONG } from './http';
+import { dataIds, EMPTY, fetchJson, jsonReply, MAX_TOKENS, needsKey, pagedIds, REFUSED, TOO_LONG } from './http';
 import type { Provider } from './types';
 
+// Sources: https://platform.claude.com/docs/en/api/models/list (paging: limit up to 1000, after_id, has_more,
+// last_id), https://platform.claude.com/docs/en/build-with-claude/structured-outputs (output_config.format).
 const API = 'https://api.anthropic.com/v1';
 const headers = (key: string) => ({
   'Content-Type': 'application/json',
@@ -38,11 +40,16 @@ export const anthropic: Provider = {
   label: 'Anthropic',
   kind: 'key',
   fields: ['key'],
-  // TODO(Wave 2, connect): no model id in code; take it from listModels.
-  defaultModel: 'claude-sonnet-5-5',
-  status: (s) => needsKey(s.key),
-  // shortcut: the first page only; follow `after_id` when the list is shown to the person.
-  listModels: (s, signal) => modelIds(`${API}/models`, headers(s.key), signal),
+  status: (s) => needsKey(s.key, s.model),
+  listModels: (s, signal) =>
+    pagedIds(`${API}/models?limit=1000`, headers(s.key), signal, (body) => {
+      const b = (body ?? {}) as { has_more?: unknown; last_id?: unknown };
+      const last = b.has_more === true && typeof b.last_id === 'string' ? b.last_id : '';
+      return {
+        ids: dataIds(body),
+        next: last ? `${API}/models?limit=1000&after_id=${encodeURIComponent(last)}` : undefined
+      };
+    }),
   async ask(req, s, signal) {
     const { url, init } = anthropicRequest(req, s.model, s.key);
     const r = await fetchJson(url, init, signal);

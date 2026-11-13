@@ -39,6 +39,7 @@ export const fake: Provider = {
   label: 'Fake provider (tests)',
   kind: 'cli',
   fields: [],
+  // A test name, not a real model id: tests send without picking one.
   defaultModel: 'fake-1',
   status: () => ({ ready: true }),
   listModels: async () => ({ ok: true, models: ['fake-1', 'fake-2'] }),

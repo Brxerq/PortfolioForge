@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refuse } from '../guard';
 import { writeSettings } from '../settings';
-import { handleAi } from './server';
+import { clearModelCache, handleAi, handleModels } from './server';
 
 const KEY = 'sk-test-0123456789abcdWXYZ';
 const reply = { items: [{ name: 'React', group: 'Languages' }] };
@@ -78,7 +78,7 @@ describe('POST /api/ai', () => {
   });
 
   it('a provider failure keeps its status and never holds the key', async () => {
-    await writeSettings({ providers: { anthropic: { key: KEY } } });
+    await writeSettings({ providers: { anthropic: { key: KEY, model: 'model-1' } } });
     mockFetch({ error: { message: `Incorrect key ${KEY}` } }, 401);
     const res = await handleAi(request({ provider: 'anthropic' }));
     const text = await res.text();
@@ -133,5 +133,85 @@ describe('POST /api/ai', () => {
       expect(res.status).toBe(504);
       expect((await res.json()).error).toMatch(/did not answer/);
     });
+  });
+});
+
+describe('POST /api/ai/models', () => {
+  beforeEach(() => clearModelCache());
+  const list = (body: object, now?: () => number, timeoutMs?: number) =>
+    handleModels(
+      new Request('http://localhost:3200/api/ai/models', {
+        method: 'POST',
+        headers: { host: 'localhost:3200', origin: 'http://localhost:3200' },
+        body: JSON.stringify(body)
+      }),
+      timeoutMs,
+      now
+    );
+
+  it('answers the builder page only', () => {
+    const other = new Request('http://localhost:3200/api/ai/models', {
+      method: 'POST',
+      headers: { host: 'localhost:3200', origin: 'https://example.com' }
+    });
+    expect(refuse(other)?.status).toBe(403);
+  });
+
+  it('fetches the list with the saved key, keeps it 10 minutes, and Refresh fetches again: no key in the reply', async () => {
+    await writeSettings({ providers: { openai: { key: KEY } } });
+    const fetch = mockFetch({ data: [{ id: 'model-a' }, { id: 'model-b' }] });
+    let now = 1000;
+    const res = await list({ provider: 'openai' }, () => now);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ models: ['model-a', 'model-b'] });
+    expect(text).not.toContain(KEY);
+    expect((fetch.mock.calls[0]![1].headers as Record<string, string>).Authorization).toBe(`Bearer ${KEY}`);
+    now += 9 * 60_000;
+    await list({ provider: 'openai' }, () => now);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await list({ provider: 'openai', refresh: true }, () => now);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    now += 11 * 60_000;
+    await list({ provider: 'openai' }, () => now);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    // A new key is a new list.
+    await writeSettings({ providers: { openai: { key: `${KEY}2` } } });
+    await list({ provider: 'openai' }, () => now);
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('a refused list keeps its status and our words, and is not kept', async () => {
+    await writeSettings({ providers: { anthropic: { key: KEY } } });
+    const fetch = mockFetch({ error: { message: `bad ${KEY}` } }, 401);
+    const res = await list({ provider: 'anthropic' });
+    const text = await res.text();
+    expect(res.status).toBe(401);
+    expect(text).toMatch(/API key/);
+    expect(text).not.toContain(KEY);
+    await list({ provider: 'anthropic' });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('sends nothing for an unknown provider, no key, or a body that is too large', async () => {
+    const fetch = mockFetch({ data: [] });
+    expect((await list({ provider: 'nope' })).status).toBe(400);
+    expect(await (await list({ provider: 'openai' })).json()).toEqual({ error: 'Add your API key first.' });
+    expect((await list({ provider: 'openai', pad: 'x'.repeat(2000) })).status).toBe(413);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('an empty list says so, and the time limit stops a list that hangs', async () => {
+    await writeSettings({ providers: { openai: { key: KEY } } });
+    mockFetch({ data: [] });
+    expect(await (await list({ provider: 'openai' })).json()).toEqual({ error: expect.stringMatching(/empty/) });
+    vi.stubGlobal(
+      'fetch',
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) =>
+          init.signal!.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+        )
+    );
+    const res = await list({ provider: 'openai' }, undefined, 30);
+    expect(res.status).toBe(504);
   });
 });

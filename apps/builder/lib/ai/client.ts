@@ -7,6 +7,31 @@ import type { Ask } from './types';
 // the save that stores it in the local settings file. Nothing here writes a key to browser storage.
 
 const FAIL = 'The builder could not be reached. Run it on your own computer with pnpm dev:builder.';
+/** The builder answered, but not with JSON: a refusal by the local-only guard, or a crash. */
+const unreadable = (status: number) =>
+  status === 403
+    ? 'The builder refused this page. Open the builder at its own address (http://localhost:…) on this computer.'
+    : `The builder sent a reply that could not be read (HTTP ${status}). Look at the terminal that runs it.`;
+
+/** One call to a builder route: its JSON body, or our own words for why there is none. */
+async function route<T>(
+  url: string,
+  init: RequestInit
+): Promise<{ ok: true; status: number; body: T } | { ok: false; message: string; aborted?: boolean }> {
+  let res: Response;
+  try {
+    res = await fetch(url, { cache: 'no-store', ...init });
+  } catch {
+    return init.signal?.aborted ? { ok: false, message: 'Cancelled', aborted: true } : { ok: false, message: FAIL };
+  }
+  try {
+    return { ok: true, status: res.status, body: (await res.json()) as T };
+  } catch {
+    return init.signal?.aborted
+      ? { ok: false, message: 'Cancelled', aborted: true }
+      : { ok: false, message: unreadable(res.status) };
+  }
+}
 
 type State = { settings: PublicSettings | null; error: string };
 let state: State = { settings: null, error: '' };
@@ -17,19 +42,14 @@ const set = (next: State) => {
   listeners.forEach((l) => l());
 };
 
-async function call(init?: RequestInit): Promise<string | undefined> {
-  try {
-    const res = await fetch('/api/settings', { cache: 'no-store', ...init });
-    const body = (await res.json()) as PublicSettings & { error?: string };
-    if (!res.ok) {
-      set({ ...state, error: body.error ?? FAIL });
-      return state.error;
-    }
-    set({ settings: body, error: '' });
-  } catch {
-    set({ ...state, error: FAIL });
-    return FAIL;
+async function call(init: RequestInit = {}): Promise<string | undefined> {
+  const r = await route<PublicSettings & { error?: string }>('/api/settings', init);
+  const error = !r.ok ? r.message : r.status >= 400 ? (r.body.error ?? unreadable(r.status)) : '';
+  if (error || !r.ok) {
+    set({ ...state, error });
+    return error;
   }
+  set({ settings: r.body, error: '' });
 }
 
 /** Saves a change to the local settings file. Returns the reason when it is refused. */
@@ -59,20 +79,34 @@ export function useAiSettings() {
 export const askServer =
   (s: Pick<PublicSettings, 'provider' | 'model'>): Ask =>
   async (request, signal) => {
-    try {
-      const res = await fetch('/api/ai', {
-        method: 'POST',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: s.provider, model: s.model, ...request }),
-        signal
-      });
-      const body = (await res.json()) as { result?: unknown; error?: string };
-      return res.ok ? { ok: true, value: body.result } : { ok: false, message: body.error ?? FAIL, status: res.status };
-    } catch {
-      return signal?.aborted ? { ok: false, message: 'Cancelled', cancelled: true } : { ok: false, message: FAIL };
-    }
+    const r = await route<{ result?: unknown; error?: string }>('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: s.provider, model: s.model, ...request }),
+      signal
+    });
+    if (!r.ok)
+      return r.aborted ? { ok: false, message: 'Cancelled', cancelled: true } : { ok: false, message: r.message };
+    return r.status < 400
+      ? { ok: true, value: r.body.result }
+      : { ok: false, message: r.body.error ?? unreadable(r.status), status: r.status };
   };
+
+/** The model ids the provider offers, from the builder's route. Called from a button press only. */
+export async function listModels(
+  provider: string,
+  refresh: boolean
+): Promise<{ ok: true; models: string[] } | { ok: false; message: string }> {
+  const r = await route<{ models?: string[]; error?: string }>('/api/ai/models', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider, ...(refresh ? { refresh: true } : {}) })
+  });
+  if (!r.ok) return r;
+  return r.status < 400 && Array.isArray(r.body.models)
+    ? { ok: true, models: r.body.models }
+    : { ok: false, message: r.body.error ?? unreadable(r.status) };
+}
 
 /** Where older versions kept the provider, the model and the key. */
 export const OLD_KEY = 'pf-builder-ai';

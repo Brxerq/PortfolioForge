@@ -3,6 +3,8 @@ import type { AskRequest } from '../types';
 import { EMPTY, fetchJson, jsonReply, MAX_TOKENS, modelIds, needsKey, REFUSED, TOO_LONG } from './http';
 import type { Provider } from './types';
 
+// Sources: https://developers.openai.com/api/reference/resources/models/methods/list (data[].id, one page),
+// https://developers.openai.com/api/docs/guides/structured-outputs (text.format json_schema, strict).
 const API = 'https://api.openai.com/v1';
 const headers = (key: string) => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${key}` });
 
@@ -38,9 +40,7 @@ export const openai: Provider = {
   label: 'OpenAI',
   kind: 'key',
   fields: ['key'],
-  // TODO(Wave 2, connect): no model id in code; take it from listModels.
-  defaultModel: 'gpt-6.1-sol',
-  status: (s) => needsKey(s.key),
+  status: (s) => needsKey(s.key, s.model),
   listModels: (s, signal) => modelIds(`${API}/models`, headers(s.key), signal),
   async ask(req, s, signal) {
     const { url, init } = openaiRequest(req, s.model, s.key);

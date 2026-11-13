@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { providers, type Provider, type ProviderSettings } from './ai/providers';
-import { KEY_OK } from './ai/providers/http';
+import { baseUrlOk, KEY_OK } from './ai/providers/http';
 import { readJson } from './body';
 import { readText, writeAtomic } from './site-files';
 
@@ -25,7 +25,11 @@ export const settingsFile = () =>
     /*turbopackIgnore: true*/ process.env.PF_SETTINGS_FILE || path.join(repoRoot(), '.portfolioforge.local.json')
   );
 
-export const MODEL_OK = /^[\w.:-]{1,80}$/;
+/**
+ * A model id or alias: `vendor/model` ids (OpenRouter, Groq) and `name:tag` ones (Ollama) too. Never a leading
+ * `-` (a program would read it as a flag) and never `..` (it goes into a URL path).
+ */
+export const MODEL_OK = /^(?!-)(?!.*\.\.)[\w.:/@-]{1,120}$/;
 
 const Stored = z.looseObject({
   /** The provider in use. */
@@ -34,7 +38,13 @@ const Stored = z.looseObject({
   providers: z
     .record(
       z.string(),
-      z.looseObject({ key: z.string().optional(), model: z.string().optional(), baseUrl: z.string().optional() })
+      z.looseObject({
+        key: z.string().optional(),
+        model: z.string().optional(),
+        baseUrl: z.string().optional(),
+        /** A program on this computer passed its check when the person pressed Connect. */
+        connected: z.boolean().optional()
+      })
     )
     .default({}),
   /** Where "Export" writes. Empty: the `export` folder in the repo root. */
@@ -66,19 +76,27 @@ export const currentProvider = (s: Settings): Provider =>
 /** What a provider's `status`, `listModels` and `ask` get: its own saved values, defaults filled in. */
 export const providerSettings = (s: Settings, p: Provider): ProviderSettings => {
   const own = s.providers[p.id] ?? {};
-  return { key: own.key ?? '', model: own.model || p.defaultModel, baseUrl: own.baseUrl ?? '' };
+  return {
+    key: own.key ?? '',
+    model: own.model || p.defaultModel || '',
+    baseUrl: own.baseUrl ?? '',
+    connected: own.connected === true
+  };
 };
 
 /** The folder "Export" writes to. Tests point PF_EXPORT_DIR at a scratch folder. */
 export const exportDir = (s: Settings) =>
   path.resolve(/*turbopackIgnore: true*/ process.env.PF_EXPORT_DIR || s.exportDir || path.join(repoRoot(), 'export'));
 
-export type PublicProvider = Pick<Provider, 'id' | 'label' | 'kind' | 'fields'> & {
+export type PublicProvider = Pick<Provider, 'id' | 'label' | 'kind' | 'fields' | 'presets'> & {
+  /** '' when none is picked: a program then uses its own default. */
   model: string;
   baseUrl: string;
   /** The last 4 characters of the saved key, or '' (no key, or a key too short to show part of). */
   keyLast4: string;
   hasKey: boolean;
+  /** A program with a Connect check (installed, signed in). Optional: older replies do not have it. */
+  canConnect?: boolean;
   /** Whether a request can be sent now; if not, `message` says what is missing. */
   ready: boolean;
   message?: string;
@@ -102,10 +120,12 @@ export function publicSettings(s: Settings): PublicSettings {
       label: p.label,
       kind: p.kind,
       fields: p.fields,
+      ...(p.presets ? { presets: p.presets } : {}),
       model: own.model,
       baseUrl: own.baseUrl,
       keyLast4: own.key.length >= 12 ? own.key.slice(-4) : '',
       hasKey: !!own.key,
+      ...(p.check ? { canConnect: true } : {}),
       ...p.status(own)
     };
   });
@@ -122,24 +142,25 @@ export function publicSettings(s: Settings): PublicSettings {
 
 /**
  * A save from the browser. `provider` picks the provider in use; `model`, `baseUrl` and `key` are saved for
- * it. An empty or missing `key` keeps the saved one; `disconnect` removes it. An empty `model` or `baseUrl`
- * goes back to the default.
+ * it. An empty or missing `key` keeps the saved one; `disconnect` removes it and a program's connection.
+ * `connect` runs a program's check (installed, signed in) and saves that it passed. An empty `model` or
+ * `baseUrl` goes back to none.
  */
 const Patch = z.strictObject({
   provider: z.string().optional(),
   model: z.union([z.literal(''), z.string().regex(MODEL_OK, 'Enter a model id')]).optional(),
   baseUrl: z
-    .union([
-      z.literal(''),
-      z.url({ protocol: /^https$/, error: 'Use an https:// address' }).max(300),
-      // A model server on this computer.
-      z.string().regex(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/\S*)?$/)
-    ])
+    .string()
+    .refine(
+      (u) => u === '' || baseUrlOk(u),
+      'Use an https:// address, or http://localhost for a model on this computer'
+    )
     .optional(),
   key: z
     .union([z.literal(''), z.string().regex(KEY_OK, 'The key has a space or a character a key cannot have')])
     .optional(),
   disconnect: z.literal(true).optional(),
+  connect: z.literal(true).optional(),
   exportDir: z
     .string()
     .max(500)
@@ -168,7 +189,14 @@ export function applyPatch(
   if (patch.model !== undefined) own.model = patch.model || undefined;
   if (patch.baseUrl !== undefined) own.baseUrl = patch.baseUrl || undefined;
   if (patch.key) own.key = patch.key;
-  if (patch.disconnect) own.key = undefined;
+  if (patch.connect) {
+    if (!p.check) return { ok: false, message: `${p.label} takes no Connect` };
+    own.connected = true;
+  }
+  if (patch.disconnect) {
+    own.key = undefined;
+    own.connected = undefined;
+  }
   return {
     ok: true,
     settings: {
@@ -181,6 +209,7 @@ export function applyPatch(
 }
 
 const MAX_BYTES = 10_000;
+const CHECK_MS = 30_000;
 const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /** GET and PUT /api/settings, after the local-only guard. Every reply is `PublicSettings` or `{ error }`. */
@@ -199,6 +228,15 @@ export async function handleSettings(req: Request): Promise<Response> {
   if ('refused' in body) return body.refused;
   const next = applyPatch(settings, body.value);
   if (!next.ok) return send({ error: next.message }, 400);
+  if ((body.value as SettingsPatch).connect) {
+    // Connect runs the program's own check: installed, then signed in. Only pass or fail comes back.
+    const p = currentProvider(next.settings);
+    const checked = await p.check!(
+      providerSettings(next.settings, p),
+      AbortSignal.any([req.signal, AbortSignal.timeout(CHECK_MS)])
+    ).catch(() => ({ ok: false as const, message: `${p.label} could not be checked. Try again.` }));
+    if (!checked.ok) return send({ error: checked.message }, 400);
+  }
   try {
     await writeSettings(next.settings);
   } catch {
