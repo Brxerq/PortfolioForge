@@ -184,6 +184,20 @@ describe('findLogo', () => {
     expect(loop.calls.some((c) => c.startsWith('https://example.com/d@'))).toBe(false);
   });
 
+  it('tries the next checked address when one does not connect', async () => {
+    const { deps, calls } = fake(
+      { 'example.com': ['2606:4700::1111', '93.184.215.14'] },
+      { 'https://example.com/apple-touch-icon.png': { body: PNG } }
+    );
+    const get = deps.get;
+    deps.get = (url, address, signal) =>
+      address.includes(':')
+        ? (calls.push(`fail@${address}`), Promise.reject(new Error('ENETUNREACH')))
+        : get(url, address, signal);
+    expect((await findLogo('example.com', deps)).ok).toBe(true);
+    expect(calls).toEqual(['fail@2606:4700::1111', 'https://example.com/apple-touch-icon.png@93.184.215.14']);
+  });
+
   it('follows a redirect to the www. form', async () => {
     const { deps } = fake(PUBLIC, {
       'https://example.com/apple-touch-icon.png': {

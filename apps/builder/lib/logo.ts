@@ -142,7 +142,17 @@ async function fetchFrom(
     const addresses = await until(run.deps.resolve(url.hostname), run.signal);
     if (!addresses.length) throw new Error('No address');
     if (!addresses.every(isPublic)) throw new Refused('That site is not on the public internet');
-    const res = await until(run.deps.get(url, addresses[0]!, run.signal), run.signal);
+    // Every address is checked above, so the next one is tried when one does not connect (no IPv6, say).
+    let res: Fetched | undefined;
+    for (const [i, address] of addresses.entries()) {
+      try {
+        res = await until(run.deps.get(url, address, run.signal), run.signal);
+        break;
+      } catch (e) {
+        if (run.signal.aborted || i === addresses.length - 1) throw e;
+      }
+    }
+    if (!res) throw new Error('No connection');
     run.answered.add(url.hostname);
     if ([301, 302, 303, 307, 308].includes(res.status)) {
       await close(res.body);
