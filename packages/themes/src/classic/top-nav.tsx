@@ -33,12 +33,10 @@ const NavLink = (props: NavLinkProps) => {
 };
 
 export default function TopNav({
-  wide = false,
   pageLinks,
   avatar,
   menu
 }: {
-  wide?: boolean;
   /** The sections the bar links to. */
   pageLinks: { name: string; path: string }[];
   /** The person's picture, already drawn at size-8. */
@@ -53,7 +51,8 @@ export default function TopNav({
       <div
         className={cn(
           'screen-line-top screen-line-bottom mx-auto flex h-[var(--header-height)] items-center gap-2 border-x border-line screen-line-bottom-border screen-line-top-border pl-4 pr-2 after:z-[1] site-frame',
-          wide ? 'md:max-w-6xl' : 'md:max-w-3xl'
+          // Same width as the content column (look.width).
+          'md:max-w-[var(--content-width,48rem)]'
         )}
       >
         {pageLinks.length > 0 ? (
@@ -94,7 +93,7 @@ export default function TopNav({
       </div>
 
       {isOpen && pageLinks.length > 0 ? (
-        <div className="mx-auto border-x border-line bg-background px-4 pb-4 md:hidden md:max-w-3xl">
+        <div className="mx-auto border-x border-line bg-background px-4 pb-4 md:hidden">
           <nav className="flex flex-col gap-3 pt-3">
             {pageLinks.map((link) => (
               <NavLink key={link.path} name={link.name} path={link.path} onClose={onClose} />

@@ -2,23 +2,14 @@ import type { Profile } from '@portfolioforge/schema';
 import { socialIcon, socialTitle } from './social-icons';
 import { cn } from './cn';
 
-const Footer = ({
-  className,
-  wide = false,
-  name,
-  socials
-}: {
-  className?: string;
-  wide?: boolean;
-  name: string;
-  socials: Profile['socials'];
-}) => {
+const Footer = ({ className, name, socials }: { className?: string; name: string; socials: Profile['socials'] }) => {
   return (
     <footer className={cn('max-w-[100vw] overflow-x-clip px-2', className)}>
       <div
         className={cn(
           'screen-line-top site-frame mx-auto border-x border-line px-4 py-4',
-          wide ? 'md:max-w-6xl' : 'md:max-w-3xl'
+          // Same width as the content column (look.width).
+          'md:max-w-[var(--content-width,48rem)]'
         )}
       >
         <div className="flex w-full flex-col-reverse items-center justify-center gap-3 md:flex-row md:justify-between">

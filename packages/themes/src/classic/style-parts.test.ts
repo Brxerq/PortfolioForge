@@ -37,6 +37,11 @@ describe('Classic corners', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
     expect(dock).toContain('var(--pf-dock-pad,');
   });
+  it.each(['shell.tsx', 'top-nav.tsx', 'footer.tsx'])('page width (look.width) reaches %s', (file) => {
+    const src = readFileSync(fileURLToPath(new URL(`./${file}`, import.meta.url)), 'utf8');
+    expect(src).toContain('md:max-w-[var(--content-width,48rem)]');
+    expect(src).not.toMatch(/md:max-w-(3xl|6xl)/);
+  });
   it('the dock and its colour tiles follow them', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
     expect(dock).toContain('var(--pf-r-xl,');

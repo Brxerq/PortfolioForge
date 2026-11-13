@@ -5,7 +5,19 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 
 ## Hand-over
 
-(Written at the end of each run.)
+Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
+
+- Phase 1 gate: green (see Gate below). The "Not built yet" list stays open; the gate does not need it.
+- Phase 2: validate messages, JSON Schema, scaffolds, docs and docs test are done. Open: "add a game" recipe
+  (no game hook until Phase 5).
+- Harness change for the author to know: `workers: 4` in `playwright.config.ts` (8 workers with live motion
+  starved axe past its timeout). No timeout raised, no assertion changed.
+- Not proven by a test: the JSON Schema accepts the real config. Checked once by hand with the ajv 6 that is
+  already installed (draft-07 rules only, `$schema` removed): the site config and a non-default config pass, a
+  bad radius fails. The JSON Schema also checks disabled sections; `pnpm validate` skips them.
+- `pnpm format:check` can fail locally on Windows for files git checked out with CRLF line ends; the committed
+  bytes are clean.
+- Scratch tools (sheets, axe runs, probes) are in `node_modules/.pf-shots/` and are not committed.
 
 ## Phase 1: Classic and the builder
 
@@ -75,7 +87,8 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 - [ ] Nav, footer and dock variants (5 each, `STYLE_OPTIONS` pattern).
 - [ ] Icon set swap. Frame and grid line colour controls. Background image (`decor.background.image`).
 - [ ] Pick which sections appear in the nav (now fixed to four kinds in `shell.tsx`).
-- [ ] Top bar and footer follow the page width.
+- [x] Top bar and footer follow the page width (`look.width`): both read `--content-width` like the column
+      (`top-nav.tsx`, `footer.tsx`). Checked by `style-parts.test.ts` and widths measured on a built wide site.
 - [ ] Per-section style (card, title, spacing override).
 - [ ] 3 real layouts for hero, projects, experience, skills, contact.
 - [ ] Builder: swatches or tiny previews on option chips, search in the section list, duplicate a section,
