@@ -81,6 +81,12 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
       import and export a config file, reset to default per group.
 - [ ] Scroll effects: reading progress, reveal variants, hero parallax. Off with reduced motion.
 
+### Gate
+
+- [x] Phase 1 gate green at `a0e969a`: `pnpm test:e2e` three runs in a row, 59 passed each (5 skipped: desktop- or
+      phone-only tests); `pnpm test:e2e tests/e2e/builder.spec.ts --repeat-each=3`, 144 passed, no flaky.
+      "Not built yet" items stay open: the gate does not need them.
+
 ### Test harness
 
 - [x] `pnpm test:e2e` failed 8 desktop axe tests by timeout: 8 workers with live page motion starve axe
