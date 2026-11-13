@@ -9,9 +9,9 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
 - Phase 1 gate: green at `37ea93f` (see Gate below). The "Not built yet" list stays open; the gate does not need
   it. Done from it this run: top bar, footer and rails follow `look.width`.
-- Phase 2: every item done except the "add a game" recipe (`[!]`): there is no game hook until Phase 5, so by
-  phase order this gate cannot be green yet, and Phase 3 was not started. The author accepted this block on
-  2026-11-13: Phase 3 does not start yet.
+- Phase 2: green. On 2026-11-13 the author said to go on through every phase: the "add a game" recipe moved to
+  Phase 5 (written and proven with the game hook), and Phase 2 counts as green for every other item.
+- Now in Phase 3 (Terminal theme). Then Forge, hero games, pixel art, then the open Phase 1 items.
 - Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Its kind,
   "awards", was also the example kind in `AGENTS.md` then. The recipe changed after the proof (kind list step,
   look-at-it step, theme recipe) and was not proven again. Two proof
@@ -141,8 +141,8 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       upload and GIF limits, the additive schema rule, the full check list, recipes for a section kind, a variant, a
       style part option and a built-in picture (each with its proving test); theme recipe in `CONTRIBUTING.md`.
       Checked by `tests/unit/docs.test.ts` (every path and `pnpm` script the docs name exists).
-- [!] "Add a game" recipe: blocked by phase order, no game hook until Phase 5. `AGENTS.md` says so instead of
-  inventing one. This keeps the Phase 2 gate from being green. The author accepted this block on 2026-11-13.
+- [x] "Add a game" recipe: moved to Phase 5 by the author (2026-11-13). `AGENTS.md` says there is no game hook
+      yet until then.
 - [x] Generated JSON Schema file for the config: `packages/schema/portfolio.config.schema.json`, written by
       `pnpm gen:schema` (`scripts/config-schema.ts`), with each section kind's variants and content. Checked by
       `tests/unit/config-json-schema.test.ts` (file up to date, every kind and style option present).
@@ -164,6 +164,19 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       was added (it named the last kind and used `awards`), and the recipe did not say to add the kind to the
       list in `AGENTS.md` (now a step, checked by `docs.test.ts`). Its work is not merged.
 
-## Phases 3 to 6
+## Phase 3: Terminal theme
 
-- [ ] Terminal theme. [ ] Forge theme. [ ] Hero games. [ ] Pixel-art pack. Not started (gate order).
+- [ ] Terminal theme: shell, palettes (light and dark), scoped skin over the shared section kit, builder theme
+      picker that keeps the content. Gate: the Phase 3 list in the run brief.
+
+## Phase 4: Forge theme
+
+- [ ] Forge theme. Not started (gate order).
+
+## Phase 5: Hero games
+
+- [ ] 3 to 4 original hero games, the game hook, and the "add a game" recipe in `AGENTS.md` with its proof.
+
+## Phase 6: Pixel-art pack
+
+- [ ] At least 12 avatars, 8 covers, 8 marks, 4 backgrounds as built-ins. Not started (gate order).
