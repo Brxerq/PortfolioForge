@@ -492,7 +492,10 @@ test('duplicate a section: the copy goes just below and Undo removes it', async 
 test('hide a section from the list', async ({ page, isMobile }) => {
   await open(page);
   await showPane(page, isMobile, 'Sections');
-  await page.getByRole('checkbox', { name: 'Show Hero' }).uncheck();
+  const show = page.getByRole('checkbox', { name: 'Show Hero' });
+  // Large enough for a finger on a phone (WCAG 2.5.8: 24 px).
+  if (isMobile) expect((await show.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  await show.uncheck();
   await expect(preview(page).locator('section[data-kind="hero"]')).toHaveCount(0);
   await page.keyboard.press('Control+Z');
   await expect(preview(page).locator('section[data-kind="hero"]')).toHaveCount(1);
@@ -699,6 +702,11 @@ for (const g of GAME_PLAY) {
       await game.getByRole('button', { name: 'Tile 1, hidden' }).click();
       await game.getByRole('button', { name: /^Tile 2, / }).click();
       await expect(game.getByText('Moves 1')).toBeVisible();
+      // Tiles a finger can hit on a phone, and none under the Sound switch at any width.
+      const tile = (await game.locator('.pf-game-tile').first().boundingBox())!;
+      const sound = (await game.getByRole('button', { name: 'Sound' }).boundingBox())!;
+      if (isMobile) expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
+      expect(sound.y + sound.height).toBeLessThanOrEqual(tile.y);
     } else {
       const area = game.getByRole('img', { name: `${g.label}, play area` });
       await area.focus();
@@ -708,6 +716,7 @@ for (const g of GAME_PLAY) {
     if (g.id === 'football') {
       // The pad buttons work by keyboard too: Enter on a focused button runs one step.
       const right = game.getByRole('button', { name: 'Run right' });
+      if (isMobile) expect((await right.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await right.focus();
       await page.keyboard.press('Enter');
       await expect(right).toBeFocused();
@@ -728,6 +737,8 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   const football = preview(page).getByRole('group', { name: 'Pixel football', exact: true });
   await expect(football.getByText('Motion is off, so this game does not run.')).toBeVisible();
   await expect(football.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  // A game that cannot run offers no Sound switch.
+  await expect(football.getByRole('button', { name: 'Sound' })).toHaveCount(0);
   await showPane(page, isMobile, 'Edit');
   await page.getByLabel('Game').selectOption('pairs');
   await showPane(page, isMobile, 'Preview');
@@ -901,3 +912,48 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(dialog).toBeHidden();
   });
 }
+
+test('a saved site that cannot be read turns Save off until the person allows it', async ({ page }) => {
+  // This answer replaces the "no saved site" one from beforeEach.
+  await page.route('**/api/site', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ status: 500, json: { error: 'The saved config could not be read. EIO' } })
+      : route.continue()
+  );
+  await open(page);
+  const alert = page.getByRole('alert').filter({ hasText: 'could not be read' });
+  await expect(alert).toContainText('nothing there is overwritten');
+  const save = page.getByRole('button', { name: 'Save to site' });
+  await expect(save).toBeDisabled();
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations
+  ).toEqual([]);
+  await alert.getByRole('button', { name: 'Allow saving over it' }).click();
+  await expect(alert).toHaveCount(0);
+  await expect(save).toBeEnabled();
+});
+
+test('Fill from my CV: send the text, see the changes, Accept fills the profile', async ({ page, isMobile }) => {
+  const fill = {
+    profile: { name: 'Hassaan', headline: 'Pipe welder at Acme Labs' },
+    experience: [],
+    education: [],
+    certifications: [],
+    skills: [{ name: 'Forge welding', group: 'Craft' }],
+    projects: []
+  };
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('button', { name: 'AI helper' }).click();
+  const cv = page.getByRole('group', { name: 'Fill from my CV' });
+  await cv.getByLabel('CV text').fill(`Hassaan, pipe welder at Acme Labs\n${fakeSays({ reply: fill })}`);
+  await cv.getByRole('button', { name: 'Read my CV' }).click();
+  await expect(cv.getByRole('list', { name: 'Changes' })).toContainText('Pipe welder at Acme Labs');
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations
+  ).toEqual([]);
+  await cv.getByRole('button', { name: 'Accept' }).click();
+  await expect(cv.getByText('Applied.')).toBeVisible();
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
+});
