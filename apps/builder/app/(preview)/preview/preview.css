@@ -24,3 +24,23 @@
   color: var(--bg);
   pointer-events: none;
 }
+
+/* The parts a design edit just changed. builder/components/preview.tsx removes the mark after the same 1.6s. */
+[data-pf-changed] {
+  outline: 2px solid var(--focus);
+  outline-offset: var(--space-1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-pf-changed] {
+    animation: pf-changed 1.6s var(--ease-out) both;
+  }
+}
+@keyframes pf-changed {
+  0%,
+  60% {
+    outline-color: var(--focus);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}

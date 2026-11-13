@@ -238,6 +238,9 @@ export function Builder() {
           device={device}
           config={snap.valid}
           selected={selection.step === 'section' ? selection.id : null}
+          changed={
+            snap.history.lastKey && snap.history.lastAt ? { key: snap.history.lastKey, at: snap.history.lastAt } : null
+          }
           onSelect={(id) => select({ step: 'section', id })}
         />
       </main>
@@ -402,19 +405,23 @@ function PreviewFrame({
   device,
   config,
   selected,
+  changed,
   onSelect
 }: {
   device: Device;
   config: PortfolioConfig;
   selected: string | null;
+  changed: ToPreview['changed'];
   onSelect: (id: string) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const latest = useRef({ config, selected, onSelect });
-  latest.current = { config, selected, onSelect };
+  const latest = useRef({ config, selected, changed, onSelect });
+  latest.current = { config, selected, changed, onSelect };
 
-  const send = () => {
-    const msg: ToPreview = { type: 'config', config: latest.current.config, selected: latest.current.selected };
+  // Only a send for a new config or selection carries the last edit; a resend after a reload does not replay it.
+  const send = (withChange = true) => {
+    const { config, selected, changed } = latest.current;
+    const msg: ToPreview = { type: 'config', config, selected, changed: withChange ? changed : null };
     frame.current?.contentWindow?.postMessage(msg, location.origin);
   };
   useEffect(send, [config, selected]);
@@ -422,7 +429,7 @@ function PreviewFrame({
   useEffect(() => {
     const onMessage = (e: MessageEvent<FromPreview>) => {
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
-      if (e.data?.type === 'ready') send();
+      if (e.data?.type === 'ready') send(false);
       if (e.data?.type === 'select' && typeof e.data.id === 'string') latest.current.onSelect(e.data.id);
     };
     window.addEventListener('message', onMessage);

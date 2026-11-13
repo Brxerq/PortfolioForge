@@ -2,9 +2,14 @@
 import { useEffect, useState } from 'react';
 import { buildTokenCss, htmlAttributes, Page } from '@portfolioforge/engine';
 import { registry } from '@portfolioforge/sections';
+import { targetsFor } from '../lib/highlight';
 import type { FromPreview, ToPreview } from '../lib/messages';
 
 const post = (msg: FromPreview) => window.parent.postMessage(msg, location.origin);
+/** How long a changed part stays outlined. preview.css fades it over the same time. */
+const MARK_MS = 1600;
+/** Enough to show the change, few enough to stay cheap on a long page. */
+const MARK_MAX = 24;
 
 /** Renders the real engine inside the builder's iframe. It only ever receives valid configs. */
 export function Preview() {
@@ -48,6 +53,38 @@ export function Preview() {
     el?.setAttribute('data-pf-selected', '');
     el?.scrollIntoView({ block: 'nearest' });
   }, [selected, config]);
+
+  // After a design edit: outline the parts it changed for a moment, and scroll to one if none is in view.
+  const changedKey = state?.changed?.key;
+  const changedAt = state?.changed?.at;
+  useEffect(() => {
+    const selector = changedKey ? targetsFor(changedKey) : null;
+    if (!selector) return;
+    const marks = [...document.querySelectorAll<HTMLElement>(selector)]
+      .filter((el) => el.getClientRects().length > 0)
+      .slice(0, MARK_MAX);
+    if (!marks.length) return;
+    const inView = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    };
+    // A part in the page counts over its small copy in the top bar (the avatar), which is always in view.
+    const inPage = marks.filter((el) => el.closest('#main'));
+    const pool = inPage.length ? inPage : marks;
+    if (!pool.some(inView)) {
+      const distance = (el: HTMLElement) => Math.abs(el.getBoundingClientRect().top - innerHeight / 2);
+      const nearest = pool.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+      // Centre, so the sticky top bar does not cover it. Instant: a smooth scroll does not run in every frame.
+      nearest.scrollIntoView({ block: 'center' });
+    }
+    for (const el of marks) el.setAttribute('data-pf-changed', '');
+    const clear = () => marks.forEach((el) => el.removeAttribute('data-pf-changed'));
+    const timer = setTimeout(clear, MARK_MS);
+    return () => {
+      clearTimeout(timer);
+      clear();
+    };
+  }, [changedKey, changedAt]);
 
   if (!config) return null;
   return (
