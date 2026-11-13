@@ -283,8 +283,8 @@ for (const theme of ['Classic', 'Terminal', 'Forge']) {
     await page.getByRole('group', { name: 'Avatar ring' }).getByRole('button', { name: 'Solid' }).click();
     // A hard pick: pure yellow is unreadable on a light page and must be moved.
     for (const part of ['avatar ring', 'buttons', 'tags', 'section titles']) {
-      await page.getByLabel(`Own ${part} colour`, { exact: true }).check();
-      await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)} colour`, { exact: true }).fill('#ffff00');
+      await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)}: own colour`, { exact: true }).check();
+      await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)}: colour`, { exact: true }).fill('#ffff00');
     }
     await page.getByLabel('Mode').selectOption('light');
     await showPane(page, isMobile, 'Preview');
@@ -326,8 +326,8 @@ test('own colours, moving background and cursor effect reach the preview and sti
   await expect(page.getByText('Not saved: fix the problems')).toHaveCount(0);
   // A picked colour reaches the moving background: the canvas draws pure red stars.
   await showPane(page, isMobile, 'Edit');
-  await page.getByLabel('Own moving background colour', { exact: true }).check();
-  await page.getByLabel('Moving background colour', { exact: true }).fill('#ff0000');
+  await page.getByLabel('Moving background: own colour', { exact: true }).check();
+  await page.getByLabel('Moving background: colour', { exact: true }).fill('#ff0000');
   const red = () =>
     preview(page)
       .locator('canvas[class*="-z-10"]')

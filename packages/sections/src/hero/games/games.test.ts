@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_IDS } from '@portfolioforge/schema';
 import { HeroGame } from './frame';
 import { GAMES } from './registry';
+import { play, TUNES } from './sound';
 
 describe('hero games', () => {
   it('has one entry for every id in GAME_IDS, and no other', () => {
@@ -28,4 +29,9 @@ describe('hero games', () => {
     expect(html).not.toContain('Motion is off');
     expect(html.includes('>Play<')).toBe(!GAMES[id].realtime);
   });
-});
+  it('has a Sound switch, on by default, and plays nothing where the browser has no audio', () => {
+    const html = renderToStaticMarkup(createElement(HeroGame, { id: 'pairs', name: 'Hassaan' }));
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Sound</);
+    expect(() => play('point')).not.toThrow();
+    for (const notes of Object.values(TUNES)) for (const hz of notes) expect(hz).toBeGreaterThan(0);
+  });});

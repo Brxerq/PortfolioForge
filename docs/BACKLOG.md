@@ -342,8 +342,7 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   Proof: `football/rules.test.ts`; the e2e hero game test plays it by keyboard.
   The players use the author's own sprite sheet (inlined in `football/players.ts`); simple drawn players with
   hair show until it loads.
-- [ ] Football, later: the demo match before Play, match settings and key remap, sound (the repo rule says no
-  sound).
+- [ ] Football, later: the demo match before Play, match settings and key remap.
 - [ ] Own players: a prompt people can give an image model to draw their own sprite sheet in the same grid
   (224 by 672, 4 by 12 frames of 56 pixels), and a way to upload it.
 - [x] Volleyball, from the author's own site (schema v6 adds `volleyball`): the author's rules, beach (day in
@@ -354,8 +353,10 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
   dusk in dark mode) and sprite sheet, as lossless WebP in `cricket/art.ts` (about 520 KB, loaded only with the game).
   Normal level, 2 overs. Keys as on the author's site; on a phone, buttons for aim left and right, Loft and Swing
   (no drag or swipe). Proof: `cricket/rules.test.ts`; the e2e hero game test plays it by keyboard.
-- [ ] Cricket later: the demo innings before Play, match settings (level and overs), sound (the repo rule says no
-  sound), and the pop-out with Close.
+- [ ] Cricket later: the demo innings before Play, match settings (level and overs), and the pop-out with Close.
+- [x] Game sound (the author asked for it): short WebAudio sounds from the frame on Play, a point and the end, no
+  files, no network. A Sound switch in the game bar, kept in this browser (`pf-game-sound`). The builder labels now read
+  "Buttons: own colour" and "Buttons: colour". The cricket art is saved again, same pixels.
 - [x] Removed Spark catcher and Two rings (the author's yes): schema v8 drops `sparks` and `orbit` from
   `GAME_IDS`; `migrate` gives a hero that picked one `pairs`. Proof: `config.test.ts` loads a v7 file with each.
 - [x] Canvas colours (schema v9 adds the optional `look.colors.canvas`): the person picks the moving background's

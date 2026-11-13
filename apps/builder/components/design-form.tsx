@@ -244,7 +244,7 @@ export function DesignForm({ config, store }: Props) {
             {isColorPart(part) && colorShows(part, config) && (
               <>
                 <CheckField
-                  label={`Own ${PART_LABELS[part].toLowerCase()} colour`}
+                  label={`${PART_LABELS[part]}: own colour`}
                   checked={Boolean(look.colors?.[part])}
                   onChange={(on) =>
                     store.change(`colors:${part}`, (c) => {
@@ -259,7 +259,7 @@ export function DesignForm({ config, store }: Props) {
                 />
                 {look.colors?.[part] && (
                   <ColorField
-                    label={`${PART_LABELS[part]} colour`}
+                    label={`${PART_LABELS[part]}: colour`}
                     value={look.colors[part]}
                     onChange={(v) =>
                       store.change(`colors:${part}`, (c) => ({
