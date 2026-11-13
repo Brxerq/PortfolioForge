@@ -26,7 +26,8 @@
     "check:demo-data": "node scripts/check-demo-data.mjs",
     "format:config": "vitest run --root . --config scripts/format-config.vitest.config.ts",
     "gen:schema": "vitest run --root . --config scripts/gen-schema.vitest.config.ts",
-    "new:section": "node scripts/new-section.mjs"
+    "new:section": "node scripts/new-section.mjs",
+    "new:theme": "node scripts/new-theme.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

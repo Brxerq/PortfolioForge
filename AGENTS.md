@@ -6,11 +6,11 @@ There are two kinds of work in this repo. First decide which one the person want
 
 ## A. Build the person's own portfolio (most people)
 
-The whole site comes from one file: `apps/site/portfolio.config.json`. Its schema is in `packages/schema/src/config.ts`.
+The whole site comes from one file: `apps/site/portfolio.config.json`. Its schema is in `packages/schema/src/config.ts`. A generated JSON Schema of the same file, with every section kind, is in `packages/schema/portfolio.config.schema.json`. Read it to see every field and its allowed values. `pnpm validate` is the judge: it also checks things JSON Schema cannot (real dates, picture references, variants, palettes).
 
 1. Ask the person for their details: name, headline, short bio, links, work history, projects. Ask which look they like.
 2. Edit only `apps/site/portfolio.config.json`. For pictures, use a built-in one such as `builtin:pixel-dev`. For the person's own photo, tell them to run `pnpm dev:builder`, click "Load from site", use "Upload a picture", then "Save to site". That writes `apps/site/public/uploads` and the `assets` entry for you; do not write image entries by hand.
-3. After each edit, run `pnpm validate`. It lists every problem with its path, for example `sections[0].content.ctas[1].href`. Fix them all. Then run `pnpm format:config` to write the file in its standard layout.
+3. After each edit, run `pnpm validate`. It lists every problem with its path and the allowed values, for example `look.radius: Invalid option: expected one of "sharp"|"soft"|"round"|"pill"`. Fix them all. Then run `pnpm format:config` to write the file in its standard layout.
 4. Run `pnpm dev` and open the URL it prints (normally `http://localhost:3100`). Show the person the result.
 5. When they are happy, run `pnpm build:site`. The static site is in `apps/site/out`.
 
@@ -20,15 +20,92 @@ Rules for the config:
 - Every uploaded image needs alt text, or `"decorative": true`.
 - Section `content` must match that section kind's schema in `packages/sections/src/<kind>/schema.ts`. The variant must be one listed in that kind's `index.ts`.
 - Do not add HTML to text fields. Bio paragraphs allow `**bold**`, `*italic*` and `[link](https://...)`.
+- Do not add a `$schema` key: the config allows no unknown keys.
 - Never invent facts about the person. Ask.
 - Do not send the person's data to any service unless they ask you to.
 
+### What the config can do
+
+- `look.theme`: only `classic` is built now. `look.mode`: `light`, `dark` or `system`. `look.radius` (corners): `sharp`, `soft`, `round`, `pill`. `look.density` (spacing): `compact`, `comfortable`, `airy`. `look.width`: `narrow`, `standard`, `wide`. `look.motion`: `none`, `subtle`, `lively`. Visitors who ask for reduced motion get none.
+- `look.palette`: a palette id of the theme (see `packages/themes/src/classic/palettes.ts`), or own colours: `{ "kind": "custom", "base": "#2d6a4f", "accent": "#e76f51" }`. The theme keeps text readable (WCAG AA) whatever the two colours are. With own colours, the visitor's palette switch is hidden.
+- `look.style` (optional) swaps parts of the look. Each list starts with the default:
+  - `avatar`: circle, rounded, square, hexagon, blob
+  - `avatarRing`: spin, glow, solid, dashed, none
+  - `button`: classic, solid, outline, soft, brutal
+  - `buttonHover`: sheen, lift, glow, grow, none
+  - `iconHover`: none, bounce, spin, wiggle, pop
+  - `card`: lines, bordered, shadow, glass, plain
+  - `tag`: mono, pill, outline, solid, plain
+  - `title`: classic, plain, underline, bar, highlight
+  - `entrance`: fade, slide, zoom, blur, none
+  - `nodes` (grid corners): square, dot, ring, plus, none
+  - `background`: wash, flat, gradient, aurora, horizon
+  - `canvas` (moving background): none, particles, stars, waves, rain
+- `decor`: frame, grid, rulers, texture and pointer effects. `chrome`: nav, footer, dock and the separator between sections. See the JSON Schema for their values.
+- Section kinds: `hero`, `about`, `socials`, `experience`, `projects`, `skills`, `education`, `activity`, `testimonials`, `clients`, `open-source`, `showcase`, `writing`, `services`, `stats`, `certificates`, `contact`, `custom`, `gallery`.
+- Galleries: the `gallery` kind has `layout` `grid`, `masonry` or `carousel` and up to 24 pictures, each with an optional caption (200 characters). A project can have its own `gallery` of up to 6 pictures. Pictures open in a lightbox.
+- Uploads (through the builder only): PNG, JPG, WebP or GIF, under 5 MB. Photos are re-encoded to WebP, at most 2000 px a side, and camera data is removed. An animated GIF is stored byte for byte so it keeps moving: max 5 MB and 4000 px a side.
+
 ## B. Work on PortfolioForge itself (contributors)
 
-Read `CONTRIBUTING.md` and `docs/tokens.md` first.
+Read `CONTRIBUTING.md` and `docs/tokens.md` first. A fresh checkout needs `pnpm install` before anything else.
 
 - Demo data only. The demo person is `Hassaan` (first name only) with `example.com` addresses and invented companies. Never add a real person, company, handle or photo.
 - Section variants use CSS tokens only (no raw colours, no `px` font sizes). The tests check this.
-- Adding a section or variant means adding files plus one line in a registry. Do not edit unrelated files.
-- Before you say a change is done, run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build:site` and `pnpm test:e2e`. All must pass.
-- Do not change the config schema without asking the maintainers. It is versioned (`schemaVersion`), and every change needs a migration in `packages/schema/src/parse.ts`.
+- Add only the files the change needs, plus its registry line. Do not edit unrelated files.
+- Schema changes must be additive: new optional fields, new choices, new section kinds. Each one raises `SCHEMA_VERSION` in `packages/schema/src/config.ts` by one and adds a line to `migrate` in `packages/schema/src/parse.ts` saying what the version adds. `migrate` raises any older version to the current one, and `config.test.ts` checks that every older version still loads. Also raise `"schemaVersion"` in `apps/site/portfolio.config.json`, then run `pnpm gen:schema`. Never rename or remove a field without asking the maintainers.
+
+Before you say a change is done, run all of these. All must pass:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm validate
+pnpm check:demo-data
+pnpm build:site
+pnpm build:builder
+pnpm test:e2e
+```
+
+`pnpm test:e2e` uses ports 4173 and 4174 and runs for a few minutes.
+
+### Recipes
+
+**Add a section kind** (`<kind>` is its name in lowercase letters and dashes, for example `awards`):
+
+1. Run `pnpm new:section <kind>`. It writes `packages/sections/src/<kind>/` (`schema.ts`, `index.ts`, `variants/classic.tsx`), adds the import and the line in `packages/sections/src/index.ts`, adds the kind to `SECTION_KINDS` and raises the schema version (all the steps in the schema rule above), then runs `pnpm gen:schema`.
+2. Change `schema.ts` to the fields the section needs, with real limits (`.max()`). Defaults use demo data only.
+3. Change `variants/classic.tsx` to draw them. Use `Panel` and `PanelHeading` from `@portfolioforge/themes/classic`, Tailwind token classes (`text-muted-foreground`, `border-line`) and no raw colours.
+4. If a field name reads badly in the builder form, add a label in `apps/builder/lib/labels.ts`. A field with a pattern needs a hint there.
+5. Run `pnpm gen:schema` again, then the checks above.
+
+Proof: `packages/sections/src/sections.test.ts` checks the defaults against the schema, renders every variant and checks the token rule. `apps/builder/lib/labels.test.ts` checks the form labels. `tests/unit/config-json-schema.test.ts` checks that the JSON Schema is current. `packages/schema/src/config.test.ts` checks that older files load.
+
+**Add a variant** to a section kind (for example `compact` for `services`):
+
+1. Add `packages/sections/src/<kind>/variants/<name>.tsx`. Copy the shape of that kind's `variants/classic.tsx`: a default export that takes `VariantProps<...Content>`.
+2. Add one line to `variants` in `packages/sections/src/<kind>/index.ts`, for example `compact: { label: 'Compact', Component: Compact }`.
+3. Run `pnpm gen:schema`. No schema version change: a variant is not part of the schema.
+
+Proof: `packages/sections/src/sections.test.ts` renders every variant and checks the token rule.
+
+**Add a style part option** (for example `card: 'outline'`):
+
+1. Add the option to the end of its list in `STYLE_OPTIONS` in `packages/schema/src/config.ts`. Never move the first option: it is the default. This is a schema change, so follow the schema rule above.
+2. Add its rule to `packages/themes/src/classic/classic.css`, keyed on the `<html>` attribute, for example `html[data-card='outline'] [data-classic] [data-slot='panel'] { ... }`. Use tokens only.
+3. The builder shows the new option by itself (`apps/builder/components/design-form.tsx` reads `STYLE_OPTIONS`). A new part also needs a name in `PART_LABELS` there.
+
+Proof: `packages/themes/src/classic/style-parts.test.ts` fails for any option without a rule. Look at it in light and dark mode.
+
+**Add a theme**: see "Add a theme" in `CONTRIBUTING.md`.
+
+**Add a built-in picture** (for example a cover):
+
+1. Add an entry to `MARKS` or `COVERS` in `packages/engine/src/builtins.tsx`, built with `drawing()` or `cover()`. Use palette colours only (`fill('accent')`). Pixel portraits go in `BUILTINS` with `pixelArt()`.
+2. Use it in a config as `{ "asset": "builtin:<id>" }`. The builder picture picker lists it by itself.
+3. Record its licence in `docs/assets.md` if it is not drawn in this repo.
+
+Proof: `packages/engine/src/builtins.test.ts` renders every built-in picture and checks its label and colours.
+
+**Add a game**: there is no game hook yet. Do not invent one; ask the maintainers.

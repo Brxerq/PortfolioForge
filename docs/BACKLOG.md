@@ -96,16 +96,25 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 
 ## Phase 2: Agent room
 
-- [ ] `AGENTS.md` current: `look.style` and every option, all section kinds, own colours, galleries, GIF limits,
-      recipes (section kind, variant, style part option, theme, game, built-in picture).
+- [x] `AGENTS.md` current: every `look` option and `look.style` part, all section kinds, own colours, galleries,
+      upload and GIF limits, the additive schema rule, the full check list, recipes for a section kind, a variant, a
+      style part option and a built-in picture (each with its proving test); theme recipe in `CONTRIBUTING.md`.
+      Checked by `tests/unit/docs.test.ts` (every path and `pnpm` script the docs name exists).
+- [ ] "Add a game" recipe: no game hook exists yet (Phase 5). `AGENTS.md` says so instead of inventing one.
 - [x] Generated JSON Schema file for the config: `packages/schema/portfolio.config.schema.json`, written by
       `pnpm gen:schema` (`scripts/config-schema.ts`), with each section kind's variants and content. Checked by
       `tests/unit/config-json-schema.test.ts` (file up to date, every kind and style option present).
 - [x] `pnpm validate` errors name the path and the allowed values. Unknown keys now list the allowed keys
       (`explain` in `packages/schema/src/parse.ts`); a section content error says `sections[0].content`, not
       `content.(root)`. Checked by `config.test.ts` and `page.test.ts`.
-- [ ] `pnpm new:section <kind>` and `pnpm new:theme <id>` scaffold scripts.
-- [ ] `CONTRIBUTING.md` and `README.md` match the code; fresh-agent proof.
+- [x] `pnpm new:section <kind>` (files, registry line, kind, schema version bump, `pnpm gen:schema`) and
+      `pnpm new:theme <id>` (theme file from Classic's colours, registry line). `migrate` now raises any older
+      version. Checked by `scripts/new-section.test.mjs`, `scripts/new-theme.test.mjs` (on copies of the real files)
+      and by generating each into the tree once: typecheck, lint, render and contrast pass.
+- [x] Built-in pictures: `packages/engine/src/builtins.test.ts` renders each with its label and palette colours.
+- [x] `CONTRIBUTING.md` (full checks, scaffolds, theme recipe) and new `README.md` match the code;
+      `docs/tokens.md` no longer says draft.
+- [ ] Fresh-agent proof: an agent given only "add a section called X" does it from the docs alone.
 
 ## Phases 3 to 6
 

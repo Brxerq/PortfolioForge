@@ -1,8 +1,8 @@
-# Token contract (draft)
+# Token contract
 
-Every section variant, theme, palette and decoration talks to the page only through these CSS custom properties. A variant must never use a raw colour, a raw font family, or a `px` font size. A test will reject them (phase 3).
+Every section variant, theme, palette and decoration talks to the page only through these CSS custom properties. A variant must never use a raw colour, a raw font family, or a `px` font size. `packages/sections/src/sections.test.ts` rejects raw colours and `px` font sizes in every section file.
 
-Themes and palettes set the values. Variants read them.
+Themes and palettes set the values. Variants read them, directly or through the Tailwind classes in `packages/themes/tailwind-preset.cjs` (for example `text-muted-foreground`, `border-line`, `bg-accent-muted`, `rounded-md`). In Classic, `rounded-md`, `-lg` and `-xl` read `--pf-r-md`, `--pf-r-lg` and `--pf-r-xl`, which `look.radius` sets.
 
 ## Colour
 
