@@ -382,3 +382,22 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
 - [x] Deploy to GitHub Pages for people without a domain: `.github/workflows/pages.yml` builds and deploys on each
   push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
   domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.
+
+## Gaps found in a read-through (not started; the author picks which to fix)
+
+Size: S small, M medium, L large.
+
+- [ ] Contact form only opens the visitor's mail app (`mailto:`); no way to send without one. (M)
+- [ ] No `sitemap.xml` or `robots.txt` in the built site. (S)
+- [ ] Canonical link and share tags need `site.url`; nothing warns when it is empty. (S)
+- [ ] No custom 404 page. (S)
+- [ ] No CV download and no print stylesheet. (M)
+- [ ] The first-run wizard asks only for name and headline. (M)
+- [ ] The writing section has links only; no posts on the site itself. (L)
+- [ ] `paper` and `studio` theme ids are accepted but show Classic with no warning. (S)
+- [ ] "Not saved: fix the problems" does not point to the field with the problem. (S)
+- [ ] No cropping for uploaded pictures. (M)
+- [ ] A picture that is too big is refused, not made smaller. (S)
+- [ ] Editing in the builder on a phone is not checked end to end. (M)
+- [ ] The site's own words (buttons, labels) are English only. (M)
+- [ ] No warning when the builder tab closes with edits not saved to the site. (S)
