@@ -1,5 +1,23 @@
 import type { PortfolioConfig } from '@portfolioforge/schema';
 
+/** The four parts of the score. */
+export const CATEGORIES = ['content', 'seo', 'accessibility', 'design'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+/**
+ * The skills (`lib/ai/skills`) a suggestion may name. Some are written in a later wave: a suggestion keeps the id
+ * so its Fix button can find the skill once it exists.
+ */
+export const FIX_SKILLS = [
+  'rewrite-bio',
+  'tighten-projects',
+  'fix-seo',
+  'fix-accessibility',
+  'improve-contrast',
+  'fill-alt-text'
+] as const;
+export type FixSkill = (typeof FIX_SKILLS)[number];
+
 /** One thing the person could do to make the page better. */
 export type Suggestion = {
   /** Unique among all suggestions. */
@@ -8,10 +26,10 @@ export type Suggestion = {
   message: string;
   /** How much it counts, 1 (small) to 5 (large). */
   weight: number;
-  /** The config path it is about, for a jump to the field: `profile.bio`. */
+  /** The config path it is about, for a jump to the field: `profile.bio`, `sections[2].content.items[0].link`. */
   path?: string;
-  /** The id of a skill (`lib/ai/skills`) that does it. */
-  skill?: string;
+  /** The id of a skill that does it. */
+  skill?: FixSkill;
 };
 
 /**
@@ -20,6 +38,6 @@ export type Suggestion = {
  */
 export type Check = {
   id: string;
-  category: 'content' | 'seo' | 'accessibility' | 'design';
+  category: Category;
   run(config: PortfolioConfig): Suggestion[];
 };
