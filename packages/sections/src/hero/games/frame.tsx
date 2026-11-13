@@ -19,8 +19,8 @@ function subscribeStill(on: () => void) {
 const readStill = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ||
   document.documentElement.getAttribute('data-motion') === 'none';
-// On the server and in the first paint nothing moves.
-const useStill = () => useSyncExternalStore(subscribeStill, readStill, () => true);
+// null on the server and in the first paint: the motion setting is not known until the page runs.
+const useStill = () => useSyncExternalStore<boolean | null>(subscribeStill, readStill, () => null);
 
 const bestKey = (id: GameId) => `pf-game-best-${id}`;
 function readBest(id: GameId) {
@@ -49,7 +49,9 @@ export function HeroGame({ id }: { id: GameId }) {
   const scoreRef = useRef(0);
   const [best, setBest] = useState(0);
   const [said, setSaid] = useState('');
-  const stopped = still && game.realtime;
+  const stopped = still === true && game.realtime;
+  // A game that moves shows Play only once the page knows motion is allowed.
+  const ready = !stopped && (still === false || !game.realtime);
 
   useEffect(() => setBest(readBest(id)), [id]);
 
@@ -120,7 +122,7 @@ export function HeroGame({ id }: { id: GameId }) {
           {game.score} {score}
           {best > 0 && <span className="pf-game-best"> · Best {best}</span>}
         </span>
-        {!stopped &&
+        {ready &&
           (state === 'playing' ? (
             <button type="button" className="pf-button" onClick={() => setState('paused')}>
               Pause

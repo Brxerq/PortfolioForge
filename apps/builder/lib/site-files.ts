@@ -16,12 +16,13 @@ export const hashName = (bytes: Uint8Array, ext: string) =>
 // One write at a time: on Windows two renames onto the same file at once fail with EPERM.
 let queue: Promise<unknown> = Promise.resolve();
 
-// Windows also refuses a rename for a moment while another program has the file open (a reader, antivirus).
+// Windows also refuses a rename or a read for a moment while another program has the file open (a reader,
+// antivirus). A read that fails this way must not look like "no saved site".
 const BUSY = new Set(['EPERM', 'EACCES', 'EBUSY']);
-async function renameRetry(from: string, to: string) {
+async function busyRetry<T>(run: () => Promise<T>): Promise<T> {
   for (let wait = 10; ; wait *= 2) {
     try {
-      return await rename(from, to);
+      return await run();
     } catch (error) {
       // About 1.3 s in all, then give up.
       if (wait > 640 || !BUSY.has((error as NodeJS.ErrnoException).code ?? '')) throw error;
@@ -37,7 +38,7 @@ export function writeAtomic(file: string, data: string | Uint8Array): Promise<vo
     const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
     await writeFile(tmp, data);
     try {
-      await renameRetry(tmp, file);
+      await busyRetry(() => rename(tmp, file));
     } catch (error) {
       await rm(tmp, { force: true });
       throw error;
@@ -47,5 +48,5 @@ export function writeAtomic(file: string, data: string | Uint8Array): Promise<vo
   return run;
 }
 
-export const readText = (file: string) => readFile(file, 'utf8');
-export const readBytes = (file: string) => readFile(file);
+export const readText = (file: string) => busyRetry(() => readFile(file, 'utf8'));
+export const readBytes = (file: string) => busyRetry(() => readFile(file));

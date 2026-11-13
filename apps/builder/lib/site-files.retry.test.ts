@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// Windows refuses a rename for a moment while another program has the file open.
-const fails = vi.hoisted(() => ({ codes: [] as string[] }));
+// Windows refuses a rename or a read for a moment while another program has the file open.
+const fails = vi.hoisted(() => ({ codes: [] as string[], reads: [] as string[] }));
 vi.mock('node:fs/promises', async (real) => {
   const fs = await real<typeof import('node:fs/promises')>();
   return {
@@ -13,15 +13,21 @@ vi.mock('node:fs/promises', async (real) => {
       const code = fails.codes.shift();
       if (code) throw Object.assign(new Error(code), { code });
       return fs.rename(from, to);
+    },
+    readFile: async (...args: Parameters<typeof fs.readFile>) => {
+      const code = fails.reads.shift();
+      if (code) throw Object.assign(new Error(code), { code });
+      return fs.readFile(...args);
     }
   };
 });
-const { writeAtomic } = await import('./site-files');
+const { readText, writeAtomic } = await import('./site-files');
 
 let dir = '';
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
   fails.codes = [];
+  fails.reads = [];
 });
 const setup = () => {
   dir = mkdtempSync(path.join(tmpdir(), 'pf-retry-'));
@@ -47,5 +53,20 @@ describe('writeAtomic when the file is busy', () => {
     fails.codes = ['ENOENT', 'ENOENT'];
     await expect(writeAtomic(file, 'no')).rejects.toThrow('ENOENT');
     expect(fails.codes).toEqual(['ENOENT']);
+  });
+});
+
+describe('readText when the file is busy', () => {
+  it('tries again, so a busy file does not look like no saved site', async () => {
+    const file = setup();
+    await writeAtomic(file, 'saved');
+    fails.reads = ['EBUSY', 'EPERM'];
+    expect(await readText(file)).toBe('saved');
+  });
+  it('a missing file fails at once', async () => {
+    const file = setup();
+    fails.reads = ['ENOENT', 'ENOENT'];
+    await expect(readText(file)).rejects.toThrow('ENOENT');
+    expect(fails.reads).toEqual(['ENOENT']);
   });
 });

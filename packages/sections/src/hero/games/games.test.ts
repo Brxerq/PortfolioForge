@@ -21,7 +21,9 @@ describe('hero games', () => {
     expect(html).toContain(GAMES[id].label);
     expect(html).toContain('pf-game-poster');
     expect(html).not.toContain('<canvas');
-    // The server sees no motion setting, so a game that moves says it does not run until the browser knows.
-    expect(html).toContain(GAMES[id].realtime ? 'Motion is off' : GAMES[id].help);
+    // The server does not know the motion setting: the help shows, and a game that moves has no Play yet.
+    expect(html).toContain(GAMES[id].help);
+    expect(html).not.toContain('Motion is off');
+    expect(html.includes('>Play<')).toBe(!GAMES[id].realtime);
   });
 });

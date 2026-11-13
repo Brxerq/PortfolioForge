@@ -25,7 +25,12 @@ export default function Classic({ content, ctx }: HeroProps) {
           >
             <div className="mx-0.5 my-[3px] flex outline-none">
               <div className="pf-avatar relative z-[2] size-[7.5rem] rounded-full min-[24rem]:size-32 sm:size-40">
-                <AvatarFx src={upload ? `${basePath}/${upload.path}` : undefined} alt={upload?.alt || alt}>
+                {/* The key draws the effect again when the picture changes. */}
+                <AvatarFx
+                  key={avatar.asset}
+                  src={upload ? `${basePath}/${upload.path}` : undefined}
+                  alt={upload?.alt || alt}
+                >
                   <Picture image={avatar} assets={assets} basePath={basePath} fallbackAlt={alt} eager />
                 </AvatarFx>
                 <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-foreground/30 dark:ring-foreground/10" />

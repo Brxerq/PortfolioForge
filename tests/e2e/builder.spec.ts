@@ -261,6 +261,20 @@ test('add a section, remove it, and turn on grid lines', async ({ page, isMobile
   await expect(page.getByRole('status')).toHaveText('Saved');
 });
 
+test('a pixel pack portrait picked as the avatar shows in the preview at once', async ({ page, isMobile }) => {
+  await open(page);
+  const avatar = preview(page).locator('.pf-avatar img');
+  await expect(avatar).toHaveAttribute('src', /^data:image\/svg/);
+  const before = await avatar.getAttribute('src');
+  await showPane(page, isMobile, 'Edit');
+  await page
+    .locator('label', { hasText: /^Avatar/ })
+    .locator('select')
+    .selectOption('builtin:pixel-beard');
+  await showPane(page, isMobile, 'Preview');
+  await expect(avatar).not.toHaveAttribute('src', before!);
+});
+
 test('duplicate a section: the copy goes just below and Undo removes it', async ({ page, isMobile }) => {
   await open(page);
   await preview(page).locator('section#experience').click();
@@ -493,6 +507,13 @@ for (const g of GAME_PLAY) {
       await area.focus();
       for (const key of g.keys) await page.keyboard.press(key);
       await expect(area).toBeFocused();
+    }
+    if (g.id === 'sparks') {
+      // The pad buttons work by keyboard too: Enter on a focused button moves one step.
+      const right = game.getByRole('button', { name: 'Move right' });
+      await right.focus();
+      await page.keyboard.press('Enter');
+      await expect(right).toBeFocused();
     }
     await game.getByRole('button', { name: 'Pause' }).click();
     await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();

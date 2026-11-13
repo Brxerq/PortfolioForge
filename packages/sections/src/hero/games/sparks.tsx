@@ -1,5 +1,5 @@
 'use client';
-import { type KeyboardEvent, useRef } from 'react';
+import { type KeyboardEvent, type MouseEvent, useRef } from 'react';
 import { useCanvasLoop } from './canvas';
 import type { GameProps } from './registry';
 
@@ -52,6 +52,10 @@ export default function Sparks({ running, onScore, onOver, label }: GameProps) {
   };
   // Hold a button to move: a tap, not a drag (WCAG 2.5.7).
   const hold = (dir: number) => ({
+    // Enter or Space on the focused button (a click with no pointer) moves one step.
+    onClick: (e: MouseEvent) => {
+      if (e.detail === 0) s.current.x = Math.min(1 - BUCKET / 2, Math.max(BUCKET / 2, s.current.x + dir * 0.1));
+    },
     onPointerDown: () => (s.current.dir = dir),
     onPointerUp: () => (s.current.dir = 0),
     onPointerLeave: () => (s.current.dir = 0),

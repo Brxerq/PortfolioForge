@@ -129,4 +129,4 @@ Proof: `packages/engine/src/builtins.test.ts` renders every built-in picture and
 5. Add the id and a few words on it to the "Hero game" line under "What the config can do" in this file.
 6. Look at it: `pnpm dev:builder`, open the hero section, pick the game under "Game", press Play. Check keyboard, a phone width, light and dark, and the browser's reduced-motion setting.
 
-Proof: `packages/sections/src/hero/games/games.test.tsx` fails for an id with no entry or no module and checks the still frame; `packages/schema/src/config.test.ts` checks that older files load; the e2e test "hero game" in `tests/e2e/builder.spec.ts` plays each game.
+Proof: `packages/sections/src/hero/games/games.test.ts` fails for an id with no entry or no module and checks the still frame; `packages/schema/src/config.test.ts` checks that older files load; the e2e test "hero game" in `tests/e2e/builder.spec.ts` plays each game.

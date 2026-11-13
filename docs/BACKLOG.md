@@ -246,7 +246,17 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       (desktop): after the storage clear and reload the builder showed the demo and the start dialog, not the
       saved site. Alone it passed 10 of 10 on one worker; the next full run passed. Likely cause, not proven:
       in `apps/builder/lib/store.ts` the site load is dropped when the config changes before `/api/site`
-      answers. Not changed: the test stays as it is.
+      answers. Second possible cause: a read of the site file that hits a busy file (Windows) looked like "no
+      saved site". Reads now retry like renames do (`busyRetry` in `apps/builder/lib/site-files.ts`, unit
+      tested). Neither cause is proven. Not changed: the test stays as it is.
+- [x] The game unit test was `games.test.tsx` and never ran (Vitest runs `*.test.ts` only). Now
+      `games.test.ts`; it runs and passes.
+- [x] First paint of a built page said "Motion is off" before the page knew the motion setting. Now it shows
+      the help text, and a moving game shows Play only once motion is known to be allowed.
+- [x] Spark catcher: the ◀ ▶ buttons worked by pointer only. Enter or Space on a focused button now moves one
+      step (seen in a browser: 0.42, 0.52, 0.62). One e2e line checks it.
+- [x] Built site with Forge (cobalt), hero `split`, game `orbit` and pack pictures: 1440 and 390, light and
+      dark, axe clean, no outside requests, buttons styled, Play by Enter works.
 - Note: `pnpm check:demo-data` skips with "no .private-denylist.txt" in a fresh worktree; the denylist is
   the author's private file. My runs use a scratch copy of the check that reads it from the main checkout.
 
@@ -278,6 +288,10 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       axe clean, no page errors. Wide pictures fill a square gallery tile by a centre crop.
 - Backgrounds are pictures to pick (gallery, project cover, custom). No config field takes a page
   background picture; adding one is a schema feature nobody asked for.
+
+- [x] Classic hero: a built-in avatar picked in the builder did not show until a reload (`AvatarFx` drew the
+      first picture once). A `key` on it in `hero/variants/d-classic.tsx` draws it again. e2e "a pixel pack
+      portrait picked as the avatar shows in the preview at once" checks it.
 
 ### Gate (green at `ed62702`)
 

@@ -26,7 +26,7 @@ export type GameEntry = {
 
 /**
  * The hero games (hero content `game`). Each module is loaded only when the visitor presses Play.
- * Every id in GAME_IDS (packages/schema) has one entry; `games.test.tsx` checks it.
+ * Every id in GAME_IDS (packages/schema) has one entry; `games.test.ts` checks it.
  */
 export const GAMES: Record<GameId, GameEntry> = {
   sparks: {
