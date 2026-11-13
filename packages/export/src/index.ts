@@ -1,1 +1,1 @@
-export {};
+export { zipFiles } from './zip';
