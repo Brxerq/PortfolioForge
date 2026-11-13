@@ -7,12 +7,14 @@ One line per item: what is wrong or missing, where, how we know it is fixed. Gro
 
 Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
-- Phase 1 gate: green at `1914d72` (see Gate below). The "Not built yet" list stays open; the gate does not need
+- Phase 1 gate: green at `37ea93f` (see Gate below). The "Not built yet" list stays open; the gate does not need
   it. Done from it this run: top bar, footer and rails follow `look.width`.
 - Phase 2: every item done except the "add a game" recipe (`[!]`): there is no game hook until Phase 5, so by
   phase order this gate cannot be green yet, and Phase 3 was not started. The author decides: accept that, or
   let Phase 3 start.
-- Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Two proof
+- Fresh-agent proof: run 2 passed (see Phase 2). Its prompt had one extra sentence, the folder path. Its kind,
+  "awards", was also the example kind in `AGENTS.md` then. The recipe changed after the proof (kind list step,
+  look-at-it step, theme recipe) and was not proven again. Two proof
   worktrees are left as they are, uncommitted and not merged: `.claude/worktrees/agent-a74a20d211b01c993`
   (branch `worktree-agent-a74a20d211b01c993`, from `main`, not valid) and `.claude/worktrees/proof-awards-2`
   (branch `proof/awards-2`, the awards kind).
@@ -99,8 +101,10 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       button. Checked by `style-parts.test.ts` and on built sites: `wide` bar, column, footer and rails all 1152
       px at 1440; `narrow` bar 864 px, column 720 px, no wrapped links at 1440, 1024, 800 and 768, light and
       dark; 390 wide all 374 px.
-- [ ] With `narrow`, a grid node square of the column draws inside the top bar, beside the mode button. Not new:
-      the geometry is the same as before the width change.
+- [x] With `narrow`, a grid node square drew inside the top bar, beside the mode button: the rails stay at 48rem,
+      but their nodes stayed at the 40rem column. From md the nodes now move out with the rails (`classic.css`).
+      Checked by `style-parts.test.ts` and in the builder preview: nodes within 2 px of the rails' outer line for
+      `narrow`, `standard` and `wide` at 1440, 800, 770 and 390 px, light and dark; no node in the bar.
 - [ ] Per-section style (card, title, spacing override).
 - [ ] 3 real layouts for hero, projects, experience, skills, contact.
 - [ ] Builder: swatches or tiny previews on option chips, search in the section list, duplicate a section,
@@ -109,9 +113,10 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
 ### Gate
 
-- [x] Phase 1 gate green again at `1914d72`, after the width and save changes: full checks pass; `pnpm test:e2e`
-      three runs in a row, 59 passed each (5 skipped: desktop- or phone-only); builder spec `--repeat-each=3`, 144
-      passed, no flaky; "save to site" `--repeat-each=12 --workers=1`, 12 passed. First green at `1e44510`.
+- [x] Phase 1 gate green again at `37ea93f`, after the width, node and save changes: full checks pass;
+      `pnpm test:e2e` three runs in a row, 59 passed each (5 skipped: desktop- or phone-only); builder spec
+      `--repeat-each=3`, 144 passed, no flaky; "save to site" `--repeat-each=40 --workers=1`, 40 passed, no
+      `EPERM`. At `c32f556` the serial save run failed once in 12 (see Test harness). First green at `1e44510`.
       "Not built yet" items stay open: the gate does not need them.
 
 ### Test harness
@@ -119,8 +124,12 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - [x] Two saves at once failed on Windows (`EPERM` on rename in `writeAtomic`, `apps/builder/lib/site-files.ts`),
       seen when copies of the save test ran in parallel. Writes now go one at a time and a failed rename removes
       its side file. Checked by `site-files.test.ts` (30 writes at once; failed 3 of 3 before, passes 5 of 5).
+      One save at a time still failed once (11 of 12 serial runs at `c32f556`): Windows refuses a rename for a
+      moment while something else has the file open. What held it is not known. A busy rename (`EPERM`, `EACCES`,
+      `EBUSY`) now tries again for about 1.3 s, then fails as before. Checked by `site-files.retry.test.ts`.
       Parallel copies of the save test still fail on their shared fixture folder: the test is not built to run
-      twice at once, which the normal suite never does.
+      twice at once, which the normal suite never does. The errors are the test's own reads (`ENOENT` on
+      `public/uploads` that another copy removed, counts of 0 for 1), not server errors.
 
 - [x] `pnpm test:e2e` failed 8 desktop axe tests by timeout: 8 workers with live page motion starve axe
       (one run alone: 6 s; with reduced motion all 8 pass). Set `workers: 4` in `playwright.config.ts` with a
