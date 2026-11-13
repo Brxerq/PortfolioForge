@@ -3,7 +3,7 @@ import { ramp, type Palette } from '../classic/palettes';
 /**
  * Terminal colour schemes, in the same shape as Classic's palettes (the section kit reads the same variables).
  * Dark is the screen of a terminal; light is the same scheme printed on paper. The first is the default.
- * Every scheme here is original to this repo.
+ * Phosphor, Amber and Ice are original to this repo; Gruvbox and Dracula follow those published (MIT) schemes.
  */
 export const TERMINAL_PALETTES: [Palette, ...Palette[]] = [
   {
@@ -98,5 +98,102 @@ export const TERMINAL_PALETTES: [Palette, ...Palette[]] = [
       link: '#6fd3e8',
       linkHover: '#a6e7f3'
     }
+  },
+  {
+    id: 'gruvbox',
+    name: 'Gruvbox',
+    source: 'https://github.com/morhetz/gruvbox',
+    note: 'Gruvbox dark hard and light; the light green and yellow are darkened to pass AA.',
+    accent: ramp('#98971a', '#fbf1c7', '#1d2021'),
+    light: {
+      background: '#fbf1c7',
+      foreground: '#3c3836',
+      border: '#d5c4a1',
+      muted: '#f2e5bc',
+      mutedForeground: '#665c54',
+      popover: '#f9f5d7',
+      popoverForeground: '#3c3836',
+      info: '#9a5d08',
+      link: '#5f5c0a',
+      linkHover: '#3f3d06'
+    },
+    dark: {
+      background: '#1d2021',
+      foreground: '#ebdbb2',
+      border: '#3c3836',
+      muted: '#282828',
+      mutedForeground: '#bdae93',
+      popover: '#282828',
+      popoverForeground: '#ebdbb2',
+      info: '#fabd2f',
+      link: '#b8bb26',
+      linkHover: '#d5d84a'
+    }
+  },
+  {
+    id: 'dracula',
+    name: 'Dracula',
+    source: 'https://draculatheme.com/spec',
+    note: 'Dracula dark and its light sibling Alucard; the comment grey is lifted to pass AA as text.',
+    accent: ramp('#bd93f9', '#fffbeb', '#282a36'),
+    light: {
+      background: '#fffbeb',
+      foreground: '#1f1f1f',
+      border: '#cfcfde',
+      muted: '#f2eedb',
+      mutedForeground: '#5c568f',
+      popover: '#fffdf5',
+      popoverForeground: '#1f1f1f',
+      info: '#846e15',
+      link: '#644ac9',
+      linkHover: '#4a32a8'
+    },
+    dark: {
+      background: '#282a36',
+      foreground: '#f8f8f2',
+      border: '#44475a',
+      muted: '#21222c',
+      mutedForeground: '#a9b1d6',
+      popover: '#21222c',
+      popoverForeground: '#f8f8f2',
+      info: '#f1fa8c',
+      link: '#bd93f9',
+      linkHover: '#d6bcff'
+    }
   }
 ];
+
+/**
+ * Six text colours per scheme, as on a terminal's colour table (red, orange, yellow, green, blue, purple).
+ * terminal.css gives each tag one in turn. A custom palette has none: tags fall back to the link colour.
+ */
+export const TERMINAL_INKS: Record<string, { light: string[]; dark: string[] }> = {
+  phosphor: {
+    light: ['#a3361f', '#8f4f06', '#6d6200', '#1f6b52', '#1f5a8f', '#6b3d8f'],
+    dark: ['#e8735a', '#f0a050', '#e3d36b', '#7fd1b0', '#7fb4e0', '#c49be0']
+  },
+  amber: {
+    light: ['#9c3a12', '#8a4b00', '#735600', '#7a5200', '#80470f', '#953f2b'],
+    dark: ['#ff8a66', '#ffb04f', '#ffd47e', '#f2c46e', '#e9b75e', '#ffad8a']
+  },
+  ice: {
+    light: ['#a8322f', '#8f4a08', '#6a5d00', '#0e6b55', '#0b6479', '#6a3fb0'],
+    dark: ['#ff8f8f', '#ffb070', '#e9df7a', '#6fe0c0', '#6fd3e8', '#c4a6ff']
+  },
+  gruvbox: {
+    light: ['#9d0006', '#af3a03', '#7d5a00', '#3a6b4c', '#076678', '#8f3f71'],
+    dark: ['#ff6650', '#fe8019', '#fabd2f', '#8ec07c', '#83a598', '#d3869b']
+  },
+  dracula: {
+    light: ['#b5321f', '#a34d14', '#735f0f', '#14710a', '#036a96', '#a3144d'],
+    dark: ['#ff5555', '#ffb86c', '#f1fa8c', '#50fa7b', '#8be9fd', '#ff79c6']
+  }
+};
+
+/** The inks as CSS variables, --term-ink-1 to -6, for light and dark. */
+export const inkCss = (id: string) => {
+  const inks = TERMINAL_INKS[id];
+  if (!inks) return '';
+  const vars = (list: string[]) => list.map((c, i) => `--term-ink-${i + 1}:${c};`).join('');
+  return `html[data-palette='${id}']{${vars(inks.light)}}html[data-palette='${id}'].dark{${vars(inks.dark)}}`;
+};

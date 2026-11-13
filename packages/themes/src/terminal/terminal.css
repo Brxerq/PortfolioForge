@@ -148,6 +148,154 @@ html[data-theme='terminal'] .term-dock button[aria-pressed='true'] {
   background: var(--muted);
 }
 
+/*
+ * No Classic frame: a terminal is one open screen. The full-width lines, the column borders, the cell
+ * lines inside the hero and the stack, and the hatch between sections all go; only space remains.
+ */
+html[data-theme='terminal'] [data-terminal] .screen-line-top::before,
+html[data-theme='terminal'] [data-terminal] .screen-line-bottom::after {
+  content: none;
+}
+html[data-theme='terminal'] [data-terminal] .pf-section > :is(.border-x, [data-slot='panel']) {
+  border-inline-color: transparent;
+}
+html[data-theme='terminal'] [data-terminal] .pf-section:is([data-kind='hero'], [data-kind='skills']) .border-line,
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='skills'] .border-r {
+  border-color: transparent;
+}
+html[data-theme='terminal'] [data-terminal] .stripe-divider {
+  border-inline-color: transparent;
+}
+html[data-theme='terminal'] [data-terminal] .stripe-divider::before {
+  background: none;
+}
+/* The grid squares go with the frame; another node style, picked in Parts, still shows. */
+html[data-theme='terminal'][data-nodes='square'] [data-terminal] .stripe-divider::after,
+html[data-theme='terminal'][data-nodes='square'] [data-terminal] .rail-nodes {
+  display: none;
+}
+
+/* Section titles read as a command: "$ cat experience.log". The added words are not read aloud. */
+html[data-theme='terminal'] [data-terminal] [data-slot='panel-title'] {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-transform: lowercase;
+}
+html[data-theme='terminal'] [data-terminal] [data-slot='panel-title']::before {
+  content: '$ cat ' / '';
+}
+html[data-theme='terminal'] [data-terminal] [data-slot='panel-title']::after {
+  content: '.log' / '';
+  color: var(--muted-foreground);
+}
+
+/* The hero: "~ whoami", then the name in lower case with a block cursor, then "▸ headline". */
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1 {
+  text-transform: lowercase;
+  font-weight: 700;
+}
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1::before {
+  content: '~ whoami' / '';
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  text-shadow: none;
+}
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.85em;
+  margin-left: 0.15em;
+  vertical-align: -0.05em;
+  background: var(--link-color);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1::after {
+    /* Stops after 6 s: blinking past 5 s needs a pause control (WCAG 2.2.2). */
+    animation: term-blink 1s steps(2, jump-none) 6;
+  }
+}
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] [class*='h-[3.125rem]'] p::before {
+  content: '▸ ' / '';
+  color: var(--link-color);
+}
+
+/*
+ * The photo as a text screen draws it: square, grey, tinted with the scheme and broken into dots.
+ * The dot mask covers every avatar shape; the square corners only replace the default circle.
+ */
+html[data-theme='terminal'][data-avatar='circle'] [data-terminal] .pf-avatar {
+  border-radius: 0;
+}
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] .pf-avatar {
+  isolation: isolate;
+  mask: radial-gradient(circle, black 1.15px, transparent 1.75px) 0 0 / 4px 4px;
+}
+/* Grey on the picture only, so the tint layer above it keeps its colour. */
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] .pf-avatar > :first-child {
+  filter: grayscale(1) contrast(1.15);
+}
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] .pf-avatar > .pointer-events-none {
+  background: var(--link-color);
+  mix-blend-mode: multiply;
+  box-shadow: none;
+}
+
+/* The default button is a terminal key: an outline in the scheme's link colour; hover fills it. */
+html[data-theme='terminal'][data-button='classic'] [data-terminal] .pf-btn {
+  color: var(--link-color);
+  background: transparent;
+  border: 1px solid color-mix(in oklab, var(--link-color) 55%, transparent);
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-theme='terminal'][data-button='classic'] [data-terminal] .pf-btn::after {
+  content: none;
+}
+@media (hover: hover) {
+  html[data-theme='terminal'][data-button='classic'] [data-terminal] .pf-btn:hover {
+    color: var(--background);
+    background: var(--link-color);
+  }
+}
+
+/* The default tag: a thin box, each in the next colour of the scheme's table, as `ls --color` prints. */
+html[data-theme='terminal'][data-tag='mono'] [data-terminal] [data-slot='tag'] {
+  color: var(--term-ink, var(--link-color));
+  font-weight: 400;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 1) > [data-slot='tag'] {
+  --term-ink: var(--term-ink-1);
+}
+html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 2) > [data-slot='tag'] {
+  --term-ink: var(--term-ink-2);
+}
+html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 3) > [data-slot='tag'] {
+  --term-ink: var(--term-ink-3);
+}
+html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 4) > [data-slot='tag'] {
+  --term-ink: var(--term-ink-4);
+}
+html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 5) > [data-slot='tag'] {
+  --term-ink: var(--term-ink-5);
+}
+html[data-theme='terminal'] [data-terminal] li:nth-child(6n) > [data-slot='tag'] {
+  --term-ink: var(--term-ink-6);
+}
+
+/* Social links are bare icons, as in a status line. */
+html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='socials'] a.rounded-full {
+  border-color: transparent;
+  border-radius: 0;
+}
+
 /* Selected text in the accent, as on a terminal. */
 html[data-theme='terminal'] [data-terminal] ::selection {
   background: color-mix(in oklab, var(--link-color) 30%, transparent);

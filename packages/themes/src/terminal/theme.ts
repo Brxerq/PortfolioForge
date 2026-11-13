@@ -1,7 +1,7 @@
 import { paletteCss } from '../classic/palettes';
 import { contractTokens, customClassicPalette } from '../classic/theme';
 import type { Theme } from '../types';
-import { TERMINAL_PALETTES } from './palettes';
+import { inkCss, TERMINAL_PALETTES } from './palettes';
 import { PromptDivider, TerminalShell } from './shell';
 
 /** A terminal on a desktop: mono type, a prompt for a nav, phosphor colours and a faint tube. */
@@ -25,7 +25,7 @@ export const terminal: Theme = {
     chrome: { separator: 'hatch', footer: 'line', dock: 'themed' }
   },
   // Every scheme's rules, so a visitor can switch without a reload.
-  css: TERMINAL_PALETTES.map(paletteCss).join(''),
+  css: TERMINAL_PALETTES.map((p) => paletteCss(p) + inkCss(p.id)).join(''),
   customPalette: (base, accent) => {
     const p = customClassicPalette(base, accent);
     return {

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../contrast';
-import { TERMINAL_PALETTES } from './palettes';
+import { TERMINAL_INKS, TERMINAL_PALETTES } from './palettes';
 
 const read = (file: string) =>
   readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
@@ -58,6 +58,12 @@ describe('Terminal palettes', () => {
         for (const bg of [m.background, m.popover, m.muted])
           for (const fg of [m.foreground, m.mutedForeground, m.link, m.linkHover])
             expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      });
+      it(`${p.id} ${mode}: six tag inks pass AA on every surface`, () => {
+        const inks = TERMINAL_INKS[p.id]?.[mode] ?? [];
+        expect(inks).toHaveLength(6);
+        for (const bg of [m.background, m.popover, m.muted])
+          for (const ink of inks) expect(contrast(ink, bg), `${ink} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       });
     }
   }

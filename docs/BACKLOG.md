@@ -307,3 +307,17 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - The site's client JS holds no pack picture (built-ins render on the server as inline SVG).
 - Checks: lint, typecheck, test, validate, check:demo-data, both builds 0. e2e three runs in a row: 93
   passed each (5 skipped). Builder spec `--repeat-each=3`: 246 passed, no flaky.
+
+## Phase 7: Author round (branch `claude/look-and-builder-113e02`)
+
+The author compared Terminal and Forge with their own site and asked for them to match it, plus ten more pieces
+(game name, pixel art in the hero, canvas colours, highlight what a design option changes, colour per part,
+more than one theme, SVG export, CV upload, component chat, gaps). One piece at a time, each shown to the author.
+
+- [x] Terminal looked like Classic. No frame lines, column borders, hatch or grid squares by default;
+  `~ whoami` and a lower-case name with a block cursor; a dotted, tinted square photo; outline keys; tags in
+  six scheme colours; titles as `$ cat x.log`; bare social icons. Only the default option of each part is
+  re-skinned, so a part picked in Parts still shows (`terminal.css`). New schemes Gruvbox and Dracula, light and
+  dark. Proof: `terminal.test.ts` (scoped rules, AA for text and the six tag inks on every surface).
+- [ ] Terminal, later: a text-art photo built from the pixel portrait, projects as a folder list, the corner
+  dock as a shell listing, a letter-rain intro.
