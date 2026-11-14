@@ -3,6 +3,7 @@ import type { Issue, PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { check } from '../check';
 import { toJson } from '../json-schema';
+import { changeKey, changes, keep } from './diff';
 import { dropNulls } from './schema';
 import { scopes, type Scope, type ScopeId, type Target } from './scopes';
 import { fieldList, pictureChoices } from './fields';
@@ -25,7 +26,7 @@ export type Proposal = {
 export type Proposed = { ok: true; proposal: Proposal } | { ok: false; message: string; cancelled?: boolean };
 
 const fail = (message: string) => ({ ok: false as const, message });
-const CHANGED = 'Your portfolio changed here after you asked. Send again.';
+export const CHANGED = 'Your portfolio changed here after you asked. Send again.';
 const refused = (i: Issue) => fail(`This reply cannot be used. ${i.path}: ${i.message}`);
 
 /** The problems `after` has that `before` did not have: the only ones a change is blamed for. */
@@ -75,6 +76,8 @@ export async function proposeValue<T>(input: {
   ask: Ask;
   signal?: AbortSignal;
   scope?: Proposal['scope'];
+  /** Called when the reply goes back once to be fixed, so the screen can say why it still waits. */
+  onRetry?: () => void;
 }): Promise<Proposed> {
   const { config, schema } = input;
   const json = toJson(schema);
@@ -102,16 +105,19 @@ ${input.user}`;
       return fail(
         `${fit ? 'This reply cannot be used.' : 'The AI reply does not fit:'} ${list(issues)}. It was sent back once to be fixed.`
       );
+    input.onRetry?.();
+    // The problems quote the reply's own values, so they are fenced like the reply.
+    const problems = issues
+      .slice(0, ISSUES_MAX)
+      .map((i) => `- ${i}`)
+      .join('\n');
     user = `${first}
 
 Your last reply:
 ${fence('content', JSON.stringify(r.value ?? null))}
 
-It cannot be used:
-${issues
-  .slice(0, ISSUES_MAX)
-  .map((i) => `- ${i}`)
-  .join('\n')}
+It cannot be used, for these reasons:
+${fence('content', problems)}
 Send the whole value again with these problems fixed. Change nothing else.`;
   }
 }
@@ -154,6 +160,7 @@ export async function propose(input: {
   followUp?: { previous: unknown; feedback: string };
   ask: Ask;
   signal?: AbortSignal;
+  onRetry?: () => void;
 }): Promise<Proposed> {
   const { config } = input;
   const target = pin(config, input.target ?? {});
@@ -203,6 +210,7 @@ ${instruction}${part}${follow}`,
     apply: (c, value) => scope.write(c, target, value),
     ask: input.ask,
     signal: input.signal,
+    onRetry: input.onRetry,
     scope: { id: input.scope, target }
   });
 }
@@ -318,6 +326,7 @@ export function rebase(
       const scope: Scope = scopes[p.scope.id];
       const t = p.scope.target;
       if (!scope.schema(current, t)) return fail('This part is no longer on the page.');
+      if (!stillThere(p, current)) return fail(CHANGED);
       next = scope.write(current, t, merge3(scope.read(p.base, t), scope.read(current, t), scope.read(p.proposed, t)));
     } else next = merge3(p.base, current, p.proposed) as PortfolioConfig;
   } catch (error) {
@@ -326,6 +335,34 @@ export function rebase(
   }
   const issue = newIssues(current, next)[0];
   return issue ? refused(issue) : { ok: true, config: next };
+}
+
+/**
+ * False when the proposal is for a list item found only by its place (no id) and that place now holds something
+ * else than when it was asked for: an item put in above it, or the item changed. Writing by place would then
+ * change the wrong item.
+ */
+export function stillThere(p: Proposal, current: PortfolioConfig): boolean {
+  const t = p.scope?.target;
+  if (!p.scope || !t || t.item === undefined || t.itemId || t.group !== undefined) return true;
+  const scope: Scope = scopes[p.scope.id];
+  return same(scope.read(p.base, t), scope.read(current, t));
+}
+
+/**
+ * The proposal with the unticked changes (by `changeKey`) taken back, against the config as it is now: what
+ * Accept writes and what a follow-up sends as the last proposal. Unchanged when nothing is unticked.
+ */
+export function withTicks(
+  p: Proposal,
+  current: PortfolioConfig,
+  skipped: ReadonlySet<string>
+): { ok: true; proposal: Proposal } | { ok: false; message: string } {
+  if (!skipped.size) return { ok: true, proposal: p };
+  const merged = rebase(p, current);
+  if (!merged.ok) return merged;
+  const skip = changes(current, merged.config).filter((c) => skipped.has(changeKey(c)));
+  return { ok: true, proposal: { ...p, base: current, proposed: keep(current, merged.config, skip) } };
 }
 
 /**

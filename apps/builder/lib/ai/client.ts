@@ -137,8 +137,11 @@ export function forgetOldKey() {
   }
 }
 
-/** Whole seconds since `busy` turned on; 0 while it is off. For the wait shown beside a send button. */
-export function useSeconds(busy: boolean) {
+/**
+ * Whole seconds since `busy` turned on, or since `restart` last changed (a retry starts its own wait); 0 while it
+ * is off. For the wait shown beside a send button.
+ */
+export function useSeconds(busy: boolean, restart?: unknown) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     setSeconds(0);
@@ -146,6 +149,6 @@ export function useSeconds(busy: boolean) {
     const start = Date.now();
     const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
     return () => clearInterval(timer);
-  }, [busy]);
+  }, [busy, restart]);
   return seconds;
 }

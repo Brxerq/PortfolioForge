@@ -76,3 +76,22 @@ describe('untick', () => {
     expect(keep(demoConfig, edited, list)).toEqual(demoConfig);
   });
 });
+
+describe('untick two removed neighbours', () => {
+  const before = jobs(['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D']);
+  const after = { items: [before.items[0]!, before.items[3]!] };
+  const all = changes(before, after);
+  const of = (id: string) => all.filter((c) => c.path === `items.${id}`);
+
+  it('one at a time, each goes back after the nearest item before it that is there', () => {
+    expect(keep(before, after, of('c')).items.map((x) => x.id)).toEqual(['a', 'c', 'd']);
+    expect(keep(before, after, of('b')).items.map((x) => x.id)).toEqual(['a', 'b', 'd']);
+    expect(keep(before, after, [...of('b'), ...of('c')]).items.map((x) => x.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('with no item before it there, first', () => {
+    const tail = { items: [before.items[3]!] };
+    const list = changes(before, tail).filter((c) => c.path === 'items.b');
+    expect(keep(before, tail, list).items.map((x) => x.id)).toEqual(['b', 'd']);
+  });
+});

@@ -475,6 +475,7 @@ export function SendButton({
   disabled,
   what,
   also,
+  note,
   onClick,
   onCancel,
   sendRef,
@@ -486,6 +487,8 @@ export function SendButton({
   what: string;
   /** What also goes along, to read: said after the provider's name. */
   also?: string;
+  /** Said beside the seconds while it waits, for example why it waits longer; a new note restarts the count. */
+  note?: string;
   onClick: () => void;
   onCancel: () => void;
   sendRef?: RefObject<HTMLButtonElement | null>;
@@ -495,7 +498,7 @@ export function SendButton({
   const own = useRef<HTMLButtonElement>(null);
   const button = sendRef ?? own;
   // Shown beside the button, not in the status line, which would read it out every second.
-  const seconds = useSeconds(busy);
+  const seconds = useSeconds(busy, note);
   if (!settings) return <p className="pf-field-hint">{error || 'Reading the settings…'}</p>;
   const { current, name } = providerName(settings);
   const off = busy || disabled || !current.ready;
@@ -525,7 +528,7 @@ export function SendButton({
             Cancel
           </button>
         )}
-        {busy && <span className="pf-field-hint">{seconds} s</span>}
+        {busy && <span className="pf-field-hint">{note ? `${note} ${seconds} s` : `${seconds} s`}</span>}
       </div>
       <p className="pf-visually-hidden" role="status">
         {busy ? `Waiting for ${current.label}…` : ''}

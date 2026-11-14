@@ -105,6 +105,9 @@ export function changes(before: unknown, after: unknown): Change[] {
   return out;
 }
 
+/** A change's key for its tick: its kind and where it is, by item id where the item has one. */
+export const changeKey = (c: Change) => JSON.stringify([c.kind, c.at]);
+
 /** The value at `at`, or undefined. */
 function get(v: unknown, at: Step[]): unknown {
   for (const s of at) {
@@ -145,17 +148,23 @@ export function keep<T>(before: T, after: T, skip: Change[]): T {
     const list = parent as unknown[];
     const where = (l: unknown[]) =>
       typeof last === 'number' ? last : l.findIndex((x) => isObject(x) && x.id === (last as { id: string }).id);
-    if (c.kind === 'added') list.splice(where(list), 1);
-    else {
-      // A removed item goes back after the item it followed, if that one is still there.
+    if (c.kind === 'added') {
+      const i = where(list);
+      if (i >= 0) list.splice(i, 1);
+    } else {
+      // A removed item goes back after the nearest item before it that is still there; first if there is none.
       const was = get(before, c.at.slice(0, -1)) as unknown[];
       const i = where(was);
-      const prev =
-        typeof last === 'number'
-          ? i
-          : i > 0
-            ? list.indexOf(get(out, [...c.at.slice(0, -1), { id: (was[i - 1] as Obj).id as string }])) + 1
-            : 0;
+      if (i < 0) continue;
+      let prev = typeof last === 'number' ? i : 0;
+      if (typeof last !== 'number')
+        for (let j = i - 1; j >= 0; j--) {
+          const at = list.findIndex((x) => isObject(x) && x.id === (was[j] as Obj).id);
+          if (at >= 0) {
+            prev = at + 1;
+            break;
+          }
+        }
       list.splice(prev, 0, structuredClone(was[i]));
     }
   }

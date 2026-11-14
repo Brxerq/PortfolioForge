@@ -1,8 +1,7 @@
 'use client';
 import { useMemo, useState, type RefObject } from 'react';
-import type { PortfolioConfig } from '@portfolioforge/schema';
-import { changes, keep } from '../lib/ai/diff';
-import { accept, rebase, type Proposal } from '../lib/ai/propose';
+import { changeKey, changes } from '../lib/ai/diff';
+import { accept, rebase, withTicks, type Proposal } from '../lib/ai/propose';
 import { pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import './proposal.css';
@@ -18,36 +17,38 @@ export function ProposalView({
   proposal,
   onDone,
   focusRef,
-  busy
+  busy,
+  skipped: controlled,
+  onSkipped
 }: {
   proposal: Proposal;
   onDone: (accepted: boolean) => void;
   focusRef?: RefObject<HTMLDivElement | null>;
   busy?: boolean;
+  /** The unticked changes by `changeKey`, when the caller keeps them (a follow-up sends them too). */
+  skipped?: ReadonlySet<string>;
+  onSkipped?: (skipped: ReadonlySet<string>) => void;
 }) {
   const [snap, store] = useBuilder();
   const config = snap.history.config;
   const merged = useMemo(() => rebase(proposal, config), [proposal, config]);
   const list = useMemo(() => (merged.ok ? changes(config, merged.config) : []), [merged, config]);
-  // The unticked paths, for this proposal only.
-  const [off, setOff] = useState<{ for: Proposal; paths: Set<string> }>({ for: proposal, paths: new Set() });
-  const skipped = off.for === proposal ? off.paths : new Set<string>();
+  // The unticked changes, by item and kind, for this proposal only: a new proposal starts with every one ticked.
+  const [own, setOwn] = useState<{ for: Proposal; keys: ReadonlySet<string> }>({ for: proposal, keys: new Set() });
+  const skipped = controlled ?? (own.for === proposal ? own.keys : new Set<string>());
   const [failed, setFailed] = useState('');
-  const toggle = (path: string, on: boolean) => {
-    const paths = new Set(skipped);
-    if (on) paths.delete(path);
-    else paths.add(path);
-    setOff({ for: proposal, paths });
+  const toggle = (key: string, on: boolean) => {
+    const keys = new Set(skipped);
+    if (on) keys.delete(key);
+    else keys.add(key);
+    if (onSkipped) onSkipped(keys);
+    else setOwn({ for: proposal, keys });
   };
-  const ticked = list.length - list.filter((c) => skipped.has(c.path)).length;
+  const ticked = list.filter((c) => !skipped.has(changeKey(c))).length;
   const onAccept = () => {
-    if (!merged.ok) return;
-    const skip = list.filter((c) => skipped.has(c.path));
     // Unticked changes are taken back first; the rest goes through the same Accept, so it is still one Undo step.
-    const p: Proposal = skip.length
-      ? { ...proposal, base: config, proposed: keep(config, merged.config, skip) as PortfolioConfig }
-      : proposal;
-    const r = accept(p, store.change);
+    const p = withTicks(proposal, config, skipped);
+    const r = p.ok ? accept(p.proposal, store.change) : p;
     if (r.ok) onDone(true);
     else setFailed(r.message);
   };
@@ -66,8 +67,8 @@ export function ProposalView({
               <label className="pf-ai-change">
                 <input
                   type="checkbox"
-                  checked={!skipped.has(c.path)}
-                  onChange={(e) => toggle(c.path, e.target.checked)}
+                  checked={!skipped.has(changeKey(c))}
+                  onChange={(e) => toggle(changeKey(c), e.target.checked)}
                 />
                 <span>
                   <span className="pf-ai-change-name">{c.kind === 'order' ? 'Order' : pathLabel(c.path)}</span>{' '}
@@ -94,7 +95,7 @@ export function ProposalView({
       ) : (
         <p className="pf-field-hint">The AI changed nothing.</p>
       )}
-      {merged.ok && skipped.size > 0 && (
+      {merged.ok && ticked < list.length && (
         <p className="pf-field-hint">
           Accept writes {ticked} of {list.length} changes: the ticked ones.
         </p>

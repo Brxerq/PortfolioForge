@@ -155,13 +155,14 @@ export const section: Scope = {
     const s = find(config, target.sectionId);
     const def = defOf(config, target.sectionId);
     if (!s || !def) return '';
-    const name = s.title ? `${s.title} (a ${def.label} section)` : `the ${def.label} section`;
+    // Only the kind here: titles and group names are the person's text, so they stay fenced in the context and value.
+    const name = `this section (${def.kind})`;
     const p = withItem(target) ? picked(config, target) : null;
     return [
       def.aiGuide && `What ${def.label} is for: ${def.aiGuide}`,
       p
         ? p.group !== undefined
-          ? `You get only the skills of the group "${p.group}" in ${name}. Change only these; the other groups stay as they are.`
+          ? `You get only the skills of one group in ${name}. Change only these; the other groups stay as they are.`
           : `You get only item ${p.at + 1} of the list in ${name}. Change only this item; the other items stay as they are.`
         : `This is ${name}.`
     ]

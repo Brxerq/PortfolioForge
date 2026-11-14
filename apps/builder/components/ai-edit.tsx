@@ -4,29 +4,16 @@ import { Sparkles } from 'lucide-react';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { FieldGroup, TextField } from '@portfolioforge/ui';
 import { useAiSettings, useSeconds } from '../lib/ai/client';
-import { propose, rebase, type Proposal } from '../lib/ai/propose';
+import { consent } from '../lib/ai/consent';
+import { CHANGED, propose, rebase, stillThere, withTicks, type Proposal } from '../lib/ai/propose';
 import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
-import { profileShown } from '../lib/ai/scopes/section';
 import { INSTRUCTION_MAX } from '../lib/ai/types';
-import { pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import { AiConnect, SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
 import './ai-edit.css';
 
-/** What the consent line says is sent, by scope. */
 const APPLIED = 'Applied. Undo (Ctrl+Z) takes it back.';
-
-const what = (scope: ScopeId, full?: boolean) =>
-  ({
-    section: full ? "this section's text, its layout and its title" : "this section's text",
-    profile: 'your profile',
-    site: 'your site settings',
-    look: full
-      ? 'your design settings (look; frame, grid, rulers, texture, nodes, pointer and background; nav, footer, dock and separator)'
-      : 'your design settings',
-    page: 'the list of your sections (id, kind, shown or hidden, layout, title)'
-  })[scope];
 
 const HINT: Record<ScopeId, string> = {
   section: 'For example: make the descriptions shorter.',
@@ -60,14 +47,25 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const [snap] = useBuilder();
   const { settings } = useAiSettings();
   const [instruction, setInstruction] = useState('');
-  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [proposal, setShown] = useState<Proposal | null>(null);
+  // The changes the person unticked (by `changeKey`): Accept and Revise both leave them out.
+  const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
+  const setProposal = (p: Proposal | null) => {
+    setShown(p);
+    setSkipped(new Set());
+  };
+  // Set when a reply went back once to be fixed, so the wait says why it is longer.
+  const [fixing, setFixing] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [revising, setRevising] = useState(false);
   // Another item or section picked: the proposal was for the one before.
   const picked = `${target.sectionId}:${target.item}`;
-  useEffect(() => setProposal(null), [picked]);
+  useEffect(() => {
+    setShown(null);
+    setSkipped(new Set());
+  }, [picked]);
   const [applied, setApplied] = useState(false);
-  const { busy, error, run, cancel } = useSend();
+  const { busy, error, setError, run, cancel } = useSend();
   const sendButton = useRef<HTMLButtonElement>(null);
   const shown = useRef<HTMLDivElement>(null);
   // The diff gets focus when it arrives, so the keyboard lands on Accept and Reject.
@@ -80,31 +78,42 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
     const merged = proposal && scope === 'page' ? rebase(proposal, config) : null;
     return merged?.ok ? pageSummary(config, merged.config) : '';
   }, [proposal, config, scope]);
-  if (!scopes[scope].schema(config, target)) return null;
-  const fields =
-    scope === 'section' && target.full && target.item === undefined ? profileShown(config, target.sectionId) : [];
-  // After "your instruction": what every request also reads (the profile's own request has the name, headline and bio).
-  const extra = [
-    fields.length && `your profile's ${fields.map((k) => pathLabel(k).toLowerCase()).join(', ')}`,
-    `${scope === 'profile' ? 'your theme and section titles' : 'your name, headline, bio, theme and section titles'} to read`
-  ].filter(Boolean);
-  const sent = `${scope === 'section' && target.item !== undefined ? 'this item of the section' : what(scope, target.full)} and your instruction`;
+  if (!scopes[scope].schema(config, target))
+    return (
+      <FieldGroup legend="Ask AI">
+        <p className="pf-field-hint">This part is no longer on the page.</p>
+      </FieldGroup>
+    );
+  const sent = consent(config, scope, target);
   const ready = settings?.providers.find((p) => p.id === settings.provider)?.ready;
   const send = async () => {
     setProposal(null);
     setApplied(false);
     setFeedback('');
-    setProposal((await run((ask, signal) => propose({ config, scope, target, instruction, ask, signal }))) ?? null);
+    setFixing(false);
+    const onRetry = () => setFixing(true);
+    setProposal(
+      (await run((ask, signal) => propose({ config, scope, target, instruction, ask, signal, onRetry }))) ?? null
+    );
+    setFixing(false);
   };
   // A follow-up on the proposal shown: it stays until the new one is there, and stays if that one fails.
   const revise = async () => {
     if (!proposal || busy || !feedback.trim()) return;
-    const previous = scopes[scope].read(proposal.proposed, proposal.scope?.target ?? target);
+    // The same part as the proposal (its pinned target), only while that is still the same item, with the person's
+    // unticks taken back.
+    const at = proposal.scope?.target ?? target;
+    const ticked = stillThere(proposal, config) ? withTicks(proposal, config, skipped) : null;
+    if (!ticked?.ok) return setError(ticked?.message ?? CHANGED);
+    const previous = scopes[scope].read(ticked.proposal.proposed, at);
     setRevising(true);
+    setFixing(false);
+    const onRetry = () => setFixing(true);
     const next = await run((ask, signal) =>
-      propose({ config, scope, target, instruction, followUp: { previous, feedback }, ask, signal })
+      propose({ config, scope, target: at, instruction, followUp: { previous, feedback }, ask, signal, onRetry })
     );
     setRevising(false);
+    setFixing(false);
     if (next) {
       setFeedback('');
       setProposal(next);
@@ -128,8 +137,9 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       <SendButton
         busy={busy}
         disabled={!instruction.trim()}
-        what={sent}
-        also={extra.join(' and ')}
+        what={sent.what}
+        also={sent.also}
+        note={fixing ? 'Fixing the reply…' : undefined}
         onClick={send}
         onCancel={cancel}
         sendRef={sendButton}
@@ -147,6 +157,8 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
           proposal={proposal}
           focusRef={shown}
           busy={busy}
+          skipped={skipped}
+          onSkipped={setSkipped}
           onDone={(accepted) => {
             setProposal(null);
             if (!accepted) return sendButton.current?.focus();
@@ -183,7 +195,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
                 <button type="button" className="pf-button" onClick={cancel}>
                   Cancel
                 </button>
-                <Seconds />
+                <Seconds note={fixing ? 'Fixing the reply…' : undefined} />
               </>
             )}
           </div>
@@ -256,7 +268,8 @@ export function AskAi({
   );
 }
 
-/** The seconds a request has waited, from when this is shown. */
-function Seconds() {
-  return <span className="pf-field-hint">{useSeconds(true)} s</span>;
+/** The seconds a request has waited, from when this is shown or `note` changes. */
+function Seconds({ note }: { note?: string }) {
+  const seconds = useSeconds(true, note);
+  return <span className="pf-field-hint">{note ? `${note} ${seconds} s` : `${seconds} s`}</span>;
 }
