@@ -13,6 +13,7 @@ export function Hint({ text }: { text: string }) {
       {text.split(/([!-~…]+)/).map((part, i) => {
         if (i % 2 === 0) return part;
         const [, run, end] = /^(.*?)([.,;]?)$/.exec(part)!;
+        if (!run) return end;
         return (
           <span key={i}>
             <bdi dir="ltr">{run}</bdi>
