@@ -241,7 +241,7 @@ export function TerminalShell({
                 <bdi dir="ltr" aria-hidden>
                   {language}
                 </bdi>
-                <span aria-hidden>{dark ? 'dark' : 'light'}</span>
+                <span aria-hidden>{(dark ? strings.dark : strings.light).toLowerCase()}</span>
                 {timeZone ? (
                   <time>
                     <LocalTime timeZone={timeZone} />

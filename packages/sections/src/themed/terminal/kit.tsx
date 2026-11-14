@@ -2,6 +2,7 @@
 // Styles: packages/themes/src/terminal/terminal.css ("The section kit").
 import type { ComponentProps, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
+import type { Words } from '@portfolioforge/themes/words/terminal';
 
 /**
  * The section's block (`data-slot="panel"`: the entrance and the gutter number its direct children). Each direct
@@ -63,3 +64,22 @@ export function Head({
 
 /** Text in the muted colour, for meta: dates, sizes, hashes. */
 export const Dim = ({ children }: { children: ReactNode }) => <span className="term-dim">{children}</span>;
+
+/** A `label: ` before a value, in the page's language (`words`). */
+export const Key = ({ name }: { name: string }) => <span className="term-key">{name}: </span>;
+
+/** Terminal's own words in the page's language (packages/themes/src/terminal/strings.ts). */
+export const wordsOf = (ctx: SectionContext) => ctx.words as Words;
+
+/** A link out of the page opens in a new tab; an in-page, mail or phone link does not. */
+export const ext = (href: string) =>
+  href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : ({} as Record<string, never>);
+
+/** A skill as a command-line flag: `React Native` is `--react-native`. */
+export const flag = (skill: string) =>
+  `--${
+    skill
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, '-')
+      .replace(/^-|-$/g, '') || skill
+  }`;
