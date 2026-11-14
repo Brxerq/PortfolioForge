@@ -3,6 +3,7 @@
  * [data-classic]); these rules re-skin it, scoped to html[data-theme='terminal']. Colours come from the
  * palette variables only (terminal/palettes.ts).
  */
+@import './tier2.css';
 
 /* Mono type everywhere, a little smaller, as on a terminal. */
 html[data-theme='terminal'] {

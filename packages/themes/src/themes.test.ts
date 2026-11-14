@@ -85,3 +85,29 @@ describe('theme folders use tokens only', () => {
     expect(src).not.toMatch(/\btext-\[[\d.]+px\]/);
   });
 });
+
+// Every rule in a theme's own CSS (its entry and its Tier 2 file) is scoped to the theme, so nothing reaches another.
+describe('theme CSS is scoped to its theme', () => {
+  const here = import.meta.dirname;
+  it.each(ids.flatMap((id) => [`${id}/${id}.css`, `${id}/tier2.css`]))('%s', (file) => {
+    const id = file.split('/')[0];
+    expect(
+      file.endsWith('tier2.css') || readFileSync(join(here, file), 'utf8').includes("@import './tier2.css';")
+    ).toBe(true);
+    const selectors = readFileSync(join(here, file), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/@import[^;]*;/g, '')
+      .split('}')
+      // A block inside @media has two openings: the media query, then its selector.
+      .flatMap((block) =>
+        block
+          .split('{')
+          .slice(0, -1)
+          .map((x) => x.trim())
+      )
+      .filter((x) => x && !x.startsWith('@') && !/^(from|to|\d+%)$/.test(x));
+    for (const selector of selectors)
+      for (const part of selector.split(/,(?![^(]*\))/))
+        expect(part.trim(), selector).toMatch(new RegExp(`^html\\[data-theme='${id}'\\]`));
+  });
+});

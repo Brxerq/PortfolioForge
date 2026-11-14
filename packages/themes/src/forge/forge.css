@@ -3,6 +3,7 @@
  * [data-classic]); these rules re-skin it, scoped to html[data-theme='forge']. Colours come from the
  * palette variables only (forge/palettes.ts).
  */
+@import './tier2.css';
 
 /* Geist and Geist Pixel Square, self-hosted (OFL-1.1, see fonts/OFL.txt and docs/assets.md). */
 @font-face {
