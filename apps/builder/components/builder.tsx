@@ -56,7 +56,7 @@ type Selection =
 type AiFor = { scope: ScopeId; target: Target };
 type Tab = 'steps' | 'preview' | 'edit';
 /** What was last clicked in the preview: a section (empty id: outside one) and the design part under the pointer. */
-type Picked = { id: string; part?: PickPart };
+type Picked = { id: string; item?: number; part?: PickPart };
 type Action = { label: string; pressed: boolean; run: () => void };
 /** Design options are site-wide: the label says so, so nobody expects one button to change alone. */
 const DESIGN_LABEL: Record<PickPart, string> = {
@@ -171,7 +171,11 @@ export function Builder() {
   const pickedSection = picked?.id ? config.sections.find((s) => s.id === picked.id) : undefined;
   const pickedName =
     picked && (pickedSection || !picked.id)
-      ? [pickedSection ? sectionLabel(pickedSection) : 'Profile', picked.part && PART_LABELS[picked.part]]
+      ? [
+          pickedSection ? sectionLabel(pickedSection) : 'Profile',
+          picked.item !== undefined && `item ${picked.item + 1}`,
+          picked.part && PART_LABELS[picked.part]
+        ]
           .filter(Boolean)
           .join(' · ')
       : null;
@@ -187,7 +191,7 @@ export function Builder() {
     : !picked.id
       ? { scope: 'look', target: { part: picked.part, full: true } }
       : pickedSection && registry[pickedSection.kind]
-        ? { scope: 'section', target: { sectionId: picked.id, part: picked.part, full: true } }
+        ? { scope: 'section', target: { sectionId: picked.id, item: picked.item, part: picked.part, full: true } }
         : null;
   const aiOpen = (scope: ScopeId, sectionId?: string) => aiFor?.scope === scope && aiFor.target.sectionId === sectionId;
   const pickedAiOpen = !!pickedAi && aiOpen(pickedAi.scope, pickedAi.target.sectionId);
@@ -465,8 +469,8 @@ export function Builder() {
           changed={
             snap.history.lastKey && snap.history.lastAt ? { key: snap.history.lastKey, at: snap.history.lastAt } : null
           }
-          onPick={({ id, part, menu }) => {
-            setPicked({ id, part: isPickPart(part) ? part : undefined });
+          onPick={({ id, item, part, menu }) => {
+            setPicked({ id, item, part: isPickPart(part) ? part : undefined });
             if (menu) setMenu(menu);
             // A plain click opens the section's form, as before; outside a section it only picks.
             else if (id) select({ step: 'section', id });
@@ -668,7 +672,7 @@ function PreviewFrame({
   config: PortfolioConfig;
   selected: string | null;
   changed: ToPreview['changed'];
-  onPick: (pick: { id: string; part?: string; menu?: { x: number; y: number } }) => void;
+  onPick: (pick: { id: string; item?: number; part?: string; menu?: { x: number; y: number } }) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef({ config, selected, changed, onPick });
@@ -690,7 +694,7 @@ function PreviewFrame({
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
       if (e.data?.type === 'ready') send();
       if (e.data?.type !== 'select' || typeof e.data.id !== 'string') return;
-      const { id, part, menu } = e.data;
+      const { id, item, part, menu } = e.data;
       // The menu point comes in preview pixels; the preview may be scaled down to fit.
       const f = frame.current;
       const r = f?.getBoundingClientRect();
@@ -699,7 +703,12 @@ function PreviewFrame({
         menu && r && Number.isFinite(menu.x) && Number.isFinite(menu.y)
           ? { x: r.left + menu.x * scale, y: r.top + menu.y * scale }
           : undefined;
-      latest.current.onPick({ id, part, menu: at });
+      latest.current.onPick({
+        id,
+        item: Number.isInteger(item) && (item as number) >= 0 ? (item as number) : undefined,
+        part,
+        menu: at
+      });
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
