@@ -28,6 +28,7 @@ import { useBuilder, type SaveState, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
 import type { ScopeId, Target } from '../lib/ai/scopes';
+import { focusEditorHeading } from '../lib/focus';
 import { focusAt, stepFor } from '../lib/score/go';
 import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
@@ -123,6 +124,20 @@ export function Builder() {
     setSelection(s);
     setTab('edit');
   };
+  // A pick in the rail: "Change the sections with AI" focuses its field. On a phone the rail hides, so
+  // focus would stay on a hidden button: it goes to the Editor's heading.
+  const [focusTo, setFocusTo] = useState<'field' | 'heading' | null>(null);
+  const fromRail = (s: Selection) => {
+    select(s);
+    if (s.step === 'page') setFocusTo('field');
+    else if (matchMedia('(max-width: 60rem)').matches) setFocusTo('heading');
+  };
+  useEffect(() => {
+    if (!focusTo) return;
+    setFocusTo(null);
+    if (focusTo === 'heading') focusEditorHeading();
+    else document.querySelector<HTMLElement>('.pf-inspector textarea')?.focus();
+  }, [focusTo]);
 
   // The picked part's actions, for the top bar and the right-click menu: edit its content, or its design.
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -362,9 +377,9 @@ export function Builder() {
         ))}
       </nav>
       <aside className="pf-pane pf-rail" aria-label="Sections">
-        <Rail config={config} store={store} selection={selection} onSelect={select} />
+        <Rail config={config} store={store} selection={selection} onSelect={fromRail} />
       </aside>
-      <section className="pf-pane pf-inspector" aria-label="Editor">
+      <section id="pf-inspector" className="pf-pane pf-inspector" aria-label="Editor">
         {selection.step === 'design' ? (
           <>
             <div className="pf-ai-design">
@@ -579,6 +594,8 @@ function Rail({
         type="button"
         className="pf-button"
         aria-current={selection.step === 'page' || undefined}
+        aria-expanded={selection.step === 'page'}
+        aria-controls="pf-inspector"
         onClick={() => onSelect({ step: 'page' })}
       >
         <Sparkles aria-hidden />

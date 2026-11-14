@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { TextField } from '@portfolioforge/ui';
 import { askServer, forgetOldKey, listModels, oldStoredKey, saveAiSettings, useAiSettings } from '../lib/ai/client';
 import type { Proposal, Proposed } from '../lib/ai/propose';
@@ -294,7 +294,7 @@ export function AiConnect() {
           {note?.text}
         </p>
       )}
-      <ModelPick key={current.id} provider={current} />
+      <ModelPick key={current.id} provider={current} onSaved={() => setNote({ ok: true, text: 'Model saved.' })} />
     </div>
   );
 }
@@ -303,7 +303,7 @@ export function AiConnect() {
  * The model: picked from the provider's own list (fetched on a button press), or typed when the list cannot
  * be had. With none picked, a program uses its own default.
  */
-function ModelPick({ provider }: { provider: PublicProvider }) {
+function ModelPick({ provider, onSaved }: { provider: PublicProvider; onSaved: () => void }) {
   const id = useId();
   const [list, setList] = useState<Awaited<ReturnType<typeof listModels>> | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
@@ -312,7 +312,9 @@ function ModelPick({ provider }: { provider: PublicProvider }) {
   const pick = async (model: string) => {
     const failed = await saveAiSettings({ provider: provider.id, model });
     setError(failed ?? '');
-    if (!failed) setTyped(null);
+    if (failed) return;
+    setTyped(null);
+    onSaved();
   };
   const fetchList = async () => {
     setBusy(true);
@@ -429,13 +431,17 @@ export function useSend() {
   return { busy, error, setError, run, cancel: () => running.current?.abort() };
 }
 
-/** The send button, Cancel while it waits, and the line that says what goes where. */
+/**
+ * The send button, Cancel while it waits, and the line that says what goes where. The button is off by
+ * `aria-disabled`, not `disabled`, so it keeps focus while it waits; `sendRef` lets the caller focus it.
+ */
 export function SendButton({
   busy,
   disabled,
   what,
   onClick,
   onCancel,
+  sendRef,
   children
 }: {
   busy: boolean;
@@ -444,29 +450,45 @@ export function SendButton({
   what: string;
   onClick: () => void;
   onCancel: () => void;
+  sendRef?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
 }) {
   const { settings, error } = useAiSettings();
+  const own = useRef<HTMLButtonElement>(null);
+  const button = sendRef ?? own;
   if (!settings) return <p className="pf-field-hint">{error || 'Reading the settings…'}</p>;
   const { current, name } = providerName(settings);
+  const off = busy || disabled || !current.ready;
   return (
     <>
       <div className="pf-actions">
         <button
+          ref={button}
           type="button"
           className="pf-button"
           data-primary=""
-          disabled={busy || disabled || !current.ready}
-          onClick={onClick}
+          aria-disabled={off}
+          onClick={() => !off && onClick()}
         >
           {busy ? `Waiting for ${current.label}…` : children}
         </button>
         {busy && (
-          <button type="button" className="pf-button" onClick={onCancel}>
+          <button
+            type="button"
+            className="pf-button"
+            onClick={() => {
+              onCancel();
+              // Cancel goes away; focus stays on the send button.
+              button.current?.focus();
+            }}
+          >
             Cancel
           </button>
         )}
       </div>
+      <p className="pf-visually-hidden" role="status">
+        {busy ? `Waiting for ${current.label}…` : ''}
+      </p>
       <p className="pf-field-hint">
         {current.ready
           ? `This sends ${what} to ${name}. Nothing is sent until you press the button.`

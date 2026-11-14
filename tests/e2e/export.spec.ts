@@ -73,6 +73,8 @@ test('Export saves to the site first, then exports, and says where; Escape close
   const dialog = await openExport(page);
   await dialog.getByRole('button', { name: 'Export', exact: true }).click();
   await expect(dialog.getByRole('status')).toHaveText(`Exported to ${DIR}. DEPLOY.md in it says how to put it online.`);
+  // The buttons were off while it ran: focus went to Cancel, which is Close again now.
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
   await dialog.getByRole('button', { name: 'GitHub README' }).click();
   await expect(dialog.getByRole('status')).toContainText(`GitHub README written to ${DIR}\\github-profile.`);
   expect(calls).toEqual(['save', 'site', 'save', 'readme']);
@@ -125,7 +127,7 @@ test('the real route refuses a folder in the repo, and the site build while PF_S
     route.request().method() === 'PUT' ? route.continue() : route.fulfill({ status: 404, json: { error: 'none' } })
   );
   const dialog = await openExport(page);
-  const status = dialog.getByRole('status');
+  const status = dialog.getByRole('alert');
   await dialog.getByRole('button', { name: 'Export', exact: true }).click();
   await expect(status).toContainText('it is inside the PortfolioForge repo');
   await expect(status).toHaveAttribute('data-ok', 'false');

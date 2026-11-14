@@ -1,22 +1,33 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type RefObject } from 'react';
 import { changes } from '../lib/ai/diff';
 import { accept, rebase, type Proposal } from '../lib/ai/propose';
+import { pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import './proposal.css';
 
 /**
  * A change that waits for the person: every value it would change, then Accept or Reject. It is shown
  * against the portfolio as it is now, so what is listed is what Accept writes. Accept is one Undo step.
+ * `focusRef` is the group around it, for the caller to focus when it arrives. Accept and Reject remove it,
+ * so `onDone` must move focus on.
  */
-export function ProposalView({ proposal, onDone }: { proposal: Proposal; onDone: (accepted: boolean) => void }) {
+export function ProposalView({
+  proposal,
+  onDone,
+  focusRef
+}: {
+  proposal: Proposal;
+  onDone: (accepted: boolean) => void;
+  focusRef?: RefObject<HTMLDivElement | null>;
+}) {
   const [snap, store] = useBuilder();
   const config = snap.history.config;
   const merged = useMemo(() => rebase(proposal, config), [proposal, config]);
   const list = useMemo(() => (merged.ok ? changes(config, merged.config) : []), [merged, config]);
   const [failed, setFailed] = useState('');
   return (
-    <div className="pf-ai-proposal">
+    <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label="Proposed change">
       {!merged.ok ? (
         <p className="pf-field-error" role="alert">
           {merged.message}
@@ -26,7 +37,17 @@ export function ProposalView({ proposal, onDone }: { proposal: Proposal; onDone:
         <ul className="pf-ai-changes" aria-label="Changes" tabIndex={0}>
           {list.map((c) => (
             <li key={c.path}>
-              <code>{c.path}</code> {c.before ? <del>{c.before}</del> : null} <ins>{c.after}</ins>
+              <span className="pf-ai-change-name">{pathLabel(c.path)}</span> <code>{c.path}</code>{' '}
+              {c.before ? (
+                <del>
+                  <span className="pf-visually-hidden">was </span>
+                  {c.before}
+                </del>
+              ) : null}{' '}
+              <ins>
+                <span className="pf-visually-hidden">now </span>
+                {c.after}
+              </ins>
             </li>
           ))}
         </ul>

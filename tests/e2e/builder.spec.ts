@@ -612,7 +612,8 @@ test('font and width change the page, and the Site step and social links are edi
   await showPane(page, isMobile, 'Sections');
   await page.getByRole('button', { name: 'Site', exact: true }).click();
   await page.getByLabel('Title').first().fill('My new site');
-  await expect(page.getByRole('status')).toHaveText('Saved');
+  // The Site step has status lines of its own (Make with AI): the save line is the top bar's.
+  await expect(page.getByRole('banner').getByRole('status')).toHaveText('Saved');
   // The site icon must be a file, so built-in pictures are not offered.
   await expect(page.getByLabel('Favicon').getByRole('option', { name: 'Pixel dev' })).toHaveCount(0);
 
@@ -775,6 +776,41 @@ async function askAiOnStack(page: Page, isMobile: boolean) {
   return page.getByRole('group', { name: 'Ask AI' });
 }
 
+test('the wizard focuses each new step title, and the Editor after it closes', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const wizard = page.getByRole('dialog', { name: 'Start your portfolio' });
+  await wizard.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Pick a theme' })).toBeFocused();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Start your portfolio' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.pf-wizard[open]')).toHaveCount(0);
+  // On a phone the Editor is hidden behind the preview: the pane switch takes focus.
+  if (isMobile)
+    await expect(
+      page.getByRole('navigation', { name: 'Panels' }).getByRole('button', { name: 'Preview' })
+    ).toBeFocused();
+  else await expect(page.getByRole('heading', { level: 2, name: 'Profile' })).toBeFocused();
+});
+
+test('a pick in the rail moves focus to the Editor: its field for AI, its heading on a phone', async ({
+  page,
+  isMobile
+}) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  const rail = page.getByRole('complementary', { name: 'Sections' });
+  const change = rail.getByRole('button', { name: 'Change the sections with AI' });
+  await expect(change).toHaveAttribute('aria-expanded', 'false');
+  await change.click();
+  await expect(page.getByLabel('What to change')).toBeFocused();
+  if (!isMobile) await expect(change).toHaveAttribute('aria-expanded', 'true');
+  await showPane(page, isMobile, 'Sections');
+  await rail.getByRole('button', { name: 'Site', exact: true }).click();
+  // On a phone the rail hides: focus must not stay on its button.
+  if (isMobile) await expect(page.getByRole('heading', { level: 2, name: 'Site' })).toBeFocused();
+});
+
 test('Ask AI on a section: send, see the changes, Accept, Undo', async ({ page, isMobile }) => {
   // The builder's own route answers, with the fake provider: no key, no network.
   const sent: { headers?: Record<string, string>; body?: Record<string, unknown> } = {};
@@ -804,6 +840,8 @@ test('Ask AI on a section: send, see the changes, Accept, Undo', async ({ page, 
   await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
   await showPane(page, isMobile, 'Edit');
   await ai.getByRole('button', { name: 'Accept' }).click();
+  // The form closes; focus goes back to its Ask AI button, not to the page.
+  await expect(page.getByRole('button', { name: 'Ask AI' })).toBeFocused();
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
   await expect(preview(page).getByText('Vitest')).toHaveCount(0);
@@ -826,14 +864,24 @@ test('Ask AI: a reply that does not fit is refused with its path, Reject writes 
   await expect(ai.getByRole('alert')).toContainText('items.0.group');
   await box.fill(`Shorter\n${fakeSays({ reply: { items: [{ name: 'Forge welding', group: 'Craft' }] } })}`);
   await send.click();
+  // The diff takes focus when it arrives; Reject puts it back on Send.
+  await expect(ai.getByRole('group', { name: 'Proposed change' })).toBeFocused();
   await ai.getByRole('button', { name: 'Reject' }).click();
   await expect(ai.getByRole('list', { name: 'Changes' })).toHaveCount(0);
+  await expect(send).toBeFocused();
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
   // A request that waits can be cancelled, and that is not an error.
   await box.fill(`Shorter\n${fakeSays({ wait: 60_000, reply: {} })}`);
   await send.click();
+  // While it waits the button keeps focus, is off, and the wait is announced.
+  const waiting = ai.getByRole('button', { name: /^Waiting for / });
+  await expect(waiting).toBeFocused();
+  await expect(waiting).toHaveAttribute('aria-disabled', 'true');
+  await expect(ai.getByRole('status')).toHaveText(/^Waiting for /);
   await ai.getByRole('button', { name: 'Cancel' }).click();
   await expect(send).toBeEnabled();
+  await expect(send).toBeFocused();
+  await expect(ai.getByRole('status')).toHaveText('');
   await expect(ai.getByRole('alert')).toHaveCount(0);
   await expect(ai.getByRole('list', { name: 'Changes' })).toHaveCount(0);
 });
@@ -968,6 +1016,7 @@ test('Fill from my CV: send the text, see the changes, Accept fills the profile'
   ).toEqual([]);
   await cv.getByRole('button', { name: 'Accept' }).click();
   await expect(cv.getByText('Applied.')).toBeVisible();
+  await expect(cv.getByRole('button', { name: 'Read my CV' })).toBeFocused();
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
 });

@@ -278,12 +278,14 @@ svg.lucide {
   min-width: var(--control);
   padding: 0;
 }
-.pf-button:not(:disabled):hover,
+.pf-button:not(:disabled, [aria-disabled='true']):hover,
 .pf-icon-button:not(:disabled):hover,
 .pf-chip:hover {
   background: var(--hover);
 }
+/* aria-disabled: off, but it keeps focus (a button that waits for a reply). */
 .pf-button:disabled,
+.pf-button[aria-disabled='true'],
 .pf-icon-button:disabled {
   color: var(--fg-muted);
   cursor: not-allowed;
@@ -295,7 +297,7 @@ svg.lucide {
   background: var(--accent);
   border-color: var(--accent);
 }
-.pf-button[data-primary]:not(:disabled):hover {
+.pf-button[data-primary]:not(:disabled, [aria-disabled='true']):hover {
   background: color-mix(in srgb, var(--accent) 88%, var(--fg));
 }
 .pf-chip[aria-pressed='true'],
@@ -419,6 +421,16 @@ svg.lucide {
 }
 .pf-step[aria-current] svg {
   color: var(--accent);
+}
+/* "Change the sections with AI" wraps in the narrow rail rather than clip. */
+.pf-rail > .pf-button {
+  justify-content: start;
+  padding-block: var(--space-1);
+  text-align: start;
+  white-space: normal;
+}
+.pf-rail > .pf-button svg {
+  flex-shrink: 0;
 }
 .pf-rail-heading {
   display: flex;
