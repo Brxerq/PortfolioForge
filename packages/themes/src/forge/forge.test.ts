@@ -59,7 +59,7 @@ describe('forge.css', () => {
   });
   it('uses palette variables only', () => {
     // Shadows and the stage's edges may use black; text and fills come from the palette.
-    const colours = css.replace(/rgb\(0 0 0 \/ [\d.]+\)/g, '').match(/#[0-9a-f]{3,8}/gi) ?? [];
+    const colours = css.replace(/rgb\(0 0 0 \/ [\d.]+\)/g, '').match(/#[0-9a-f]{3,8}\b/gi) ?? [];
     expect(colours).toEqual([]);
   });
   it.each(['spotlight', 'sparks', 'nameplate'])('acts on look.themeOptions.forge.%s', (key) => {
