@@ -21,7 +21,7 @@ export const ColorModeSwitcher = () => {
       onClick={handleClick}
       data-mode-toggle
       className="inline-flex cursor-pointer items-center text-xl"
-      aria-label={strings.toggleMode}
+      aria-label={isDark ? strings.toLight : strings.toDark}
     >
       {isDark ? (
         '🌤'

@@ -29,7 +29,7 @@ type Images = Record<keyof typeof ART, HTMLImageElement>;
  * Beach volleyball, one on one against the computer. A ball that lands on your side is a point for the other
  * player; the first to the target wins. Drawn at 240 by 120 pixels and scaled up. The score is the person's points.
  */
-export default function Volleyball({ running, onScore, onOver, label, name, t }: GameProps) {
+export default function Volleyball({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const s = useRef(newMatch());
   const input = useRef({ held: new Set<Action>(), jump: false, dive: false, hit: 0, set: false });
@@ -174,8 +174,9 @@ export default function Volleyball({ running, onScore, onOver, label, name, t }:
         width={W * SCALE}
         height={H * SCALE}
         tabIndex={0}
-        role="img"
+        role="application"
         aria-label={label}
+        aria-describedby={helpId}
       />
       <Board
         name={name}

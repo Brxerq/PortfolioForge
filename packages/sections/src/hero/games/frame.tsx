@@ -173,6 +173,7 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
             onScore={onScore}
             onOver={over}
             label={fill(t.playArea, { game: text.label })}
+            helpId={helpId}
             name={name}
             t={t}
           />

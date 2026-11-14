@@ -62,6 +62,8 @@ async function switchBothWays(page: Page, shape: 'shape' | 'lens') {
     await recordLens(page);
     await toggle.click();
     await expect(html).toHaveAttribute('data-mode', mode);
+    // The name says where the next press goes (WCAG 4.1.2: a screen reader hears the state).
+    await expect(toggle).toHaveAccessibleName(mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
     await expect.poll(() => recorded(page)).toEqual([shape, null]);
     // The switch keeps the focus through the effect, so the keyboard can press it again.
     await expect(toggle).toBeFocused();

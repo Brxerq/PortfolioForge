@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +18,25 @@ describe('hero games', () => {
     const mod = await GAMES[id].load();
     expect(typeof mod.default).toBe('function');
   });
+
+  it.each(GAME_IDS.filter((id) => GAMES[id].realtime))(
+    '%s: the play area takes keys as an application, described by how to play',
+    async (id) => {
+      const { default: Game } = await GAMES[id].load();
+      const props = {
+        running: false,
+        onScore: () => {},
+        onOver: () => {},
+        label: 'Area',
+        helpId: 'how',
+        name: 'Hassaan',
+        t
+      };
+      const html = renderToStaticMarkup(createElement(Game, props));
+      expect(html).toMatch(/<canvas[^>]*role="application"[^>]*aria-label="Area"[^>]*aria-describedby="how"/);
+      expect(html).not.toContain('role="img"');
+    }
+  );
 
   it.each([...GAME_IDS])('%s: the page draws a still frame with a name and instructions, and no game yet', (id) => {
     const html = renderToStaticMarkup(createElement(HeroGame, { id, name: 'Hassaan', t }));
@@ -84,6 +105,13 @@ describe('hero games', () => {
     expect(tabs.match(/aria-pressed="false"/g)?.length).toBeGreaterThanOrEqual(2);
     const one = renderToStaticMarkup(createElement(HeroGames, { ids: ['pairs'], first: 'pairs', name: 'Hassaan', t }));
     expect(one).not.toContain('pf-game-tab');
+  });
+
+  it('draws Arabic-script text in the body font, so its letters join', () => {
+    const css = readFileSync(fileURLToPath(new URL('./games.css', import.meta.url)), 'utf8');
+    const rule = css.split(':is(:lang(ar), :lang(ur), :lang(fa)) :is(')[1]?.split('}')[0] ?? '';
+    for (const part of ['.pf-game-tab', '.pf-game-board', '.pf-game-bar']) expect(rule).toContain(part);
+    expect(rule).toContain('font-family: var(--font-body)');
   });
 
   // Text in the game and the colours under it (games.css): each pair must pass AA on every Classic palette.

@@ -71,7 +71,10 @@ test('hero game tabs switch games; key caps on a mouse, touch buttons on a touch
   await expect(game.locator('canvas')).toHaveCount(0);
 
   await game.getByRole('button', { name: 'Play' }).click();
-  await expect(game.getByRole('img', { name: 'Beach volleyball, play area' })).toBeVisible();
+  // The canvas takes keys: role application, so a screen reader passes them, with how to play as its description.
+  const area = game.getByRole('application', { name: 'Beach volleyball, play area' });
+  await expect(area).toBeVisible();
+  await expect(area).toHaveAccessibleDescription(/^Run with the arrow keys/);
   const bar = game.locator('.pf-game-bar');
   if (isMobile) {
     await expect(game.locator('.pf-game-pad')).toBeVisible();
@@ -102,7 +105,7 @@ test('hero game tabs switch games; key caps on a mouse, touch buttons on a touch
   await expect(resume).toBeFocused();
   expect(await frame.evaluate(() => scrollY)).toBe(before);
   // A game key while paused does not scroll the page either.
-  await game.getByRole('img', { name: 'Beach volleyball, play area' }).focus();
+  await area.focus();
   await page.keyboard.press('ArrowDown');
   expect(await frame.evaluate(() => scrollY)).toBe(before);
 

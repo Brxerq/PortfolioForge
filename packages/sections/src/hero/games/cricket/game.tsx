@@ -31,7 +31,7 @@ const sentence = (t: GameStrings, s: State) =>
  * Pixel cricket: chase a target against the computer bowler, seen from behind the stumps. Pick the aim, then swing
  * as the ball reaches the bat; a loft can go for six but can be caught. The score is the person's runs.
  */
-export default function Cricket({ running, onScore, onOver, label, name, t }: GameProps) {
+export default function Cricket({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const s = useRef<State>(null as unknown as State);
   s.current ??= newMatch(1, MATCH.overs, seed());
@@ -176,8 +176,9 @@ export default function Cricket({ running, onScore, onOver, label, name, t }: Ga
         width={W * SCALE}
         height={H * SCALE}
         tabIndex={0}
-        role="img"
+        role="application"
         aria-label={label}
+        aria-describedby={helpId}
         onPointerDown={(e) => {
           if (running && e.button === 0) swing();
         }}

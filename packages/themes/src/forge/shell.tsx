@@ -44,7 +44,7 @@ function ModeToggle() {
         );
       }}
       data-mode-toggle
-      aria-label={s.toggleMode}
+      aria-label={dark ? s.toLight : s.toDark}
       className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground"
     >
       {dark ? s.day : s.night}
@@ -107,7 +107,7 @@ export function ForgeShell({ name, socials, sections, rails, footer, dock, strin
               </a>
               <nav
                 aria-label={strings.sections}
-                className="forge-scroll hidden min-w-0 flex-1 items-center gap-4 overflow-x-auto md:flex"
+                className="forge-nav hidden min-w-0 flex-1 items-center gap-x-4 md:flex"
               >
                 {titled.map((s) => (
                   <a

@@ -511,3 +511,15 @@
     grid-auto-rows: 2.75rem;
   }
 }
+
+/* Arabic script joins its letters: a monospace stack draws them apart. Text takes the body font; key caps stay mono. */
+:is(:lang(ar), :lang(ur), :lang(fa)) :is(.pf-game-tab, .pf-game-board, .pf-game-result, .pf-game-bar, .pf-game-back) {
+  font-family: var(--font-body);
+}
+:is(:lang(ar), :lang(ur), :lang(fa)) .pf-game-keys kbd {
+  font-family: var(--font-mono);
+}
+/* Letter spacing pulls joined letters apart too. */
+:is(:lang(ar), :lang(ur), :lang(fa)) .pf-game-venue {
+  letter-spacing: normal;
+}

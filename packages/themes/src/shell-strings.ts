@@ -8,7 +8,9 @@ export const SHELL_EN = {
   home: 'Home',
   openMenu: 'Open Menu',
   sections: 'Sections',
-  toggleMode: 'Toggle color mode',
+  /** The light/dark switch's name: where a press goes, so a screen reader hears the state. */
+  toDark: 'Switch to dark mode',
+  toLight: 'Switch to light mode',
   light: 'Light',
   dark: 'Dark',
   day: 'Day',
