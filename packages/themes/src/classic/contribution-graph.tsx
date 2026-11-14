@@ -416,8 +416,8 @@ export const ContributionGraphLegend = ({ className, children, ...props }: Contr
   const { labels, maxLevel, blockSize, blockRadius, blockMargin } = useContributionGraph();
 
   return (
-    <div className={cn('ml-auto flex items-center', className)} style={{ gap: blockMargin }} {...props}>
-      <span className="mr-1 text-muted-foreground">{labels.legend?.less || 'Less'}</span>
+    <div className={cn('ms-auto flex items-center', className)} style={{ gap: blockMargin }} {...props}>
+      <span className="me-1 text-muted-foreground">{labels.legend?.less || 'Less'}</span>
 
       {new Array(maxLevel + 1).fill(undefined).map((_, level) =>
         children ? (
@@ -437,7 +437,7 @@ export const ContributionGraphLegend = ({ className, children, ...props }: Contr
         )
       )}
 
-      <span className="ml-1 text-muted-foreground">{labels.legend?.more || 'More'}</span>
+      <span className="ms-1 text-muted-foreground">{labels.legend?.more || 'More'}</span>
     </div>
   );
 };

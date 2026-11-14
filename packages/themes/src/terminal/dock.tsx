@@ -1,4 +1,5 @@
 'use client';
+import { useStrings } from '../classic/strings';
 import { apply, paletteOption, useActivePalette } from '../classic/palette-switch';
 
 /**
@@ -9,7 +10,7 @@ export function TerminalDock({ options }: { options: ReturnType<typeof paletteOp
   const active = useActivePalette();
   if (active === 'custom') return null;
   return (
-    <nav className="term-dock" aria-label="Colours">
+    <nav className="term-dock" aria-label={useStrings().colours}>
       <p className="term-dock-bar" aria-hidden>
         ~/colors
       </p>

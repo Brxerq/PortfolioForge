@@ -52,8 +52,8 @@ describe('look.visitorThemes', () => {
     const c = offer('terminal');
     c.look.palette = { kind: 'custom', base: '#112233', accent: '#ff8800' };
     c.look.style = { card: 'glass' };
-    const { lang, 'data-visitor-looks': map, ...own } = htmlAttributes(c) as Record<string, string>;
-    expect(lang).toBe('en');
+    const { lang, dir, 'data-visitor-looks': map, ...own } = htmlAttributes(c) as Record<string, string>;
+    expect([lang, dir]).toEqual(['en', 'ltr']);
     const looks = JSON.parse(map!) as Record<string, Record<string, string>>;
     expect(Object.keys(looks)).toEqual(['classic', 'terminal']);
     expect(looks.classic).toEqual(own);

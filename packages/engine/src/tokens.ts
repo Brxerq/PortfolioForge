@@ -1,4 +1,5 @@
 import { STYLE_OPTIONS, STYLE_PARTS, type Look, type PortfolioConfig } from '@portfolioforge/schema';
+import { dirFor } from './strings';
 import {
   COLOR_TOKENS,
   getTheme,
@@ -145,6 +146,7 @@ export function htmlAttributes(config: PortfolioConfig) {
   const looks = visitorThemes(config).map((t) => [t.id, lookAttributes(visitorConfig(config, t))]);
   return {
     lang: config.site.language,
+    dir: dirFor(config.site.language),
     ...own,
     ...(looks.length > 0 && {
       'data-visitor-looks': JSON.stringify(Object.fromEntries([[config.look.theme, own], ...looks]))

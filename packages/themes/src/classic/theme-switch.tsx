@@ -1,4 +1,5 @@
 'use client';
+import { useStrings } from './strings';
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
 import { cn } from './cn';
 import { syncDark } from './mode';
@@ -62,6 +63,7 @@ export function applyTheme(id: string) {
 export function ThemeSwitch({ className }: { className?: string }) {
   const themes = useContext(VisitorThemes);
   const active = useActiveTheme(themes[0]?.id ?? '');
+  const strings = useStrings();
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!refocus) return;
@@ -76,7 +78,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
       type="button"
       onClick={() => applyTheme(next.id)}
       // Starts with the words on the button, so speech input finds it by what it shows.
-      aria-label={`${next.label}: switch to this theme`}
+      aria-label={strings.switchTheme.replace('{theme}', next.label)}
       className={cn('inline-flex cursor-pointer items-center gap-1.5', className)}
     >
       <svg

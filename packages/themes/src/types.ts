@@ -1,3 +1,4 @@
+import type { ShellStrings } from './shell-strings';
 import type { ComponentType, ReactNode } from 'react';
 import type { Chrome, Decor, Look, Profile, SectionKind, ThemeId } from '@portfolioforge/schema';
 
@@ -63,6 +64,7 @@ export type ShellProps = {
   rails: boolean;
   footer: boolean;
   dock: boolean;
-  skipLabel: string;
+  /** The fixed text in the site's language (site.language). */
+  strings: ShellStrings;
   children: ReactNode;
 };

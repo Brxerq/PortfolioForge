@@ -189,10 +189,10 @@ export function Page({
       socials: profile.socials,
       sections: sections.map(({ instance, def }) => ({
         id: instance.id,
-        title: instance.title ?? def.label,
+        title: instance.title ?? strings.sections[instance.kind] ?? def.label,
         kind: instance.kind
       })),
-      skipLabel: strings.skipToContent
+      strings: strings.shell
     };
     const chrome = (c: PortfolioConfig) => ({
       rails: c.decor.frame.variant === 'rails',
@@ -230,7 +230,7 @@ export function Page({
   return (
     <>
       <a className="pf-skip" href="#main">
-        {strings.skipToContent}
+        {strings.shell.skipToContent}
       </a>
       <DecorLayers decor={config.decor} />
       <main id="main" tabIndex={-1} className="pf-column">

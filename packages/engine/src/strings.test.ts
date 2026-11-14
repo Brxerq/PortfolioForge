@@ -1,0 +1,48 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { demoConfig } from '@portfolioforge/demo-data';
+import { registry } from '@portfolioforge/sections';
+import { Page } from './page';
+import { dirFor, STRINGS, stringsFor } from './strings';
+import { htmlAttributes } from './tokens';
+
+/** Every leaf as "path": "{placeholders}" (functions as "fn"), so a missing key or placeholder shows by name. */
+const shape = (o: object, at = ''): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(o).flatMap(([k, v]) =>
+      typeof v === 'object'
+        ? Object.entries(shape(v as object, `${at}${k}.`))
+        : [[`${at}${k}`, typeof v === 'function' ? 'fn' : [...String(v).matchAll(/\{\w+\}/g)].join(' ')]]
+    )
+  );
+
+describe('site strings', () => {
+  it('has the same keys and placeholders in every language as in English', () => {
+    const en = shape(STRINGS.en!);
+    for (const [lang, strings] of Object.entries(STRINGS)) expect([lang, shape(strings)]).toEqual([lang, en]);
+  });
+
+  it('ships the approved languages, and falls back by primary subtag, then to English', () => {
+    expect(Object.keys(STRINGS).sort()).toEqual(['ar', 'de', 'en', 'es', 'fr', 'ur']);
+    expect(stringsFor('es-MX')).toBe(STRINGS.es);
+    expect(stringsFor('xx')).toBe(STRINGS.en);
+    for (const s of Object.values(STRINGS)) expect(s.avatarAlt('Hassaan')).toContain('Hassaan');
+  });
+
+  it('sets dir="rtl" on <html> for right-to-left languages only', () => {
+    expect(['ur', 'ar', 'ar-EG', 'fa', 'he'].map(dirFor)).toEqual(['rtl', 'rtl', 'rtl', 'rtl', 'rtl']);
+    expect(['en', 'es', 'fr', 'de', 'en-GB'].map(dirFor)).toEqual(['ltr', 'ltr', 'ltr', 'ltr', 'ltr']);
+    const c = structuredClone(demoConfig);
+    c.site.language = 'ur';
+    expect(htmlAttributes(c)).toMatchObject({ lang: 'ur', dir: 'rtl' });
+  });
+
+  it("draws the shell's text in the site's language", () => {
+    const c = structuredClone(demoConfig);
+    c.site.language = 'es';
+    const html = renderToStaticMarkup(createElement(Page, { config: c, registry }));
+    expect(html).toContain('Saltar al contenido');
+    expect(html).toContain('aria-label="Abrir menú de comandos"');
+  });
+});

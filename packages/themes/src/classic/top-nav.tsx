@@ -1,4 +1,5 @@
 'use client';
+import { useStrings } from './strings';
 import { useState } from 'react';
 import { GiHamburgerMenu } from 'react-icons/gi';
 import { AiOutlineClose } from 'react-icons/ai';
@@ -45,13 +46,14 @@ export default function TopNav({
   menu: CommandMenuProps;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const strings = useStrings();
   const onClose = () => setIsOpen(false);
 
   return (
     <header className="sticky top-0 z-50 max-w-[100vw] overflow-x-clip bg-background px-2">
       <div
         className={cn(
-          'screen-line-top screen-line-bottom mx-auto flex h-[var(--header-height)] items-center gap-2 border-x border-line screen-line-bottom-border screen-line-top-border pl-4 pr-2 after:z-[1] site-frame',
+          'screen-line-top screen-line-bottom mx-auto flex h-[var(--header-height)] items-center gap-2 border-x border-line screen-line-bottom-border screen-line-top-border ps-4 pe-2 after:z-[1] site-frame',
           // As wide as the content column (look.width), but never under 48rem: the bar's links do not fit in less.
           'md:max-w-[max(var(--content-width,48rem),48rem)]'
         )}
@@ -59,7 +61,7 @@ export default function TopNav({
         {pageLinks.length > 0 ? (
           <button
             type="button"
-            aria-label="Open Menu"
+            aria-label={strings.openMenu}
             className="inline-flex size-8 items-center justify-center rounded-md md:hidden"
             onClick={() => setIsOpen((open) => !open)}
           >
@@ -67,7 +69,7 @@ export default function TopNav({
           </button>
         ) : null}
 
-        <a href="#main" aria-label="Home" className="avatar-ring shrink-0 no-underline">
+        <a href="#main" aria-label={strings.home} className="avatar-ring shrink-0 no-underline">
           <span className="avatar-ring-glow" aria-hidden />
           <span className="avatar-ring-line" aria-hidden />
           {avatar}
@@ -90,7 +92,7 @@ export default function TopNav({
           <CommandMenu {...menu} />
           <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
           <ColorModeSwitcher />
-          <ThemeSwitch className="ml-1 h-8 rounded-md border border-line px-2 text-xs font-medium text-muted-foreground hover:text-foreground" />
+          <ThemeSwitch className="ms-1 h-8 rounded-md border border-line px-2 text-xs font-medium text-muted-foreground hover:text-foreground" />
         </div>
       </div>
 
