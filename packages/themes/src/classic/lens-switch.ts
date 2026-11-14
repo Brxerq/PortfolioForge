@@ -19,20 +19,23 @@ const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 
 
 /** The shapes of look.style.modeSwitch that the CSS draws (`html[data-lens='shape'][data-mode-switch=...]`). */
 const SHAPES = ['circle', 'square', 'triangle', 'diamond', 'wipe'] as const;
-type Shape = (typeof SHAPES)[number];
+export type Shape = (typeof SHAPES)[number];
 const isShape = (v: string | null): v is Shape => SHAPES.includes(v as Shape);
 
-/** The size the shape needs, around `at`, to cover the whole viewport (`--reveal-r` in the CSS). */
-function shapeReach(shape: Shape, at: Point, w: number, h: number) {
+/**
+ * The size the shape needs, around `at`, to cover the whole viewport (`--reveal-r` in the CSS). `at` may lie outside
+ * the viewport, so each corner's offset is taken as a length.
+ */
+export function shapeReach(shape: Shape, at: Point, w: number, h: number) {
   const corners = [
     [at.x, at.y],
     [w - at.x, at.y],
     [at.x, h - at.y],
     [w - at.x, h - at.y]
-  ] as const;
+  ].map(([x, y]) => [Math.abs(x!), Math.abs(y!)] as const);
   // Square: half its side. Diamond: centre to tip. Circle and triangle: the circle through the farthest corner
   // (the CSS doubles it for the triangle, whose inner circle is half its outer one).
-  if (shape === 'square') return Math.max(at.x, w - at.x, at.y, h - at.y);
+  if (shape === 'square') return Math.max(...corners.flat());
   if (shape === 'diamond') return Math.max(...corners.map(([x, y]) => x + y));
   return Math.max(...corners.map(([x, y]) => Math.hypot(x, y)));
 }
@@ -62,7 +65,8 @@ async function lens(update: () => void | Promise<void>, tint: string, origin?: P
   const h = window.innerHeight;
   const at = origin ?? { x: w / 2, y: h / 2 };
   const reach = shape
-    ? shapeReach(shape, at, w, h)
+    ? // A phone's visual viewport can be taller than innerHeight while its toolbar hides: cover the taller one.
+      shapeReach(shape, at, w, Math.max(h, window.visualViewport?.height ?? 0))
     : Math.max(
         Math.hypot(at.x, at.y),
         Math.hypot(w - at.x, at.y),
@@ -153,6 +157,11 @@ export const lensSwitch = (apply: () => void, origin?: Point, shape?: Shape) =>
 /**
  * The light/dark switch with the effect of look.style.modeSwitch (`data-mode-switch` on <html>). `fallback` is the
  * theme's own effect when the person picked none: Classic opens the lens, Terminal and Forge switch at once.
+ *
+ * While an effect runs, a pointer press on the switch's own place is swallowed (as the lens always did: spam there
+ * froze the tab); a press elsewhere ends the effect and goes through. Enter or Space on the focused switch is a
+ * second call, which ends the effect and applies at once. The toggles carry `data-mode-toggle`: it draws nothing,
+ * it only names the switch for the builder's outline (PART_TARGETS) and the tests.
  */
 export function modeSwitch(apply: () => void, origin?: Point, fallback: 'lens' | 'instant' = 'lens') {
   const pick = document.documentElement.getAttribute('data-mode-switch');

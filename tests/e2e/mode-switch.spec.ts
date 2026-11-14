@@ -34,13 +34,14 @@ async function axe(page: Page) {
   expect(result.violations).toEqual([]);
 }
 
-/** Presses the preview's switch: dark, then light again. Each time the effect runs, ends, and axe passes. */
-async function switchBothWays(page: Page, shape: 'shape' | 'lens') {
-  const html = preview(page).locator('html');
-  const toggle = preview(page).locator('[data-mode-toggle]').first();
-  for (const mode of ['dark', 'light']) {
-    // Records each data-lens value: the effect lasts under a second, too short to poll for reliably.
-    await html.evaluate((el) => {
+/** The page's own switch: a phone width may hide a copy of it, so the first visible one. */
+const modeToggle = (page: Page) => preview(page).locator('[data-mode-toggle]').filter({ visible: true }).first();
+
+/** Records each data-lens value from now on: an effect lasts under a second, too short to poll for reliably. */
+const recordLens = (page: Page) =>
+  preview(page)
+    .locator('html')
+    .evaluate((el) => {
       const seen: (string | null)[] = [];
       (window as unknown as { pfLens: typeof seen }).pfLens = seen;
       new MutationObserver(() => seen.push(el.getAttribute('data-lens'))).observe(el, {
@@ -48,11 +49,22 @@ async function switchBothWays(page: Page, shape: 'shape' | 'lens') {
         attributeFilter: ['data-lens']
       });
     });
+const recorded = (page: Page) =>
+  preview(page)
+    .locator('html')
+    .evaluate(() => (window as unknown as { pfLens: (string | null)[] }).pfLens);
+
+/** Presses the preview's switch: dark, then light again. Each time the effect runs, ends, and axe passes. */
+async function switchBothWays(page: Page, shape: 'shape' | 'lens') {
+  const html = preview(page).locator('html');
+  const toggle = modeToggle(page);
+  for (const mode of ['dark', 'light']) {
+    await recordLens(page);
     await toggle.click();
     await expect(html).toHaveAttribute('data-mode', mode);
-    await expect
-      .poll(() => html.evaluate(() => (window as unknown as { pfLens: (string | null)[] }).pfLens))
-      .toEqual([shape, null]);
+    await expect.poll(() => recorded(page)).toEqual([shape, null]);
+    // The switch keeps the focus through the effect, so the keyboard can press it again.
+    await expect(toggle).toBeFocused();
     await axe(page);
   }
 }
@@ -86,7 +98,11 @@ test('mode switch Lens stays the glass circle in Classic', async ({ page, isMobi
 test('with reduced motion the mode switch is instant', async ({ page, isMobile }) => {
   const html = await pick(page, isMobile, 'Diamond');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await preview(page).locator('[data-mode-toggle]').first().click();
+  await recordLens(page);
+  const toggle = modeToggle(page);
+  await toggle.click();
   await expect(html).toHaveAttribute('data-mode', 'dark');
-  await expect(html).not.toHaveAttribute('data-lens', /.*/);
+  // No effect ever started: data-lens was never set.
+  expect(await recorded(page)).toEqual([]);
+  await expect(toggle).toBeFocused();
 });

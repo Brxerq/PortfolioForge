@@ -121,7 +121,6 @@ export function TerminalShell({ name, socials, sections, rails, footer, dock, st
               <div className="ms-auto flex shrink-0 items-center gap-2">
                 <CommandMenu
                   skin={MENU_SKIN}
-                  modeFallback="instant"
                   socials={socials}
                   sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
                 />

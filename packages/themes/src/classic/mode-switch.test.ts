@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { STYLE_OPTIONS } from '@portfolioforge/schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { modeSwitch } from './lens-switch';
+import { modeSwitch, shapeReach, type Shape } from './lens-switch';
 
 // A Windows checkout may have CRLF line ends.
 const css = readFileSync(fileURLToPath(new URL('./classic.css', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
@@ -108,4 +108,37 @@ describe('light/dark switch effects (look.style.modeSwitch)', () => {
     expect(apply).toHaveBeenCalledOnce();
     expect(page.startViewTransition).not.toHaveBeenCalled();
   });
+});
+
+// Each shape at its full size must cover the viewport's four corners (all shapes are convex, so then all of it).
+// The triangle is the CSS one: point down, tip 2r below the switch, base r above it, half-base 1.7321r.
+const covers: Record<Exclude<Shape, 'wipe'>, (dx: number, dy: number, r: number) => boolean> = {
+  circle: (dx, dy, r) => Math.hypot(dx, dy) <= r + 1e-6,
+  square: (dx, dy, r) => Math.abs(dx) <= r && Math.abs(dy) <= r,
+  diamond: (dx, dy, r) => Math.abs(dx) + Math.abs(dy) <= r + 1e-6,
+  triangle: (dx, dy, r) => dy >= -r && Math.abs(dx) <= (1.7321 * (2 * r - dy)) / 3
+};
+const VIEWPORTS = { desktop: [1280, 800], phone: [390, 844] } as const;
+const ORIGINS = {
+  corner: (w: number) => ({ x: w, y: 0 }),
+  centre: (w: number, h: number) => ({ x: w / 2, y: h / 2 }),
+  'top-bar switch': (w: number) => ({ x: w - 30, y: 28 }),
+  'outside, above left': () => ({ x: -60, y: -40 }),
+  'outside, right': (w: number, h: number) => ({ x: w + 120, y: h / 2 })
+};
+describe('each shape covers the viewport when it is full size', () => {
+  for (const [shape, inside] of Object.entries(covers))
+    for (const [size, [w, h]] of Object.entries(VIEWPORTS))
+      for (const [where, at] of Object.entries(ORIGINS))
+        it(`${shape}, ${size}, from ${where}`, () => {
+          const o = at(w, h);
+          const r = shapeReach(shape as Shape, o, w, h);
+          for (const [x, y] of [
+            [0, 0],
+            [w, 0],
+            [0, h],
+            [w, h]
+          ])
+            expect(inside(x! - o.x, y! - o.y, r), `corner ${x},${y}`).toBe(true);
+        });
 });
