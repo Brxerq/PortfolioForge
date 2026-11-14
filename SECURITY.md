@@ -19,3 +19,13 @@ PortfolioForge runs on your own machine and makes a static site. Problems we car
 - Script injection through user content, rich text, SVG uploads or links.
 - Generated sites that load third-party resources or leak data.
 - Image uploads that keep private metadata (for example GPS location).
+- A key or setting that leaves `.portfolioforge.local.json`: in a route reply, a log, an error, the browser's storage, `apps/site` or git.
+- "Get logo" reaching anything but the typed company's own public site.
+- An AI reply that changes the config without the person's Accept, or a cleaned SVG that still runs code.
+
+## What the builder does to stay safe
+
+- Keys and AI settings are kept in `.portfolioforge.local.json` in the repo root (gitignored, owner-only on Linux and macOS). The browser sends a key once to save it; after that only the builder's server reads it. No route returns it; the screen shows its last 4 characters.
+- Every builder route refuses requests from other sites and other hosts, and has a size limit.
+- Get logo: `https` only, port 443, the typed domain and its `www.` form only. Every DNS answer must be a public address, and the connection goes to the checked address with TLS verified against the name. Redirects are followed by hand, at most 3, and checked again. 10 s and 5 MB in all, 3 s per address. The bytes must pass the same picture check as an upload; SVG is refused, and a `favicon.ico` is used only for a PNG inside it.
+- AI SVG designs are rebuilt from an allow-list of elements and attributes (no scripts, no outside links, no event attributes), drawn to a PNG in the browser, and only the PNG is saved.
