@@ -1,6 +1,14 @@
 import type { ThemedLayouts } from '@portfolioforge/engine';
 import type { SectionKind } from '@portfolioforge/schema';
+import ForgeAbout from './about';
+import ForgeContact from './contact';
+import ForgeEducation from './education';
+import ForgeExperience from './experience';
 import ForgeHero from './hero';
+import ForgeProjects from './projects';
+import ForgeSkills from './skills';
+import ForgeSocials from './socials';
+import ForgeStats from './stats';
 import { tier2, tier2Exempt } from './tier2';
 
 /**
@@ -15,7 +23,15 @@ export const forge: ThemedLayouts = {
     split: { label: 'Stage', Component: ForgeHero },
     editorial: { label: 'Stage', Component: ForgeHero },
     classic: { label: 'Stage', Component: ForgeHero }
-  }
+  },
+  about: { classic: { label: 'Lit bio', Component: ForgeAbout } },
+  socials: { classic: { label: 'Plinth', Component: ForgeSocials } },
+  experience: { classic: { label: 'Forged rail', Component: ForgeExperience } },
+  projects: { classic: { label: 'Showcase strip', Component: ForgeProjects } },
+  skills: { classic: { label: 'Embers', Component: ForgeSkills } },
+  education: { classic: { label: 'Stair', Component: ForgeEducation } },
+  contact: { classic: { label: 'Lit door', Component: ForgeContact } },
+  stats: { classic: { label: 'Numerals', Component: ForgeStats } }
 };
 
 /** Kinds this theme leaves to the kind's own variant, each with its reason (`themed.test.ts` reads it). */

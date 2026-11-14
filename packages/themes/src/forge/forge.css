@@ -323,12 +323,15 @@ html[data-theme='forge'] [data-forge] .forge-btn {
   text-decoration: none;
   color: var(--foreground);
 }
-html[data-theme='forge'][data-button='classic'] [data-forge] .forge-btn {
-  border-color: var(--forge-glow);
+/* Every button in the theme (Show more, Send) is a plinth button by default. */
+html[data-theme='forge'][data-button='classic'] [data-forge] .pf-btn {
+  border: 1px solid var(--forge-glow);
   border-bottom-width: 4px;
+  border-radius: var(--radius-md);
+  color: var(--foreground);
   background: color-mix(in oklab, var(--forge-glow) 16%, var(--background));
 }
-html[data-theme='forge'].dark[data-button='classic'] [data-forge] .forge-btn {
+html[data-theme='forge'].dark[data-button='classic'] [data-forge] .pf-btn {
   box-shadow: 0 0 1.75rem -0.5rem color-mix(in oklab, var(--forge-glow) 70%, transparent);
 }
 /* "sheen": a band of light sweeps across on hover. */
@@ -775,6 +778,564 @@ html[data-theme='forge'] [data-forge] .forge-cabinet .pf-game {
 html[data-theme='forge'] [data-forge] .forge-cabinet .pf-game-bar {
   border-top: 2px solid var(--forge-glow);
   background: var(--popover);
+}
+
+/* About: the bio large in the middle 8 columns, its first paragraph lit; the lines as glyphs on one long rule. */
+html[data-theme='forge'] .forge-bio {
+  display: grid;
+  gap: 1.25rem;
+  font-size: var(--step-1);
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--muted-foreground);
+}
+html[data-theme='forge'] .forge-bio > :first-child {
+  color: var(--link-color);
+}
+html[data-theme='forge'] .forge-glyphs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem 3rem;
+  margin-block: clamp(3rem, 7vw, 5rem) 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-glyph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 14rem;
+  text-align: center;
+  font-size: var(--step--1);
+}
+html[data-theme='forge'] .forge-glyph-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--link-color);
+}
+html[data-theme='forge'].dark .forge-glyph-icon {
+  filter: drop-shadow(0 0 0.5rem var(--forge-glow));
+}
+
+/* Socials: big icons standing on one long plinth, handles under them; the palette lamps at its end. */
+html[data-theme='forge'] .forge-socials-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  gap: 1.5rem;
+}
+html[data-theme='forge'] .forge-shelf {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin: 0;
+  padding: 1.5rem 2rem 1rem;
+  list-style: none;
+}
+html[data-theme='forge'] [data-forge] .forge-social {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  color: var(--foreground);
+  text-decoration: none;
+}
+html[data-theme='forge'] .forge-social > svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+html[data-theme='forge'] .forge-social .forge-label {
+  text-transform: none;
+}
+@media (hover: hover) {
+  html[data-theme='forge'] .forge-social:hover > svg {
+    color: var(--link-color);
+    filter: drop-shadow(0 -0.5rem 0.75rem var(--forge-glow));
+  }
+}
+
+/* Experience: a forged rail down the middle; each company a glowing node, its slab off one side, alternating. */
+html[data-theme='forge'] .forge-rail {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  margin-block-end: 2rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-rail::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 3px);
+  width: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    var(--forge-glow),
+    color-mix(in oklab, var(--forge-glow) 35%, var(--border)) 70%,
+    transparent
+  );
+}
+html[data-theme='forge'] .forge-job {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 4rem 1fr;
+  align-items: start;
+  scroll-margin-top: 2rem;
+}
+html[data-theme='forge'] .forge-node {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border: 2px solid var(--forge-glow);
+  border-radius: 0.375rem;
+  background: var(--background);
+}
+html[data-theme='forge'].dark .forge-node {
+  box-shadow: 0 0 1rem var(--forge-glow);
+}
+/* look.style.nodes: square (default), dot, ring, plus, none. */
+html[data-theme='forge'][data-nodes='dot'] .forge-node {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.625rem;
+  border-radius: 999px;
+  background: var(--forge-glow);
+}
+html[data-theme='forge'][data-nodes='ring'] .forge-node {
+  border-width: 4px;
+  border-radius: 999px;
+}
+html[data-theme='forge'][data-nodes='plus'] .forge-node {
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--forge-glow), var(--forge-glow)) center / 100% 4px no-repeat,
+    linear-gradient(var(--forge-glow), var(--forge-glow)) center / 4px 100% no-repeat;
+}
+html[data-theme='forge'][data-nodes='none'] .forge-node {
+  visibility: hidden;
+}
+html[data-theme='forge'] .forge-slab {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 1.5rem;
+  text-align: end;
+}
+html[data-theme='forge'] .forge-job:nth-child(even) .forge-slab {
+  grid-column: 3;
+  text-align: start;
+}
+html[data-theme='forge'] .forge-job:nth-child(odd) .forge-tags {
+  justify-content: flex-end;
+}
+html[data-theme='forge'] .forge-company {
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+html[data-theme='forge'] [data-forge] .forge-company a {
+  color: inherit;
+  text-decoration: none;
+}
+html[data-theme='forge'] .forge-position {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 1.25rem;
+  font-size: var(--step--1);
+  color: var(--muted-foreground);
+}
+html[data-theme='forge'] .forge-position h4 {
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--foreground);
+}
+html[data-theme='forge'] .forge-highlights {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-sub {
+  margin-block: 3rem 1.5rem;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='forge'][data-motion='lively'] .forge-node[data-current] {
+    animation: forge-flicker 1.6s ease-in-out infinite alternate;
+  }
+}
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] .forge-rail::before {
+    inset-inline-start: calc(1.25rem - 3px);
+  }
+  html[data-theme='forge'] .forge-job {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+  }
+  html[data-theme='forge'] .forge-node {
+    grid-column: 1;
+  }
+  html[data-theme='forge'] .forge-slab,
+  html[data-theme='forge'] .forge-job:nth-child(even) .forge-slab {
+    grid-column: 2;
+    padding: 1rem;
+    text-align: start;
+  }
+  html[data-theme='forge'] .forge-job:nth-child(odd) .forge-tags {
+    justify-content: flex-start;
+  }
+}
+
+/* Projects: a full-bleed strip of tall slabs, one in focus in the middle, the rest smaller with a dim cover. */
+html[data-theme='forge'] .forge-strip {
+  --forge-card: min(80vw, 24rem);
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 1rem calc(50% - var(--forge-card) / 2) 2rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-proj {
+  flex: 0 0 var(--forge-card);
+  scroll-snap-align: center;
+  transform: scale(0.85);
+  cursor: pointer;
+}
+html[data-theme='forge'] .forge-proj[data-focus] {
+  transform: none;
+  cursor: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='forge']:not([data-motion='none']) .forge-proj {
+    transition: transform 300ms var(--ease-out);
+  }
+}
+html[data-theme='forge'] .forge-proj-slab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 30rem;
+  overflow: hidden;
+}
+html[data-theme='forge'] .forge-proj-cover {
+  display: grid;
+  flex: 0 0 15rem;
+  place-items: center;
+  overflow: hidden;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+html[data-theme='forge'] .forge-proj:not([data-focus]) .forge-proj-cover {
+  opacity: 0.45;
+}
+html[data-theme='forge'] .forge-proj-logo {
+  width: 5rem;
+  height: 5rem;
+}
+html[data-theme='forge'] .forge-proj-text {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.25rem;
+}
+html[data-theme='forge'] .forge-proj-text h3 {
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+html[data-theme='forge'] .forge-proj-more {
+  display: grid;
+  gap: 0.75rem;
+  font-size: var(--step--1);
+  color: var(--muted-foreground);
+}
+html[data-theme='forge'] .forge-proj:not([data-focus]) .forge-proj-more {
+  display: none;
+}
+html[data-theme='forge'].dark .forge-proj[data-focus] .forge-proj-slab {
+  box-shadow: 0 0 3rem -1rem var(--forge-glow);
+}
+html[data-theme='forge'] .forge-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-thumbs button {
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+html[data-theme='forge'] .forge-strip-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+html[data-theme='forge'] .forge-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+html[data-theme='forge'][dir='rtl'] .forge-arrow svg {
+  transform: scaleX(-1);
+}
+html[data-theme='forge'] .forge-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+html[data-theme='forge'] .forge-dots button {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+html[data-theme='forge'] .forge-dots button::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--muted-foreground);
+}
+html[data-theme='forge'] .forge-dots button[aria-pressed='true']::before {
+  background: var(--forge-glow);
+  box-shadow: 0 0 0.5rem var(--forge-glow);
+  transform: scale(1.5);
+}
+
+/* Skills: coals with plain labels along a floor line per group; the glow and size follow how often each is used. */
+html[data-theme='forge'] .forge-embers {
+  display: grid;
+  gap: 2.5rem;
+}
+html[data-theme='forge'] .forge-floor {
+  display: grid;
+  gap: 1rem;
+  padding-block-end: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+html[data-theme='forge'] .forge-coals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-coal {
+  --heat: var(--heat-0);
+  --coal: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+html[data-theme='forge'] .forge-coal[data-heat='1'] {
+  --heat: var(--heat-1);
+}
+html[data-theme='forge'] .forge-coal[data-heat='2'] {
+  --heat: var(--heat-2);
+}
+html[data-theme='forge'] .forge-coal[data-heat='3'] {
+  --heat: var(--heat-3);
+}
+html[data-theme='forge'] .forge-coal[data-heat='4'] {
+  --heat: var(--heat-4);
+}
+html[data-theme='forge'] .forge-coal[data-size='1'] {
+  --coal: 0.75rem;
+}
+html[data-theme='forge'] .forge-coal[data-size='2'] {
+  --coal: 1rem;
+}
+html[data-theme='forge'] .forge-dot {
+  width: var(--coal);
+  height: var(--coal);
+  border-radius: 999px;
+  background: var(--heat);
+}
+html[data-theme='forge'].dark .forge-coal:not([data-heat='0']) .forge-dot {
+  box-shadow: 0 0 calc(var(--coal) * 1.5) var(--heat);
+}
+/* The name is a plain label, no pill, unless look.style.tag picks another tag. */
+html[data-theme='forge'][data-tag='mono'] [data-forge] .forge-coal [data-slot='tag'] {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--step-0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='forge'][data-motion='lively'] .forge-coal[data-heat='4'] .forge-dot {
+    animation: forge-flicker 2s ease-in-out infinite alternate;
+  }
+}
+
+/* Education: a stair of plinths rising from the start, on one floor line; the certifications as lit plates. */
+html[data-theme='forge'] .forge-stair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-items: end;
+  gap: 1rem;
+  padding: 0 0 0.5rem;
+  border-bottom: 2px solid var(--forge-glow);
+  list-style: none;
+}
+html[data-theme='forge'] .forge-step {
+  display: grid;
+  gap: 0.75rem;
+  align-content: end;
+}
+html[data-theme='forge'] .forge-step-face {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  min-height: calc(9rem + var(--k) * 3rem);
+  padding: 1.25rem;
+}
+html[data-theme='forge'] .forge-step-face h3 {
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+}
+html[data-theme='forge'] .forge-step-logo {
+  width: 4rem;
+  height: 2rem;
+}
+html[data-theme='forge'] .forge-step-text {
+  font-size: var(--step--1);
+  color: var(--muted-foreground);
+}
+html[data-theme='forge'] .forge-plates-wrap {
+  display: grid;
+  justify-items: end;
+  gap: 0.75rem;
+  margin-block-start: 2rem;
+}
+html[data-theme='forge'] .forge-plates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-plate {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid color-mix(in oklab, var(--forge-glow) 45%, var(--border));
+  border-radius: var(--radius-sm);
+  font-size: var(--step--1);
+}
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] .forge-step-face {
+    min-height: 0;
+  }
+}
+
+/* Contact: a tall door of light with one big button, the links as small icons under it, the form on the stage. */
+html[data-theme='forge'] .forge-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+html[data-theme='forge'] .forge-door {
+  display: grid;
+  place-items: center;
+  width: min(20rem, 80%);
+  min-height: 24rem;
+  padding: 1.5rem;
+  border: 2px solid var(--forge-glow);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--forge-glow) 30%, var(--background)),
+    color-mix(in oklab, var(--forge-glow) 8%, var(--background))
+  );
+}
+html[data-theme='forge'].dark .forge-door {
+  box-shadow:
+    0 0 4rem -0.5rem color-mix(in oklab, var(--forge-glow) 60%, transparent),
+    inset 0 0 3rem -1rem var(--forge-glow);
+}
+html[data-theme='forge'] [data-forge] .forge-door .pf-btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+html[data-theme='forge'] .forge-door-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-form {
+  display: grid;
+  gap: 1rem;
+}
+html[data-theme='forge'] .forge-form[hidden] {
+  display: none;
+}
+
+/* Stats: one row of huge pixel numerals across the stage, 2 x 2 on a phone, a faint reflection under them. */
+html[data-theme='forge'] .forge-numerals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 2rem 1rem;
+  padding-inline: 1rem;
+  text-align: center;
+}
+html[data-theme='forge'] .forge-numerals > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.75rem;
+}
+html[data-theme='forge'] [data-forge] .forge-num {
+  font-family: var(--forge-display);
+  font-weight: var(--forge-display-weight);
+  font-size: clamp(4rem, 14vw, 11rem);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme='forge'].dark [data-forge] .forge-num {
+  text-shadow: 0 0 2rem color-mix(in oklab, var(--forge-glow) 45%, transparent);
+}
+html[data-theme='forge'] .forge-numerals.forge-mirror {
+  height: 4rem;
+  overflow: hidden;
+}
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] .forge-numerals {
+    grid-template-columns: 1fr 1fr;
+  }
+  html[data-theme='forge'] [data-forge] .forge-num {
+    font-size: clamp(2.5rem, 14vw, 5rem);
+  }
 }
 
 html[data-theme='forge'] [data-forge] ::selection {
