@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import type { Profile, SectionKind } from '@portfolioforge/schema';
 import { cn } from './cn';
-import { lensSwitch } from './lens-switch';
+import { modeSwitch } from './lens-switch';
 import { setMode } from './mode';
 import { socialLabel, useStrings } from './strings';
 
@@ -80,11 +80,13 @@ export type CommandMenuProps = {
   socials: Profile['socials'];
   /** Hide the light/dark group on themes that have a single palette. */
   showMode?: boolean;
+  /** The theme's own light/dark switch when look.style.modeSwitch is unset, as for its toggle (lens-switch.ts). */
+  modeFallback?: 'lens' | 'instant';
 };
 
 const noopSubscribe = () => () => {};
 
-export function CommandMenu({ skin, sections, socials, showMode = true }: CommandMenuProps) {
+export function CommandMenu({ skin, sections, socials, showMode = true, modeFallback = 'lens' }: CommandMenuProps) {
   const t = useStrings();
   const s = { ...DEFAULT_SKIN, ...skin };
   // The main site's menu sits in the sticky header, which is its own layer under the page's rails, so it
@@ -242,7 +244,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                           className={s.item}
                           onSelect={() => {
                             setOpen(false);
-                            lensSwitch(() => setMode('light'));
+                            void modeSwitch(() => setMode('light'), undefined, modeFallback);
                           }}
                         >
                           <SunMediumIcon className={iconClass} />
@@ -252,7 +254,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                           className={s.item}
                           onSelect={() => {
                             setOpen(false);
-                            lensSwitch(() => setMode('dark'));
+                            void modeSwitch(() => setMode('dark'), undefined, modeFallback);
                           }}
                         >
                           <MoonStarIcon className={iconClass} />

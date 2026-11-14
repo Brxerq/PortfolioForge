@@ -9,8 +9,17 @@ const css = readFileSync(fileURLToPath(new URL('./classic.css', import.meta.url)
 const SHAPES = STYLE_OPTIONS.modeSwitch.slice(1);
 
 /** The few parts of the DOM the switch touches, in plain objects (the tests run in Node). */
-function fakePage({ pick, calm = false, transitions = true }: { pick: string; calm?: boolean; transitions?: boolean }) {
-  const attrs = new Map<string, string>([['data-mode-switch', pick]]);
+function fakePage({
+  pick,
+  calm = false,
+  transitions = true
+}: {
+  pick: string | null;
+  calm?: boolean;
+  transitions?: boolean;
+}) {
+  // null: look.style.modeSwitch is unset, and the engine writes no data-mode-switch.
+  const attrs = new Map<string, string>(pick ? [['data-mode-switch', pick]] : []);
   const seen: (string | undefined)[] = [];
   const root = {
     getAttribute: (n: string) => attrs.get(n) ?? null,
@@ -61,17 +70,22 @@ describe('light/dark switch effects (look.style.modeSwitch)', () => {
     expect(page.seen).toEqual(['shape']);
     expect(page.attrs.has('data-lens')).toBe(false);
   });
-  it('lens is the Classic default and stays the glass circle', async () => {
-    const page = fakePage({ pick: 'lens' });
+  it('unset in Classic is the glass circle (lens)', async () => {
+    const page = fakePage({ pick: null });
     await modeSwitch(vi.fn());
     expect(page.seen).toEqual(['lens']);
   });
-  it('lens in Terminal and Forge switches at once', async () => {
-    const page = fakePage({ pick: 'lens' });
+  it('unset in Terminal and Forge switches at once', async () => {
+    const page = fakePage({ pick: null });
     const apply = vi.fn();
     await modeSwitch(apply, undefined, 'instant');
     expect(apply).toHaveBeenCalledOnce();
     expect(page.startViewTransition).not.toHaveBeenCalled();
+  });
+  it('an explicit lens is the lens in Terminal and Forge too', async () => {
+    const page = fakePage({ pick: 'lens' });
+    await modeSwitch(vi.fn(), undefined, 'instant');
+    expect(page.seen).toEqual(['lens']);
   });
   it.each(STYLE_OPTIONS.modeSwitch)('%s is instant with reduced motion', async (pick) => {
     const page = fakePage({ pick, calm: true });

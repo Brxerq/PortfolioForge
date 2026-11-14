@@ -157,9 +157,7 @@ export const lensSwitch = (apply: () => void, origin?: Point, shape?: Shape) =>
 export function modeSwitch(apply: () => void, origin?: Point, fallback: 'lens' | 'instant' = 'lens') {
   const pick = document.documentElement.getAttribute('data-mode-switch');
   if (isShape(pick)) return lensSwitch(apply, origin, pick);
-  // shortcut: <html> always carries data-mode-switch (engine tokens.ts lookAttributes writes the first option when
-  // unset), so an explicit 'lens' on Terminal or Forge reads as unset and switches at once. Upgrade: let the engine
-  // leave the attribute out when look.style.modeSwitch is unset.
-  if (fallback === 'instant') return Promise.resolve(apply());
+  // No data-mode-switch: look.style.modeSwitch is unset (the engine leaves it out), so the theme's own switch.
+  if (pick !== 'lens' && fallback === 'instant') return Promise.resolve(apply());
   return lensSwitch(apply, origin);
 }
