@@ -45,7 +45,8 @@ export function GalleryStage({
   };
   const go = (by: number) => {
     const next = Math.min(entries.length - 1, Math.max(0, on + by));
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce =
+      matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'none';
     strip.current?.children[next]?.scrollIntoView({
       inline: 'center',
       block: 'nearest',

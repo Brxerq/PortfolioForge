@@ -3,7 +3,7 @@
    rules draw what stands in each Tier 2 scene (packages/sections/src/themed/forge/, `data-fg` names the layout). */
 
 /* Shared: the column, item titles, body text, meta lines, tag rows and round arrow buttons. */
-html[data-theme='forge'] [data-fg] > :not(h2) {
+html[data-theme='forge'] [data-fg] > :not(h2, dialog) {
   width: var(--forge-col, min(100% - 2rem, 64rem));
   margin-inline: auto;
 }
@@ -19,6 +19,7 @@ html[data-theme='forge'] [data-fg] .fg-item-title {
   font-weight: 600;
   line-height: var(--leading-tight);
   text-wrap: balance;
+  overflow-wrap: anywhere;
   color: var(--foreground);
 }
 html[data-theme='forge'] [data-fg] :is(.fg-item-title, .fg-bill-title) a {
@@ -360,6 +361,10 @@ html[data-theme='forge'] :is([data-fg='showcase'] .fg-hung, [data-fg='gallery-gr
     transparent
   );
 }
+html[data-theme='forge'][data-opt-spotlight='off']
+  :is([data-fg='showcase'] .fg-hung, [data-fg='gallery-grid'] .fg-pictures > li) {
+  background: none;
+}
 html[data-theme='forge'] [data-fg='showcase'] .fg-hung .forge-label {
   display: inline-flex;
   align-items: center;
@@ -417,6 +422,7 @@ html[data-theme='forge'] [data-fg='writing'] .fg-bill-title {
   font-weight: 600;
   line-height: var(--leading-tight);
   text-wrap: balance;
+  overflow-wrap: anywhere;
   color: var(--muted-foreground);
 }
 html[data-theme='forge'] [data-fg='writing'] [data-on] .fg-bill-title {

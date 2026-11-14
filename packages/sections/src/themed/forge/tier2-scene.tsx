@@ -18,8 +18,10 @@ export function SceneTitle({ id, title }: { id: string; title: string }) {
   const [, first = '', rest = ''] = /^(\S*)(.*)$/su.exec(title) ?? [];
   return (
     <h2 id={id} data-slot="panel-title" className="forge-heading" data-script={latin(title) ? undefined : 'other'}>
-      <span className="forge-first">{first}</span>
-      {rest}
+      <a href={`#${id.replace(/-title$/, '')}`}>
+        <span className="forge-first">{first}</span>
+        {rest}
+      </a>
     </h2>
   );
 }
