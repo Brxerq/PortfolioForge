@@ -20,7 +20,7 @@ pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.m
 | 2    | C Light and dark switch effects   | `run/next-c`   | merged      | none                         |
 | 2    | D2 Translate content with AI      | `run/next-d2`  | merged      | none                         |
 | 2    | D1b Rest of the interface text    | `run/next-d1b` | merged      | none                         |
-| 3    | Polish and proof                  | `run/next-f`..`i` | working  | F merged; G, H, I fixing walk-through and a11y findings |
+| 3    | Polish and proof                  | `run/next-f`..`i` | merged   | author's hand check          |
 
 ### Wave 0 results
 
@@ -103,6 +103,8 @@ Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache w
   each button saves the draft first, and a refused export folder is checked before the save.
 - The section rail cuts long section names with "…" at 1024 to 1280 px so it never scrolls sideways.
 - The mode switch has a "Theme default" choice that clears `look.style.modeSwitch`.
+- Gates on `run/next` at `34ce3a3`: all 8 pass (unit 1907 passed, 3 skipped; e2e 316 passed, 8 skipped, 0 failed).
+  `check:demo-data` skipped its denylist part: there is no `.private-denylist.txt`.
 - Wave 3 checks: axe 0 WCAG A/AA violations in the builder (en, ar) and the preview (3 themes, light and dark). The
   walk-through found 7 problems, none blocking; the a11y pass found 8. Workers G, H, I fixed them (merged).
 - Still English in other languages: AI prompts, server errors, DEPLOY.md and README in the export, section kind and
