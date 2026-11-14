@@ -1,6 +1,7 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { EducationContent } from '../../education/schema';
 import { Head, Screen } from './kit';
+import { period } from './text';
 
 /**
  * `$ tree education/`: each school a folder, its degree, years and text as leaves, its skills as tags; the
@@ -33,7 +34,8 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
                   <li className="term-dim">
                     <span className="sr-only">{t.studyPeriod}</span>
                     <bdi dir="ltr">
-                      {item.start}–{item.end ?? t.present}
+                      {item.start ? period(item.start, ctx.language) : ''}–
+                      {item.end ? period(item.end, ctx.language) : t.present}
                     </bdi>
                   </li>
                 ) : null}
@@ -65,7 +67,7 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
                     <span className="term-dim">
                       {' — '}
                       {cert.by}
-                      {cert.date ? `, ${cert.date}` : ''}
+                      {cert.date ? `, ${period(cert.date, ctx.language)}` : ''}
                     </span>
                   </li>
                 ))}

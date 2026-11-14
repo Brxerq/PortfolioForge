@@ -9,7 +9,7 @@ import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { terminal } from './index';
 import { renderSection } from '../testing';
-import { banner, barCells, shortHash } from './text';
+import { banner, barCells, period, shortHash } from './text';
 
 const TIER1: SectionKind[] = [
   'hero',
@@ -76,6 +76,15 @@ describe('Terminal Tier 1 layouts', () => {
 });
 
 describe('text helpers', () => {
+  it('period writes content dates in the page language, and leaves free text alone', () => {
+    expect(period('03.2024', 'en')).toBe('Mar 2024');
+    expect(period('2024-03', 'en')).toBe('Mar 2024');
+    expect(period('2024', 'en')).toBe('2024');
+    expect(period('03.2024', 'ar')).toBe(
+      new Intl.DateTimeFormat('ar', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2024, 2, 1))
+    );
+    expect(period('Spring 2024', 'en')).toBe('Spring 2024');
+  });
   it('shortHash is 7 hex characters and stable', () => {
     expect(shortHash('Acme Labs\nDeveloper')).toMatch(/^[0-9a-f]{7}$/);
     expect(shortHash('a')).toBe(shortHash('a'));

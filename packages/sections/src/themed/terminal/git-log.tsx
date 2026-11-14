@@ -5,7 +5,7 @@ import type { ExperienceContent, ExperienceItemData } from '../../experience/sch
 import { formatDuration } from '../../experience/view';
 import { ext } from './kit';
 import { More } from './more';
-import { shortHash } from './text';
+import { period, shortHash } from './text';
 
 /** As the kind's own variant: three main jobs, the rest behind "more"; side work all shown. */
 const MAX = 3;
@@ -15,7 +15,8 @@ export function GitLog({
   content,
   t,
   skills,
-  labels
+  labels,
+  language
 }: {
   id: string;
   content: ExperienceContent;
@@ -23,6 +24,8 @@ export function GitLog({
   /** The trailer's label, in the page's language. */
   skills: string;
   labels: { more: string; less: string };
+  /** The page's language, `ctx.language`, for the dates. */
+  language: string;
 }) {
   const row = (item: ExperienceItemData, index: number) => (
     <li key={item.id} id={`${id}-${item.id}`} data-pf-item={index} className="term-branch term-block">
@@ -64,8 +67,8 @@ export function GitLog({
               </p>
               <p className="term-meta">
                 <span className="sr-only">{t.employmentPeriod}: </span>
-                <bdi dir="ltr">
-                  {p.start}..{p.end ?? t.present}
+                <bdi dir="ltr" suppressHydrationWarning>
+                  {period(p.start, language)}..{p.end ? period(p.end, language) : t.present}
                 </bdi>
                 {duration ? <span suppressHydrationWarning> ({duration})</span> : null}
                 {p.where ? <> · {p.where}</> : null}

@@ -17,6 +17,7 @@ export default function TerminalExperience({ content, ctx }: VariantProps<Experi
         t={ctx.strings.section}
         skills={wordsOf(ctx).skills}
         labels={{ more: ctx.strings.shell.showMore, less: ctx.strings.shell.showLess }}
+        language={ctx.language}
       />
     </Screen>
   );
