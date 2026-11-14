@@ -32,6 +32,10 @@ describe('siteExtras', () => {
   it('DEPLOY.md says which files go online: the Pages workflow leaves out only the files it names', () => {
     const deploy = file(demoConfig, 'DEPLOY.md');
     expect(deploy).toContain('any other file you put in this folder goes online too');
+    // The list it names is the workflow's own tar --exclude list.
+    const workflow = file(demoConfig, '.github/workflows/pages.yml');
+    const excluded = [...workflow.matchAll(/--exclude=\.\/(\S+)/g)].map((m) => m[1]!).filter((p) => p !== '_site');
+    expect(deploy).toContain(`without ${excluded.map((p) => `\`${p}\``).join(', ')}.`);
     expect(deploy).toContain('serve the whole folder: every file in it goes online');
   });
 
