@@ -5,12 +5,12 @@ import { de } from './de';
 import { en, type Messages } from './en';
 import { es } from './es';
 import { fr } from './fr';
+import { BUILDER_LANG_KEY } from './script';
 import { ur } from './ur';
 
 export type { Messages };
 
-/** The builder's own language is kept in this browser only: not in the config, not in the settings file. */
-export const BUILDER_LANG_KEY = 'pf-builder-lang';
+export { BUILDER_LANG_KEY };
 
 /** Each shipped language under its own name, as the switch lists it. */
 export const LANGUAGES = [
@@ -24,7 +24,7 @@ export const LANGUAGES = [
 export type Lang = (typeof LANGUAGES)[number]['id'];
 export const MESSAGES: Record<Lang, Messages> = { en, ur, ar, es, fr, de };
 
-const shipped = (l: string | null | undefined): l is Lang => !!l && l in MESSAGES;
+const shipped = (l: string | null | undefined): l is Lang => !!l && Object.hasOwn(MESSAGES, l);
 
 /** The saved language if shipped, else the first browser language shipped (`es-MX` is `es`), else English. */
 export function pickLang(saved: string | null, browser: readonly string[]): Lang {
