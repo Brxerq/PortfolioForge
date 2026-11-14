@@ -3,6 +3,7 @@ import { altText } from './checks/alt-text';
 import { bio } from './checks/bio';
 import { contact } from './checks/contact';
 import { contrast } from './checks/contrast';
+import { demoContent } from './checks/demo-content';
 import { emptySections } from './checks/empty-sections';
 import { problems } from './checks/problems';
 import { projects } from './checks/projects';
@@ -14,7 +15,18 @@ export { CATEGORIES, FIX_SKILLS } from './types';
 export type { Category, Check, FixSkill, Suggestion } from './types';
 
 /** Every check. One file in `checks/` is one check: add its line here. */
-export const checks: Check[] = [problems, bio, contact, emptySections, projects, seo, siteUrl, altText, contrast];
+export const checks: Check[] = [
+  problems,
+  bio,
+  contact,
+  emptySections,
+  projects,
+  demoContent,
+  seo,
+  siteUrl,
+  altText,
+  contrast
+];
 
 export type Found = Suggestion & { check: string; category: Category };
 

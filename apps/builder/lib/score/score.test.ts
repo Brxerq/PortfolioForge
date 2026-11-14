@@ -68,6 +68,34 @@ describe('each check', () => {
     expect(ids(withPicture(demoConfig, ''), 'problems')).toEqual([]);
   });
 
+  it('demo-content: the demo text on the page of someone else is listed; the demo itself has none', () => {
+    const other = setProfile(demoConfig, { name: 'Sam' });
+    expect(ids(demoConfig, 'demo-content')).toEqual([]);
+    expect(ids(other, 'demo-content')).toEqual([
+      // Heaviest first.
+      'demo-socials',
+      'demo-testimonials:testimonials',
+      'demo-site-title',
+      'demo-site-description',
+      'demo-flip-headlines'
+    ]);
+    const testimonials = demoConfig.sections.findIndex((s) => s.kind === 'testimonials');
+    expect(suggestions(other).find((s) => s.id === 'demo-testimonials:testimonials')).toMatchObject({
+      message: 'Replace or remove the sample testimonials.',
+      path: `sections[${testimonials}].content.items`
+    });
+    // Once changed, nothing is left to list. A flip headline that is the headline is the person's own.
+    const own: PortfolioConfig = {
+      ...setProfile(other, {
+        flipHeadlines: [demoConfig.profile.headline],
+        socials: [{ kind: 'github', handle: 'sam', href: 'https://github.com/sam' }]
+      }),
+      site: { ...demoConfig.site, title: 'Sam - Developer', description: 'Portfolio of sam.' },
+      sections: demoConfig.sections.map((s) => (s.kind === 'testimonials' ? { ...s, enabled: false } : s))
+    };
+    expect(ids(own, 'demo-content')).toEqual([]);
+  });
+
   it('bio: empty or short', () => {
     expect(ids(setProfile(demoConfig, { bio: [' '] }), 'bio')).toEqual(['bio-empty']);
     expect(ids(setProfile(demoConfig, { bio: ['Hi, I am Hassaan.'] }), 'bio')).toEqual(['bio-short']);
