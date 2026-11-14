@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 12
+      "const": 13
     },
     "profile": {
       "type": "object",
@@ -419,6 +419,17 @@
                 "stars",
                 "waves",
                 "rain"
+              ]
+            },
+            "modeSwitch": {
+              "type": "string",
+              "enum": [
+                "lens",
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "wipe"
               ]
             }
           },
