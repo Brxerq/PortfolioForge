@@ -2,11 +2,19 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { demoConfig } from '@portfolioforge/demo-data';
+import { setProfile } from '../history';
+import { review } from '../score/review';
 import { writeSettings, handleSettings, readSettings } from '../settings';
+import { askSvg } from '../site-kit/ai';
 import { childEnv, findCommand, runCli, shimCommand, spawnPlan, untrustedDir } from './cli';
 import { BUILT_IN_TOOLS, claude, claudeArgs, helpAliases } from './providers/claude';
 import { catalogSlugs, codex, codexArgs, enabledFeatures, FEATURES_UNKNOWN, stillOn } from './providers/codex';
+import { proposeCv } from './cv';
+import { propose, runSkill } from './propose';
 import { clearModelCache, handleAi, handleModels } from './server';
+import { skills } from './skills';
+import type { Ask } from './types';
 
 // The Claude and Codex providers against a fake CLI script: never the real programs, never a real login.
 // PATH and the home folder point at a scratch folder, so the real claude.exe in ~/.local/bin is not found.
@@ -495,6 +503,48 @@ describe('a run', () => {
     );
     expect(big).toEqual({ ok: false, reason: 'too-long' });
   });
+});
+
+describe('every AI feature, with Claude or Codex picked, runs the program through the route', () => {
+  const C = { bg: '#ffffff', fg: '#111111', muted: '#555555', accent: '#2d6a4f', accentFg: '#ffffff' };
+  const config = setProfile(demoConfig, { name: 'Sam Example' });
+  const features: [string, (ask: Ask) => Promise<unknown>][] = [
+    ['Fill from my CV', (ask) => proposeCv({ config, text: 'Sam Example\nDeveloper at Example Co', ask })],
+    ['Edit with AI', (ask) => propose({ config, scope: 'profile', instruction: 'Shorter bio', ask })],
+    ...skills
+      .filter((s) => s.needsAi)
+      .map((s): [string, (ask: Ask) => Promise<unknown>] => [
+        `the ${s.label} skill`,
+        (ask) => runSkill(s, config, ask)
+      ]),
+    ['the site kit', (ask) => askSvg('favicon', config, C, ask)],
+    ['the AI score', (ask) => review(config, ask)]
+  ];
+  it.each(['claude', 'codex'].flatMap((provider) => features.map(([name, run]) => [provider, name, run] as const)))(
+    '%s: %s',
+    async (provider, _name, run) => {
+      vi.stubEnv('ANTHROPIC_API_KEY', 'sk-ant-test-0123456789');
+      vi.stubEnv('OPENAI_API_KEY', 'sk-test-0123456789');
+      await writeSettings({ provider, providers: { [provider]: { connected: true } } });
+      const sent: string[] = [];
+      const ask: Ask = async (req) => {
+        sent.push(req.system);
+        const res = await handleAi(
+          new Request('http://localhost:3301/api/ai', { method: 'POST', body: JSON.stringify({ provider, ...req }) })
+        );
+        const body = (await res.json()) as { result?: unknown; error?: string };
+        return res.ok ? { ok: true, value: body.result } : { ok: false, message: body.error ?? '' };
+      };
+      await run(ask).catch(() => undefined);
+      // The fake program's reply fits no feature but the skills one: only the run is checked, not the result.
+      expect(sent.length).toBeGreaterThan(0);
+      const { stdin, env } = ran();
+      expect(stdin).toContain(sent.at(-1)!);
+      expect(ran().args[0]).toBe(provider === 'codex' ? 'exec' : '-p');
+      const names = env.map((n) => n.toUpperCase());
+      for (const name of ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY']) expect(names).not.toContain(name);
+    }
+  );
 });
 
 describe('Connect', () => {

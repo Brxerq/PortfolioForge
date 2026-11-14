@@ -50,7 +50,7 @@ function pageSummary(before: PortfolioConfig, after: PortfolioConfig): string {
 }
 
 /**
- * "Edit with AI to change this": sends one scope's content (a section, the profile, the site settings, the look or the
+ * "Edit with AI": sends one scope's content (a section, the profile, the site settings, the look or the
  * list of sections) and the instruction, shows what would change, and applies it on Accept, so Undo takes it back.
  * `target.part` is the design part the person picked in the preview; it goes along as a hint.
  */
