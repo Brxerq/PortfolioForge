@@ -7,8 +7,9 @@ export default function Classic({ content, ctx }: VariantProps<ExperienceContent
     <ExperienceView
       id={ctx.headingId.replace(/-title$/, '')}
       title={ctx.title ?? 'Experience'}
-      entries={content.items.map((item) => ({
+      entries={content.items.map((item, index) => ({
         item,
+        index,
         logo: item.logo ? (
           <Picture
             image={item.logo}

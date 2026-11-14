@@ -1,9 +1,13 @@
 import type { z } from 'zod';
 import type { Issue, PortfolioConfig } from '@portfolioforge/schema';
+import { registry } from '@portfolioforge/sections';
 import { check } from '../check';
 import { toJson } from '../json-schema';
+import { changeKey, changes, keep } from './diff';
 import { dropNulls } from './schema';
 import { scopes, type Scope, type ScopeId, type Target } from './scopes';
+import { fieldList, pictureChoices } from './fields';
+import { listKey } from './scopes/section';
 import type { Skill } from './skills/types';
 import { fence, INSTRUCTION_MAX, RULES, type Ask } from './types';
 
@@ -22,7 +26,7 @@ export type Proposal = {
 export type Proposed = { ok: true; proposal: Proposal } | { ok: false; message: string; cancelled?: boolean };
 
 const fail = (message: string) => ({ ok: false as const, message });
-const CHANGED = 'Your portfolio changed here after you asked. Send again.';
+export const CHANGED = 'Your portfolio changed here after you asked. Send again.';
 const refused = (i: Issue) => fail(`This reply cannot be used. ${i.path}: ${i.message}`);
 
 /** The problems `after` has that `before` did not have: the only ones a change is blamed for. */
@@ -53,9 +57,15 @@ export function proposalFrom(base: PortfolioConfig, proposed: PortfolioConfig, s
   return issue ? refused(issue) : { ok: true, proposal: { base, proposed, scope } };
 }
 
+/** At most this many problems go back to the model, and into the message the person sees. */
+const ISSUES_MAX = 8;
+const list = (issues: string[]) => issues.slice(0, ISSUES_MAX).join('; ');
+
 /**
  * Asks for a value that fits `schema` and turns it into a proposal with `apply`. The reply is checked with
- * the zod schema, then the whole config with `check`. `user` is what is sent (the data and the instruction).
+ * the zod schema, then the whole config with `check`. A reply that fails either goes back once with its problems,
+ * for a fixed one; a second failure is refused with every problem. `user` is what is sent (the data and the
+ * instruction); the JSON Schema goes along as `schema` (providers without a schema mode put it in the prompt).
  */
 export async function proposeValue<T>(input: {
   config: PortfolioConfig;
@@ -66,50 +76,141 @@ export async function proposeValue<T>(input: {
   ask: Ask;
   signal?: AbortSignal;
   scope?: Proposal['scope'];
+  /** Called when the reply goes back once to be fixed, so the screen can say why it still waits. */
+  onRetry?: () => void;
 }): Promise<Proposed> {
   const { config, schema } = input;
   const json = toJson(schema);
-  const r = await input.ask(
-    { system: input.system, user: `JSON Schema of the reply:\n${JSON.stringify(json)}\n\n${input.user}`, schema: json },
-    input.signal
-  );
-  if (!r.ok) return { ok: false, message: r.message, cancelled: r.cancelled };
-  const parsed = schema.safeParse(dropNulls(r.value));
-  if (!parsed.success) {
-    const first = parsed.error.issues[0]!;
-    return fail(`The AI reply does not fit: ${first.path.join('.') || 'reply'}: ${first.message}`);
+  // The fields with their limits lead every request: structured output modes drop lengths and patterns.
+  const first = `Fields of the reply:
+${fieldList(json)}
+
+${input.user}`;
+  let user = first;
+  for (let attempt = 0; ; attempt++) {
+    const r = await input.ask({ system: input.system, user, schema: json }, input.signal);
+    if (!r.ok) return { ok: false, message: r.message, cancelled: r.cancelled };
+    const parsed = schema.safeParse(dropNulls(r.value));
+    let issues: string[];
+    let fit = false;
+    if (parsed.success) {
+      const proposed = input.apply(config, parsed.data);
+      const found = newIssues(config, proposed);
+      if (!found.length) return { ok: true, proposal: { base: config, proposed, scope: input.scope } };
+      issues = found.map((i) => `${i.path}: ${i.message}`);
+      fit = true;
+    } else issues = parsed.error.issues.map((i) => `${i.path.join('.') || 'reply'}: ${i.message}`);
+    // Plain words first; the paths say where. The second failure is what the person sees.
+    if (attempt === 1 || input.signal?.aborted)
+      return fail(
+        `${fit ? 'This reply cannot be used.' : 'The AI reply does not fit:'} ${list(issues)}. It was sent back once to be fixed.`
+      );
+    input.onRetry?.();
+    // The problems quote the reply's own values, so they are fenced like the reply.
+    const problems = issues
+      .slice(0, ISSUES_MAX)
+      .map((i) => `- ${i}`)
+      .join('\n');
+    user = `${first}
+
+Your last reply:
+${fence('content', JSON.stringify(r.value ?? null))}
+
+It cannot be used, for these reasons:
+${fence('content', problems)}
+Send the whole value again with these problems fixed. Change nothing else.`;
   }
-  return proposalFrom(config, input.apply(config, parsed.data), input.scope);
 }
 
-/** "Ask AI" on one scope: sends that scope's value and the instruction, and proposes the new value. */
+/** What a scope's request is told besides the value: the person and the page, read-only. Never the email. */
+function context(config: PortfolioConfig, scope: ScopeId) {
+  const { name, headline, bio } = config.profile;
+  return {
+    ...(scope !== 'profile' && { name, headline, bio }),
+    theme: config.look.theme,
+    sections: config.sections.map((s) => ({ id: s.id, kind: s.kind, ...(s.title && { title: s.title }) }))
+  };
+}
+
+/**
+ * The target with `itemId` when the picked list item has an id, so Accept finds it after a reorder; for skills
+ * with the picked item's `group`, so the reply and Accept read that group whatever the reply does to it.
+ */
+function pin(config: PortfolioConfig, target: Target): Target {
+  if (target.item === undefined || target.itemId || target.group !== undefined) return target;
+  const s = config.sections.find((x) => x.id === target.sectionId);
+  const def = s && registry[s.kind as keyof typeof registry];
+  const key = def?.schema && listKey(def.schema);
+  const item = key && ((s!.content as Record<string, unknown[]>)[key] ?? [])[target.item];
+  if (s?.kind === 'skills' && isObject(item) && typeof item.group === 'string') return { ...target, group: item.group };
+  const id = isObject(item) && typeof item.id === 'string' ? item.id : undefined;
+  return id ? { ...target, itemId: id } : target;
+}
+
+/**
+ * "Edit with AI" on one scope: sends that scope's value, its fields with their limits and choices, what the part
+ * is for, read-only context and the instruction, and proposes the new value. With `followUp`, the last proposal
+ * and the person's feedback on it go along too.
+ */
 export async function propose(input: {
   config: PortfolioConfig;
   scope: ScopeId;
   target?: Target;
   instruction: string;
+  followUp?: { previous: unknown; feedback: string };
   ask: Ask;
   signal?: AbortSignal;
+  onRetry?: () => void;
 }): Promise<Proposed> {
-  const { config, target = {} } = input;
+  const { config } = input;
+  const target = pin(config, input.target ?? {});
   const scope: Scope = scopes[input.scope];
   const schema = scope.schema(config, target);
   if (!schema) return fail('This part is no longer on the page.');
   const instruction = input.instruction.trim();
   if (!instruction) return fail('Say what to change first');
-  if (instruction.length > INSTRUCTION_MAX) return fail(`The instruction is longer than ${INSTRUCTION_MAX} characters`);
+  const feedback = input.followUp?.feedback.trim() ?? '';
+  for (const text of [instruction, feedback])
+    if (text.length > INSTRUCTION_MAX) return fail(`The instruction is longer than ${INSTRUCTION_MAX} characters`);
+  if (input.followUp && !feedback) return fail('Say what to change first');
+  const json = toJson(schema);
   const part = target.part ? `\n\nThe person clicked this part of it: ${target.part}.` : '';
+  const choices = pictureChoices(json, config);
+  const follow = input.followUp
+    ? `
+
+Your last proposal:
+${fence('content', JSON.stringify(input.followUp.previous))}
+
+The person's feedback on it:
+${feedback}
+Return the whole value again: your last proposal with the feedback applied.`
+    : '';
   return proposeValue({
     config,
     schema,
     system: `You edit ${scope.label} of a person's portfolio page.
-You get its content as JSON and the person's instruction. Return the whole new content.
-Change only what the instruction asks for. Keep everything else exactly as it is, including ids and pictures ("asset").
+${scope.guide?.(config, target) ?? ''}
+You get its fields with their limits and allowed values, read-only context about the person and the page, its current value as JSON and the person's instruction. Return the whole new value.
+Change only what the instruction asks for. Keep everything else exactly as it is, including ids and pictures ("asset"). Do not change the context: it is there to read.
 ${RULES}`,
-    user: `Content:\n${fence('content', JSON.stringify(scope.read(config, target)))}\n\nInstruction:\n${instruction}${part}`,
+    user: `${
+      choices &&
+      `${choices}
+
+`
+    }Context (read-only):
+${fence('content', JSON.stringify(context(config, input.scope)))}
+
+Current value:
+${fence('content', JSON.stringify(scope.read(config, target)))}
+
+Instruction:
+${instruction}${part}${follow}`,
     apply: (c, value) => scope.write(c, target, value),
     ask: input.ask,
     signal: input.signal,
+    onRetry: input.onRetry,
     scope: { id: input.scope, target }
   });
 }
@@ -225,6 +326,7 @@ export function rebase(
       const scope: Scope = scopes[p.scope.id];
       const t = p.scope.target;
       if (!scope.schema(current, t)) return fail('This part is no longer on the page.');
+      if (!stillThere(p, current)) return fail(CHANGED);
       next = scope.write(current, t, merge3(scope.read(p.base, t), scope.read(current, t), scope.read(p.proposed, t)));
     } else next = merge3(p.base, current, p.proposed) as PortfolioConfig;
   } catch (error) {
@@ -233,6 +335,34 @@ export function rebase(
   }
   const issue = newIssues(current, next)[0];
   return issue ? refused(issue) : { ok: true, config: next };
+}
+
+/**
+ * False when the proposal is for a list item found only by its place (no id) and that place now holds something
+ * else than when it was asked for: an item put in above it, or the item changed. Writing by place would then
+ * change the wrong item.
+ */
+export function stillThere(p: Proposal, current: PortfolioConfig): boolean {
+  const t = p.scope?.target;
+  if (!p.scope || !t || t.item === undefined || t.itemId || t.group !== undefined) return true;
+  const scope: Scope = scopes[p.scope.id];
+  return same(scope.read(p.base, t), scope.read(current, t));
+}
+
+/**
+ * The proposal with the unticked changes (by `changeKey`) taken back, against the config as it is now: what
+ * Accept writes and what a follow-up sends as the last proposal. Unchanged when nothing is unticked.
+ */
+export function withTicks(
+  p: Proposal,
+  current: PortfolioConfig,
+  skipped: ReadonlySet<string>
+): { ok: true; proposal: Proposal } | { ok: false; message: string } {
+  if (!skipped.size) return { ok: true, proposal: p };
+  const merged = rebase(p, current);
+  if (!merged.ok) return merged;
+  const skip = changes(current, merged.config).filter((c) => skipped.has(changeKey(c)));
+  return { ok: true, proposal: { ...p, base: current, proposed: keep(current, merged.config, skip) } };
 }
 
 /**

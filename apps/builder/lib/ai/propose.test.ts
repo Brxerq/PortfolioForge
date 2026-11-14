@@ -3,7 +3,7 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
 import { edit, setProfile, start, undo, updateSection, type History } from '../history';
-import { changes, configChanges } from './diff';
+import { changes } from './diff';
 import { fake } from './providers/fake';
 import { accept, merge3, newIssues, propose, rebase, runSkill, type Proposal } from './propose';
 import { skills } from './skills';
@@ -34,7 +34,9 @@ describe('propose', () => {
     await propose({ config: demoConfig, scope: 'section', target, instruction: 'Add React to Languages', ask: sent });
     const request: AskRequest = sent.mock.calls[0]![0];
     expect(request.system).toMatch(/Never invent facts/);
-    expect(request.user).toContain('"maxLength":40');
+    expect(request.user).toContain('- items[].name: text, 1-40 characters');
+    // The JSON Schema goes once, as `schema`; providers without a schema mode add it to the prompt themselves.
+    expect(request.user).not.toContain('JSON Schema');
     expect(request.user).toContain(JSON.stringify(skillsSection.content));
     expect(request.user).toContain('Instruction:\nAdd React to Languages');
     expect(request.user).not.toContain(demoConfig.profile.email);
@@ -58,7 +60,7 @@ describe('propose', () => {
     expect(p.base).toBe(demoConfig);
     expect(content(p.proposed)).toEqual(oneSkill);
     expect(p.scope).toEqual({ id: 'section', target });
-    expect(changes(p.base, p.proposed).every((c) => c.path.startsWith('sections['))).toBe(true);
+    expect(changes(p.base, p.proposed).every((c) => c.path.startsWith(`sections.${skillsSection.id}.`))).toBe(true);
     // Nothing is written until Accept.
     expect(content(demoConfig)).toBe(skillsSection.content);
   });
@@ -314,20 +316,18 @@ describe('skills', () => {
 });
 
 describe('changes', () => {
-  it('lists every value that differs, by path', () => {
+  const pick = (list: ReturnType<typeof changes>) => list.map(({ path, before, after }) => ({ path, before, after }));
+  it('lists every value that differs, by path; an item past the end is one addition', () => {
     const before = { items: [{ name: 'TypeScript', group: 'Languages' }] };
     const after = { items: [...before.items, { name: 'React', group: 'Languages' }] };
-    expect(changes(before, after)).toEqual([
-      { path: 'items[1].name', before: '', after: 'React' },
-      { path: 'items[1].group', before: '', after: 'Languages' }
-    ]);
+    expect(pick(changes(before, after))).toEqual([{ path: 'items[1]', before: '', after: 'React · Languages' }]);
     expect(changes(demoConfig, demoConfig)).toEqual([]);
   });
 
   it('matches sections by id: a removal is one removal, not a rename of every later section', () => {
     const [first, second, ...rest] = demoConfig.sections;
     const removed = { ...demoConfig, sections: [first!, ...rest] };
-    expect(configChanges(demoConfig, removed)).toEqual([
+    expect(pick(changes(demoConfig, removed))).toEqual([
       {
         path: `sections.${second!.id}`,
         before: second!.title ? `${second!.title} (${second!.kind})` : second!.kind,
@@ -336,12 +336,12 @@ describe('changes', () => {
     ]);
     // Put back at the end: one addition. From where it was, only a new order.
     const moved = { ...demoConfig, sections: [first!, ...rest, second!] };
-    expect(configChanges(removed, moved).map((c) => c.path)).toEqual([`sections.${second!.id}`]);
-    expect(configChanges(demoConfig, moved).map((c) => c.path)).toEqual(['sections']);
+    expect(changes(removed, moved).map((c) => c.path)).toEqual([`sections.${second!.id}`]);
+    expect(changes(demoConfig, moved).map((c) => c.path)).toEqual(['sections']);
     const edited = updateSection(demoConfig, second!.id, { enabled: !second!.enabled });
-    expect(configChanges(demoConfig, edited)).toEqual([
+    expect(pick(changes(demoConfig, edited))).toEqual([
       { path: `sections.${second!.id}.enabled`, before: String(second!.enabled), after: String(!second!.enabled) }
     ]);
-    expect(configChanges(demoConfig, demoConfig)).toEqual([]);
+    expect(changes(demoConfig, demoConfig)).toEqual([]);
   });
 });

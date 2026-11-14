@@ -7,8 +7,8 @@ import type { ExperienceItemData } from './schema';
 
 const MAX = 3;
 type Position = ExperienceItemData['positions'][number];
-/** An item with its logo already drawn (a picture cannot be made in the browser part). */
-type Entry = { item: ExperienceItemData; logo: ReactNode };
+/** An item with its logo already drawn (a picture cannot be made in the browser part), and its place in the content. */
+type Entry = { item: ExperienceItemData; index: number; logo: ReactNode };
 
 export function ExperienceView({ id, title, entries }: { id: string; title: string; entries: Entry[] }) {
   const [open, setOpen] = useState(false);
@@ -17,8 +17,8 @@ export function ExperienceView({ id, title, entries }: { id: string; title: stri
   const side = entries.filter((e) => e.item.side);
   const visible = open ? main : main.slice(0, MAX);
   const list = (group: Entry[]) =>
-    group.map(({ item, logo }) => (
-      <ExperienceItem key={item.id} anchor={`${id}-${item.id}`} experience={item} logo={logo} />
+    group.map(({ item, index, logo }) => (
+      <ExperienceItem key={item.id} anchor={`${id}-${item.id}`} index={index} experience={item} logo={logo} />
     ));
 
   return (
@@ -41,15 +41,17 @@ export function ExperienceView({ id, title, entries }: { id: string; title: stri
 
 function ExperienceItem({
   anchor,
+  index,
   experience,
   logo
 }: {
   anchor: string;
+  index: number;
   experience: ExperienceItemData;
   logo: ReactNode;
 }) {
   return (
-    <div id={anchor} className="screen-line-bottom scroll-mt-14 space-y-4 py-4">
+    <div id={anchor} data-pf-item={index} className="screen-line-bottom scroll-mt-14 space-y-4 py-4">
       <div className="flex items-start gap-3 sm:items-center">
         <div className="flex size-6 shrink-0 items-center justify-center select-none">
           {logo ? <IconTile>{logo}</IconTile> : <span className="flex size-2 rounded-full bg-muted-foreground/40" />}

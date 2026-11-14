@@ -12,6 +12,7 @@ export default function Classic({ content, ctx }: VariantProps<EducationContent>
         {content.items.map((item, index) => (
           <EducationItem
             key={index}
+            index={index}
             item={item}
             logo={
               item.logo ? (

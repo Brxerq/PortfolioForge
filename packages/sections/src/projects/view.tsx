@@ -18,8 +18,8 @@ import type { ProjectItemData } from './schema';
 const MAX = 5;
 /** One gallery picture, drawn small for the row and large for the lightbox. */
 type Shot = { thumb: ReactNode; full: ReactNode };
-/** A project with its pictures already drawn. */
-type Entry = { project: ProjectItemData; logo: ReactNode; cover: ReactNode; gallery: Shot[] };
+/** A project with its pictures already drawn, and its place in the content. */
+type Entry = { project: ProjectItemData; index: number; logo: ReactNode; cover: ReactNode; gallery: Shot[] };
 
 /** The sticky header (3.5rem) plus a small gap. */
 const TOP = 64;
@@ -99,8 +99,8 @@ export function ProjectsView({ id, title, entries }: { id: string; title: string
 
   const list = (group: Entry[]) => (
     <ul>
-      {group.map(({ project, logo, cover, gallery }) => (
-        <li key={project.id} className="border-b border-line last:border-b-0">
+      {group.map(({ project, index, logo, cover, gallery }) => (
+        <li key={project.id} data-pf-item={index} className="border-b border-line last:border-b-0">
           <ProjectItem
             project={project}
             logo={logo}

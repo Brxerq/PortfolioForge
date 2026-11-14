@@ -36,7 +36,7 @@ export function GalleryView({
 
       <ul className={cn('p-4', LIST[layout])}>
         {entries.map((item, index) => (
-          <li key={index} className={ITEM[layout]}>
+          <li key={index} data-pf-item={index} className={ITEM[layout]}>
             <button
               type="button"
               className="block w-full overflow-hidden rounded-lg border border-line transition-opacity duration-150 hover:opacity-80"

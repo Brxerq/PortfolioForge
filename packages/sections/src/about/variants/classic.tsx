@@ -86,7 +86,7 @@ export default function Classic({ content, ctx }: VariantProps<AboutContent>) {
       </h2>
       <PanelContent className="grid gap-y-2.5">
         {content.items.map((item, index) => (
-          <IntroItem key={index}>
+          <IntroItem key={index} data-pf-item={index}>
             <IntroItemIcon>{ICONS[item.icon]}</IntroItemIcon>
             <IntroItemContent>
               {item.text}

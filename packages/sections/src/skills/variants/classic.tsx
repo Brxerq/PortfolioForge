@@ -64,6 +64,7 @@ export default function Classic({ content, ctx }: VariantProps<SkillsContent>) {
           return (
             <div
               key={category}
+              data-pf-item={content.items.findIndex((item) => item.group === category)}
               className="grid items-start gap-y-2 border-b border-line py-4 last:border-none sm:grid-cols-[var(--col-left-width)_1fr]"
             >
               <div id={categoryId} className="pl-4 text-sm leading-[var(--badge-height)]">

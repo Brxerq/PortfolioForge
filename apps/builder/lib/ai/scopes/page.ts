@@ -3,13 +3,20 @@ import { SectionInstance, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import type { Scope } from './types';
 
-type Item = { id: string; kind: string; enabled: boolean };
+type Item = { id: string; kind: string; enabled: boolean; variant?: string; title?: string };
 
 const kinds = Object.keys(registry) as [string, ...string[]];
+const defOf = (kind: string) => registry[kind as keyof typeof registry]!;
+const variants = [...new Set(Object.values(registry).flatMap((d) => Object.keys(d!.variants)))] as [
+  string,
+  ...string[]
+];
 const Item = z.strictObject({
   id: SectionInstance.shape.id,
   kind: z.enum(kinds),
-  enabled: z.boolean().describe('false hides the section')
+  enabled: z.boolean().describe('false hides the section'),
+  variant: z.enum(variants).optional().describe("The section's layout: one its kind has"),
+  title: SectionInstance.shape.title.describe('The section title; empty uses the default title')
 });
 
 /**
@@ -30,7 +37,13 @@ export const page: Scope = {
           .max(60)
           .superRefine((items, ctx) => {
             const seen = new Set<string>();
-            items.forEach(({ id, kind }, i) => {
+            items.forEach(({ id, kind, variant }, i) => {
+              if (variant && kinds.includes(kind) && !(variant in defOf(kind).variants))
+                ctx.addIssue({
+                  code: 'custom',
+                  message: `A ${kind} section has the layouts ${Object.keys(defOf(kind).variants).join(', ')}`,
+                  path: [i, 'variant']
+                });
               if (seen.has(id)) ctx.addIssue({ code: 'custom', message: 'Duplicate section id', path: [i, 'id'] });
               seen.add(id);
               const old = was.get(id);
@@ -45,19 +58,39 @@ export const page: Scope = {
       })
       .describe(
         'The sections of the page, top to bottom. Reorder, remove, hide or add items. Keep the id and kind of every ' +
-          'section you keep. A new section needs a new id (lowercase letters, numbers and dashes) and a kind; it ' +
+          'section you keep. You may change the layout (variant) and title of a section. A new section needs a new id (lowercase letters, numbers and dashes) and a kind; it ' +
           'starts with sample content that the person fills in later.'
       );
   },
-  read: (config) => ({ sections: config.sections.map(({ id, kind, enabled }) => ({ id, kind, enabled })) }),
+  read: (config) => ({
+    sections: config.sections.map(({ id, kind, enabled, variant, title }) => ({
+      id,
+      kind,
+      enabled,
+      variant,
+      ...(title !== undefined && { title })
+    }))
+  }),
   write: (config, _target, value) => {
     const old = new Map(config.sections.map((s) => [s.id, s]));
-    const sections = (value as { sections: Item[] }).sections.map(({ id, kind, enabled }) => {
+    const sections = (value as { sections: Item[] }).sections.map((item) => {
+      const { id, kind, enabled } = item;
       const kept = old.get(id);
-      if (kept) return kept.enabled === enabled ? kept : { ...kept, enabled };
-      const def = registry[kind as keyof typeof registry]!;
-      return { id, kind: def.kind, variant: Object.keys(def.variants)[0]!, enabled, content: def.defaults };
+      // Left out: kept as it is. An empty title goes back to the default.
+      const variant = item.variant ?? kept?.variant ?? Object.keys(defOf(kind).variants)[0]!;
+      const title = 'title' in item ? item.title || undefined : kept?.title;
+      if (kept)
+        return kept.enabled === enabled && kept.variant === variant && kept.title === title
+          ? kept
+          : { ...kept, enabled, variant, title };
+      const def = defOf(kind);
+      return { id, kind: def.kind, variant, enabled, ...(title && { title }), content: def.defaults };
     });
     return { ...config, sections } as PortfolioConfig;
-  }
+  },
+  guide: () =>
+    'The layouts each kind has:\n' +
+    Object.values(registry)
+      .map((d) => `- ${d!.kind} (${d!.label}): ${Object.keys(d!.variants).join(', ')}`)
+      .join('\n')
 };

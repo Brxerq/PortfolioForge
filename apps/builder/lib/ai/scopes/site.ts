@@ -8,5 +8,8 @@ export const site: Scope = {
   root: 'site',
   schema: () => Site,
   read: (config) => config.site,
-  write: (config, _target, value) => ({ ...config, site: value as PortfolioConfig['site'] })
+  write: (config, _target, value) => ({ ...config, site: value as PortfolioConfig['site'] }),
+  guide: () =>
+    'What search engines and link previews show. A good description is one or two plain sentences on who the person ' +
+    'is and what they do, taken from the profile in the context. The language is a BCP 47 tag such as en or pt-BR.'
 };

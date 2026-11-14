@@ -1,31 +1,57 @@
 'use client';
 import { useMemo, useState, type RefObject } from 'react';
-import { configChanges } from '../lib/ai/diff';
-import { accept, rebase, type Proposal } from '../lib/ai/propose';
+import { changeKey, changes } from '../lib/ai/diff';
+import { accept, rebase, withTicks, type Proposal } from '../lib/ai/propose';
 import { pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import './proposal.css';
 
 /**
- * A change that waits for the person: every value it would change, then Accept or Reject. It is shown
- * against the portfolio as it is now, so what is listed is what Accept writes. Accept is one Undo step.
- * `focusRef` is the group around it, for the caller to focus when it arrives. Accept and Reject remove it,
- * so `onDone` must move focus on.
+ * A change that waits for the person: every value it would change, grouped by the list item it is in, each with
+ * a tick, then Accept or Reject. It is shown against the portfolio as it is now, so what is listed is what Accept
+ * writes; an unticked change stays as it is. Accept is one Undo step. `focusRef` is the group around it, for the
+ * caller to focus when it arrives. Accept and Reject remove it, so `onDone` must move focus on. `busy`: a new
+ * version is on its way, so Accept waits.
  */
 export function ProposalView({
   proposal,
   onDone,
-  focusRef
+  focusRef,
+  busy,
+  skipped: controlled,
+  onSkipped
 }: {
   proposal: Proposal;
   onDone: (accepted: boolean) => void;
   focusRef?: RefObject<HTMLDivElement | null>;
+  busy?: boolean;
+  /** The unticked changes by `changeKey`, when the caller keeps them (a follow-up sends them too). */
+  skipped?: ReadonlySet<string>;
+  onSkipped?: (skipped: ReadonlySet<string>) => void;
 }) {
   const [snap, store] = useBuilder();
   const config = snap.history.config;
   const merged = useMemo(() => rebase(proposal, config), [proposal, config]);
-  const list = useMemo(() => (merged.ok ? configChanges(config, merged.config) : []), [merged, config]);
+  const list = useMemo(() => (merged.ok ? changes(config, merged.config) : []), [merged, config]);
+  // The unticked changes, by item and kind, for this proposal only: a new proposal starts with every one ticked.
+  const [own, setOwn] = useState<{ for: Proposal; keys: ReadonlySet<string> }>({ for: proposal, keys: new Set() });
+  const skipped = controlled ?? (own.for === proposal ? own.keys : new Set<string>());
   const [failed, setFailed] = useState('');
+  const toggle = (key: string, on: boolean) => {
+    const keys = new Set(skipped);
+    if (on) keys.delete(key);
+    else keys.add(key);
+    if (onSkipped) onSkipped(keys);
+    else setOwn({ for: proposal, keys });
+  };
+  const ticked = list.filter((c) => !skipped.has(changeKey(c))).length;
+  const onAccept = () => {
+    // Unticked changes are taken back first; the rest goes through the same Accept, so it is still one Undo step.
+    const p = withTicks(proposal, config, skipped);
+    const r = p.ok ? accept(p.proposal, store.change) : p;
+    if (r.ok) onDone(true);
+    else setFailed(r.message);
+  };
   return (
     <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label="Proposed change">
       {!merged.ok ? (
@@ -35,28 +61,44 @@ export function ProposalView({
       ) : list.length ? (
         // Focusable, so the keyboard can scroll a long list.
         <ul className="pf-ai-changes" aria-label="Changes" tabIndex={0}>
-          {list.map((c) => (
+          {list.map((c, i) => (
             <li key={c.path}>
-              <span className="pf-ai-change-name">{pathLabel(c.path)}</span> <code>{c.path}</code>{' '}
-              {c.before ? (
-                <del>
-                  <span className="pf-visually-hidden">was </span>
-                  {c.before}
-                </del>
-              ) : null}{' '}
-              {c.after ? (
-                <ins>
-                  <span className="pf-visually-hidden">now </span>
-                  {c.after}
-                </ins>
-              ) : (
-                <em>removed</em>
-              )}
+              {c.group && c.group !== list[i - 1]?.group && <span className="pf-ai-change-group">{c.group}</span>}
+              <label className="pf-ai-change">
+                <input
+                  type="checkbox"
+                  checked={!skipped.has(changeKey(c))}
+                  onChange={(e) => toggle(changeKey(c), e.target.checked)}
+                />
+                <span>
+                  <span className="pf-ai-change-name">{c.kind === 'order' ? 'Order' : pathLabel(c.path)}</span>{' '}
+                  <code>{c.path}</code>{' '}
+                  {c.before ? (
+                    <del>
+                      <span className="pf-visually-hidden">was </span>
+                      {c.before}
+                    </del>
+                  ) : null}{' '}
+                  {c.after ? (
+                    <ins>
+                      <span className="pf-visually-hidden">now </span>
+                      {c.after}
+                    </ins>
+                  ) : (
+                    <em>removed</em>
+                  )}
+                </span>
+              </label>
             </li>
           ))}
         </ul>
       ) : (
         <p className="pf-field-hint">The AI changed nothing.</p>
+      )}
+      {merged.ok && ticked < list.length && (
+        <p className="pf-field-hint">
+          Accept writes {ticked} of {list.length} changes: the ticked ones.
+        </p>
       )}
       {failed && (
         <p className="pf-field-error" role="alert">
@@ -64,17 +106,7 @@ export function ProposalView({
         </p>
       )}
       <div className="pf-actions">
-        <button
-          type="button"
-          className="pf-button"
-          data-primary=""
-          disabled={!list.length}
-          onClick={() => {
-            const r = accept(proposal, store.change);
-            if (r.ok) onDone(true);
-            else setFailed(r.message);
-          }}
-        >
+        <button type="button" className="pf-button" data-primary="" disabled={!ticked || busy} onClick={onAccept}>
           Accept
         </button>
         <button type="button" className="pf-button" onClick={() => onDone(false)}>

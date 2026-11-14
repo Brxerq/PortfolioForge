@@ -27,6 +27,8 @@ export type EditorProps<C> = { value: C; onChange: (v: C) => void; errors: Recor
 export type SectionDef<S extends z.ZodType = z.ZodType> = {
   kind: SectionKind;
   label: string;
+  /** For the builder's AI helper: what the section is for and what a good result looks like. */
+  aiGuide?: string;
   schema: S;
   defaults: z.infer<S>;
   /** The first variant is the default. */
