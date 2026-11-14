@@ -18,6 +18,16 @@ Reach me at office@example.com`;
     ]);
   });
 
+  it('keeps each different profile page of one kind, once each, so the fill can see the CV has two', () => {
+    const text =
+      'linkedin.com/in/example https://www.linkedin.com/in/Example linkedin.com/in/other a@example.com b@example.com';
+    expect(cvLinks(text)).toEqual([
+      { kind: 'email', handle: 'a@example.com', href: 'mailto:a@example.com' },
+      { kind: 'linkedin', handle: 'example', href: 'https://linkedin.com/in/example' },
+      { kind: 'linkedin', handle: 'other', href: 'https://linkedin.com/in/other' }
+    ]);
+  });
+
   it('an unlabelled site, an http link and a repo or company page are not the person own', () => {
     expect(cvLinks('Built https://pulse.example.com at https://acme.example.com')).toEqual([]);
     expect(cvLinks('Website: http://example.com\nhttp://github.com/example')).toEqual([]);

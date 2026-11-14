@@ -181,6 +181,21 @@ describe('the whole CV fill', () => {
     expect(applyCv(demoConfig, none).profile.socials).toBe(demoConfig.profile.socials);
   });
 
+  it('two different links of one kind in the CV: the person keeps theirs, and gets the first only when they have none', () => {
+    const one = { kind: 'linkedin' as const, handle: 'one', href: 'https://linkedin.com/in/one' };
+    const two = { kind: 'linkedin' as const, handle: 'two', href: 'https://linkedin.com/in/two' };
+    const fill = { ...full, profile: { name: 'Hassaan' }, socials: [one, two] };
+    // Through the part picker too, as the screen sends it.
+    for (const f of [fill, pickCv(fill, ['socials'])]) {
+      expect(applyCv(demoConfig, f).profile.socials).toBe(demoConfig.profile.socials);
+      const none = setProfile(demoConfig, { socials: demoConfig.profile.socials.filter((l) => l.kind !== 'linkedin') });
+      expect(applyCv(none, f).profile.socials).toEqual([...none.profile.socials, one]);
+    }
+    // One link of the kind still replaces the person's.
+    const linkedin = (c: PortfolioConfig) => c.profile.socials.filter((l) => l.kind === 'linkedin');
+    expect(linkedin(applyCv(demoConfig, { ...fill, socials: [two] }))).toEqual([two]);
+  });
+
   it('a new headline drops the old rotating headlines; name and headline make the site title, the bio its description', () => {
     const fill = {
       ...full,

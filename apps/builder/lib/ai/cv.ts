@@ -123,12 +123,19 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
     projects: { items: withIds(fill.projects, 'title') }
   };
   // Links merge by kind: a kind the CV gives replaces the link of that kind (the diff shows it, the person can
-  // Reject), and the email link follows the CV's email. Other links stay. An email found only in the text can be
-  // a reference's or an employer's, so it never becomes the email link.
-  const fromCv = new Map((fill.socials ?? []).filter((s) => s.kind !== 'email').map((s) => [s.kind, s]));
+  // Reject), and the email link follows the CV's email. Other links stay. A kind the CV has two or more different
+  // links of does not say which is the person's: the person's own stays, and the first is added only when they
+  // have none of that kind. An email found only in the text can be a reference's or an employer's, so it never
+  // becomes the email link.
+  const fromCv = new Map<string, Profile['socials'][number]>();
+  const many = new Set<string>();
+  for (const s of fill.socials ?? [])
+    if (s.kind === 'email') continue;
+    else if (fromCv.has(s.kind)) many.add(s.kind);
+    else fromCv.set(s.kind, s);
   const email = fill.profile.email;
   if (email) fromCv.set('email', { kind: 'email', handle: email.slice(0, 120), href: `mailto:${email}` });
-  const kept = config.profile.socials.map((s) => fromCv.get(s.kind) ?? s);
+  const kept = config.profile.socials.map((s) => (many.has(s.kind) ? s : (fromCv.get(s.kind) ?? s)));
   const added = [...fromCv.values()].filter((s) => !config.profile.socials.some((h) => h.kind === s.kind));
   const relinked = added.length || kept.some((s, i) => s !== config.profile.socials[i]);
   const socials = relinked ? { socials: [...kept, ...added].slice(0, 20) } : {};
