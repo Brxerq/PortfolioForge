@@ -175,8 +175,9 @@ svg.lucide {
     flex-basis: 100%;
   }
 }
-/* At 1280px the bar holds one row in every builder language: smaller gaps and padding, the same text size. */
-@media (max-width: 80rem) {
+/* Up to 1536px the bar holds one row in every builder language, also while it says "Saving…": smaller gaps and
+   padding, the same text size. Up to 1344px the preview-size chips also drop their icons. */
+@media (max-width: 96rem) {
   .pf-bar {
     gap: var(--space-2);
     padding-inline: var(--space-3);
@@ -190,6 +191,11 @@ svg.lucide {
   .pf-bar :is(.pf-button, .pf-chip) {
     gap: var(--space-1);
     padding-inline: var(--space-2);
+  }
+}
+@media (max-width: 84rem) {
+  .pf-bar > .pf-bar-group .pf-chip svg {
+    display: none;
   }
 }
 .pf-menu {
@@ -530,6 +536,11 @@ svg.lucide {
 @media (hover: hover) and (pointer: fine) {
   .pf-section-list li:not(:hover, :focus-within, :has([aria-current])) .pf-icon-button {
     opacity: 0;
+  }
+  /* 24px, the AA target size: more room for the section's name in the rail. */
+  .pf-section-list .pf-icon-button {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
   }
 }
 .pf-add-section {
