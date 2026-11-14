@@ -21,6 +21,11 @@ import type { Ask } from './types';
 
 const WIN = process.platform === 'win32';
 
+// Each test starts real Node processes (a .cmd shim, then node, up to four per test for Codex). Alone one takes
+// about 0.2 s; under the full suite every worker is busy and a cold Node start on Windows takes seconds, so the
+// shared 20 s limit is too short here. The checks are the same; only the wait is longer.
+vi.setConfig({ testTimeout: 90_000 });
+
 /** What the fake program does: it answers by its arguments and the mode `setMode` gave it. */
 const FAKE_CLI = String.raw`
 const fs = require('node:fs');
@@ -166,7 +171,8 @@ const alive = (pid: number) => {
     return false;
   }
 };
-const waitFor = async (check: () => boolean, ms = 5000) => {
+// Returns as soon as the check holds, so a long limit only matters on a busy machine.
+const waitFor = async (check: () => boolean, ms = 30_000) => {
   for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 50)))
     if (check()) return true;
   return check();
