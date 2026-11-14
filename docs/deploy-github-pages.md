@@ -37,3 +37,5 @@ Put that address in `site.url` in `apps/site/portfolio.config.json`, with the re
 A site at `https://<user>.github.io/<repo>/` lives under a sub-path, so every file address needs `/<repo>` in front. The workflow reads the sub-path from GitHub and passes it to the build as `PAGES_BASE_PATH`. It is empty for a `<user>.github.io` repo and for a custom domain.
 
 To build for a sub-path yourself, set the variable to the repo name, for example `PAGES_BASE_PATH=my-repo pnpm build:site`. Without it, the site builds for the root, as before.
+
+Search engines read `robots.txt` only at the root of a host. Under a sub-path the file is still written, but it has no effect; the sitemap still works when you submit its address yourself.
