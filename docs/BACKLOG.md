@@ -19,11 +19,11 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 | 2    | 3 Company logos                        | `run/logos`    | merged      | none            |
 | 2    | 4 SEO kit                              | `run/seo-kit`  | merged      | none            |
 | 2    | 5 Score, local part                    | `run/score`    | merged      | none            |
-| 3    | 6 CV import and start flow             | `run/cv`       | not started | wait for Wave 2 |
-| 3    | 7 AI edit everywhere                   | `run/ai-edit`  | not started | wait for Wave 2 |
-| 3    | 8 Skills and AI score                  | `run/skills`   | not started | wait for Wave 2 |
-| 3    | 9 Export and hosting                   | `run/export`   | not started | wait for Wave 2 |
-| 3    | 10 GitHub profile README               | `run/readme`   | not started | wait for Wave 2 |
+| 3    | 6 CV import and start flow             | `run/cv`       | working     | build           |
+| 3    | 7 AI edit everywhere                   | `run/ai-edit`  | working     | build           |
+| 3    | 8 Skills and AI score                  | `run/skills`   | working     | build           |
+| 3    | 9 Export and hosting                   | `run/export`   | working     | build           |
+| 3    | 10 GitHub profile README               | `run/readme`   | working     | build           |
 | 4    | Polish and proof                       | none           | not started | wait for Wave 3 |
 
 ### Decisions taken in this run
