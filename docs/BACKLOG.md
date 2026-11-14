@@ -23,7 +23,7 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 | 3    | 7 AI edit everywhere                   | `run/ai-edit`  | working     | build           |
 | 3    | 8 Skills and AI score                  | `run/skills`   | working     | build           |
 | 3    | 9 Export and hosting                   | `run/export`   | working     | build           |
-| 3    | 10 GitHub profile README               | `run/readme`   | working     | build           |
+| 3    | 10 GitHub profile README               | `run/readme`   | merged      | none            |
 | 4    | Polish and proof                       | none           | not started | wait for Wave 3 |
 
 ### Decisions taken in this run
