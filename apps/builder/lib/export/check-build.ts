@@ -33,7 +33,9 @@ export function brokenLinks(html: string, files: Set<string>, config: PortfolioC
   const base = basePathOf(config);
   const url = siteUrl(config);
   const broken = new Set<string>();
-  for (const [, attr, raw] of html.matchAll(ATTR)) {
+  // A preconnect names a host to warm up, not a file (Next writes `<link rel="preconnect" href="/">`).
+  const page = html.replace(/<link[^>]*\srel="(?:preconnect|dns-prefetch)"[^>]*>/g, '');
+  for (const [, attr, raw] of page.matchAll(ATTR)) {
     const link = decode(raw!);
     let rel: string;
     // A full address in a link may be another page the person hosts; in a picture or a meta tag it is this site.

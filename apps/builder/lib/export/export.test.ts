@@ -24,7 +24,7 @@ import type { Build } from './build';
 import { brokenLinks } from './check-build';
 import { checkFolder, MARKER, type Places } from './folder';
 import { handleExport } from './handler';
-import { safePath } from './write';
+import { safePath, writeExport } from './write';
 
 const KEY = 'sk-test-export-0123456789WXYZ';
 const URL_SUB = 'https://hassaan.github.io/folio';
@@ -396,6 +396,44 @@ describe('safePath', () => {
     ])
       expect(safePath(bad)).toBe(false);
   });
+});
+
+describe('writeExport for the GitHub README', () => {
+  it('keeps cards/ and, on a re-export, removes only the cards it no longer writes', async () => {
+    const card = (n: string) => `<svg><title>${n}</title></svg>`;
+    await writeExport(
+      out,
+      {
+        'github-profile/README.md': '# Hassaan',
+        'github-profile/cards/header.svg': card('header'),
+        'github-profile/cards/skills.svg': card('skills')
+      },
+      'readme'
+    );
+    writeFileSync(path.join(out, 'github-profile', 'cards', 'mine.svg'), card('mine'));
+    await writeExport(
+      out,
+      { 'github-profile/README.md': '# Hassaan', 'github-profile/cards/header.svg': card('header') },
+      'readme'
+    );
+    expect(tree(out)).toEqual([
+      MARKER,
+      'github-profile/README.md',
+      'github-profile/cards/header.svg',
+      'github-profile/cards/mine.svg'
+    ]);
+  });
+
+  it('may not write outside github-profile/', async () => {
+    await expect(writeExport(out, { 'index.html': '' }, 'readme')).rejects.toThrow(/may not write/);
+  });
+});
+
+it('a preconnect to the root is not a missing file', () => {
+  const config = withPictures(URL_SUB);
+  const html = '<link rel="preconnect" href="/" crossorigin=""/><img src="/folio/uploads/a.png"/>';
+  expect(brokenLinks(html, new Set(['uploads/a.png']), config)).toEqual([]);
+  expect(brokenLinks('<a href="/">x</a>', new Set(['index.html']), config)).toEqual(['/']);
 });
 
 it('the repo root this test runs in is refused as an export folder', async () => {
