@@ -113,14 +113,24 @@ async function dropTemps(root: string, listed: string[]) {
   }
 }
 
-/** Whether a file on disk still holds what the export wrote (its sha256 is `want`), or null when it is not there. */
+/**
+ * Whether a file on disk still holds what the export wrote (its sha256 is `want`), or null when it is not there.
+ * A file that is there but cannot be read counts as changed, so it is kept.
+ */
 async function asWritten(file: string, want: string | undefined): Promise<boolean | null> {
-  const data = await readFile(file).catch(() => null);
-  if (data === null) return null;
+  let data: Buffer;
+  try {
+    data = await readFile(file);
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' ? null : false;
+  }
   if (sha256(data) === want) return true;
-  // A git clone with core.autocrlf (the Git for Windows default) turns LF into CRLF: only that may differ.
+  // A git clone with core.autocrlf (the Git for Windows default) turns LF into CRLF: only that may differ, and
+  // only in a text file (no NUL byte).
   return (
-    data.includes('\r\n') && sha256(Buffer.from(data.toString('latin1').replace(/\r\n/g, '\n'), 'latin1')) === want
+    !data.includes(0) &&
+    data.includes('\r\n') &&
+    sha256(Buffer.from(data.toString('latin1').replace(/\r\n/g, '\n'), 'latin1')) === want
   );
 }
 
