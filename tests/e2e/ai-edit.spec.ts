@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { fakeSays, noSavedSite, open, preview, showPane } from './helpers';
 
-// "Ask AI" on every part: a section (with its layout and title), the profile, the site, the design and the list of
+// "Edit with AI" on every part: a section (with its layout and title), the profile, the site, the design and the list of
 // sections. Every request goes to the fake provider (PF_AI_FAKE=1): no key, no network.
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -24,37 +24,37 @@ const axe = async (page: Page) => {
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
 };
 
-/** Opens the Ask AI form of one part, from the rail. */
+/** Opens the Edit with AI form of one part, from the rail. */
 const ENTRIES: Record<string, (page: Page, isMobile: boolean) => Promise<void>> = {
   section: async (page, isMobile) => {
     await showPane(page, isMobile, 'Sections');
     await rail(page).getByRole('button', { name: 'Stack', exact: true }).click();
-    await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Ask AI' }).click();
+    await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Edit with AI' }).click();
   },
   profile: async (page, isMobile) => {
     await showPane(page, isMobile, 'Sections');
     await rail(page).getByRole('button', { name: 'Profile', exact: true }).click();
-    await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Ask AI' }).click();
+    await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Edit with AI' }).click();
   },
   site: async (page, isMobile) => {
     await showPane(page, isMobile, 'Sections');
     await rail(page).getByRole('button', { name: 'Site', exact: true }).click();
-    await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Ask AI' }).click();
+    await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Edit with AI' }).click();
   },
   design: async (page, isMobile) => {
     await showPane(page, isMobile, 'Sections');
     await rail(page).getByRole('button', { name: 'Design', exact: true }).click();
-    await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Ask AI' }).click();
+    await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Edit with AI' }).click();
   },
   page: async (page, isMobile) => {
     await showPane(page, isMobile, 'Sections');
     await rail(page).getByRole('button', { name: 'Change the sections with AI' }).click();
   }
 };
-const form = (page: Page) => page.getByRole('region', { name: 'Editor' }).getByRole('group', { name: 'Ask AI' });
+const form = (page: Page) => page.getByRole('region', { name: 'Editor' }).getByRole('group', { name: 'Edit with AI' });
 
 for (const [name, enter] of Object.entries(ENTRIES))
-  test(`Ask AI on ${name}: Cancel stops a request that waits`, async ({ page, isMobile }) => {
+  test(`Edit with AI on ${name}: Cancel stops a request that waits`, async ({ page, isMobile }) => {
     await open(page);
     await enter(page, isMobile);
     const ai = form(page);
@@ -67,7 +67,7 @@ for (const [name, enter] of Object.entries(ENTRIES))
   });
 
 for (const colorScheme of ['light', 'dark'] as const)
-  test(`Ask AI on the sections: remove and reorder, Accept, one Undo, axe ${colorScheme}`, async ({
+  test(`Edit with AI on the sections: remove and reorder, Accept, one Undo, axe ${colorScheme}`, async ({
     page,
     isMobile
   }) => {
@@ -102,7 +102,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
   });
 
-test('Ask AI on the sections: a reply that changes a kept section’s kind is refused with its path', async ({
+test('Edit with AI on the sections: a reply that changes a kept section’s kind is refused with its path', async ({
   page,
   isMobile
 }) => {
@@ -117,14 +117,14 @@ test('Ask AI on the sections: a reply that changes a kept section’s kind is re
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
 
-test('Ask AI on a section changes its layout and title in one Undo step', async ({ page, isMobile }) => {
+test('Edit with AI on a section changes its layout and title in one Undo step', async ({ page, isMobile }) => {
   await open(page);
   await showPane(page, isMobile, 'Preview');
-  // Picked in the preview: the top bar's Ask AI opens the section's form.
+  // Picked in the preview: the top bar's Edit with AI opens the section's form.
   await preview(page).locator('#main .pf-btn').first().click();
   await page
     .getByRole('group', { name: /^Selected: Hero/ })
-    .getByRole('button', { name: 'Ask AI' })
+    .getByRole('button', { name: 'Edit with AI' })
     .click();
   await showPane(page, isMobile, 'Edit');
   const ai = form(page);
@@ -145,7 +145,7 @@ test('Ask AI on a section changes its layout and title in one Undo step', async 
   await expect(editor.getByLabel('Section title')).toHaveValue(hero.title ?? '');
 });
 
-test('a part picked outside any section opens Ask AI on the design, with that part as the hint', async ({
+test('a part picked outside any section opens Edit with AI on the design, with that part as the hint', async ({
   page,
   isMobile
 }) => {
@@ -159,7 +159,7 @@ test('a part picked outside any section opens Ask AI on the design, with that pa
   await part.click();
   await page
     .getByRole('group', { name: /^Selected: / })
-    .getByRole('button', { name: 'Ask AI' })
+    .getByRole('button', { name: 'Edit with AI' })
     .click();
   await showPane(page, isMobile, 'Edit');
   const ai = form(page);
@@ -174,7 +174,7 @@ test('a part picked outside any section opens Ask AI on the design, with that pa
 });
 
 for (const colorScheme of ['light', 'dark'] as const)
-  test(`Ask AI on the design: decor and chrome too, refusal with path, Accept, axe ${colorScheme}`, async ({
+  test(`Edit with AI on the design: decor and chrome too, refusal with path, Accept, axe ${colorScheme}`, async ({
     page,
     isMobile
   }) => {
@@ -202,7 +202,10 @@ for (const colorScheme of ['light', 'dark'] as const)
     await expect(preview(page).locator('footer').first()).toBeAttached();
   });
 
-test('Ask AI on the profile and the site: Accept writes, the open form passes axe', async ({ page, isMobile }) => {
+test('Edit with AI on the profile and the site: Accept writes, the open form passes axe', async ({
+  page,
+  isMobile
+}) => {
   await open(page);
   await ENTRIES.profile!(page, isMobile);
   let ai = form(page);
