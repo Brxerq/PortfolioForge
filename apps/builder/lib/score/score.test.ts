@@ -111,12 +111,8 @@ describe('each check', () => {
       projects: [],
       socials: [{ kind: 'github', handle: 'sam', href: 'https://github.com/sam' }]
     });
-    // Linkedin, x and the website stay from the demo; the hero still mails the demo address; testimonials stay.
-    expect(ids(next, 'demo-content')).toEqual([
-      'demo-socials',
-      'demo-hero-links:hero',
-      'demo-testimonials:testimonials'
-    ]);
+    // Linkedin, x and the website stay from the demo, and so do the testimonials. The hero's Email me follows the CV email.
+    expect(ids(next, 'demo-content')).toEqual(['demo-socials', 'demo-testimonials:testimonials']);
   });
 
   it('bio: empty or short', () => {

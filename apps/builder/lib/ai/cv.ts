@@ -155,7 +155,28 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
       ? updateSection(next, existing.id, { content })
       : addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }).config;
   }
-  return unlinkGone(config, next);
+  next = unlinkGone(config, next);
+  const old = config.profile.email;
+  return email && old && email !== old ? relinkEmail(next, `mailto:${old}`, `mailto:${email}`) : next;
+}
+
+/** Section links (`href`) that are exactly the old email's now go to the new one, as the hero's "Email me". */
+function relinkEmail(config: PortfolioConfig, from: string, to: string): PortfolioConfig {
+  const swap = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+      const out = value.map(swap);
+      return out.some((v, i) => v !== value[i]) ? out : value;
+    }
+    if (!value || typeof value !== 'object') return value;
+    const entries = Object.entries(value).map(([k, v]) => [k, k === 'href' && v === from ? to : swap(v)] as const);
+    return entries.some(([k, v]) => v !== (value as Record<string, unknown>)[k]) ? Object.fromEntries(entries) : value;
+  };
+  let next = config;
+  for (const s of config.sections) {
+    const content = swap(s.content);
+    if (content !== s.content) next = updateSection(next, s.id, { content });
+  }
+  return next;
 }
 
 /** Bio Markdown as plain text for the site description: link text kept, marks dropped, cut at a word. */

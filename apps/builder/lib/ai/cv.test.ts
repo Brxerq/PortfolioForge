@@ -237,6 +237,30 @@ describe('the whole CV fill', () => {
     expect(undo(history).config.profile.location).toBe('Somewhere else');
   });
 
+  it('a new email moves the section links to the old one, as "Email me"; other links stay, and Undo brings it back', async () => {
+    const hrefs = (c: PortfolioConfig) =>
+      (c.sections.find((s) => s.kind === 'hero')!.content as { ctas: { href: string }[] }).ctas.map((a) => a.href);
+    expect(hrefs(demoConfig)).toEqual(['#projects', 'mailto:hassaan@example.com']);
+    const r = await proposeCv({
+      config: demoConfig,
+      text: text({ ...cv, profile: { ...cv.profile, email: 'other@example.com' } }),
+      ask
+    });
+    if (!r.ok) throw new Error(r.message);
+    let history: History = start(demoConfig);
+    expect(
+      accept(r.proposal, (key, update) => {
+        history = edit(history, key, update(history.config), Date.now());
+      })
+    ).toEqual({ ok: true });
+    expect(hrefs(history.config)).toEqual(['#projects', 'mailto:other@example.com']);
+    expect(check(history.config).issues).toEqual([]);
+    expect(hrefs(undo(history).config)).toEqual(hrefs(demoConfig));
+    // The same email changes no section.
+    const same = applyCv(demoConfig, CvFill.parse(cv));
+    expect(same.sections.find((s) => s.kind === 'hero')).toBe(demoConfig.sections.find((s) => s.kind === 'hero'));
+  });
+
   it('lists the parts found, and a part left out changes nothing', () => {
     expect(cvParts(full)).toEqual([
       'profile',
