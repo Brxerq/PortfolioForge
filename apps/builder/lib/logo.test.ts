@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { domainOf, findLogo, iconLinks, isPublic, type Fetched, type LogoDeps } from './logo';
+import fs from 'node:fs';
+import https from 'node:https';
+import net from 'node:net';
+import path from 'node:path';
+import type { AddressInfo } from 'node:net';
+import type { TLSSocket } from 'node:tls';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { domainOf, findLogo, httpsGet, iconLinks, icoPng, isPublic, type Fetched, type LogoDeps } from './logo';
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -7,7 +13,14 @@ const PNG = Buffer.from(
 );
 const SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
 
-type Answer = { status?: number; location?: string; body?: Uint8Array | string; chunks?: number; wait?: boolean };
+type Answer = {
+  status?: number;
+  location?: string;
+  body?: Uint8Array | string;
+  chunks?: number;
+  wait?: boolean;
+  stall?: boolean;
+};
 
 /** A local fake of DNS and https: no real network. Records every connection as "url@address". */
 function fake(dns: Record<string, string[]>, site: Record<string, Answer>, timeoutMs?: number) {
@@ -23,6 +36,7 @@ function fake(dns: Record<string, string[]>, site: Record<string, Answer>, timeo
       const bytes = typeof a.body === 'string' ? Buffer.from(a.body) : (a.body ?? new Uint8Array());
       const body = (async function* () {
         for (let i = 0; i < (a.chunks ?? 1); i++) yield bytes;
+        if (a.stall) await new Promise(() => {});
       })();
       return Promise.resolve({ status: a.status ?? 200, location: a.location, body });
     }
@@ -238,5 +252,122 @@ describe('findLogo', () => {
       status: 504,
       message: 'The site did not answer within 10 seconds'
     });
+  });
+
+  it('gives up on a server that stalls after its headers', async () => {
+    const { deps } = fake(PUBLIC, { 'https://example.com/apple-touch-icon.png': { body: PNG, stall: true } }, 50);
+    expect(await findLogo('example.com', deps)).toMatchObject({ ok: false, status: 504 });
+  });
+
+  it('says so when the site cannot be reached', async () => {
+    const { deps } = fake({}, {});
+    expect(await findLogo('example.com', deps)).toEqual({
+      ok: false,
+      status: 502,
+      message: 'That site could not be reached'
+    });
+  });
+
+  it('takes the PNG out of a favicon.ico', async () => {
+    const { deps } = fake(PUBLIC, {
+      'https://example.com/favicon.ico': {
+        body: ico([
+          [16, BMP],
+          [32, PNG]
+        ])
+      }
+    });
+    expect(await findLogo('example.com', deps)).toMatchObject({ ok: true, info: { ext: 'png', width: 1, height: 1 } });
+  });
+});
+
+// A BMP-style entry (not a PNG): it must be skipped.
+const BMP = new Uint8Array(40).fill(7);
+
+/** An invented ICO file: a directory of [side, data] entries, then the data. */
+function ico(entries: [number, Uint8Array][]) {
+  const head = 6 + 16 * entries.length;
+  const out = new Uint8Array(head + entries.reduce((n, [, d]) => n + d.length, 0));
+  const view = new DataView(out.buffer);
+  view.setUint16(2, 1, true);
+  view.setUint16(4, entries.length, true);
+  let at = head;
+  entries.forEach(([side, data], i) => {
+    out[6 + 16 * i] = side;
+    out[7 + 16 * i] = side;
+    view.setUint32(6 + 16 * i + 8, data.length, true);
+    view.setUint32(6 + 16 * i + 12, at, true);
+    out.set(data, at);
+    at += data.length;
+  });
+  return out;
+}
+
+describe('icoPng', () => {
+  it('picks the largest PNG entry and skips BMP entries', () => {
+    const big = Buffer.concat([PNG, Buffer.from([0])]);
+    expect(
+      icoPng(
+        ico([
+          [16, PNG],
+          [0, big],
+          [48, BMP]
+        ])
+      )
+    ).toEqual(new Uint8Array(big));
+    expect(icoPng(ico([[16, BMP]]))).toBeNull();
+    expect(icoPng(PNG)).toBeNull();
+  });
+});
+
+// A local https server on 127.0.0.1 with an invented, self-signed certificate for logo.example.com
+// (fixtures/logo-test.crt, test only). It checks the real transport, not a fake.
+describe('httpsGet', () => {
+  const cert = fs.readFileSync(path.join(__dirname, 'fixtures', 'logo-test.crt'));
+  const key = fs.readFileSync(path.join(__dirname, 'fixtures', 'logo-test.key'));
+  const seen: { host?: string; servername?: string | false | null }[] = [];
+  const server = https.createServer({ cert, key }, (req, res) => {
+    seen.push({ host: req.headers.host, servername: (req.socket as TLSSocket).servername });
+    res.end(PNG);
+  });
+  const silent = net.createServer(() => {});
+  let port = 0;
+  let silentPort = 0;
+  beforeAll(async () => {
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    await new Promise<void>((r) => silent.listen(0, '127.0.0.1', r));
+    port = (server.address() as AddressInfo).port;
+    silentPort = (silent.address() as AddressInfo).port;
+  });
+  afterAll(() => {
+    server.close();
+    silent.close();
+  });
+  const url = new URL('https://logo.example.com/apple-touch-icon.png');
+  const signal = () => AbortSignal.timeout(5000);
+
+  it('refuses a certificate it cannot verify', async () => {
+    await expect(httpsGet({ port })(url, '127.0.0.1', signal())).rejects.toThrow(/self[- ]signed/i);
+  });
+
+  it('connects to the given address and sends the name as SNI and Host', async () => {
+    const res = await httpsGet({ port, ca: cert })(url, '127.0.0.1', signal());
+    expect(res.status).toBe(200);
+    const chunks: Uint8Array[] = [];
+    for await (const c of res.body) chunks.push(c);
+    expect(Buffer.concat(chunks)).toEqual(PNG);
+    expect(seen.at(-1)).toEqual({ host: 'logo.example.com', servername: 'logo.example.com' });
+  });
+
+  it('refuses a certificate for another name', async () => {
+    await expect(
+      httpsGet({ port, ca: cert })(new URL('https://other.example.com/'), '127.0.0.1', signal())
+    ).rejects.toThrow(/altnames|does not match/i);
+  });
+
+  it('gives up on an address that does not answer', async () => {
+    await expect(httpsGet({ port: silentPort, connectMs: 100 })(url, '127.0.0.1', signal())).rejects.toThrow(
+      'No answer from that address'
+    );
   });
 });

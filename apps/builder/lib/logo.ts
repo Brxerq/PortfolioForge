@@ -1,6 +1,7 @@
 import { BlockList, isIP } from 'node:net';
 import { promises as dns } from 'node:dns';
 import https from 'node:https';
+import type { SecureContextOptions } from 'node:tls';
 import { MAX_BYTES, inspectImage, type ImageInfo } from './image-bytes';
 
 /** One answer from a site. `body` is read only when it is wanted; a body not read is closed. */
@@ -17,6 +18,8 @@ export type LogoResult =
   { ok: true; bytes: Uint8Array; info: ImageInfo } | { ok: false; status: number; message: string };
 
 export const LOGO_TIMEOUT_MS = 10_000;
+/** For one address to answer with headers, and for one name to resolve. */
+export const CONNECT_MS = 3_000;
 const HTML_MAX = 512_000;
 const MAX_REDIRECTS = 3;
 const MAX_LINKS = 4;
@@ -101,16 +104,22 @@ const close = async (body: AsyncIterable<Uint8Array>) => {
 async function read(body: AsyncIterable<Uint8Array>, max: number, signal: AbortSignal, cut: boolean) {
   const chunks: Uint8Array[] = [];
   let size = 0;
-  for await (const chunk of body) {
-    if (signal.aborted) throw signal.reason;
-    if (size + chunk.length > max) {
-      if (!cut) throw new Refused('The picture is over 5 MB');
-      chunks.push(chunk.subarray(0, max - size));
-      size = max;
-      break;
+  const it = body[Symbol.asyncIterator]();
+  try {
+    // Each chunk is awaited against the deadline, so a body that stalls after its headers still ends.
+    for (let r = await until(it.next(), signal); !r.done; r = await until(it.next(), signal)) {
+      const chunk = r.value;
+      if (size + chunk.length > max) {
+        if (!cut) throw new Refused('The picture is over 5 MB');
+        chunks.push(chunk.subarray(0, max - size));
+        size = max;
+        break;
+      }
+      size += chunk.length;
+      chunks.push(chunk);
     }
-    size += chunk.length;
-    chunks.push(chunk);
+  } finally {
+    void Promise.resolve(it.return?.()).catch(() => {});
   }
   const out = new Uint8Array(size);
   let at = 0;
@@ -196,7 +205,29 @@ export function iconLinks(html: string, page: URL): URL[] {
   return found.sort((a, b) => b.rank - a.rank).map((f) => f.url);
 }
 
-const picture = (bytes: Uint8Array): LogoResult | null => {
+/**
+ * The largest PNG inside an ICO file (a favicon.ico is usually one), or null. BMP entries are skipped:
+ * only PNG data goes on to `inspectImage`.
+ */
+export function icoPng(b: Uint8Array): Uint8Array | null {
+  if (b.length < 6 || b[0] !== 0 || b[1] !== 0 || b[2] !== 1 || b[3] !== 0) return null;
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let best: { png: Uint8Array; side: number } | null = null;
+  for (let i = 0, count = view.getUint16(4, true); i < count && 6 + 16 * (i + 1) <= b.length; i++) {
+    const at = 6 + 16 * i;
+    const side = b[at] || 256;
+    const size = view.getUint32(at + 8, true);
+    const from = view.getUint32(at + 12, true);
+    if (from + size > b.length || size < 8) continue;
+    const png = b.subarray(from, from + size);
+    if (png[0] !== 0x89 || png[1] !== 0x50 || png[2] !== 0x4e || png[3] !== 0x47) continue;
+    if (!best || side > best.side) best = { png, side };
+  }
+  return best?.png ?? null;
+}
+
+const picture = (raw: Uint8Array): LogoResult | null => {
+  const bytes = inspectImage(raw) ? raw : (icoPng(raw) ?? raw);
   const info = inspectImage(bytes);
   return info ? { ok: true, bytes, info } : null;
 };
@@ -257,24 +288,58 @@ export async function findLogo(input: string, deps: LogoDeps = NETWORK, cancel?:
     if (timeout.aborted) return { ok: false, status: 504, message: 'The site did not answer within 10 seconds' };
     return { ok: false, status: 499, message: 'Stopped' };
   }
-  return refusal
-    ? { ok: false, status: 422, message: `No logo used from ${bare}: ${refusal}` }
-    : { ok: false, status: 404, message: `No logo found on ${bare}` };
+  if (refusal) return { ok: false, status: 422, message: `No logo used from ${bare}: ${refusal}` };
+  // Neither name gave any answer: no DNS record, no connection, or a TLS failure.
+  if (!run.answered.size) return { ok: false, status: 502, message: 'That site could not be reached' };
+  return { ok: false, status: 404, message: `No logo found on ${bare}` };
 }
 
-/** The real network: the system resolver, then https to the checked address with the site's name for TLS. */
-export const NETWORK: LogoDeps = {
-  resolve: async (host) => (await dns.lookup(host, { all: true, verbatim: true })).map((a) => a.address),
-  get: (url, address, signal) =>
+let lookups: Promise<unknown> = Promise.resolve();
+
+/**
+ * A name's IPv4 and IPv6 addresses, within `CONNECT_MS`. Fails when there are none. DNS is asked directly;
+ * when that DNS server cannot be used (some machines run a local resolver c-ares cannot reach), the system
+ * lookup is used instead, one at a time and each within `CONNECT_MS`, so lookups cannot pile up in Node's thread pool.
+ */
+export async function resolveName(host: string): Promise<string[]> {
+  const resolver = new dns.Resolver({ timeout: CONNECT_MS, tries: 1 });
+  const [v4, v6] = await Promise.allSettled([resolver.resolve4(host), resolver.resolve6(host)]);
+  const all = [...(v4.status === 'fulfilled' ? v4.value : []), ...(v6.status === 'fulfilled' ? v6.value : [])];
+  if (all.length) return all;
+  const code = v4.status === 'rejected' ? (v4.reason as { code?: string }).code : '';
+  if (code === 'ENOTFOUND' || code === 'ENODATA' || !code) throw new Error('No address');
+  const next = lookups.then(() =>
+    until(
+      dns.lookup(host, { all: true, verbatim: true }).then((r) => r.map((a) => a.address)),
+      AbortSignal.timeout(CONNECT_MS)
+    )
+  );
+  lookups = next.catch(() => {});
+  return next;
+}
+
+/**
+ * https to an address that was already checked, with the site's name for TLS (SNI and certificate) and `Host`.
+ * The certificate is always verified. `port` and `ca` are for tests with a local server.
+ * Fails when no headers come within `connectMs`; the body is then bounded by the caller's signal.
+ */
+export function httpsGet({
+  port = 443,
+  ca,
+  connectMs = CONNECT_MS
+}: { port?: number; ca?: SecureContextOptions['ca']; connectMs?: number } = {}): LogoDeps['get'] {
+  return (url, address, signal) =>
     new Promise((resolve, reject) => {
       const req = https.request(
         {
           host: address,
           servername: url.hostname,
-          port: 443,
+          port,
           path: `${url.pathname}${url.search}`,
           method: 'GET',
           agent: false,
+          rejectUnauthorized: true,
+          ...(ca ? { ca } : {}),
           signal,
           headers: {
             host: url.hostname,
@@ -283,9 +348,19 @@ export const NETWORK: LogoDeps = {
             'user-agent': 'PortfolioForge-logo'
           }
         },
-        (res) => resolve({ status: res.statusCode ?? 0, location: res.headers.location, body: res })
+        (res) => {
+          clearTimeout(timer);
+          resolve({ status: res.statusCode ?? 0, location: res.headers.location, body: res });
+        }
       );
-      req.on('error', reject);
+      const timer = setTimeout(() => req.destroy(new Error('No answer from that address')), connectMs);
+      req.on('error', (e) => {
+        clearTimeout(timer);
+        reject(e);
+      });
       req.end();
-    })
-};
+    });
+}
+
+/** The real network: DNS, then https to the checked address. */
+export const NETWORK: LogoDeps = { resolve: resolveName, get: httpsGet() };
