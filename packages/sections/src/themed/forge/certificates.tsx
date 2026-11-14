@@ -8,7 +8,8 @@ export default function ForgeCertificates({ content, ctx }: VariantProps<Certifi
   return (
     <Scene layout="certificates">
       <SceneTitle id={ctx.headingId} title={titleOf(ctx, 'certificates')} />
-      <ul className="fg-medals">
+      {/* On a phone the row scrolls sideways, so it takes focus (a medal without a link has none). */}
+      <ul className="fg-medals" tabIndex={0} aria-label={titleOf(ctx, 'certificates')}>
         {content.items.map((cert, index) => {
           const external = cert.link?.startsWith('https://');
           return (

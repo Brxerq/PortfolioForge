@@ -69,8 +69,11 @@ describe('Midnight Tier 2 layouts', () => {
     };
     const page = renderToStaticMarkup(createElement(Page, { config, registry }));
     for (const kind of KINDS) expect(page, kind).toContain(`data-fg="${kind === 'gallery' ? 'gallery-grid' : kind}"`);
-    // The page's own words, not English: the showcase kinds in Arabic.
+    // Real Arabic content: the showcase kinds, a section name and a post date from the page's language.
     expect(page).toContain(words.ar.kindApp);
+    expect(page).toContain('الخدمات');
+    expect(page).toContain(longDate('2026-03-14', 'ar'));
+    expect(page).not.toMatch(/>Services<|>Demo app</);
   });
 
   it('writes post dates in the page language', () => {

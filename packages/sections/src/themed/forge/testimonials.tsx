@@ -11,6 +11,7 @@ export default function ForgeTestimonials({ content, ctx }: VariantProps<Testimo
       title={titleOf(ctx, 'testimonials')}
       items={content.items}
       whoSaidIt={ctx.strings.section.whoSaidIt}
+      hold={{ pause: ctx.strings.game.pause, resume: ctx.strings.game.resume }}
     />
   );
 }

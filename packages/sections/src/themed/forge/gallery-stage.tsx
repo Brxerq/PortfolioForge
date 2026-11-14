@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
@@ -58,7 +58,26 @@ export function GalleryStage({
   return (
     <Scene layout={`gallery-${layout}`}>
       <SceneTitle id={id} title={title} />
-      <ul ref={strip} className="fg-pictures" onScroll={carousel ? nearest : undefined}>
+      <ul
+        ref={strip}
+        className="fg-pictures"
+        onScroll={carousel ? nearest : undefined}
+        // The strip scrolls sideways: it takes focus, and the arrow keys move it a picture at a time.
+        {...(carousel
+          ? {
+              tabIndex: 0,
+              'aria-label': title,
+              onKeyDown: (e: KeyboardEvent) => {
+                const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+                const by = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+                if (by && e.target === e.currentTarget) {
+                  e.preventDefault();
+                  go(by);
+                }
+              }
+            }
+          : {})}
+      >
         {entries.map((item, index) => (
           <li key={index} data-pf-item={index} data-on={carousel && on === index ? '' : undefined}>
             <button

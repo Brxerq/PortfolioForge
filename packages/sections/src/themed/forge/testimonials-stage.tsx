@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { PauseIcon, PlayIcon } from 'lucide-react';
 import type { TestimonialsContent } from '../../testimonials/schema';
 import { Scene, SceneTitle } from './tier2-scene';
 
@@ -7,12 +8,15 @@ export function QuoteStage({
   id,
   title,
   items,
-  whoSaidIt
-}: TestimonialsContent & { id: string; title: string; whoSaidIt: string }) {
+  whoSaidIt,
+  hold
+}: TestimonialsContent & { id: string; title: string; whoSaidIt: string; hold: { pause: string; resume: string } }) {
   const [active, setActive] = useState(0);
   // The quotes turn by themselves (tier2.css runs the timer with lively motion only, paused on hover and focus)
   // until a lamp is pressed.
   const [auto, setAuto] = useState(true);
+  // The visible pause (WCAG 2.2.2); tier2.css shows it only where the timer runs.
+  const [paused, setPaused] = useState(false);
 
   return (
     <Scene layout="testimonials">
@@ -36,7 +40,7 @@ export function QuoteStage({
         ))}
       </div>
       {items.length > 1 ? (
-        <ol className="fg-lamps" aria-label={whoSaidIt}>
+        <ol className="fg-lamps" aria-label={whoSaidIt} data-paused={paused ? '' : undefined}>
           {items.map((q, i) => (
             <li key={q.name} data-pf-item={i}>
               <button
@@ -55,6 +59,12 @@ export function QuoteStage({
             </li>
           ))}
         </ol>
+      ) : null}
+      {items.length > 1 && auto ? (
+        <button type="button" className="fg-hold" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+          {paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
+          {paused ? hold.resume : hold.pause}
+        </button>
       ) : null}
     </Scene>
   );

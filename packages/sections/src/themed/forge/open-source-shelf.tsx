@@ -18,7 +18,7 @@ export function Shelf({ id, title, items, t }: OpenSourceContent & { id: string;
   return (
     <Scene layout="open-source">
       <SceneTitle id={id} title={title} />
-      <ul className="fg-shelf">
+      <ul className="fg-shelf" aria-label={title}>
         {items.map((r, i) => (
           <li
             key={r.href}
