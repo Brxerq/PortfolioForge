@@ -416,7 +416,8 @@ export const fr: Messages = {
     game: 'Jeu',
     noGame: 'Aucun',
     tabs: 'Jeux en onglets',
-    tabsHint: "Choisissez-en 2 ou plus pour afficher des onglets. Le jeu ci-dessus s'ouvre en premier."
+    tabsHint: "Choisissez-en 2 ou plus pour afficher des onglets. Le jeu ci-dessus s'ouvre en premier.",
+    tabsMax: '{max} jeux au plus. Décochez-en un pour en choisir un autre.'
   },
   wizardName: {
     name: 'Nom',

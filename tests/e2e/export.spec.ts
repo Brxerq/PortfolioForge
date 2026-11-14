@@ -210,3 +210,16 @@ test('the real route refuses a folder in the repo, and the site build while PF_S
   await dialog.getByRole('button', { name: 'Download zip' }).click();
   await expect(status).toContainText('Export is off while PF_SITE_DIR is set');
 });
+
+test('a failed site build shows the last lines of its log under the message', async ({ page }) => {
+  const message = 'The site build failed. Run pnpm build:site in a terminal to see why.';
+  const tail = 'Error: x is not defined\n    at page.tsx:3';
+  await stubs(page, {}, () => ({ status: 500, json: { error: `${message}\n${tail}` } }));
+  const dialog = await openExport(page);
+  await dialog.getByRole('button', { name: 'Download zip' }).click();
+  const note = dialog.locator('.pf-export-note[role="alert"]');
+  // In English the note is the whole message the route sent.
+  const text = (el: Element) => (el as HTMLElement).innerText;
+  await expect.poll(() => note.evaluate(text)).toBe(`${message}\n${tail}`);
+  expect(await note.locator('span[lang="en"]').evaluate(text)).toBe(tail);
+});

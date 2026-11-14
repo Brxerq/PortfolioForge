@@ -2,21 +2,20 @@
 import { useId } from 'react';
 import { stringsFor, type EditorProps } from '@portfolioforge/engine';
 import { GAME_IDS, type GameId } from '@portfolioforge/schema';
+import { registry } from '@portfolioforge/sections';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { fill, useLang, useT } from '../lib/i18n';
+import { toJson } from '../lib/json-schema';
 import { labelFor } from '../lib/labels';
 import { Hint } from './said';
+// Type only: the sections package exports its registry, whose schemas are typed `any`, not the hero's schema.
+import type { HeroContent } from '../../../packages/sections/src/hero/schema';
 
-/** The hero's content (`packages/sections/src/hero/schema.ts`), which the sections package does not export. */
-type HeroContent = {
-  showAvatar: boolean;
-  showAvailability: boolean;
-  ctas: { label: string; href: string }[];
-  game?: GameId;
-  games?: GameId[];
-};
-
-const MAX_CTAS = 2;
+// The limits come from the hero's schema, as the generated forms read theirs.
+const { ctas, games: gameList } = toJson(registry.hero!.schema).properties!;
+const MAX_CTAS = ctas!.maxItems!;
+const MAX_LABEL = ctas!.items!.properties!.label!.maxLength;
+const MAX_GAMES = gameList!.maxItems!;
 
 /** The hero's own form: its buttons as numbered groups, and its games. */
 export default function HeroEditor({ value, onChange, errors }: EditorProps<HeroContent>) {
@@ -25,6 +24,8 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
   const t = m.hero;
   // Game names in the builder's language.
   const games = stringsFor(useLang()).game.games;
+  // Only when a box is left to turn off: GAME_IDS now has exactly the maximum.
+  const full = (value.games?.length ?? 0) >= MAX_GAMES && GAME_IDS.length > MAX_GAMES;
   const set = (patch: Partial<HeroContent>) => onChange({ ...value, ...patch });
   const setCta = (i: number, patch: Partial<HeroContent['ctas'][number]>) =>
     set({ ctas: value.ctas.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
@@ -44,7 +45,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
             <TextField
               label={labelFor('label', m)}
               value={cta.label}
-              maxLength={40}
+              maxLength={MAX_LABEL}
               required
               error={errors[`ctas[${i}].label`]}
               onChange={(label) => setCta(i, { label })}
@@ -91,20 +92,28 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
       </div>
       <FieldGroup legend={t.tabs}>
         <p className="pf-field-hint">{t.tabsHint}</p>
-        {GAME_IDS.map((g) => (
-          <CheckField
-            key={g}
-            label={games[g].label}
-            checked={!!value.games?.includes(g)}
-            onChange={(on) => {
-              // None picked removes the key.
-              const games = GAME_IDS.filter((x) => (x === g ? on : value.games?.includes(x)));
-              const next: typeof value = { ...value, games };
-              if (!games.length) delete next.games;
-              onChange(next);
-            }}
-          />
-        ))}
+        {full && <p className="pf-field-hint">{fill(t.tabsMax, { max: MAX_GAMES })}</p>}
+        {GAME_IDS.map((g) => {
+          const checked = !!value.games?.includes(g);
+          // CheckField's own markup, with `disabled`: once the schema's maximum is picked, only a tick comes off.
+          return (
+            <label key={g} className="pf-check">
+              <input
+                type="checkbox"
+                checked={checked}
+                disabled={full && !checked}
+                onChange={(e) => {
+                  // None picked removes the key.
+                  const games = GAME_IDS.filter((x) => (x === g ? e.target.checked : value.games?.includes(x)));
+                  const next: typeof value = { ...value, games };
+                  if (!games.length) delete next.games;
+                  onChange(next);
+                }}
+              />
+              {games[g].label}
+            </label>
+          );
+        })}
       </FieldGroup>
       {value.ctas.length < MAX_CTAS && (
         <button
