@@ -20,7 +20,7 @@ pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.m
 | 2    | C Light and dark switch effects   | `run/next-c`   | merged      | none                         |
 | 2    | D2 Translate content with AI      | `run/next-d2`  | merged      | none                         |
 | 2    | D1b Rest of the interface text    | `run/next-d1b` | merged      | none                         |
-| 3    | Polish and proof                  | `run/next`     | working     | full gates, then walk-through |
+| 3    | Polish and proof                  | `run/next-f`..`i` | working  | F merged; G, H, I fixing walk-through and a11y findings |
 
 ### Wave 0 results
 
@@ -90,8 +90,15 @@ Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache w
 - Translate keeps quotes, names, companies, schools and issuers as they are. Digits stay ASCII in the builder.
 - The activity calendar and the game field stay left to right in Arabic and Urdu.
 - Arabic gets only singular and plural forms (no dual).
+- Builder top bar on touch screens up to 60rem: controls are 2.5rem (40 px), not 2.75rem, so the bar fits 2 rows at
+  390 px. WCAG 2.5.8 (24 px) is met; the 44 px AAA size is not. At 360 px it is still 3 rows.
+- The hero form moved from `packages/sections/src/hero/editor.tsx` to the builder (`apps/builder/components/hero-editor.tsx`),
+  so its text follows the builder language. No exported API changed.
+- Theme names (Classic, Terminal, Midnight) stay as names in every language.
+- Wave 3 checks: axe 0 WCAG A/AA violations in the builder (en, ar) and the preview (3 themes, light and dark). The
+  walk-through found 7 problems, none blocking; the a11y pass found 8. Workers G, H, I fix them.
 - Still English in other languages: AI prompts, server errors, DEPLOY.md and README in the export, section kind and
-  variant names, the hero editor's own labels, canvas pixel text, dates and months. Translations are machine
+  variant names, canvas pixel text, dates and months. Translations are machine
   written; a native speaker should check them.
 
 ## All-in-one run
