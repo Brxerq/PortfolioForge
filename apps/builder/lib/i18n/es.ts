@@ -84,7 +84,8 @@ export const es: Messages = {
     entrance: 'Animación de entrada',
     nodes: 'Cuadros de la cuadrícula',
     background: 'Fondo de página',
-    canvas: 'Fondo en movimiento'
+    canvas: 'Fondo en movimiento',
+    modeSwitch: 'Cambio claro y oscuro'
   },
   form: {
     commas: 'Separa con comas',

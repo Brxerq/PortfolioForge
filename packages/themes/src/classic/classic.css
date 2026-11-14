@@ -1013,7 +1013,7 @@ html[data-lens]::view-transition-old(root) {
 }
 
 /* Solid in the middle, see-through toward the rim, so the old page shows through the glass. */
-html[data-lens]::view-transition-new(root) {
+html[data-lens='lens']::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
   mask-image: radial-gradient(
@@ -1055,6 +1055,108 @@ html[data-lens]::view-transition-new(lens-rim) {
     rgb(0 0 0 / 0.16) calc(var(--lens) + 1px),
     transparent calc(var(--lens) + 18px)
   );
+}
+
+/*
+ * The other light/dark switch effects (look.style.modeSwitch, lens-switch.ts modeSwitch): the new page's picture
+ * is clipped to a shape that grows from the pressed switch (--lens-x / --lens-y) until it covers the viewport
+ * (--reveal-r, worked out per shape by the script). Wipe comes in from the start side. The script skips all of it
+ * with reduced motion or without view transitions.
+ */
+html[data-lens='shape']::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: var(--reveal-ms, 800ms) cubic-bezier(0.65, 0, 0.35, 1) both pf-reveal-circle;
+}
+html[data-lens='shape'][data-mode-switch='circle']::view-transition-new(root) {
+  animation-name: pf-reveal-circle;
+}
+html[data-lens='shape'][data-mode-switch='square']::view-transition-new(root) {
+  animation-name: pf-reveal-square;
+}
+html[data-lens='shape'][data-mode-switch='triangle']::view-transition-new(root) {
+  animation-name: pf-reveal-triangle;
+}
+html[data-lens='shape'][data-mode-switch='diamond']::view-transition-new(root) {
+  animation-name: pf-reveal-diamond;
+}
+html[data-lens='shape'][data-mode-switch='wipe']::view-transition-new(root) {
+  animation-name: pf-reveal-wipe;
+}
+html[data-lens='shape'][data-mode-switch='wipe'][dir='rtl']::view-transition-new(root) {
+  animation-name: pf-reveal-wipe-rtl;
+}
+@keyframes pf-reveal-circle {
+  from {
+    clip-path: circle(0 at var(--lens-x) var(--lens-y));
+  }
+  to {
+    clip-path: circle(var(--reveal-r) at var(--lens-x) var(--lens-y));
+  }
+}
+@keyframes pf-reveal-square {
+  from {
+    clip-path: polygon(
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y)
+    );
+  }
+  to {
+    clip-path: polygon(
+      calc(var(--lens-x) - var(--reveal-r)) calc(var(--lens-y) - var(--reveal-r)),
+      calc(var(--lens-x) + var(--reveal-r)) calc(var(--lens-y) - var(--reveal-r)),
+      calc(var(--lens-x) + var(--reveal-r)) calc(var(--lens-y) + var(--reveal-r)),
+      calc(var(--lens-x) - var(--reveal-r)) calc(var(--lens-y) + var(--reveal-r))
+    );
+  }
+}
+/* Point up, centred on the switch; its inner circle (half the outer one) is the covering circle. */
+@keyframes pf-reveal-triangle {
+  from {
+    clip-path: polygon(var(--lens-x) var(--lens-y), var(--lens-x) var(--lens-y), var(--lens-x) var(--lens-y));
+  }
+  to {
+    clip-path: polygon(
+      var(--lens-x) calc(var(--lens-y) - 2 * var(--reveal-r)),
+      calc(var(--lens-x) + 1.7321 * var(--reveal-r)) calc(var(--lens-y) + var(--reveal-r)),
+      calc(var(--lens-x) - 1.7321 * var(--reveal-r)) calc(var(--lens-y) + var(--reveal-r))
+    );
+  }
+}
+@keyframes pf-reveal-diamond {
+  from {
+    clip-path: polygon(
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y)
+    );
+  }
+  to {
+    clip-path: polygon(
+      var(--lens-x) calc(var(--lens-y) - var(--reveal-r)),
+      calc(var(--lens-x) + var(--reveal-r)) var(--lens-y),
+      var(--lens-x) calc(var(--lens-y) + var(--reveal-r)),
+      calc(var(--lens-x) - var(--reveal-r)) var(--lens-y)
+    );
+  }
+}
+@keyframes pf-reveal-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes pf-reveal-wipe-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 /* Font pairs (look.fonts). The page sets data-fonts on <html>; Tailwind's sans stack reads --font-inter. */

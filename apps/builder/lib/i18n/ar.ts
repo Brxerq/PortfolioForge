@@ -84,7 +84,8 @@ export const ar: Messages = {
     entrance: 'حركة الظهور',
     nodes: 'مربعات الشبكة',
     background: 'خلفية الصفحة',
-    canvas: 'خلفية متحركة'
+    canvas: 'خلفية متحركة',
+    modeSwitch: 'مفتاح الوضع الفاتح والداكن'
   },
   form: {
     commas: 'افصل بفواصل',

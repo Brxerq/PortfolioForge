@@ -84,7 +84,8 @@ export const de: Messages = {
     entrance: 'Einblend-Animation',
     nodes: 'Rasterquadrate',
     background: 'Seitenhintergrund',
-    canvas: 'Bewegter Hintergrund'
+    canvas: 'Bewegter Hintergrund',
+    modeSwitch: 'Hell-Dunkel-Schalter'
   },
   form: {
     commas: 'Mit Kommas trennen',

@@ -84,7 +84,8 @@ export const fr: Messages = {
     entrance: "Animation d'entrée",
     nodes: 'Carrés de la grille',
     background: 'Fond de page',
-    canvas: 'Fond animé'
+    canvas: 'Fond animé',
+    modeSwitch: 'Bascule clair et sombre'
   },
   form: {
     commas: 'Séparez par des virgules',

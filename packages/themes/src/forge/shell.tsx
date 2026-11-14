@@ -5,6 +5,7 @@ import type { ShellProps } from '../types';
 import { StringsContext, socialLabel, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
+import { modeSwitch } from '../classic/lens-switch';
 import { setMode, useDark, useSyncDark } from '../classic/mode';
 import { PaletteOptions, apply, paletteOption, useActivePalette } from '../classic/palette-switch';
 import { PointerFx } from '../classic/pointer-fx';
@@ -33,7 +34,16 @@ function ModeToggle() {
   return (
     <button
       type="button"
-      onClick={() => setMode(dark ? 'light' : 'dark')}
+      onClick={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        // Instant unless look.style.modeSwitch picks an effect.
+        void modeSwitch(
+          () => setMode(dark ? 'light' : 'dark'),
+          { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+          'instant'
+        );
+      }}
+      data-mode-toggle
       aria-label={s.toggleMode}
       className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground"
     >
