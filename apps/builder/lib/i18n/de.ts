@@ -416,7 +416,8 @@ export const de: Messages = {
     game: 'Spiel',
     noGame: 'Keins',
     tabs: 'Spiele als Tabs',
-    tabsHint: 'Wähle 2 oder mehr, um Tabs zu zeigen. Das Spiel oben öffnet zuerst.'
+    tabsHint: 'Wähle 2 oder mehr, um Tabs zu zeigen. Das Spiel oben öffnet zuerst.',
+    tabsMax: 'Höchstens {max} Spiele. Entferne einen Haken, um ein anderes zu wählen.'
   },
   wizardName: {
     name: 'Name',

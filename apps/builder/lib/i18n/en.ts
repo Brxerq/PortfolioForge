@@ -425,7 +425,8 @@ export const en = {
     game: 'Game',
     noGame: 'None',
     tabs: 'Games as tabs',
-    tabsHint: 'Pick 2 or more to show tabs. The Game above opens first.'
+    tabsHint: 'Pick 2 or more to show tabs. The Game above opens first.',
+    tabsMax: 'At most {max} games. Untick one to pick another.'
   },
   /** The welcome wizard's first step (wizard-name.tsx). */
   wizardName: {

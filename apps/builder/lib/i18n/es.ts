@@ -416,7 +416,8 @@ export const es: Messages = {
     game: 'Juego',
     noGame: 'Ninguno',
     tabs: 'Juegos en pestañas',
-    tabsHint: 'Elige 2 o más para mostrar pestañas. El juego de arriba se abre primero.'
+    tabsHint: 'Elige 2 o más para mostrar pestañas. El juego de arriba se abre primero.',
+    tabsMax: 'Como máximo {max} juegos. Desmarca uno para elegir otro.'
   },
   wizardName: {
     name: 'Nombre',

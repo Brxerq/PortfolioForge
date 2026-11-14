@@ -10,7 +10,7 @@ import type { SlotProps } from './slots/types';
 import './export-dialog.css';
 
 type What = 'site' | 'zip' | 'readme';
-type Note = { ok: boolean; text: string } | null;
+type Note = { ok: boolean; text: string; detail?: string } | null;
 type Folder = { dir: string; problem: string; fromEnv: boolean };
 
 const subPath = (url?: string) => {
@@ -125,11 +125,14 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
         const body = (await res.json()) as { dir?: string; error?: string; kept?: string[] };
         // Files the person changed or put there are kept as they are, not replaced or deleted.
         const kept = body.kept?.length ? fill(t.kept, { list: body.kept.join(', ') }) : '';
+        const said = body.error ? buildText(body.error, messagesNow()) : null;
         if (!res.ok)
-          setNote({
-            ok: false,
-            text: body.error ? (buildText(body.error, messagesNow())?.text ?? body.error) : t.unreachable
-          });
+          setNote(
+            said
+              ? // A {name} message already holds its detail; any other keeps it (the build's last lines) apart.
+                { ok: false, text: said.text, detail: said.text.includes(said.detail) ? '' : said.detail }
+              : { ok: false, text: body.error || t.unreachable }
+          );
         else
           setNote({
             ok: true,
@@ -245,6 +248,14 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
         {note?.ok === false && (
           <p className="pf-export-note" role="alert" data-ok="false">
             <Said text={note.text} />
+            {note.detail && (
+              <>
+                {'\n'}
+                <span lang="en" dir="ltr">
+                  {note.detail}
+                </span>
+              </>
+            )}
           </p>
         )}
       </form>

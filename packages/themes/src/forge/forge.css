@@ -247,6 +247,12 @@ html[data-theme='forge'] .forge-nav {
   row-gap: 2rem;
   overflow: hidden;
 }
+/* A keyboard-focused link on the hidden row: the links make one row, which the box scrolls to show the link
+ * with its ring. After blur they wrap again, and the box is back on row 1. */
+html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
+  flex-wrap: nowrap;
+  scroll-padding-inline: 0.5rem;
+}
 
 /* The colour dock: a row of hot-metal swatches in the corner, on wide screens with a mouse. */
 html[data-theme='forge'] .forge-dock {
