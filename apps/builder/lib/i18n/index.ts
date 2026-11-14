@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { dirFor } from '@portfolioforge/engine';
+import { dirFor, langKey } from '@portfolioforge/engine';
 import { ar } from './ar';
 import { de } from './de';
 import { en, type Messages } from './en';
@@ -7,6 +7,8 @@ import { es } from './es';
 import { fr } from './fr';
 import { BUILDER_LANG_KEY } from './script';
 import { ur } from './ur';
+import { zhHans } from './zh-Hans';
+import { zhHant } from './zh-Hant';
 
 export type { Messages };
 
@@ -19,17 +21,19 @@ export const LANGUAGES = [
   { id: 'ar', name: 'العربية' },
   { id: 'es', name: 'Español' },
   { id: 'fr', name: 'Français' },
-  { id: 'de', name: 'Deutsch' }
+  { id: 'de', name: 'Deutsch' },
+  { id: 'zh-Hans', name: '简体中文' },
+  { id: 'zh-Hant', name: '繁體中文' }
 ] as const;
 export type Lang = (typeof LANGUAGES)[number]['id'];
-export const MESSAGES: Record<Lang, Messages> = { en, ur, ar, es, fr, de };
+export const MESSAGES: Record<Lang, Messages> = { en, ur, ar, es, fr, de, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
 
 const shipped = (l: string | null | undefined): l is Lang => !!l && Object.hasOwn(MESSAGES, l);
 
-/** The saved language if shipped, else the first browser language shipped (`es-MX` is `es`), else English. */
+/** The saved language if shipped, else the first browser language shipped (`es-MX` is `es`, `zh-TW` is `zh-Hant`), else English. */
 export function pickLang(saved: string | null, browser: readonly string[]): Lang {
   if (shipped(saved)) return saved;
-  return browser.map((b) => b.split('-')[0]!.toLowerCase()).find(shipped) ?? 'en';
+  return browser.map(langKey).find(shipped) ?? 'en';
 }
 
 let current: Lang | undefined;
@@ -87,7 +91,9 @@ const leaves = (o: object): string[] =>
 export function ownText(m: Messages, text: string) {
   return leaves(m).some((v) => {
     const head = v.split('{')[0]!;
-    return v === text || (head.length >= 6 && text.startsWith(head));
+    // An English message never starts with non-Latin letters, so two are enough there (Chinese heads are short).
+    const min = /[\u0370-\uffff]/.test(head) ? 2 : 6;
+    return v === text || (head.length >= min && text.startsWith(head));
   });
 }
 

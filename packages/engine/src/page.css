@@ -10,6 +10,17 @@ html {
   text-size-adjust: 100%;
 }
 
+/*
+ * Chinese system fonts. Theme stacks whose own fonts have no CJK glyphs put var(--font-cjk) before their generic
+ * family, which would otherwise pick a bitmap-like serif (NSimSun) for Chinese in a monospace stack.
+ */
+html:lang(zh) {
+  --font-cjk: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC';
+}
+html:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK), :lang(zh-MO)) {
+  --font-cjk: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Source Han Sans TC';
+}
+
 body {
   margin: 0;
   background: var(--bg);

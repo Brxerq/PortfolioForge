@@ -25,7 +25,9 @@ describe('site strings', () => {
   });
 
   it('ships the approved languages, and falls back by primary subtag, then to English', () => {
-    expect(Object.keys(STRINGS).sort()).toEqual(['ar', 'de', 'en', 'es', 'fr', 'ur']);
+    expect(Object.keys(STRINGS).sort()).toEqual(['ar', 'de', 'en', 'es', 'fr', 'ur', 'zh-Hans', 'zh-Hant']);
+    expect(stringsFor('zh-TW')).toBe(STRINGS['zh-Hant']);
+    expect(stringsFor('zh-CN')).toBe(STRINGS['zh-Hans']);
     expect(stringsFor('es-MX')).toBe(STRINGS.es);
     expect(stringsFor('xx')).toBe(STRINGS.en);
     for (const s of Object.values(STRINGS)) expect(s.avatarAlt('Hassaan')).toContain('Hassaan');
@@ -33,7 +35,15 @@ describe('site strings', () => {
 
   it('sets dir="rtl" on <html> for right-to-left languages only', () => {
     expect(['ur', 'ar', 'ar-EG', 'fa', 'he'].map(dirFor)).toEqual(['rtl', 'rtl', 'rtl', 'rtl', 'rtl']);
-    expect(['en', 'es', 'fr', 'de', 'en-GB'].map(dirFor)).toEqual(['ltr', 'ltr', 'ltr', 'ltr', 'ltr']);
+    expect(['en', 'es', 'fr', 'de', 'en-GB', 'zh-Hans', 'zh-Hant'].map(dirFor)).toEqual([
+      'ltr',
+      'ltr',
+      'ltr',
+      'ltr',
+      'ltr',
+      'ltr',
+      'ltr'
+    ]);
     const c = structuredClone(demoConfig);
     c.site.language = 'ur';
     expect(htmlAttributes(c)).toMatchObject({ lang: 'ur', dir: 'rtl' });
