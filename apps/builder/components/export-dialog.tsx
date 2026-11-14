@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TextField } from '@portfolioforge/ui';
 import { saveAiSettings, useAiSettings } from '../lib/ai/client';
 import { fill, messagesNow, useT } from '../lib/i18n';
+import { buildText } from '../lib/export/build-text';
 import { saveToSite } from '../lib/site-api';
+import { Said } from './said';
 import type { SlotProps } from './slots/types';
 import './export-dialog.css';
 
@@ -123,7 +125,11 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
         const body = (await res.json()) as { dir?: string; error?: string; kept?: string[] };
         // Files the person changed or put there are kept as they are, not replaced or deleted.
         const kept = body.kept?.length ? fill(t.kept, { list: body.kept.join(', ') }) : '';
-        if (!res.ok) setNote({ ok: false, text: body.error ?? t.unreachable });
+        if (!res.ok)
+          setNote({
+            ok: false,
+            text: body.error ? (buildText(body.error, messagesNow())?.text ?? body.error) : t.unreachable
+          });
         else
           setNote({
             ok: true,
@@ -238,7 +244,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
         </p>
         {note?.ok === false && (
           <p className="pf-export-note" role="alert" data-ok="false">
-            {note.text}
+            <Said text={note.text} />
           </p>
         )}
       </form>
