@@ -133,6 +133,18 @@ svg.lucide {
   gap: var(--space-2);
   margin-inline-start: auto;
 }
+/* The builder language: its own width, never squeezed. The short code shows only on a phone. */
+.pf-lang {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+.pf-lang .pf-select {
+  inline-size: auto;
+}
+.pf-lang-code {
+  display: none;
+}
 /* The part picked in the preview, with its two actions: edit its content or its design. */
 .pf-picked {
   display: flex;
@@ -708,8 +720,41 @@ svg.lucide {
   .pf-save {
     order: -2;
   }
+  /* The language as its short code, on row 1 beside the save state: row 2 has no room for it. The select lies
+     over the code, see-through, so a tap opens the full list. */
+  .pf-lang {
+    order: -2;
+  }
+  .pf-lang-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--control);
+    min-block-size: var(--control);
+    padding-inline: var(--space-2);
+    font-weight: 600;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .pf-lang .pf-select {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    min-height: 0;
+    opacity: 0;
+  }
+  .pf-lang:has(:focus-visible) .pf-lang-code {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
   .pf-bar {
     gap: var(--space-1);
+  }
+  /* Eight touch controls of 2.75rem do not fit one row at 390px; 2.5rem do, still well above the 24px minimum. */
+  @media (pointer: coarse) {
+    .pf-bar {
+      --control: 2.5rem;
+    }
   }
   .pf-bar .pf-button {
     padding-inline: 0;
