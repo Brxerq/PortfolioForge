@@ -7,7 +7,7 @@ import { LanguagesProvider, StringsProvider, VisitorShell } from '@portfolioforg
 import { BUILTINS } from './builtins';
 import { Picture } from './picture';
 import { resolveLayout, type Layout, type SectionDef, type SectionRegistry } from './section';
-import { stringsFor, wordsFor } from './strings';
+import { dirFor, stringsFor, wordsFor } from './strings';
 import { visitorConfig, visitorThemes } from './tokens';
 import { translateConfig } from './translations';
 
@@ -229,6 +229,8 @@ function drawSections(
                   basePath,
                   strings,
                   words,
+                  language: config.site.language,
+                  dir: dirFor(config.site.language),
                   headingId,
                   title: titleOf(prepared),
                   sections: page

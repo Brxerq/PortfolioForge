@@ -15,21 +15,47 @@ import type { Day } from './data';
 
 const { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } = UiTooltip;
 
+/**
+ * Dates, month names and numbers in the page's language (`ctx.language`). English keeps its own `5 Mar 2026`,
+ * which `Intl` would write as `Mar 5, 2026`.
+ */
+export function graphFormats(language: string) {
+  if (language.split('-')[0]!.toLowerCase() === 'en')
+    return {
+      date: (iso: string) => format(parseISO(iso), 'd MMM yyyy'),
+      number: (n: number) => n.toLocaleString('en-US'),
+      months: undefined
+    };
+  // The days are calendar dates, so UTC on both sides: no time zone can move one to the day before.
+  const date = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const month = new Intl.DateTimeFormat(language, { month: 'short', timeZone: 'UTC' });
+  const number = new Intl.NumberFormat(language);
+  return {
+    date: (iso: string) => date.format(new Date(`${iso}T00:00:00Z`)),
+    number: (n: number) => number.format(n),
+    months: Array.from({ length: 12 }, (_, m) => month.format(Date.UTC(2000, m, 1)))
+  };
+}
+
 export function ActivityGraph({
   days,
   label,
   source,
-  t
+  t,
+  language
 }: {
   days: Day[];
   label: string;
   source?: { label: string; href?: string };
   t: SectionStrings;
+  /** The page's language, `ctx.language`. */
+  language: string;
 }) {
   const first = days[0];
   // The newest day in the data: it gets the amber "now" edge.
   const today = days[days.length - 1];
   if (!first || !today) return null;
+  const f = graphFormats(language);
 
   return (
     <TooltipProvider>
@@ -41,7 +67,7 @@ export function ActivityGraph({
           blockMargin={2}
           blockRadius={0}
           aria-label={fill(t.graph, { label })}
-          labels={{ legend: { less: t.less, more: t.more } }}
+          labels={{ legend: { less: t.less, more: t.more }, ...(f.months && { months: f.months }) }}
         >
           {/* Left to right on purpose, also in a right-to-left language: weeks run oldest to newest like a timeline
               axis, and the month names stay where they start. The caption and legend under it follow the page. */}
@@ -67,8 +93,8 @@ export function ActivityGraph({
                 <TooltipContent className="font-sans">
                   <p>
                     {fill(activity.count > 1 ? t.contributions : t.contribution, {
-                      count: activity.count,
-                      date: format(parseISO(activity.date), 'd MMM yyyy')
+                      count: f.number(activity.count),
+                      date: f.date(activity.date)
                     })}
                   </p>
                 </TooltipContent>
@@ -81,9 +107,9 @@ export function ActivityGraph({
               {({ totalCount }) => (
                 <figcaption className="text-pretty tabular-nums">
                   {fill(t.contributionsTotal, {
-                    count: totalCount.toLocaleString('en-US'),
-                    from: format(parseISO(first.date), 'd MMM yyyy'),
-                    to: format(parseISO(today.date), 'd MMM yyyy')
+                    count: f.number(totalCount),
+                    from: f.date(first.date),
+                    to: f.date(today.date)
                   })}
                   {source ? (
                     <>
