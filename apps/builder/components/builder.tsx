@@ -411,7 +411,8 @@ export function Builder() {
       </main>
       {menu && pickedName && <PickMenu at={menu} name={pickedName} actions={actions} onClose={() => setMenu(null)} />}
       {BarDialog && <BarDialog {...slot} onClose={() => setBarAction(null)} />}
-      {snap.firstRun && <Wizard {...slot} />}
+      {/* Wait for the saved site: it may hold the person's own page, and then the start dialog is not needed. */}
+      {snap.firstRun && snap.site !== 'reading' && <Wizard {...slot} />}
     </div>
   );
 }
