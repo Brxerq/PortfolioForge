@@ -88,6 +88,8 @@ svg.lucide {
 .pf-bar {
   grid-area: bar;
   display: flex;
+  /* A control that does not fit goes to the next row: never over another one, never past the page's edge. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   min-height: 3.5rem;
@@ -155,9 +157,6 @@ svg.lucide {
 }
 /* Laptop widths: the top bar has no room for the picked part, so it gets its own row. */
 @media (max-width: 80rem) {
-  .pf-bar:has(.pf-picked) {
-    flex-wrap: wrap;
-  }
   .pf-picked {
     order: 1;
     flex-basis: 100%;
