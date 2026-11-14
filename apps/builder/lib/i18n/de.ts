@@ -2,6 +2,27 @@
 import type { Messages } from './en';
 
 export const de: Messages = {
+  translate: {
+    title: 'Website übersetzen',
+    into: 'Übersetzen in',
+    other: 'Andere Sprache',
+    tag: 'Sprachcode',
+    tagHint: 'Ein BCP-47-Code, zum Beispiel pt-BR oder ja.',
+    tagError: 'Verwenden Sie einen Code wie es oder pt-BR.',
+    name: 'Auch meinen Namen übersetzen',
+    button: 'Übersetzen',
+    sends:
+      'den gesamten Text Ihrer Website ({texts} Texte: Profil, Titel und Beschreibung der Website, Alternativtexte und jeder Abschnitt) und die Zielsprache',
+    parts: 'den Text in {parts} Anfragen aufgeteilt',
+    progress: 'Teil {at} von {count}',
+    fixing: 'Teil {at} von {count}: Antwort wird korrigiert…',
+    failed: 'Teil {at} von {count} ist fehlgeschlagen.',
+    noAi: 'Keine KI ist verbunden. Übersetzen öffnet den Schritt KI-Helfer.',
+    applied: 'Übersetzt. Rückgängig (Strg+Z) nimmt es zurück.',
+    kept: 'Namen von Firmen, Schulen und Ausstellern sowie Zitate aus Empfehlungen bleiben, wie sie sind.',
+    review:
+      'Ihr Name kann auch in Überschrift, Bio und Alternativtexten stehen und wird dort gesendet. Geprüft werden nur Links, Zahlen und Zeichen der Antwort, nicht der Wortlaut: Lesen Sie die Änderung vor dem Annehmen.'
+  },
   language: 'Sprache des Editors',
   loading: 'Wird geladen…',
   none: 'Keins',
