@@ -18,7 +18,7 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 | 2    | 2 Midnight                             | `run/midnight` | merged      | none            |
 | 2    | 3 Company logos                        | `run/logos`    | working     | build           |
 | 2    | 4 SEO kit                              | `run/seo-kit`  | working     | build           |
-| 2    | 5 Score, local part                    | `run/score`    | working     | build           |
+| 2    | 5 Score, local part                    | `run/score`    | merged      | none            |
 | 3    | 6 CV import and start flow             | `run/cv`       | not started | wait for Wave 2 |
 | 3    | 7 AI edit everywhere                   | `run/ai-edit`  | not started | wait for Wave 2 |
 | 3    | 8 Skills and AI score                  | `run/skills`   | not started | wait for Wave 2 |
