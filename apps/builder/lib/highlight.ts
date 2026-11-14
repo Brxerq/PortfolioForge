@@ -16,7 +16,8 @@ export const PART_TARGETS: Record<StylePart, string | null> = {
   entrance: null,
   nodes: '.rail-nodes, .stripe-divider',
   background: null,
-  canvas: null
+  canvas: null,
+  modeSwitch: '[data-mode-toggle]'
 };
 
 /** The parts a click in the preview can pick, to jump to their Design options. */

@@ -1,5 +1,6 @@
 import { Picture } from '@portfolioforge/engine';
 import { AvatarFx, cn, FlipSentences, LocalTime } from '@portfolioforge/themes/classic';
+import { heroGames } from '../games/registry';
 import { Game, type HeroProps } from '../parts';
 import { rich } from '../rich';
 
@@ -16,6 +17,13 @@ export default function Classic({ content, ctx }: HeroProps) {
 
   return (
     <div className="screen-line-bottom grid grid-cols-[auto_1fr] overflow-y-clip border-x border-line screen-line-bottom-border after:z-[1]">
+      {/* The game comes first, over the whole width. */}
+      {heroGames(content) && (
+        <div className="col-span-2 p-2 sm:p-4">
+          <Game content={content} ctx={ctx} />
+        </div>
+      )}
+
       {/* On wider screens the photo's column runs down beside the name and the bio, with the photo in its middle. */}
       {avatar ? (
         <div className="flex flex-col sm:row-span-2">
@@ -24,7 +32,7 @@ export default function Classic({ content, ctx }: HeroProps) {
             className="screen-line-top shrink-0 border-r border-line sm:flex sm:flex-1 sm:flex-col sm:justify-center"
           >
             <div className="mx-0.5 my-[3px] flex outline-none">
-              <div className="pf-avatar relative z-[2] size-[7.5rem] rounded-full min-[24rem]:size-32 sm:size-40">
+              <div className="pf-avatar relative z-[2] size-[7.5rem] rounded-full min-[24em]:size-32 sm:size-40">
                 {/* The key draws the effect again when the picture changes. */}
                 <AvatarFx
                   key={avatar.asset}
@@ -41,7 +49,7 @@ export default function Classic({ content, ctx }: HeroProps) {
       ) : null}
 
       <div className={cn('z-[1] flex flex-col justify-end pt-3.5 sm:justify-start', !avatar && 'col-span-2')}>
-        <div className="flex -translate-x-px items-center gap-2 pl-4">
+        <div className="flex -translate-x-px items-center gap-2 ps-4">
           <h1
             id={headingId}
             className="-translate-y-px text-2xl leading-none font-semibold tracking-tight sm:text-4xl sm:leading-none"
@@ -51,10 +59,10 @@ export default function Classic({ content, ctx }: HeroProps) {
         </div>
 
         <div className="relative">
-          <FlipSentences className="h-[3.125rem] border-t border-line py-1 pl-4 sm:h-9">{lines}</FlipSentences>
+          <FlipSentences className="h-[3.125rem] border-t border-line py-1 ps-4 sm:h-9">{lines}</FlipSentences>
           {/* The empty right side of the row gets the local time. No room for it on a phone. */}
           {profile.timeZone ? (
-            <p className="absolute top-1/2 right-4 hidden -translate-y-1/2 font-mono text-sm text-muted-foreground sm:block">
+            <p className="absolute top-1/2 end-4 hidden -translate-y-1/2 font-mono text-sm text-muted-foreground sm:block">
               <LocalTime timeZone={profile.timeZone} place={profile.location} />
             </p>
           ) : null}
@@ -85,7 +93,6 @@ export default function Classic({ content, ctx }: HeroProps) {
             ))}
           </div>
         ) : null}
-        <Game content={content} ctx={ctx} />
       </div>
     </div>
   );

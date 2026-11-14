@@ -1,0 +1,19 @@
+.pf-logo {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-block-start: var(--space-2);
+}
+.pf-logo > .pf-logo-domain,
+.pf-logo > .pf-picture-meta {
+  justify-self: stretch;
+}
+.pf-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* The message line stays in the page for screen readers; empty, it takes no room. */
+.pf-logo > [role='alert']:empty {
+  margin-block-start: calc(-1 * var(--space-2));
+}

@@ -4,6 +4,7 @@ export default function Centered(props: HeroProps) {
   const { profile, headingId } = props.ctx;
   return (
     <div className="pf-hero-centered">
+      <Game {...props} />
       <Avatar {...props} className="pf-hero-centered-avatar" />
       <Status {...props} />
       <h1 id={headingId} className="pf-hero-centered-name">
@@ -11,7 +12,6 @@ export default function Centered(props: HeroProps) {
       </h1>
       {profile.headline && <p className="pf-hero-headline">{profile.headline}</p>}
       <Ctas {...props} />
-      <Game {...props} />
     </div>
   );
 }

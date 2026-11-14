@@ -1,4 +1,5 @@
 'use client';
+import { useStrings } from './strings';
 import { type MouseEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { lensSwitch } from './lens-switch';
 import { OPTIONS, apply, useActivePalette } from './palette-switch';
@@ -137,6 +138,7 @@ function ThemeRow({ index, current }: { index: number; current: boolean }) {
  * board and opens the new colours as the glass circle.
  */
 export function ScoreboardDock() {
+  const strings = useStrings();
   const active = useActivePalette();
   const dockRef = useRef<HTMLElement>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -156,10 +158,10 @@ export function ScoreboardDock() {
   };
 
   return (
-    <nav ref={dockRef} className={styles.dock} aria-label="Themes and colours">
+    <nav ref={dockRef} className={styles.dock} aria-label={strings.themesAndColours}>
       <span className={styles.top} aria-hidden>
         <span className={styles.lamp} />
-        Themes
+        {strings.themes}
       </span>
       {THEMES.map((theme, index) => (
         <ThemeRow key={theme.title} index={index} current={index === 0} />
@@ -169,10 +171,10 @@ export function ScoreboardDock() {
       {active === 'custom' ? null : (
         <>
           <span className={styles.sub} aria-hidden>
-            Colours
+            {strings.colours}
           </span>
           <Flaps text={shownName} cells={NAME_CELLS} />
-          <span className={styles.tiles} role="group" aria-label="Colours" onMouseLeave={() => setHover(null)}>
+          <span className={styles.tiles} role="group" aria-label={strings.colours} onMouseLeave={() => setHover(null)}>
             {OPTIONS.map((option, index) => (
               <button
                 key={option.id}

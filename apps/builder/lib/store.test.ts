@@ -1,0 +1,126 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { demoConfig } from '@portfolioforge/demo-data';
+import { serializeConfig, type PortfolioConfig } from '@portfolioforge/schema';
+import { check } from './check';
+import { setProfile } from './history';
+
+// The store reads browser storage and asks /api/site once. These tests give it both and watch `site`, the
+// state that decides whether "Save to site" may write apps/site.
+
+const meta = (hex: string) => ({
+  path: `uploads/${hex}.webp`,
+  width: 10,
+  height: 10,
+  alt: 'A picture',
+  decorative: false,
+  bytes: 1
+});
+const saved = setProfile(demoConfig, { headline: 'The page saved in apps/site' });
+
+const storage = (start: Record<string, string> = {}) => {
+  const map = new Map(Object.entries(start));
+  return {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => void map.set(k, v),
+    removeItem: (k: string) => void map.delete(k)
+  };
+};
+
+/** A fresh store. `site` is the reply to GET /api/site; resolve it later with the returned `answer`. */
+async function makeStore(draft: string | null, site?: Response) {
+  vi.resetModules();
+  vi.stubGlobal('localStorage', storage(draft === null ? {} : { 'pf-builder-config': draft }));
+  vi.stubGlobal('sessionStorage', storage());
+  let answer: (r: Response) => void = () => undefined;
+  const reply = new Promise<Response>((resolve) => (answer = resolve));
+  if (site) answer(site);
+  const fetch = vi.fn(() => reply);
+  vi.stubGlobal('fetch', fetch);
+  const { getStore } = await import('./store');
+  return { store: getStore(), fetch, answer };
+}
+const settle = () => new Promise((r) => setTimeout(r, 0));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('the store and the saved site', () => {
+  it('a usable draft is the person’s work: the site is not read and Save may write', async () => {
+    const { store, fetch } = await makeStore(serializeConfig(saved));
+    expect(store.get()).toMatchObject({ site: 'ok', restoreFailed: false });
+    expect(store.get().history.config.profile.headline).toBe('The page saved in apps/site');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('no draft and no saved site (404): the demo, and Save may write', async () => {
+    const { store } = await makeStore(null, Response.json({ error: 'No saved config yet' }, { status: 404 }));
+    expect(store.get().site).toBe('reading');
+    await settle();
+    expect(store.get()).toMatchObject({ site: 'ok', siteError: '' });
+    expect(store.get().history.config).toEqual(demoConfig);
+  });
+
+  it('no draft and a site that cannot be read (500): Save stays off and says why', async () => {
+    const { store } = await makeStore(
+      null,
+      Response.json({ error: 'The saved config could not be read. EIO' }, { status: 500 })
+    );
+    await settle();
+    expect(store.get()).toMatchObject({ site: 'failed', siteError: 'The saved config could not be read. EIO' });
+    store.siteKnown();
+    expect(store.get().site).toBe('ok');
+  });
+
+  it('a draft that cannot be read is no draft: the site is read before Save may write', async () => {
+    const { store, fetch } = await makeStore('{ not json', Response.json({ config: saved }));
+    expect(store.get()).toMatchObject({ site: 'reading', restoreFailed: true });
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(store.get().site).toBe('ok');
+    expect(store.get().history.config.profile.headline).toBe('The page saved in apps/site');
+  });
+
+  it('edits made while the site is read: the site wins, the notice says so, and Undo brings them back', async () => {
+    const { store, answer } = await makeStore(null);
+    store.change('profile', (c) => setProfile(c, { headline: 'Typed while reading' }));
+    answer(Response.json({ config: saved }));
+    await settle();
+    expect(store.get()).toMatchObject({ site: 'ok', loadedOver: true });
+    expect(store.get().history.config.profile.headline).toBe('The page saved in apps/site');
+    store.undo();
+    expect(store.get().history.config.profile.headline).toBe('Typed while reading');
+    store.dismissLoadedOver();
+    expect(store.get().loadedOver).toBe(false);
+  });
+});
+
+describe('saved', () => {
+  it('drops the uploads the save deleted from the draft and from Undo and Redo', async () => {
+    const withLoose = { ...demoConfig, assets: { aaaaaaaaaaaaaaaa: meta('aaaaaaaaaaaaaaaa') } };
+    const showing = setProfile(withLoose, { avatar: { asset: 'aaaaaaaaaaaaaaaa' } });
+    expect(check(showing).issues).toEqual([]);
+    const { store } = await makeStore(serializeConfig(withLoose));
+    // A step that shows the upload, then one that stops showing it: the upload is now unused.
+    store.change('avatar', () => showing);
+    store.change('avatar-again', () => withLoose);
+    expect(store.get().history.past).toHaveLength(2);
+    const kept: PortfolioConfig = { ...withLoose, assets: {} };
+    store.saved(withLoose, kept);
+    const { history } = store.get();
+    expect(history.config.assets).toEqual({});
+    // The step that showed the deleted file is gone; the other one no longer lists it.
+    expect(history.past).toHaveLength(1);
+    expect(history.past.every((c) => !('aaaaaaaaaaaaaaaa' in c.assets))).toBe(true);
+    store.undo();
+    expect(store.get().history.config.profile.avatar).toEqual(demoConfig.profile.avatar);
+  });
+
+  it('keeps an upload the draft started using while the save ran', async () => {
+    const withLoose = { ...demoConfig, assets: { aaaaaaaaaaaaaaaa: meta('aaaaaaaaaaaaaaaa') } };
+    const { store } = await makeStore(serializeConfig(withLoose));
+    store.change('avatar', (c) => setProfile(c, { avatar: { asset: 'aaaaaaaaaaaaaaaa' } }));
+    store.saved(withLoose, { ...withLoose, assets: {} });
+    expect(Object.keys(store.get().history.config.assets)).toEqual(['aaaaaaaaaaaaaaaa']);
+  });
+});

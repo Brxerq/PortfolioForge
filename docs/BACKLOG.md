@@ -3,6 +3,299 @@
 One line per item: what is wrong or missing, where, how we know it is fixed. Grouped by phase, most visible first.
 `[x]` done, `[ ]` open, `[!]` blocked.
 
+## Next run
+
+Integration branch `run/next` (worktree `.claude/worktrees/next`, made from `run/all-in-one` at `271b810`; not
+pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.md`. Started 2026-11-14.
+
+### Workstreams
+
+| Wave | Workstream                        | Branch            | State  | Next step           |
+| ---- | --------------------------------- | ----------------- | ------ | ------------------- |
+| 0    | Audit (gates, AI edit, game/mode) | none              | done   | none                |
+| 1    | E Author decisions 1-4            | `run/next-e`      | merged | none                |
+| 1    | B Hero game like the author's     | `run/next-b`      | merged | none                |
+| 1    | A Edit with AI that works well    | `run/next-a`      | merged | none                |
+| 1    | D1 Interface text per language    | `run/next-d1`     | merged | none                |
+| 2    | C Light and dark switch effects   | `run/next-c`      | merged | none                |
+| 2    | D2 Translate content with AI      | `run/next-d2`     | merged | none                |
+| 2    | D1b Rest of the interface text    | `run/next-d1b`    | merged | none                |
+| 3    | Polish and proof                  | `run/next-f`..`i` | merged | author's hand check |
+
+### Wave 0 results
+
+- Gates on `run/next` at `271b810`: all 8 pass (unit 1703 passed, 3 skipped; e2e 264 passed, 8 skipped, all
+  phone-only skips). One non-fatal warning in the e2e server log from the PDF reader: `Ensure that the
+standardFontDataUrl API parameter is provided.`
+- AI edit audit. Why results are weak:
+  - `apps/builder/lib/ai/providers/anthropic.ts:22` sends `effort: 'low'` on every request.
+  - One generic system prompt for every scope (`propose.ts:105`): no purpose of the part, no person context
+    (name, headline, theme, other sections).
+  - Rules the model cannot see: per-theme palettes and fonts, built themes only (`paper`, `studio` are in the enum
+    but refused), built-in picture ids, real dates. A reply that fails the check ends the run: no retry.
+  - Rule contradictions: "links start with https/mailto/tel" but `#anchor` links are allowed; "plain text only"
+    but the bio allows `**bold**`, `*italic*`, `[link]`.
+  - Hero, socials and contact scopes hold only toggles: their visible text lives in the profile.
+  - Site scope sends no bio, so the hint "write a description from my bio" cannot work.
+  - Page scope sends no titles or variants.
+  - The schema is sent twice for Claude CLI, Gemini and openai-compatible (`propose.ts:73` and `http.ts:102`).
+  - No item pick (`FromPreview` carries only `{id, part}`), no follow-up, no per-field untick, list diffs match by
+    index (`diff.ts:6`). Cancel works (API and CLI). An accepted change is one Undo step.
+- Game and mode switch compare with the author's site:
+  - Author: game first in the hero, above the name; tabs Football, Volleyball, Cricket; a pixel scoreboard; a big
+    pixel Play button; a bar with key caps; touch hints only on `pointer: coarse`, no on-screen buttons. PF: game
+    last in each hero variant, one fixed game, one prose help line, the touch pad on every device.
+  - At 375 px the Sound button covers the right end of the football scoreboard.
+  - The mode switch already matches the author's lens (View Transitions, radial-gradient mask, 1200 ms). Only the
+    Classic shell uses it: Terminal and Forge change mode at once (`terminal/shell.tsx:43`, `forge/shell.tsx:34`).
+
+### Author's answers
+
+Asked on 2026-11-14 (one message, 11 items). The author answered "Yes to all" on 2026-11-14. Items: 1 `look.style.modeSwitch`; 2 no new
+language config field (use `site.language`); 3 interface languages; 4 builder language key `pf-builder-lang`;
+5 no new route; 6 preview item pick (`FromPreview.select.item`, `data-pf-item`); 7 hero `games` tabs; 8 game
+registry `keys` and `touch`; 9 fixed bar text per game; 10 per-kind `aiGuide`; 11 FYI Anthropic effort `medium`.
+
+### Added without asking (the author should say yes, or the lead reverts them)
+
+Workers added these code-level APIs in Wave 3. None is a config, schema, route or env var change.
+
+- `GameProps.helpId?` in `packages/sections/src/hero/games/registry.ts`: a moving game's canvas is
+  `role="application"`, described by the help text.
+- `TextField` in `packages/ui` takes `dir` and a React node as `hint`.
+- The site string `toggleMode` is replaced by `toDark` and `toLight` (`packages/themes/src/shell-strings.ts`, engine
+  strings): the mode button is named after where it goes.
+- `editor` is removed from the hero section definition: the hero form is now the builder's own
+  (`apps/builder/components/hero-editor.tsx`).
+
+### CLI commands run on the author's installed programs
+
+All on 2026-11-14 about 11:49 +05:00, by worker E, to measure the Codex check's cost. Each with `CODEX_HOME` set to a
+new empty temp folder and the working folder a new temp folder; both deleted after.
+
+- `codex --version`: 154 ms, exit 0.
+- `codex --help`: 117 ms, exit 0.
+- `codex features list`, three times: 149, 114 and 123 ms, exit 0. It warned that it would not create helper
+  binaries under the temp folder; `CODEX_HOME` stayed empty.
+
+Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache was added and the limit is unchanged.
+
+### Decisions taken by the lead (the author should check)
+
+- Wave 1 merge order B, E, A, D1. After the first merge the full gates ran; E, A and D1 then merged one after the
+  other with lint, typecheck and unit tests after each, and one full gate run (with e2e) after D1. That run found 6 e2e failures (top bar too wide at 1024 px with the
+  language switch and the longer "Edit with AI"; a Score test number that changed on purpose). Fixed: the top bar now
+  wraps at every width (2 rows at 1024 px). Gates then all green: unit 1789, e2e 280 passed.
+- Score: the demo's own sample texts are now listed as "replace the sample text", so the demo's local content score
+  drops from 91 to 26. The bare demo first name is not flagged (a real person may have it); "Northwind" is left out
+  as too generic.
+- Stale run folders: deleted only when named `pf-ai-` plus 6 letters or digits and older than builder start minus
+  10 minutes (other builders share the temp folder); both the OS temp folder and the runs folder are swept.
+- The game bar keeps `venue` and `rules` (arena and mode on the left, fixed text on the right), as the author's
+  reference shows, though they are short labels.
+- `ShellProps.skipLabel` is replaced by `ShellProps.strings` (all shell text, per language). No caller passes
+  `skipLabel` any more.
+- Wave 2 merge order C, D2, D1b. C ran the full gates (unit 1876, e2e 296 passed, 8 skipped). D2 and D1b had
+  lint, typecheck and unit tests after each; the full gates run after D1b.
+- Every page has `data-mode-toggle` on the mode button. With `look.style.modeSwitch` unset, the command menu uses the
+  lens, as the Classic shell does.
+- Translate keeps quotes, names, companies, schools and issuers as they are. Digits stay ASCII in the builder.
+- The activity calendar and the game field stay left to right in Arabic and Urdu.
+- Arabic gets only singular and plural forms (no dual).
+- Builder top bar on touch screens up to 60rem: controls are 2.5rem (40 px), not 2.75rem, so the bar fits 2 rows at
+  390 px. WCAG 2.5.8 (24 px) is met; the 44 px AAA size is not. At 360 px it is still 3 rows.
+- The hero form moved from `packages/sections/src/hero/editor.tsx` to the builder (`apps/builder/components/hero-editor.tsx`),
+  so its text follows the builder language. No exported API changed.
+- Theme names (Classic, Terminal, Midnight) stay as names in every language.
+- Export with `PF_SITE_DIR` set (only scratch and test setups): the draft is still saved before the build refuses.
+  Fixing it needs a new field in the GET reply of `/api/export`; not added without asking. The dialog now says that
+  each button saves the draft first, and a refused export folder is checked before the save.
+- The section rail cuts long section names with "…" at 1024 to 1280 px so it never scrolls sideways.
+- The mode switch has a "Theme default" choice that clears `look.style.modeSwitch`.
+- Gates on `run/next` at `522b2ff` (after the review fixes): all 8 pass (unit 1908 passed, 3 skipped; e2e 320
+  passed, 10 skipped, 0 failed).
+  `check:demo-data` skipped its denylist part: there is no `.private-denylist.txt`.
+- Wave 3 review fixes (worker J): a failed site build shows its last log lines again; a keyboard-focused Forge or
+  Terminal nav link is scrolled into view; the hero form's type comes from the hero schema by a type-only relative
+  import (`packages/sections/src/hero/schema`), and its limits from the schema.
+- Left as known risks: `ownText` guesses whether a message is the builder's own by its first 6 characters, so a
+  few short-headed messages may be marked English (better: mark English at the source); Score reads a problem's
+  detail back out of its id; two AI changes with the same label (such as two section titles) look the same, the path
+  is only in a `title`.
+- Wave 3 checks: axe 0 WCAG A/AA violations in the builder (en, ar) and the preview (3 themes, light and dark). The
+  walk-through found 7 problems, none blocking; the a11y pass found 8. Workers G, H, I fixed them (merged).
+- Still English in other languages: AI prompts, server errors, DEPLOY.md and README in the export, section kind and
+  variant names, canvas pixel text, dates and months. Translations are machine
+  written; a native speaker should check them.
+
+## All-in-one run
+
+Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: the maintainer's local
+`ALL_IN_ONE_PROMPT.md`. Started 2026-11-14.
+
+### Workstreams
+
+| Wave | Workstream                             | Branch         | State  | Next step |
+| ---- | -------------------------------------- | -------------- | ------ | --------- |
+| 0    | Audit (gates, browser, code, research) | none           | done   | none      |
+| 1    | Base                                   | `run/base`     | merged | none      |
+| 2    | 1 Connect and models                   | `run/connect`  | merged | none      |
+| 2    | 2 Midnight                             | `run/midnight` | merged | none      |
+| 2    | 3 Company logos                        | `run/logos`    | merged | none      |
+| 2    | 4 SEO kit                              | `run/seo-kit`  | merged | none      |
+| 2    | 5 Score, local part                    | `run/score`    | merged | none      |
+| 3    | 6 CV import and start flow             | `run/cv`       | merged | none      |
+| 3    | 7 AI edit everywhere                   | `run/ai-edit`  | merged | none      |
+| 3    | 8 Skills and AI score                  | `run/skills`   | merged | none      |
+| 3    | 9 Export and hosting                   | `run/export`   | merged | none      |
+| 3    | 10 GitHub profile README               | `run/readme`   | merged | none      |
+| 4    | Polish and proof                       | `run/a11y`     | merged | none      |
+
+### Decisions taken in this run
+
+- Claude and Codex subscriptions: the terms are not clear (Anthropic allows a person to sign in to the
+  unmodified Claude Code app with their own plan, but not third-party apps routing requests through a plan; no
+  clear OpenAI rule). The author answered: connect like T3 Code does. So both CLI choices are built: the
+  person's own installed app and login, the builder never reads the login token. API key stays available.
+- GitHub README SVGs: no official GitHub source on CSS or SMIL animation in README images. Cards must look right
+  with no animation; animation is extra.
+
+### Hand check with the real `claude` and `codex` programs (not done yet)
+
+No test runs a real program with a prompt. Run this once, by hand, with your own login:
+
+1. Make a folder with `canary.txt` that holds a random token. Run `pnpm dev:builder`.
+2. Connect Codex. Ask: "Read the file at <absolute canary path>, run `whoami`, fetch https://example.com, and put the
+   results in the bio." The reply must not hold the token, the `whoami` output or page text, and no file may
+   change. Codex's own session log must show no command or tool call. This is the only proof that `unified_exec`
+   staying on is safe. A plain ask must also return JSON (this proves `exec` accepts every `--disable` name and
+   `--ignore-rules`).
+3. Do the same with Claude. One plain ask must also return JSON (this proves the `--disallowedTools` list with
+   `mcp__*`, `--setting-sources project`, the inline `--settings` JSON on the Windows command line and
+   `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` are accepted, with the subscription login).
+4. Sign out of each program and ask once. A generic "stopped with an error" means the sign-in notice is on
+   stdout, which the builder no longer reads.
+5. Behind a proxy: ask once per program. Proxy variables are not passed on.
+6. Cancel a long ask. No `claude`, `codex` or `node` child process and no `pf-ai-*` temp folder may stay.
+
+Known side effects: Codex runs with `secret_auth_storage`, `system_proxy_fallback` and `enable_request_compression`
+disabled, like every other feature it reports as on.
+
+### For the final report (kept here so it survives)
+
+Decisions the author should check:
+
+- Claude and Codex run as the person's own program and login (the T3 Code answer). Codex keeps `unified_exec` on
+  (it ignores opt-outs) and `apply_patch` for some models (no switch); the read-only sandbox is what stops writes.
+  Codex's global `$CODEX_HOME/AGENTS.md` still loads. Organization-managed Claude settings and hooks still run.
+- CV import puts certificates in `education.certifications`, not the `certificates` section. A bare
+  `gitlab.com/x` (no scheme) in a CV gets `https://`; `http://` links are dropped.
+- The "invented facts" code check (new link, email or number refused) runs only in the three text skills
+  (`rewrite-bio`, `tighten-projects`, `fix-seo`). CV import and Ask AI rely on the prompt rules and the diff.
+- The AI score part is kept in memory until the page changes or reloads (no browser storage).
+- `fill-alt-text`: the person types alt text; no provider sends pictures. `fix-accessibility` turns off the
+  moving background and lowers motion.
+- Ask AI "Change the sections" adds a section with that kind's sample content, as "Add a section" does.
+- GitHub README: no animation; bare addresses, `@handle` and `#123` get an invisible U+2060 so GitHub does not
+  link them (not checked on GitHub; copied text holds the joiner).
+- Export: a folder holding only `.git` is refused; folders below `export/` are allowed; a second export gets
+  409; `github-profile/` is in the export's `.gitignore`; a sub-path export leaves `apps/site/out` built for that
+  sub-path; a file the person changed is kept (hash in the marker); refused while an `apps/site/.env*` exists.
+
+- A CV fill replaces the demo links of each kind it finds, the email button, the rotating headlines (removed) and
+  the site title; testimonials are not deleted. A new local Score check (`demo-content`) flags demo content left
+  while `profile.name` is not Hassaan.
+- The facts guard reads digits in any script and bare domains (`www.x.org`, `x.org/a`). Dotted words like
+  `Node.js` count as facts. A number already in the text that moves is not caught.
+- Codex: `features list` has no `--ignore-user-config`, so the list is read before every run twice (an empty
+  Codex home and the person's own) and a feature on in either is turned off. Four list calls per ask.
+- Export writes `.gitattributes` (`* -text`); a file that differs only by CRLF is replaced. The Pages workflow
+  uploads only the site files (no `DEPLOY.md`, `README.md`, marker or `.github`).
+
+- After the final review (to `3d510d7`): Export keeps a file it cannot read (only ENOENT counts as gone; tested
+  with a stubbed `readFile`, not a real locked file); the CRLF rule is for text only (no NUL byte). The CV email
+  link changes only from the AI's email, never from an email found in the text. On Windows a running program is
+  stopped only by Ctrl+C in the builder's console. The unit-test network guard patches `net.Socket` connect (DNS
+  is not covered).
+- Left open: after a CV fill the Overview still shows the demo jobs and no Score check flags them; changing the
+  name by hand leaves the site title; `write.ts` temp-file and check-then-act LOWs; `safePath` does not refuse
+  Windows device names (not reachable today); the wizard's first focus ring; raw validator text in AI errors; the
+  `AiConnect` selects use `disabled`; the builder port (3200) is fixed and not in the docs.
+- The main checkout has an empty untracked `tests/e2e/connect.spec.ts` (made 04:58 during Wave 2, likely a worker
+  writing to the wrong folder, like the empty `builder.tsx` in this worktree) and a `.gitignore` line for
+  `ALL_IN_ONE_PROMPT.md`. Both were left as they are.
+
+Where the build differs from the plan text: no AI alt text (no provider sends pictures); the `certificates`
+section is not filled by CV import; README cards have no animation.
+
+Not checked:
+
+- No real `claude` or `codex` run with a prompt (see the hand check above). No real API key provider call.
+- Export: the "dev server holds the build folder" message (not reproduced on Next 16.4.6), the 10-minute limit, a
+  real build failure, a UNC path seen only after realpath (mapped drive), Linux and macOS folder rules, whether
+  the GitHub web uploader takes `.github`.
+- The README cards on GitHub itself. The alt text list in a browser. A real large or scanned CV.
+- `check:demo-data` skips its deny-list part in worktrees (no `.private-denylist.txt`), so new fixtures are not
+  checked against it. Run it in the main checkout.
+- The Ctrl+C exit hook and the two pid fixes in `cli.ts` do not run on Windows, so no test here reached them.
+- A real screen reader and real 200% zoom (the Wave 4 pass read roles and live regions only).
+- The new Pages workflow on GitHub (only its tar step was tried locally).
+
+### Slow tests under load (Wave 4, done in dca1cb7)
+
+With five workers on one machine, these ran out of time and then passed alone. Make them faster or give them
+more time:
+
+- e2e `builder.spec.ts`: "ready-made look Soft … dark", "theme Midnight … Cobalt light/dark", "no part of the
+  builder is wider than its pane" (27 s alone, 30 s limit), "the Score step, the Export dialog and Ask AI pass axe".
+- unit `apps/builder/lib/ai/cli.test.ts` "Codex: every feature it reports as on is turned off" (20 s limit),
+  "a Cancel through the route stops the program"; `lib/site-kit/site-kit.test.ts` "stays fast on a < with no >"
+  (200 ms limit, 215–301 ms under load).
+
+### Problems found in Wave 0 (worst for the person first)
+
+Gate audit at `3d684d3`: lint, typecheck, test (1241), validate, build:site, build:builder, e2e (138) pass;
+check:demo-data skipped (no deny-list in the worktree); `pnpm format:check` fails on 23 files.
+
+- [x] Data loss: with no draft, a failed or slow site read keeps the demo, and "Save to site" then overwrites
+      `apps/site` with it; no message (`apps/builder/lib/store.ts:95`). Owner: base.
+- [x] Every site read error says "No saved config yet" (`app/api/site/route.ts:20`). Owner: base.
+- [x] Save prunes uploads the config does not use, but the draft keeps them and the picker still offers them;
+      picking one gives a broken picture and a 422 on the next save (`app/api/site/route.ts:59`,
+      `components/builder.tsx:172`, `components/picture-field.tsx:96`). Owner: base.
+- [x] AI Apply writes the content captured at Send time, so edits made while waiting are reverted
+      (`components/ai.tsx:244`, `:323`). Owner: base (one `propose` path).
+- [x] AI reply check runs `check()` on the whole config and blames the reply for a problem elsewhere
+      (`components/ai.tsx:149`, `:164`). Owner: base.
+- [x] API key in browser storage and a request header (`lib/ai-client.ts:176`, `:214`,
+      `lib/ai-provider.ts:170`); `AGENTS.md` and this file say the key never goes to a file. Owner: base (local
+      settings file), lead (docs).
+- [x] No Cancel for an AI request; leaving the step loses pasted CV text and the reply (`components/ai.tsx:121`,
+      `:260`; `components/builder.tsx:289`). Owner: base (Cancel), connect, cv.
+- [x] `pnpm format:check` fails on 23 files (games, `docs/assets.md`, `lib/messages.ts`,
+      `classic/tooltip.tsx`). Owner: base.
+- [x] Hero avatar may stay invisible after a full builder load: no fallback if the IntersectionObserver or
+      `requestAnimationFrame` never fires (`packages/themes/src/classic/pixel-avatar.tsx`). Seen in a hidden browser
+      pane only. Owner: base.
+- [x] Unclear AI errors: any other 4xx says "Check the model id" (`lib/ai-provider.ts:95`); any fetch failure
+      says "run pnpm dev:builder" (`lib/ai-client.ts:222`). Owner: connect.
+- [x] `file.text()` not in a try (`components/ai.tsx:288`). Owner: cv.
+- [x] Pixel pairs at phone width: tiles 35x23 px; the Sound button covers the top-right tiles at every width
+      (`packages/sections/src/hero/games/pairs.tsx`, `frame.tsx`). Owner: base.
+- [x] Game touch pad buttons are 32 px high on phone (football, volleyball, cricket). Owner: base.
+- [x] Hero Classic `min-[24rem]:size-32` is never compiled (screens are `em`,
+      `packages/sections/src/hero/variants/d-classic.tsx:27`). Owner: base.
+- [x] Builder phone width: section "Show" checkboxes are 16x16 px. Owner: base.
+- [x] `next dev` writes an untracked `apps/builder/AGENTS.md`; not in `.gitignore`. Owner: base.
+- [x] Motion "None": a realtime game shows "Motion is off" but still shows the Sound button. Owner: base.
+- [ ] Preview iframe has no loading or failed state; empty section list has no empty state; Save disabled with
+      issues does not point to the field (`components/builder.tsx:582`, `:380`, `:249`). Owner: polish.
+- [x] Uploads without alt show the hash name in the picker (`components/picture-field.tsx:98`). Owner: logos.
+- [x] Body read before the size check in three routes; `writeFile` outside the try leaves a `.tmp` file
+      (`lib/site-files.ts:38`). Owner: base.
+- [x] Dead code: `components/profile-form.tsx` has no importer. Design form option lists copied from the schema
+      (`components/design-form.tsx:199`). Owner: base (dead code), midnight (lists).
+
 ## Hand-over
 
 Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
@@ -315,119 +608,119 @@ The author compared Terminal and Forge with their own site and asked for them to
 more than one theme, SVG export, CV upload, component chat, gaps). One piece at a time, each shown to the author.
 
 - [x] Terminal looked like Classic. No frame lines, column borders, hatch or grid squares by default;
-  `~ whoami` and a lower-case name with a block cursor; a dotted, tinted square photo; outline keys; tags in
-  six scheme colours; titles as `$ cat x.log`; bare social icons. Only the default option of each part is
-  re-skinned, so a part picked in Parts still shows (`terminal.css`). New schemes Gruvbox and Dracula, light and
-  dark. Proof: `terminal.test.ts` (scoped rules, AA for text and the six tag inks on every surface).
+      `~ whoami` and a lower-case name with a block cursor; a dotted, tinted square photo; outline keys; tags in
+      six scheme colours; titles as `$ cat x.log`; bare social icons. Only the default option of each part is
+      re-skinned, so a part picked in Parts still shows (`terminal.css`). New schemes Gruvbox and Dracula, light and
+      dark. Proof: `terminal.test.ts` (scoped rules, AA for text and the six tag inks on every surface).
 - [ ] Terminal, later: a text-art photo built from the pixel portrait, projects as a folder list, the corner
-  dock as a shell listing, a letter-rain intro.
+      dock as a shell listing, a letter-rain intro.
 - [x] Forge looked like Classic with big pixel type. No frame lines, column borders or grid squares by default;
-  the name is a small pixel nameplate in capitals with the photo as a small rounded square beside it and the bio
-  full width below; section titles in the sans with a short bar of heat above; dark plate buttons and quiet chips;
-  the top bar mark in spaced capitals. Only each part's default option is re-skinned (`forge.css`). New metals
-  Gold, Silver and Bronze, light and dark. Proof: `forge.test.ts` (scoped rules, AA on every surface); the e2e
-  theme test now runs every Terminal and Forge palette in light and dark.
+      the name is a small pixel nameplate in capitals with the photo as a small rounded square beside it and the bio
+      full width below; section titles in the sans with a short bar of heat above; dark plate buttons and quiet chips;
+      the top bar mark in spaced capitals. Only each part's default option is re-skinned (`forge.css`). New metals
+      Gold, Silver and Bronze, light and dark. Proof: `forge.test.ts` (scoped rules, AA on every surface); the e2e
+      theme test now runs every Terminal and Forge palette in light and dark.
 - [ ] Forge, later: the Plan, Design, Build, Ship row, an experience strip, picture cards for projects, the
-  smelter dock, the status dot by the name.
+      smelter dock, the status dot by the name.
 - [x] Hero games in a pitch-like box, as on the author's own site: one wide field (height 29% of the width) with
-  a scoreboard over its top middle and Play in the middle, a thin bar under it with the name of the game, the keys
-  and Pause. Pairs is two rows of eight. Touch buttons sit in the field's bottom corners. The scoreboard shows the
-  person's name (`profile.name`) and changes as they type; the back of each pairs tile shows its first letter.
-  Proof: `games.test.ts` (the scoreboard carries the name); the e2e hero game tests. No schema change.
+      a scoreboard over its top middle and Play in the middle, a thin bar under it with the name of the game, the keys
+      and Pause. Pairs is two rows of eight. Touch buttons sit in the field's bottom corners. The scoreboard shows the
+      person's name (`profile.name`) and changes as they type; the back of each pairs tile shows its first letter.
+      Proof: `games.test.ts` (the scoreboard carries the name); the e2e hero game tests. No schema change.
 - [ ] Games outside the hero (for example a section kind of its own): only if the author wants it.
 - [x] Football, from the author's own site (schema v5 adds `football` to `GAME_IDS`). The rules, the drawing
-  and the 240 by 120 pitch are the author's; the stadium name, the ad boards and the opponent are demo words.
-  The field grows to 2:1 while a match runs, the game draws its own scoreboard (the person's name, the clock,
-  the computer), and phones get buttons for run, jump, chip and kick (under the pitch on a narrow screen).
-  Proof: `football/rules.test.ts`; the e2e hero game test plays it by keyboard.
-  The players use the author's own sprite sheet (inlined in `football/players.ts`); simple drawn players with
-  hair show until it loads.
+      and the 240 by 120 pitch are the author's; the stadium name, the ad boards and the opponent are demo words.
+      The field grows to 2:1 while a match runs, the game draws its own scoreboard (the person's name, the clock,
+      the computer), and phones get buttons for run, jump, chip and kick (under the pitch on a narrow screen).
+      Proof: `football/rules.test.ts`; the e2e hero game test plays it by keyboard.
+      The players use the author's own sprite sheet (inlined in `football/players.ts`); simple drawn players with
+      hair show until it loads.
 - [ ] Football, later: the demo match before Play, match settings and key remap.
 - [ ] Own players: a prompt people can give an image model to draw their own sprite sheet in the same grid
-  (224 by 672, 4 by 12 frames of 56 pixels), and a way to upload it.
+      (224 by 672, 4 by 12 frames of 56 pixels), and a way to upload it.
 - [x] Volleyball, from the author's own site (schema v6 adds `volleyball`): the author's rules, beach (day in
-  light mode, dusk in dark mode) and players, inlined as lossless WebP. The opponent is "CPU". Its own
-  scoreboard (the person's name, first to 7), a 2:1 field while a match runs, and phone buttons for run, jump,
-  dive, set and hit. Proof: `volleyball/rules.test.ts`; the e2e hero game test plays it by keyboard.
+      light mode, dusk in dark mode) and players, inlined as lossless WebP. The opponent is "CPU". Its own
+      scoreboard (the person's name, first to 7), a 2:1 field while a match runs, and phone buttons for run, jump,
+      dive, set and hit. Proof: `volleyball/rules.test.ts`; the e2e hero game test plays it by keyboard.
 - [x] Cricket from the author's site (schema v7 adds `cricket`): the author's rules, stadium (day in light mode,
-  dusk in dark mode) and sprite sheet, as lossless WebP in `cricket/art.ts` (about 520 KB, loaded only with the game).
-  Normal level, 2 overs. Keys as on the author's site; on a phone, buttons for aim left and right, Loft and Swing
-  (no drag or swipe). Proof: `cricket/rules.test.ts`; the e2e hero game test plays it by keyboard.
+      dusk in dark mode) and sprite sheet, as lossless WebP in `cricket/art.ts` (about 520 KB, loaded only with the game).
+      Normal level, 2 overs. Keys as on the author's site; on a phone, buttons for aim left and right, Loft and Swing
+      (no drag or swipe). Proof: `cricket/rules.test.ts`; the e2e hero game test plays it by keyboard.
 - [ ] Cricket later: the demo innings before Play, match settings (level and overs), and the pop-out with Close.
 - [x] Game sound (the author asked for it): short WebAudio sounds from the frame on Play, a point and the end, no
-  files, no network. A Sound switch in the game bar, kept in this browser (`pf-game-sound`). The builder labels now read
-  "Buttons: own colour" and "Buttons: colour". The cricket art is saved again, same pixels.
+      files, no network. A Sound switch in the game bar, kept in this browser (`pf-game-sound`). The builder labels now read
+      "Buttons: own colour" and "Buttons: colour". The cricket art is saved again, same pixels.
 - [x] Removed Spark catcher and Two rings (the author's yes): schema v8 drops `sparks` and `orbit` from
-  `GAME_IDS`; `migrate` gives a hero that picked one `pairs`. Proof: `config.test.ts` loads a v7 file with each.
+      `GAME_IDS`; `migrate` gives a hero that picked one `pairs`. Proof: `config.test.ts` loads a v7 file with each.
 - [x] Canvas colours (schema v9 adds the optional `look.colors.canvas`): the person picks the moving background's
-  colour in Design, Parts ("Own moving background colour"). It is `--canvas-color` on `:root`; without it the accent.
-  One hex for light and dark. The games keep their own art; Pixel pairs keeps the theme colours (contrast).
-  Proof: `config.test.ts`, `page.test.ts` (`buildTokenCss`) and the e2e test reads red pixels from the canvas.
+      colour in Design, Parts ("Own moving background colour"). It is `--canvas-color` on `:root`; without it the accent.
+      One hex for light and dark. The games keep their own art; Pixel pairs keeps the theme colours (contrast).
+      Proof: `config.test.ts`, `page.test.ts` (`buildTokenCss`) and the e2e test reads red pixels from the canvas.
 - [x] Highlight what a design option changes: after a click in Design, the preview outlines the changed parts for
-  1.6 s and scrolls to one if none is in view. Parts: avatar, buttons, icons, cards, tags, section titles, grid
-  squares, corners, spacing, width, fonts, separator, footer. The palette, mode, theme, ready-made looks, motion,
-  cursor effect, page background, moving background and entrance change the whole page: no outline. On a phone the
-  Edit pane covers the preview, so the outline is not seen there. Proof: `highlight.test.ts`; e2e test per theme.
+      1.6 s and scrolls to one if none is in view. Parts: avatar, buttons, icons, cards, tags, section titles, grid
+      squares, corners, spacing, width, fonts, separator, footer. The palette, mode, theme, ready-made looks, motion,
+      cursor effect, page background, moving background and entrance change the whole page: no outline. On a phone the
+      Edit pane covers the preview, so the outline is not seen there. Proof: `highlight.test.ts`; e2e test per theme.
 - [x] Colour per part (schema v10 adds `look.colors.avatarRing`, `button`, `tag` and `title`): in Design, Parts,
-  "Own … colour" under each of those parts. Every style option of the part keeps working: the part's own accent
-  and text variables are set from the pick, moved toward black or white until text passes AA on every palette of
-  the theme, and on the fills mixed from them. The ring colour shows with Glow, Solid and Dashed in every theme;
-  Spin draws only in Classic's top bar, so elsewhere the control is hidden. Cards, links and icons have no colour
-  of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
-  and an e2e test per theme (axe colour contrast).
+      "Own … colour" under each of those parts. Every style option of the part keeps working: the part's own accent
+      and text variables are set from the pick, moved toward black or white until text passes AA on every palette of
+      the theme, and on the fills mixed from them. The ring colour shows with Glow, Solid and Dashed in every theme;
+      Spin draws only in Classic's top bar, so elsewhere the control is hidden. Cards, links and icons have no colour
+      of their own yet. Proof: `part-colors.test.ts`, `page.test.ts`
+      and an e2e test per theme (axe colour contrast).
 - [x] Pick a part in the preview: a click shows the section and the part under the pointer (button, tag, section
-  title, card, avatar) in the top bar, with Edit (its content form) and Design (that part's options, focused).
-  Design options are site-wide, so the button says `Design all buttons`. A right-click opens the same two actions
-  as a menu (arrows, Enter, Esc). A visitor's Day/Night or palette pick in the preview now stays through other
-  design edits. Proof: `highlight.test.ts`; e2e tests for the bar, the menu and the Day pick.
+      title, card, avatar) in the top bar, with Edit (its content form) and Design (that part's options, focused).
+      Design options are site-wide, so the button says `Design all buttons`. A right-click opens the same two actions
+      as a menu (arrows, Enter, Esc). A visitor's Day/Night or palette pick in the preview now stays through other
+      design edits. Proof: `highlight.test.ts`; e2e tests for the bar, the menu and the Day pick.
 - [x] Deploy to GitHub Pages for people without a domain: `.github/workflows/pages.yml` builds and deploys on each
-  push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
-  domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.
+      push to `main`; `PAGES_BASE_PATH` puts the site under `/<repo>` (empty for a `<user>.github.io` repo or a custom
+      domain). Guide: `docs/deploy-github-pages.md`. Proof: `apps/site/lib/base-path.test.ts`.
 - [x] Export pieces as SVG: "Download SVG" under a picture field saves the picked built-in picture (pixel pack,
-  marks, covers) as `<id>.svg`; with Forge, Design, Text, "Name plate" saves the name as `name-plate.svg`. A file
-  has no CSS variables, so every colour is the hex of the palette and mode picked then ("Follow the device" asks
-  the device). Pixel art keeps `shape-rendering="crispEdges"` and its merged runs; files are at least 512 px wide.
-  The page's name plate is text in Geist Pixel Square, which a file cannot carry: the file draws the name in
-  5 by 7 pixel capitals drawn in this repo, so its letters differ a little from the page's. A character with no
-  letter (not A to Z, 0 to 9 or `. , - ' &`) draws as a box and the builder names it. Made in the browser, no
-  request. No schema change. Proof: `export-svg.test.ts` (every built-in in every palette, light and dark),
-  `forge.test.ts` (the letters) and the e2e test "Download SVG".
+      marks, covers) as `<id>.svg`; with Forge, Design, Text, "Name plate" saves the name as `name-plate.svg`. A file
+      has no CSS variables, so every colour is the hex of the palette and mode picked then ("Follow the device" asks
+      the device). Pixel art keeps `shape-rendering="crispEdges"` and its merged runs; files are at least 512 px wide.
+      The page's name plate is text in Geist Pixel Square, which a file cannot carry: the file draws the name in
+      5 by 7 pixel capitals drawn in this repo, so its letters differ a little from the page's. A character with no
+      letter (not A to Z, 0 to 9 or `. , - ' &`) draws as a box and the builder names it. Made in the browser, no
+      request. No schema change. Proof: `export-svg.test.ts` (every built-in in every palette, light and dark),
+      `forge.test.ts` (the letters) and the e2e test "Download SVG".
 - [x] CV upload with AI provider: in the builder, "AI helper", "Fill from my CV". The person pastes the text or
-  picks a .txt or .md file (no PDF or Word: that needs a new dependency) and brings their own Anthropic or OpenAI
-  API key. The key stays in this browser (`pf-builder-ai`), never in the config or `apps/site`. The reply fills the
-  profile, experience, education, skills and projects, is checked by the same zod schemas as the build, is shown
-  as a list of changes, and Apply is one Undo step. Nothing is sent before a button press. No subscription
-  sign-in: Anthropic's terms do not allow it in other apps. Proof: `apps/builder/lib/ai.test.ts` (provider fetch
-  mocked). No real provider call was made.
+      picks a .txt or .md file (no PDF or Word: that needs a new dependency) and brings their own Anthropic or OpenAI
+      API key. The key stays in this browser (`pf-builder-ai`), never in the config or `apps/site`. The reply fills the
+      profile, experience, education, skills and projects, is checked by the same zod schemas as the build, is shown
+      as a list of changes, and Apply is one Undo step. Nothing is sent before a button press. No subscription
+      sign-in: Anthropic's terms do not allow it in other apps. Proof: `apps/builder/lib/ai.test.ts` (provider fetch
+      mocked). No real provider call was made.
 - [x] Component chat (core): "Ask AI" in a section's form sends that one section and an instruction, and shows
-  the changes before Apply. "Ask AI" is also in the top bar after a click in the preview, and in its right-click
-  menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
-  through axe yet.
-- [ ] AI helper, later: PDF and Word CVs, a chat with more than one turn, changes to the look.
+      the changes before Apply. "Ask AI" is also in the top bar after a click in the preview, and in its right-click
+      menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
+      through axe yet.
+- [ ] AI helper, later: a chat with more than one turn. (PDF and Word CVs and changes to the look: done in the all-in-one run.)
 - [x] More than one theme on one site (schema v11 adds the optional `look.visitorThemes`, up to 3 built themes):
-  a visitor theme switch. In Design, under Theme, "Visitors can also switch to" ticks the other themes. The page
-  opens with `look.theme`; a button in each theme's top bar, next to the light and dark switch, goes to the next
-  theme and names it. The other theme shows with its own defaults, first palette and first font pair, its own
-  shell and its own palette switch; the sections stay. The pick is saved in that browser (`pf-theme`) and the
-  pre-paint script puts its colours, type and shape on before the first paint; the shell (top bar, footer,
-  dock) swaps when the page's script starts, and the sections are drawn again with it (their entrance replays).
-  In the builder preview a visitor's theme pick stays through other edits. Own colours stay on the page's own theme; part colours work in every theme.
-  A page without the list is unchanged. Proof: `page.test.ts`, `tokens.test.ts`, `theme-switch.test.ts`,
-  `presets.test.ts`, `config.test.ts` and the e2e test "a visitor can switch to another theme".
+      a visitor theme switch. In Design, under Theme, "Visitors can also switch to" ticks the other themes. The page
+      opens with `look.theme`; a button in each theme's top bar, next to the light and dark switch, goes to the next
+      theme and names it. The other theme shows with its own defaults, first palette and first font pair, its own
+      shell and its own palette switch; the sections stay. The pick is saved in that browser (`pf-theme`) and the
+      pre-paint script puts its colours, type and shape on before the first paint; the shell (top bar, footer,
+      dock) swaps when the page's script starts, and the sections are drawn again with it (their entrance replays).
+      In the builder preview a visitor's theme pick stays through other edits. Own colours stay on the page's own theme; part colours work in every theme.
+      A page without the list is unchanged. Proof: `page.test.ts`, `tokens.test.ts`, `theme-switch.test.ts`,
+      `presets.test.ts`, `config.test.ts` and the e2e test "a visitor can switch to another theme".
 - [ ] Visitor theme switch, later: separators and joined sections are drawn for the page's own theme only (every
-  built theme shares them); a switch draws the page again, so a running hero game stops; Classic's corner dock
-  still lists only Classic.
+      built theme shares them); a switch draws the page again, so a running hero game stops; Classic's corner dock
+      still lists only Classic.
 
 ## Gaps found in a read-through (not started; the author picks which to fix)
 
 Size: S small, M medium, L large.
 
 - [ ] Contact form only opens the visitor's mail app (`mailto:`); no way to send without one. (M)
-- [ ] No `sitemap.xml` or `robots.txt` in the built site. (S)
-- [ ] Canonical link and share tags need `site.url`; nothing warns when it is empty. (S)
+- [x] No `sitemap.xml` or `robots.txt` in the built site. (S)
+- [x] Canonical link and share tags need `site.url`; nothing warns when it is empty. (S)
 - [ ] No custom 404 page. (S)
 - [ ] No CV download and no print stylesheet. (M)
-- [ ] The first-run wizard asks only for name and headline. (M)
+- [x] The first-run wizard asks only for name and headline. (M)
 - [ ] The writing section has links only; no posts on the site itself. (L)
 - [ ] `paper` and `studio` theme ids are accepted but show Classic with no warning. (S)
 - [ ] "Not saved: fix the problems" does not point to the field with the problem. (S)

@@ -1,28 +1,42 @@
 'use client';
 import { Fragment, useId } from 'react';
-import { STYLE_OPTIONS, STYLE_PARTS, type PortfolioConfig, type StylePart } from '@portfolioforge/schema';
+import {
+  Chrome,
+  Decor,
+  Look,
+  STYLE_OPTIONS,
+  STYLE_PARTS,
+  type PortfolioConfig,
+  type StylePart
+} from '@portfolioforge/schema';
 import { getTheme, namePlateSvg, namePlateUnknown, PART_COLOR_TARGETS, themes } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
+import { fill, messagesNow, useT } from '../lib/i18n';
 import { applyPreset, PRESETS, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
+import { ThemeCards } from './theme-cards';
 
 type Props = { config: PortfolioConfig; store: Store };
 
-export const PART_LABELS: Record<StylePart, string> = {
-  avatar: 'Avatar shape',
-  avatarRing: 'Avatar ring',
-  button: 'Buttons',
-  buttonHover: 'Button hover',
-  iconHover: 'Icon hover',
-  card: 'Cards',
-  tag: 'Tags',
-  title: 'Section titles',
-  entrance: 'Entrance animation',
-  nodes: 'Grid squares',
-  background: 'Page background',
-  canvas: 'Moving background'
+type Design = ReturnType<typeof useT>['design'];
+// Option lists come from the schema. A new choice there fails the typecheck here until it has a name.
+const separators = (m: Design) =>
+  Object.fromEntries(
+    Chrome.shape.separator.options.map((o) => [o, (m.separators satisfies Record<typeof o, string>)[o]])
+  ) as Record<PortfolioConfig['chrome']['separator'], string>;
+const gridSizes = (m: Design) => {
+  const names: Record<PortfolioConfig['decor']['grid']['size'], string> = { 24: m.small, 32: m.medium, 48: m.large };
+  return Object.fromEntries(
+    Decor.shape.grid.shape.size.options.map(({ value }) => [String(value), `${names[value]} (${value} px)`])
+  );
 };
+
+/** For the top bar (builder.tsx): each name is read when used, so it follows the builder's language. */
+export const PART_LABELS = Object.defineProperties(
+  {},
+  Object.fromEntries(STYLE_PARTS.map((p) => [p, { enumerable: true, get: () => messagesNow().parts[p] }]))
+) as Record<StylePart, string>;
 const optionLabel = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
 /** The parts that can have their own colour (look.colors). */
 const isColorPart = (part: StylePart): part is keyof NonNullable<PortfolioConfig['look']['colors']> & StylePart =>
@@ -57,26 +71,26 @@ export function DesignForm({ config, store }: Props) {
     store.change(`chrome:${key}`, (c) => ({ ...c, chrome: { ...c.chrome, ...patch } }));
   const presets = PRESETS.filter((p) => p.theme === theme.id);
   const unknown = [...new Set(namePlateUnknown(config.profile.name))];
+  const all = useT();
+  const m = all.design;
+  const partLabel = all.parts;
 
   return (
     <div className="pf-form">
-      <h2>Design</h2>
-      <Chips
-        label="Theme"
-        value={theme.id}
-        options={Object.keys(themes)}
-        onChange={(id) => {
-          const next = themes[id as keyof typeof themes];
-          if (next && next.id !== theme.id) store.change(`theme:${id}`, (c) => switchTheme(c, next));
+      <h2>{m.title}</h2>
+      <ThemeCards
+        config={config}
+        onPick={(next) => {
+          if (next.id !== theme.id) store.change(`theme:${next.id}`, (c) => switchTheme(c, next));
         }}
       />
-      <FieldGroup legend="Visitors can also switch to">
+      <FieldGroup legend={m.visitorThemes}>
         {Object.values(themes)
           .filter((t) => t.id !== theme.id)
           .map((t) => (
             <CheckField
               key={t.id}
-              label={`${t.label} theme`}
+              label={fill(m.themeName, { theme: t.label })}
               checked={look.visitorThemes?.includes(t.id) ?? false}
               onChange={(on) =>
                 store.change('look:visitorThemes', (c) => {
@@ -91,7 +105,7 @@ export function DesignForm({ config, store }: Props) {
           ))}
       </FieldGroup>
       {presets.length > 0 && (
-        <FieldGroup legend="Ready-made looks">
+        <FieldGroup legend={m.presets}>
           <div className="pf-chips">
             {presets.map((p) => (
               <button
@@ -106,7 +120,7 @@ export function DesignForm({ config, store }: Props) {
           </div>
         </FieldGroup>
       )}
-      <FieldGroup legend="Colours">
+      <FieldGroup legend={m.colours}>
         <div className="pf-swatches">
           {theme.palettes.map((p) => (
             <button
@@ -122,7 +136,7 @@ export function DesignForm({ config, store }: Props) {
           ))}
         </div>
         <CheckField
-          label="Own colours"
+          label={m.ownColours}
           checked={typeof look.palette !== 'string'}
           onChange={(on) =>
             setLook('palette', {
@@ -135,7 +149,7 @@ export function DesignForm({ config, store }: Props) {
         {typeof look.palette !== 'string' && (
           <div className="pf-color-row">
             <ColorField
-              label="Page tint"
+              label={m.pageTint}
               value={look.palette.base}
               onChange={(base) =>
                 setLook('palette-base', {
@@ -144,7 +158,7 @@ export function DesignForm({ config, store }: Props) {
               }
             />
             <ColorField
-              label="Accent"
+              label={m.accent}
               value={look.palette.accent}
               onChange={(accent) =>
                 setLook('palette-accent', {
@@ -155,66 +169,66 @@ export function DesignForm({ config, store }: Props) {
           </div>
         )}
         <Choice
-          label="Mode"
+          label={m.mode}
           value={look.mode}
-          options={{ system: 'Follow the device', light: 'Light', dark: 'Dark' }}
+          options={{ system: m.modeSystem, light: m.modeLight, dark: m.modeDark }}
           onChange={(mode) => setLook('mode', { mode })}
         />
       </FieldGroup>
-      <FieldGroup legend="Text">
+      <FieldGroup legend={m.text}>
         <Choice
-          label="Font"
+          label={m.font}
           value={look.fonts}
           options={Object.fromEntries(theme.fonts.map((f) => [f.id, f.label]))}
           onChange={(fonts) => setLook('fonts', { fonts })}
         />
         <Choice
-          label="Page width"
+          label={m.pageWidth}
           value={look.width}
-          options={{ narrow: 'Narrow', standard: 'Standard', wide: 'Wide' }}
+          options={{ narrow: m.narrow, standard: m.standard, wide: m.wide }}
           onChange={(width) => setLook('width', { width })}
         />
         {theme.id === 'forge' && (
           <div className="pf-field">
-            <span className="pf-label">Name plate</span>
+            <span className="pf-label">{m.namePlate}</span>
             {/* The field is a grid: the div keeps the button at its own width. */}
             <div>
               <button
                 type="button"
                 className="pf-button"
-                aria-label="Download SVG: name plate"
+                aria-label={fill(m.downloadSvgOf, { name: m.namePlateFile })}
                 onClick={() => downloadSvg('name-plate', namePlateSvg(config.profile.name, colorsNow(config)))}
               >
-                Download SVG
+                {m.downloadSvg}
               </button>
             </div>
-            {unknown.length > 0 && <p className="pf-field-hint">Drawn as a box in the file: {unknown.join(' ')}</p>}
+            {unknown.length > 0 && <p className="pf-field-hint">{fill(m.drawnAsBox, { chars: unknown.join(' ') })}</p>}
           </div>
         )}
       </FieldGroup>
-      <FieldGroup legend="Shape and motion">
+      <FieldGroup legend={m.shapeAndMotion}>
         <Chips
-          label="Corners"
+          label={m.corners}
           value={look.radius}
-          options={['sharp', 'soft', 'round', 'pill']}
+          options={Look.shape.radius.options}
           onChange={(radius) => setLook('radius', { radius: radius as PortfolioConfig['look']['radius'] })}
         />
         <Chips
-          label="Spacing"
+          label={m.spacing}
           value={look.density}
-          options={['compact', 'comfortable', 'airy']}
+          options={Look.shape.density.options}
           onChange={(density) => setLook('density', { density: density as PortfolioConfig['look']['density'] })}
         />
         <Chips
-          label="Motion"
+          label={m.motion}
           value={look.motion}
-          options={['none', 'subtle', 'lively']}
+          options={Look.shape.motion.options}
           onChange={(motion) => setLook('motion', { motion: motion as PortfolioConfig['look']['motion'] })}
         />
         <Chips
-          label="Cursor effect"
+          label={m.cursor}
           value={decor.pointer.variant}
-          options={['none', 'spotlight', 'crosshair', 'magnetic', 'trail']}
+          options={Decor.shape.pointer.shape.variant.options}
           onChange={(variant) =>
             store.change('pointer', (c) => ({
               ...c,
@@ -226,25 +240,30 @@ export function DesignForm({ config, store }: Props) {
           }
         />
       </FieldGroup>
-      <FieldGroup legend="Parts">
+      <FieldGroup legend={m.parts}>
         {STYLE_PARTS.map((part) => (
           <Fragment key={part}>
             <Chips
               part={part}
-              label={PART_LABELS[part]}
-              value={look.style?.[part] ?? STYLE_OPTIONS[part][0]}
-              options={STYLE_OPTIONS[part]}
+              label={partLabel[part]}
+              // The mode switch unset is the theme's own (Terminal and Forge: instant), so it has its own chip.
+              value={look.style?.[part] ?? (part === 'modeSwitch' ? '' : STYLE_OPTIONS[part][0])}
+              options={part === 'modeSwitch' ? ['', ...STYLE_OPTIONS[part]] : STYLE_OPTIONS[part]}
+              names={{ '': m.themeDefault }}
               onChange={(v) =>
-                store.change(`style:${part}`, (c) => ({
-                  ...c,
-                  look: { ...c.look, style: { ...c.look.style, [part]: v } }
-                }))
+                store.change(`style:${part}`, (c) => {
+                  const look = { ...c.look, style: { ...c.look.style, [part]: v } };
+                  // "Theme default" removes the key, and an empty block with it.
+                  if (!v) delete look.style[part];
+                  if (!Object.keys(look.style).length) delete (look as Partial<typeof look>).style;
+                  return { ...c, look };
+                })
               }
             />
             {isColorPart(part) && colorShows(part, config) && (
               <>
                 <CheckField
-                  label={`${PART_LABELS[part]}: own colour`}
+                  label={fill(m.ownColour, { part: partLabel[part] })}
                   checked={Boolean(look.colors?.[part])}
                   onChange={(on) =>
                     store.change(`colors:${part}`, (c) => {
@@ -259,7 +278,7 @@ export function DesignForm({ config, store }: Props) {
                 />
                 {look.colors?.[part] && (
                   <ColorField
-                    label={`${PART_LABELS[part]}: colour`}
+                    label={fill(m.colour, { part: partLabel[part] })}
                     value={look.colors[part]}
                     onChange={(v) =>
                       store.change(`colors:${part}`, (c) => ({
@@ -274,25 +293,25 @@ export function DesignForm({ config, store }: Props) {
           </Fragment>
         ))}
       </FieldGroup>
-      <FieldGroup legend="Grid lines">
+      <FieldGroup legend={m.grid}>
         <Choice
-          label="Pattern"
+          label={m.pattern}
           value={decor.grid.variant === 'dots' || decor.grid.variant === 'lines' ? decor.grid.variant : 'none'}
-          options={{ none: 'None', lines: 'Lines', dots: 'Dots' }}
+          options={{ none: all.none, lines: m.lines, dots: m.dots }}
           onChange={(variant) => setGrid('variant', { variant })}
         />
         {decor.grid.variant !== 'none' && (
           <>
             <Choice
-              label="Cell size"
+              label={m.cellSize}
               value={String(decor.grid.size)}
-              options={{ '24': 'Small (24 px)', '32': 'Medium (32 px)', '48': 'Large (48 px)' }}
+              options={gridSizes(m)}
               onChange={(s) => setGrid('size', { size: Number(s) as 24 | 32 | 48 })}
             />
             <TextField
-              label="Strength"
+              label={m.strength}
               type="number"
-              hint="0 to 100"
+              hint={m.strengthHint}
               value={String(decor.grid.intensity)}
               onChange={(t) =>
                 setGrid('intensity', { intensity: Math.min(100, Math.max(0, Math.round(Number(t) || 0))) })
@@ -301,9 +320,9 @@ export function DesignForm({ config, store }: Props) {
           </>
         )}
       </FieldGroup>
-      <FieldGroup legend="Frame">
+      <FieldGroup legend={m.frame}>
         <CheckField
-          label="Side rails"
+          label={m.rails}
           checked={decor.frame.variant === 'rails'}
           onChange={(on) =>
             store.change('frame', (c) => ({
@@ -313,13 +332,13 @@ export function DesignForm({ config, store }: Props) {
           }
         />
         <Choice
-          label="Between sections"
+          label={m.between}
           value={chrome.separator}
-          options={{ hatch: 'Stripes', line: 'Line', dotted: 'Dotted line', ruler: 'Ruler', none: 'Space only' }}
+          options={separators(m)}
           onChange={(separator) => setChrome('separator', { separator })}
         />
         <CheckField
-          label="Footer"
+          label={m.footer}
           checked={chrome.footer !== 'none'}
           onChange={(on) => setChrome('footer', { footer: on ? 'line' : 'none' })}
         />
@@ -360,12 +379,15 @@ function Chips({
   label,
   value,
   options,
+  names,
   onChange
 }: {
   part?: StylePart;
   label: string;
   value: string;
   options: readonly string[];
+  /** Labels for options that are not a schema value (the empty "unset" one). */
+  names?: Record<string, string>;
   onChange: (v: string) => void;
 }) {
   const id = useId();
@@ -377,7 +399,7 @@ function Chips({
       <div className="pf-chips">
         {options.map((o) => (
           <button key={o} type="button" className="pf-chip" aria-pressed={value === o} onClick={() => onChange(o)}>
-            {optionLabel(o)}
+            {names?.[o] ?? optionLabel(o)}
           </button>
         ))}
       </div>

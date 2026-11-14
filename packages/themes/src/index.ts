@@ -9,6 +9,7 @@ export * from './part-colors';
 export * from './svg-file';
 export { namePlateSvg, namePlateUnknown } from './forge/name-plate';
 export * from './types';
+export * from './shell-strings';
 
 /** Add a theme: create its file and add one line here. */
 export const themes: Partial<Record<ThemeId, Theme>> = { classic, terminal, forge };

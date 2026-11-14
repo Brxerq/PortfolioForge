@@ -3,11 +3,46 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { BUILTIN_GROUPS, BUILTINS, builtinSvg } from '@portfolioforge/engine';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
+import { fill, messagesNow, useT } from '../lib/i18n';
 import { forUpload, type Limits } from '../lib/image';
 import { uploadImage } from '../lib/site-api';
 import { useBuilder } from '../lib/store';
+import { Hint } from './said';
+import './picture-field.css';
 
 const words = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
+type Found = { type: string; data: string; width: number; height: number };
+
+/** Asks the builder's server for a site's own icon. Nothing is saved yet. */
+async function getLogo(domain: string): Promise<{ ok: true; found: Found } | { ok: false; message: string }> {
+  try {
+    const res = await fetch('/api/logo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ domain }),
+      cache: 'no-store'
+    });
+    const body = (await res.json()) as Found & { error?: string };
+    if (res.ok) return { ok: true, found: body };
+    const none = [404, 422, 502].includes(res.status);
+    const t = messagesNow().picture;
+    return { ok: false, message: `${body.error ?? t.noLogo}.${none ? t.pickBuiltin : ''}` };
+  } catch {
+    return { ok: false, message: messagesNow().picture.logoOffline };
+  }
+}
+
+/**
+ * An upload's name in the list: its alt text; a decorative one by the field it is in ("Favicon (decorative)"),
+ * or as a decorative picture elsewhere; the id's start keeps two apart.
+ */
+export function uploadName(meta: { alt: string; decorative: boolean } | undefined, field: string, id: string) {
+  if (meta?.alt.trim()) return meta.alt;
+  const t = messagesNow().picture;
+  if (meta?.decorative) return field ? fill(t.decorativeIn, { field }) : fill(t.decorative, { id: id.slice(0, 6) });
+  return fill(t.noDescription, { id: id.slice(0, 6) });
+}
 
 /** Choose a built-in picture, reuse an upload, or upload a new one. An upload needs alt text or "Decorative". */
 export function PictureField({
@@ -16,6 +51,7 @@ export function PictureField({
   required,
   uploadsOnly = false,
   limits,
+  logo = false,
   onChange
 }: {
   label: string;
@@ -25,14 +61,25 @@ export function PictureField({
   uploadsOnly?: boolean;
   /** Size and format, for files other programs read: a tab icon is a small PNG, a share image a JPEG. */
   limits?: Limits;
+  /** Offer "Get logo": a company's own icon from its website (logo fields of section items). */
+  logo?: boolean;
   onChange: (v: unknown) => void;
 }) {
   const [snap, store] = useBuilder();
+  const all = useT();
+  const t = all.picture;
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [fresh, setFresh] = useState('');
   const box = useRef<HTMLDivElement>(null);
   const fileId = useId();
+  const [domain, setDomain] = useState('');
+  const [found, setFound] = useState<Found | null>(null);
+  const [logoAlt, setLogoAlt] = useState('');
+  const [logoDecorative, setLogoDecorative] = useState(false);
+  const [logoNote, setLogoNote] = useState('');
+  const [looking, setLooking] = useState(false);
+  const getButton = useRef<HTMLButtonElement>(null);
   const assets = snap.history.config.assets;
   const current = value?.asset ?? '';
   const meta = assets[current];
@@ -45,8 +92,14 @@ export function PictureField({
     if (fresh && fresh === current) box.current?.querySelector<HTMLInputElement>('.pf-picture-meta input')?.focus();
   }, [fresh, current]);
 
-  const upload = async (file: File | undefined) => {
-    if (!file) return;
+  // A logo was found: its alt text comes next.
+  useEffect(() => {
+    if (found) box.current?.querySelector<HTMLInputElement>('.pf-logo .pf-picture-meta input')?.focus();
+  }, [found]);
+
+  /** `words`: alt text already written for it (a logo is accepted only with them). */
+  const upload = async (file: File | undefined, words?: { alt: string; decorative: boolean }) => {
+    if (!file) return false;
     setBusy(true);
     setProblem('');
     try {
@@ -55,15 +108,42 @@ export function PictureField({
       const { path, width, height, bytes } = sent.upload;
       const id = path.replace(/^uploads\//, '').replace(/\.\w+$/, '');
       // The same picture twice keeps the words already written for it.
-      store.stage(id, assets[id] ?? { path, width, height, bytes, alt: '', decorative: false });
+      store.stage(id, { ...(assets[id] ?? { path, width, height, bytes, alt: '', decorative: false }), ...words });
       onChange({ asset: id });
-      setFresh(id);
+      if (!words) setFresh(id);
+      return true;
     } catch (e) {
-      setProblem(e instanceof Error ? e.message : 'The picture could not be added');
+      setProblem(e instanceof Error ? e.message : t.notAdded);
+      return false;
     } finally {
       setBusy(false);
     }
   };
+
+  const look = async () => {
+    setLooking(true);
+    setLogoNote('');
+    setFound(null);
+    const got = await getLogo(domain);
+    setLooking(false);
+    if (got.ok) {
+      setFound(got.found);
+      setLogoAlt('');
+      setLogoDecorative(false);
+    } else setLogoNote(got.message);
+  };
+
+  const acceptLogo = async () => {
+    if (!found) return;
+    const bytes = Uint8Array.from(atob(found.data), (c) => c.charCodeAt(0));
+    const file = new File([bytes], `logo.${found.type.split('/')[1]}`, { type: found.type });
+    if (await upload(file, { alt: logoAlt.trim(), decorative: logoDecorative })) closeFound();
+  };
+  const closeFound = () => {
+    setFound(null);
+    getButton.current?.focus();
+  };
+  const logoReady = logoAlt.trim() !== '' || logoDecorative;
 
   const patch = (key: string, change: { alt?: string; decorative?: boolean }) =>
     store.change(`asset-${key}-${current}`, (c) => ({
@@ -83,7 +163,7 @@ export function PictureField({
           value={current}
           onChange={(e) => onChange(e.target.value ? { asset: e.target.value } : undefined)}
         >
-          {(!required || uploadsOnly) && <option value="">None</option>}
+          {(!required || uploadsOnly) && <option value="">{all.none}</option>}
           {(uploadsOnly ? [] : BUILTIN_GROUPS).map((group) => (
             <optgroup key={group.label} label={group.label}>
               {group.ids.map((id) => (
@@ -95,14 +175,14 @@ export function PictureField({
           ))}
           {uploads.map((id) => (
             <option key={id} value={id}>
-              Upload: {assets[id]?.alt || id}
+              {fill(t.upload, { name: uploadName(assets[id], id === current ? label : '', id) })}
             </option>
           ))}
         </select>
       </label>
       <div className="pf-upload">
         <label className="pf-button" htmlFor={fileId} aria-disabled={busy}>
-          {busy ? 'Adding…' : 'Upload a picture'}
+          {busy ? t.adding : t.uploadPicture}
         </label>
         <input
           id={fileId}
@@ -116,15 +196,74 @@ export function PictureField({
           }}
         />
       </div>
+      {logo && (
+        <div className="pf-logo" role="group" aria-label={fill(t.fromSite, { label })}>
+          {/* Enter in the domain runs Get logo; a <form> cannot be used here, the editor may sit in one. */}
+          <div
+            className="pf-logo-domain"
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || looking || !domain.trim()) return;
+              e.preventDefault();
+              void look();
+            }}
+          >
+            <TextField
+              label={t.domain}
+              dir="ltr"
+              hint={<Hint text={t.domainHint} />}
+              value={domain}
+              onChange={setDomain}
+            />
+          </div>
+          <button
+            ref={getButton}
+            type="button"
+            className="pf-button"
+            disabled={looking || !domain.trim()}
+            onClick={() => void look()}
+          >
+            {looking ? t.looking : t.getLogo}
+          </button>
+          {found && (
+            <div className="pf-picture-meta">
+              <img
+                src={`data:${found.type};base64,${found.data}`}
+                alt={t.logoFound}
+                width={64}
+                height={Math.max(1, Math.round((64 * found.height) / found.width))}
+              />
+              <TextField label={t.logoAlt} hint={t.logoAltHint} value={logoAlt} onChange={setLogoAlt} />
+              <CheckField label={t.decorativeLogo} checked={logoDecorative} onChange={setLogoDecorative} />
+              <div className="pf-logo-actions">
+                <button
+                  type="button"
+                  className="pf-button"
+                  disabled={!logoReady || busy}
+                  onClick={() => void acceptLogo()}
+                >
+                  {busy ? t.adding : t.useLogo}
+                </button>
+                <button type="button" className="pf-button" onClick={closeFound}>
+                  {t.discard}
+                </button>
+              </div>
+            </div>
+          )}
+          {/* Always in the page, so screen readers announce what is written into it. */}
+          <p className="pf-field-error" role="alert">
+            {logoNote}
+          </p>
+        </div>
+      )}
       {builtin && (
         <div className="pf-upload">
           <button
             type="button"
             className="pf-button"
-            aria-label={`Download SVG: ${words(builtin)}`}
+            aria-label={fill(all.design.downloadSvgOf, { name: words(builtin) })}
             onClick={() => downloadSvg(builtin, builtinSvg(builtin, colorsNow(snap.history.config), words(builtin)))}
           >
-            Download SVG
+            {all.design.downloadSvg}
           </button>
         </div>
       )}
@@ -141,15 +280,18 @@ export function PictureField({
             width={64}
             height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
           />
-          <TextField
-            label="Alt text"
-            hint="Say what the picture shows."
-            value={meta.alt}
-            error={altError}
-            onChange={(alt) => patch('alt', { alt })}
-          />
+          {/* A decorative picture is skipped by screen readers: it needs no words. */}
+          {!meta.decorative && (
+            <TextField
+              label={t.alt}
+              hint={t.altHint}
+              value={meta.alt}
+              error={altError}
+              onChange={(alt) => patch('alt', { alt })}
+            />
+          )}
           <CheckField
-            label="Decorative"
+            label={t.decorativeBox}
             checked={meta.decorative === true}
             onChange={(decorative) => patch('decorative', { decorative })}
           />

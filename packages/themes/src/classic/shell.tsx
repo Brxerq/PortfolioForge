@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { StringsContext } from './strings';
 import { CanvasFx } from './canvas-fx';
 import Footer from './footer';
 import { useSyncDark } from './mode';
@@ -17,17 +18,7 @@ const NAV_KINDS: SectionKind[] = ['experience', 'projects', 'open-source', 'cont
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
 
 /** The Classic page around the sections: top bar, guide rails, framed column, footer and the scoreboard dock. */
-export function ClassicShell({
-  name,
-  avatar,
-  socials,
-  sections,
-  rails,
-  footer,
-  dock,
-  skipLabel,
-  children
-}: ShellProps) {
+export function ClassicShell({ name, avatar, socials, sections, rails, footer, dock, strings, children }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
   useSyncDark();
   // Runs again when the builder adds, removes or moves a section.
@@ -39,42 +30,44 @@ export function ClassicShell({
   const links = (kinds: (kind: SectionKind) => boolean) => sections.filter((s) => kinds(s.kind));
 
   return (
-    <TooltipProvider delayDuration={200}>
-      <div data-classic className="group/layout relative isolate min-h-screen bg-background text-foreground">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
-        >
-          {skipLabel}
-        </a>
-        <TopNav
-          avatar={avatar}
-          pageLinks={links((k) => NAV_KINDS.includes(k)).map((s) => ({ name: s.title, path: `#${s.id}` }))}
-          menu={{
-            socials,
-            sections: links((k) => !UNTITLED.includes(k)).map((s) => ({
-              title: s.title,
-              href: `#${s.id}`,
-              kind: s.kind
-            }))
-          }}
-        />
-        <main id="main" tabIndex={-1} className="max-w-[100vw] overflow-x-clip px-2 outline-none">
-          <div ref={root} className="relative [--separator-height:2rem]">
-            {rails ? (
-              <>
-                <div className="guide-rails" aria-hidden />
-                <div className="guide-rails guide-rails-top" aria-hidden />
-              </>
-            ) : null}
-            <div className="site-frame mx-auto md:max-w-[var(--content-width,48rem)]">{children}</div>
-          </div>
-        </main>
-        {footer ? <Footer name={name} socials={socials} /> : null}
-        {dock ? <ScoreboardDock /> : null}
-        <CanvasFx />
-        <PointerFx />
-      </div>
-    </TooltipProvider>
+    <StringsContext.Provider value={strings}>
+      <TooltipProvider delayDuration={200}>
+        <div data-classic className="group/layout relative isolate min-h-screen bg-background text-foreground">
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
+          >
+            {strings.skipToContent}
+          </a>
+          <TopNav
+            avatar={avatar}
+            pageLinks={links((k) => NAV_KINDS.includes(k)).map((s) => ({ name: s.title, path: `#${s.id}` }))}
+            menu={{
+              socials,
+              sections: links((k) => !UNTITLED.includes(k)).map((s) => ({
+                title: s.title,
+                href: `#${s.id}`,
+                kind: s.kind
+              }))
+            }}
+          />
+          <main id="main" tabIndex={-1} className="max-w-[100vw] overflow-x-clip px-2 outline-none">
+            <div ref={root} className="relative [--separator-height:2rem]">
+              {rails ? (
+                <>
+                  <div className="guide-rails" aria-hidden />
+                  <div className="guide-rails guide-rails-top" aria-hidden />
+                </>
+              ) : null}
+              <div className="site-frame mx-auto md:max-w-[var(--content-width,48rem)]">{children}</div>
+            </div>
+          </main>
+          {footer ? <Footer name={name} socials={socials} /> : null}
+          {dock ? <ScoreboardDock /> : null}
+          <CanvasFx />
+          <PointerFx />
+        </div>
+      </TooltipProvider>
+    </StringsContext.Provider>
   );
 }

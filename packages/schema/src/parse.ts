@@ -36,6 +36,8 @@ export function migrate(raw: unknown): unknown {
   // v9 only adds the optional look.colors block (look.colors.canvas).
   // v10 only adds look.colors.avatarRing, button, tag and title.
   // v11 only adds the optional look.visitorThemes list (themes a visitor may switch to).
+  // v12 only adds the optional hero content `games` (up to 4 game ids, shown as tabs).
+  // v13 only adds the optional look.style.modeSwitch (how the light and dark switch reveals the new mode).
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };

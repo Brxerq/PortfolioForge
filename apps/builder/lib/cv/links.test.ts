@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { Profile } from '@portfolioforge/schema';
+import { cvLinks } from './links';
+
+describe('cvLinks', () => {
+  it('finds the email, the first profile page of each kind and the site the CV labels', () => {
+    const text = `Hassaan - hassaan@example.com
+https://www.linkedin.com/company/acme-labs | linkedin.com/in/example/ | https://github.com/example/pulse-board
+github.com/example
+Projects: https://pulse.example.com
+Website: https://example.com/hassaan.
+Reach me at office@example.com`;
+    expect(cvLinks(text)).toEqual([
+      { kind: 'email', handle: 'hassaan@example.com', href: 'mailto:hassaan@example.com' },
+      { kind: 'linkedin', handle: 'example', href: 'https://linkedin.com/in/example' },
+      { kind: 'github', handle: 'example', href: 'https://github.com/example' },
+      { kind: 'website', handle: 'example.com/hassaan', href: 'https://example.com/hassaan' }
+    ]);
+  });
+
+  it('keeps each different profile page of one kind, once each, so the fill can see the CV has two', () => {
+    const text =
+      'linkedin.com/in/example https://www.linkedin.com/in/Example linkedin.com/in/other a@example.com b@example.com';
+    expect(cvLinks(text)).toEqual([
+      { kind: 'email', handle: 'a@example.com', href: 'mailto:a@example.com' },
+      { kind: 'linkedin', handle: 'example', href: 'https://linkedin.com/in/example' },
+      { kind: 'linkedin', handle: 'other', href: 'https://linkedin.com/in/other' }
+    ]);
+  });
+
+  it('one site written two ways is one link: www., a trailing slash or the case', () => {
+    const text = `Website: https://www.example.com/me/
+Portfolio: https://example.com/Me
+github.com/example https://www.github.com/Example/`;
+    expect(cvLinks(text)).toEqual([
+      { kind: 'website', handle: 'www.example.com/me', href: 'https://www.example.com/me' },
+      { kind: 'github', handle: 'example', href: 'https://github.com/example' }
+    ]);
+    // An http:// link is never taken, so it cannot make a second one either.
+    expect(cvLinks('Website: https://example.com\nBlog: http://example.com')).toHaveLength(1);
+  });
+
+  it('an unlabelled site, an http link and a repo or company page are not the person own', () => {
+    expect(cvLinks('Built https://pulse.example.com at https://acme.example.com')).toEqual([]);
+    expect(cvLinks('Website: http://example.com\nhttp://github.com/example')).toEqual([]);
+    expect(cvLinks('https://gitlab.com/example/tool https://www.linkedin.com/company/acme-labs')).toEqual([]);
+  });
+
+  it('a word with a dot is not a link, and a link the profile does not take is left out', () => {
+    expect(cvLinks('Node.js, Vue.js and React.')).toEqual([]);
+    expect(cvLinks(`Website: https://example.com/${'x'.repeat(2100)}\nWebsite: https://example.com/ok`)).toEqual([
+      { kind: 'website', handle: 'example.com/ok', href: 'https://example.com/ok' }
+    ]);
+    expect(Profile.shape.socials.safeParse(cvLinks('github.com/example Site: https://example.com')).success).toBe(true);
+  });
+});

@@ -1,6 +1,7 @@
 import { parseConfig, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 
-export type SiteResult = { ok: true; config: PortfolioConfig } | { ok: false; message: string };
+/** `none`: there is no saved site yet (the only failure that is safe to save over). */
+export type SiteResult = { ok: true; config: PortfolioConfig } | { ok: false; message: string; none?: boolean };
 
 const FAIL = 'The builder could not reach the site folder. Run it on your own computer with pnpm dev:builder.';
 
@@ -19,7 +20,7 @@ async function reply(res: Response): Promise<SiteResult> {
     const first = body.issues[0]!;
     return { ok: false, message: `${first.path}: ${first.message}` };
   }
-  return { ok: false, message: body.error ?? FAIL };
+  return { ok: false, message: body.error ?? FAIL, none: res.status === 404 };
 }
 
 const call = async (init?: RequestInit): Promise<SiteResult> => {

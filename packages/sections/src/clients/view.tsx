@@ -1,9 +1,17 @@
 'use client';
 import { useState } from 'react';
 import { cn, GLOBE_SIZE, Panel, PanelHeading, useGlobe } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
+import { fill } from '../fill';
 import type { ClientsContent } from './schema';
 
-export function ClientsView({ id, title, home, places }: ClientsContent & { id: string; title: string }) {
+export function ClientsView({
+  id,
+  title,
+  home,
+  places,
+  t
+}: ClientsContent & { id: string; title: string; t: SectionStrings }) {
   const { canvas, aim } = useGlobe(home, places);
   const [active, setActive] = useState<number | null>(null);
 
@@ -16,7 +24,11 @@ export function ClientsView({ id, title, home, places }: ClientsContent & { id: 
 
   return (
     <Panel>
-      <PanelHeading id={id} title={title} sup={`${places.length} places`} />
+      <PanelHeading
+        id={id}
+        title={title}
+        sup={fill(places.length === 1 ? t.placesOne : t.places, { count: places.length })}
+      />
 
       <div className="grid sm:grid-cols-[16rem_1fr]">
         <figure className="flex flex-col items-center justify-center gap-3 border-b border-line p-6 sm:border-r sm:border-b-0">
@@ -25,7 +37,7 @@ export function ClientsView({ id, title, home, places }: ClientsContent & { id: 
             width={GLOBE_SIZE}
             height={GLOBE_SIZE}
             role="img"
-            aria-label={`Dotted globe. A pin marks each of my ${places.length} client places. ${home.label} is amber.`}
+            aria-label={fill(places.length === 1 ? t.globeOne : t.globe, { count: places.length, home: home.label })}
             className="aspect-square w-48 [image-rendering:pixelated]"
             data-globe
           />
@@ -33,15 +45,16 @@ export function ClientsView({ id, title, home, places }: ClientsContent & { id: 
             className="min-h-[2.5rem] text-center text-xs text-pretty text-muted-foreground"
             aria-live="polite"
           >
-            {chosen ? chosen.description : `Based in ${home.label}. Pick a place to see the work there.`}
+            {chosen ? chosen.description : fill(t.basedIn, { home: home.label })}
           </figcaption>
         </figure>
 
         {/* The rows share the height of the globe column, so the list ends where the globe does. */}
-        <ol className="grid auto-rows-fr grid-cols-2" aria-label="Where my clients are">
+        <ol className="grid auto-rows-fr grid-cols-2" aria-label={t.clientPlaces}>
           {places.map((c, i) => (
             <li
               key={c.name}
+              data-pf-item={i}
               className="border-b border-line [&:nth-child(odd)]:border-r [&:nth-last-child(-n+2)]:border-b-0"
             >
               <button

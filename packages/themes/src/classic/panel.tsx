@@ -33,7 +33,7 @@ function PanelTitleSup({ className, ...props }: React.ComponentProps<'sup'>) {
   return (
     <sup
       className={cn(
-        'top-[-0.4em] ml-1 text-sm sm:top-[-0.75em] font-medium tracking-normal text-muted-foreground',
+        'top-[-0.4em] ms-1 text-sm sm:top-[-0.75em] font-medium tracking-normal text-muted-foreground',
         className
       )}
       {...props}

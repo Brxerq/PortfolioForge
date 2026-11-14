@@ -3,3 +3,6 @@ packages:
   - packages/*
 minimumReleaseAgeExclude:
   - prettier@3.10.0
+# pdf.js wants it to draw pages; the builder reads text only.
+ignoredOptionalDependencies:
+  - '@napi-rs/canvas'

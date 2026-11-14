@@ -52,8 +52,8 @@ describe('look.visitorThemes', () => {
     const c = offer('terminal');
     c.look.palette = { kind: 'custom', base: '#112233', accent: '#ff8800' };
     c.look.style = { card: 'glass' };
-    const { lang, 'data-visitor-looks': map, ...own } = htmlAttributes(c) as Record<string, string>;
-    expect(lang).toBe('en');
+    const { lang, dir, 'data-visitor-looks': map, ...own } = htmlAttributes(c) as Record<string, string>;
+    expect([lang, dir]).toEqual(['en', 'ltr']);
     const looks = JSON.parse(map!) as Record<string, Record<string, string>>;
     expect(Object.keys(looks)).toEqual(['classic', 'terminal']);
     expect(looks.classic).toEqual(own);
@@ -181,5 +181,24 @@ describe('htmlAttributes', () => {
     expect(attrs['data-avatar-ring']).toBe('dashed');
     expect(attrs['data-avatar']).toBe('circle');
     expect(attrs['data-button-hover']).toBe('sheen');
+  });
+});
+
+describe('look.style.modeSwitch on <html>', () => {
+  const withSwitch = (theme: PortfolioConfig['look']['theme'], modeSwitch?: 'lens' | 'circle') => {
+    const c = structuredClone(demoConfig);
+    c.look.theme = theme;
+    c.look.style = { ...c.look.style, modeSwitch };
+    if (!modeSwitch) delete c.look.style.modeSwitch;
+    return htmlAttributes(c) as Record<string, string>;
+  };
+  // Unset leaves each theme its own switch (Classic: lens, Terminal and Forge: instant).
+  it.each(['classic', 'terminal', 'forge'] as const)('%s: unset writes no data-mode-switch', (theme) => {
+    expect(withSwitch(theme)).not.toHaveProperty('data-mode-switch');
+    // Every other part is still always set.
+    expect(withSwitch(theme)).toHaveProperty('data-card');
+  });
+  it.each(['lens', 'circle'] as const)('terminal: an explicit %s is written', (modeSwitch) => {
+    expect(withSwitch('terminal', modeSwitch)['data-mode-switch']).toBe(modeSwitch);
   });
 });

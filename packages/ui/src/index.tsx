@@ -6,11 +6,13 @@ type FieldProps = {
   value: string;
   onChange: (value: string) => void;
   error?: string | undefined;
-  hint?: string;
+  hint?: ReactNode;
   type?: 'text' | 'email' | 'url' | 'number';
   required?: boolean;
   multiline?: boolean;
   maxLength?: number;
+  /** `ltr` for text that reads left to right in every language: links, emails, language tags. */
+  dir?: 'ltr';
 };
 
 /** A labelled text input with its hint and error wired to it for screen readers. */
@@ -23,7 +25,8 @@ export function TextField({
   type = 'text',
   required,
   multiline,
-  maxLength
+  maxLength,
+  dir
 }: FieldProps) {
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
@@ -32,6 +35,7 @@ export function TextField({
     value,
     required,
     maxLength,
+    dir,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy,
     onChange: (e: { target: { value: string } }) => onChange(e.target.value)

@@ -11,9 +11,9 @@ export type ToPreview = {
   changed: { key: string; at: number } | null;
 };
 /**
- * Preview to builder. A click picks a section (`id`, empty outside one) and the design part under the pointer
- * (`part`, a PICK_PARTS key); a right-click also asks for the menu at `menu` (pointer position in the preview).
+ * Preview to builder. A click picks a section (`id`, empty outside one), the list item in it (`item`, the index a
+ * variant puts in `data-pf-item`) and the design part under the pointer (`part`, a PICK_PARTS key); a right-click
+ * also asks for the menu at `menu` (pointer position in the preview).
  */
 export type FromPreview =
-  | { type: 'ready' }
-  | { type: 'select'; id: string; part?: string; menu?: { x: number; y: number } };
+  { type: 'ready' } | { type: 'select'; id: string; item?: number; part?: string; menu?: { x: number; y: number } };

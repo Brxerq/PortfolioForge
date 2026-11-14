@@ -6,6 +6,8 @@ coverage
 playwright-report
 test-results
 BUILD_PROMPT.md
+# The builder's default export folder (not packages/export)
+/export/
 # Written by serializeConfig; its exact bytes are part of the round-trip test.
 portfolio.config.json
 # Written by `pnpm gen:schema`; a test compares its exact bytes.

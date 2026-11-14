@@ -2,29 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { closeWizard, fakeSays, noSavedSite, open, preview, showPane } from './helpers';
 
 // The builder starts from apps/site when it has no draft, and all tests share one scratch folder,
 // so every test but the save test sees "no saved site" and starts from the demo.
 test.beforeEach(async ({ page }, info) => {
   if (info.title.startsWith('save to site')) return;
-  await page.route('**/api/site', (route) =>
-    route.request().method() === 'GET' ? route.fulfill({ status: 404, json: { error: 'none' } }) : route.continue()
-  );
+  await noSavedSite(page);
 });
-
-const preview = (page: Page) => page.frameLocator('iframe[title="Preview of your portfolio"]');
-
-async function open(page: Page) {
-  await page.goto('/');
-  await expect(page.getByRole('dialog', { name: 'Start your portfolio' })).toBeVisible();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeAttached();
-}
-
-/** On a phone only one pane shows at a time. */
-async function showPane(page: Page, isMobile: boolean, name: 'Sections' | 'Preview' | 'Edit') {
-  if (isMobile) await page.getByRole('navigation', { name: 'Panels' }).getByRole('button', { name }).click();
-}
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`builder passes axe, ${colorScheme}`, async ({ page }) => {
@@ -32,7 +17,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/');
     const wizard = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(wizard.violations).toEqual([]);
-    await page.getByRole('button', { name: 'Skip' }).click();
+    await closeWizard(page);
     await expect(preview(page).locator('.pf-section').first()).toBeAttached();
     const shell = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(shell.violations).toEqual([]);
@@ -59,6 +44,7 @@ for (const mode of ['light', 'dark'] as const) {
 for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`ready-made look ${preset} applies and passes axe, ${colorScheme}`, async ({ page, isMobile }) => {
+      test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
       await page.emulateMedia({ colorScheme });
       await open(page);
       await showPane(page, isMobile, 'Sections');
@@ -77,14 +63,15 @@ for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
 
 // Each theme: picking it keeps the content, and every palette passes axe in light and dark (one test each:
 // an axe run of the builder and its preview takes several seconds).
-const THEMES: { name: string; palettes: [string, ...string[]] }[] = [
-  { name: 'Terminal', palettes: ['Phosphor', 'Amber', 'Ice', 'Gruvbox', 'Dracula'] },
-  { name: 'Forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] }
+const THEMES: { name: string; id: string; palettes: [string, ...string[]] }[] = [
+  { name: 'Terminal', id: 'terminal', palettes: ['Phosphor', 'Amber', 'Ice', 'Gruvbox', 'Dracula'] },
+  { name: 'Midnight', id: 'forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] }
 ];
-for (const { name, palettes } of THEMES)
+for (const { name, id, palettes } of THEMES)
   for (const palette of palettes)
     for (const colorScheme of ['light', 'dark'] as const) {
       test(`theme ${name} keeps the content and passes axe, ${palette} ${colorScheme}`, async ({ page, isMobile }) => {
+        test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
         await page.emulateMedia({ colorScheme });
@@ -92,9 +79,9 @@ for (const { name, palettes } of THEMES)
         await showPane(page, isMobile, 'Sections');
         await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
         await showPane(page, isMobile, 'Edit');
-        await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name }).click();
+        await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name }).click();
         const html = preview(page).locator('html');
-        await expect(html).toHaveAttribute('data-theme', name.toLowerCase());
+        await expect(html).toHaveAttribute('data-theme', id);
         await expect(html).toHaveAttribute('data-palette', palettes[0].toLowerCase());
         await expect(page.getByRole('group', { name: 'Ready-made looks' })).toHaveCount(0);
         await page.getByLabel('Mode').selectOption(colorScheme);
@@ -103,7 +90,11 @@ for (const { name, palettes } of THEMES)
         await showPane(page, isMobile, 'Preview');
         await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeVisible();
         await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-        const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+        // The theme card thumbnails are aria-hidden and inert; the preview itself is audited here.
+        const result = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .exclude('.pf-theme-thumb iframe')
+          .analyze();
         expect(result.violations).toEqual([]);
         expect(errors).toEqual([]);
       });
@@ -116,7 +107,7 @@ test('Undo steps back from Terminal through the palette and the mode to Classic'
   await showPane(page, isMobile, 'Sections');
   await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
   await showPane(page, isMobile, 'Edit');
-  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Terminal' }).click();
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Terminal' }).click();
   const html = preview(page).locator('html');
   await expect(html).toHaveAttribute('data-theme', 'terminal');
   await page.getByLabel('Mode').selectOption('light');
@@ -142,18 +133,18 @@ test('a part picked in the preview shows in the top bar with Edit and Design', a
   await showPane(page, isMobile, 'Preview');
   await preview(page).locator('#main .pf-btn').first().click();
   const bar = page.getByRole('group', { name: 'Selected: Hero · Buttons' });
-  await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(bar.getByRole('button', { name: 'Edit', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
   await bar.getByRole('button', { name: 'Design all buttons' }).click();
   await expect(bar.getByRole('button', { name: 'Design all buttons' })).toHaveAttribute('aria-pressed', 'true');
   // The Buttons options get focus, so they are in view.
   await expect(page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Classic' })).toBeFocused();
-  await bar.getByRole('button', { name: 'Edit' }).click();
+  await bar.getByRole('button', { name: 'Edit', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
-  await bar.getByRole('button', { name: 'Ask AI' }).click();
-  await expect(page.getByRole('group', { name: 'Ask AI' })).toBeVisible();
-  await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'false');
-  // The bar and the open Ask AI form pass axe.
+  await bar.getByRole('button', { name: 'Edit with AI' }).click();
+  await expect(page.getByRole('group', { name: 'Edit with AI' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Edit', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  // The bar and the open Edit with AI form pass axe.
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   const withBar = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(withBar.violations).toEqual([]);
@@ -161,11 +152,11 @@ test('a part picked in the preview shows in the top bar with Edit and Design', a
   // Right-click: the same two actions in a menu, by keyboard too.
   await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
   const menu = page.getByRole('menu');
-  await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Edit', exact: true })).toBeFocused();
   const withMenu = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(withMenu.violations).toEqual([]);
   await page.keyboard.press('ArrowDown');
-  await expect(menu.getByRole('menuitem', { name: 'Ask AI' })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Edit with AI' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Design all tags' })).toBeFocused();
   await page.keyboard.press('Escape');
@@ -184,7 +175,7 @@ test('a Day/Night pick in the preview stays through other design edits', async (
   const html = preview(page).locator('html');
   await expect(html).toHaveAttribute('data-mode', 'light');
   await showPane(page, isMobile, 'Preview');
-  await preview(page).getByRole('button', { name: 'Toggle color mode' }).first().click();
+  await preview(page).getByRole('button', { name: 'Switch to dark mode' }).first().click();
   await expect(html).toHaveAttribute('data-mode', 'dark');
   await showPane(page, isMobile, 'Edit');
   await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Solid' }).click();
@@ -244,7 +235,7 @@ test('a visitor can switch to another theme and back by keyboard, and the conten
   expect(errors).toEqual([]);
 });
 
-for (const theme of ['Classic', 'Terminal', 'Forge']) {
+for (const theme of ['Classic', 'Terminal', 'Midnight']) {
   test(`theme ${theme}: a design change outlines the parts it changes and scrolls to them`, async ({
     page,
     isMobile
@@ -252,7 +243,7 @@ for (const theme of ['Classic', 'Terminal', 'Forge']) {
     test.skip(isMobile, 'On a phone the Edit pane covers the preview.');
     await open(page);
     await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
-    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: theme, exact: true }).click();
     const marks = preview(page).locator('[data-pf-changed]');
     // The avatar sits at the top: scroll the preview to the bottom, and the change brings it back into view.
     await preview(page)
@@ -271,14 +262,14 @@ for (const theme of ['Classic', 'Terminal', 'Forge']) {
   });
 }
 
-for (const theme of ['Classic', 'Terminal', 'Forge']) {
+for (const theme of ['Classic', 'Terminal', 'Midnight']) {
   test(`theme ${theme}: own part colours reach their parts and keep text readable`, async ({ page, isMobile }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await open(page);
     await showPane(page, isMobile, 'Sections');
     await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
     await showPane(page, isMobile, 'Edit');
-    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: theme, exact: true }).click();
     // A solid ring draws in every theme (a spinning one only in Classic's top bar).
     await page.getByRole('group', { name: 'Avatar ring' }).getByRole('button', { name: 'Solid' }).click();
     // A hard pick: pure yellow is unreadable on a light page and must be moved.
@@ -342,6 +333,7 @@ test('own colours, moving background and cursor effect reach the preview and sti
 });
 
 test('no part of the builder is wider than its pane', async ({ page, isMobile }) => {
+  test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
   test.skip(isMobile, 'Desktop widths only.');
   await open(page);
   await page.getByLabel('Add a section').selectOption({ label: 'Custom section' });
@@ -460,7 +452,10 @@ test('a pixel pack portrait picked as the avatar shows in the preview at once', 
   await expect(avatar).not.toHaveAttribute('src', before!);
 });
 
-test('Download SVG saves the picked built-in picture and the Forge name plate as files', async ({ page, isMobile }) => {
+test('Download SVG saves the picked built-in picture and the Midnight name plate as files', async ({
+  page,
+  isMobile
+}) => {
   await open(page);
   await showPane(page, isMobile, 'Edit');
   // Several picture fields can show the same built-in: this is the avatar's.
@@ -479,7 +474,7 @@ test('Download SVG saves the picked built-in picture and the Forge name plate as
   await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
   await showPane(page, isMobile, 'Edit');
   await expect(page.getByRole('button', { name: 'Download SVG: name plate' })).toHaveCount(0);
-  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Forge' }).click();
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Midnight' }).click();
   const plate = await saved(page.getByRole('button', { name: 'Download SVG: name plate' }));
   expect(plate.name).toBe('name-plate.svg');
   expect(plate.text).toMatch(/^<svg /);
@@ -507,7 +502,10 @@ test('duplicate a section: the copy goes just below and Undo removes it', async 
 test('hide a section from the list', async ({ page, isMobile }) => {
   await open(page);
   await showPane(page, isMobile, 'Sections');
-  await page.getByRole('checkbox', { name: 'Show Hero' }).uncheck();
+  const show = page.getByRole('checkbox', { name: 'Show Hero' });
+  // Large enough for a finger on a phone (WCAG 2.5.8: 24 px).
+  if (isMobile) expect((await show.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  await show.uncheck();
   await expect(preview(page).locator('section[data-kind="hero"]')).toHaveCount(0);
   await page.keyboard.press('Control+Z');
   await expect(preview(page).locator('section[data-kind="hero"]')).toHaveCount(1);
@@ -614,7 +612,8 @@ test('font and width change the page, and the Site step and social links are edi
   await showPane(page, isMobile, 'Sections');
   await page.getByRole('button', { name: 'Site', exact: true }).click();
   await page.getByLabel('Title').first().fill('My new site');
-  await expect(page.getByRole('status')).toHaveText('Saved');
+  // The Site step has status lines of its own (Make with AI): the save line is the top bar's.
+  await expect(page.getByRole('banner').getByRole('status')).toHaveText('Saved');
   // The site icon must be a file, so built-in pictures are not offered.
   await expect(page.getByLabel('Favicon').getByRole('option', { name: 'Pixel dev' })).toHaveCount(0);
 
@@ -714,15 +713,19 @@ for (const g of GAME_PLAY) {
       await game.getByRole('button', { name: 'Tile 1, hidden' }).click();
       await game.getByRole('button', { name: /^Tile 2, / }).click();
       await expect(game.getByText('Moves 1')).toBeVisible();
+      // Tiles a finger can hit on a phone.
+      const tile = (await game.locator('.pf-game-tile').first().boundingBox())!;
+      if (isMobile) expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
     } else {
-      const area = game.getByRole('img', { name: `${g.label}, play area` });
+      const area = game.getByRole('application', { name: `${g.label}, play area` });
       await area.focus();
       for (const key of g.keys) await page.keyboard.press(key);
       await expect(area).toBeFocused();
     }
-    if (g.id === 'football') {
-      // The pad buttons work by keyboard too: Enter on a focused button runs one step.
+    if (g.id === 'football' && isMobile) {
+      // The pad (touch screens only) works by keyboard too: Enter on a focused button runs one step.
       const right = game.getByRole('button', { name: 'Run right' });
+      expect((await right.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await right.focus();
       await page.keyboard.press('Enter');
       await expect(right).toBeFocused();
@@ -743,6 +746,8 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   const football = preview(page).getByRole('group', { name: 'Pixel football', exact: true });
   await expect(football.getByText('Motion is off, so this game does not run.')).toBeVisible();
   await expect(football.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  // A game that cannot run offers no Sound switch.
+  await expect(football.getByRole('button', { name: 'Sound' })).toHaveCount(0);
   await showPane(page, isMobile, 'Edit');
   await page.getByLabel('Game').selectOption('pairs');
   await showPane(page, isMobile, 'Preview');
@@ -756,14 +761,8 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   await expect(preview(page).locator('.pf-game')).toHaveCount(0);
 });
 
-test('Ask AI on a section: send, see the preview, Apply, Undo', async ({ page, isMobile }) => {
-  // No provider is called: the builder's own route is answered here.
-  const sent: { key?: string; body?: unknown } = {};
-  await page.route('**/api/ai', async (route) => {
-    sent.key = route.request().headers()['x-ai-key'];
-    sent.body = route.request().postDataJSON();
-    await route.fulfill({ json: { result: { items: [{ name: 'Forge welding', group: 'Craft' }] } } });
-  });
+/** Opens "Edit with AI" on the Stack (skills) section. */
+async function askAiOnStack(page: Page, isMobile: boolean) {
   await open(page);
   await showPane(page, isMobile, 'Sections');
   await page
@@ -771,40 +770,289 @@ test('Ask AI on a section: send, see the preview, Apply, Undo', async ({ page, i
     .getByRole('button', { name: 'Stack', exact: true })
     .click();
   await expect(page.getByRole('heading', { level: 2, name: 'Stack' })).toBeVisible();
-  await page.getByRole('button', { name: 'Ask AI' }).click();
-  const ai = page.getByRole('group', { name: 'Ask AI' });
+  await page.getByRole('button', { name: 'Edit with AI' }).click();
+  return page.getByRole('group', { name: 'Edit with AI' });
+}
+
+test('the wizard focuses each new step title, and the Editor after it closes', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const wizard = page.getByRole('dialog', { name: 'Start your portfolio' });
+  await wizard.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Pick a theme' })).toBeFocused();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Start your portfolio' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.pf-wizard[open]')).toHaveCount(0);
+  // On a phone the Editor is hidden behind the preview: the pane switch takes focus.
+  if (isMobile)
+    await expect(
+      page.getByRole('navigation', { name: 'Panels' }).getByRole('button', { name: 'Preview' })
+    ).toBeFocused();
+  else await expect(page.getByRole('heading', { level: 2, name: 'Profile' })).toBeFocused();
+});
+
+test('a new headline in the wizard ends the demo rotating headlines', async ({ page }) => {
+  await page.goto('/');
+  // The demo's rotating headlines start with its headline.
+  await expect(preview(page).getByText('Full-stack developer', { exact: true }).first()).toBeAttached();
+  await page.getByRole('dialog').getByLabel('Headline').fill('Pipe welder');
+  await closeWizard(page);
+  await expect(preview(page).getByText('Pipe welder').first()).toBeAttached();
+  // With the rotating headlines left, the hero would still show the demo's lines and not the new one.
+  await expect(preview(page).getByText('Full-stack developer', { exact: true })).toHaveCount(0);
+});
+
+test('with no AI connected, the wizard links to the AI helper step', async ({ page, isMobile }) => {
+  const p = { id: 'anthropic', label: 'Anthropic', kind: 'key', fields: ['key'], model: 'm', ready: false };
+  await page.route('**/api/settings', (route) =>
+    route.fulfill({
+      json: {
+        provider: p.id,
+        model: 'm',
+        baseUrl: '',
+        keyLast4: '',
+        exportDir: '',
+        providers: [{ ...p, baseUrl: '', keyLast4: '', hasKey: false, message: 'Add your API key first.' }]
+      }
+    })
+  );
+  await page.goto('/');
+  const wizard = page.getByRole('dialog', { name: 'Start your portfolio' });
+  await wizard.getByRole('button', { name: 'AI helper step' }).click();
+  await expect(wizard).toBeHidden();
+  const heading = page.getByRole('heading', { level: 2, name: 'AI helper' });
+  await expect(heading).toBeVisible();
+  await expect(heading).toBeFocused();
+  if (isMobile)
+    await expect(
+      page.getByRole('navigation', { name: 'Panels' }).getByRole('button', { name: 'Edit', exact: true })
+    ).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a pick in the rail moves focus to the Editor: its field for AI, its heading on a phone', async ({
+  page,
+  isMobile
+}) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  const rail = page.getByRole('complementary', { name: 'Sections' });
+  const change = rail.getByRole('button', { name: 'Change the sections with AI' });
+  await expect(change).toHaveAttribute('aria-expanded', 'false');
+  await change.click();
+  await expect(page.getByLabel('What to change')).toBeFocused();
+  if (!isMobile) await expect(change).toHaveAttribute('aria-expanded', 'true');
+  await showPane(page, isMobile, 'Sections');
+  await rail.getByRole('button', { name: 'Site', exact: true }).click();
+  // On a phone the rail hides: focus must not stay on its button.
+  if (isMobile) await expect(page.getByRole('heading', { level: 2, name: 'Site' })).toBeFocused();
+});
+
+test('Edit with AI on a section: send, see the changes, Accept, Undo', async ({ page, isMobile }) => {
+  // The builder's own route answers, with the fake provider: no key, no network.
+  const sent: { headers?: Record<string, string>; body?: Record<string, unknown> } = {};
+  page.on('request', (r) => {
+    if (!r.url().endsWith('/api/ai')) return;
+    sent.headers = r.headers();
+    sent.body = r.postDataJSON();
+  });
+  const ai = await askAiOnStack(page, isMobile);
   const send = ai.getByRole('button', { name: 'Send' });
-  // Nothing can be sent without a key and an instruction.
+  // Nothing can be sent without an instruction, and the screen says what goes where.
   await expect(send).toBeDisabled();
-  await ai.getByLabel('API key').fill('test-key');
-  await ai.getByLabel('What to change').fill('Keep only forge welding');
+  await expect(
+    ai.getByText(/This sends this section's text, its layout and its title and your instruction to Fake provider/)
+  ).toBeVisible();
+  await ai
+    .getByLabel('What to change')
+    .fill(`Keep only forge welding\n${fakeSays({ reply: { items: [{ name: 'Forge welding', group: 'Craft' }] } })}`);
   await send.click();
   await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('Forge welding');
-  expect(sent.key).toBe('test-key');
-  expect(sent.body).toMatchObject({
-    provider: 'anthropic',
-    model: 'claude-sonnet-5-5',
-    task: 'section',
-    payload: { kind: 'skills', instruction: 'Keep only forge welding' }
-  });
-  // Until Apply it is only a proposal.
+  expect(sent.headers).not.toHaveProperty('x-ai-key');
+  expect(sent.body).toMatchObject({ provider: 'fake', model: 'fake-1' });
+  expect(sent.body).not.toHaveProperty('key');
+  expect(String(sent.body?.user)).toContain('Keep only forge welding');
+  // Until Accept it is only a proposal.
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
   await showPane(page, isMobile, 'Edit');
-  await ai.getByRole('button', { name: 'Apply' }).click();
+  await ai.getByRole('button', { name: 'Accept' }).click();
+  // The form closes; focus goes back to its Edit with AI button, not to the page.
+  await expect(page.getByRole('button', { name: 'Edit with AI' })).toBeFocused();
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
   await expect(preview(page).getByText('Vitest')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Saved');
-  // The key is kept apart from the portfolio.
-  const stored = await page.evaluate(() => ({
-    config: localStorage.getItem('pf-builder-config') ?? '',
-    ai: localStorage.getItem('pf-builder-ai') ?? ''
-  }));
-  expect(stored.config).toContain('Forge welding');
-  expect(stored.config).not.toContain('test-key');
-  expect(stored.ai).toContain('test-key');
+  // One Undo takes the whole change back.
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
   await expect(preview(page).getByText('Vitest').first()).toBeAttached();
+});
+
+test('Edit with AI: a reply that does not fit is refused with its path, Reject writes nothing, Cancel stops a request', async ({
+  page,
+  isMobile
+}) => {
+  const ai = await askAiOnStack(page, isMobile);
+  const box = ai.getByLabel('What to change');
+  const send = ai.getByRole('button', { name: 'Send' });
+  await box.fill(`Shorter\n${fakeSays({ reply: { items: [{ name: 'React' }] } })}`);
+  await send.click();
+  await expect(ai.getByRole('alert')).toContainText('items.0.group');
+  await box.fill(`Shorter\n${fakeSays({ reply: { items: [{ name: 'Forge welding', group: 'Craft' }] } })}`);
+  await send.click();
+  // The diff takes focus when it arrives; Reject puts it back on Send.
+  await expect(ai.getByRole('group', { name: 'Proposed change' })).toBeFocused();
+  await ai.getByRole('button', { name: 'Reject' }).click();
+  await expect(ai.getByRole('list', { name: 'Changes' })).toHaveCount(0);
+  await expect(send).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  // A request that waits can be cancelled, and that is not an error.
+  await box.fill(`Shorter\n${fakeSays({ wait: 60_000, reply: {} })}`);
+  await send.click();
+  // While it waits the button keeps focus, is off, and the wait is announced.
+  const waiting = ai.getByRole('button', { name: /^Waiting for / });
+  await expect(waiting).toBeFocused();
+  await expect(waiting).toHaveAttribute('aria-disabled', 'true');
+  await expect(ai.getByRole('status')).toHaveText(/^Waiting for /);
+  await ai.getByRole('button', { name: 'Cancel' }).click();
+  await expect(send).toBeEnabled();
+  await expect(send).toBeFocused();
+  await expect(ai.getByRole('status')).toHaveText('');
+  await expect(ai.getByRole('alert')).toHaveCount(0);
+  await expect(ai.getByRole('list', { name: 'Changes' })).toHaveCount(0);
+});
+
+test('an API key goes to the settings route once and is never kept in the browser', async ({ page, isMobile }) => {
+  const KEY = 'sk-test-0123456789abcdWXYZ';
+  // All tests share one settings file, so this one answers the settings route itself.
+  const provider = (hasKey: boolean) => ({
+    id: 'anthropic',
+    label: 'Anthropic',
+    kind: 'key',
+    fields: ['key'],
+    model: 'model-1',
+    baseUrl: '',
+    keyLast4: hasKey ? 'WXYZ' : '',
+    hasKey,
+    ready: hasKey,
+    message: hasKey ? undefined : 'Add your API key first.'
+  });
+  const settings = (hasKey: boolean) => ({
+    provider: 'anthropic',
+    model: 'model-1',
+    baseUrl: '',
+    keyLast4: hasKey ? 'WXYZ' : '',
+    exportDir: '',
+    providers: [provider(hasKey)]
+  });
+  const saves: Record<string, unknown>[] = [];
+  await page.route('**/api/settings', async (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: settings(false) });
+    saves.push(route.request().postDataJSON());
+    await route.fulfill({ json: settings(true) });
+  });
+  // An older version kept the key in this browser's storage.
+  await page.addInitScript(
+    (old) =>
+      localStorage.getItem('pf-builder-ai') === null &&
+      !sessionStorage.getItem('moved') &&
+      localStorage.setItem('pf-builder-ai', old),
+    JSON.stringify({ provider: 'anthropic', model: 'model-1', key: KEY })
+  );
+  const ai = await askAiOnStack(page, isMobile);
+  await ai.getByLabel('What to change').fill('Shorter');
+  // Without a key nothing can be sent, and the screen says why.
+  await expect(ai.getByRole('button', { name: 'Send' })).toBeDisabled();
+  await expect(ai.getByText('Add your API key first.')).toBeVisible();
+  // The builder offers it at load, in its notices, before the AI helper is opened.
+  const old = page.getByRole('group', { name: 'API key from an older version' });
+  await page.evaluate(() => sessionStorage.setItem('moved', '1'));
+  await old.getByRole('button', { name: 'Move the key' }).click();
+  await expect(old).toHaveCount(0);
+  expect(saves).toEqual([{ provider: 'anthropic', key: KEY }]);
+  await expect(ai.getByRole('button', { name: 'Send' })).toBeEnabled();
+  // With a key the settings fold away; opened, they show its last 4 characters only.
+  await ai.getByText('Provider and key').click();
+  await expect(ai.getByText(/A key ending in WXYZ is saved/)).toBeVisible();
+  // A new key typed in the field goes the same way, and the field is emptied.
+  await ai.getByLabel('API key').fill(`${KEY}2`);
+  await ai.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(ai.getByLabel('API key')).toHaveValue('');
+  expect(saves[1]).toMatchObject({ provider: 'anthropic', key: `${KEY}2` });
+  const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+  expect(stored).not.toContain(KEY);
+  expect(stored).not.toContain('pf-builder-ai');
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the Score step, the Export dialog and Edit with AI pass axe, ${colorScheme}`, async ({ page, isMobile }) => {
+    test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
+    await page.emulateMedia({ colorScheme });
+    const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+    const ai = await askAiOnStack(page, isMobile);
+    await ai
+      .getByLabel('What to change')
+      .fill(`Keep one\n${fakeSays({ reply: { items: [{ name: 'Forge welding', group: 'Craft' }] } })}`);
+    await ai.getByRole('button', { name: 'Send' }).click();
+    await expect(ai.getByRole('list', { name: 'Changes' })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+    // The Score step is a slot in the rail; the keyboard opens it.
+    await showPane(page, isMobile, 'Sections');
+    await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Score' }).press('Enter');
+    await expect(page.getByRole('heading', { level: 2, name: 'Score' })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+    // Export is a slot in the top bar; Esc closes its dialog.
+    await page.getByRole('button', { name: 'Export' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export' });
+    await expect(dialog).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+}
+
+test('a saved site that cannot be read turns Save off until the person allows it', async ({ page }) => {
+  // This answer replaces the "no saved site" one from beforeEach.
+  await page.route('**/api/site', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ status: 500, json: { error: 'The saved config could not be read. EIO' } })
+      : route.continue()
+  );
+  await open(page);
+  const alert = page.getByRole('alert').filter({ hasText: 'could not be read' });
+  await expect(alert).toContainText('nothing there is overwritten');
+  const save = page.getByRole('button', { name: 'Save to site' });
+  await expect(save).toBeDisabled();
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations
+  ).toEqual([]);
+  await alert.getByRole('button', { name: 'Allow saving over it' }).click();
+  await expect(alert).toHaveCount(0);
+  await expect(save).toBeEnabled();
+});
+
+test('Fill from my CV: send the text, see the changes, Accept fills the profile', async ({ page, isMobile }) => {
+  const fill = {
+    profile: { name: 'Hassaan', headline: 'Pipe welder at Acme Labs' },
+    experience: [],
+    education: [],
+    certifications: [],
+    skills: [{ name: 'Forge welding', group: 'Craft' }],
+    projects: []
+  };
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('button', { name: 'AI helper' }).click();
+  const cv = page.getByRole('group', { name: 'Fill from my CV' });
+  await cv.getByLabel('CV text').fill(`Hassaan, pipe welder at Acme Labs\n${fakeSays({ reply: fill })}`);
+  await cv.getByRole('button', { name: 'Read my CV' }).click();
+  await expect(cv.getByRole('list', { name: 'Changes' })).toContainText('Pipe welder at Acme Labs');
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations
+  ).toEqual([]);
+  await cv.getByRole('button', { name: 'Accept' }).click();
+  await expect(cv.getByText('Applied.')).toBeVisible();
+  await expect(cv.getByRole('button', { name: 'Read my CV' })).toBeFocused();
+  await showPane(page, isMobile, 'Preview');
+  await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
 });

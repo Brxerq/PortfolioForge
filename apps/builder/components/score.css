@@ -1,0 +1,77 @@
+/* The Score step. Tokens only. */
+.pf-score-total {
+  margin: 0;
+  color: var(--fg-muted);
+}
+.pf-score-number {
+  font-size: var(--step-3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.pf-score-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+.pf-score-categories > div {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.pf-score-categories dt {
+  color: var(--fg-muted);
+}
+.pf-score-categories dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pf-score h3 {
+  margin: 0;
+  font-size: inherit;
+}
+.pf-score-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-score-item {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  text-align: start;
+  color: var(--fg);
+  background: none;
+  border: 0;
+}
+button.pf-score-item {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+button.pf-score-item:hover {
+  background: var(--hover);
+}
+.pf-score-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.pf-score-row > .pf-score-item {
+  flex: 1;
+  min-width: 0;
+}
+.pf-score-fix {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+}

@@ -19,7 +19,17 @@ pnpm dev:builder
 
 The builder runs at `http://localhost:3200`. It edits the config with a live preview. Click "Load from site" to start from your config, and "Save to site" to write it back. Upload your own pictures there.
 
-The builder's "AI helper" is optional. It works with your own Anthropic or OpenAI API key, which stays in your browser. When you press its button, the text you chose (your CV, or one section) goes to that provider and nowhere else. The built site never calls it.
+In the builder you can also:
+
+- Start from your name and headline, or from your CV (PDF, Word, `.txt` or `.md`), then pick a theme.
+- See a score with suggestions, and fix them.
+- Make a favicon and a share image, and get company logos.
+- Use the builder in English, Urdu, Arabic, Spanish, French or German, and set the site's own language (right to left for Arabic and Urdu).
+- With an AI: Edit with AI on any part or one list item, and Translate the whole site into one language.
+- Pick a light and dark switch effect, and add up to 4 games to the hero as tabs.
+- Export a ready-to-host folder or zip with `DEPLOY.md`, and a GitHub profile README with picture cards.
+
+AI is optional. Connect your own `claude` (Claude Code) or `codex` (experimental) program with its own login, or an API key for Anthropic, OpenAI, Gemini or an OpenAI-compatible host. A key is saved in `.portfolioforge.local.json` in the repo root (gitignored), never in the browser or the site. Nothing goes to the AI until you press a button, and the line under the button says what goes where. Each AI change is shown first, and you accept or reject it. The built site never calls an AI. See `SECURITY.md` for how the programs are run.
 
 ## Edit with an AI agent
 
@@ -45,10 +55,11 @@ The static site is in `apps/site/out`. To put it online for free without a domai
 - `apps/builder`: the local builder.
 - `packages/schema`: the config schema and its JSON Schema.
 - `packages/sections`: one folder per section kind.
-- `packages/themes`: themes and palettes: Classic, Terminal and Forge.
+- `packages/themes`: themes and palettes: Classic, Terminal and Midnight (id `forge`).
 - `packages/engine`: renders a config into a page, and the built-in pictures.
 - `packages/decor`: frame, grid and other page decoration.
 - `packages/ui`: form controls for the builder.
+- `packages/export`: the export's extra files and the GitHub profile README.
 - `packages/demo-data`: the demo person, Hassaan.
 
 To work on PortfolioForge itself, read `CONTRIBUTING.md`.

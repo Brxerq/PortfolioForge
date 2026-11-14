@@ -43,6 +43,7 @@ export default function Classic({ content, ctx }: VariantProps<ServicesContent>)
           return (
             <li
               key={index}
+              data-pf-item={index}
               className="flex border-b border-line transition-[background-color] duration-150 ease-out last:border-b-0 hover:bg-accent-muted"
             >
               <IconTile className="mx-4 mt-4">
@@ -58,7 +59,7 @@ export default function Classic({ content, ctx }: VariantProps<ServicesContent>)
                         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       >
                         {service.title}
-                        {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                        {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                       </a>
                     ) : (
                       service.title
@@ -66,7 +67,7 @@ export default function Classic({ content, ctx }: VariantProps<ServicesContent>)
                   </h3>
                   {service.price ? (
                     <p className="shrink-0 font-mono text-xs leading-6 text-muted-foreground">
-                      <span className="sr-only">Price: </span>
+                      <span className="sr-only">{ctx.strings.section.price}</span>
                       {service.price}
                     </p>
                   ) : null}

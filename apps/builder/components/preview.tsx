@@ -25,13 +25,18 @@ export function Preview() {
     // Links must not navigate the preview away; a click selects the section (and the part under it) instead.
     const pick = (e: MouseEvent, menu?: boolean) => {
       const target = e.target as Element;
-      // A tap in a hero game plays the game; on a phone a select would switch away to the form.
-      if (target.closest('.pf-game')) return;
-      const id = target.closest<HTMLElement>('.pf-section')?.id ?? '';
+      // A tap in a hero game or on its tabs plays the game; on a phone a select would switch away to the form.
+      if (target.closest('.pf-game, .pf-game-tabs')) return;
+      const section = target.closest<HTMLElement>('.pf-section');
+      const id = section?.id ?? '';
       const part = partAt(target);
       if (!id && !part) return;
       if (menu) e.preventDefault();
-      post({ type: 'select', id, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined });
+      // The list item under the pointer, if it is in this section (not one of a section nested inside it).
+      const mark = target.closest<HTMLElement>('[data-pf-item]');
+      const index = mark && mark.closest('.pf-section') === section ? Number(mark.dataset.pfItem) : NaN;
+      const item = Number.isInteger(index) && index >= 0 ? index : undefined;
+      post({ type: 'select', id, item, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined });
     };
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element).closest('a')) e.preventDefault();
@@ -58,6 +63,8 @@ export function Preview() {
     let attrs: Record<string, string | undefined> = htmlAttributes(config);
     // Set only while visitors may switch theme (look.visitorThemes).
     if (!attrs['data-visitor-looks']) html.removeAttribute('data-visitor-looks');
+    // Set only while look.style.modeSwitch is (the theme's own switch otherwise).
+    if (!attrs['data-mode-switch']) html.removeAttribute('data-mode-switch');
     // A visitor's theme pick in the preview stays while the config keeps its own theme and still offers that one.
     const looks: Record<string, Record<string, string>> = JSON.parse(attrs['data-visitor-looks'] ?? '{}');
     const shown = html.getAttribute('data-theme');

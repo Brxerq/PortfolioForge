@@ -31,7 +31,12 @@ describe('terminal.css', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .split('}')
       // A block inside @media has two openings: the media query, then its selector.
-      .flatMap((block) => block.split('{').slice(0, -1).map((s) => s.trim()))
+      .flatMap((block) =>
+        block
+          .split('{')
+          .slice(0, -1)
+          .map((s) => s.trim())
+      )
       .filter((s) => s && !s.startsWith('@') && !/^(from|to|\d+%)$/.test(s));
     for (const selector of selectors)
       // Commas inside :where() are not new selectors.

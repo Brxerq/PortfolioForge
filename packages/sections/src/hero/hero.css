@@ -105,12 +105,14 @@
 .pf-hero-split-frame::after {
   content: '';
   position: absolute;
-  inset: calc(var(--space-3) * -1) calc(var(--space-3) * -1) auto auto;
+  /* Logical sides: the corner sits at the end of the line, so it mirrors in a right-to-left language. */
+  inset-block: calc(var(--space-3) * -1) auto;
+  inset-inline: auto calc(var(--space-3) * -1);
   width: 2.5rem;
   height: 2.5rem;
-  border-top: 2px solid var(--accent);
-  border-right: 2px solid var(--accent);
-  border-top-right-radius: var(--radius-lg);
+  border-block-start: 2px solid var(--accent);
+  border-inline-end: 2px solid var(--accent);
+  border-start-end-radius: var(--radius-lg);
 }
 
 .pf-hero-split-avatar {

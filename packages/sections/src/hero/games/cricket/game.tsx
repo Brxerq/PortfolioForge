@@ -1,5 +1,9 @@
 'use client';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Board } from '../board';
+import { useGameKeys } from '../keys';
+import type { GameStrings } from '@portfolioforge/themes';
+import { fill } from '../../../fill';
 import type { GameProps } from '../registry';
 import { ART } from './art';
 import { CONTROLS, H, MATCH, W } from './config';
@@ -10,27 +14,38 @@ const GAME_KEYS = [CONTROLS.swing, ...CONTROLS.loft, ...CONTROLS.left, ...CONTRO
 const seed = () => Math.floor(Math.random() * 2 ** 31);
 type Images = Record<keyof typeof ART, HTMLImageElement>;
 
-const need = (s: State) => {
+// The middle of the scoreboard: the balls left, as before Play (registry `board`), and the ending once over.
+const left = (t: GameStrings, s: State) => {
   const balls = ballsLeft(s);
-  return `Need ${Math.max(0, s.target - s.runs)} off ${balls} ${balls === 1 ? 'ball' : 'balls'}`;
+  return fill(balls === 1 ? t.ball : t.balls, { n: balls });
 };
-const ending = (s: State) => (won(s) ? 'You win' : s.wickets >= MATCH.wickets ? 'Bowled out' : 'Out of balls');
-const sentence = (s: State) => `${s.runs} for ${s.wickets}, ${ballsLeft(s)} balls left, target ${s.target}.`;
+const need = (t: GameStrings, s: State) => fill(t.need, { n: Math.max(0, s.target - s.runs) });
+const ending = (t: GameStrings, s: State) =>
+  won(s) ? t.youWin : s.wickets >= MATCH.wickets ? t.bowledOut : t.outOfBalls;
+/** The last ball's result in the site's language, for the aria-live text. */
+const resultText = (t: GameStrings, s: State) => fill(t.cricket[s.result!.kind], { n: s.result!.runs });
+const sentence = (t: GameStrings, s: State) =>
+  fill(t.innings, { runs: s.runs, wickets: s.wickets, balls: ballsLeft(s), target: s.target });
 
 /**
  * Pixel cricket: chase a target against the computer bowler, seen from behind the stumps. Pick the aim, then swing
  * as the ball reaches the bat; a loft can go for six but can be caught. The score is the person's runs.
  */
-export default function Cricket({ running, onScore, onOver, label, name }: GameProps) {
+export default function Cricket({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const s = useRef<State>(null as unknown as State);
   s.current ??= newMatch(1, MATCH.overs, seed());
   // A swing is a press: it goes into the next tick once. The aim stays for the next ball.
   const input = useRef({ held: new Set<string>(), swing: false, loft: false, aim: 0 as Aim });
-  const [board, setBoard] = useState(() => ({ runs: 0, wickets: 0, need: need(s.current), target: s.current.target }));
+  const [board, setBoard] = useState(() => ({
+    runs: 0,
+    wickets: 0,
+    middle: left(t, s.current),
+    need: need(t, s.current)
+  }));
   const [said, setSaid] = useState('');
-  const latest = useRef({ onScore, onOver });
-  latest.current = { onScore, onOver };
+  const latest = useRef({ onScore, onOver, t });
+  latest.current = { onScore, onOver, t };
 
   useEffect(() => {
     const cv = canvas.current!;
@@ -87,13 +102,22 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
       paint();
       if (g.n !== results) {
         results = g.n;
-        setBoard({ runs: g.runs, wickets: g.wickets, need: g.over ? ending(g) : need(g), target: g.target });
+        const text = latest.current.t;
+        setBoard({
+          runs: g.runs,
+          wickets: g.wickets,
+          middle: g.over ? ending(text, g) : left(text, g),
+          need: need(text, g)
+        });
         latest.current.onScore(g.runs);
-        if (!g.over) setSaid(`${g.result!.text}. ${sentence(g)}`);
+        if (!g.over) setSaid(`${resultText(text, g)}. ${sentence(text, g)}`);
       }
       if (g.over) {
-        setSaid(`${g.result!.text}. Match over. ${ending(g)}. ${sentence(g)}`);
-        latest.current.onOver();
+        // The match ends after the last result's pause, in a later tick: the board shows the ending.
+        const text = latest.current.t;
+        setBoard({ runs: g.runs, wickets: g.wickets, middle: ending(text, g), need: need(text, g) });
+        setSaid(`${resultText(text, g)}. ${text.matchEnd} ${ending(text, g)}. ${sentence(text, g)}`);
+        latest.current.onOver(`${ending(text, g)}, ${g.runs}/${g.wickets}`);
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -125,15 +149,17 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
     else if (w || l) k.aim = 0;
   };
   const key = (e: KeyboardEvent, isDown: boolean) => {
-    if (!running || !GAME_KEYS.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!GAME_KEYS.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
     const held = input.current.held;
     if (!isDown) return void held.delete(e.code);
-    if (e.repeat) return;
+    if (!running || e.repeat) return;
     held.add(e.code);
     if (e.code === CONTROLS.swing) swing();
     else aimKeys();
   };
+  useGameKeys(canvas, key, () => input.current.held.clear());
   // The timing window is short, so a swing goes on pointer down, not on release. Enter on the button still swings.
   const press = (loft: boolean) => ({
     onPointerDown: () => swing(loft),
@@ -150,28 +176,26 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
         width={W * SCALE}
         height={H * SCALE}
         tabIndex={0}
-        role="img"
+        role="application"
         aria-label={label}
-        onKeyDown={(e) => key(e, true)}
-        onKeyUp={(e) => key(e, false)}
+        aria-describedby={helpId}
         onPointerDown={(e) => {
           if (running && e.button === 0) swing();
         }}
       />
-      <p className="pf-game-board">
-        <span className="pf-game-name">{name}</span>
-        <span>
-          {board.runs}/{board.wickets}
-        </span>
-        <span>{board.need}</span>
-        <span>Target {board.target}</span>
-      </p>
+      <Board
+        name={name}
+        score={`${board.runs}/${board.wickets}`}
+        middle={board.middle}
+        other={board.need}
+        timeLeft={t.timeLeft}
+      />
       <div className="pf-game-pad">
         <span>
           <button
             type="button"
             className="pf-button"
-            aria-label="Aim left"
+            aria-label={t.aimLeft}
             disabled={!running}
             onClick={() => turn(-1)}
           >
@@ -180,7 +204,7 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
           <button
             type="button"
             className="pf-button"
-            aria-label="Aim right"
+            aria-label={t.aimRight}
             disabled={!running}
             onClick={() => turn(1)}
           >
@@ -189,10 +213,10 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
         </span>
         <span>
           <button type="button" className="pf-button" disabled={!running} {...press(true)}>
-            Loft
+            {t.loft}
           </button>
           <button type="button" className="pf-button" disabled={!running} {...press(false)}>
-            Swing
+            {t.swing}
           </button>
         </span>
       </div>

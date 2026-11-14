@@ -16,7 +16,7 @@ export default function Classic({ content, ctx }: VariantProps<CertificatesConte
           {content.items.map((cert, index) => {
             const external = cert.link?.startsWith('https://');
             return (
-              <li key={index} className="flex items-start gap-3">
+              <li key={index} data-pf-item={index} className="flex items-start gap-3">
                 <IconTile>
                   {cert.logo ? (
                     <Picture
@@ -39,7 +39,7 @@ export default function Classic({ content, ctx }: VariantProps<CertificatesConte
                         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       >
                         {cert.name}
-                        {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                        {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                       </a>
                     ) : (
                       cert.name

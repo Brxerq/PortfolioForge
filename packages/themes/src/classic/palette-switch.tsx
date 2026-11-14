@@ -1,4 +1,5 @@
 'use client';
+import { useStrings } from './strings';
 import { createContext, type CSSProperties, type MouseEvent, useContext, useId, useSyncExternalStore } from 'react';
 import { PALETTES, type Palette } from './palettes';
 import { Tooltip } from './tooltip';
@@ -84,6 +85,7 @@ export function PaletteSwitch({ className, framed = true }: { className?: string
     lensSwitch(() => apply(id), { x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };
 
+  const strings = useStrings();
   return (
     <fieldset
       className={cn(
@@ -92,14 +94,14 @@ export function PaletteSwitch({ className, framed = true }: { className?: string
         className
       )}
     >
-      <legend className="sr-only">Colours</legend>
+      <legend className="sr-only">{strings.colours}</legend>
       <span
         aria-hidden
         className={cn(
           'palette-ring prism pointer-events-none absolute size-7 rounded-md',
-          framed ? 'left-1 top-1' : 'left-0 top-0'
+          framed ? 'start-1 top-1' : 'start-0 top-0'
         )}
-        style={{ transform: `translateX(calc(${index} * ${STEP}))` }}
+        style={{ transform: `translateX(calc(${index} * ${STEP} * var(--pf-x, 1)))` }}
       />
       {options.map((o, i) => (
         <Tooltip key={o.id} label={o.name}>

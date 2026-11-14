@@ -4,16 +4,20 @@ import type { WritingContent } from '../schema';
 
 export default function Classic({ content, ctx }: VariantProps<WritingContent>) {
   // The two date forms sort as text: "2026-03-14" comes after "2026-03".
-  const posts = [...content.items].sort((a, b) => b.date.localeCompare(a.date));
+  // Each post keeps its index in `items` for data-pf-item.
+  const posts = content.items
+    .map((post, index) => ({ post, index }))
+    .sort((a, b) => b.post.date.localeCompare(a.post.date));
   return (
     <Panel>
       <PanelHeading id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? 'Writing'} sup={posts.length} />
       <ul>
-        {posts.map((post, index) => {
+        {posts.map(({ post, index }) => {
           const external = post.link.startsWith('https://');
           return (
             <li
               key={index}
+              data-pf-item={index}
               className="flex gap-4 border-b border-line p-4 transition-[background-color] duration-150 ease-out last:border-b-0 hover:bg-accent-muted"
             >
               <div className="min-w-0 flex-1 space-y-2">
@@ -25,7 +29,7 @@ export default function Classic({ content, ctx }: VariantProps<WritingContent>) 
                       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
                       {post.title}
-                      {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                      {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                     </a>
                   </h3>
                   <p className="font-mono text-xs text-muted-foreground tabular-nums">

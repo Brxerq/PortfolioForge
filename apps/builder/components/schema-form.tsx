@@ -4,10 +4,12 @@ import { BUILTINS } from '@portfolioforge/engine';
 import { SOCIAL_KINDS, type SocialKind } from '@portfolioforge/schema';
 import { socialTitle } from '@portfolioforge/themes/classic';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
+import { fill, useLang, useT } from '../lib/i18n';
 import type { Limits } from '../lib/image';
 import type { Json } from '../lib/json-schema';
 import { hintFor, labelFor, LINK_KEYS } from '../lib/labels';
 import { PictureField } from './picture-field';
+import { Hint } from './said';
 
 /** A starting value that has every required field. */
 export function blank(s: Json, key = ''): unknown {
@@ -82,9 +84,21 @@ const PICTURE_LIMITS: Record<string, Limits> = {
   favicon: { maxSide: 256, type: 'image/png' },
   ogImage: { maxSide: 1600, type: 'image/jpeg' }
 };
+// Links (also mailto:, tel: and #anchors), web addresses, emails and language tags read left to right everywhere.
+const ltrField = (name: string, s: Json) =>
+  LINK_KEYS.has(name) || name === 'url' || name === 'email' || (name === 'language' && !!s.pattern);
 const isPicture = (s: Json) => s.type === 'object' && Object.keys(s.properties ?? {}).join() === 'asset';
 
+/** A label inside a sentence starts small, except in German, where nouns keep their capital. */
+const useLower = () => {
+  const lang = useLang();
+  return (label: string) => (lang === 'de' ? label : label.toLocaleLowerCase(lang));
+};
+
 function Field({ name, schema: s, required, value, path, errors, onChange }: FieldProps) {
+  // Redraws on a language switch; labelFor reads the same language.
+  const { form } = useT();
+  const lower = useLower();
   const label = labelFor(name);
   const error = errors[path];
   if (isPicture(s))
@@ -93,6 +107,8 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
         label={label}
         value={value as { asset: string } | undefined}
         required={required}
+        // "Get logo" is for a company in a list (a job, a school, a certificate, a project), not the site's own logo.
+        logo={/\]\.logo$/.test(path)}
         onChange={onChange}
         {...(name in PICTURE_LIMITS ? { uploadsOnly: true, limits: PICTURE_LIMITS[name] } : {})}
       />
@@ -123,20 +139,23 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
           onChange={(t) => onChange(t === '' ? (required ? (s.minimum ?? 0) : undefined) : Number(t))}
         />
       );
-    case 'string':
+    case 'string': {
+      const hint = hintFor(name, s);
       return (
         <TextField
           label={label}
           required={required}
           multiline={(s.maxLength ?? 0) >= 300 && !LINK_KEYS.has(name)}
           maxLength={s.maxLength}
-          hint={hintFor(name, s)}
+          dir={ltrField(name, s) ? 'ltr' : undefined}
+          hint={hint && name !== 'bio' ? <Hint text={hint} /> : hint}
           value={typeof value === 'string' ? value : ''}
           error={error}
           // An empty optional field means "not set".
           onChange={(t) => onChange(!required && t === '' ? undefined : t)}
         />
       );
+    }
     case 'array':
       if (s.items?.type === 'string' && (s.items.maxLength ?? 0) < 200)
         return (
@@ -161,7 +180,7 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
       if (!required && value === undefined)
         return (
           <button type="button" className="pf-button pf-add" onClick={() => onChange(blank(s))}>
-            Add {label.toLowerCase()}
+            {fill(form.addPart, { label: lower(label) })}
           </button>
         );
       return (
@@ -175,7 +194,7 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
           />
           {!required && (
             <button type="button" className="pf-button" onClick={() => onChange(undefined)}>
-              Remove {label.toLowerCase()}
+              {fill(form.removePart, { label: lower(label) })}
             </button>
           )}
         </FieldGroup>
@@ -207,11 +226,12 @@ function SelectField({
   onChange: (v: string) => void;
 }) {
   const id = useId();
+  const t = useT();
   return (
     <div className="pf-field">
       <label htmlFor={id}>{label}</label>
       <select id={id} className="pf-select" value={value} onChange={(e) => onChange(e.target.value)}>
-        {optional && <option value="">None</option>}
+        {optional && <option value="">{t.none}</option>}
         {options.map((o) => (
           <option key={o} value={o}>
             {optionText(o)}
@@ -234,6 +254,7 @@ function TagsField({
   error: string | undefined;
   onChange: (v: string[]) => void;
 }) {
+  const t = useT();
   const [text, setText] = useState(() => value.join(', '));
   const [seen, setSeen] = useState(value);
   const parse = (t: string) =>
@@ -249,7 +270,7 @@ function TagsField({
     <TextField
       label={label}
       value={text}
-      hint="Separate with commas"
+      hint={t.form.commas}
       error={error}
       onChange={(t) => {
         setText(t);
@@ -275,6 +296,8 @@ function ListField({
   errors: Record<string, string>;
   onChange: (v: unknown[]) => void;
 }) {
+  const t = useT().form;
+  const lower = useLower();
   const item = s.items!;
   const max = s.maxItems ?? Infinity;
   const min = s.minItems ?? 0;
@@ -286,7 +309,7 @@ function ListField({
   const set = (i: number, v: unknown) => onChange(value.map((x, j) => (j === i ? v : x)));
   const titleOf = (v: unknown, i: number) => {
     if (typeof v === 'string') return v.slice(0, 60) || `${i + 1}`;
-    if (isPicture(item)) return `Picture ${i + 1}`;
+    if (isPicture(item)) return fill(t.picture, { n: i + 1 });
     const first = Object.entries((v as Record<string, unknown>) ?? {}).find(
       ([k, x]) => k !== 'id' && typeof x === 'string' && x
     );
@@ -301,7 +324,7 @@ function ListField({
         {label}{' '}
         <span>
           ({value.length}
-          {Number.isFinite(max) ? ` of ${max}` : ''})
+          {Number.isFinite(max) ? fill(t.of, { max }) : ''})
         </span>
       </p>
       {value.map((v, i) => {
@@ -312,7 +335,7 @@ function ListField({
           <details key={i} className="pf-item" data-invalid={broken || undefined} open={broken || undefined}>
             <summary>
               <span className="pf-item-title">{name}</span>
-              {broken && <span className="pf-item-error">Needs a fix</span>}
+              {broken && <span className="pf-item-error">{t.needsFix}</span>}
             </summary>
             <div className="pf-item-body">
               {isPicture(item) ? (
@@ -347,27 +370,27 @@ function ListField({
                   className="pf-button"
                   disabled={i === 0}
                   onClick={() => move(i, -1)}
-                  aria-label={`Move ${name} up`}
+                  aria-label={fill(t.moveUp, { name })}
                 >
-                  Up
+                  {t.up}
                 </button>
                 <button
                   type="button"
                   className="pf-button"
                   disabled={i === value.length - 1}
                   onClick={() => move(i, 1)}
-                  aria-label={`Move ${name} down`}
+                  aria-label={fill(t.moveDown, { name })}
                 >
-                  Down
+                  {t.down}
                 </button>
                 <button
                   type="button"
                   className="pf-button"
                   disabled={value.length <= min}
                   onClick={() => onChange(value.filter((_, j) => j !== i))}
-                  aria-label={`Remove ${name}`}
+                  aria-label={fill(t.remove, { name })}
                 >
-                  Remove
+                  {t.removeButton}
                 </button>
               </div>
             </div>
@@ -376,7 +399,7 @@ function ListField({
       })}
       {value.length < max && (
         <button type="button" className="pf-button pf-add" onClick={() => onChange([...value, blank(item)])}>
-          Add to {label.toLowerCase()}
+          {fill(t.add, { list: lower(label) })}
         </button>
       )}
     </div>

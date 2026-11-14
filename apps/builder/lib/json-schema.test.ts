@@ -26,4 +26,11 @@ describe('generic edit form', () => {
       expect(hidden(toJson(def.schema), '')).toEqual([]);
     });
   }
+
+  it("gives the hero editor its schema's limits (components/hero-editor.tsx)", () => {
+    const { ctas, games } = toJson(registry.hero!.schema).properties!;
+    expect(ctas?.maxItems).toBe(2);
+    expect(ctas?.items?.properties?.label?.maxLength).toBe(40);
+    expect(games?.maxItems).toBe(4);
+  });
 });

@@ -17,51 +17,57 @@ import {
   Globe,
   type LucideIcon
 } from 'lucide-react';
-import type { EditorProps } from '@portfolioforge/engine';
+import { dirFor, type EditorProps } from '@portfolioforge/engine';
 import { Profile, Site, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { addSection, duplicateSection, moveSection, removeSection, updateSection } from '../lib/history';
 import type { FromPreview, ToPreview } from '../lib/messages';
 import { loadFromSite, saveToSite } from '../lib/site-api';
-import { useBuilder, type SaveState, type Store } from '../lib/store';
+import { useBuilder, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
-import { AiHelper, AiSectionEdit } from './ai';
+import type { ScopeId, Target } from '../lib/ai/scopes';
+import { focusEditorHeading } from '../lib/focus';
+import { withProfile } from '../lib/site-title';
+import { focusAt, stepFor } from '../lib/score/go';
+import { AiHelper } from './ai';
+import { OldKey } from './ai-connect';
+import { AiEdit, AskAi } from './ai-edit';
 import { DesignForm, PART_LABELS } from './design-form';
+import { LanguageSwitch } from './language-switch';
 import { ModeSwitch } from './mode-switch';
 import { SchemaForm } from './schema-form';
+import { BAR_ACTIONS } from './slots/bar-actions';
+import { RAIL_STEPS } from './slots/rail-steps';
+import { SITE_KIT } from './slots/site-kit';
 import { Wizard } from './wizard';
+import { fill, messagesNow, useLang, useT, type Messages } from '../lib/i18n';
 
 type Selection =
-  { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'ai' } | { step: 'section'; id: string };
+  | { step: 'profile' }
+  | { step: 'site' }
+  | { step: 'design' }
+  | { step: 'ai' }
+  /** Ask AI to add, remove or reorder sections. */
+  | { step: 'page' }
+  | { step: 'section'; id: string }
+  /** A step from `slots/rail-steps.ts`. */
+  | { step: 'slot'; id: string };
+/** The Ask AI box that is open: its scope, and the section and design part it was opened for, if any. */
+type AiFor = { scope: ScopeId; target: Target };
 type Tab = 'steps' | 'preview' | 'edit';
 /** What was last clicked in the preview: a section (empty id: outside one) and the design part under the pointer. */
-type Picked = { id: string; part?: PickPart };
+type Picked = { id: string; item?: number; part?: PickPart };
 type Action = { label: string; pressed: boolean; run: () => void };
-/** Design options are site-wide: the label says so, so nobody expects one button to change alone. */
-const DESIGN_LABEL: Record<PickPart, string> = {
-  button: 'Design all buttons',
-  tag: 'Design all tags',
-  title: 'Design all section titles',
-  card: 'Design all cards',
-  avatar: 'Design the avatar'
-};
-const PAGE_STEPS: [Exclude<Selection['step'], 'section'>, string, LucideIcon][] = [
-  ['profile', 'Profile', UserRound],
-  ['site', 'Site', Globe],
-  ['design', 'Design', Palette],
-  ['ai', 'AI helper', Sparkles]
+// Design options are site-wide: the label says so (`bar.designAll`), so nobody expects one button to change alone.
+const PAGE_STEPS: [keyof Messages['bar']['steps'], LucideIcon][] = [
+  ['profile', UserRound],
+  ['site', Globe],
+  ['design', Palette],
+  ['ai', Sparkles]
 ];
 type Device = 'desktop' | 'phone';
-
-const SAVE_TEXT: Record<SaveState, string> = {
-  saved: 'Saved',
-  pending: 'Saving…',
-  invalid: 'Not saved: fix the problems',
-  full: 'Not saved: browser storage is full',
-  blocked: 'Not saved: this browser blocks storage'
-};
 
 /** Issues whose path starts with `prefix`, keyed by the rest of the path. */
 export function issuesUnder(issues: Issue[], prefix: string): Record<string, string> {
@@ -73,8 +79,13 @@ export function issuesUnder(issues: Issue[], prefix: string): Record<string, str
 const sectionLabel = (s: PortfolioConfig['sections'][number]) => s.title || registry[s.kind]?.label || s.kind;
 
 export function Builder() {
+  const t = useT();
+  // Undo and Redo point the way the text runs.
+  const mirror = dirFor(useLang()) === 'rtl' ? { transform: 'scaleX(-1)' } : undefined;
   const [snap, store] = useBuilder();
   const [selection, setSelection] = useState<Selection>({ step: 'profile' });
+  // The last name that was not empty, so the site title follows a name that was cleared and typed again.
+  const lastName = useRef('');
   const [tab, setTab] = useState<Tab>('preview');
   const [announce, setAnnounce] = useState('');
   const [device, setDevice] = useState<Device>('desktop');
@@ -92,10 +103,10 @@ export function Builder() {
       e.preventDefault();
       if (isRedo) {
         store.redo();
-        setAnnounce('Redone');
+        setAnnounce(messagesNow().bar.redone);
       } else {
         store.undo();
-        setAnnounce('Undone');
+        setAnnounce(messagesNow().bar.undone);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -106,16 +117,55 @@ export function Builder() {
     setSelection(s);
     setTab('edit');
   };
+  // A pick in the rail: "Change the sections with AI" focuses its field. On a phone the rail hides, so
+  // focus would stay on a hidden button: it goes to the Editor's heading.
+  const [focusTo, setFocusTo] = useState<'field' | 'heading' | null>(null);
+  const fromRail = (s: Selection) => {
+    select(s);
+    if (s.step === 'page') setFocusTo('field');
+    else if (matchMedia('(max-width: 60rem)').matches) setFocusTo('heading');
+  };
+  useEffect(() => {
+    if (!focusTo) return;
+    setFocusTo(null);
+    if (focusTo === 'heading') focusEditorHeading();
+    else document.querySelector<HTMLElement>('.pf-inspector textarea')?.focus();
+  }, [focusTo]);
 
   // The picked part's actions, for the top bar and the right-click menu: edit its content, or its design.
   const [picked, setPicked] = useState<Picked | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [jump, setJump] = useState<PickPart | null>(null);
-  const [aiFor, setAiFor] = useState<string | null>(null);
+  const [aiFor, setAiFor] = useState<AiFor | null>(null);
+  const [barAction, setBarAction] = useState<string | null>(null);
+  const BarDialog = BAR_ACTIONS.find((a) => a.id === barAction)?.Dialog;
+  // A jump from a slot (a Score suggestion): open the step that holds the path, then focus its field.
+  const [goal, setGoal] = useState<string | null>(null);
+  const go = (path: string) => {
+    const to = stepFor(config, path);
+    if (!to) return;
+    select(to.at);
+    setGoal(path);
+  };
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.pf-inspector');
+    if (goal === null || !root) return;
+    focusAt(root, config, goal);
+    setGoal(null);
+  }, [goal, selection, config]);
+  const openAiHelper = () => {
+    select({ step: 'ai' });
+    setFocusTo('heading');
+  };
+  const slot = { config, issues: snap.issues, store, go, openAiHelper };
   const pickedSection = picked?.id ? config.sections.find((s) => s.id === picked.id) : undefined;
   const pickedName =
     picked && (pickedSection || !picked.id)
-      ? [pickedSection ? sectionLabel(pickedSection) : 'Profile', picked.part && PART_LABELS[picked.part]]
+      ? [
+          pickedSection ? sectionLabel(pickedSection) : t.bar.steps.profile,
+          picked.item !== undefined && fill(t.bar.item, { n: picked.item + 1 }),
+          picked.part && PART_LABELS[picked.part]
+        ]
           .filter(Boolean)
           .join(' · ')
       : null;
@@ -124,31 +174,43 @@ export function Builder() {
     (selection.step === 'design' ||
       (selection.step === 'section' && selection.id === picked?.id) ||
       (selection.step === 'profile' && !picked?.id));
+  // The picked section (with its layout and title). Outside a section (nav, footer, background) only design parts
+  // can be picked, so it is the design. The design part goes along as a hint.
+  const pickedAi: AiFor | null = !picked
+    ? null
+    : !picked.id
+      ? { scope: 'look', target: { part: picked.part, full: true } }
+      : pickedSection && registry[pickedSection.kind]
+        ? { scope: 'section', target: { sectionId: picked.id, item: picked.item, part: picked.part, full: true } }
+        : null;
+  const aiOpen = (scope: ScopeId, sectionId?: string) => aiFor?.scope === scope && aiFor.target.sectionId === sectionId;
+  const pickedAiOpen = !!pickedAi && aiOpen(pickedAi.scope, pickedAi.target.sectionId);
+  const lookAiOpen = pickedAi?.scope === 'look' && pickedAiOpen;
   const actions: Action[] = picked
     ? [
         {
-          label: 'Edit',
-          pressed: selection.step !== 'design' && aiFor !== picked.id,
+          label: t.bar.edit,
+          pressed: selection.step !== 'design' && !pickedAiOpen,
           run: () => {
             setAiFor(null);
             select(picked.id ? { step: 'section', id: picked.id } : { step: 'profile' });
           }
         },
-        ...(pickedSection && registry[pickedSection.kind]
+        ...(pickedAi
           ? [
               {
-                label: 'Ask AI',
-                pressed: selection.step === 'section' && aiFor === picked.id,
+                label: t.bar.editWithAi,
+                pressed: pickedAiOpen && (selection.step === 'design') === (pickedAi.scope === 'look'),
                 run: () => {
-                  select({ step: 'section', id: picked.id });
-                  setAiFor(picked.id);
+                  select(picked.id ? { step: 'section', id: picked.id } : { step: 'design' });
+                  setAiFor(pickedAi);
                 }
               }
             ]
           : []),
         {
-          label: picked.part ? DESIGN_LABEL[picked.part] : 'Design',
-          pressed: selection.step === 'design',
+          label: picked.part ? t.bar.designAll[picked.part] : t.bar.steps.design,
+          pressed: selection.step === 'design' && !lookAiOpen,
           run: () => {
             select({ step: 'design' });
             setJump(picked.part ?? null);
@@ -171,7 +233,8 @@ export function Builder() {
     setBusy(true);
     const r = await saveToSite(config);
     setBusy(false);
-    tell(r.ok, r.ok ? 'Saved to apps/site. Run pnpm build:site to publish.' : r.message);
+    if (r.ok) store.saved(config, r.config);
+    tell(r.ok, r.ok ? messagesNow().bar.savedToSite : r.message);
   };
   const loadSite = async () => {
     setBusy(true);
@@ -179,17 +242,22 @@ export function Builder() {
     setBusy(false);
     if (r.ok) {
       store.change('load-site', () => r.config);
+      store.siteKnown();
       setSelection({ step: 'profile' });
     }
-    tell(r.ok, r.ok ? 'Loaded from apps/site. Undo brings your edits back.' : r.message);
+    tell(r.ok, r.ok ? messagesNow().bar.loadedFromSite : r.message);
   };
 
   return (
     <div className="pf-builder" data-tab={tab}>
-      <header className="pf-bar">
+      {/* Named by its heading, so it is told apart from the site's own header in the preview. */}
+      <header className="pf-bar" aria-labelledby="pf-heading">
+        <h1 id="pf-heading" className="pf-visually-hidden">
+          {t.bar.heading}
+        </h1>
         <span className="pf-brand">PortfolioForge</span>
         {pickedShows && (
-          <div className="pf-picked" role="group" aria-label={`Selected: ${pickedName}`}>
+          <div className="pf-picked" role="group" aria-label={fill(t.bar.selected, { name: pickedName })}>
             <span className="pf-picked-name" title={pickedName}>
               {pickedName}
             </span>
@@ -200,112 +268,177 @@ export function Builder() {
             ))}
           </div>
         )}
-        <div className="pf-bar-group" role="group" aria-label="Preview size">
+        <div className="pf-bar-group" role="group" aria-label={t.bar.previewSize}>
           {(['desktop', 'phone'] as const).map((d) => (
             <button key={d} type="button" className="pf-chip" aria-pressed={device === d} onClick={() => setDevice(d)}>
               {d === 'desktop' ? <Monitor aria-hidden /> : <Smartphone aria-hidden />}
-              {d === 'desktop' ? 'Desktop' : 'Phone'}
+              {d === 'desktop' ? t.bar.desktop : t.bar.phone}
             </button>
           ))}
         </div>
         <div className="pf-bar-end">
           <p className="pf-save" role="status" data-state={snap.save}>
-            {SAVE_TEXT[snap.save]}
+            {t.bar.save[snap.save]}
           </p>
           <div className="pf-bar-group">
             <button
               type="button"
               className="pf-icon-button"
-              aria-label="Undo"
-              title="Undo (Ctrl+Z)"
+              aria-label={t.bar.undo}
+              title={t.bar.undoTitle}
               disabled={!snap.history.past.length}
               aria-keyshortcuts="Control+Z"
-              onClick={() => (store.undo(), setAnnounce('Undone'))}
+              onClick={() => (store.undo(), setAnnounce(t.bar.undone))}
             >
-              <Undo2 aria-hidden />
+              <Undo2 aria-hidden style={mirror} />
             </button>
             <button
               type="button"
               className="pf-icon-button"
-              aria-label="Redo"
-              title="Redo (Ctrl+Shift+Z)"
+              aria-label={t.bar.redo}
+              title={t.bar.redoTitle}
               disabled={!snap.history.future.length}
               aria-keyshortcuts="Control+Shift+Z"
-              onClick={() => (store.redo(), setAnnounce('Redone'))}
+              onClick={() => (store.redo(), setAnnounce(t.bar.redone))}
             >
-              <Redo2 aria-hidden />
+              <Redo2 aria-hidden style={mirror} />
             </button>
           </div>
           <ModeSwitch />
-          <button type="button" className="pf-button" title="Load from site" disabled={busy} onClick={loadSite}>
+          <LanguageSwitch />
+          <button type="button" className="pf-button" title={t.bar.loadFromSite} disabled={busy} onClick={loadSite}>
             <Download aria-hidden />
-            <span className="pf-bar-label">Load from site</span>
+            <span className="pf-bar-label">{t.bar.loadFromSite}</span>
           </button>
           <button
             type="button"
             className="pf-button"
             data-primary
-            title="Save to site"
-            disabled={busy || snap.issues.length > 0}
+            title={t.bar.saveToSite}
+            disabled={busy || snap.issues.length > 0 || snap.site !== 'ok'}
             onClick={saveSite}
           >
             <Upload aria-hidden />
-            <span className="pf-bar-label">Save to site</span>
+            <span className="pf-bar-label">{t.bar.saveToSite}</span>
           </button>
+          {BAR_ACTIONS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className="pf-button"
+              title={t.bar.slots[id] ?? label}
+              onClick={() => setBarAction(id)}
+            >
+              <Icon aria-hidden />
+              <span className="pf-bar-label">{t.bar.slots[id] ?? label}</span>
+            </button>
+          ))}
         </div>
         <p className="pf-visually-hidden" aria-live="polite">
           {announce}
         </p>
       </header>
-      {(snap.restoreFailed || siteNote) && (
-        <div className="pf-notice">
-          {snap.restoreFailed && (
-            <p role="alert">Your saved portfolio could not be read. The builder started from the demo.</p>
-          )}
-          {siteNote && (
-            <p className="pf-site-note" data-ok={siteNote.ok}>
-              {/* The live region already reads this text out. */}
-              <span aria-hidden="true">{siteNote.text}</span>
-              <button type="button" className="pf-link-button" onClick={() => setSiteNote(null)}>
-                Dismiss
-              </button>
-            </p>
-          )}
-        </div>
-      )}
-      <nav className="pf-tabs" aria-label="Panels">
-        {(['steps', 'edit', 'preview'] as const).map((t) => (
-          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>
-            {t === 'steps' ? 'Sections' : t === 'preview' ? 'Preview' : 'Edit'}
+      {/* Hidden by CSS while empty. */}
+      <div className="pf-notice">
+        <OldKey />
+        {snap.site === 'failed' && (
+          <p className="pf-site-note" data-ok="false" role="alert">
+            <span>
+              {t.bar.siteFailed} {snap.siteError}
+            </span>
+            <button type="button" className="pf-link-button" disabled={busy} onClick={loadSite}>
+              {t.bar.tryAgain}
+            </button>
+            <button type="button" className="pf-link-button" onClick={store.siteKnown}>
+              {t.bar.allowSaving}
+            </button>
+          </p>
+        )}
+        {snap.loadedOver && (
+          <p className="pf-site-note" data-ok="true" role="status">
+            <span>{t.bar.loadedOver}</span>
+            <button type="button" className="pf-link-button" onClick={store.dismissLoadedOver}>
+              {t.bar.dismiss}
+            </button>
+          </p>
+        )}
+        {snap.restoreFailed && <p role="alert">{t.bar.restoreFailed}</p>}
+        {siteNote && (
+          <p className="pf-site-note" data-ok={siteNote.ok}>
+            {/* The live region already reads this text out. */}
+            <span aria-hidden="true">{siteNote.text}</span>
+            <button type="button" className="pf-link-button" onClick={() => setSiteNote(null)}>
+              {t.bar.dismiss}
+            </button>
+          </p>
+        )}
+      </div>
+      <nav className="pf-tabs" aria-label={t.bar.panels}>
+        {(['steps', 'edit', 'preview'] as const).map((p) => (
+          <button key={p} type="button" aria-pressed={tab === p} onClick={() => setTab(p)}>
+            {p === 'steps' ? t.bar.sections : p === 'preview' ? t.bar.preview : t.bar.edit}
           </button>
         ))}
       </nav>
-      <aside className="pf-pane pf-rail" aria-label="Sections">
-        <Rail config={config} store={store} selection={selection} onSelect={select} />
+      <aside className="pf-pane pf-rail" aria-label={t.bar.sections}>
+        <Rail config={config} store={store} selection={selection} onSelect={fromRail} />
       </aside>
-      <section className="pf-pane pf-inspector" aria-label="Editor">
+      <section id="pf-inspector" className="pf-pane pf-inspector" aria-label={t.bar.editor}>
         {selection.step === 'design' ? (
-          <DesignForm config={config} store={store} />
+          <>
+            <div className="pf-ai-design">
+              <AskAi
+                scope="look"
+                target={{ part: picked?.part, full: true }}
+                open={aiOpen('look')}
+                onOpen={(o) => setAiFor(o ? { scope: 'look', target: {} } : null)}
+              />
+            </div>
+            <DesignForm config={config} store={store} />
+          </>
         ) : selection.step === 'ai' ? (
           <AiHelper />
+        ) : selection.step === 'page' ? (
+          <div className="pf-form">
+            <h2>{t.bar.sections}</h2>
+            <AiEdit scope="page" />
+          </div>
         ) : selection.step === 'site' ? (
           <div className="pf-form">
-            <h2>Site</h2>
+            <h2>{t.bar.steps.site}</h2>
+            <AskAi
+              scope="site"
+              open={aiOpen('site')}
+              onOpen={(o) => setAiFor(o ? { scope: 'site', target: {} } : null)}
+            />
             <SchemaForm
               schema={toJson(Site)}
               value={config.site}
               errors={issuesUnder(snap.issues, 'site.')}
               onChange={(v) => store.change('site', (c) => ({ ...c, site: v as PortfolioConfig['site'] }))}
             />
+            {SITE_KIT.map(({ id, Component }) => (
+              <Component key={id} {...slot} />
+            ))}
           </div>
+        ) : selection.step === 'slot' ? (
+          RAIL_STEPS.filter((s) => s.id === selection.id).map(({ id, Component }) => <Component key={id} {...slot} />)
         ) : selection.step === 'profile' ? (
           <div className="pf-form">
-            <h2>Profile</h2>
+            <h2>{t.bar.steps.profile}</h2>
+            <AskAi
+              scope="profile"
+              open={aiOpen('profile')}
+              onOpen={(o) => setAiFor(o ? { scope: 'profile', target: {} } : null)}
+            />
             <SchemaForm
               schema={toJson(Profile)}
               value={config.profile}
               errors={issuesUnder(snap.issues, 'profile.')}
-              onChange={(p) => store.change('profile', (c) => ({ ...c, profile: p as PortfolioConfig['profile'] }))}
+              onChange={(p) => {
+                if (config.profile.name.trim()) lastName.current = config.profile.name;
+                store.change('profile', (c) => withProfile(c, p as PortfolioConfig['profile'], lastName.current));
+              }}
             />
           </div>
         ) : (
@@ -329,8 +462,8 @@ export function Builder() {
           changed={
             snap.history.lastKey && snap.history.lastAt ? { key: snap.history.lastKey, at: snap.history.lastAt } : null
           }
-          onPick={({ id, part, menu }) => {
-            setPicked({ id, part: isPickPart(part) ? part : undefined });
+          onPick={({ id, item, part, menu }) => {
+            setPicked({ id, item, part: isPickPart(part) ? part : undefined });
             if (menu) setMenu(menu);
             // A plain click opens the section's form, as before; outside a section it only picks.
             else if (id) select({ step: 'section', id });
@@ -338,7 +471,9 @@ export function Builder() {
         />
       </main>
       {menu && pickedName && <PickMenu at={menu} name={pickedName} actions={actions} onClose={() => setMenu(null)} />}
-      {snap.firstRun && <Wizard profile={config.profile} store={store} />}
+      {BarDialog && <BarDialog {...slot} onClose={() => setBarAction(null)} />}
+      {/* Wait for the saved site: it may hold the person's own page, and then the start dialog is not needed. */}
+      {snap.firstRun && snap.site !== 'reading' && <Wizard {...slot} />}
     </div>
   );
 }
@@ -354,13 +489,14 @@ function Rail({
   selection: Selection;
   onSelect: (s: Selection) => void;
 }) {
+  const t = useT();
   const last = config.sections.length - 1;
   const [drag, setDrag] = useState<number | null>(null);
   const [drop, setDrop] = useState<number | null>(null);
   return (
     <>
       <ul className="pf-page-steps">
-        {PAGE_STEPS.map(([step, label, Icon]) => (
+        {PAGE_STEPS.map(([step, Icon]) => (
           <li key={step}>
             <button
               type="button"
@@ -369,13 +505,26 @@ function Rail({
               onClick={() => onSelect({ step } as Selection)}
             >
               <Icon aria-hidden />
-              {label}
+              {t.bar.steps[step]}
+            </button>
+          </li>
+        ))}
+        {RAIL_STEPS.map(({ id, label, icon: Icon }) => (
+          <li key={id}>
+            <button
+              type="button"
+              className="pf-step"
+              aria-current={(selection.step === 'slot' && selection.id === id) || undefined}
+              onClick={() => onSelect({ step: 'slot', id })}
+            >
+              <Icon aria-hidden />
+              {t.bar.slots[id] ?? label}
             </button>
           </li>
         ))}
       </ul>
       <h2 className="pf-rail-heading">
-        Sections <span>{config.sections.length}</span>
+        {t.bar.sections} <span>{config.sections.length}</span>
       </h2>
       <ol className="pf-section-list">
         {config.sections.map((s, i) => {
@@ -420,7 +569,7 @@ function Rail({
               <input
                 type="checkbox"
                 className="pf-show"
-                aria-label={`Show ${label}`}
+                aria-label={fill(t.section.show, { label })}
                 checked={s.enabled}
                 onChange={(e) =>
                   store.change(`show:${s.id}`, (c) => updateSection(c, s.id, { enabled: e.target.checked }))
@@ -429,7 +578,7 @@ function Rail({
               <button
                 type="button"
                 className="pf-icon-button"
-                aria-label={`Move ${label} up`}
+                aria-label={fill(t.section.moveUp, { label })}
                 disabled={i === 0}
                 onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, -1))}
               >
@@ -438,7 +587,7 @@ function Rail({
               <button
                 type="button"
                 className="pf-icon-button"
-                aria-label={`Move ${label} down`}
+                aria-label={fill(t.section.moveDown, { label })}
                 disabled={i === last}
                 onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, 1))}
               >
@@ -449,16 +598,28 @@ function Rail({
         })}
       </ol>
       <AddSection store={store} onAdded={(id) => onSelect({ step: 'section', id })} />
+      <button
+        type="button"
+        className="pf-button"
+        aria-current={selection.step === 'page' || undefined}
+        aria-expanded={selection.step === 'page'}
+        aria-controls="pf-inspector"
+        onClick={() => onSelect({ step: 'page' })}
+      >
+        <Sparkles aria-hidden />
+        {t.section.changeWithAi}
+      </button>
     </>
   );
 }
 
 function AddSection({ store, onAdded }: { store: Store; onAdded: (id: string) => void }) {
+  const t = useT().section;
   const kinds = Object.values(registry);
   const [kind, setKind] = useState(kinds[0]!.kind);
   return (
     <div className="pf-add-section">
-      <label htmlFor="pf-add-kind">Add a section</label>
+      <label htmlFor="pf-add-kind">{t.addSection}</label>
       <div className="pf-add-row">
         <select
           id="pf-add-kind"
@@ -488,7 +649,7 @@ function AddSection({ store, onAdded }: { store: Store; onAdded: (id: string) =>
           }}
         >
           <Plus aria-hidden />
-          Add
+          {t.add}
         </button>
       </div>
     </div>
@@ -506,8 +667,9 @@ function PreviewFrame({
   config: PortfolioConfig;
   selected: string | null;
   changed: ToPreview['changed'];
-  onPick: (pick: { id: string; part?: string; menu?: { x: number; y: number } }) => void;
+  onPick: (pick: { id: string; item?: number; part?: string; menu?: { x: number; y: number } }) => void;
 }) {
+  const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef({ config, selected, changed, onPick });
   latest.current = { config, selected, changed, onPick };
@@ -528,7 +690,7 @@ function PreviewFrame({
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
       if (e.data?.type === 'ready') send();
       if (e.data?.type !== 'select' || typeof e.data.id !== 'string') return;
-      const { id, part, menu } = e.data;
+      const { id, item, part, menu } = e.data;
       // The menu point comes in preview pixels; the preview may be scaled down to fit.
       const f = frame.current;
       const r = f?.getBoundingClientRect();
@@ -537,7 +699,12 @@ function PreviewFrame({
         menu && r && Number.isFinite(menu.x) && Number.isFinite(menu.y)
           ? { x: r.left + menu.x * scale, y: r.top + menu.y * scale }
           : undefined;
-      latest.current.onPick({ id, part, menu: at });
+      latest.current.onPick({
+        id,
+        item: Number.isInteger(item) && (item as number) >= 0 ? (item as number) : undefined,
+        part,
+        menu: at
+      });
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -570,7 +737,7 @@ function PreviewFrame({
       <iframe
         ref={frame}
         src="/preview"
-        title="Preview of your portfolio"
+        title={t.bar.previewTitle}
         className="pf-frame"
         data-device={device}
         style={{
@@ -648,11 +815,15 @@ function PickMenu({
 }
 
 type AnyEditor = ComponentType<EditorProps<unknown>>;
+/** Section forms of the builder's own, so their text follows the builder's language. */
+const OWN_EDITORS: Record<string, () => Promise<{ default: AnyEditor }>> = {
+  hero: () => import('./hero-editor') as Promise<{ default: AnyEditor }>
+};
 const editors = new Map<string, AnyEditor>();
 const editorFor = (kind: string): AnyEditor | null => {
-  const def = registry[kind as keyof typeof registry];
-  if (!def?.editor) return null;
-  if (!editors.has(kind)) editors.set(kind, lazy(def.editor) as AnyEditor);
+  const load = OWN_EDITORS[kind] ?? registry[kind as keyof typeof registry]?.editor;
+  if (!load) return null;
+  if (!editors.has(kind)) editors.set(kind, lazy(load) as AnyEditor);
   return editors.get(kind)!;
 };
 
@@ -691,43 +862,40 @@ function SectionInspector({
   onRemoved: () => void;
   onDuplicated: (copy: string) => void;
   /** The section whose Ask AI box is open: picking another section closes it. */
-  aiFor: string | null;
-  setAiFor: (id: string | null) => void;
+  aiFor: AiFor | null;
+  setAiFor: (ai: AiFor | null) => void;
 }) {
+  const m = useT();
+  const t = m.section;
   const index = config.sections.findIndex((s) => s.id === id);
   const section = config.sections[index];
-  if (!section) return <p>Select a section in the preview or in the list.</p>;
+  if (!section) return <p>{t.none}</p>;
   const def = registry[section.kind];
   const Editor = editorFor(section.kind);
   const base = `sections[${index}]`;
   const label = sectionLabel(section);
+  const aiOpen = aiFor?.scope === 'section' && aiFor.target.sectionId === id;
   const errors = issuesUnder(issues, `${base}.content.`);
   const onContent = (content: unknown) => store.change(`content:${id}`, (c) => updateSection(c, id, { content }));
   return (
     <div className="pf-form">
       <h2>{label}</h2>
       {def && (
-        <div className="pf-actions">
-          <button
-            type="button"
-            className="pf-button"
-            aria-expanded={aiFor === id}
-            onClick={() => setAiFor(aiFor === id ? null : id)}
-          >
-            <Sparkles aria-hidden />
-            Ask AI
-          </button>
-        </div>
+        <AskAi
+          scope="section"
+          target={aiOpen ? aiFor!.target : { sectionId: id, full: true }}
+          open={aiOpen}
+          onOpen={(o) => setAiFor(o ? { scope: 'section', target: { sectionId: id, full: true } } : null)}
+        />
       )}
-      {def && aiFor === id && <AiSectionEdit sectionId={id} onClose={() => setAiFor(null)} />}
       <CheckField
-        label="Show on page"
+        label={t.showOnPage}
         checked={section.enabled}
         onChange={(enabled) => store.change(`show:${id}`, (c) => updateSection(c, id, { enabled }))}
       />
       {def && (
         <div className="pf-field">
-          <label htmlFor="pf-variant">Layout</label>
+          <label htmlFor="pf-variant">{t.layout}</label>
           <select
             id="pf-variant"
             className="pf-select"
@@ -743,13 +911,13 @@ function SectionInspector({
         </div>
       )}
       <TextField
-        label="Section title"
-        hint="Empty uses the default."
+        label={t.title}
+        hint={t.titleHint}
         value={section.title ?? ''}
-        onChange={(t) => store.change(`title:${id}`, (c) => updateSection(c, id, { title: t || undefined }))}
+        onChange={(v) => store.change(`title:${id}`, (c) => updateSection(c, id, { title: v || undefined }))}
       />
       {Editor ? (
-        <Suspense fallback={<p>Loading…</p>}>
+        <Suspense fallback={<p>{m.loading}</p>}>
           <Editor value={section.content} errors={errors} onChange={onContent} />
         </Suspense>
       ) : (
@@ -763,7 +931,7 @@ function SectionInspector({
         )
       )}
       {section.kind === 'socials' && <ProfileSocials config={config} issues={issues} store={store} />}
-      {!section.enabled && <p className="pf-field-hint">Hidden sections are not checked or shown.</p>}
+      {!section.enabled && <p className="pf-field-hint">{t.hidden}</p>}
       <button
         type="button"
         className="pf-button"
@@ -777,7 +945,7 @@ function SectionInspector({
           onDuplicated(copy);
         }}
       >
-        Duplicate section
+        {t.duplicate}
       </button>
       <button
         type="button"
@@ -787,9 +955,9 @@ function SectionInspector({
           onRemoved();
         }}
       >
-        Remove section
+        {t.remove}
       </button>
-      <p className="pf-field-hint">Undo brings it back.</p>
+      <p className="pf-field-hint">{t.undoBack}</p>
     </div>
   );
 }

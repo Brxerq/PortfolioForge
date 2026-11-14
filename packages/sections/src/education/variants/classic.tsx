@@ -12,7 +12,9 @@ export default function Classic({ content, ctx }: VariantProps<EducationContent>
         {content.items.map((item, index) => (
           <EducationItem
             key={index}
+            index={index}
             item={item}
+            t={ctx.strings.section}
             logo={
               item.logo ? (
                 <Picture
@@ -29,7 +31,7 @@ export default function Classic({ content, ctx }: VariantProps<EducationContent>
       </div>
       {content.certifications.length > 0 ? (
         <div className="border-t border-line px-4 py-4">
-          <h3 className="mb-3 font-mono text-xs text-muted-foreground">Certifications</h3>
+          <h3 className="mb-3 font-mono text-xs text-muted-foreground">{ctx.strings.section.certifications}</h3>
           <ul className="space-y-3">
             {content.certifications.map((cert) => (
               <li key={cert.title} className="flex items-start gap-3">

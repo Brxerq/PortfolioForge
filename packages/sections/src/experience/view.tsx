@@ -3,22 +3,34 @@ import { useState, type ReactNode } from 'react';
 import { differenceInMonths, parse } from 'date-fns';
 import { BriefcaseBusinessIcon, InfinityIcon } from 'lucide-react';
 import { IconTile, Panel, PanelHeading, ShowMore, Tag, VerticalDivider } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
+import { fill } from '../fill';
 import type { ExperienceItemData } from './schema';
 
 const MAX = 3;
 type Position = ExperienceItemData['positions'][number];
-/** An item with its logo already drawn (a picture cannot be made in the browser part). */
-type Entry = { item: ExperienceItemData; logo: ReactNode };
+/** An item with its logo already drawn (a picture cannot be made in the browser part), and its place in the content. */
+type Entry = { item: ExperienceItemData; index: number; logo: ReactNode };
 
-export function ExperienceView({ id, title, entries }: { id: string; title: string; entries: Entry[] }) {
+export function ExperienceView({
+  id,
+  title,
+  entries,
+  t
+}: {
+  id: string;
+  title: string;
+  entries: Entry[];
+  t: SectionStrings;
+}) {
   const [open, setOpen] = useState(false);
   /** Two groups, each in data order. The main roles past the first three stay behind "Show more". */
   const main = entries.filter((e) => !e.item.side);
   const side = entries.filter((e) => e.item.side);
   const visible = open ? main : main.slice(0, MAX);
   const list = (group: Entry[]) =>
-    group.map(({ item, logo }) => (
-      <ExperienceItem key={item.id} anchor={`${id}-${item.id}`} experience={item} logo={logo} />
+    group.map(({ item, index, logo }) => (
+      <ExperienceItem key={item.id} anchor={`${id}-${item.id}`} index={index} experience={item} logo={logo} t={t} />
     ));
 
   return (
@@ -31,7 +43,7 @@ export function ExperienceView({ id, title, entries }: { id: string; title: stri
 
       {side.length > 0 ? (
         <div className="screen-line-top px-4">
-          <h3 className="pt-4 text-sm font-semibold">Part-time</h3>
+          <h3 className="pt-4 text-sm font-semibold">{t.partTime}</h3>
           {list(side)}
         </div>
       ) : null}
@@ -41,21 +53,25 @@ export function ExperienceView({ id, title, entries }: { id: string; title: stri
 
 function ExperienceItem({
   anchor,
+  index,
   experience,
-  logo
+  logo,
+  t
 }: {
   anchor: string;
+  index: number;
   experience: ExperienceItemData;
   logo: ReactNode;
+  t: SectionStrings;
 }) {
   return (
-    <div id={anchor} className="screen-line-bottom scroll-mt-14 space-y-4 py-4">
+    <div id={anchor} data-pf-item={index} className="screen-line-bottom scroll-mt-14 space-y-4 py-4">
       <div className="flex items-start gap-3 sm:items-center">
         <div className="flex size-6 shrink-0 items-center justify-center select-none">
           {logo ? <IconTile>{logo}</IconTile> : <span className="flex size-2 rounded-full bg-muted-foreground/40" />}
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 pr-1">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 pe-1">
           <h3 className="text-lg leading-6 font-semibold">
             {experience.href ? (
               <a
@@ -74,29 +90,29 @@ function ExperienceItem({
             <span className="relative flex size-2.5 items-center justify-center">
               <span className="absolute inline-flex size-2.5 animate-ping rounded-full bg-info opacity-50 motion-reduce:animate-none" />
               <span className="relative inline-flex size-1.5 rounded-full bg-info" />
-              <span className="sr-only">Current</span>
+              <span className="sr-only">{t.current}</span>
             </span>
           ) : null}
         </div>
       </div>
 
-      <div className="relative space-y-4 before:absolute before:left-3 before:h-full before:w-px before:bg-border">
+      <div className="relative space-y-4 before:absolute before:start-3 before:h-full before:w-px before:bg-border">
         {experience.positions.map((position, index) => (
-          <ExperiencePositionItem key={index} position={position} />
+          <ExperiencePositionItem key={index} position={position} t={t} />
         ))}
       </div>
     </div>
   );
 }
 
-function ExperiencePositionItem({ position }: { position: Position }) {
+function ExperiencePositionItem({ position, t }: { position: Position; t: SectionStrings }) {
   const { start, end } = position;
   const isOngoing = !end;
-  const duration = formatDuration(start, end);
+  const duration = formatDuration(start, end, undefined, t);
 
   return (
     <div className="group/experience-position relative">
-      <div className="pointer-events-none absolute bottom-0 left-3 hidden size-4 bg-background group-last/experience-position:flex">
+      <div className="pointer-events-none absolute bottom-0 start-3 hidden size-4 bg-background group-last/experience-position:flex">
         <span className="size-full -translate-y-2 rounded-bl-sm border-b border-l border-line" />
       </div>
 
@@ -107,14 +123,14 @@ function ExperiencePositionItem({ position }: { position: Position }) {
         <h4 className="flex-1 font-medium text-balance">{position.title}</h4>
       </div>
 
-      <dl className="flex items-center gap-2 pl-9 text-sm text-muted-foreground">
+      <dl className="flex items-center gap-2 ps-9 text-sm text-muted-foreground">
         <div>
-          <dt className="sr-only">Employment Period</dt>
+          <dt className="sr-only">{t.employmentPeriod}</dt>
           <dd className="flex items-center gap-0.5 tabular-nums">
             <span>{start}</span>
             <span className="font-mono">—</span>
             {isOngoing ? (
-              <InfinityIcon className="size-4 translate-y-px" aria-label="Present" strokeWidth={1.5} />
+              <InfinityIcon className="size-4 translate-y-px" aria-label={t.present} strokeWidth={1.5} />
             ) : (
               <span>{end}</span>
             )}
@@ -124,7 +140,7 @@ function ExperiencePositionItem({ position }: { position: Position }) {
           // A <dl> may hold only groups, so the rule is drawn inside the second one.
           <div className="flex items-center gap-2">
             <VerticalDivider />
-            <dt className="sr-only">Duration</dt>
+            <dt className="sr-only">{t.duration}</dt>
             {/* A job still going counts up to today, so the built page can be a month behind the browser. */}
             <dd className="tabular-nums" suppressHydrationWarning>
               {duration}
@@ -134,11 +150,11 @@ function ExperiencePositionItem({ position }: { position: Position }) {
       </dl>
 
       {position.where || position.description || position.highlights.length ? (
-        <div className="space-y-2 pt-3 pl-9 text-sm text-muted-foreground">
+        <div className="space-y-2 pt-3 ps-9 text-sm text-muted-foreground">
           {position.where ? <p className="font-mono text-xs">{position.where}</p> : null}
           {position.description ? <p className="text-pretty">{position.description}</p> : null}
           {position.highlights.length ? (
-            <ul className="list-[square] space-y-1 pl-4 marker:text-[var(--node)]">
+            <ul className="list-[square] space-y-1 ps-4 marker:text-[var(--node)]">
               {position.highlights.map((item) => (
                 <li key={item} className="text-pretty">
                   {item}
@@ -150,7 +166,7 @@ function ExperiencePositionItem({ position }: { position: Position }) {
       ) : null}
 
       {position.skills.length ? (
-        <ul className="flex flex-wrap gap-1.5 pt-3 pl-9">
+        <ul className="flex flex-wrap gap-1.5 pt-3 ps-9">
           {position.skills.map((skill) => (
             <li key={skill} className="flex">
               <Tag>{skill}</Tag>
@@ -162,7 +178,15 @@ function ExperiencePositionItem({ position }: { position: Position }) {
   );
 }
 
-export function formatDuration(start: string, end?: string, now = new Date()): string {
+/** `units` gives the year and month marks (site strings `section.years`, `section.months`); English by default. */
+export function formatDuration(
+  start: string,
+  end?: string,
+  now = new Date(),
+  units: { years: string; months: string } = { years: '{n}y', months: '{n}m' }
+): string {
+  const y = (n: number) => fill(units.years, { n });
+  const m = (n: number) => fill(units.months, { n });
   const startHasMonth = start.includes('.');
   const endHasMonth = end ? end.includes('.') : true;
 
@@ -173,7 +197,7 @@ export function formatDuration(start: string, end?: string, now = new Date()): s
 
   if (!startHasMonth && end && !endHasMonth) {
     const years = parseInt(end, 10) - parseInt(start, 10);
-    return years > 0 ? `${years}y` : '';
+    return years > 0 ? y(years) : '';
   }
 
   const startDate = parsePeriodDate(start, 'first');
@@ -183,11 +207,11 @@ export function formatDuration(start: string, end?: string, now = new Date()): s
     return '';
   }
   if (totalMonths < 12) {
-    return `${totalMonths}m`;
+    return m(totalMonths);
   }
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
-  return months === 0 ? `${years}y` : `${years}y ${months}m`;
+  return months === 0 ? y(years) : `${y(years)} ${m(months)}`;
 }
 
 function parsePeriodDate(str: string, fallbackMonth: 'first' | 'last'): Date {

@@ -3,7 +3,7 @@ import type { ImageRef, Issue, PortfolioConfig, SectionInstance } from '@portfol
 import { explain, toIssues } from '@portfolioforge/schema';
 import { DecorLayers, GridLayer, Separator } from '@portfolioforge/decor';
 import { getTheme, themes } from '@portfolioforge/themes';
-import { VisitorShell } from '@portfolioforge/themes/visitor-shell';
+import { StringsProvider, VisitorShell } from '@portfolioforge/themes/visitor-shell';
 import { BUILTINS } from './builtins';
 import { Picture } from './picture';
 import type { SectionDef, SectionRegistry } from './section';
@@ -130,12 +130,16 @@ export function Page({
   const strings = stringsFor(config.site.language);
   const theme = getTheme(config.look.theme);
   const { Shell, Divider } = theme;
+  // A section with no title of its own is named in the site's language; English when that has no name for it.
+  const titleOf = ({ instance, def }: PreparedSection) =>
+    instance.title ?? strings.sections[instance.kind] ?? def.label;
   // A theme's own divider stands in for the hatch separator; its joined kinds sit against the section above.
   const separator: ReactNode =
     Divider && config.chrome.separator === 'hatch' ? <Divider /> : <Separator kind={config.chrome.separator} />;
   const body = (
     <>
-      {sections.map(({ instance, def, variant, content }, i) => {
+      {sections.map((prepared, i) => {
+        const { instance, def, variant, content } = prepared;
         const { Component } = def.variants[variant]!;
         const headingId = `${instance.id}-title`;
         return (
@@ -161,7 +165,7 @@ export function Page({
                   basePath,
                   strings,
                   headingId,
-                  title: instance.title
+                  title: titleOf(prepared)
                 }}
               />
             </section>
@@ -187,12 +191,12 @@ export function Page({
         />
       ),
       socials: profile.socials,
-      sections: sections.map(({ instance, def }) => ({
-        id: instance.id,
-        title: instance.title ?? def.label,
-        kind: instance.kind
+      sections: sections.map((prepared) => ({
+        id: prepared.instance.id,
+        title: titleOf(prepared),
+        kind: prepared.instance.kind
       })),
-      skipLabel: strings.skipToContent
+      strings: strings.shell
     };
     const chrome = (c: PortfolioConfig) => ({
       rails: c.decor.frame.variant === 'rails',
@@ -228,14 +232,14 @@ export function Page({
     );
   }
   return (
-    <>
+    <StringsProvider value={strings.shell}>
       <a className="pf-skip" href="#main">
-        {strings.skipToContent}
+        {strings.shell.skipToContent}
       </a>
       <DecorLayers decor={config.decor} />
       <main id="main" tabIndex={-1} className="pf-column">
         {body}
       </main>
-    </>
+    </StringsProvider>
   );
 }

@@ -13,16 +13,16 @@ export const Tooltip = ({ label, children, placement = 'top' }: TooltipProps) =>
   return (
     <TooltipPrimitive.Provider delayDuration={200}>
       <TooltipPrimitive.Root>
-      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-      <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side={placement}
-          className="z-[1800] rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-md"
-        >
-          {label}
-          <TooltipPrimitive.Arrow className="fill-foreground" />
-        </TooltipPrimitive.Content>
-      </TooltipPrimitive.Portal>
+        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Portal>
+          <TooltipPrimitive.Content
+            side={placement}
+            className="z-[1800] rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-md"
+          >
+            {label}
+            <TooltipPrimitive.Arrow className="fill-foreground" />
+          </TooltipPrimitive.Content>
+        </TooltipPrimitive.Portal>
       </TooltipPrimitive.Root>
     </TooltipPrimitive.Provider>
   );

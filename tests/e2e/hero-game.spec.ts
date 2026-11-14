@@ -1,0 +1,144 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { noSavedSite, open, preview, showPane } from './helpers';
+
+// Hero games as tabs: the visitor switches games live. A mouse gets key caps in the bar and no touch buttons;
+// a touch screen (the phone project: Pixel 7, a coarse pointer) gets the touch buttons and a touch hint.
+// Sizes are read inside the preview frame (CSS pixels): the builder scales the desktop preview down.
+
+// Every spec shares one scratch site folder: start from the demo, as if nothing was saved.
+test.beforeEach(({ page }) => noSavedSite(page));
+
+/** Picks `game` in "Game" and ticks `tabs` under "Games as tabs", then shows the preview. */
+async function pick(page: Page, isMobile: boolean, game: string, tabs: string[]) {
+  await preview(page).locator('section[data-kind="hero"]').click();
+  await page.getByLabel('Game').selectOption(game);
+  const field = page.getByRole('group', { name: 'Games as tabs' });
+  for (const name of tabs) await field.getByLabel(name).check();
+  await showPane(page, isMobile, 'Preview');
+  return preview(page).locator('section[data-kind="hero"]');
+}
+
+const size = (l: Locator) =>
+  l.evaluate((el: HTMLElement) => ({ width: el.offsetWidth, height: el.offsetHeight, top: el.offsetTop }));
+
+test('hero game tabs switch games; key caps on a mouse, touch buttons on a touch screen', async ({
+  page,
+  isMobile
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  const hero = await pick(page, isMobile, 'football', ['Pixel football', 'Beach volleyball', 'Pixel cricket']);
+
+  const tabs = hero.getByRole('group', { name: 'Pick a game' });
+  await expect(tabs.getByRole('button')).toHaveText(['Football', 'Volleyball', 'Cricket']);
+  // The game in "Game" opens first.
+  const football = tabs.getByRole('button', { name: 'Football' });
+  await expect(football).toHaveAttribute('aria-pressed', 'true');
+  await expect(hero.getByRole('group', { name: 'Pixel football', exact: true })).toBeVisible();
+  expect((await size(football)).height).toBeGreaterThanOrEqual(44);
+
+  // The game box fills the width of its column, and sits above the name.
+  const box = hero.locator('.pf-game');
+  await expect(box).toBeVisible();
+  const fill = await hero.locator('.pf-game-wrap').evaluate((el: HTMLElement) => {
+    const p = el.parentElement!;
+    const s = getComputedStyle(p);
+    return { game: el.offsetWidth, column: p.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) };
+  });
+  expect(Math.abs(fill.game - fill.column)).toBeLessThanOrEqual(1);
+  const name = hero.getByRole('heading', { level: 1 });
+  await expect(name).toBeVisible();
+  expect((await box.boundingBox())!.y + (await box.boundingBox())!.height).toBeLessThanOrEqual(
+    (await name.boundingBox())!.y
+  );
+
+  // Keyboard: the focus stays on the tab after a switch.
+  const volleyballTab = tabs.getByRole('button', { name: 'Volleyball' });
+  await volleyballTab.focus();
+  await page.keyboard.press('Enter');
+  await expect(volleyballTab).toHaveAttribute('aria-pressed', 'true');
+  await expect(football).toHaveAttribute('aria-pressed', 'false');
+  await expect(volleyballTab).toBeFocused();
+
+  const game = hero.getByRole('group', { name: 'Beach volleyball', exact: true });
+  await expect(game).toBeVisible();
+  // The scoreboard shows before Play: the name, the round and the other side.
+  await expect(game.locator('.pf-game-board')).toContainText('Hassaan');
+  await expect(game.locator('.pf-game-board')).toContainText('First to 7');
+  await expect(game.locator('canvas')).toHaveCount(0);
+
+  await game.getByRole('button', { name: 'Play' }).click();
+  // The canvas takes keys: role application, so a screen reader passes them, with how to play as its description.
+  const area = game.getByRole('application', { name: 'Beach volleyball, play area' });
+  await expect(area).toBeVisible();
+  await expect(area).toHaveAccessibleDescription(/^Run with the arrow keys/);
+  const bar = game.locator('.pf-game-bar');
+  if (isMobile) {
+    await expect(game.locator('.pf-game-pad')).toBeVisible();
+    await expect(game.getByRole('button', { name: 'Run right' })).toBeVisible();
+    await expect(bar.locator('.pf-game-keys')).toBeHidden();
+    await expect(bar.getByText('Hold ◀ ▶ to run, tap Jump, Dive, Set or Hit')).toBeVisible();
+  } else {
+    await expect(game.locator('.pf-game-pad')).toBeHidden();
+    await expect(bar.locator('kbd', { hasText: 'Space' })).toBeVisible();
+    // One row: how to play and the buttons share a top line.
+    const how = await size(bar.locator('.pf-game-how'));
+    const side = await size(bar.locator('.pf-game-side'));
+    expect(Math.abs(how.top + how.height / 2 - (side.top + side.height / 2))).toBeLessThanOrEqual(2);
+  }
+  // The place and mode show only on a game wider than 33em.
+  const wide = await box.evaluate((el: HTMLElement) => el.offsetWidth > 33 * parseFloat(getComputedStyle(el).fontSize));
+  if (wide) await expect(bar.getByText('Pixel Beach / 1v1')).toBeVisible();
+  else await expect(bar.locator('.pf-game-venue')).toBeHidden();
+
+  // Space on a focused Pause presses Pause and does not scroll the page; Play takes the focus.
+  const pause = game.getByRole('button', { name: 'Pause' });
+  await pause.focus();
+  const frame = page.frame({ url: /\/preview/ })!;
+  const before = await frame.evaluate(() => scrollY);
+  await page.keyboard.press('Space');
+  const resume = game.getByRole('button', { name: 'Resume' });
+  await expect(resume).toBeVisible();
+  await expect(resume).toBeFocused();
+  expect(await frame.evaluate(() => scrollY)).toBe(before);
+  // A game key while paused does not scroll the page either.
+  await area.focus();
+  await page.keyboard.press('ArrowDown');
+  expect(await frame.evaluate(() => scrollY)).toBe(before);
+
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(result.violations).toEqual([]);
+
+  // Switching goes back to a fresh game: nothing loaded until Play.
+  await tabs.getByRole('button', { name: 'Cricket' }).click();
+  const cricket = hero.getByRole('group', { name: 'Pixel cricket', exact: true });
+  await expect(cricket.getByRole('button', { name: 'Play' })).toBeVisible();
+  await expect(cricket.locator('canvas')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('one ticked game shows that game, with no tabs', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  const hero = await pick(page, isMobile, 'pairs', ['Pixel cricket']);
+  await expect(hero.getByRole('group', { name: 'Pixel cricket', exact: true })).toBeVisible();
+  await expect(hero.getByRole('group', { name: 'Pixel pairs', exact: true })).toHaveCount(0);
+  await expect(hero.getByRole('group', { name: 'Pick a game' })).toHaveCount(0);
+});
+
+test('a moving game picked by tab stays still with reduced motion', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const hero = await pick(page, isMobile, 'pairs', ['Pixel pairs', 'Pixel football']);
+  const tabs = hero.getByRole('group', { name: 'Pick a game' });
+  await expect(
+    hero.getByRole('group', { name: 'Pixel pairs', exact: true }).getByRole('button', { name: 'Play' })
+  ).toBeVisible();
+  await tabs.getByRole('button', { name: 'Football' }).click();
+  const football = hero.getByRole('group', { name: 'Pixel football', exact: true });
+  await expect(football.getByText('Motion is off, so this game does not run.')).toBeVisible();
+  await expect(football.getByRole('button', { name: 'Play' })).toHaveCount(0);
+});

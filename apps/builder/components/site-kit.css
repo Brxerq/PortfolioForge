@@ -1,0 +1,120 @@
+/* The Site step's search and share kit: designs to pick, the AI design, link card previews. Tokens only. */
+.pf-site-kit {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--border);
+}
+.pf-site-kit h3,
+.pf-site-kit h4 {
+  margin: 0;
+}
+.pf-site-kit h4 {
+  margin-block-start: var(--space-2);
+}
+.pf-site-kit-warnings {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  border: var(--border-width) solid color-mix(in srgb, var(--danger) 50%, var(--border));
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.pf-site-kit-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.pf-site-kit-pick {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.pf-site-kit-pick:not([aria-disabled='true']):hover {
+  background: var(--hover);
+}
+.pf-site-kit-pick[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+.pf-site-kit-pick img,
+.pf-site-kit-made img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.pf-site-kit-ai,
+.pf-site-kit-made {
+  display: grid;
+  gap: var(--space-2);
+}
+.pf-site-kit-made img {
+  border: var(--border-width) solid var(--border);
+}
+.pf-site-kit-cards {
+  display: grid;
+  gap: var(--space-3);
+}
+.pf-site-kit-card {
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+}
+.pf-site-kit-card figcaption {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+.pf-site-kit-card figcaption > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-site-kit-card[data-size='large'] figcaption > span:last-child {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pf-site-kit-host {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+.pf-site-kit-card-image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1200 / 630;
+  background: var(--surface-2);
+}
+.pf-site-kit-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pf-site-kit-card[data-size='small'] {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+}
+.pf-site-kit-card[data-size='small'] .pf-site-kit-card-image {
+  aspect-ratio: 1;
+  height: 100%;
+}
+.pf-site-kit-none {
+  padding: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  text-align: center;
+}

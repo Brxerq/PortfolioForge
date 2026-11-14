@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { serializeConfig, type AssetMeta, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
-import { check } from './check';
+import { check, pruneAssets } from './check';
 import { loadFromSite } from './site-api';
 import { edit, redo, start, undo, type History } from './history';
 
@@ -21,8 +21,17 @@ export type Snapshot = {
   valid: PortfolioConfig;
   save: SaveState;
   firstRun: boolean;
-  /** The saved config could not be read, so the builder started from the demo. */
+  /** The draft in this browser could not be read, so the builder started without it. */
   restoreFailed: boolean;
+  /**
+   * What is known about the config saved in apps/site. `reading`: not yet read. `failed`: it could not be
+   * read (`siteError` says why), so the draft may not be what is saved there. "Save to site" works only
+   * with `ok`, so a site that was not read is never overwritten without the person saying so.
+   */
+  site: 'ok' | 'reading' | 'failed';
+  siteError: string;
+  /** Edits made while the site was first read were replaced by it; Undo brings them back. Shown until dismissed. */
+  loadedOver: boolean;
 };
 
 const read = (storage: Storage, key: string) => {
@@ -54,7 +63,12 @@ function load(): Snapshot {
     valid: config,
     save: 'saved',
     firstRun: stored === null && read(localStorage, SEEN_KEY) === null,
-    restoreFailed: stored !== null && restored === null
+    restoreFailed: stored !== null && restored === null,
+    // A usable draft in this browser is the person's own work: it is not replaced by what the site holds.
+    // With none (or one that cannot be read) the builder shows the demo, so the site must be read first.
+    site: restored === null ? 'reading' : 'ok',
+    siteError: '',
+    loadedOver: false
   };
 }
 
@@ -92,13 +106,26 @@ function createStore() {
   };
 
   // With no draft in this browser, start from what is saved in apps/site, so a first Save cannot overwrite it with the demo.
-  if (read(localStorage, CONFIG_KEY) === null) {
+  if (snap.site === 'reading') {
     const first = snap.history.config;
     void loadFromSite().then((r) => {
-      if (!r.ok || snap.history.config !== first || snap.history.past.length) return;
+      if (!r.ok) {
+        // No saved site: the demo is the right start. Any other failure: the site may hold a page, so
+        // saving stays off until it is read or the person allows it.
+        snap = r.none ? { ...snap, site: 'ok' } : { ...snap, site: 'failed', siteError: r.message };
+        return emit();
+      }
       // A site that is still the shipped demo keeps the welcome wizard; anything else is already someone's page.
       const isDemo = serializeConfig(r.config) === serializeConfig(demoConfig);
-      snap = { ...snap, history: start(r.config), valid: r.config, firstRun: snap.firstRun && isDemo };
+      snap = { ...snap, site: 'ok', firstRun: snap.firstRun && isDemo };
+      if (snap.history.config === first && !snap.history.past.length)
+        snap = { ...snap, history: start(r.config), valid: r.config };
+      // Edited while the read ran: the saved site still wins (those edits started from the demo), the notice
+      // says so, and Undo brings them back.
+      else {
+        set(edit(snap.history, 'load-site', r.config, Date.now()));
+        snap = { ...snap, loadedOver: true };
+      }
       emit();
     });
   }
@@ -115,6 +142,41 @@ function createStore() {
     },
     stage: (id: string, meta: AssetMeta) => {
       staged = { ...staged, [id]: meta };
+    },
+    /** The site was read by hand, or the person chose to save over a site that cannot be read. */
+    siteKnown: () => {
+      snap = { ...snap, site: 'ok', siteError: '' };
+      emit();
+    },
+    dismissLoadedOver: () => {
+      snap = { ...snap, loadedOver: false };
+      emit();
+    },
+    /**
+     * After "Save to site": the save dropped the uploads `sent` listed but did not use, and deleted their
+     * files. Drop them from the draft too, so the picture picker stops offering them. Not an Undo step,
+     * and edits made while the save ran stay.
+     */
+    saved: (sent: PortfolioConfig, kept: PortfolioConfig) => {
+      const config = snap.history.config;
+      const used = pruneAssets(config).assets;
+      const gone = Object.keys(sent.assets).filter(
+        (id) => !(id in kept.assets) && id in config.assets && !(id in used)
+      );
+      if (!gone.length) return;
+      const strip = (c: PortfolioConfig): PortfolioConfig => ({
+        ...c,
+        assets: Object.fromEntries(Object.entries(c.assets).filter(([id]) => !gone.includes(id)))
+      });
+      const next = strip(config);
+      // Undo and Redo must not bring a deleted file back: steps that still show one are dropped.
+      const keep = (list: PortfolioConfig[]) => list.map(strip).filter((c) => check(c).config !== null);
+      const { past, future } = snap.history;
+      const history = { ...snap.history, config: next, past: keep(past), future: keep(future) };
+      const { issues } = check(next);
+      snap = { ...snap, history, issues, valid: issues.length ? snap.valid : next };
+      if (issues.length) emit();
+      else persist();
     },
     undo: () => set(undo(snap.history)),
     redo: () => set(redo(snap.history)),

@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { fill } from '../../fill';
 import type { ProjectsContent } from '../schema';
 import { ProjectsView } from '../view';
 
@@ -8,8 +9,10 @@ export default function Classic({ content, ctx }: VariantProps<ProjectsContent>)
     <ProjectsView
       id={ctx.headingId.replace(/-title$/, '')}
       title={ctx.title ?? 'Projects'}
-      entries={content.items.map((project) => ({
+      t={ctx.strings.section}
+      entries={content.items.map((project, index) => ({
         project,
+        index,
         logo: project.logo ? <Picture image={project.logo} {...picture} className="!size-full object-cover" /> : null,
         cover: project.cover ? (
           <Picture
@@ -27,7 +30,7 @@ export default function Classic({ content, ctx }: VariantProps<ProjectsContent>)
               <Picture
                 image={image}
                 {...picture}
-                fallbackAlt={`Picture of ${project.title}`}
+                fallbackAlt={fill(ctx.strings.section.pictureOf, { title: project.title })}
                 className="h-auto max-h-[85vh] w-[min(64rem,90vw)] rounded-md object-contain"
               />
             )

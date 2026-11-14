@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
+import type { GameStrings } from '@portfolioforge/themes';
+import { fill } from '../../fill';
 import type { GameProps } from './registry';
 
 /** Eight 5 by 5 pixel pictures, drawn in this repo. One string per row; "x" is a lit pixel. */
@@ -35,7 +37,7 @@ const shuffle = <T,>(list: T[]) => {
 };
 
 /** Sixteen face-down tiles, eight pairs. Turn two; a pair stays up. The score is the number of moves. */
-export default function Pairs({ running, onScore, onOver, label, name }: GameProps) {
+export default function Pairs({ running, onScore, onOver, label, name, t }: GameProps) {
   const initial = [...name.trim()][0] ?? '';
   const [tiles] = useState(() => shuffle([...NAMES, ...NAMES]));
   const [open, setOpen] = useState<number[]>([]);
@@ -58,7 +60,7 @@ export default function Pairs({ running, onScore, onOver, label, name }: GamePro
     const next = new Set(found).add(tiles[i]!);
     setFound(next);
     setOpen([]);
-    if (next.size === NAMES.length) onOver();
+    if (next.size === NAMES.length) onOver(fill(t.allPairs, { n: moves + 1 }));
   };
 
   return (
@@ -73,7 +75,7 @@ export default function Pairs({ running, onScore, onOver, label, name }: GamePro
               className="pf-game-tile"
               data-up={up ? '' : undefined}
               disabled={!running}
-              aria-label={`Tile ${i + 1}, ${up ? name : 'hidden'}${found.has(name) ? ', found' : ''}`}
+              aria-label={`${fill(t.tile, { n: i + 1, what: up ? t.glyphs[name as keyof GameStrings['glyphs']] : t.hidden })}${found.has(name) ? t.found : ''}`}
               onClick={() => turn(i)}
             >
               {up ? (

@@ -1,6 +1,9 @@
 'use client';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import type { GameProps } from '../registry';
+import { useEffect, useRef, useState } from 'react';
+import { Board } from '../board';
+import { fill } from '../../../fill';
+import { useGameKeys } from '../keys';
+import { clock, type GameProps } from '../registry';
 import { H, MATCH, OPPONENT_NAME, W } from './config';
 import { SCALE, draw, stadium } from './draw';
 import { PLAYERS } from './players';
@@ -20,20 +23,19 @@ const KEYS: Record<string, Action> = {
 };
 // A kick pressed mid-swing waits briefly instead of being dropped.
 const KICK_BUFFER = 0.15;
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
  * Pixel football, one on one against the computer. Score more goals before the clock runs out; level at full
  * time goes to golden goal. The pitch is drawn at 240 by 120 pixels and scaled up. The score is the person's goals.
  */
-export default function Football({ running, onScore, onOver, label, name }: GameProps) {
+export default function Football({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const s = useRef(kickoff());
   const input = useRef({ held: new Set<Action>(), jump: false, kick: 0, chip: false });
   const [board, setBoard] = useState({ score: 0, cpu: 0, time: MATCH.duration, golden: false });
   const [said, setSaid] = useState('');
-  const latest = useRef({ onScore, onOver, name });
-  latest.current = { onScore, onOver, name };
+  const latest = useRef({ onScore, onOver, name, t });
+  latest.current = { onScore, onOver, name, t };
 
   useEffect(() => {
     const cv = canvas.current!;
@@ -100,12 +102,15 @@ export default function Football({ running, onScore, onOver, label, name }: Game
       );
       if (g.score !== before.score || g.cpu !== before.cpu) {
         latest.current.onScore(g.score);
-        setSaid(`Goal. ${latest.current.name} ${g.score}, ${OPPONENT_NAME} ${g.cpu}.`);
+        setSaid(
+          fill(latest.current.t.goal, { name: latest.current.name, score: g.score, other: OPPONENT_NAME, cpu: g.cpu })
+        );
       }
       if (g.over) {
         const won = g.score > g.cpu;
-        setSaid(`Full time. ${won ? latest.current.name : OPPONENT_NAME} wins, ${g.score} to ${g.cpu}.`);
-        latest.current.onOver();
+        const winner = won ? latest.current.name : OPPONENT_NAME;
+        setSaid(fill(latest.current.t.fullTime, { winner, score: g.score, cpu: g.cpu }));
+        latest.current.onOver(fill(latest.current.t.wins, { winner, score: g.score, cpu: g.cpu }));
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -129,11 +134,19 @@ export default function Football({ running, onScore, onOver, label, name }: Game
   const release = (a: Action) => input.current.held.delete(a);
   const key = (e: KeyboardEvent, down: boolean) => {
     const a = KEYS[e.code];
-    if (!a || !running || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
     if (!down) release(a);
-    else if (!e.repeat) press(a);
+    else if (running && !e.repeat) press(a);
   };
+  useGameKeys(canvas, key, () => input.current.held.clear());
+  // A step still running when the game goes away is dropped.
+  const steps = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => {
+    const list = steps.current;
+    return () => list.forEach(clearTimeout);
+  }, []);
   // Hold to run, tap to jump, kick or chip: buttons, not swipes (WCAG 2.5.7).
   const hold = (a: Action) => ({
     onPointerDown: () => press(a),
@@ -144,7 +157,7 @@ export default function Football({ running, onScore, onOver, label, name }: Game
     onClick: (e: { detail: number }) => {
       if (e.detail !== 0) return;
       press(a);
-      setTimeout(() => release(a), 150);
+      steps.current.push(setTimeout(() => release(a), 150));
     }
   });
   const tap = (a: Action) => ({ onClick: () => press(a) });
@@ -157,38 +170,38 @@ export default function Football({ running, onScore, onOver, label, name }: Game
         width={W * SCALE}
         height={H * SCALE}
         tabIndex={0}
-        role="img"
+        role="application"
         aria-label={label}
-        onKeyDown={(e) => key(e, true)}
-        onKeyUp={(e) => key(e, false)}
+        aria-describedby={helpId}
       />
-      <p className="pf-game-board">
-        <span className="pf-game-name">{name}</span>
-        <span>{board.score}</span>
-        <span role="timer" aria-label="Time left">
-          {board.golden ? 'Golden goal' : clock(board.time)}
-        </span>
-        <span>{board.cpu}</span>
-        <span>{OPPONENT_NAME}</span>
-      </p>
+      <Board
+        name={name}
+        score={String(board.score)}
+        middle={board.golden ? t.goldenGoal : clock(board.time)}
+        otherScore={String(board.cpu)}
+        other={OPPONENT_NAME}
+        timeLeft={t.timeLeft}
+        low={!board.golden && board.time < 10}
+        timer={!board.golden}
+      />
       <div className="pf-game-pad">
         <span>
-          <button type="button" className="pf-button" aria-label="Run left" disabled={!running} {...hold('left')}>
+          <button type="button" className="pf-button" aria-label={t.runLeft} disabled={!running} {...hold('left')}>
             ◀
           </button>
-          <button type="button" className="pf-button" aria-label="Run right" disabled={!running} {...hold('right')}>
+          <button type="button" className="pf-button" aria-label={t.runRight} disabled={!running} {...hold('right')}>
             ▶
           </button>
         </span>
         <span>
           <button type="button" className="pf-button" disabled={!running} {...tap('jump')}>
-            Jump
+            {t.jump}
           </button>
           <button type="button" className="pf-button" disabled={!running} {...tap('chip')}>
-            Chip
+            {t.chip}
           </button>
           <button type="button" className="pf-button" disabled={!running} {...tap('kick')}>
-            Kick
+            {t.kick}
           </button>
         </span>
       </div>

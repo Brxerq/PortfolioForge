@@ -1,4 +1,5 @@
 import { STYLE_OPTIONS, STYLE_PARTS, type Look, type PortfolioConfig } from '@portfolioforge/schema';
+import { dirFor } from './strings';
 import {
   COLOR_TOKENS,
   getTheme,
@@ -124,8 +125,10 @@ function lookAttributes(config: PortfolioConfig): Record<string, string> {
     'data-density': look.density,
     'data-pointer': config.decor.pointer.variant,
     // Every part is always set (default = first option), so a preview that reuses <html> never keeps a stale one.
+    // modeSwitch is the exception: left out when unset, so each theme keeps its own switch (Classic: lens, Terminal
+    // and Forge: instant) and an explicit 'lens' is the lens everywhere.
     ...Object.fromEntries(
-      STYLE_PARTS.map((part) => [
+      STYLE_PARTS.filter((part) => part !== 'modeSwitch' || look.style?.modeSwitch).map((part) => [
         // HTML lowercases attribute names, so avatarRing becomes data-avatar-ring.
         `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
         look.style?.[part] ?? STYLE_OPTIONS[part][0]
@@ -145,6 +148,7 @@ export function htmlAttributes(config: PortfolioConfig) {
   const looks = visitorThemes(config).map((t) => [t.id, lookAttributes(visitorConfig(config, t))]);
   return {
     lang: config.site.language,
+    dir: dirFor(config.site.language),
     ...own,
     ...(looks.length > 0 && {
       'data-visitor-looks': JSON.stringify(Object.fromEntries([[config.look.theme, own], ...looks]))

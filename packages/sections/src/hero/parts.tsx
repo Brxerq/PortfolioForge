@@ -1,6 +1,7 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { HeroContent } from './schema';
-import { HeroGame } from './games/frame';
+import { HeroGames } from './games/frame';
+import { heroGames } from './games/registry';
 
 export type HeroProps = VariantProps<HeroContent>;
 
@@ -53,8 +54,17 @@ export function Ctas({ content, asLinks }: HeroProps & { asLinks?: boolean }) {
   );
 }
 
-/** The hero game the owner picked (content.game), under the hero. */
+/** The hero game the owner picked (content.game), or several as tabs (content.games): first in the hero, full width. */
 export function Game({ content, ctx }: Pick<HeroProps, 'content' | 'ctx'>) {
-  // The key starts a new frame for a new game, so no state of the last game is kept.
-  return content.game ? <HeroGame key={content.game} id={content.game} name={ctx.profile.name} /> : null;
+  const pick = heroGames(content);
+  // The key starts again when the owner changes the list, so the tab shown is the one they put first.
+  return pick ? (
+    <HeroGames
+      key={`${pick.first}:${pick.ids.join()}`}
+      ids={pick.ids}
+      first={pick.first}
+      name={ctx.profile.name}
+      t={ctx.strings.game}
+    />
+  ) : null;
 }

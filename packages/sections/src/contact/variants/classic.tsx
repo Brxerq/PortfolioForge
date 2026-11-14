@@ -50,7 +50,7 @@ export default function Classic({ content, ctx }: VariantProps<ContactContent>) 
         </PanelContent>
       ) : null}
 
-      {content.showForm && email ? <ContactForm email={email} /> : null}
+      {content.showForm && email ? <ContactForm email={email} t={ctx.strings.section} /> : null}
     </Panel>
   );
 }

@@ -1,0 +1,23 @@
+/* The Export dialog. Tokens only. */
+.pf-export {
+  width: min(34rem, calc(100vw - 2 * var(--space-4)));
+}
+.pf-export-folder {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.pf-export-folder .pf-field {
+  justify-self: stretch;
+}
+.pf-export-note {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pf-export-note:empty {
+  display: none;
+}
+.pf-export-note[data-ok='false'] {
+  color: var(--danger);
+}

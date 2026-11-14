@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
+import { parseConfig, STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../contrast';
 import { PLATE_GLYPHS } from './name-plate';
 import { FORGE_PALETTES } from './palettes';
+import { forge } from './theme';
 
 const read = (file: string) =>
   readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
@@ -12,6 +13,19 @@ const classicCss = read('../classic/classic.css');
 const css = read('./forge.css');
 const shell = read('./shell.tsx');
 const attr = (part: string) => `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+
+describe('the forge theme is shown as Midnight', () => {
+  it('has the label Midnight and keeps the id forge', () => {
+    expect(forge.label).toBe('Midnight');
+    expect(forge.id).toBe('forge');
+  });
+  it('a config with look.theme "forge" still loads', () => {
+    const site = JSON.parse(read('../../../../apps/site/portfolio.config.json'));
+    const raw = { ...site, look: { ...site.look, theme: 'forge', palette: 'ember', fonts: 'default' } };
+    const result = parseConfig(raw);
+    expect(result.ok && result.config.look.theme).toBe('forge');
+  });
+});
 
 // Forge wears the shared section kit: Classic's part rules key on [data-classic], so its page carries it.
 describe('Forge draws every look.style option', () => {

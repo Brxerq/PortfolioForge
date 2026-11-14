@@ -6,5 +6,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@portfolioforge/schema": "workspace:*",
+    "@portfolioforge/themes": "workspace:*",
+    "fflate": "0.8.3"
   }
 }
