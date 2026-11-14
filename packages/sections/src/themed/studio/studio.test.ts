@@ -38,6 +38,14 @@ describe('Studio Tier 1 layouts', () => {
     }
   });
 
+  it('draws each hero variant as its own arrangement', () => {
+    const arrangements = Object.keys(registry.hero!.variants).map(
+      (variant) => /data-hero="([a-z]+)"/.exec(renderSection('studio', 'hero', variant).section)?.[1]
+    );
+    expect(new Set(arrangements).size).toBe(arrangements.length);
+    expect(new Set(Object.values(studio.hero!).map((l) => l.label)).size).toBe(arrangements.length);
+  });
+
   it('puts the game first in the hero, over the full board', () => {
     const { section } = renderSection('studio', 'hero', 'classic', { ...demoContent('hero'), game: 'pairs' });
     expect(section.indexOf('data-tile="f"')).toBeLessThan(section.indexOf('<h1'));
@@ -91,6 +99,11 @@ describe('Studio right to left', () => {
     };
     const html = renderToStaticMarkup(createElement(Page, { config, registry }));
     expect(html).toContain('id="x-title"');
+    // The section's own words are on the page, not just an empty band.
+    const words = JSON.stringify(demoContent(kind)).match(
+      /"(?:company|title|school|label|text|name)":"([^"&<>']{4,})"/
+    )?.[1];
+    expect(html).toContain(words ?? base.profile.name);
     // Mirroring is the stylesheet's (logical properties, --pf-x); no layout sets a physical side inline.
     expect(html).not.toMatch(/style="[^"]*(margin|padding|left|right)[-:]/);
   });

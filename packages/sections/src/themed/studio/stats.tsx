@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { CountUp } from '../../stats/count-up';
 import type { StatsContent } from '../../stats/schema';
@@ -23,7 +24,10 @@ export default function StudioStats({ content, tokens, ctx }: VariantProps<Stats
         // The label comes first for a screen reader and sits under the number on screen.
         <dl key={index} data-pf-item={index} data-tile={size[index]} data-tone={tone(index)} className="st-stat">
           <dt className="st-small">{stat.label}</dt>
-          <dd className="st-big">
+          <dd
+            className="st-big"
+            style={{ '--st-chars': String(stat.number).length + (stat.suffix ?? '').length } as CSSProperties}
+          >
             <CountUp value={stat.number} suffix={stat.suffix} />
           </dd>
         </dl>

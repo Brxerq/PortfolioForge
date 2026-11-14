@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import {
   AwardIcon,
   BookOpenIcon,
@@ -76,6 +77,12 @@ const ICONS: Record<AboutContent['items'][number]['icon'], ComponentType<{ 'aria
 export default function StudioAbout({ content, tokens, ctx }: VariantProps<AboutContent>) {
   const { profile } = ctx;
   const tone = tones(tokens);
+  // The small tiles sit two to a row beside the bio on a wide screen; the bio is as tall as they are.
+  const small =
+    content.items.length +
+    Number(!!(content.showLocation && profile.location)) +
+    Number(!!(content.showEmail && profile.email)) +
+    Number(!!(content.showAvailability && profile.availability));
   return (
     <>
       <h2 id={ctx.headingId} className="sr-only">
@@ -83,7 +90,11 @@ export default function StudioAbout({ content, tokens, ctx }: VariantProps<About
       </h2>
       <Board>
         {profile.bio.length ? (
-          <div data-tile="w" className="st-bio">
+          <div
+            data-tile="w"
+            className="st-bio"
+            style={{ '--st-rows': Math.max(2, Math.ceil(small / 2)) } as CSSProperties}
+          >
             {profile.bio.map((p, i) => (
               <p key={i}>{rich(p, 'font-semibold')}</p>
             ))}

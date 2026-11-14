@@ -51,12 +51,10 @@ export function Deck({
         </div>
       ) : null}
       {side.length ? (
-        <>
-          <h3 data-tile="s" className="st-label">
-            {t.partTime}
-          </h3>
+        <div className="st-wide">
+          <h3 className="st-label">{t.partTime}</h3>
           {deck(side)}
-        </>
+        </div>
       ) : null}
     </Board>
   );

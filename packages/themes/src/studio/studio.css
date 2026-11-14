@@ -279,8 +279,12 @@ html[data-theme='studio'] [data-tile='s'] {
   html[data-theme='studio'] :is([data-tile='s'], [data-tile='m'], [data-tile='t']) {
     grid-column: span 3;
   }
-  html[data-theme='studio'] :is([data-tile='m'], [data-tile='w']) {
+  html[data-theme='studio'] [data-tile='m'] {
     grid-row: span 2;
+  }
+  /* A layout may set --st-rows, so a wide tile is as tall as the small tiles beside it. */
+  html[data-theme='studio'] [data-tile='w'] {
+    grid-row: span var(--st-rows, 2);
   }
   html[data-theme='studio'] :is([data-tile='t'], [data-tile='l']) {
     grid-row: span 3;
@@ -292,6 +296,15 @@ html[data-theme='studio'] [data-tile='s'] {
   }
   html[data-theme='studio'] :is([data-tile='w'], [data-tile='l'], [data-tile='h']) {
     grid-column: span 6;
+  }
+}
+
+/* Phone: a tile whose text wraps badly at half width (a button, the status pill, a project) takes the row. */
+@media (max-width: 39.99rem) {
+  html[data-theme='studio'] .st-project[data-tile='s'],
+  html[data-theme='studio'] .st-fill[data-tile='s']:has(> .st-cta),
+  html[data-theme='studio'] .st-status-tile[data-tile='s'] {
+    grid-column: 1 / -1;
   }
 }
 
@@ -646,9 +659,7 @@ html[data-theme='studio'] .st-deck {
   grid-column: 1 / -1;
 }
 html[data-theme='studio'] .st-label {
-  display: flex;
-  align-items: flex-end;
-  margin: 0;
+  margin: 0 0 var(--st-gap);
   font: 800 var(--step-1) / 1.1 var(--st-display);
   letter-spacing: var(--st-track, -0.02em);
 }
@@ -687,6 +698,62 @@ html[data-theme='studio'] .st-name {
 html[data-theme='studio'] .st-avatar-tile {
   padding: 0;
 }
+/* The other hero arrangements: one poster tile (centred, split), or a masthead over the full board. */
+html[data-theme='studio'] .st-poster {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-height: 24rem;
+}
+html[data-theme='studio'] .st-center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+html[data-theme='studio'] .st-center .st-name {
+  font-size: clamp(3rem, 11vw, 12rem);
+}
+html[data-theme='studio'] .st-poster .st-headline,
+html[data-theme='studio'] .st-poster .st-headline p {
+  width: auto;
+}
+html[data-theme='studio'] .st-avatar-badge {
+  width: 9rem;
+  border: var(--st-line) solid var(--st-ink);
+  border-radius: var(--st-r);
+  overflow: hidden;
+}
+html[data-theme='studio'] .st-avatar-badge .st-avatar {
+  min-height: 0;
+  aspect-ratio: 1;
+}
+html[data-theme='studio'] .st-strip {
+  display: flex;
+  align-items: center;
+}
+html[data-theme='studio'] .st-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+html[data-theme='studio'] .st-cta-row .st-cta {
+  width: auto;
+}
+html[data-theme='studio'] .st-center .st-cta-row,
+html[data-theme='studio'] .st-center .st-icon-row {
+  justify-content: center;
+}
+html[data-theme='studio'] .st-masthead {
+  display: flex;
+  align-items: flex-end;
+  min-height: 14rem;
+}
+html[data-theme='studio'] .st-masthead .st-name {
+  font-size: clamp(3.5rem, 15vw, 16rem);
+}
 html[data-theme='studio'] .st-avatar {
   width: 100%;
   height: 100%;
@@ -694,6 +761,7 @@ html[data-theme='studio'] .st-avatar {
   overflow: hidden;
   border-radius: calc(var(--st-r) - var(--st-line));
 }
+html[data-theme='studio'] .st-avatar > *,
 html[data-theme='studio'] .st-avatar img {
   width: 100%;
   height: 100%;
@@ -736,12 +804,12 @@ html[data-theme='studio'] .st-dot {
 html[data-theme='studio'] .st-headline-tile {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
 }
 html[data-theme='studio'] .st-headline p {
-  font: 700 var(--step-2) / 1.15 var(--st-display);
+  font: 700 var(--step-3) / 1.25 var(--st-display);
   letter-spacing: var(--st-track, -0.02em);
-  color: var(--st-ink);
+  color: inherit;
 }
 html[data-theme='studio'] .st-icon-grid {
   display: grid;
@@ -797,6 +865,8 @@ html[data-theme='studio'] .st-fact a {
 
 /* Experience: overlapping cards, the first on top; each card's top hides under the one before it. */
 html[data-theme='studio'] .st-deck {
+  /* A full-width card leans less, or its corners rise far over the card above. */
+  --st-lean: 0.35;
   display: flex;
   flex-direction: column;
   padding-block: 0.5rem;
@@ -814,7 +884,7 @@ html[data-theme='studio'] .st-deck > [data-tile]:is(:hover, :focus-within) {
 }
 @media (max-width: 39.99rem) {
   html[data-theme='studio'] .st-deck {
-    --st-lean: 0.5;
+    --st-lean: 0.6;
   }
 }
 html[data-theme='studio'] .st-card-head {
@@ -901,6 +971,9 @@ html[data-theme='studio'] .st-shots button {
 
 /* Skills: the marquee strip (a still, wrapped row without motion), then the sticker sheet. */
 html[data-theme='studio'] .st-marquee {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   overflow: hidden;
   padding-block: 1rem;
 }
@@ -1026,4 +1099,12 @@ html[data-theme='studio'] .st-stat {
 }
 html[data-theme='studio'] .st-stat dd {
   margin: 0;
+}
+/* The number sizes by its own tile's width, so four to six never clip at any screen width. */
+html[data-theme='studio'] .st-stat {
+  container-type: inline-size;
+}
+html[data-theme='studio'] .st-stat .st-big {
+  font-size: clamp(1.5rem, calc(150cqi / var(--st-chars, 4)), 7rem);
+  white-space: nowrap;
 }

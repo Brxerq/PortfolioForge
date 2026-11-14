@@ -30,7 +30,7 @@ export default function StudioSocials({ content, tokens, ctx }: VariantProps<Soc
         ))}
         {/* Own colours have no swatch, so a visitor's pick could not come back to them. */}
         {content.showPalette && typeof tokens.palette === 'string' ? (
-          <div data-tile="s" className="st-fill">
+          <div data-tile="s" className="st-status-tile">
             <PaletteSwitch framed={false} />
           </div>
         ) : null}

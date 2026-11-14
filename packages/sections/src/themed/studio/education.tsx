@@ -49,19 +49,19 @@ export default function StudioEducation({ content, tokens, ctx }: VariantProps<E
         </div>
       ))}
       {content.certifications.length ? (
-        <>
-          <h3 data-tile="s" className="st-label">
-            {t.certifications}
-          </h3>
-          {content.certifications.map((c, i) => (
-            <div key={c.title + i} data-tile="s" className="st-cert">
-              <p className="font-semibold">{c.title}</p>
-              <p className="st-small">
-                {c.by} · <span className="tabular-nums">{c.date}</span>
-              </p>
-            </div>
-          ))}
-        </>
+        <div className="st-wide">
+          <h3 className="st-label">{t.certifications}</h3>
+          <div className="st-board">
+            {content.certifications.map((c, i) => (
+              <div key={c.title + i} data-tile="s" className="st-cert">
+                <p className="font-semibold">{c.title}</p>
+                <p className="st-small">
+                  {c.by} · <span className="tabular-nums">{c.date}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       ) : null}
     </Board>
   );

@@ -30,7 +30,8 @@ export function ProjectBoard({
   const forClients = entries.filter((e) => e.project.client);
   const tiles = (group: Entry[]) =>
     group.map((e, i) => (
-      <ProjectTile key={e.project.id} entry={e} size={SIZES[i % SIZES.length]!} t={t} close={close} />
+      // A tile with no cover has only a few lines: a small tile, not a tall empty one.
+      <ProjectTile key={e.project.id} entry={e} size={e.cover ? SIZES[i % SIZES.length]! : 's'} t={t} close={close} />
     ));
   return (
     <Board>
@@ -44,12 +45,11 @@ export function ProjectBoard({
         </div>
       ) : null}
       {forClients.length ? (
-        <>
-          <h3 data-tile="s" className="st-label">
-            {t.forClients}
-          </h3>
-          {tiles(forClients)}
-        </>
+        // A board of its own, so the dense grid never pulls these up between the main projects.
+        <div className="st-wide">
+          <h3 className="st-label">{t.forClients}</h3>
+          <div className="st-board">{tiles(forClients)}</div>
+        </div>
       ) : null}
     </Board>
   );
