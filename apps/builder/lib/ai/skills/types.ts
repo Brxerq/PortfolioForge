@@ -29,7 +29,7 @@ export type Skill = {
  * the text sent had it too.
  */
 const FACT =
-  /(?:https?:\/\/|mailto:|tel:)[^\s)\]"'<>]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:www\.)?[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}[^\s)\]"'<>]*|\p{Nd}+/giu;
+  /(?:https?:\/\/|mailto:|tel:)[^\s)\]"'<>]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:www\.)?[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:[/?#][^\s)\]"'<>]*)?|\p{Nd}+/giu;
 /** The value 0-9 of a decimal digit: Unicode puts each script's digits 0 to 9 in a row. */
 function digitValue(d: string) {
   const cp = d.codePointAt(0)!;
@@ -52,7 +52,7 @@ const LINK = /^(https?:|mailto:|tel:)/;
  * field), or, with `keepLinks`, drops a link `sent` has. The prompt asks for no new facts; this makes sure.
  */
 export function guardFacts(field: string, sent: string, reply: string, keepLinks = false) {
-  // shortcut: facts are a set, so a number moved to another place ("10 years, 5 clients") is not caught; pair each number with its words if that is ever needed.
+  // shortcut: facts are a set, so a number moved to another place ("10 years, 5 clients") is not caught, pair each number with its words if that is ever needed.
   const had = new Set(factsIn(sent));
   const got = new Set(factsIn(reply));
   const added = [...got].find((f) => !had.has(f));

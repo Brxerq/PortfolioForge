@@ -181,7 +181,9 @@ describe('the facts guard: a reply may reword, not add facts', () => {
     const mixed = setProfile(demoConfig, {
       bio: ['I build web apps and tools with Node.js, e.g. this one. See https://Example.COM/Blog for more.']
     });
-    const kept = { bio: ['I build tools and web apps with Node.js, e.g. this one. More at https://example.com/Blog.'] };
+    const kept = {
+      bio: ['I build **Node.js**-based tools and web apps, e.g. this one. More at https://example.com/Blog.']
+    };
     expect((await proposal('rewrite-bio', mixed, answers(kept))).proposed.profile.bio).toEqual(kept.bio);
     await refused(
       'rewrite-bio',
