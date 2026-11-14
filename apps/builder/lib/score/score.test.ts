@@ -148,7 +148,10 @@ describe('each check', () => {
       skills: [],
       projects: []
     });
-    expect(ids(withJobs, 'demo-content')).not.toContain('demo-names:about');
+    // The line about the sample's fifth job has no new job to point at, so it is still listed.
+    expect(suggestions(withJobs).find((s) => s.id === 'demo-names:about')?.message).toBe(
+      'Replace the sample text: it names Initech Studio.'
+    );
     expect(ids(withJobs, 'demo-content')).not.toContain('demo-names:experience');
   });
 

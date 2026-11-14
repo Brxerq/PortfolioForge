@@ -214,33 +214,39 @@ type About = { items: { icon: string; text: string; at?: { label: string; href?:
 type Jobs = { items: { id?: string; company: string; positions: { title: string }[] }[] };
 
 /**
- * Without About lines from the CV, the lines that named an old job (linked to an experience item) are made from
- * the new jobs in order: the line keeps its icon and gets the job's first title and its company. A line left
- * without a job goes. Nothing is made up: the words come from the CV's experience.
+ * Without About lines from the CV, a line that named an old job (linked to experience item n) is pointed at the
+ * new job n: its link goes there, and its text and label change only where they were the old job's own title and
+ * company. Everything else on the line is the person's and stays. With no new job n, the line stays without its
+ * link. Nothing is made up: the new words come from the CV's experience.
  */
 function aboutFromJobs(before: PortfolioConfig, after: PortfolioConfig): PortfolioConfig {
   const was = before.sections.find((s) => s.kind === 'experience');
   const now = after.sections.find((s) => s.kind === 'experience');
   if (!was || !now) return after;
-  const jobs = [...((now.content as Jobs).items ?? [])];
-  const oldJobs = new Set(((was.content as Jobs).items ?? []).map((j) => `#${was.id}-${j.id}`));
-  const namesJob = (i: About['items'][number]) => !!i.at?.href && oldJobs.has(i.at.href);
+  const oldJobs = (was.content as Jobs).items ?? [];
+  const newJobs = (now.content as Jobs).items ?? [];
+  const index = (href?: string) => oldJobs.findIndex((j) => !!j.id && href === `#${was.id}-${j.id}`);
+  const same = (a: string | undefined, b: string | undefined) =>
+    !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
   let next = after;
   for (const s of after.sections) {
     const content = s.content as About;
-    if (s.kind !== 'about' || !content?.items?.some(namesJob)) continue;
-    const items = content.items.flatMap((i) => {
-      if (!namesJob(i)) return [i];
-      const job = jobs.shift();
-      const title = job?.positions[0]?.title;
-      if (!job || !title) return [];
-      return [
-        {
-          icon: i.icon,
-          text: title.slice(0, 120),
-          at: { label: job.company.slice(0, 80), ...(job.id ? { href: `#${now.id}-${job.id}` } : {}) }
+    if (s.kind !== 'about' || !content?.items?.some((i) => index(i.at?.href) >= 0)) continue;
+    const items = content.items.map((i) => {
+      const n = index(i.at?.href);
+      if (n < 0 || !i.at) return i;
+      const old = oldJobs[n]!;
+      const job = newJobs[n];
+      if (!job?.id) return { ...i, at: { label: i.at.label } };
+      const title = job.positions[0]?.title;
+      return {
+        ...i,
+        text: title && same(i.text, old.positions[0]?.title) ? title.slice(0, 120) : i.text,
+        at: {
+          label: same(i.at.label, old.company) ? job.company.slice(0, 80) : i.at.label,
+          href: `#${now.id}-${job.id}`
         }
-      ];
+      };
     });
     next = updateSection(next, s.id, { content: { ...content, items } });
   }

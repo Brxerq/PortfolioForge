@@ -240,12 +240,32 @@ describe('the whole CV fill', () => {
       positions: [{ ...cv.experience[0]!.positions[0]!, title: 'Engineer' }]
     };
     const next = applyCv(demoConfig, { ...full, about: undefined, experience: [job] });
+    // Matched by the old job's place: Acme Labs was job 1, so it gets the CV's job 1. Initech Studio was job 5:
+    // the CV has no job 5, so that line stays, without its dead link.
     expect(about(next)).toEqual([
       { icon: 'code', text: 'Engineer', at: { label: 'Example Co', href: '#experience-example-co' } },
+      { icon: 'idea', text: 'Founder', at: { label: 'Initech Studio' } },
       { icon: 'study', text: 'Computer Science', at: { label: 'Example University', href: '#education' } }
     ]);
-    expect(JSON.stringify(about(next))).not.toMatch(/Acme Labs|Initech Studio/);
     expect(check(next).issues).toEqual([]);
+    // Words the person wrote on the line stay; only what was the old job's own title and company changes.
+    const own = updateSection(demoConfig, 'about', {
+      content: {
+        ...(demoConfig.sections.find((s) => s.kind === 'about')!.content as object),
+        items: [
+          { icon: 'code', text: 'I lead the web team', at: { label: 'Acme Labs', href: '#experience-acme-labs' } },
+          {
+            icon: 'code',
+            text: 'Senior full-stack developer',
+            at: { label: 'my day job', href: '#experience-acme-labs' }
+          }
+        ]
+      }
+    });
+    expect(about(applyCv(own, { ...full, about: undefined, experience: [job] }))).toEqual([
+      { icon: 'code', text: 'I lead the web team', at: { label: 'Example Co', href: '#experience-example-co' } },
+      { icon: 'code', text: 'Engineer', at: { label: 'my day job', href: '#experience-example-co' } }
+    ]);
     // A line that linked to another replaced item keeps its label without the dead link.
     const linked = updateSection(demoConfig, 'about', {
       content: {
@@ -256,6 +276,20 @@ describe('the whole CV fill', () => {
     expect(about(applyCv(linked, { ...full, about: undefined }))).toEqual([
       { icon: 'rocket', text: 'Made', at: { label: 'Pulse' } }
     ]);
+  });
+
+  it('About lines changed by a fill come back with one Undo after Accept', async () => {
+    const job = { ...cv.experience[0]!, company: 'Example Co' };
+    const r = await proposeCv({ config: demoConfig, text: text({ ...cv, experience: [job] }), ask });
+    if (!r.ok) throw new Error(r.message);
+    let history: History = start(demoConfig);
+    const change = (key: string, update: (c: PortfolioConfig) => PortfolioConfig) => {
+      history = edit(history, key, update(history.config), Date.now());
+    };
+    const about = (c: PortfolioConfig) => c.sections.find((s) => s.kind === 'about')!.content;
+    expect(accept(r.proposal, change)).toEqual({ ok: true });
+    expect(about(history.config)).not.toEqual(about(demoConfig));
+    expect(about(undo(history).config)).toEqual(about(demoConfig));
   });
 
   it('an edit made between Read and Accept is kept, and Accept twice adds no second Undo step', async () => {
