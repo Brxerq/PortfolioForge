@@ -21,10 +21,12 @@ export const demoContent: Check = {
     const out: Suggestion[] = [];
     if (!has(site.title, profile.name))
       out.push({ id: 'demo-site-title', message: 'Put your name in the site title.', weight: 2, path: 'site.title' });
-    if (!has(site.description, profile.name))
+    // A description without the name is often the person's own (the CV fill writes it from the bio): only the
+    // demo person's name marks it as left over.
+    if (has(site.description, demoProfile.name) && !has(site.description, profile.name))
       out.push({
         id: 'demo-site-description',
-        message: 'Put your name in the site description.',
+        message: 'Write your own site description: it names the sample person.',
         weight: 2,
         path: 'site.description'
       });
@@ -43,14 +45,27 @@ export const demoContent: Check = {
         path: 'profile.socials'
       });
     for (const { s, i } of visibleSections(config)) {
-      const items = record(s.content)?.items;
-      if (s.kind !== 'testimonials' || !Array.isArray(items)) continue;
-      if (items.some((item) => demoQuotes.has(record(item)?.quote as string)))
+      const content = record(s.content);
+      const items = content?.items;
+      if (
+        s.kind === 'testimonials' &&
+        Array.isArray(items) &&
+        items.some((t) => demoQuotes.has(record(t)?.quote as string))
+      )
         out.push({
           id: `demo-testimonials:${s.id}`,
           message: 'Replace or remove the sample testimonials.',
           weight: 3,
           path: `sections[${i}].content.items`
+        });
+      // The hero's buttons, such as "Email me", can still go to the sample address.
+      const ctas = content?.ctas;
+      if (s.kind === 'hero' && Array.isArray(ctas) && ctas.some((c) => demoLinks.has(record(c)?.href as string)))
+        out.push({
+          id: `demo-hero-links:${s.id}`,
+          message: 'Change the hero buttons that go to the sample links.',
+          weight: 3,
+          path: `sections[${i}].content.ctas`
         });
     }
     return out;

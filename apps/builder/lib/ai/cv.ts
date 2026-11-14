@@ -105,8 +105,10 @@ function slug(text: string, taken: Set<string>): string {
 }
 
 /**
- * Puts a checked CV reply into the config: the profile fields it has, and each list into the first section
- * of its kind (or a new section). An empty list changes nothing. The caller runs `check` on the result.
+ * Puts a checked CV reply into the config: the profile fields and links it has, and each list into the first
+ * section of its kind (or a new section). An empty list changes nothing. A new headline drops the rotating
+ * headlines; a new name and headline give the site title (and the bio its description); an About link to an
+ * item that is gone loses its link. The caller runs `check` on the result.
  */
 export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Profile['socials'] }): PortfolioConfig {
   // Item ids are page anchors too, so they also stay clear of the section ids.

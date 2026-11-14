@@ -227,6 +227,10 @@ describe('the whole CV fill', () => {
     expect(accept(r.proposal, change)).toEqual({ ok: true });
     expect(history.config.profile).toMatchObject({ location: 'Somewhere else', headline: 'Full-stack developer' });
     expect(history.config.sections.find((s) => s.kind === 'skills')!.content).toEqual({ items: cv.skills });
+    // A removed field and a change outside the profile and sections go through Accept too.
+    expect(history.config.profile.flipHeadlines).toBeUndefined();
+    expect(history.config.site.title).toBe('Hassaan - Full-stack developer');
+    expect(undo(history).config.profile.flipHeadlines).toEqual(demoConfig.profile.flipHeadlines);
     expect(history.past).toHaveLength(2);
     accept(r.proposal, change);
     expect(history.past).toHaveLength(2);
