@@ -76,7 +76,7 @@ ${where(config)}
 
 ## GitHub Pages (free)
 
-1. Create an empty public repo on GitHub, then upload this folder: on the repo page, click **uploading an existing file** and drag in everything in this folder, \`.github\` too. Or push it with git.
+1. Create an empty public repo on GitHub, then upload this folder: on the repo page, click **uploading an existing file** and drag in everything in this folder, \`.github\` too. Or push it with git. The web upload takes at most 100 files at a time: upload in parts, or use git. If \`.github\` does not upload, use **Add file**, **Create new file**, name it \`.github/workflows/pages.yml\` and paste that file in.
 2. In the repo, go to **Settings**, then **Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 3. Open the **Actions** tab. If it asks, turn workflows on. Pick **Deploy to GitHub Pages** and click **Run workflow**. After that, each push to \`main\` puts the site online again.
 4. Wait for the run to turn green. The address is on the run's page, and in **Settings**, **Pages**.
@@ -136,7 +136,8 @@ export function siteExtras(config: PortfolioConfig): ExportFile[] {
     { path: 'README.md', content: readme(config) },
     { path: '.gitignore', content: GITIGNORE },
     // GitHub Pages from a branch runs Jekyll, which drops folders that start with `_`, such as `_next`.
-    { path: '.nojekyll', content: '' },
+    // Not empty: some uploaders skip an empty file.
+    { path: '.nojekyll', content: 'Tells GitHub Pages to serve these files as they are.\n' },
     { path: '.github/workflows/pages.yml', content: PAGES_WORKFLOW }
   ];
 }

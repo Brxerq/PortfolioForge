@@ -100,6 +100,21 @@ test('a refused folder shows why, and Export and GitHub README stay off', async 
   await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeDisabled();
   await expect(dialog.getByRole('button', { name: 'GitHub README' })).toBeDisabled();
   await expect(dialog.getByRole('button', { name: 'Download zip' })).toBeEnabled();
+  const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test('a typed folder is used only once saved', async ({ page }) => {
+  await stubs(page);
+  const dialog = await openExport(page);
+  const exportButton = dialog.getByRole('button', { name: 'Export', exact: true });
+  await expect(exportButton).toBeEnabled();
+  await dialog.getByLabel('Export folder').fill('D:\\elsewhere');
+  await expect(exportButton).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'GitHub README' })).toBeDisabled();
+  await expect(dialog.getByText('Press Save folder to export there.')).toBeVisible();
+  await dialog.getByLabel('Export folder').fill(DIR);
+  await expect(exportButton).toBeEnabled();
 });
 
 test('the real route refuses a folder in the repo, and the site build while PF_SITE_DIR is set', async ({ page }) => {

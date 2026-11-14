@@ -52,12 +52,16 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
     setBusy('folder');
     const error = await saveAiSettings({ exportDir: (dir ?? '').trim() });
     await readFolder();
+    // Shows the folder as saved (an empty field becomes the repo's export folder).
+    if (!error) setDir(null);
     setBusy(null);
     setNote(error ? { ok: false, text: error } : { ok: true, text: 'Folder saved.' });
   };
 
   // Export always uses the saved site, so the draft is saved first: the same as "Save to site".
   const siteReady = issues.length === 0 && store.get().site === 'ok';
+  // A typed folder is used only once saved: until then Export would write to the old one.
+  const unsaved = dir !== null && settings !== null && dir.trim() !== settings.exportDir;
   const run = async (what: What) => {
     setBusy(what);
     setNote({ ok: true, text: 'Saving to apps/site…' });
@@ -132,6 +136,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
             ? `Builds for ${config.site.url}${path ? `, under ${path}` : ''}.`
             : 'No web address in Site, so it builds for the root of a host.'}
         </p>
+        {unsaved && <p className="pf-field-hint">Press Save folder to export there.</p>}
         {!siteReady && (
           <p className="pf-field-hint" role="alert">
             {issues.length
@@ -144,7 +149,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
             type="button"
             className="pf-button"
             data-primary
-            disabled={!siteReady || busy !== null || !!folder.problem}
+            disabled={!siteReady || busy !== null || !!folder.problem || unsaved}
             onClick={() => run('site')}
           >
             Export
@@ -155,7 +160,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
           <button
             type="button"
             className="pf-button"
-            disabled={!siteReady || busy !== null || !!folder.problem}
+            disabled={!siteReady || busy !== null || !!folder.problem || unsaved}
             onClick={() => run('readme')}
           >
             GitHub README

@@ -101,6 +101,8 @@ export async function handleExport(req: Request, build: Build = realBuild, place
           }
         });
       }
+      // A Cancel that came as the build ended: nothing is written.
+      if (req.signal.aborted) return send({ error: 'The export was stopped.' }, 499);
       await writeExport(target, made.files, 'site');
       return send({ dir: target, files: Object.keys(made.files).length });
     } catch (error) {

@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
@@ -52,5 +54,16 @@ describe('sitePath', () => {
     expect(sitePath('https://example.com/')).toBe('');
     expect(sitePath('https://hassaan.github.io/folio/')).toBe('/folio');
     expect(sitePath('https://hassaan.github.io/a/b')).toBe('/a/b');
+  });
+});
+
+describe('packages/export', () => {
+  it('has no file git does not track: an export file left out of a commit would be missing from a clone', () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '--', '.'], {
+      cwd: root,
+      encoding: 'utf8'
+    });
+    expect(untracked.trim()).toBe('');
   });
 });
