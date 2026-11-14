@@ -18,26 +18,50 @@ import type { Provider } from './types';
 // `web_search = "disabled"` removes the web search tool, `project_doc_max_bytes` caps what is read from
 // AGENTS.md, `skills.bundled.enabled = false` drops the bundled skills. The read-only sandbox and the empty
 // working folder stay as extra layers.
+// The list is read again with the `--disable` flags: a feature still on then refuses the run, except one
+// that is `removed` (it does nothing) or `unified_exec`, which the reference says cannot be turned off
+// ("User opt-outs are ignored"); it is how commands run, and `shell_tool` off is what removes the commands.
 
 const LABEL = 'Codex';
 const PROGRAM = 'codex';
 const find = () => findCommand(PROGRAM, { extra: localBin() });
 
-const FEATURE_LINE = /^([a-z][a-z0-9_]*)\s+\S.*?\s+(true|false)\s*$/;
+// A name may have a dot (`guardianv2.thread_context`); never a leading dash.
+const FEATURE_LINE = /^([a-z][a-z0-9_.]*)\s+(\S.*?)\s+(true|false)\s*$/;
+/** On whatever is asked: see above. */
+const ALWAYS_ON = new Set(['unified_exec']);
 
-/** The features `codex features list` reports as on (`name  stage  true`), or null when a line is not that. */
-export function enabledFeatures(stdout: string): string[] | null {
+/** `codex features list` as `{ name, stage, on }` lines, or null when a line is not that. */
+function featureLines(stdout: string) {
   const lines = stdout.split(/\r?\n/).filter((l) => l.trim());
-  const on: string[] = [];
+  const out: { name: string; stage: string; on: boolean }[] = [];
   for (const line of lines) {
     const m = FEATURE_LINE.exec(line);
     if (!m) return null;
-    if (m[2] === 'true') on.push(m[1]!);
+    out.push({ name: m[1]!, stage: m[2]!, on: m[3] === 'true' });
   }
-  return lines.length ? on : null;
+  return out.length ? out : null;
 }
 
-export const FEATURES_UNKNOWN = `${LABEL} did not say which of its tools are on, so it was not run. Update Codex, then try again.`;
+/** The features `codex features list` reports as on (`name  stage  true`), or null when a line is not that. */
+export function enabledFeatures(stdout: string): string[] | null {
+  return (
+    featureLines(stdout)
+      ?.filter((f) => f.on)
+      .map((f) => f.name) ?? null
+  );
+}
+
+/** After `--disable`: the features still on that would matter, or null when the list cannot be read. */
+export function stillOn(stdout: string): string[] | null {
+  return (
+    featureLines(stdout)
+      ?.filter((f) => f.on && f.stage !== 'removed' && !ALWAYS_ON.has(f.name))
+      .map((f) => f.name) ?? null
+  );
+}
+
+export const FEATURES_UNKNOWN = `${LABEL} could not confirm that its tools are turned off, so it was not run. Update Codex, then try again.`;
 
 /** The features to turn off, per Codex program and version, for as long as the builder runs. */
 const featureCache = new Map<string, string[]>();
@@ -50,14 +74,20 @@ async function featuresOn(cmd: Command, signal: AbortSignal): Promise<string[] |
   const cached = featureCache.get(key);
   if (cached) return cached;
   // An empty CODEX_HOME: the defaults, as `exec --ignore-user-config` sees them, and no login files read.
-  const r = await runCli(cmd, {
-    args: () => ['features', 'list'],
-    env: ({ cwd }) => ({ CODEX_HOME: cwd }),
-    signal,
-    maxBytes: 200_000
-  });
+  const list = (disable: string[]) =>
+    runCli(cmd, {
+      args: () => ['features', 'list', ...disable.flatMap((name) => ['--disable', name])],
+      env: ({ cwd }) => ({ CODEX_HOME: cwd }),
+      signal,
+      maxBytes: 200_000
+    });
+  const r = await list([]);
   const on = r.ok && r.code === 0 ? enabledFeatures(r.stdout) : null;
-  if (on) featureCache.set(key, on);
+  if (!on) return null;
+  const check = await list(on);
+  const left = check.ok && check.code === 0 ? stillOn(check.stdout) : null;
+  if (!left || left.length) return null;
+  featureCache.set(key, on);
   return on;
 }
 

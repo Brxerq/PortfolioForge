@@ -11,7 +11,8 @@ import {
   codex,
   codexArgs,
   enabledFeatures,
-  FEATURES_UNKNOWN
+  FEATURES_UNKNOWN,
+  stillOn
 } from './providers/codex';
 import { clearModelCache, handleAi, handleModels } from './server';
 
@@ -35,7 +36,10 @@ process.stdin.on('end', () => {
   if (args[0] === 'features') {
     fs.writeFileSync(log + '.features', JSON.stringify({ codexHome: process.env.CODEX_HOME, files: fs.readdirSync(process.env.CODEX_HOME) }));
     if (mode === 'features-bad') return console.log('Features:\n  shell_tool is on');
-    return console.log('shell_tool  stable  true\nagent_board  under development  false\nunified_exec  stable  true\napps  stable  true\n');
+    // With --disable: off, but unified_exec stays on (as the real one does) and so does a removed one.
+    const off = (name) => args.includes(name) && name !== 'unified_exec' && name !== 'item_ids' && !(mode === 'features-stuck' && name === 'apps');
+    return console.log(['shell_tool  stable', 'agent_board  under development', 'unified_exec  stable', 'apps  stable', 'item_ids  removed']
+      .map((l) => l + '  ' + (l.startsWith('agent_board') ? false : !off(l.split(' ')[0]))).join('\n'));
   }
   if (args[1] === 'status') {
     console.log('{"loggedIn":' + (mode !== 'signed-out') + ',"email":"hassaan@example.com"}');
@@ -283,7 +287,7 @@ describe('a run', () => {
     expect(r).toEqual({ ok: true, value: { items: [{ name: 'React', group: 'Languages' }] } });
     const { args, cwd, files, stdin } = ran();
     const root = path.dirname(cwd);
-    expect(args).toEqual(codexArgs('gpt-a', { dir: root, cwd }, ['shell_tool', 'unified_exec', 'apps']));
+    expect(args).toEqual(codexArgs('gpt-a', { dir: root, cwd }, ['shell_tool', 'unified_exec', 'apps', 'item_ids']));
     expect(args.slice(0, 3)).toEqual(['exec', '--sandbox', 'read-only']);
     for (const flag of ['--ephemeral', '--skip-git-repo-check', '--ignore-user-config']) expect(args).toContain(flag);
     expect(after(args, '-c')).toEqual([
@@ -301,7 +305,7 @@ describe('a run', () => {
 
   it('Codex: every feature it reports as on is turned off, the list read once per version', async () => {
     await codex.ask(request, settings, never);
-    expect(after(ran().args, '--disable')).toEqual(['shell_tool', 'unified_exec', 'apps']);
+    expect(after(ran().args, '--disable')).toEqual(['shell_tool', 'unified_exec', 'apps', 'item_ids']);
     // The list is read with an empty CODEX_HOME: no login files, no config.
     const features = JSON.parse(readFileSync(`${log}.features`, 'utf8')) as { codexHome: string; files: string[] };
     expect(features.files).toEqual([]);
@@ -310,14 +314,25 @@ describe('a run', () => {
     await codex.ask(request, settings, never);
     expect(existsSync(`${log}.features`)).toBe(false);
     expect(enabledFeatures('apps  stable  true\nmemories  under development  false')).toEqual(['apps']);
+    expect(enabledFeatures('guardianv2.thread_context  removed  true')).toEqual(['guardianv2.thread_context']);
     expect(enabledFeatures('')).toBeNull();
     expect(enabledFeatures('apps  stable  true\n--rm  stable  true')).toBeNull();
   });
 
-  it('Codex: a feature list that cannot be read means no run', async () => {
-    setMode('features-bad');
-    expect(await codex.ask(request, settings, never)).toEqual({ ok: false, status: 502, message: FEATURES_UNKNOWN });
-    expect(existsSync(log)).toBe(false);
+  it.each(['features-bad', 'features-stuck'])(
+    'Codex: a feature list that cannot be read, or a feature that stays on, means no run (%s)',
+    async (mode) => {
+      setMode(mode);
+      expect(await codex.ask(request, settings, never)).toEqual({ ok: false, status: 502, message: FEATURES_UNKNOWN });
+      expect(existsSync(log)).toBe(false);
+    }
+  );
+
+  it('Codex: after --disable only removed features and unified_exec may stay on', () => {
+    const list = 'apps  stable  false\nitem_ids  removed  true\nunified_exec  stable  true\nhooks  under development  ';
+    expect(stillOn(`${list}false`)).toEqual([]);
+    expect(stillOn(`${list}true`)).toEqual(['hooks']);
+    expect(stillOn('nonsense')).toBeNull();
   });
 
   it('the program gets only a few environment variables', async () => {

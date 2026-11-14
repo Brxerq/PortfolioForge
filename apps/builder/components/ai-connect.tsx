@@ -169,7 +169,7 @@ export function AiConnect() {
         <p className="pf-field-hint">
           Uses the {label} program on this computer, with your own sign-in and plan, in a new empty folder.{' '}
           {current.id === 'codex'
-            ? 'Codex runs with its tools turned off, in its read-only sandbox.'
+            ? 'Codex runs with its shell tool and add-ons turned off, in its read-only sandbox.'
             : `${label} runs with every tool turned off.`}
         </p>
       )}
