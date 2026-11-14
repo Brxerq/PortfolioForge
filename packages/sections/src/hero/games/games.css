@@ -36,6 +36,17 @@
 .pf-game-tab[aria-pressed='true'] {
   background: var(--surface-2);
   color: var(--fg);
+  /* Not by colour alone: the picked game is underlined. */
+  text-decoration: underline;
+  text-decoration-thickness: calc(2 * var(--border-width));
+  text-underline-offset: 0.35em;
+}
+
+@media (forced-colors: active) {
+  .pf-game-tab[aria-pressed='true'] {
+    outline: calc(2 * var(--border-width)) solid ButtonText;
+    outline-offset: -0.25rem;
+  }
 }
 
 @media (hover: hover) {
@@ -44,12 +55,17 @@
   }
 }
 
+/* The game takes the focus on a click (tabIndex -1) only to keep the keys in it: no ring for that. */
+.pf-game:focus {
+  outline: none;
+}
+
 /* One box like a pitch: a wide field on top, a thin bar under it. Sized by its own width, not the screen's. */
 .pf-game {
   container-type: inline-size;
   width: 100%;
   overflow: hidden;
-  border: 2px solid var(--border);
+  border: calc(2 * var(--border-width)) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: 0 0.25rem 0 var(--border);
@@ -96,7 +112,7 @@
   width: max-content;
   max-width: calc(100% - 2 * var(--space-2));
   transform: translateX(-50%);
-  border: 2px solid var(--border);
+  border: calc(2 * var(--border-width)) solid var(--border);
   background: var(--surface);
   box-shadow: 0 0.1875rem 0 var(--border);
   font-family: var(--font-mono);
@@ -149,10 +165,9 @@
   color: var(--fg);
 }
 
-/* Under 10 seconds left: the clock warns. */
+/* Under 10 seconds left: the clock warns with a thick red edge; its text stays on --surface-2 (contrast kept). */
 .pf-game-clock[data-low] {
-  background: color-mix(in oklab, var(--danger) 22%, var(--surface-2));
-  box-shadow: inset 0 -0.1875rem 0 var(--danger);
+  box-shadow: inset 0 -0.25rem 0 var(--danger);
 }
 
 /* Play, Resume and Play again: a big pixel key in the middle of the field, the last result above it. */
@@ -163,6 +178,8 @@
   z-index: 1;
   display: grid;
   justify-items: center;
+  width: max-content;
+  max-width: 90%;
   gap: var(--space-2);
   transform: translate(-50%, -50%);
 }
@@ -171,7 +188,7 @@
   min-width: 6rem;
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-5);
-  border: 2px solid var(--fg);
+  border: calc(2 * var(--border-width)) solid var(--fg);
   border-radius: 0;
   background: var(--accent);
   color: var(--accent-fg);
@@ -203,7 +220,8 @@
   font-size: var(--step--1);
   font-weight: 700;
   color: var(--fg);
-  white-space: nowrap;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* The bar: place and mode, how to play, the rules and the buttons, in one row. */
@@ -245,7 +263,7 @@
   margin-inline-end: 0.2em;
   padding: 0 0.25em;
   border: var(--border-width) solid var(--fg-muted);
-  border-bottom-width: 2px;
+  border-bottom-width: calc(2 * var(--border-width));
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   font: inherit;
@@ -382,8 +400,8 @@
   }
 }
 
-/* A touch screen: the touch buttons, 44px high, and what to tap instead of the keys. */
-@media (pointer: coarse) {
+/* Any touch screen, a touch laptop too: the touch buttons, 44px high, and what to tap. */
+@media (any-pointer: coarse) {
   .pf-game-pad {
     display: flex;
   }
@@ -392,16 +410,19 @@
     min-height: 2.75rem;
   }
 
-  .pf-game-keys {
-    display: none;
-  }
-
   .pf-game-touch {
     display: inline;
   }
 
   .pf-game-small {
     min-height: 2.75rem;
+  }
+}
+
+/* Touch first (a phone): the touch hint replaces the key caps. A mouse first keeps the keys. */
+@media (pointer: coarse) {
+  .pf-game-keys {
+    display: none;
   }
 }
 
