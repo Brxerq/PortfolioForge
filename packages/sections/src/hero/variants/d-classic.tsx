@@ -16,6 +16,13 @@ export default function Classic({ content, ctx }: HeroProps) {
 
   return (
     <div className="screen-line-bottom grid grid-cols-[auto_1fr] overflow-y-clip border-x border-line screen-line-bottom-border after:z-[1]">
+      {/* The game comes first, over the whole width. */}
+      {(content.game || content.games?.length) && (
+        <div className="col-span-2 p-2 sm:p-4">
+          <Game content={content} ctx={ctx} />
+        </div>
+      )}
+
       {/* On wider screens the photo's column runs down beside the name and the bio, with the photo in its middle. */}
       {avatar ? (
         <div className="flex flex-col sm:row-span-2">
@@ -85,7 +92,6 @@ export default function Classic({ content, ctx }: HeroProps) {
             ))}
           </div>
         ) : null}
-        <Game content={content} ctx={ctx} />
       </div>
     </div>
   );

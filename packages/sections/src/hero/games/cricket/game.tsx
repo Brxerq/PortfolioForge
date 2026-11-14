@@ -1,5 +1,7 @@
 'use client';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Board } from '../board';
+import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
 import { ART } from './art';
 import { CONTROLS, H, MATCH, W } from './config';
@@ -93,7 +95,7 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
       }
       if (g.over) {
         setSaid(`${g.result!.text}. Match over. ${ending(g)}. ${sentence(g)}`);
-        latest.current.onOver();
+        latest.current.onOver(`${ending(g)}, ${g.runs}/${g.wickets}`);
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -134,6 +136,7 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
     if (e.code === CONTROLS.swing) swing();
     else aimKeys();
   };
+  useGameKeys(canvas, key, () => input.current.held.clear());
   // The timing window is short, so a swing goes on pointer down, not on release. Enter on the button still swings.
   const press = (loft: boolean) => ({
     onPointerDown: () => swing(loft),
@@ -152,20 +155,16 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
         tabIndex={0}
         role="img"
         aria-label={label}
-        onKeyDown={(e) => key(e, true)}
-        onKeyUp={(e) => key(e, false)}
         onPointerDown={(e) => {
           if (running && e.button === 0) swing();
         }}
       />
-      <p className="pf-game-board">
-        <span className="pf-game-name">{name}</span>
-        <span>
-          {board.runs}/{board.wickets}
-        </span>
-        <span>{board.need}</span>
-        <span>Target {board.target}</span>
-      </p>
+      <Board
+        name={name}
+        score={`${board.runs}/${board.wickets}`}
+        middle={board.need}
+        other={`Target ${board.target}`}
+      />
       <div className="pf-game-pad">
         <span>
           <button

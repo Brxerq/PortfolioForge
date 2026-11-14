@@ -1,5 +1,7 @@
 'use client';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Board } from '../board';
+import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
 import { ART } from './art';
 import { H, MATCH, OPPONENT_NAME, W } from './config';
@@ -103,8 +105,9 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
       }
       if (g.over) {
         const won = g.score > g.cpu;
-        setSaid(`Match over. ${won ? latest.current.name : OPPONENT_NAME} wins, ${g.score} to ${g.cpu}.`);
-        latest.current.onOver();
+        const winner = won ? latest.current.name : OPPONENT_NAME;
+        setSaid(`Match over. ${winner} wins, ${g.score} to ${g.cpu}.`);
+        latest.current.onOver(`${winner} wins ${g.score}–${g.cpu}`);
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -137,6 +140,7 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
     const k = input.current.held;
     press(a === 'set' && (k.has('left') || k.has('right')) ? 'dive' : a);
   };
+  useGameKeys(canvas, key, () => input.current.held.clear());
   // Hold to run, tap the others: buttons, not swipes (WCAG 2.5.7).
   const hold = (a: Action) => ({
     onPointerDown: () => press(a),
@@ -162,16 +166,14 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
         tabIndex={0}
         role="img"
         aria-label={label}
-        onKeyDown={(e) => key(e, true)}
-        onKeyUp={(e) => key(e, false)}
       />
-      <p className="pf-game-board">
-        <span className="pf-game-name">{name}</span>
-        <span>{board.score}</span>
-        <span>First to {MATCH.target}</span>
-        <span>{board.cpu}</span>
-        <span>{OPPONENT_NAME}</span>
-      </p>
+      <Board
+        name={name}
+        score={String(board.score)}
+        middle={`First to ${MATCH.target}`}
+        otherScore={String(board.cpu)}
+        other={OPPONENT_NAME}
+      />
       <div className="pf-game-pad">
         <span>
           <button type="button" className="pf-button" aria-label="Run left" disabled={!running} {...hold('left')}>
