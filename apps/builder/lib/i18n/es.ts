@@ -558,7 +558,7 @@ export const es: Messages = {
     replaceWith: 'Cambiar {from} por {to}',
     addAfter: 'Añadir {to} después de {from}',
     nothing:
-      'La IA no cambió nada. Puede cambiar el texto, las opciones y el diseño de esta parte, o poner en su lugar una sección de otro tipo, pero no puede crear un nuevo tipo de sección, de diseño ni de gráfico.',
+      'La IA no cambió nada. Puede cambiar el texto, las opciones y el diseño de esta parte, pero no puede crear un nuevo tipo de diseño ni de gráfico.',
     acceptWrites: 'Aceptar escribe {ticked} de {count} cambios: los marcados.',
     acceptWritesOne: 'Aceptar escribe {ticked} de {count} cambio: el marcado.',
     accept: 'Aceptar',

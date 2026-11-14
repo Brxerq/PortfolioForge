@@ -300,7 +300,9 @@ ${input.instruction}${followText(input.followUp)}`,
         sectionLayout?: string;
         sectionTitle?: string;
       };
-      return updateSection(c, id, { content, variant: sectionLayout ?? s.variant, title: sectionTitle || undefined });
+      // Left out keeps the title the page reply gave; empty goes back to the default.
+      const title = sectionTitle === undefined ? s.title : sectionTitle || undefined;
+      return updateSection(c, id, { content, variant: sectionLayout ?? s.variant, title });
     },
     ask: input.ask,
     signal: input.signal,

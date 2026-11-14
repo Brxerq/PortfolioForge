@@ -167,6 +167,16 @@ describe('a new section from the page scope', () => {
     expect(s.get().past).toHaveLength(1);
   });
 
+  it('a fill reply without sectionTitle keeps the title the page reply gave', async () => {
+    // The FAKE line is JSON, so an undefined field is left out.
+    const content = { ...sponsors, sectionTitle: undefined };
+    const r = await page({
+      reply: { sections: [...items, { id: 'sponsors', kind: 'clients', enabled: true, title: 'Sponsors' }] },
+      section: content
+    });
+    expect(r.ok && r.proposal.proposed.sections.at(-1)!.title).toBe('Sponsors');
+  });
+
   it('refuses content of another kind', async () => {
     const r = await page({
       reply: { sections: [...items, { id: 'sponsors', kind: 'clients', enabled: true }] },

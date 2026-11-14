@@ -84,7 +84,7 @@ const NewSection = z
 export type NewSection = NonNullable<z.infer<typeof NewSection>>;
 
 /** Every kind with what it is for, for the prompt. */
-export const kindList = () =>
+const kindList = () =>
   Object.values(registry)
     .map((d) => `- ${d!.kind} (${d!.label})${d!.aiGuide ? `: ${d!.aiGuide}` : ''}`)
     .join('\n');

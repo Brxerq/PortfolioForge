@@ -558,7 +558,7 @@ export const de: Messages = {
     replaceWith: '{from} durch {to} ersetzen',
     addAfter: '{to} nach {from} hinzufügen',
     nothing:
-      'Die KI hat nichts geändert. Sie kann Text, Auswahl und Layout dieses Teils ändern oder an seine Stelle einen Abschnitt einer anderen Art setzen, aber keine neue Art von Abschnitt, Layout oder Diagramm erstellen.',
+      'Die KI hat nichts geändert. Sie kann Text, Auswahl und Layout dieses Teils ändern, aber kein neues Layout und kein neues Diagramm erstellen.',
     acceptWrites: 'Annehmen schreibt {ticked} von {count} Änderungen: die angehakten.',
     acceptWritesOne: 'Annehmen schreibt {ticked} von {count} Änderung: die angehakte.',
     accept: 'Annehmen',
