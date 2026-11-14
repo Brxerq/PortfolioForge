@@ -31,7 +31,7 @@ export default function ForgeContact({ content, ctx }: VariantProps<ContactConte
                 target={item.kind === 'email' ? undefined : '_blank'}
                 rel={item.kind === 'email' ? undefined : 'noopener noreferrer'}
                 className="forge-slot"
-                aria-label={socialTitle(item.kind)}
+                aria-label={item.handle ? `${socialTitle(item.kind)}: ${item.handle}` : socialTitle(item.kind)}
                 title={item.handle}
               >
                 {socialIcon(item.kind)}

@@ -59,11 +59,20 @@ describe('forge.css', () => {
   });
   it('uses palette variables only', () => {
     // Shadows and the stage's edges may use black; text and fills come from the palette.
-    const colours = css.replace(/rgb\(0 0 0 \/ [\d.]+\)/g, '').match(/#[0-9a-f]{3,8}\b/gi) ?? [];
+    const src = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/rgb\(0 0 0 \/ [\d.]+\)/g, '');
+    const colours =
+      src.match(
+        /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(|:[^;{}]*\b(white|black|red|green|blue|gray|grey|orange|yellow|purple|pink|silver|gold)\b/gi
+      ) ?? [];
     expect(colours).toEqual([]);
   });
-  it.each(['spotlight', 'sparks', 'nameplate'])('acts on look.themeOptions.forge.%s', (key) => {
-    expect(css).toContain(`[data-opt-${key}=`);
+  // One value of each is the base look with no rule of its own (soft, many, pixel); every other value has a rule.
+  it.each([
+    ['spotlight', ['strong', 'off']],
+    ['sparks', ['some', 'none']],
+    ['nameplate', ['outline', 'embossed', 'plain']]
+  ])('acts on every value of look.themeOptions.forge.%s', (key, values) => {
+    for (const value of values) expect(css).toContain(`[data-opt-${key}='${value}']`);
   });
 });
 

@@ -28,16 +28,11 @@ export default function ForgeSkills({ content, ctx }: VariantProps<SkillsContent
               {/* A stable sort: equal counts keep page order. */}
               {[...items]
                 .sort((a, b) => used(b) - used(a))
-                .map((item) => {
+                .map((item, i) => {
                   const n = used(item);
                   const heat = n ? Math.max(1, Math.round((n / top) * 4)) : 0;
                   return (
-                    <li
-                      key={item.name}
-                      className="forge-coal"
-                      data-heat={heat}
-                      data-size={heat > 3 ? 2 : heat > 1 ? 1 : 0}
-                    >
+                    <li key={i} className="forge-coal" data-heat={heat} data-size={heat > 3 ? 2 : heat > 1 ? 1 : 0}>
                       <span className="forge-dot" aria-hidden />
                       <span data-slot="tag">{item.name}</span>
                     </li>

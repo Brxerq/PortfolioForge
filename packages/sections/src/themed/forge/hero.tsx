@@ -12,7 +12,19 @@ const external = (href: string) => href.startsWith('https:');
  * in a ring of light, the name as an oversized nameplate (look.themeOptions.forge.nameplate), the headline, an
  * "on air" lamp with the availability, a lit plinth button and a ghost link.
  */
-export default function ForgeHero({ content, ctx }: HeroProps) {
+export default function ForgeHero(props: HeroProps) {
+  return <Stage {...props} layout="centered" />;
+}
+/** The name at the start side, the avatar, the lamp and the buttons in the end column (forge.css, data-stage). */
+export function ForgeSplitHero(props: HeroProps) {
+  return <Stage {...props} layout="split" />;
+}
+/** An oversized name over the column's start edge; the avatar, headline and buttons in a row under a lit rule. */
+export function ForgeEditorialHero(props: HeroProps) {
+  return <Stage {...props} layout="editorial" />;
+}
+
+function Stage({ content, ctx, layout }: HeroProps & { layout: 'centered' | 'split' | 'editorial' }) {
   const { profile, assets, basePath, headingId, strings } = ctx;
   const avatar = content.showAvatar ? profile.avatar : undefined;
   const games = heroGames(content);
@@ -22,7 +34,7 @@ export default function ForgeHero({ content, ctx }: HeroProps) {
   const [first, second] = content.ctas;
 
   return (
-    <div className="forge-scene forge-hero" data-slot="panel">
+    <div className="forge-scene forge-hero" data-slot="panel" data-stage={layout}>
       {games ? (
         <div className="forge-cabinet forge-col">
           {games.ids.length < 2 ? (
@@ -46,7 +58,13 @@ export default function ForgeHero({ content, ctx }: HeroProps) {
             />
           </div>
         ) : null}
-        <h1 id={headingId} className="forge-nameplate" data-script={pixel ? undefined : 'other'}>
+        <h1
+          id={headingId}
+          className="forge-nameplate"
+          data-script={pixel ? undefined : 'other'}
+          // The longest word's letters: forge.css keeps it on one line.
+          style={{ ['--len' as string]: Math.max(6, ...profile.name.split(/\s+/).map((word) => [...word].length)) }}
+        >
           {pixel ? (
             <>
               <span className="sr-only">{profile.name}</span>

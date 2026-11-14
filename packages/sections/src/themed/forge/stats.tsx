@@ -10,11 +10,13 @@ import { Heading } from './parts';
  */
 export default function ForgeStats({ content, tokens, ctx }: VariantProps<StatsContent>) {
   const still = (n: number, suffix = '') => `${countAt(n, 1)}${suffix}`;
+  // forge.css sizes every numeral by its column and the longest one, so all fit and match.
+  const len = { ['--len' as string]: Math.max(2, ...content.items.map((s) => still(s.number, s.suffix).length)) };
   return (
     <div className="forge-scene forge-stats" data-slot="panel">
       <Heading ctx={ctx} />
       <div className="forge-bleed">
-        <dl className="forge-numerals">
+        <dl className="forge-numerals" style={len}>
           {content.items.map((stat, index) => (
             // The label comes first for a screen reader and sits under the number on screen.
             <div key={index} data-pf-item={index}>
@@ -29,7 +31,7 @@ export default function ForgeStats({ content, tokens, ctx }: VariantProps<StatsC
             </div>
           ))}
         </dl>
-        <div className="forge-numerals forge-mirror" aria-hidden>
+        <div className="forge-numerals forge-mirror" style={len} aria-hidden>
           {content.items.map((stat, index) => (
             <div key={index}>
               <span className="forge-num">{still(stat.number, stat.suffix)}</span>

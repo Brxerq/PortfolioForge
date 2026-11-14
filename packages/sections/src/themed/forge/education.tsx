@@ -20,7 +20,7 @@ export default function ForgeEducation({ content, ctx }: VariantProps<EducationC
       <Heading ctx={ctx} />
       <ol className="forge-stair forge-col">
         {steps.map(({ item, index }, k) => (
-          <li key={index} data-pf-item={index} className="forge-step" style={{ ['--k' as string]: Math.min(k, 5) }}>
+          <li key={index} data-pf-item={index} className="forge-step" style={{ ['--k' as string]: k % 4 }}>
             <div className="forge-plinth forge-step-face">
               {item.logo ? (
                 <span className="forge-step-logo">
@@ -56,8 +56,8 @@ export default function ForgeEducation({ content, ctx }: VariantProps<EducationC
         <div className="forge-col forge-plates-wrap">
           <h3 className="forge-label">{t.certifications}</h3>
           <ul className="forge-plates">
-            {content.certifications.map((cert) => (
-              <li key={cert.title} className="forge-plate">
+            {content.certifications.map((cert, i) => (
+              <li key={i} className="forge-plate">
                 <span className="forge-lamp" aria-hidden />
                 <span>
                   <strong>{cert.title}</strong>
