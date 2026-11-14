@@ -214,3 +214,40 @@ describe('translate the site', () => {
     expect(history.config).toBe(demoConfig);
   });
 });
+
+describe('translate as a language', () => {
+  it('keeps the site text and adds the translation as one more language', async () => {
+    const r = await translateSite({ config: demoConfig, language: 'de', ask: translator(), into: true });
+    if (!r.ok) throw new Error(r.message);
+    const { proposed } = r.proposal;
+    expect(proposed.site.language).toBe(demoConfig.site.language);
+    expect(proposed.profile).toEqual(demoConfig.profile);
+    const de = proposed.translations?.find((t) => t.language === 'de');
+    expect(de?.texts[demoConfig.profile.headline]).toBe(mangle(demoConfig.profile.headline));
+    expect(check(proposed).issues).toEqual([]);
+  });
+
+  it('sends only the texts with no translation yet, and drops the ones whose source is gone', async () => {
+    const config: PortfolioConfig = {
+      ...demoConfig,
+      translations: [{ language: 'de', texts: { [demoConfig.profile.headline]: 'Entwickler', 'An old text': 'Alt' } }]
+    };
+    const ask = vi.fn(translator());
+    const r = await translateSite({ config, language: 'de', ask, into: true });
+    if (!r.ok) throw new Error(r.message);
+    const asked = ask.mock.calls.flatMap(([req]) => Object.values(sent(req)));
+    expect(asked).not.toContain(demoConfig.profile.headline);
+    const de = r.proposal.proposed.translations![0]!.texts;
+    expect(de[demoConfig.profile.headline]).toBe('Entwickler');
+    expect(Object.hasOwn(de, 'An old text')).toBe(false);
+  });
+
+  it('refuses the main language as a language, and replacing the text with one the site has', async () => {
+    const ask = vi.fn(translator());
+    const main = await translateSite({ config: demoConfig, language: 'en', ask, into: true });
+    expect(main.ok).toBe(false);
+    const config = { ...demoConfig, translations: [{ language: 'de', texts: {} }] };
+    expect((await translateSite({ config, language: 'de', ask })).ok).toBe(false);
+    expect(ask).not.toHaveBeenCalled();
+  });
+});

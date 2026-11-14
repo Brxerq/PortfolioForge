@@ -35,3 +35,15 @@ test('skip link moves focus to the main content', async ({ page, isMobile }) => 
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
 });
+
+test('writes only the files this config needs, and a 404 page in the site language', async ({ page, request }) => {
+  // The demo has no site address and no PNG favicon: their routes answer 410 at build time, so no file is written.
+  expect((await request.get('/site.webmanifest')).status()).toBe(200);
+  expect((await request.get('/robots.txt')).status()).toBe(200);
+  expect((await request.get('/sitemap.xml')).status()).toBe(404);
+  expect((await request.get('/apple-touch-icon.png')).status()).toBe(404);
+  const res = await page.goto('/no-such-page/');
+  expect(res?.status()).toBe(404);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle('Hassaan - Full-stack developer');
+});

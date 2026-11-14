@@ -17,7 +17,8 @@ const OTHER = 'other';
  * the translation to `translations` (a page of its own). Leaving the step cancels the run.
  */
 export function Translate({ config, openAiHelper }: SlotProps) {
-  const t = useT().translate;
+  const messages = useT();
+  const t = messages.translate;
   const id = useId();
   const [pick, setPick] = useState<string>(() => LANGUAGES.find((l) => l.id !== config.site.language)!.id);
   const [other, setOther] = useState('');
@@ -38,6 +39,7 @@ export function Translate({ config, openAiHelper }: SlotProps) {
   const language = pick === OTHER ? other.trim() : pick;
   const bad = pick === OTHER && !!language && !isLanguage(language);
   const isMain = into && language === config.site.language;
+  const isExtra = !into && !!config.translations?.some((l) => l.language === language);
   const sent = useMemo(() => {
     const have = into ? config.translations?.find((l) => l.language === language)?.texts : undefined;
     const list = chunks(config, name, have && ((text) => Object.hasOwn(have, text)));
@@ -112,6 +114,11 @@ export function Translate({ config, openAiHelper }: SlotProps) {
           {isMain ? t.isMain : fill(t.addHint, { tag: language || '…' })}
         </p>
       )}
+      {isExtra && (
+        <p className="pf-field-error" role="alert">
+          {messages.languages.exists}
+        </p>
+      )}
       <CheckField label={t.name} checked={name} onChange={setName} />
       <p className="pf-field-hint">{t.kept}</p>
       {noAi ? (
@@ -126,7 +133,7 @@ export function Translate({ config, openAiHelper }: SlotProps) {
       ) : (
         <SendButton
           busy={send.busy}
-          disabled={!language || bad || isMain}
+          disabled={!language || bad || isMain || isExtra}
           what={fill(into ? t.sendsNew : t.sends, sent)}
           also={sent.parts > 1 ? fill(t.parts, sent) : undefined}
           note={

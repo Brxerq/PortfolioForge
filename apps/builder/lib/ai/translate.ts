@@ -162,6 +162,8 @@ export async function translateSite(input: {
   const m = messagesNow();
   const existing = config.translations?.find((t) => t.language === language);
   if (input.into && language === config.site.language) return { ok: false, message: m.translate.isMain };
+  // Replacing the text with a language the site already has as a translation would leave two of it.
+  if (!input.into && existing) return { ok: false, message: m.languages.exists };
   if (input.into && !existing && (config.translations?.length ?? 0) >= MAX_LANGUAGES)
     return { ok: false, message: m.languages.full };
   // As a language, only the texts with no translation yet are sent; the rest keep what they have.

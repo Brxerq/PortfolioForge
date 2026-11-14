@@ -24,6 +24,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: { trace: 'on-first-retry' },
+  // A copy of the site with two more languages under a sub-path, for site-languages.spec.ts.
+  globalSetup: './tests/e2e/langs-fixture.ts',
   // Tests run against built apps (run `pnpm build` first).
   webServer: [
     {

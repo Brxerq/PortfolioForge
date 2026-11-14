@@ -78,7 +78,8 @@ const fakeBuild =
     seen.push(basePath);
     const base = ignoreBase ? '' : basePath;
     const url = config.site.url ?? '';
-    const body = renderToStaticMarkup(createElement(Page, { config, registry, basePath: base }));
+    const body = (language?: string) =>
+      renderToStaticMarkup(createElement(Page, { config, registry, basePath: base, language }));
     const head =
       `<link rel="icon" href="${base}/uploads/bbbbbbbbbbbbbbbb.png"/><link rel="manifest" href="${base}/site.webmanifest"/>` +
       `<script src="${base}/_next/static/chunks/main.js"></script>` +
@@ -87,7 +88,14 @@ const fakeBuild =
     return {
       ok: true,
       files: {
-        'index.html': enc(`<!DOCTYPE html><html><head>${head}</head><body>${body}</body></html>`),
+        'index.html': enc(`<!DOCTYPE html><html><head>${head}</head><body>${body()}</body></html>`),
+        // One page per language, as the site's [[...lang]] route writes them.
+        ...Object.fromEntries(
+          (config.translations ?? []).map((t) => [
+            `${t.language}/index.html`,
+            enc(`<!DOCTYPE html><html lang="${t.language}"><head>${head}</head><body>${body(t.language)}</body></html>`)
+          ])
+        ),
         '404.html': enc('<h1>Not found</h1>'),
         'robots.txt': enc('User-Agent: *\nAllow: /\n'),
         'site.webmanifest': enc('{}'),
@@ -287,6 +295,24 @@ describe('POST /api/export', () => {
     expect(html).toContain('href="/folio/uploads/bbbbbbbbbbbbbbbb.png"');
     expect(html).toContain(`content="${URL_SUB}/uploads/bbbbbbbbbbbbbbbb.png"`);
     expect(brokenLinks(html, new Set(tree(out)), config)).toEqual([]);
+  });
+
+  it('writes a folder per language, whose page loads under the sub-path too', async () => {
+    const config = {
+      ...withPictures(URL_SUB),
+      translations: [{ language: 'ar', texts: { 'Full-stack developer': 'مطور' } }]
+    };
+    save(config);
+    expect(await errorOf(await post('site', fakeBuild(config)))).toBe('');
+    const files = tree(out);
+    expect(files).toContain('ar/index.html');
+    const listed = (JSON.parse(readFileSync(path.join(out, MARKER), 'utf8')) as { files: Record<string, string> })
+      .files;
+    expect(Object.keys(listed)).toContain('ar/index.html');
+    const html = readFileSync(path.join(out, 'ar', 'index.html'), 'utf8');
+    expect(html).toContain('مطور');
+    expect(html).toContain('href="/folio/ar/"');
+    expect(brokenLinks(html, new Set(files), config)).toEqual([]);
   });
 
   it('refuses a build whose pictures miss the sub-path', async () => {

@@ -92,6 +92,14 @@ function walk(value: unknown, s: S | undefined, path: TextEntry['path'], key: st
 }
 
 const Head = z.strictObject({ profile: Profile, site: Site, assets: z.record(z.string(), AssetMeta) });
+const NONE = z.never();
+/** One section's title and content, as JSON Schema, made once per kind: the walk runs on every edit. */
+const sectionJson = new WeakMap<z.ZodType, S>();
+const sectionSchema = (content: z.ZodType) => {
+  let s = sectionJson.get(content);
+  if (!s) sectionJson.set(content, (s = json(z.strictObject({ title: SectionInstance.shape.title, content }))));
+  return s;
+};
 
 /**
  * Every text of the config, by part: the profile, site settings and alt texts first, then each section (its
@@ -109,8 +117,7 @@ export function texts(
   config.sections.forEach((sec, i) => {
     const def = registry[sec.kind];
     const entries: TextEntry[] = [];
-    const schema = z.strictObject({ title: SectionInstance.shape.title, content: def?.schema ?? z.never() });
-    walk({ title: sec.title, content: sec.content }, json(schema), ['sections', i], '', entries);
+    walk({ title: sec.title, content: sec.content }, sectionSchema(def?.schema ?? NONE), ['sections', i], '', entries);
     if (entries.length) parts.push({ part: sec.id, entries });
   });
   return parts;
