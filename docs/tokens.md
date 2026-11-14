@@ -49,6 +49,8 @@ Contrast rules (checked for every curated and custom palette):
 | `--section-gap`                             | Space between sections, set by `look.density`    |
 | `--border-width`                            | Line thickness                                   |
 
+`--pf-x` is the page's x-direction: `1`, and `-1` under `html[dir='rtl']` (`packages/engine/src/page.css`, loaded by every theme). Multiply a slant or a sideways offset by it so it mirrors on a right-to-left page, for example `transform: translateX(calc(var(--pf-x) * 1.5rem))` or `skewX(calc(var(--pf-x) * -8deg))`. Logical properties (`inset-inline-start`, `margin-inline`) mirror by themselves and need no `--pf-x`.
+
 ## Motion
 
 | Token                                    | Use                  |
