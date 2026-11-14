@@ -15,7 +15,7 @@ export default function TerminalStats({ content, ctx }: VariantProps<StatsConten
   const values = content.items.map((s) => s.number);
   return (
     <Screen>
-      <Head ctx={ctx} cmd="top" args="-b -n1" fallback="In numbers" />
+      <Head ctx={ctx} cmd="top" args="-b -n1" />
       <p className="term-dim">{fill(wordsOf(ctx).tasks, { n: content.items.length })}</p>
       <dl className="term-out term-top term-block">
         {content.items.map((stat, index) => {

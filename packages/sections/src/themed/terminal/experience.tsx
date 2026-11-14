@@ -10,7 +10,7 @@ import { Head, Screen, wordsOf } from './kit';
 export default function TerminalExperience({ content, ctx }: VariantProps<ExperienceContent>) {
   return (
     <Screen>
-      <Head ctx={ctx} cmd="git" args="log --graph --company" fallback="Experience" />
+      <Head ctx={ctx} cmd="git" args="log --graph --company" />
       <GitLog
         id={ctx.headingId.replace(/-title$/, '')}
         content={content}

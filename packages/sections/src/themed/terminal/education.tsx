@@ -10,7 +10,7 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
   const t = ctx.strings.section;
   return (
     <Screen>
-      <Head ctx={ctx} cmd="tree" args="education/" fallback="Education" />
+      <Head ctx={ctx} cmd="tree" args="education/" />
       <div className="term-out">
         <p className="term-key" aria-hidden>
           <bdi dir="ltr">education/</bdi>

@@ -12,7 +12,7 @@ export default function TerminalContact({ content, ctx }: VariantProps<ContactCo
   const { email, location, timeZone } = ctx.profile;
   return (
     <Screen>
-      <Head ctx={ctx} cmd="mail" args={email} fallback="Contact" />
+      <Head ctx={ctx} cmd="mail" args={email} />
       {email ? (
         <p className="term-out">
           <span>

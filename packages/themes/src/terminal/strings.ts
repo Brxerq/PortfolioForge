@@ -17,6 +17,7 @@ const en = {
   options: '{group} options',
   usage: 'usage',
   tasks: 'tasks: {n} total',
+  menu: 'menu',
   ...tier2.en
 };
 
@@ -35,6 +36,7 @@ export const words: ThemeWords<Words> = {
     options: '{group} اختیارات',
     usage: 'استعمال',
     tasks: 'کام: کل {n}',
+    menu: 'مینو',
     ...tier2.ur
   },
   ar: {
@@ -48,6 +50,7 @@ export const words: ThemeWords<Words> = {
     options: 'خيارات {group}',
     usage: 'الاستخدام',
     tasks: 'المهام: {n} إجمالًا',
+    menu: 'القائمة',
     ...tier2.ar
   },
   es: {
@@ -61,6 +64,7 @@ export const words: ThemeWords<Words> = {
     options: 'opciones de {group}',
     usage: 'uso',
     tasks: 'tareas: {n} en total',
+    menu: 'menú',
     ...tier2.es
   },
   fr: {
@@ -74,6 +78,7 @@ export const words: ThemeWords<Words> = {
     options: 'options {group}',
     usage: 'utilisation',
     tasks: 'tâches : {n} au total',
+    menu: 'menu',
     ...tier2.fr
   },
   de: {
@@ -87,6 +92,7 @@ export const words: ThemeWords<Words> = {
     options: '{group}-Optionen',
     usage: 'Aufruf',
     tasks: 'Aufgaben: {n} gesamt',
+    menu: 'Menü',
     ...tier2.de
   },
   'zh-Hans': {
@@ -100,6 +106,7 @@ export const words: ThemeWords<Words> = {
     options: '{group} 选项',
     usage: '用法',
     tasks: '任务：共 {n}',
+    menu: '菜单',
     ...tier2['zh-Hans']
   },
   'zh-Hant': {
@@ -113,6 +120,7 @@ export const words: ThemeWords<Words> = {
     options: '{group} 選項',
     usage: '用法',
     tasks: '任務：共 {n}',
+    menu: '選單',
     ...tier2['zh-Hant']
   }
 };

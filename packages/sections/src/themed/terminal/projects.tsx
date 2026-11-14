@@ -39,7 +39,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
               <span aria-hidden>/</span>
             </strong>
           </summary>
-          <div id={`${p.id}-text`} className="term-readme term-block">
+          <div className="term-readme term-block">
             <p className="term-cmd" aria-hidden>
               <bdi dir="ltr">
                 <b>$</b> <span className="term-cmd-word">cat</span> projects/{p.id}/README.md
@@ -99,7 +99,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
   const labels = { more: ctx.strings.shell.showMore, less: ctx.strings.shell.showLess };
   return (
     <Screen>
-      <Head ctx={ctx} cmd="ls" args="-l projects/" fallback="Projects" />
+      <Head ctx={ctx} cmd="ls" args="-l projects/" />
       <p className="term-dim">{fill(w.total, { n: content.items.length })}</p>
       <More className="term-out term-ls" max={MAX} items={main.map(([p, i]) => row(p, i))} labels={labels} />
       {clients.length ? (

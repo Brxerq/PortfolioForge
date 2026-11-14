@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { Page, visitorConfig } from '@portfolioforge/engine';
-import type { SectionKind } from '@portfolioforge/schema';
+import { STYLE_OPTIONS, STYLE_PARTS, type SectionKind } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { terminal } from './index';
@@ -97,5 +97,49 @@ describe('text helpers', () => {
     expect(lines.join('')).toMatch(/^[ █▀▄]+$/);
     expect(banner('حسان')).toBeNull();
     expect(banner('A'.repeat(15))).toBeNull();
+  });
+});
+
+// look.style on Terminal's own page: each option is a rule in terminal.css, or a Classic rule whose target (a class or
+// data-slot after the option's attribute) is on the page Terminal draws. Then the avatar ring: Terminal's avatar must
+// not clip its own box (dashed and glow draw outside it) and draws its own spin ring.
+describe('Terminal draws every look.style option on its own page', () => {
+  const css = (file: string) =>
+    readFileSync(new URL(file, import.meta.url), 'utf8')
+      .replace(/\r\n/g, '\n')
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+  const classic = css('../../../../themes/src/classic/classic.css');
+  const terminalCss = css('../../../../themes/src/terminal/terminal.css');
+  const page = renderToStaticMarkup(
+    createElement(Page, { config: visitorConfig(demoConfig, themes.terminal!), registry })
+  );
+  const attr = (part: string) => `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+  const selectors = (source: string, key: string) =>
+    source
+      .split('{')
+      .map((block) => block.split(/[};]/).pop()!.trim())
+      .flatMap((sel) => sel.split(/,(?![^(]*\))/))
+      .filter((sel) => sel.includes(key));
+  const onPage = (sel: string, key: string) => {
+    const after = sel.slice(sel.indexOf(key) + key.length);
+    const hooks = [
+      ...[...after.matchAll(/\.([\w-]+)/g)].map((m) => new RegExp(`class="[^"]*\\b${m[1]}\\b`)),
+      ...[...after.matchAll(/\[data-slot='([\w-]+)'\]/g)].map((m) => new RegExp(`data-slot="${m[1]}"`))
+    ];
+    // No class or slot after the option: the rule keys on the root, an element or a runtime mark under [data-classic].
+    return hooks.length === 0 ? page.includes('data-classic') : hooks.some((h) => h.test(page));
+  };
+  for (const part of STYLE_PARTS) {
+    it.each(STYLE_OPTIONS[part].slice(1))(`${part}: %s`, (option) => {
+      const key = `[${attr(part)}='${option}']`;
+      const own = selectors(terminalCss, key).length > 0;
+      expect(own || selectors(classic, key).some((sel) => onPage(sel, key)), key).toBe(true);
+    });
+  }
+  it('the avatar box is not clipped, and spin draws its own ring', () => {
+    const block = terminalCss.match(/\.term-avatar,\s*\.term-dither\) \{([^}]*)\}/)?.[1] ?? '';
+    expect(block).not.toContain('overflow');
+    expect(terminalCss).toMatch(/\[data-avatar-ring='spin'\][^{]*\.term-avatar::after \{[^}]*border:/);
+    expect(page).toMatch(/class="pf-avatar term-avatar"/);
   });
 });

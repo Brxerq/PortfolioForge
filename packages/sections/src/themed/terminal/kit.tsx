@@ -29,21 +29,9 @@ export function Command({ cmd, args }: { cmd: string; args?: string }) {
  * The section heading: the command line, then the person's own title as a Markdown heading (`# Experience`),
  * a link to its own section. `quiet` keeps the title for screen readers only (a kind with no visible heading).
  */
-export function Head({
-  ctx,
-  cmd,
-  args,
-  fallback,
-  quiet
-}: {
-  ctx: SectionContext;
-  cmd: string;
-  args?: string;
-  /** The title when the person gave none and the site has no name for the kind. */
-  fallback: string;
-  quiet?: boolean;
-}) {
-  const title = ctx.title ?? fallback;
+export function Head({ ctx, cmd, args, quiet }: { ctx: SectionContext; cmd: string; args?: string; quiet?: boolean }) {
+  // The engine always names a section (its own title, else the kind's name in the page's language).
+  const title = ctx.title ?? '';
   const id = ctx.headingId.replace(/-title$/, '');
   return (
     <h2 id={ctx.headingId} data-slot="panel-title" className="term-head">

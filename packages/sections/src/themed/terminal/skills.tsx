@@ -14,7 +14,7 @@ export default function TerminalSkills({ content, ctx }: VariantProps<SkillsCont
   const id = ctx.headingId.replace(/-title$/, '');
   return (
     <Screen>
-      <Head ctx={ctx} cmd="skills" args="--help" fallback="Skills" />
+      <Head ctx={ctx} cmd="skills" args="--help" />
       <p className="term-dim">
         {w.usage}:{' '}
         <bdi dir="ltr" aria-hidden>

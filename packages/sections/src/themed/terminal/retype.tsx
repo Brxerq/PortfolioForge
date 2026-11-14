@@ -13,7 +13,8 @@ const motion = () => {
 
 /**
  * The headlines one at a time, as a prompt prints them: lively erases and types each one again, subtle swaps them
- * whole. With motion off only the first shows. It stops after two rounds (WCAG 2.2.2), on the first one. The text
+ * whole. With motion off only the first shows. It stops after one round, on the first one, and at once on any key,
+ * press or scroll: the visitor's first move is the pause (WCAG 2.2.2). The text
  * shown is not read aloud: `label` is.
  */
 export function Retype({ lines, label }: { lines: string[]; label: string }) {
@@ -26,9 +27,17 @@ export function Retype({ lines, label }: { lines: string[]; label: string }) {
     if (kind === 'none' || all.length < 2) return;
     let stop = false;
     let timer = 0;
+    const halt = () => {
+      if (stop) return;
+      stop = true;
+      window.clearTimeout(timer);
+      setText(all[0] ?? '');
+    };
+    const moves = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
+    for (const m of moves) window.addEventListener(m, halt, { once: true, passive: true });
     const wait = (ms: number) => new Promise<void>((done) => (timer = window.setTimeout(done, ms)));
     void (async () => {
-      for (let n = 1; n <= all.length * 2 && !stop; n++) {
+      for (let n = 1; n <= all.length && !stop; n++) {
         await wait(HOLD);
         const from = all[(n - 1) % all.length]!;
         const to = all[n % all.length]!;
@@ -48,6 +57,7 @@ export function Retype({ lines, label }: { lines: string[]; label: string }) {
     return () => {
       stop = true;
       window.clearTimeout(timer);
+      for (const m of moves) window.removeEventListener(m, halt);
     };
   }, [key]);
   return (

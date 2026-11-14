@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import { PaletteSwitch, socialTitle } from '@portfolioforge/themes/classic';
+import type { SocialKind } from '@portfolioforge/schema';
 import type { SocialsContent } from '../../socials/schema';
 import { Command, ext, Head, Screen } from './kit';
 
@@ -11,13 +12,15 @@ const shown = (href: string, handle: string) =>
 
 /** `$ ls ~/links`: one line per link, `github -> github.com/example`; then `$ theme --list` with the colour schemes. */
 export default function TerminalSocials({ content, tokens, ctx }: VariantProps<SocialsContent>) {
+  // The link's name in the page's language, as the shell's footer names it (classic/strings.ts socialLabel).
+  const label = (kind: SocialKind) => (ctx.strings.shell.socials as Record<string, string>)[kind] ?? socialTitle(kind);
   return (
     <Screen>
-      <Head ctx={ctx} cmd="ls" args="~/links" fallback="Social links" quiet />
+      <Head ctx={ctx} cmd="ls" args="~/links" quiet />
       <ul className="term-out term-links">
         {ctx.profile.socials.map((item, i) => (
           <li key={item.href + i}>
-            <a href={item.href} {...ext(item.href)} aria-label={`${socialTitle(item.kind)}: ${item.handle}`}>
+            <a href={item.href} {...ext(item.href)} aria-label={`${label(item.kind)}: ${item.handle}`}>
               <bdi dir="ltr" className="term-link-kind">
                 {item.kind}
               </bdi>

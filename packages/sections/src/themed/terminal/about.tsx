@@ -13,7 +13,7 @@ export default function TerminalAbout({ content, ctx }: VariantProps<AboutConten
   ].filter((f) => f !== null);
   return (
     <Screen>
-      <Head ctx={ctx} cmd="cat" args="about.md" fallback="Overview" quiet />
+      <Head ctx={ctx} cmd="cat" args="about.md" quiet />
       {profile.bio.length ? (
         <div className="term-out term-block">
           {profile.bio.map((paragraph, i) => (
@@ -29,9 +29,10 @@ export default function TerminalAbout({ content, ctx }: VariantProps<AboutConten
               {item.at ? (
                 <>
                   {' '}
-                  <span className="term-dim" aria-label={ctx.strings.section.at}>
+                  <span className="term-dim" aria-hidden>
                     @
                   </span>
+                  <span className="sr-only">{ctx.strings.section.at}</span>
                   {item.at.href ? (
                     <a href={item.at.href} {...ext(item.at.href)}>
                       {item.at.label}

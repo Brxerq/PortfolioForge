@@ -164,6 +164,27 @@ html[data-theme='terminal'] .term-nav a[aria-current] {
     display: inline;
   }
 }
+/* The phone's prompt line: the current command instead of the nav, and [menu] instead of the menu's key. */
+html[data-theme='terminal'] .term-now {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] :is(.term-now, .term-menu) {
+    display: none;
+  }
+}
+@media (max-width: 47.99em) {
+  html[data-theme='terminal'] .term-controls [data-slot='command-menu-trigger'] {
+    display: none;
+  }
+  html[data-theme='terminal'] .term-promptline {
+    flex-wrap: wrap;
+  }
+}
 html[data-theme='terminal'] .term-controls {
   display: flex;
   flex-shrink: 0;
@@ -333,13 +354,25 @@ html[data-theme='terminal'] .term-status {
   gap: 2ch;
   min-height: 1.75rem;
   padding-inline-end: 2ch;
+  /* Clear of a phone's home bar. */
+  padding-bottom: env(safe-area-inset-bottom, 0);
   background: var(--muted);
   color: var(--muted-foreground);
   font-size: var(--step--1);
   white-space: nowrap;
 }
 html[data-theme='terminal'] [data-status] {
-  padding-bottom: 1.75rem;
+  padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0));
+}
+/* On a phone the status bar holds the controls instead of the section, count, language and clock. */
+html[data-theme='terminal'] .term-status-controls {
+  margin-inline-start: 0;
+  padding-inline-start: 1ch;
+}
+@media (max-width: 47.99em) {
+  html[data-theme='terminal'] .term-status:has(.term-status-controls) > :not(.term-status-controls) {
+    display: none;
+  }
 }
 html[data-theme='terminal'] .term-status-mode {
   align-self: stretch;
@@ -542,7 +575,7 @@ html[data-theme='terminal'] [data-terminal] .term-banner {
   overflow: hidden;
   color: var(--link-color);
   font-family: inherit;
-  font-size: min(var(--step-4), 100cqi / var(--cols, 20) / 0.62);
+  font-size: min(var(--step-3), 100cqi / var(--cols, 20) / 0.62);
   line-height: 1;
   text-shadow: var(--term-glow);
   white-space: pre;
@@ -552,6 +585,7 @@ html[data-theme='terminal'][dir='rtl'] [data-terminal] .term-banner {
   text-align: end;
 }
 html[data-theme='terminal'] [data-terminal] .term-name {
+  overflow-wrap: anywhere;
   font-size: var(--step-2);
   font-weight: 700;
   line-height: 1.2;
@@ -638,7 +672,14 @@ html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-ava
 html[data-theme='terminal'] [data-terminal] :is(.term-avatar, .term-dither) {
   position: relative;
   isolation: isolate;
+}
+html[data-theme='terminal'] [data-terminal] .term-dither {
   overflow: hidden;
+}
+/* The avatar clips its layers, not its box: look.style.avatarRing draws around the box. */
+html[data-theme='terminal'] [data-terminal] .term-avatar > * {
+  overflow: hidden;
+  border-radius: inherit;
 }
 html[data-theme='terminal'] [data-terminal] .term-avatar {
   width: 10rem;
@@ -647,6 +688,30 @@ html[data-theme='terminal'] [data-terminal] .term-avatar {
 }
 html[data-theme='terminal'][data-avatar='circle'] [data-terminal] .term-avatar {
   border-radius: 50%;
+}
+/* avatarRing spin: a dotted ring that turns slowly (Classic's spinning line needs a part this layout does not draw). */
+html[data-theme='terminal'][data-avatar-ring='spin']:not([data-avatar='hexagon']) [data-terminal] .term-avatar {
+  box-shadow: none;
+}
+html[data-theme='terminal'][data-avatar-ring='spin']:not([data-avatar='hexagon']) [data-terminal] .term-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -0.4rem;
+  border: 0.15rem dotted var(--link-color);
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='terminal'][data-avatar-ring='spin']:not([data-avatar='hexagon'], [data-motion='none'])
+    [data-terminal]
+    .term-avatar::after {
+    animation: term-turn 24s linear infinite;
+  }
+}
+@keyframes term-turn {
+  to {
+    rotate: 1turn;
+  }
 }
 html[data-theme='terminal'] [data-terminal] :is(.term-avatar, .term-dither) > :first-child {
   display: block;
@@ -705,8 +770,42 @@ html[data-theme='terminal'] [data-terminal] .term-palettes {
   gap: 0.5lh;
   margin-top: 1lh;
 }
-html[data-theme='terminal'] [data-terminal] .term-palettes :is(.palette-swatch, .palette-ring, .palette-dot) {
+/* The scheme switch as name tokens, [phosphor] [amber]: the swatch's own name shows, the dot and ring do not. */
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-row {
+  flex-wrap: wrap;
+  gap: 0.25lh 1ch;
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes :is(.palette-ring, .palette-dot) {
+  display: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  padding-inline: 0.25ch;
   border-radius: 0;
+  color: var(--muted-foreground);
+  text-transform: lowercase;
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch::before {
+  content: '[' / '';
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch::after {
+  content: ']' / '';
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch[data-on] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch > span {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: nowrap;
 }
 
 /* A sub-heading inside an output: ## Part-time. */
