@@ -72,6 +72,14 @@ export const BUILT_IN_TOOLS = [
 // The native installer puts claude.exe in ~/.local/bin, which may not be on the builder's PATH.
 const find = () => findCommand(PROGRAM, { extra: localBin() });
 
+export const CLAUDE_SETTINGS = JSON.stringify({ claudeMdExcludes: ['**'] });
+
+/**
+ * Set for the run: "Set to `1` to prevent loading any CLAUDE.md memory files into context, including user,
+ * project, and auto memory files" (https://code.claude.com/docs/en/env-vars).
+ */
+export const CLAUDE_ENV = { CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1' };
+
 /** Our arguments. The prompt is on stdin; the short argument only says so. Every tool is off. */
 export function claudeArgs(model: string): string[] {
   return [
@@ -83,8 +91,10 @@ export function claudeArgs(model: string): string[] {
     '--tools',
     '',
     // A second guard: the built-in tools by name, in case `--tools ""` ever stops meaning none.
+    // and every MCP tool (cli-reference, `--tools` row: 'to deny those too, use --disallowedTools "mcp__*"').
     '--disallowedTools',
     ...BUILT_IN_TOOLS,
+    'mcp__*',
     '--permission-mode',
     'dontAsk',
     '--no-session-persistence',
@@ -94,6 +104,11 @@ export function claudeArgs(model: string): string[] {
     // Only the project settings, and the project is the empty temp folder: not the person's user settings.
     '--setting-sources',
     'project',
+    // No CLAUDE.md, AGENTS.md or .claude/rules from the folders above the temp folder: `claudeMdExcludes`
+    // skips them, AGENTS.md included (https://code.claude.com/docs/en/memory, "Exclude specific CLAUDE.md
+    // files" and "When Claude Code reads AGENTS.md"). Managed CLAUDE.md cannot be excluded.
+    '--settings',
+    CLAUDE_SETTINGS,
     '--system-prompt',
     'You return one JSON value and nothing else. You have no tools.',
     ...(model ? [`--model=${model}`] : [])
@@ -139,7 +154,12 @@ export const claude: Provider = {
   async ask(req, s, signal) {
     const cmd = find();
     if (!cmd) return { ok: false, status: 502, message: CLI.notInstalled(LABEL, PROGRAM) };
-    const r = await runCli(cmd, { args: () => claudeArgs(s.model), stdin: claudeStdin(req), signal });
+    const r = await runCli(cmd, {
+      args: () => claudeArgs(s.model),
+      env: () => CLAUDE_ENV,
+      stdin: claudeStdin(req),
+      signal
+    });
     if (!r.ok) return cliFailure(r, LABEL, PROGRAM);
     const text = claudeText(r.stdout);
     if (text.ok) return jsonReply(text);
