@@ -27,11 +27,18 @@ process.stdin.on('end', () => {
   if (args[0] === '--version') return console.log('9.9.9 (fake)');
   if (args[0] === 'features') {
     fs.appendFileSync(log + '.features', JSON.stringify({ codexHome: process.env.CODEX_HOME, args }) + '\n');
+    // As the real one: only exec takes --ignore-user-config.
+    if (args.includes('--ignore-user-config')) {
+      console.error("error: unexpected argument '--ignore-user-config' found");
+      process.exit(2);
+    }
     if (mode === 'features-bad') return console.log('Features:\n  shell_tool is on');
     // With --disable: off, but unified_exec stays on (as the real one does) and so does a removed one.
     const off = (name) => args.includes(name) && name !== 'unified_exec' && name !== 'item_ids' && !(mode === 'features-stuck' && name === 'apps');
-    return console.log(['shell_tool  stable', 'agent_board  under development', 'unified_exec  stable', 'apps  stable', 'item_ids  removed']
-      .map((l) => l + '  ' + (l.startsWith('agent_board') ? false : !off(l.split(' ')[0]))).join('\n'));
+    // The person's own config.toml turns memories on: only with their real CODEX_HOME.
+    const own = process.env.CODEX_HOME === require('node:path').join(home, '.codex');
+    return console.log(['shell_tool  stable', 'agent_board  under development', 'unified_exec  stable', 'apps  stable', 'item_ids  removed', 'memories  under development']
+      .map((l) => l + '  ' + (l.startsWith('agent_board') || (l.startsWith('memories') && !own) ? false : !off(l.split(' ')[0]))).join('\n'));
   }
   if (args[1] === 'status') {
     console.log('{"loggedIn":' + (mode !== 'signed-out') + ',"email":"hassaan@example.com"}');
@@ -282,7 +289,9 @@ describe('a run', () => {
     expect(r).toEqual({ ok: true, value: { items: [{ name: 'React', group: 'Languages' }] } });
     const { args, cwd, files, stdin } = ran();
     const root = path.dirname(cwd);
-    expect(args).toEqual(codexArgs('gpt-a', { dir: root, cwd }, ['shell_tool', 'unified_exec', 'apps', 'item_ids']));
+    expect(args).toEqual(
+      codexArgs('gpt-a', { dir: root, cwd }, ['shell_tool', 'unified_exec', 'apps', 'item_ids', 'memories'])
+    );
     expect(args.slice(0, 3)).toEqual(['exec', '--sandbox', 'read-only']);
     for (const flag of ['--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules'])
       expect(args).toContain(flag);
@@ -302,24 +311,28 @@ describe('a run', () => {
   it('Codex: every feature it reports as on is turned off, the list read on every run as exec sees it', async () => {
     await codex.ask(request, settings, never);
     const { args } = ran();
-    expect(after(args, '--disable')).toEqual(['shell_tool', 'unified_exec', 'apps', 'item_ids']);
-    // The list is read with the same CODEX_HOME and the same config flags as exec.
+    // On in either home: memories only with the person's own config.
+    expect(after(args, '--disable')).toEqual(['shell_tool', 'unified_exec', 'apps', 'item_ids', 'memories']);
+    // Read with an empty CODEX_HOME (as exec's --ignore-user-config) and with the person's own, then both
+    // again with --disable. The same -c overrides as exec; --ignore-user-config is exec's only.
     const lists = () =>
       readFileSync(`${log}.features`, 'utf8')
         .trim()
         .split('\n')
         .map((l) => JSON.parse(l) as { codexHome: string; args: string[] });
-    expect(lists()).toHaveLength(2);
+    const own = path.join(dir, 'home', '.codex');
+    expect(lists()).toHaveLength(4);
+    expect(lists().map((l) => l.codexHome === own)).toEqual([false, true, false, true]);
     for (const list of lists()) {
-      expect(list.codexHome).toBe(path.join(dir, 'home', '.codex'));
-      expect(list.args).toContain('--ignore-user-config');
+      expect(list.args).not.toContain('--ignore-user-config');
       expect(after(list.args, '-c')).toEqual(after(args, '-c'));
     }
-    expect(after(lists()[1]!.args, '--disable')).toEqual(after(args, '--disable'));
+    expect(path.basename(path.dirname(lists()[0]!.codexHome))).toMatch(/^pf-ai-/);
+    for (const list of lists().slice(2)) expect(after(list.args, '--disable')).toEqual(after(args, '--disable'));
     // Not cached: the person's Codex files can change between runs.
     rmSync(`${log}.features`);
     await codex.ask(request, settings, never);
-    expect(lists()).toHaveLength(2);
+    expect(lists()).toHaveLength(4);
     expect(enabledFeatures('apps  stable  true\nmemories  under development  false')).toEqual(['apps']);
     expect(enabledFeatures('guardianv2.thread_context  removed  true')).toEqual(['guardianv2.thread_context']);
     expect(enabledFeatures('')).toBeNull();

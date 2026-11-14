@@ -67,9 +67,10 @@ export function stillOn(stdout: string): string[] | null {
 
 export const FEATURES_UNKNOWN = `${LABEL} could not confirm that its shell tool and add-ons are turned off, so it was not run. Update Codex, then try again.`;
 
-/** The config flags `exec` gets, so the features check loads what the real run loads. */
-const CONFIG_FLAGS = [
-  '--ignore-user-config',
+/** Only `exec` takes this: `features list` refuses it (exit 2, "unexpected argument"). */
+const IGNORE_USER_CONFIG = ['--ignore-user-config'];
+/** The config overrides both `exec` and `features list` get. */
+const CONFIG_OVERRIDES = [
   '-c',
   'web_search="disabled"',
   '-c',
@@ -79,23 +80,32 @@ const CONFIG_FLAGS = [
 ];
 
 /**
- * The features to turn off, read on every run with the same environment (the person's CODEX_HOME) and config
- * flags as `exec`. Not cached: what is on can change with the person's Codex files between runs.
+ * The features to turn off. `features list` cannot ignore the user config as `exec` does, so it is read twice:
+ * with an empty CODEX_HOME (what `--ignore-user-config` sees) and with the person's own. Every feature on in
+ * either is turned off (turning off one that is off does nothing), and both must then show nothing left on.
+ * Read on every run, not cached: the person's Codex files can change between runs.
  */
 async function featuresOn(cmd: Command, signal: AbortSignal): Promise<string[] | null> {
-  const list = (disable: string[]) =>
+  const list = (disable: string[], emptyHome: boolean) =>
     runCli(cmd, {
-      args: () => ['features', 'list', ...CONFIG_FLAGS, ...disable.flatMap((name) => ['--disable', name])],
+      args: () => ['features', 'list', ...CONFIG_OVERRIDES, ...disable.flatMap((name) => ['--disable', name])],
+      ...(emptyHome && { env: ({ cwd }: { cwd: string }) => ({ CODEX_HOME: cwd }) }),
       signal,
       maxBytes: 200_000
     });
-  const r = await list([]);
-  const on = r.ok && r.code === 0 ? enabledFeatures(r.stdout) : null;
-  if (!on) return null;
-  const check = await list(on);
-  const left = check.ok && check.code === 0 ? stillOn(check.stdout) : null;
-  if (!left || left.length) return null;
-  return on;
+  const on = new Set<string>();
+  for (const emptyHome of [true, false]) {
+    const r = await list([], emptyHome);
+    const names = r.ok && r.code === 0 ? enabledFeatures(r.stdout) : null;
+    if (!names) return null;
+    for (const name of names) on.add(name);
+  }
+  for (const emptyHome of [true, false]) {
+    const check = await list([...on], emptyHome);
+    const left = check.ok && check.code === 0 ? stillOn(check.stdout) : null;
+    if (!left || left.length) return null;
+  }
+  return [...on];
 }
 
 /** Our arguments. `dir` holds the schema and the reply file; `cwd` is the empty working folder. */
@@ -107,7 +117,8 @@ export function codexArgs(model: string, { dir, cwd }: { dir: string; cwd: strin
     '--ephemeral',
     '--skip-git-repo-check',
     '--ignore-rules',
-    ...CONFIG_FLAGS,
+    ...IGNORE_USER_CONFIG,
+    ...CONFIG_OVERRIDES,
     ...disable.flatMap((name) => ['--disable', name]),
     '--color',
     'never',
