@@ -148,7 +148,7 @@ export function childEnv(env: Env = process.env, platform = process.platform): R
  * Where a run's temp folder goes: a folder only this user can open. On Windows the temp folder is the
  * user's own; elsewhere `/tmp` is shared, so the user's cache folder, mode 0700.
  */
-async function runsDir(platform = process.platform): Promise<string> {
+export async function runsDir(platform = process.platform): Promise<string> {
   if (platform === 'win32') return tmpdir();
   const xdg = process.env.XDG_CACHE_HOME;
   const dir = path.join(xdg && path.isAbsolute(xdg) ? xdg : path.join(homedir(), '.cache'), 'portfolioforge');

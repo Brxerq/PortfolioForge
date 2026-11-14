@@ -43,3 +43,19 @@ it('deletes only the pf-ai-* folders older than the start, directly in the temp 
   // A missing folder is not an error.
   await expect(sweepStale(at('missing'), start)).resolves.toBeUndefined();
 });
+
+it('a link inside a stale folder is removed, and what it points at stays', async () => {
+  dir = mkdtempSync(path.join(tmpdir(), 'pf-sweep-'));
+  const target = mkdtempSync(path.join(tmpdir(), 'pf-sweep-target-'));
+  writeFileSync(path.join(target, 'keep.txt'), 'x');
+  const run = path.join(dir, 'pf-ai-oldAB2');
+  mkdirSync(path.join(run, 'work'), { recursive: true });
+  // A junction on Windows needs no rights; elsewhere a symlink to a folder.
+  symlinkSync(target, path.join(run, 'work', 'link'), process.platform === 'win32' ? 'junction' : 'dir');
+  const old = new Date(Date.now() - 60_000);
+  utimesSync(run, old, old);
+  await sweepStale(dir, Date.now() - 1000);
+  expect(existsSync(run)).toBe(false);
+  expect(existsSync(path.join(target, 'keep.txt'))).toBe(true);
+  rmSync(target, { recursive: true, force: true });
+});
