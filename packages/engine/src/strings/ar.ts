@@ -63,6 +63,8 @@ export const ar: Strings = {
     emailCopied: 'تم نسخ عنوان البريد الإلكتروني',
     at: 'في',
     graph: 'مخطط {label}',
+    less: 'أقل',
+    more: 'أكثر',
     contribution: '{count} مساهمة في {date}',
     contributions: '{count} مساهمات في {date}',
     contributionsTotal: '{count} مساهمات، {from} – {to}.',

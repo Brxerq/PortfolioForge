@@ -41,6 +41,7 @@ export function ActivityGraph({
           blockMargin={2}
           blockRadius={0}
           aria-label={fill(t.graph, { label })}
+          labels={{ legend: { less: t.less, more: t.more } }}
         >
           {/* Left to right on purpose, also in a right-to-left language: weeks run oldest to newest like a timeline
               axis, and the month names stay where they start. The caption and legend under it follow the page. */}

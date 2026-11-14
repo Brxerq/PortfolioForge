@@ -63,6 +63,8 @@ export const fr: Strings = {
     emailCopied: 'Adresse e-mail copiée',
     at: 'chez',
     graph: 'Graphique : {label}',
+    less: 'Moins',
+    more: 'Plus',
     contribution: '{count} contribution le {date}',
     contributions: '{count} contributions le {date}',
     contributionsTotal: '{count} contributions, {from} – {to}.',

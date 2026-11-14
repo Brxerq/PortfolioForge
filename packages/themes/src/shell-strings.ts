@@ -52,6 +52,8 @@ export const SECTION_EN = {
   /** Read for the "@" between a line and its place in the overview. */
   at: 'at',
   graph: '{label} graph',
+  less: 'Less',
+  more: 'More',
   contribution: '{count} contribution on {date}',
   contributions: '{count} contributions on {date}',
   contributionsTotal: '{count} contributions, {from} – {to}.',

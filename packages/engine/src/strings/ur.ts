@@ -63,6 +63,8 @@ export const ur: Strings = {
     emailCopied: 'ای میل پتا کاپی ہو گیا',
     at: 'میں',
     graph: '{label} کا گراف',
+    less: 'کم',
+    more: 'زیادہ',
     contribution: '{date} کو {count} حصہ',
     contributions: '{date} کو {count} حصے',
     contributionsTotal: '{count} حصے، {from} – {to}۔',
