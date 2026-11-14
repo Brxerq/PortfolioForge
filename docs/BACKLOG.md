@@ -68,6 +68,12 @@ Workers added these code-level APIs in Wave 3. None is a config, schema, route o
 - `editor` is removed from the hero section definition: the hero form is now the builder's own
   (`apps/builder/components/hero-editor.tsx`).
 
+Added in the Chinese and languages run (schema v14 itself was approved):
+
+- `langKey` from `@portfolioforge/engine`: maps a tag like `zh-TW` to the shipped strings key (`zh-Hant`).
+- `LanguagesProvider` from `@portfolioforge/themes`: a server component cannot use a client context's `.Provider`.
+- `LanguageTag` and `Translation` (type and zod value) from `@portfolioforge/schema`.
+
 ### CLI commands run on the author's installed programs
 
 All on 2026-11-14 about 11:49 +05:00, by worker E, to measure the Codex check's cost. Each with `CODEX_HOME` set to a
