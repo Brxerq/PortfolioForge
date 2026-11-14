@@ -93,6 +93,8 @@ A theme's own section layout (`packages/sections/src/themed/<theme>/<kind>.tsx`)
 - `.pf-btn` on buttons and links drawn as buttons (`button`, `buttonHover`), `.pf-avatar` on the person's picture (`avatar`, `avatarRing`).
 - The heading carries `id={ctx.headingId}`: the `<section>` is labelled by it.
 
+A layout also reads `ctx.language`, the BCP 47 tag the page draws in (a translation page's own, such as `ar` on `/ar/`), and `ctx.dir` (`ltr` or `rtl`). Format dates and numbers with `Intl` and `ctx.language`, for example `new Intl.DateTimeFormat(ctx.language, { month: 'short', year: 'numeric' })`, not a fixed locale.
+
 ## The only two inline blocks
 
 The generated page has exactly two inline blocks in `<head>`, both made by `packages/engine/src/tokens.ts`:
