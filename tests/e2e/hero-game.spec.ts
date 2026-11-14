@@ -24,7 +24,9 @@ test('hero game tabs switch games; key caps on a mouse, touch buttons on a touch
   // The game in "Game" opens first.
   await expect(tabs.getByRole('button', { name: 'Football' })).toHaveAttribute('aria-pressed', 'true');
   await expect(hero.getByRole('group', { name: 'Pixel football', exact: true })).toBeVisible();
-  expect((await tabs.getByRole('button', { name: 'Football' }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // Sizes in CSS pixels inside the preview: the builder scales the desktop preview down.
+  const height = (el: HTMLElement) => el.offsetHeight;
+  expect(await tabs.getByRole('button', { name: 'Football' }).evaluate(height)).toBeGreaterThanOrEqual(44);
 
   await tabs.getByRole('button', { name: 'Volleyball' }).click();
   await expect(tabs.getByRole('button', { name: 'Volleyball' })).toHaveAttribute('aria-pressed', 'true');
@@ -51,7 +53,7 @@ test('hero game tabs switch games; key caps on a mouse, touch buttons on a touch
     await expect(bar.locator('kbd', { hasText: 'Space' })).toBeVisible();
     await expect(bar.getByText('Pixel Beach / 1v1')).toBeVisible();
     // One row: the bar is no taller than its buttons and a little padding.
-    expect((await bar.boundingBox())!.height).toBeLessThan(64);
+    expect(await bar.evaluate(height)).toBeLessThan(64);
   }
   await game.getByRole('button', { name: 'Pause' }).click();
   await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();

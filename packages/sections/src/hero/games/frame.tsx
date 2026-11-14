@@ -169,14 +169,16 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
         <span className="pf-game-venue" aria-hidden="true">
           {game.venue}
         </span>
-        <span id={helpId} className="sr-only">
-          {stopped ? 'Motion is off, so this game does not run.' : game.help}
-        </span>
         {stopped ? (
-          <span className="pf-game-how">Motion is off, so this game does not run.</span>
+          <span id={helpId} className="pf-game-how">
+            Motion is off, so this game does not run.
+          </span>
         ) : (
-          <span className="pf-game-how" aria-hidden="true">
-            <span className="pf-game-keys">
+          <span className="pf-game-how">
+            <span id={helpId} className="sr-only">
+              {game.help}
+            </span>
+            <span className="pf-game-keys" aria-hidden="true">
               {game.keys.map((k) => (
                 <span key={k.label}>
                   {k.caps.map((c) => (
@@ -186,7 +188,9 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
                 </span>
               ))}
             </span>
-            <span className="pf-game-touch">{game.touch}</span>
+            <span className="pf-game-touch" aria-hidden="true">
+              {game.touch}
+            </span>
           </span>
         )}
         <span className="pf-game-side">
