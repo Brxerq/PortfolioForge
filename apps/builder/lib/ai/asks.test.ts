@@ -130,7 +130,8 @@ describe('what a request carries', () => {
     await send({}, ask, 'look');
     const { system, request } = { ...ask.mock.calls[0]![0], request: ask.mock.calls[0]![0] };
     for (const t of Object.values(themes)) expect(system).toContain(`- ${t!.id}: palettes ${t!.palettes[0].id}`);
-    expect(JSON.stringify(request.schema)).not.toContain('"paper"');
+    // Every id in THEME_IDS is built now; the theme list is exactly the built ones.
+    expect(JSON.stringify(request.schema)).toContain(`"enum":${JSON.stringify(Object.keys(themes))}`);
   });
 
   it('the site gets the bio to read; the page gets each section’s layout and title', async () => {

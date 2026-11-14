@@ -17,13 +17,13 @@ describe('look.visitorThemes', () => {
   };
 
   it("reports a theme that is not built, the page's own theme and a theme listed twice", () => {
-    const issues = renderIssues(offer('paper', 'classic', 'forge', 'forge'), registry);
+    const issues = renderIssues(offer('neon' as never, 'classic', 'forge', 'forge'), registry);
     expect(issues.map((i) => i.path)).toEqual([
       'look.visitorThemes[0]',
       'look.visitorThemes[1]',
       'look.visitorThemes[3]'
     ]);
-    expect(issues[0]?.message).toContain('Use one of: classic, terminal, forge');
+    expect(issues[0]?.message).toContain('Use one of: classic, terminal, forge, paper, studio');
     expect(paths(offer('terminal', 'forge'))).toEqual([]);
   });
 
@@ -105,7 +105,7 @@ describe('renderIssues', () => {
 
   it('reports what would otherwise fall back silently', () => {
     const c = structuredClone(demoConfig);
-    c.look.theme = 'studio';
+    c.look.theme = 'neon' as never;
     c.profile.avatar = { asset: 'builtin:nope' };
     c.sections[0]!.variant = 'nope';
     expect(paths(c)).toEqual(['look.theme', 'profile.avatar.asset', 'sections[0].variant']);

@@ -30,7 +30,7 @@ test('theme cards show the person’s own page; arrows only move, Enter picks Mi
 
   const group = page.getByRole('radiogroup', { name: 'Theme' });
   const radio = (name: string) => group.getByRole('radio', { name, exact: true });
-  await expect(group.getByRole('radio')).toHaveCount(3);
+  await expect(group.getByRole('radio')).toHaveCount(5);
   await expect(radio('Classic')).toBeChecked();
   await expect(radio('Midnight')).not.toBeChecked();
   await expect(group.getByRole('radio', { name: 'Forge' })).toHaveCount(0);
@@ -53,9 +53,13 @@ test('theme cards show the person’s own page; arrows only move, Enter picks Mi
   await page.keyboard.press('ArrowRight');
   await expect(radio('Midnight')).toBeFocused();
   await page.keyboard.press('ArrowRight');
+  await expect(radio('Paper')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(radio('Studio')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
   await expect(radio('Classic')).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(radio('Midnight')).toBeFocused();
+  await expect(radio('Studio')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(radio('Classic')).toBeChecked();
   await expect(html).toHaveAttribute('data-theme', 'classic');
@@ -63,6 +67,8 @@ test('theme cards show the person’s own page; arrows only move, Enter picks Mi
   // Shift+Tab back in lands on the picked theme; Enter on Midnight picks it.
   await page.keyboard.press('Shift+Tab');
   await expect(radio('Classic')).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await expect(radio('Midnight')).toBeFocused();
   await page.keyboard.press('Enter');
@@ -97,7 +103,7 @@ for (const mode of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: mode });
     await open(page);
     await openDesign(page, isMobile);
-    await expect(page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio')).toHaveCount(3);
+    await expect(page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio')).toHaveCount(5);
     await expect(card(page, 'Midnight').getByRole('heading', { level: 1, name: 'Hassaan' })).toBeAttached();
     // The builder names the theme Midnight, here and in the visitor list.
     await expect(page.getByLabel('Midnight theme')).toBeAttached();
