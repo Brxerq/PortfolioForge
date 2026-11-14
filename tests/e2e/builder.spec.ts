@@ -62,11 +62,11 @@ for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
 
 // Each theme: picking it keeps the content, and every palette passes axe in light and dark (one test each:
 // an axe run of the builder and its preview takes several seconds).
-const THEMES: { name: string; palettes: [string, ...string[]] }[] = [
-  { name: 'Terminal', palettes: ['Phosphor', 'Amber', 'Ice', 'Gruvbox', 'Dracula'] },
-  { name: 'Forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] }
+const THEMES: { name: string; id: string; palettes: [string, ...string[]] }[] = [
+  { name: 'Terminal', id: 'terminal', palettes: ['Phosphor', 'Amber', 'Ice', 'Gruvbox', 'Dracula'] },
+  { name: 'Midnight', id: 'forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] }
 ];
-for (const { name, palettes } of THEMES)
+for (const { name, id, palettes } of THEMES)
   for (const palette of palettes)
     for (const colorScheme of ['light', 'dark'] as const) {
       test(`theme ${name} keeps the content and passes axe, ${palette} ${colorScheme}`, async ({ page, isMobile }) => {
@@ -77,9 +77,9 @@ for (const { name, palettes } of THEMES)
         await showPane(page, isMobile, 'Sections');
         await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
         await showPane(page, isMobile, 'Edit');
-        await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name }).click();
+        await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name }).click();
         const html = preview(page).locator('html');
-        await expect(html).toHaveAttribute('data-theme', name.toLowerCase());
+        await expect(html).toHaveAttribute('data-theme', id);
         await expect(html).toHaveAttribute('data-palette', palettes[0].toLowerCase());
         await expect(page.getByRole('group', { name: 'Ready-made looks' })).toHaveCount(0);
         await page.getByLabel('Mode').selectOption(colorScheme);
@@ -88,7 +88,11 @@ for (const { name, palettes } of THEMES)
         await showPane(page, isMobile, 'Preview');
         await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeVisible();
         await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-        const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+        // The theme card thumbnails are aria-hidden and inert; the preview itself is audited here.
+        const result = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .exclude('.pf-theme-thumb iframe')
+          .analyze();
         expect(result.violations).toEqual([]);
         expect(errors).toEqual([]);
       });
@@ -101,7 +105,7 @@ test('Undo steps back from Terminal through the palette and the mode to Classic'
   await showPane(page, isMobile, 'Sections');
   await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
   await showPane(page, isMobile, 'Edit');
-  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Terminal' }).click();
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Terminal' }).click();
   const html = preview(page).locator('html');
   await expect(html).toHaveAttribute('data-theme', 'terminal');
   await page.getByLabel('Mode').selectOption('light');
@@ -229,7 +233,7 @@ test('a visitor can switch to another theme and back by keyboard, and the conten
   expect(errors).toEqual([]);
 });
 
-for (const theme of ['Classic', 'Terminal', 'Forge']) {
+for (const theme of ['Classic', 'Terminal', 'Midnight']) {
   test(`theme ${theme}: a design change outlines the parts it changes and scrolls to them`, async ({
     page,
     isMobile
@@ -237,7 +241,7 @@ for (const theme of ['Classic', 'Terminal', 'Forge']) {
     test.skip(isMobile, 'On a phone the Edit pane covers the preview.');
     await open(page);
     await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
-    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: theme, exact: true }).click();
     const marks = preview(page).locator('[data-pf-changed]');
     // The avatar sits at the top: scroll the preview to the bottom, and the change brings it back into view.
     await preview(page)
@@ -256,14 +260,14 @@ for (const theme of ['Classic', 'Terminal', 'Forge']) {
   });
 }
 
-for (const theme of ['Classic', 'Terminal', 'Forge']) {
+for (const theme of ['Classic', 'Terminal', 'Midnight']) {
   test(`theme ${theme}: own part colours reach their parts and keep text readable`, async ({ page, isMobile }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await open(page);
     await showPane(page, isMobile, 'Sections');
     await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
     await showPane(page, isMobile, 'Edit');
-    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: theme, exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: theme, exact: true }).click();
     // A solid ring draws in every theme (a spinning one only in Classic's top bar).
     await page.getByRole('group', { name: 'Avatar ring' }).getByRole('button', { name: 'Solid' }).click();
     // A hard pick: pure yellow is unreadable on a light page and must be moved.
@@ -445,7 +449,10 @@ test('a pixel pack portrait picked as the avatar shows in the preview at once', 
   await expect(avatar).not.toHaveAttribute('src', before!);
 });
 
-test('Download SVG saves the picked built-in picture and the Forge name plate as files', async ({ page, isMobile }) => {
+test('Download SVG saves the picked built-in picture and the Midnight name plate as files', async ({
+  page,
+  isMobile
+}) => {
   await open(page);
   await showPane(page, isMobile, 'Edit');
   // Several picture fields can show the same built-in: this is the avatar's.
@@ -464,7 +471,7 @@ test('Download SVG saves the picked built-in picture and the Forge name plate as
   await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
   await showPane(page, isMobile, 'Edit');
   await expect(page.getByRole('button', { name: 'Download SVG: name plate' })).toHaveCount(0);
-  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Forge' }).click();
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Midnight' }).click();
   const plate = await saved(page.getByRole('button', { name: 'Download SVG: name plate' }));
   expect(plate.name).toBe('name-plate.svg');
   expect(plate.text).toMatch(/^<svg /);
