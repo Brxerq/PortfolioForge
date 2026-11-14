@@ -116,7 +116,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     await axe(page);
     // The error state: the check's own words.
     await ai.getByRole('button', { name: 'Connect', exact: true }).click();
-    await expect(ai.getByRole('status')).toHaveText(/Claude is not signed in. Run claude in a terminal/);
+    await expect(ai.getByRole('alert')).toHaveText(/Claude is not signed in. Run claude in a terminal/);
     expect(saves).toEqual([{ provider: 'claude', connect: true }]);
     await expect(ai.getByText('Not connected: Claude')).toBeVisible();
     await axe(page);
@@ -130,6 +130,8 @@ test('Codex connects by keyboard, shows it is connected, and Disconnect takes it
   await expect(ai.getByText('Not connected: Codex')).toBeVisible();
   await ai.getByRole('button', { name: 'Connect', exact: true }).press('Enter');
   await expect(ai.getByText('Connected: Codex')).toBeVisible();
+  // The Connect button is gone; focus is on the line that says so, not lost.
+  await expect(ai.getByText('Connected: Codex')).toBeFocused();
   await expect(ai.getByRole('status')).toHaveText('Codex is connected.');
   await axe(page);
   await ai.getByRole('button', { name: 'Disconnect' }).click();
@@ -177,6 +179,10 @@ test('a model list that fails shows why, and a field for a model id', async ({ p
   const ai = await openHelper(page, isMobile);
   await ai.getByRole('button', { name: 'API key' }).click();
   await ai.getByLabel('Provider').selectOption('openai-compatible');
+  // A host on the internet needs a key first.
+  await ai.getByLabel('Base URL').fill('https://openrouter.ai/api/v1');
+  await ai.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(ai.getByText('Not connected: OpenAI-compatible API (openrouter.ai)')).toBeVisible();
   await ai.getByLabel('Host').selectOption('http://localhost:11434/v1');
   await expect(ai.getByLabel('Base URL')).toHaveValue('http://localhost:11434/v1');
   await ai.getByRole('button', { name: 'Save', exact: true }).click();

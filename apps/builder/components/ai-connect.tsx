@@ -70,9 +70,22 @@ export function OldKey() {
   );
 }
 
-/** Whether the provider can be used: a program that passed Connect, or an API with its key (or a local base URL). */
+/** A model server on this computer over plain http, as the server checks it (`isLocalHttp` in providers/http.ts). */
+const isLocalHttp = (url: string) => {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Whether the provider can be used: a program that passed Connect, or an API with its key. Only a model
+ * server on this computer may take no key. The model is picked below, so it does not count here.
+ */
 const isConnected = (p: PublicProvider) =>
-  p.kind === 'cli' ? p.ready : p.hasKey || (p.fields.includes('baseUrl') && !!p.baseUrl);
+  p.kind === 'cli' ? p.ready : p.hasKey || (p.fields.includes('baseUrl') && isLocalHttp(p.baseUrl));
 
 /**
  * The connection: Claude or Codex (the person's own program and login on this computer), or an API key.
@@ -85,6 +98,7 @@ export function AiConnect() {
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const stateLine = useRef<HTMLParagraphElement>(null);
   if (!settings)
     return error ? (
       <p className="pf-field-error" role="alert">
@@ -104,9 +118,10 @@ export function AiConnect() {
     const failed = await saveAiSettings(patch);
     setBusy(false);
     setNote(failed ? { ok: false, text: failed } : { ok: true, text: done });
-    if (failed) return;
+    if (failed) return false;
     setBaseUrl(null);
     setKey('');
+    return true;
   };
   const choose = (provider: string) => {
     if (provider === current.id) return;
@@ -147,14 +162,14 @@ export function AiConnect() {
           )}
         </div>
       </div>
-      <p className="pf-ai-state" data-connected={connected ? '' : undefined}>
+      <p ref={stateLine} className="pf-ai-state" tabIndex={-1} data-connected={connected ? '' : undefined}>
         {connected ? `Connected: ${name}` : `Not connected: ${name}`}
       </p>
       {current.kind === 'cli' && current.canConnect && (
         <p className="pf-field-hint">
           Uses the {label} program on this computer, with your own sign-in and plan, in a new empty folder.{' '}
           {current.id === 'codex'
-            ? 'Codex runs in its read-only sandbox: it cannot change files, but it can read them.'
+            ? 'Codex runs with its tools turned off, in its read-only sandbox.'
             : `${label} runs with every tool turned off.`}
         </p>
       )}
@@ -185,6 +200,7 @@ export function AiConnect() {
                 id={`${id}-preset`}
                 className="pf-select"
                 value={current.presets.find((p) => p.baseUrl === (baseUrl ?? current.baseUrl))?.baseUrl ?? ''}
+                disabled={busy}
                 onChange={(e) => setBaseUrl(e.target.value)}
               >
                 <option value="">Other (type the base URL)</option>
@@ -244,7 +260,11 @@ export function AiConnect() {
             className="pf-button"
             data-primary=""
             disabled={busy}
-            onClick={() => save({ provider: current.id, connect: true }, `${label} is connected.`)}
+            onClick={async () => {
+              // The Connect button goes away; focus moves to the line that says it is connected.
+              if (await save({ provider: current.id, connect: true }, `${label} is connected.`))
+                stateLine.current?.focus();
+            }}
           >
             {busy ? 'Checking…' : 'Connect'}
           </button>
@@ -265,9 +285,15 @@ export function AiConnect() {
           </button>
         )}
       </div>
-      <p className={note?.ok === false ? 'pf-field-error' : 'pf-field-hint'} role="status">
-        {note?.text}
-      </p>
+      {note?.ok === false ? (
+        <p className="pf-field-error" role="alert">
+          {note.text}
+        </p>
+      ) : (
+        <p className="pf-field-hint" role="status">
+          {note?.text}
+        </p>
+      )}
       <ModelPick key={current.id} provider={current} />
     </div>
   );
