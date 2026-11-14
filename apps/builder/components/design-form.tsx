@@ -6,6 +6,9 @@ import {
   Look,
   STYLE_OPTIONS,
   STYLE_PARTS,
+  THEME_OPTION_DEFAULTS,
+  ThemeOptions,
+  themeOptionValues,
   type PortfolioConfig,
   type StylePart
 } from '@portfolioforge/schema';
@@ -13,7 +16,8 @@ import { getTheme, namePlateSvg, namePlateUnknown, PART_COLOR_TARGETS, themes } 
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { fill, messagesNow, useT } from '../lib/i18n';
-import { applyPreset, PRESETS, switchTheme } from '../lib/presets';
+import { labelFor } from '../lib/labels';
+import { applyPreset, PRESETS, setThemeOption, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
 import { ThemeCards } from './theme-cards';
 
@@ -85,6 +89,7 @@ export function DesignForm({ config, store }: Props) {
         }}
       />
       <FieldGroup legend={m.visitorThemes}>
+        <p className="pf-field-hint">{m.visitorThemesLimit}</p>
         {Object.values(themes)
           .filter((t) => t.id !== theme.id)
           .map((t) => (
@@ -92,6 +97,8 @@ export function DesignForm({ config, store }: Props) {
               key={t.id}
               label={fill(m.themeName, { theme: t.label })}
               checked={look.visitorThemes?.includes(t.id) ?? false}
+              // look.visitorThemes takes 3 at most.
+              disabled={!look.visitorThemes?.includes(t.id) && (look.visitorThemes?.length ?? 0) >= 3}
               onChange={(on) =>
                 store.change('look:visitorThemes', (c) => {
                   const { visitorThemes = [], ...rest } = c.look;
@@ -104,6 +111,7 @@ export function DesignForm({ config, store }: Props) {
             />
           ))}
       </FieldGroup>
+      <ThemeOptionsGroup config={config} store={store} />
       {presets.length > 0 && (
         <FieldGroup legend={m.presets}>
           <div className="pf-chips">
@@ -241,7 +249,7 @@ export function DesignForm({ config, store }: Props) {
         />
       </FieldGroup>
       <FieldGroup legend={m.parts}>
-        {STYLE_PARTS.map((part) => (
+        {(theme.parts ?? STYLE_PARTS).map((part) => (
           <Fragment key={part}>
             <Chips
               part={part}
@@ -374,6 +382,52 @@ function Choice<T extends string>({
 }
 
 /** One row of toggle chips: every option stays visible, so the choice is one click. */
+type OptionTheme = keyof typeof THEME_OPTION_DEFAULTS;
+
+/** The current theme's own choices (look.themeOptions), under the theme's name. Nothing for a theme without any. */
+function ThemeOptionsGroup({ config, store }: Props) {
+  const { theme } = config.look;
+  const hints = useT().hints;
+  if (!Object.hasOwn(THEME_OPTION_DEFAULTS, theme)) return null;
+  const id = theme as OptionTheme;
+  const values = themeOptionValues(config.look.themeOptions, id);
+  const shape = ThemeOptions.shape[id].unwrap().shape as Record<string, { unwrap: () => unknown }>;
+  const set = (key: string, v: string | boolean) =>
+    store.change(`opt:${id}:${key}`, (c) => setThemeOption(c, id, key, v));
+  return (
+    <FieldGroup legend={getTheme(id).label}>
+      {Object.entries(values).map(([key, value]) => {
+        const field = shape[key]!.unwrap();
+        if (typeof value === 'boolean')
+          return <CheckField key={key} label={labelFor(key)} checked={value} onChange={(on) => set(key, on)} />;
+        if (field && typeof field === 'object' && 'options' in field)
+          return (
+            <Chips
+              key={key}
+              label={labelFor(key)}
+              value={value}
+              options={(field as { options: string[] }).options}
+              onChange={(v) => set(key, v)}
+            />
+          );
+        const text = (config.look.themeOptions?.[id] as Record<string, string> | undefined)?.[key] ?? '';
+        const bad =
+          text !== '' && !(field as { safeParse: (v: string) => { success: boolean } }).safeParse(text).success;
+        return (
+          <TextField
+            key={key}
+            label={labelFor(key)}
+            value={text}
+            hint={bad ? undefined : hints.prompt}
+            error={bad ? hints.prompt : undefined}
+            onChange={(v) => set(key, v.trim())}
+          />
+        );
+      })}
+    </FieldGroup>
+  );
+}
+
 function Chips({
   part,
   label,

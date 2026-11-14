@@ -18,8 +18,9 @@ describe('part colours', () => {
   for (const theme of Object.values(themes)) {
     it(`${theme.id}: a part's text passes AA on every palette, its glass, soft and highlight fills`, () => {
       pass(theme.palettes, theme.id);
-      // With own colours the visitor cannot switch, so only the own palette counts.
-      pass([theme.customPalette!('#2d6a4f', '#e76f51').palette], `${theme.id} own`);
+      // With own colours the visitor cannot switch, so only the own palette counts. A theme without own colours
+      // (customPalette is optional) refuses them in validate.
+      if (theme.customPalette) pass([theme.customPalette('#2d6a4f', '#e76f51').palette], `${theme.id} own`);
     });
   }
 

@@ -5,7 +5,9 @@ import type { Scope } from './types';
 
 // Only built themes: the schema lists every id, `check` refuses the ones not built yet.
 const built = Object.keys(themes) as [ThemeId, ...ThemeId[]];
-const Look = LookSchema.extend({
+// shortcut: the AI does not set each theme's own choices (look.themeOptions): the providers take too few optional
+// keys. The Design step sets them; a write keeps them. Add them here when a provider limit allows.
+const Look = LookSchema.omit({ themeOptions: true }).extend({
   theme: z.enum(built),
   visitorThemes: z.array(z.enum(built)).max(3).optional()
 });
@@ -20,11 +22,20 @@ export const look: Scope = {
   label: 'the look',
   root: 'look',
   schema: (_config, { full }) => (full ? Design : Look),
-  read: (config, { full }) => (full ? { look: config.look, decor: config.decor, chrome: config.chrome } : config.look),
+  read: (config, { full }) => {
+    const rest = { ...config.look };
+    delete rest.themeOptions;
+    return full ? { look: rest, decor: config.decor, chrome: config.chrome } : rest;
+  },
   write: (config, { full }, value) => {
-    if (!full) return { ...config, look: value as PortfolioConfig['look'] };
+    const keep = (look: object) =>
+      ({
+        ...look,
+        ...(config.look.themeOptions && { themeOptions: config.look.themeOptions })
+      }) as PortfolioConfig['look'];
+    if (!full) return { ...config, look: keep(value as object) };
     const { look, decor, chrome } = value as Design;
-    return { ...config, look, decor, chrome };
+    return { ...config, look: keep(look), decor, chrome };
   },
   guide: (config) =>
     [

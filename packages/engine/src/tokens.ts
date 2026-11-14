@@ -1,4 +1,4 @@
-import { STYLE_OPTIONS, STYLE_PARTS, type Look, type PortfolioConfig } from '@portfolioforge/schema';
+import { STYLE_OPTIONS, STYLE_PARTS, themeOptionValues, type Look, type PortfolioConfig } from '@portfolioforge/schema';
 import { dirFor } from './strings';
 import {
   COLOR_TOKENS,
@@ -113,6 +113,8 @@ export function buildTokenCss(config: PortfolioConfig): string {
   );
 }
 
+const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
 /** The attributes of <html> that a theme switch changes: all but the language. */
 function lookAttributes(config: PortfolioConfig): Record<string, string> {
   const { look } = config;
@@ -130,8 +132,15 @@ function lookAttributes(config: PortfolioConfig): Record<string, string> {
     ...Object.fromEntries(
       STYLE_PARTS.filter((part) => part !== 'modeSwitch' || look.style?.modeSwitch).map((part) => [
         // HTML lowercases attribute names, so avatarRing becomes data-avatar-ring.
-        `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+        `data-${kebab(part)}`,
         look.style?.[part] ?? STYLE_OPTIONS[part][0]
+      ])
+    ),
+    // The theme's own choices (look.themeOptions), defaults filled in: data-opt-<key>, for this theme only.
+    ...Object.fromEntries(
+      Object.entries(themeOptionValues(look.themeOptions, look.theme)).map(([key, value]) => [
+        `data-opt-${kebab(key)}`,
+        String(value)
       ])
     ),
     ...(look.mode === 'system' ? {} : { 'data-mode': look.mode })

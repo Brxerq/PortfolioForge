@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 import type { ThemeId } from '@portfolioforge/schema';
 import { useActiveTheme, VisitorThemes } from './classic/theme-switch';
 import { getTheme } from './index';
@@ -14,22 +15,28 @@ export type VisitorLook = { id: ThemeId } & ShellChrome;
 
 /**
  * The page's shell when the owner offers more than one theme (look.visitorThemes): draws the shell of the theme
- * on <html>, which a visitor's switch changes. The sections are the same nodes in every shell. The first look is
- * the page's own theme, which the server renders.
+ * on <html>, which a visitor's switch changes, around that theme's own section tree (`bodies`; `children` for the
+ * page's own theme). Only the active tree is mounted, so ids stay unique. The first look is the page's own theme,
+ * which the server renders.
  */
 export function VisitorShell({
   looks,
+  bodies,
   children,
   ...props
-}: Omit<ShellProps, keyof ShellChrome> & { looks: [VisitorLook, ...VisitorLook[]] }) {
+}: Omit<ShellProps, keyof ShellChrome> & {
+  looks: [VisitorLook, ...VisitorLook[]];
+  bodies?: Partial<Record<ThemeId, ReactNode>>;
+}) {
   const active = useActiveTheme(looks[0].id);
   const { id, ...chrome } = looks.find((l) => l.id === active) ?? looks[0];
   const Shell = getTheme(id).Shell;
-  if (!Shell) return children;
+  const body = bodies?.[id] ?? children;
+  if (!Shell) return body;
   return (
     <VisitorThemes.Provider value={looks.map((l) => ({ id: l.id, label: getTheme(l.id).label }))}>
       <Shell {...props} {...chrome}>
-        {children}
+        {body}
       </Shell>
     </VisitorThemes.Provider>
   );

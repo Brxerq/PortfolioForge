@@ -1,11 +1,11 @@
-import { createElement } from 'react';
+import { createElement, Fragment, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { partColorCss, themes, type Palette } from '@portfolioforge/themes';
-import { buildTokenCss, htmlAttributes, Page, renderIssues, visitorConfig } from './index';
+import { buildTokenCss, htmlAttributes, layoutsFor, Page, renderIssues, resolveLayout, visitorConfig } from './index';
 
 const paths = (c: PortfolioConfig) => renderIssues(c, registry).map((i) => i.path);
 
@@ -17,13 +17,13 @@ describe('look.visitorThemes', () => {
   };
 
   it("reports a theme that is not built, the page's own theme and a theme listed twice", () => {
-    const issues = renderIssues(offer('paper', 'classic', 'forge', 'forge'), registry);
+    const issues = renderIssues(offer('neon' as never, 'classic', 'forge', 'forge'), registry);
     expect(issues.map((i) => i.path)).toEqual([
       'look.visitorThemes[0]',
       'look.visitorThemes[1]',
       'look.visitorThemes[3]'
     ]);
-    expect(issues[0]?.message).toContain('Use one of: classic, terminal, forge');
+    expect(issues[0]?.message).toContain('Use one of: classic, terminal, forge, paper, studio');
     expect(paths(offer('terminal', 'forge'))).toEqual([]);
   });
 
@@ -105,7 +105,7 @@ describe('renderIssues', () => {
 
   it('reports what would otherwise fall back silently', () => {
     const c = structuredClone(demoConfig);
-    c.look.theme = 'studio';
+    c.look.theme = 'neon' as never;
     c.profile.avatar = { asset: 'builtin:nope' };
     c.sections[0]!.variant = 'nope';
     expect(paths(c)).toEqual(['look.theme', 'profile.avatar.asset', 'sections[0].variant']);
@@ -182,6 +182,25 @@ describe('htmlAttributes', () => {
     expect(attrs['data-avatar']).toBe('circle');
     expect(attrs['data-button-hover']).toBe('sheen');
   });
+
+  it("sets the page theme's own choices (look.themeOptions) as data-opt-*, defaults filled in", () => {
+    const c = visitorConfig(demoConfig, themes.forge!);
+    c.look.themeOptions = { forge: { sparks: 'many' }, terminal: { cursor: 'bar' } };
+    const attrs = htmlAttributes(c) as Record<string, string>;
+    expect(attrs).toMatchObject({
+      'data-opt-sparks': 'many',
+      'data-opt-spotlight': 'soft',
+      'data-opt-nameplate': 'pixel'
+    });
+    // Another theme's keys stay off <html> until a visitor switches to it.
+    expect(attrs).not.toHaveProperty('data-opt-cursor');
+    const looks = JSON.parse(
+      htmlAttributes({ ...c, look: { ...c.look, visitorThemes: ['terminal'] } })['data-visitor-looks']!
+    ) as Record<string, Record<string, string>>;
+    expect(looks.terminal).toMatchObject({ 'data-opt-cursor': 'bar', 'data-opt-prompt': 'guest@portfolio' });
+    // Classic has no own choices, so its <html> is unchanged.
+    expect(Object.keys(htmlAttributes(demoConfig)).some((k) => k.startsWith('data-opt-'))).toBe(false);
+  });
 });
 
 describe('look.style.modeSwitch on <html>', () => {
@@ -200,5 +219,68 @@ describe('look.style.modeSwitch on <html>', () => {
   });
   it.each(['lens', 'circle'] as const)('terminal: an explicit %s is written', (modeSwitch) => {
     expect(withSwitch('terminal', modeSwitch)['data-mode-switch']).toBe(modeSwitch);
+  });
+});
+
+describe('theme layouts (resolveLayout)', () => {
+  const mark = (text: string) => () => createElement('p', null, text);
+  const about = registry.about!;
+  const hero = registry.hero!;
+  // A registry where Terminal draws about its own way, and hero only as `split`.
+  const fake: typeof registry = {
+    ...registry,
+    about: { ...about, themed: { terminal: { classic: { label: 'Log', Component: mark('terminal-about') } } } },
+    hero: { ...hero, themed: { terminal: { split: { label: 'Split', Component: mark('terminal-hero') } } } }
+  };
+  const page = (theme: 'classic' | 'terminal', kinds: string[], visitorThemes?: ['classic' | 'terminal']) => {
+    const base = theme === 'classic' ? structuredClone(demoConfig) : visitorConfig(demoConfig, themes[theme]!);
+    return {
+      ...base,
+      look: { ...base.look, ...(visitorThemes && { visitorThemes }) },
+      sections: base.sections.filter((s) => kinds.includes(s.kind))
+    };
+  };
+  const draw = (c: PortfolioConfig) => renderToStaticMarkup(createElement(Page, { config: c, registry: fake }));
+
+  it('Classic draws the kinds own variants, as before', () => {
+    expect(resolveLayout(fake.about!, 'classic', 'classic')).toBe(about.variants.classic);
+    expect(draw(page('classic', ['about']))).toBe(
+      renderToStaticMarkup(createElement(Page, { config: page('classic', ['about']), registry }))
+    );
+  });
+
+  it("a theme's own layout wins for its variant", () => {
+    expect(draw(page('terminal', ['about']))).toContain('terminal-about');
+  });
+
+  it("a variant the theme does not offer draws the theme's first layout for the kind", () => {
+    const c = page('terminal', ['hero']);
+    expect(c.sections[0]!.variant).not.toBe('split');
+    expect(draw(c)).toContain('terminal-hero');
+    expect(Object.keys(layoutsFor(fake.hero!, 'terminal'))).toEqual(['split']);
+  });
+
+  it("a kind the theme does not map draws the kind's own variant", () => {
+    expect(resolveLayout(fake.skills!, 'terminal', 'classic')).toBe(registry.skills!.variants.classic);
+    expect(layoutsFor(fake.skills!, 'terminal')).toBe(registry.skills!.variants);
+  });
+
+  // The page's own tree is drawn on the server; each offered theme's tree goes to the shell, which mounts one.
+  const shellOf = (c: PortfolioConfig) => {
+    const top = Page({ config: c, registry: fake }) as ReactElement<{ children: ReactElement }>;
+    const body = top.props.children;
+    return (body.type as (p: unknown) => ReactElement<{ bodies?: Record<string, ReactNode> }>)(body.props);
+  };
+
+  it('draws a tree per offered theme only when look.visitorThemes is set', () => {
+    expect(shellOf(page('classic', ['about'])).props.bodies).toBeUndefined();
+    const offered = page('classic', ['about'], ['terminal']);
+    const { bodies } = shellOf(offered).props;
+    expect(Object.keys(bodies!)).toEqual(['terminal']);
+    expect(renderToStaticMarkup(createElement(Fragment, null, bodies!.terminal))).toContain('terminal-about');
+    // The server markup holds the page's own tree only, once.
+    const html = draw(offered);
+    expect(html).not.toContain('terminal-about');
+    expect(html.match(/id="about-title"/g)).toHaveLength(1);
   });
 });

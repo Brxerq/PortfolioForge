@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import { isRealDate, isSafeHref, parseConfig, SCHEMA_VERSION, serializeConfig, type PortfolioConfig } from './index';
+import {
+  isRealDate,
+  isSafeHref,
+  parseConfig,
+  SCHEMA_VERSION,
+  serializeConfig,
+  THEME_OPTION_DEFAULTS,
+  themeOptionValues,
+  ThemeOptions,
+  type PortfolioConfig
+} from './index';
 
 const clone = (): PortfolioConfig => structuredClone(demoConfig);
 
@@ -173,6 +183,54 @@ describe('schema version 3', () => {
     expect(parseConfig(c).ok).toBe(true);
     c.look.style = { avatar: 'star' as never };
     expect(parseConfig(c).ok).toBe(false);
+  });
+});
+
+describe('schema version 15', () => {
+  it.each([
+    ['classic', 'default'],
+    ['terminal', 'phosphor'],
+    ['forge', 'ember']
+  ] as const)('a %s file at the previous version still loads', (theme, palette) => {
+    const old = { ...clone(), schemaVersion: SCHEMA_VERSION - 1 };
+    old.look = { ...old.look, theme, palette };
+    const r = parseConfig(old);
+    expect(r.ok && r.config.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(r.ok && r.config.look.theme).toBe(theme);
+  });
+
+  it('takes each theme its own choices and rejects others', () => {
+    const c = clone();
+    c.look.themeOptions = {
+      terminal: { prompt: 'hassaan@example', cursor: 'bar' },
+      forge: { sparks: 'none' },
+      paper: { dropCap: false },
+      studio: { tiles: 'six' }
+    };
+    expect(parseConfig(c).ok).toBe(true);
+    const bad = (themeOptions: unknown) => parseConfig({ ...c, look: { ...c.look, themeOptions } }).ok;
+    expect(bad({ terminal: { prompt: 'Guest@Portfolio' } })).toBe(false);
+    expect(bad({ terminal: { prompt: 'no-at-sign' } })).toBe(false);
+    expect(bad({ forge: { cursor: 'bar' } })).toBe(false);
+    expect(bad({ classic: {} })).toBe(false);
+  });
+
+  it('fills defaults: the first choice of each list, and only for the theme asked', () => {
+    for (const [theme, defaults] of Object.entries(THEME_OPTION_DEFAULTS)) {
+      const shape = ThemeOptions.shape[theme as keyof typeof THEME_OPTION_DEFAULTS].unwrap().shape;
+      expect(Object.keys(defaults).sort()).toEqual(Object.keys(shape).sort());
+      for (const [key, value] of Object.entries(defaults)) {
+        const field = (shape as Record<string, { unwrap: () => unknown }>)[key]!.unwrap();
+        if (field && typeof field === 'object' && 'options' in field)
+          expect(value).toBe((field as { options: string[] }).options[0]);
+      }
+    }
+    expect(themeOptionValues({ terminal: { cursor: 'bar' } }, 'terminal')).toEqual({
+      prompt: 'guest@portfolio',
+      cursor: 'bar'
+    });
+    expect(themeOptionValues({ terminal: { cursor: 'bar' } }, 'classic')).toEqual({});
+    expect(themeOptionValues(undefined, 'paper')).toEqual({ columns: 'two', dropCap: true, rule: 'hair' });
   });
 });
 

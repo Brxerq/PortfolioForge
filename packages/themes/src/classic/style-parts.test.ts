@@ -1,20 +1,28 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
 import { describe, expect, it } from 'vitest';
+import { themes } from '../index';
 
 // A Windows checkout may have CRLF line ends.
 const css = readFileSync(fileURLToPath(new URL('./classic.css', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 const attr = (part: string) => `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 // The first option is the theme's own look; every other option must have a rule, or picking it does nothing.
-describe('Classic draws every look.style option', () => {
-  for (const part of STYLE_PARTS) {
-    it.each(STYLE_OPTIONS[part].slice(1))(`${part}: %s`, (option) => {
-      expect(css).toContain(`[${attr(part)}='${option}']`);
-    });
-  }
-});
+// Each theme draws the parts it lists (Theme.parts, all when left out) with Classic's shared rules, which key on
+// [data-classic] and so reach every theme's page (packages/sections/src/themed/themed.test.ts checks the root), or
+// with its own rules in <id>/<id>.css.
+for (const theme of Object.values(themes)) {
+  const own = new URL(`../${theme!.id}/${theme!.id}.css`, import.meta.url);
+  const rules = css + (theme!.id !== 'classic' && existsSync(own) ? readFileSync(own, 'utf8') : '');
+  describe(`${theme!.label} draws every look.style option it lists`, () => {
+    for (const part of theme!.parts ?? STYLE_PARTS) {
+      it.each(STYLE_OPTIONS[part].slice(1))(`${part}: %s`, (option) => {
+        expect(rules).toContain(`[${attr(part)}='${option}']`);
+      });
+    }
+  });
+}
 
 // Corners reach everything Tailwind rounds (pictures, inputs, menus), not only buttons and tags.
 describe('Classic corners', () => {

@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -20,7 +20,15 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe('pnpm new:theme', () => {
   it('adds the theme file and its registry line', () => {
-    // The last id in THEME_IDS: it stays unbuilt the longest.
+    // Every id in THEME_IDS is built, so take the last one out of the copy first.
+    const indexPath = join(root, 'packages/themes/src/index.ts');
+    writeFileSync(
+      indexPath,
+      read('packages/themes/src/index.ts')
+        .replace("import { studio } from './studio/theme';\n", '')
+        .replace(', studio };', ' };')
+    );
+    expect(read('packages/themes/src/index.ts')).not.toContain('studio');
     newTheme(root, 'studio');
     expect(existsSync(join(root, 'packages/themes/src/studio/theme.ts'))).toBe(true);
     const file = read('packages/themes/src/studio/theme.ts');

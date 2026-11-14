@@ -25,10 +25,13 @@ export const PICK_PARTS = ['button', 'tag', 'title', 'card', 'avatar'] as const 
 export type PickPart = (typeof PICK_PARTS)[number];
 export const isPickPart = (p: unknown): p is PickPart => PICK_PARTS.includes(p as PickPart);
 
-/** The innermost pickable part at `el` (a button inside a card is the button), or undefined. */
-export function partAt(el: Element): PickPart | undefined {
+/**
+ * The innermost pickable part at `el` (a button inside a card is the button), or undefined. Only parts the
+ * theme draws (`Theme.parts`, all when left out) count.
+ */
+export function partAt(el: Element, parts?: readonly StylePart[]): PickPart | undefined {
   let best: { part: PickPart; el: Element } | undefined;
-  for (const part of PICK_PARTS) {
+  for (const part of PICK_PARTS.filter((p) => !parts || parts.includes(p))) {
     const hit = el.closest(PART_TARGETS[part]!);
     if (hit && (!best || best.el.contains(hit))) best = { part, el: hit };
   }

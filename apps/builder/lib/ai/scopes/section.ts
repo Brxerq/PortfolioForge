@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { Profile, SectionInstance, type PortfolioConfig } from '@portfolioforge/schema';
+import { layoutsFor } from '@portfolioforge/engine';
+import { Profile, SectionInstance, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { updateSection } from '../../history';
 import type { Scope, Target } from './types';
@@ -56,13 +57,16 @@ const withItem = (t: Target) => t.item !== undefined || t.itemId !== undefined;
 type Def = NonNullable<(typeof registry)[keyof typeof registry]>;
 const KINDS = Object.keys(registry) as [string, ...string[]];
 
-/** A kind's content with its layout (`sectionLayout`) and title (`sectionTitle`) beside the content fields. */
-export function withLayout(def: Def) {
+/**
+ * A kind's content with its layout (`sectionLayout`, one the theme offers: `layoutsFor`) and title (`sectionTitle`)
+ * beside the content fields.
+ */
+export function withLayout(def: Def, theme: ThemeId) {
   // The layout and title ride beside the content fields, so the content must be an object.
   if (!(def.schema instanceof z.ZodObject)) throw new Error(`The ${def.kind} schema is not an object.`);
   return def.schema.extend({
     sectionLayout: z
-      .enum(Object.keys(def.variants) as [string, ...string[]])
+      .enum(Object.keys(layoutsFor(def, theme)) as [string, ...string[]])
       .optional()
       .describe('The layout of the section'),
     sectionTitle: SectionInstance.shape.title.describe('The section title; empty uses the default title')
@@ -111,7 +115,7 @@ export const section: Scope = {
     }
     if (!target.full) return def.schema;
     const shown = SHOWS[def.kind];
-    return withLayout(def).extend({
+    return withLayout(def, config.look.theme).extend({
       newSection: NewSection,
       ...(shown && {
         profile: Profile.pick(

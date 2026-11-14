@@ -1,4 +1,5 @@
 import type { SectionRegistry } from '@portfolioforge/engine';
+import type { SectionKind, ThemeId } from '@portfolioforge/schema';
 import { about } from './about';
 import { activity } from './activity';
 import { certificates } from './certificates';
@@ -18,6 +19,7 @@ import { socials } from './socials';
 import { stats } from './stats';
 import { testimonials } from './testimonials';
 import { writing } from './writing';
+import { themed } from './themed';
 
 /** Add a section kind: create its folder and add one line here. */
 export const registry: SectionRegistry = {
@@ -41,3 +43,10 @@ export const registry: SectionRegistry = {
   contact,
   custom
 };
+
+// Each theme's own layouts (themed/<theme>/) ride on the kind they draw, for the engine's resolveLayout.
+for (const [theme, layouts] of Object.entries(themed))
+  for (const [kind, map] of Object.entries(layouts ?? {})) {
+    const def = registry[kind as SectionKind];
+    if (def) registry[kind as SectionKind] = { ...def, themed: { ...def.themed, [theme as ThemeId]: map } };
+  }

@@ -287,3 +287,14 @@ const page1 = (kind: string): PortfolioConfig => {
     ]
   };
 };
+
+describe('the look scope and look.themeOptions', () => {
+  it.each([false, true])('full %s: leaves them out of the ask and keeps them on a write', (full) => {
+    const config = structuredClone(demoConfig);
+    config.look.themeOptions = { terminal: { cursor: 'bar' } };
+    const scope = scopes.look;
+    expect(JSON.stringify(scope.read(config, { full }))).not.toContain('themeOptions');
+    const next = scope.write(config, { full }, scope.read(config, { full }));
+    expect(next.look.themeOptions).toEqual({ terminal: { cursor: 'bar' } });
+  });
+});

@@ -79,6 +79,7 @@ export const en = {
   design: {
     title: 'Design',
     visitorThemes: 'Visitors can also switch to',
+    visitorThemesLimit: 'Up to 3 themes.',
     themeName: '{theme} theme',
     presets: 'Ready-made looks',
     colours: 'Colours',
@@ -358,10 +359,26 @@ export const en = {
     writing: 'Writing',
     x: 'X',
     y: 'Y',
-    zoom: 'Zoom'
+    zoom: 'Zoom',
+    themeOptions: 'Theme options',
+    terminal: 'Terminal',
+    forge: 'Midnight',
+    paper: 'Paper',
+    studio: 'Studio',
+    prompt: 'Prompt',
+    cursor: 'Cursor',
+    spotlight: 'Spotlight',
+    sparks: 'Sparks',
+    nameplate: 'Name plate',
+    columns: 'Columns',
+    dropCap: 'Drop cap',
+    rule: 'Rules',
+    tiles: 'Tile colours',
+    marquee: 'Moving skills strip'
   } as Record<string, string>,
   /** Input formats under form fields (lib/labels.ts `hintFor`). */
   hints: {
+    prompt: 'Like guest@portfolio: lowercase letters, numbers, . _ or - on each side of @',
     link: 'https://…, mailto:…, tel:… or #section',
     bio: 'Use **bold**, *italic* and [link](https://…).',
     timeZone: 'Like Europe/Berlin',

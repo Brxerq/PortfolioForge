@@ -53,4 +53,10 @@ describe('partAt', () => {
   it('finds nothing outside a part', () => {
     expect(partAt(fake({}))).toBeUndefined();
   });
+
+  it('picks only parts the theme draws (Theme.parts)', () => {
+    const both = fake({ [PART_TARGETS.card!]: 'outer', [PART_TARGETS.button!]: 'inner' });
+    expect(partAt(both, ['card'])).toBe('card');
+    expect(partAt(both, ['tag'])).toBeUndefined();
+  });
 });
