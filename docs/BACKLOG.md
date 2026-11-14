@@ -15,7 +15,7 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 | 0    | Audit (gates, browser, code, research) | none           | done        | none            |
 | 1    | Base                                   | `run/base`     | merged      | none            |
 | 2    | 1 Connect and models                   | `run/connect`  | working     | build           |
-| 2    | 2 Midnight                             | `run/midnight` | working     | build           |
+| 2    | 2 Midnight                             | `run/midnight` | merged      | none            |
 | 2    | 3 Company logos                        | `run/logos`    | working     | build           |
 | 2    | 4 SEO kit                              | `run/seo-kit`  | working     | build           |
 | 2    | 5 Score, local part                    | `run/score`    | working     | build           |
@@ -76,7 +76,7 @@ check:demo-data skipped (no deny-list in the worktree); `pnpm format:check` fail
 - [ ] Uploads without alt show the hash name in the picker (`components/picture-field.tsx:98`). Owner: logos.
 - [x] Body read before the size check in three routes; `writeFile` outside the try leaves a `.tmp` file
       (`lib/site-files.ts:38`). Owner: base.
-- [ ] Dead code: `components/profile-form.tsx` has no importer. Design form option lists copied from the schema
+- [x] Dead code: `components/profile-form.tsx` has no importer. Design form option lists copied from the schema
       (`components/design-form.tsx:199`). Owner: base (dead code), midnight (lists).
 
 ## Hand-over
