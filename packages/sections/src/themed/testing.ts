@@ -62,6 +62,35 @@ const items = (html: string) =>
 const slots = (html: string) => new Set([...html.matchAll(/data-slot="([a-z-]+)"/g)].map((m) => m[1]));
 const hasClass = (html: string, name: string) => new RegExp(`class="[^"]*\\b${name}\\b`).test(html);
 
+const VOID = new Set([
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr'
+]);
+/**
+ * True when an element with `data-classic` is still open at `at`: a real ancestor, not a closed earlier element.
+ * React's static markup escapes `<` and `>` in text and attribute values, so every `<...>` here is a tag.
+ */
+export function underClassicRoot(html: string, at: number) {
+  const open: boolean[] = [];
+  for (const [, close, name, attrs] of html.slice(0, at).matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*)>/g)) {
+    if (close) open.pop();
+    else if (!VOID.has(name!.toLowerCase()) && !attrs!.endsWith('/'))
+      open.push(/\sdata-classic(?=[\s=/]|$)/.test(attrs!));
+  }
+  return open.includes(true);
+}
+
 /**
  * Checks that `theme`'s layout of `kind` (for `variant`) keeps the hooks of the kind's Classic variant:
  * - the section sits inside the shell root that carries `data-classic` (every look.style rule keys on it);
@@ -78,8 +107,10 @@ export function expectEditHooks(theme: ThemeId, kind: SectionKind, variant = 'cl
   for (const c of content === undefined ? [demoContent(kind), def.defaults] : [content]) {
     const own = renderSection(theme, kind, variant, c);
     const classic = renderSection('classic', kind, variant, c);
-    const root = own.page.lastIndexOf('data-classic', own.start);
-    expect(root, `${theme} ${kind}: the section sits under the data-classic shell root`).toBeGreaterThan(-1);
+    expect(
+      underClassicRoot(own.page, own.start),
+      `${theme} ${kind}: the section sits under the data-classic shell root`
+    ).toBe(true);
     expect(items(own.section), `${theme} ${kind}: data-pf-item marks`).toEqual(items(classic.section));
     const has = slots(own.section);
     for (const part of parts) {

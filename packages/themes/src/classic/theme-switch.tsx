@@ -42,6 +42,9 @@ export function applyTheme(id: string) {
   refocus = true;
   // A theme that follows the system sets no data-mode.
   root.removeAttribute('data-mode');
+  // The last theme's own choices (data-opt-*) go; the new theme sets its own.
+  for (const name of root.getAttributeNames())
+    if (name.startsWith('data-opt-') && !Object.hasOwn(look, name)) root.removeAttribute(name);
   for (const [name, value] of Object.entries(look)) root.setAttribute(name, value);
   try {
     localStorage.setItem('pf-theme', id);

@@ -4,7 +4,7 @@ import { STYLE_OPTIONS, STYLE_PARTS, THEME_IDS, type SectionKind, type ThemeId }
 import { themes } from '@portfolioforge/themes';
 import { registry } from '../index';
 import { exempt, themed } from './index';
-import { expectEditHooks, renderSection, unmappedKinds } from './testing';
+import { expectEditHooks, renderSection, underClassicRoot, unmappedKinds } from './testing';
 
 const mapped = (Object.entries(themed) as [ThemeId, NonNullable<(typeof themed)[ThemeId]>][]).flatMap(([theme, map]) =>
   Object.entries(map).flatMap(([kind, layouts]) =>
@@ -80,6 +80,14 @@ describe('theme layouts (themed/<theme>/)', () => {
     } finally {
       registry.about = about;
     }
+  });
+
+  it('underClassicRoot finds an open data-classic ancestor only', () => {
+    const at = (html: string) => underClassicRoot(html, html.indexOf('<section'));
+    expect(at('<div data-classic=""><main><img src="a"/><br><section>')).toBe(true);
+    expect(at('<div data-classic=""></div><main><section>')).toBe(false);
+    expect(at('<div title="data-classic"><section>')).toBe(false);
+    expect(at('<div data-classic-x=""><section>')).toBe(false);
   });
 
   it.each(Object.keys(themes).flatMap((t) => unmappedKinds(t as ThemeId).map((k) => [t, k] as const)))(

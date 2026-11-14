@@ -3,7 +3,14 @@ import { applyTheme } from './theme-switch';
 
 const LOOKS = {
   classic: { 'data-theme': 'classic', 'data-palette': 'custom', 'data-radius': 'soft' },
-  terminal: { 'data-theme': 'terminal', 'data-palette': 'phosphor', 'data-radius': 'sharp', 'data-mode': 'dark' }
+  terminal: {
+    'data-theme': 'terminal',
+    'data-palette': 'phosphor',
+    'data-radius': 'sharp',
+    'data-mode': 'dark',
+    'data-opt-prompt': 'guest@portfolio',
+    'data-opt-cursor': 'block'
+  }
 };
 
 /** A fake <html> and storage, as the switch finds them on the page's own theme (Classic, following the system). */
@@ -15,6 +22,7 @@ function page(saved: Record<string, string> = {}, storageWorks = true) {
       getAttribute: (k: string) => attrs[k] ?? null,
       setAttribute: (k: string, v: string) => void (attrs[k] = v),
       removeAttribute: (k: string) => void delete attrs[k],
+      getAttributeNames: () => Object.keys(attrs),
       classList: { toggle: (c: string, on: boolean) => (on ? classes.add(c) : classes.delete(c)) }
     }
   });
@@ -42,6 +50,8 @@ describe('applyTheme', () => {
     applyTheme('classic');
     expect(attrs).toMatchObject(LOOKS.classic);
     expect(attrs).not.toHaveProperty('data-mode');
+    // Nor the last theme's own choices.
+    expect(Object.keys(attrs).filter((k) => k.startsWith('data-opt-'))).toEqual([]);
     expect(classes.has('dark')).toBe(false);
   });
 

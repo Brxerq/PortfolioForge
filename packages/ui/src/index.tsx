@@ -80,9 +80,18 @@ export function CheckField({
   );
 }
 
-export function FieldGroup({ legend, children }: { legend: string; children: ReactNode }) {
+export function FieldGroup({
+  legend,
+  describedBy,
+  children
+}: {
+  legend: string;
+  /** The id of a hint that applies to every field in the group. */
+  describedBy?: string;
+  children: ReactNode;
+}) {
   return (
-    <fieldset className="pf-group">
+    <fieldset className="pf-group" aria-describedby={describedBy}>
       <legend>{legend}</legend>
       {children}
     </fieldset>
