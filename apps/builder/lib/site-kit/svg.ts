@@ -54,15 +54,18 @@ const NS = { xmlns: 'http://www.w3.org/2000/svg', 'xmlns:xlink': 'http://www.w3.
 
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
-/** Reads character references; null for a named one outside the five XML ones (it could hide anything). */
-function decode(value: string): string | null {
-  let ok = true;
+/**
+ * Reads character references. `bad` is set for a named one outside the five XML ones (it could hide
+ * anything) or a code point out of range; such a reference reads as nothing.
+ */
+function decode(value: string): { out: string; bad: boolean } {
+  let bad = false;
   const out = value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);?/gi, (_, ref: string) => {
-    if (ref[0] !== '#') return NAMED[ref] ?? ((ok = false), '');
+    if (ref[0] !== '#') return NAMED[ref] ?? ((bad = true), '');
     const code = ref[1] === 'x' || ref[1] === 'X' ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10);
-    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ((ok = false), '');
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ((bad = true), '');
   });
-  return ok ? out : null;
+  return { out, bad };
 }
 
 const escape = (s: string) =>
@@ -97,8 +100,9 @@ export function sanitizeSvg(input: string, width: number, height: number): Clean
   let skip = 0;
   let rooted = false;
   let done = false;
+  // A tag stops at the next `<`, so a `<` with no `>` costs one step, not a scan to the end each time.
   const token =
-    /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<[!?][^>]*>?|<\/?([A-Za-z][\w:.-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|[^<]+|</g;
+    /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<[!?][^>]*>?|<\/?([A-Za-z][\w:.-]*)((?:[^<>"']|"[^"<]*"|'[^'<]*')*)>|[^<]+|</g;
   for (const m of input.matchAll(token)) {
     const [all, name, rest = ''] = m;
     if (done) break;
@@ -110,9 +114,10 @@ export function sanitizeSvg(input: string, width: number, height: number): Clean
         continue;
       }
       if (!skip && rooted) {
+        // An unknown entity is dropped alone; the rest of the text stays.
         const text = decode(all);
-        if (text === null) removed.add('entity');
-        else if (text.trim()) out.push(escape(text));
+        if (text.bad) removed.add('entity');
+        if (text.out.trim()) out.push(escape(text.out));
       }
       continue;
     }
@@ -151,7 +156,7 @@ export function sanitizeSvg(input: string, width: number, height: number): Clean
       if (seen.has(attrName)) continue;
       seen.add(attrName);
       const raw = decode(a[2] ?? a[3] ?? a[4] ?? '');
-      const value = raw === null || !ATTRIBUTES.has(attrName) ? null : attribute(attrName, raw);
+      const value = raw.bad || !ATTRIBUTES.has(attrName) ? null : attribute(attrName, raw.out);
       if (!rooted && ['width', 'height', 'xmlns', 'xmlns:xlink'].includes(attrName)) continue;
       if (value === null) removed.add(/^on/i.test(attrName) ? 'on* attribute' : `${attrName} attribute`);
       else attrs.push(` ${attrName}="${escape(value)}"`);

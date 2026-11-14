@@ -53,6 +53,48 @@ describe('sanitizeSvg', () => {
     expect(svg).not.toMatch(/before|after|ENTITY|CDATA|script|<!--/);
   });
 
+  it.each([
+    ['unquoted url()', '<svg><rect fill=url(http://example.com/x) width="1"/></svg>', /example|fill=/],
+    ['a CSS escape', '<svg><rect style="fill:u\\72l(http://example.com/x)" width="1"/></svg>', /example|style=/],
+    [
+      'upper-case link names',
+      '<svg><use XLINK:HREF="http://example.com" HREF="http://example.com"/></svg>',
+      /example|href/i
+    ],
+    [
+      'animate',
+      '<svg><animate attributeName="href" to="http://example.com"/><rect width="1"/></svg>',
+      /animate|example/
+    ],
+    ['set', '<svg><set attributeName="href" to="javascript:alert(1)"/><rect width="1"/></svg>', /<set|javascript/],
+    ['feImage', '<svg><filter id="f"><feImage href="http://example.com/x"/></filter></svg>', /feImage|example/],
+    [
+      'a processing instruction after the root',
+      '<svg><?xml-stylesheet href="http://example.com/x.css"?><rect width="1"/></svg>',
+      /example|<\?/
+    ],
+    ['a tag inside script', '<svg><script><g></script>alert(1)<rect width="1"/></svg>', /script|alert/]
+  ])('removes %s', (_, input, bad) => {
+    const { svg } = clean(input);
+    expect(svg).toMatch(/^<svg /);
+    expect(svg).not.toMatch(bad);
+  });
+
+  it('drops an unknown entity alone, not the whole text', () => {
+    const { svg, removed } = clean('<svg><text>Hi &nbsp; there</text></svg>');
+    expect(svg).toContain('<text>Hi  there</text>');
+    expect(removed).toEqual(['entity']);
+  });
+
+  it.each([['<svg>' + '<a '.repeat(20000)], ['<svg>' + '<a"'.repeat(20000)], ['<svg>' + "<a b='".repeat(20000)]])(
+    'stays fast on a < with no >',
+    (input) => {
+      const start = performance.now();
+      clean(input);
+      expect(performance.now() - start).toBeLessThan(200);
+    }
+  );
+
   it('gives nothing without an svg root', () => {
     expect(clean('<rect/>').svg).toBe('');
     expect(clean('hello').svg).toBe('');
