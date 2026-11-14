@@ -22,18 +22,22 @@ already merged into `main` and deleted). Worker branches `run/themes-<name>` sta
 - [x] Visitor theme switch (`look.visitorThemes`) is client-side, no reload; it swaps `<html>` attributes and the Shell
       only. Sections are one server-drawn tree. Changing layouts on a switch needs one section tree per offered theme,
       mounting only the active one (CSS hiding would duplicate ids).
-- [x] `themes` cannot import `sections` (cycle), so a theme cannot hold its layouts. Proposed instead: a variant whose
-      id equals a theme id is that theme's layout (`packages/sections/src/<kind>/variants/<theme>.tsx`, the existing
-      variant recipe); an unset variant resolves to the theme's own, else the first.
+- [x] `themes` cannot import `sections` (cycle), so a theme cannot hold its layouts; `sections` already imports
+      `themes`. Proposed: each theme's layouts in `packages/sections/src/themed/<theme>/<kind>.tsx`, one `index.ts`
+      per theme mapping kind and variant id to a layout. The page draws the active theme's layout for the section's
+      `variant` (a missing one falls back to that theme's first layout for the kind; no map, as for Classic, means
+      the kind's own variant). No schema change. Hero has four variants (`centered`, `split`, `editorial`,
+      `classic`): each theme maps all four.
 - [x] Style parts `card`, `title`, `tag`, `entrance` key on `data-slot`; today's part tests check only `classic.css`, so
       a layout that drops the hooks would pass silently. Tests must loop over all themes.
 - [ ] Terminal bugs seen: the projects title reads `$ cat live sites (8).log` (count inside the command); in light
       mode the dot-mask avatar is nearly unreadable.
 - [ ] Incident: during Wave 0, all of `apps/builder`, `.github/workflows` and `.claude/launch.json` vanished from this
-      worktree for about one minute (00:32–00:33) and came back; cause not found. A 0-byte `builder.tsx` sits in the
-      worktree root (not tracked, not from this run).
+      worktree for about one minute (00:32–00:33) and came back; cause not found. A 0-byte `builder.tsx` in the repo root
+      is tracked (commit `5097443` "Create builder.tsx"), not from this run; left as it is.
 
-Design specs for the four themes: written in Wave 0 (scratch file, carried into each worker brief). Proposed own
+Wave 0 reports (gitignored, main checkout only): `.claude/worktrees/themes-run-notes/` (`wave0-specs.md` holds the
+four design specs, carried into each worker brief; `wave0-audit.md`, `wave0-compare.md`, `wave0-gates.md`). Proposed own
 choices: one optional block `look.themeOptions` (terminal `prompt`, `cursor`; forge `spotlight`, `sparks`,
 `nameplate`; paper `columns`, `dropCap`, `rule`; studio `tiles`, `marquee`). Exempt kinds from distinctness: none.
 
