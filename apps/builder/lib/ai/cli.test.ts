@@ -140,6 +140,15 @@ describe('finding the program without a shell', () => {
     );
   });
 
+  it.runIf(WIN)('Windows: an older shim without the closing % after dp0 works too', () => {
+    const old = path.join(dir, 'old');
+    mkdirSync(old);
+    writeFileSync(path.join(old, 'claude.cmd'), String.raw`@"%~dp0\..\bin\node_modules\fake\cli.js" %*` + '\r\n');
+    expect(shimCommand(path.join(old, 'claude.cmd'))!.prefix).toEqual([
+      path.join(dir, 'bin', 'node_modules', 'fake', 'cli.js')
+    ]);
+  });
+
   it.runIf(WIN)('Windows: a .cmd that is not an npm shim is not run', () => {
     const odd = path.join(dir, 'odd');
     mkdirSync(odd);
@@ -231,6 +240,18 @@ describe('a run', () => {
     expect(res.status).toBe(504);
     const pids = JSON.parse(readFileSync(`${log}.pids`, 'utf8')) as number[];
     expect(await waitFor(() => pids.every((p) => !alive(p)))).toBe(true);
+  });
+
+  it('through the route with no model picked: the program uses its own default (no --model)', async () => {
+    await writeSettings({ provider: 'claude', providers: { claude: { connected: true } } });
+    const res = await handleAi(
+      new Request('http://localhost:3301/api/ai', {
+        method: 'POST',
+        body: JSON.stringify({ provider: 'claude', model: '', ...request })
+      })
+    );
+    expect(res.status).toBe(200);
+    expect(ran().args).not.toContainEqual(expect.stringMatching(/^--model/));
   });
 
   it('a Cancel through the route stops the program', async () => {

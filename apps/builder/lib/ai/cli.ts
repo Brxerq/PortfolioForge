@@ -32,7 +32,7 @@ export function shimCommand(shim: string, nodeFile = process.execPath): Command 
   } catch {
     return null;
   }
-  const entry = /"%~?dp0%\\?([^"%*&|<>]+?\.[cm]?js)"/i.exec(text)?.[1];
+  const entry = /"%~?dp0%?\\?([^"%*&|<>]+?\.[cm]?js)"/i.exec(text)?.[1];
   if (!entry) return null;
   const dir = path.dirname(shim);
   const js = path.resolve(dir, entry);

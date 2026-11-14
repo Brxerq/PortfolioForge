@@ -140,7 +140,7 @@ export function AiConnect() {
               className="pf-button"
               aria-pressed={current.kind === 'key'}
               disabled={busy}
-              onClick={() => choose(current.kind === 'key' ? current.id : apis[0]!.id)}
+              onClick={() => choose(current.kind === 'key' ? current.id : (apis.find((p) => p.hasKey) ?? apis[0]!).id)}
             >
               API key
             </button>
@@ -152,8 +152,10 @@ export function AiConnect() {
       </p>
       {current.kind === 'cli' && current.canConnect && (
         <p className="pf-field-hint">
-          Uses the {label} program on this computer, with your own sign-in and plan. It runs with no tools, in an empty
-          folder.
+          Uses the {label} program on this computer, with your own sign-in and plan, in a new empty folder.{' '}
+          {current.id === 'codex'
+            ? 'Codex runs in its read-only sandbox: it cannot change files, but it can read them.'
+            : `${label} runs with every tool turned off.`}
         </p>
       )}
       {current.kind === 'key' && apis.length > 1 && (
@@ -327,10 +329,13 @@ function ModelPick({ provider }: { provider: PublicProvider }) {
         </button>
       </div>
       {list && !list.ok && (
+        <p className="pf-field-error" role="alert">
+          The model list could not be read. {list.message}
+        </p>
+      )}
+      {/* A program's list holds aliases only, so it may always take a typed id. */}
+      {((list && !list.ok) || provider.kind === 'cli') && (
         <>
-          <p className="pf-field-error" role="alert">
-            The model list could not be read. {list.message}
-          </p>
           <TextField
             label="Model id"
             hint={`A model id ${provider.label} takes, as its own docs name it.`}

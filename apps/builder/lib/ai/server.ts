@@ -32,7 +32,8 @@ export async function handleAi(req: Request, timeoutMs = TIMEOUT_MS): Promise<Re
     Array.isArray(b.schema)
   )
     return send({ error: 'Nothing to send' }, 400);
-  if (b.model !== undefined && (typeof b.model !== 'string' || !MODEL_OK.test(b.model)))
+  // '' is no model picked: a program then uses its own default.
+  if (b.model !== undefined && b.model !== '' && (typeof b.model !== 'string' || !MODEL_OK.test(b.model)))
     return send({ error: 'Enter a model id' }, 400);
 
   let settings: ReturnType<typeof providerSettings>;

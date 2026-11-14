@@ -5,6 +5,7 @@ import type { AskRequest } from '../types';
 import { anthropic } from './anthropic';
 import { gemini, geminiRequest, geminiText } from './gemini';
 import { baseUrlOk, jsonReply } from './http';
+import { openai } from './openai';
 import { compatibleRequest, compatibleText, openaiCompatible } from './openai-compatible';
 
 // The API key providers against a fake HTTP server on 127.0.0.1, or a stubbed fetch for fixed hosts. Never a
@@ -223,6 +224,38 @@ const pages = (bodies: unknown[]) => {
   vi.stubGlobal('fetch', fn);
   return fn;
 };
+
+describe('each API key provider: key refused, rate limit, offline, a hang', () => {
+  const s = { key: KEY, model: 'model-a', baseUrl: '' };
+  it.each([anthropic, openai, gemini])('$id', async (p) => {
+    for (const [status, message] of [
+      [401, /refused the API key/],
+      [403, /refused the API key/],
+      [429, /limit/]
+    ] as const) {
+      vi.stubGlobal('fetch', async () => Response.json({ error: { message: `bad ${KEY}` } }, { status }));
+      for (const r of [await p.ask(request, s, never), await p.listModels(s, never)]) {
+        expect(r).toMatchObject({ ok: false, status, message: expect.stringMatching(message) });
+        expect(JSON.stringify(r)).not.toContain(KEY);
+      }
+    }
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('fetch failed');
+    });
+    expect(await p.ask(request, s, never)).toMatchObject({
+      ok: false,
+      message: /Could not reach .+\. Check your internet connection/
+    });
+    vi.stubGlobal(
+      'fetch',
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) =>
+          init.signal!.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+        )
+    );
+    expect(await p.ask(request, s, AbortSignal.timeout(50))).toMatchObject({ ok: false, status: 499 });
+  });
+});
 
 describe('model lists that page', () => {
   it('Anthropic: follows after_id while has_more', async () => {
