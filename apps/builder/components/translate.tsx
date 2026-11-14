@@ -90,6 +90,7 @@ export function Translate({ config, openAiHelper }: SlotProps) {
         />
       )}
       <CheckField label={t.name} checked={name} onChange={setName} />
+      <p className="pf-field-hint">{t.kept}</p>
       {noAi ? (
         <>
           <div className="pf-actions">
@@ -117,6 +118,7 @@ export function Translate({ config, openAiHelper }: SlotProps) {
           {t.button}
         </SendButton>
       )}
+      {!noAi && <p className="pf-field-hint">{t.review}</p>}
       {send.error && (
         <p className="pf-field-error" role="alert">
           {progress && progress.count > 1 ? `${fill(t.failed, { at: progress.at, count: progress.count })} ` : ''}

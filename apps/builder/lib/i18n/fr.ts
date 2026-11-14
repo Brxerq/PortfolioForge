@@ -18,7 +18,10 @@ export const fr: Messages = {
     fixing: 'Partie {at} sur {count} : correction de la réponse…',
     failed: 'La partie {at} sur {count} a échoué.',
     noAi: "Aucune IA n'est connectée. Traduire ouvre l'étape de l'assistant IA.",
-    applied: 'Traduit. Annuler (Ctrl+Z) revient en arrière.'
+    applied: 'Traduit. Annuler (Ctrl+Z) revient en arrière.',
+    kept: "Les noms d'entreprises, d'écoles et d'émetteurs, et les citations de témoignages, restent tels quels.",
+    review:
+      "Votre nom peut aussi figurer dans le titre, la bio et les textes alternatifs, et y est envoyé. Seuls les liens, nombres et marques de la réponse sont vérifiés, pas sa formulation : lisez le changement avant d'accepter."
   },
   language: "Langue de l'éditeur",
   loading: 'Chargement…',

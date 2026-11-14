@@ -2,8 +2,12 @@ import { z } from 'zod';
 import { AssetMeta, isSafeHref, Profile, SectionInstance, Site, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { toJson } from '../json-schema';
+import { pathLabel } from '../labels';
 import { proposalFrom, proposeValue, type Proposed } from './propose';
+import { readTexts, textsJson } from './translate-texts';
 import { fence, RULES, type Ask } from './types';
+
+export { readTexts };
 
 // "Translate the site": every text of the config, in several requests, merged into one proposal.
 // Only the texts are sent, each under a short key; ids, links, dates, pictures and choices never leave, so a
@@ -49,7 +53,12 @@ const FIXED = new Set([
   'end',
   'path',
   'placeholder',
-  'language'
+  'language',
+  // Names stay as written, and a testimonial is a client's own words.
+  'company',
+  'school',
+  'issuer',
+  'quote'
 ]);
 /** Text and section content are split into requests of about this many characters, so no reply is too long. */
 export const BUDGET = 4000;
@@ -138,37 +147,72 @@ export function chunks(config: PortfolioConfig, name = false): Chunk[] {
 
 /** Every link in a text, in order: a translation must keep them as they are. */
 const links = (text: string) => (text.match(/(?:https?:\/\/|mailto:|tel:)[^\s)\]]+|\]\(#[^)]*\)/g) ?? []).join(' ');
+const count = (text: string, mark: string) => text.split(mark).length - 1;
+/** What a translation must keep from its source text, each with what the model is told when it does not. */
+const KEEP: [string, (text: string) => string][] = [
+  ['the links', links],
+  ['the numbers', (t) => (t.match(/\d+/g) ?? []).join(' ')],
+  ['the ** marks', (t) => String(count(t, '**'))],
+  ['the * marks', (t) => String(count(t, '*'))],
+  ['the [ marks', (t) => String(count(t, '['))],
+  ['the ]( marks', (t) => String(count(t, ']('))]
+];
 
-/** The reply of one chunk: exactly its keys, each a text inside its field's limit, with the same links. */
-function replySchema(chunk: Chunk) {
+/** The longest text the places of `key` take. */
+const maxOf = (chunk: Chunk, key: string) => Math.min(...chunk.at[key]!.map((e) => e.max ?? Infinity));
+
+/**
+ * The reply of one chunk: exactly its keys, each a text with the same links, numbers and marks as its source.
+ * With `limits`, each also inside its field's limit.
+ */
+export function replySchema(chunk: Chunk, limits = true) {
   const shape = Object.fromEntries(
-    Object.entries(chunk.at).map(([key, at]) => {
-      const max = Math.min(...at.map((e) => e.max ?? Infinity));
-      return [key, Number.isFinite(max) ? z.string().min(1).max(max) : z.string().min(1)];
+    Object.keys(chunk.at).map((key) => {
+      const max = maxOf(chunk, key);
+      return [key, limits && Number.isFinite(max) ? z.string().min(1).max(max) : z.string().min(1)];
     })
   );
   return z.strictObject(shape).superRefine((value, ctx) => {
     for (const [key, text] of Object.entries(value))
-      if (links(text) !== links(chunk.texts[key]!))
-        ctx.addIssue({
-          code: 'custom',
-          path: [key],
-          message: `Keep the links as they are: ${links(chunk.texts[key]!)}`
-        });
+      for (const [what, read] of KEEP)
+        if (read(text) !== read(chunk.texts[key]!))
+          ctx.addIssue({ code: 'custom', path: [key], message: `Keep ${what} as they are in the source text` });
   });
 }
 
-/** The config with each key's translation written to every place that held its text. */
-function write(config: PortfolioConfig, chunk: Chunk, value: Record<string, string>): PortfolioConfig {
+/** The config with each key's translation written to every place that held its text; `skip` keys stay. */
+function write(config: PortfolioConfig, chunk: Chunk, value: Record<string, string>, skip = new Set<string>()) {
   const next = structuredClone(config) as unknown as Record<string | number, unknown>;
   for (const [key, at] of Object.entries(chunk.at))
-    for (const { path } of at) {
-      let node = next;
-      for (const p of path.slice(0, -1)) node = node[p] as Record<string | number, unknown>;
-      node[path.at(-1)!] = value[key];
-    }
+    if (!skip.has(key))
+      for (const { path } of at) {
+        let node = next;
+        for (const p of path.slice(0, -1)) node = node[p] as Record<string | number, unknown>;
+        node[path.at(-1)!] = value[key];
+      }
   return next as unknown as PortfolioConfig;
 }
+
+/** Where a text is, in the words of the form: "Live sites › Title", "Profile › Bio 2". */
+export function placeOf(config: PortfolioConfig, path: Entry['path']): string {
+  const [top, at] = path;
+  const sec = top === 'sections' ? config.sections[at as number] : undefined;
+  const part = sec
+    ? (sec.title ?? registry[sec.kind as keyof typeof registry]?.label ?? sec.id)
+    : top === 'assets'
+      ? `${pathLabel('assets')} ${String(at)}`
+      : pathLabel(String(top));
+  const last = path.at(-1)!;
+  const field = typeof last === 'number' ? `${String(path.at(-2))}[${last}]` : last;
+  return `${part} › ${pathLabel(field)}`;
+}
+
+/** A chunk with only `keys`. */
+const pick = (chunk: Chunk, keys: string[]): Chunk => ({
+  part: chunk.part,
+  texts: Object.fromEntries(keys.map((k) => [k, chunk.texts[k]!])),
+  at: Object.fromEntries(keys.map((k) => [k, chunk.at[k]!]))
+});
 
 /** The language's English name for the prompt (`es` is Spanish), else the tag. */
 function languageName(tag: string) {
@@ -203,27 +247,62 @@ export async function translateSite(input: {
 You get a JSON object of texts by key. Return the same keys, every one and no other, each with its text translated.
 Keep the names of people, companies, schools, products and technologies as they are written.
 Keep **bold**, *italic* and [text](link) marks, and keep every link exactly as it is; translate only the words.
-Keep numbers as they are. Keep each text inside its limit.
+Keep numbers as they are, in the same digits. Keep each text inside its limit.
 ${RULES}`;
   let acc = config;
+  // The person never sees the keys: a problem names the place the text is in.
+  const named = (chunk: Chunk, message: string) =>
+    message.replace(/\bt\d+(?=:)/g, (k) => (chunk.at[k] ? placeOf(config, chunk.at[k][0]!.path) : k));
   for (const [i, chunk] of list.entries()) {
     if (input.signal?.aborted) return { ok: false, message: 'Cancelled', cancelled: true };
     input.onProgress?.(i + 1, list.length);
+    // First without the length limits: a text that is too long is kept back and shortened on its own below,
+    // so the rest of the chunk is not asked again.
+    let reply: Record<string, string> = {};
+    let over: string[] = [];
     const r = await proposeValue({
       config: acc,
-      schema: replySchema(chunk),
+      schema: replySchema(chunk, false),
       system,
-      user: `Texts to translate:\n${fence('content', JSON.stringify(chunk.texts))}`,
-      apply: (c, value) => write(c, chunk, value),
+      user: `Texts to translate:\n${fence('content', textsJson(chunk.texts))}`,
+      apply: (c, value) => {
+        reply = value;
+        over = Object.keys(value).filter((k) => value[k]!.length > maxOf(chunk, k));
+        return write(c, chunk, value, new Set(over));
+      },
       ask: input.ask,
       signal: input.signal,
       onRetry: input.onRetry
     });
     if (input.signal?.aborted) return { ok: false, message: r.ok ? 'Cancelled' : r.message, cancelled: true };
-    // The person never sees the keys: a problem names the field the text is in.
-    if (!r.ok)
-      return { ...r, message: r.message.replace(/\bt\d+(?=:)/g, (k) => chunk.at[k]?.[0]?.path.join('.') ?? k) };
+    if (!r.ok) return { ...r, message: named(chunk, r.message) };
     acc = r.proposal.proposed;
+    if (!over.length) continue;
+    const long = pick(chunk, over);
+    input.onRetry?.();
+    const short = await proposeValue({
+      config: acc,
+      schema: replySchema(long),
+      system,
+      user: `These translations are longer than their fields allow. Shorten each one to its limit, keeping its meaning, links, numbers and marks.
+Source texts:
+${fence('content', textsJson(long.texts))}
+Your translations:
+${fence('content', textsJson(Object.fromEntries(over.map((k) => [k, reply[k]!]))))}`,
+      apply: (c, value) => write(c, long, value),
+      ask: input.ask,
+      signal: input.signal,
+      onRetry: input.onRetry
+    });
+    if (input.signal?.aborted) return { ok: false, message: 'Cancelled', cancelled: true };
+    if (!short.ok)
+      return {
+        ok: false,
+        message: `The translation is still too long, after it was sent back to be shortened: ${over
+          .map((k) => `${placeOf(config, long.at[k]![0]!.path)} (at most ${maxOf(long, k)} characters)`)
+          .join('; ')}.`
+      };
+    acc = short.proposal.proposed;
   }
   return proposalFrom(config, { ...acc, site: { ...acc.site, language } });
 }

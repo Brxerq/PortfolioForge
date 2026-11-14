@@ -18,7 +18,10 @@ export const de: Messages = {
     fixing: 'Teil {at} von {count}: Antwort wird korrigiert…',
     failed: 'Teil {at} von {count} ist fehlgeschlagen.',
     noAi: 'Keine KI ist verbunden. Übersetzen öffnet den Schritt KI-Helfer.',
-    applied: 'Übersetzt. Rückgängig (Strg+Z) nimmt es zurück.'
+    applied: 'Übersetzt. Rückgängig (Strg+Z) nimmt es zurück.',
+    kept: 'Namen von Firmen, Schulen und Ausstellern sowie Zitate aus Empfehlungen bleiben, wie sie sind.',
+    review:
+      'Ihr Name kann auch in Überschrift, Bio und Alternativtexten stehen und wird dort gesendet. Geprüft werden nur Links, Zahlen und Zeichen der Antwort, nicht der Wortlaut: Lesen Sie die Änderung vor dem Annehmen.'
   },
   language: 'Sprache des Editors',
   loading: 'Wird geladen…',

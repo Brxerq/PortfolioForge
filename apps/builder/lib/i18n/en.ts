@@ -19,7 +19,10 @@ export const en = {
     fixing: 'Part {at} of {count}: fixing the reply…',
     failed: 'Part {at} of {count} failed.',
     noAi: 'No AI is connected. Translate opens the AI helper step.',
-    applied: 'Translated. Undo (Ctrl+Z) takes it back.'
+    applied: 'Translated. Undo (Ctrl+Z) takes it back.',
+    kept: 'Names of companies, schools and issuers, and testimonial quotes, stay as written.',
+    review:
+      "Your name may also appear inside the headline, bio and alt texts, and is sent there. Only the reply's links, numbers and marks are checked, not its wording: read the change before you Accept."
   },
   language: 'Builder language',
   loading: 'Loading…',

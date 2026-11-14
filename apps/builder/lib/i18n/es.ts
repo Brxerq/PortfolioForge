@@ -18,7 +18,10 @@ export const es: Messages = {
     fixing: 'Parte {at} de {count}: corrigiendo la respuesta…',
     failed: 'La parte {at} de {count} falló.',
     noAi: 'No hay ninguna IA conectada. Traducir abre el paso del asistente de IA.',
-    applied: 'Traducido. Deshacer (Ctrl+Z) lo revierte.'
+    applied: 'Traducido. Deshacer (Ctrl+Z) lo revierte.',
+    kept: 'Los nombres de empresas, centros y emisores, y las citas de testimonios, quedan como están.',
+    review:
+      'Tu nombre también puede aparecer en el titular, la biografía y los textos alternativos, y se envía ahí. De la respuesta solo se comprueban enlaces, números y marcas, no la redacción: lee el cambio antes de aceptar.'
   },
   language: 'Idioma del editor',
   loading: 'Cargando…',

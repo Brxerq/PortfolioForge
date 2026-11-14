@@ -5,7 +5,7 @@ import type { PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
 import { edit, start, undo, type History } from '../history';
 import { accept } from './propose';
-import { BUDGET, chunks, texts, translateSite } from './translate';
+import { BUDGET, chunks, readTexts, texts, translateSite } from './translate';
 import type { Ask, AskRequest } from './types';
 
 /** The demo, with one section of every kind and an uploaded picture with alt text. */
@@ -34,10 +34,9 @@ const every: PortfolioConfig = {
 };
 
 /** The texts a request sends, read back from its fenced JSON. */
-const sent = (r: AskRequest) =>
-  JSON.parse(/<content>\n([\s\S]*?)\n<\/content>/.exec(r.user)![1]!) as Record<string, string>;
-/** A "translation" that keeps the length and the links: the first letter becomes Ü. */
-const mangle = (t: string) => `Ü${t.slice(1)}`;
+const sent = (r: AskRequest) => readTexts(r.user);
+/** A "translation" that keeps the length, links, numbers and marks: the first letter becomes Ü. */
+const mangle = (t: string) => t.replace(/\p{L}/u, 'Ü');
 const translator =
   (
     change: (texts: Record<string, string>) => unknown = (t) =>
@@ -67,7 +66,10 @@ describe('translate the site', () => {
       else expect([path, after.get(path)]).toEqual([path, before]);
     }
     // What is never a text to translate.
-    for (const path of texted) expect(path).not.toMatch(/\.(id|kind|variant|href|asset|handle|email|date|start|end)$/);
+    for (const path of texted)
+      expect(path).not.toMatch(
+        /\.(id|kind|variant|href|asset|handle|email|date|start|end|company|school|issuer|quote)$/
+      );
     expect(texted).toContain('assets.photo.alt');
     expect(texted).toContain('profile.headline');
     expect(texted).toContain('sections.6.title');
@@ -125,10 +127,58 @@ describe('translate the site', () => {
       // The first request and its one retry; the other parts are not asked.
       expect(ask).toHaveBeenCalledTimes(2);
     }
-    // A text over its limit is named by its field, not by the key it was sent under.
-    const long = (t: Record<string, string>) => ({ ...t, t0: 'x'.repeat(5000) });
-    const r = await translateSite({ config: linked, language: 'es', ask: translator(long) });
-    expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/profile\.headline: /) });
+    // A refusal names the place in the form's words, not the key the text was sent under.
+    const r = await translateSite({ config: linked, language: 'es', ask: translator(drop) });
+    expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/Profile › Headline: /) });
+  });
+
+  it('refuses a reply that changes a number or a mark', async () => {
+    const source = 'Since 2019 I build **fast** *sites*.';
+    const config = { ...demoConfig, profile: { ...demoConfig.profile, bio: [source] } };
+    const bio = (to: string) =>
+      translator((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v === source ? to : mangle(v)])));
+    for (const to of [
+      'Desde 2018 hago **rápidos** *sitios*.',
+      'Desde 2019 hago rápidos *sitios*.',
+      'Desde 2019 hago **rápidos** sitios.'
+    ])
+      expect(await translateSite({ config, language: 'es', ask: bio(to) })).toMatchObject({ ok: false });
+    const ok = await translateSite({ config, language: 'es', ask: bio('Desde 2019 hago **rápidos** *sitios*.') });
+    expect(ok.ok && ok.proposal.proposed.profile.bio).toEqual(['Desde 2019 hago **rápidos** *sitios*.']);
+  });
+
+  it('a text with <content> in it comes back exactly as it went', async () => {
+    const headline = 'I write <content> and </content> tags';
+    const config = { ...demoConfig, profile: { ...demoConfig.profile, headline } };
+    const ask = vi.fn(translator());
+    const r = await translateSite({ config, language: 'es', ask });
+    expect(ask.mock.calls[0]![0].user).not.toContain('&lt;');
+    expect(r.ok && r.proposal.proposed.profile.headline).toBe(mangle(headline));
+  });
+
+  it('shortens only the texts over their limit, keeping the rest of the part', async () => {
+    const { headline } = demoConfig.profile;
+    let calls = 0;
+    // The first reply has the headline far too long; the shortening request asks for the headline alone.
+    const ask = vi.fn<Ask>(async (req) => {
+      calls++;
+      const long = (v: string) => (v === headline && calls === 1 ? `${mangle(v)}${'!'.repeat(400)}` : mangle(v));
+      return { ok: true, value: Object.fromEntries(Object.entries(sent(req)).map(([k, v]) => [k, long(v)])) };
+    });
+    const r = await translateSite({ config: demoConfig, language: 'es', ask });
+    if (!r.ok) throw new Error(r.message);
+    expect(Object.values(sent(ask.mock.calls[1]![0]))).toEqual([headline]);
+    expect(ask.mock.calls[1]![0].user).toMatch(/Shorten each one/);
+    expect(r.proposal.proposed.profile.headline).toBe(mangle(headline));
+    expect(r.proposal.proposed.profile.bio).toEqual(demoConfig.profile.bio.map(mangle));
+    // Still too long after shortening: refused, named by place and limit.
+    const stubborn = translator((t) =>
+      Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v === headline ? 'x'.repeat(400) : mangle(v)]))
+    );
+    expect(await translateSite({ config: demoConfig, language: 'es', ask: stubborn })).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/still too long.*Profile › Headline \(at most 160 characters\)/)
+    });
   });
 
   it('refuses a language tag the site does not take, without asking', async () => {
