@@ -261,8 +261,11 @@ describe('theme layouts (resolveLayout)', () => {
   });
 
   it("a kind the theme does not map draws the kind's own variant", () => {
-    expect(resolveLayout(fake.skills!, 'terminal', 'classic')).toBe(registry.skills!.variants.classic);
-    expect(layoutsFor(fake.skills!, 'terminal')).toBe(registry.skills!.variants);
+    // Not the real theme maps, which grow: a kind with none of its own.
+    const plain = { ...registry.skills!, themed: { forge: {} } };
+    expect(resolveLayout(plain, 'terminal', 'classic')).toBe(registry.skills!.variants.classic);
+    expect(layoutsFor(plain, 'terminal')).toBe(registry.skills!.variants);
+    expect(layoutsFor(plain, 'forge')).toBe(registry.skills!.variants);
   });
 
   // The page's own tree is drawn on the server; each offered theme's tree goes to the shell, which mounts one.
