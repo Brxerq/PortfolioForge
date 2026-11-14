@@ -1,8 +1,12 @@
 import type { z } from 'zod';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 
-/** Which part of the config a request is about. `part` is the design part picked in the preview, if any. */
-export type Target = { sectionId?: string; part?: string };
+/**
+ * Which part of the config a request is about. `part` is the design part picked in the preview, if any.
+ * `full` widens the value: a section's layout and title beside its content, the look with `decor` and `chrome`.
+ * Without it the value is what it was in Wave 1, so skills and older callers keep their shape.
+ */
+export type Target = { sectionId?: string; part?: string; full?: boolean };
 
 /**
  * What one AI request may read and change. Only the scope's value is sent, the reply is checked with the
@@ -13,7 +17,10 @@ export type Scope = {
   id: string;
   /** Shown to the person and put in the prompt. */
   label: string;
-  /** The top-level config key the scope writes inside. Nothing outside it may change. */
+  /**
+   * The top-level config key a skill on this scope may change. `write` stays inside it, except the look scope
+   * with `full`, which also writes `decor` and `chrome`.
+   */
   root: 'profile' | 'site' | 'look' | 'sections';
   /** The zod schema of the value, or null when the target is not there (a removed section). */
   schema(config: PortfolioConfig, target: Target): z.ZodType | null;
