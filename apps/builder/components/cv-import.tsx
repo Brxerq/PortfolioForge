@@ -90,7 +90,7 @@ export function CvImport() {
         />
         <p id={`${fileId}-hint`} className="pf-field-hint" role="status">
           {reading
-            ? 'Reading the fileÃ¢â‚¬Â¦'
+            ? 'Reading the file…'
             : 'PDF, Word (.docx), .txt or .md, up to 10 MB. It is read on this computer; check and cut the text below before you send it.'}
         </p>
       </div>

@@ -120,7 +120,10 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
     skills: { items: fill.skills },
     projects: { items: withIds(fill.projects, 'title') }
   };
-  const socials = fill.socials?.length ? { socials: fill.socials } : {};
+  // Links merge by kind: a link the person has stays, and the CV adds only kinds they do not have yet.
+  const have = new Set(config.profile.socials.map((s) => s.kind));
+  const added = (fill.socials ?? []).filter((s) => !have.has(s.kind));
+  const socials = added.length ? { socials: [...config.profile.socials, ...added].slice(0, 20) } : {};
   let next: PortfolioConfig = { ...config, profile: { ...config.profile, ...profileOf(fill), ...socials } };
   for (const kind of CV_KINDS) {
     // A list the CV has nothing for keeps what the section already has.

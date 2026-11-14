@@ -66,14 +66,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme });
     const { wizard, cv, box } = await wizardCv(page);
-    await box.fill(`Hassaan, pipe welder at Acme Labs, https://example.com/welding\n${fakeSays({ reply: fill })}`);
+    await box.fill(`Hassaan, pipe welder at Acme Labs, gitlab.com/example\n${fakeSays({ reply: fill })}`);
     await cv.getByRole('button', { name: 'Read my CV' }).click();
     const changes = cv.getByRole('list', { name: 'Changes' });
     await expect(changes).toContainText('Pipe welder at Acme Labs');
     await expect(changes).toContainText('Forge welding');
     await expect(changes).toContainText('Welding since 2019');
     // The links come from the CV text itself, not from the AI.
-    await expect(changes).toContainText('https://example.com/welding');
+    await expect(changes).toContainText('https://gitlab.com/example');
     expect(await axe(page)).toEqual([]);
     // Long paths and links in the diff stay inside the dialog, on a phone too.
     if (isMobile) expect(await wizard.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0);

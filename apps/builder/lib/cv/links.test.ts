@@ -3,23 +3,32 @@ import { Profile } from '@portfolioforge/schema';
 import { cvLinks } from './links';
 
 describe('cvLinks', () => {
-  it('finds the email and the first link of each kind, in order', () => {
+  it('finds the email, the first profile page of each kind and the site the CV labels', () => {
     const text = `Hassaan - hassaan@example.com
-github.com/example | https://www.linkedin.com/in/example | https://example.com/hassaan.
-Projects: https://github.com/example/pulse-board, https://pulse.example.com and http://acme.example.com
+https://www.linkedin.com/company/acme-labs | linkedin.com/in/example/ | https://github.com/example/pulse-board
+github.com/example
+Projects: https://pulse.example.com
+Website: https://example.com/hassaan.
 Reach me at office@example.com`;
     expect(cvLinks(text)).toEqual([
       { kind: 'email', handle: 'hassaan@example.com', href: 'mailto:hassaan@example.com' },
+      { kind: 'linkedin', handle: 'example', href: 'https://linkedin.com/in/example' },
       { kind: 'github', handle: 'example', href: 'https://github.com/example' },
-      { kind: 'linkedin', handle: 'example', href: 'https://www.linkedin.com/in/example' },
       { kind: 'website', handle: 'example.com/hassaan', href: 'https://example.com/hassaan' }
     ]);
   });
 
+  it('an unlabelled site, an http link and a repo or company page are not the person own', () => {
+    expect(cvLinks('Built https://pulse.example.com at https://acme.example.com')).toEqual([]);
+    expect(cvLinks('Website: http://example.com\nhttp://github.com/example')).toEqual([]);
+    expect(cvLinks('https://gitlab.com/example/tool https://www.linkedin.com/company/acme-labs')).toEqual([]);
+  });
+
   it('a word with a dot is not a link, and a link the profile does not take is left out', () => {
     expect(cvLinks('Node.js, Vue.js and React.')).toEqual([]);
-    const socials = cvLinks(`https://example.com/${'x'.repeat(2100)} https://example.com/ok`);
-    expect(socials).toEqual([{ kind: 'website', handle: 'example.com/ok', href: 'https://example.com/ok' }]);
-    expect(Profile.shape.socials.safeParse(cvLinks('github.com/example https://example.com')).success).toBe(true);
+    expect(cvLinks(`Website: https://example.com/${'x'.repeat(2100)}\nWebsite: https://example.com/ok`)).toEqual([
+      { kind: 'website', handle: 'example.com/ok', href: 'https://example.com/ok' }
+    ]);
+    expect(Profile.shape.socials.safeParse(cvLinks('github.com/example Site: https://example.com')).success).toBe(true);
   });
 });

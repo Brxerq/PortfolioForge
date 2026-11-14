@@ -6,8 +6,9 @@ const post = (body: BodyInit, headers: Record<string, string> = {}) =>
   new Request('http://localhost:3321/api/cv', {
     method: 'POST',
     body,
-    headers: { host: 'localhost:3321', origin: 'http://localhost:3321', ...headers }
-  });
+    headers: { host: 'localhost:3321', origin: 'http://localhost:3321', ...headers },
+    duplex: 'half'
+  } as RequestInit);
 
 describe('POST /api/cv', () => {
   it('answers only the builder page itself', async () => {
@@ -20,5 +21,22 @@ describe('POST /api/cv', () => {
     const other = await POST(post('plain text'));
     expect(other.status).toBe(415);
     expect(await other.json()).toEqual({ error: expect.stringContaining('paste the text') });
+  });
+
+  it('a streamed body with no Content-Length is cut off past 10 MB', async () => {
+    let sent = 0;
+    const chunk = new Uint8Array(1024 * 1024);
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        sent += chunk.length;
+        if (sent > CV_FILE_MAX * 3) c.close();
+        else c.enqueue(chunk);
+      }
+    });
+    const req = post(body);
+    expect(req.headers.get('content-length')).toBeNull();
+    expect((await POST(req)).status).toBe(413);
+    // It stopped reading soon after the limit, not at the end of the stream.
+    expect(sent).toBeLessThan(CV_FILE_MAX * 2);
   });
 });

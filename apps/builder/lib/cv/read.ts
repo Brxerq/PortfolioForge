@@ -5,27 +5,53 @@ import { strFromU8, unzipSync } from 'fflate';
 /** The largest `word/document.xml` that is unpacked, so a small zip cannot fill the memory. */
 const DOCX_XML_MAX = 5_000_000;
 
-/** The text of a PDF, one line per text line, pages in order. A scanned PDF (pictures only) gives ''. */
-export async function pdfText(bytes: Uint8Array): Promise<string> {
+/** A CV has a few pages: past this many, or this much time, a PDF is not read (a crafted one could hold the route). */
+export const PDF_PAGES_MAX = 200;
+export const PDF_TIME_MS = 10_000;
+
+/** A file that is refused for a reason the person should read. */
+export class CvFileError extends Error {}
+const TOO_SLOW = 'This PDF takes too long to read. Paste the text instead.';
+
+/**
+ * The text of a PDF, one line per text line, pages in order. A scanned PDF (pictures only) gives ''.
+ * Throws a `CvFileError` for more than `PDF_PAGES_MAX` pages or when `deadline` (ms since 1970) passes.
+ */
+export async function pdfText(bytes: Uint8Array, deadline = Date.now() + PDF_TIME_MS): Promise<string> {
   // pdf.js makes one DOMMatrix when it loads, for drawing. Node has none and text needs none, so an empty
   // class stands in; the canvas package that would supply it is left out (pnpm-workspace.yaml).
   (globalThis as { DOMMatrix?: unknown }).DOMMatrix ??= class {};
   // The legacy build is the one that runs in Node.
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
   // pdf.js takes over the buffer it is given: hand it a copy.
-  const doc = await getDocument({ data: bytes.slice(), isEvalSupported: false, disableFontFace: true }).promise;
+  const task = getDocument({ data: bytes.slice(), isEvalSupported: false, disableFontFace: true });
+  let late = false;
+  // Stops pdf.js even inside one slow page: destroying the task rejects what it is waiting on.
+  const timer = setTimeout(
+    () => {
+      late = true;
+      void task.destroy();
+    },
+    Math.max(0, deadline - Date.now())
+  );
   try {
+    const doc = await task.promise;
+    if (doc.numPages > PDF_PAGES_MAX)
+      throw new CvFileError(`This PDF has more than ${PDF_PAGES_MAX} pages. Paste the text of your CV instead.`);
     const pages: string[] = [];
     for (let n = 1; n <= doc.numPages; n++) {
+      if (late || Date.now() > deadline) throw new CvFileError(TOO_SLOW);
       const { items } = await (await doc.getPage(n)).getTextContent();
       pages.push(items.map((i) => ('str' in i ? i.str + (i.hasEOL ? '\n' : '') : '')).join(''));
     }
     return pages.join('\n').trim();
+  } catch (error) {
+    throw late && !(error instanceof CvFileError) ? new CvFileError(TOO_SLOW) : error;
   } finally {
-    await doc.destroy();
+    clearTimeout(timer);
+    await task.destroy();
   }
 }
-
 const ENTITY: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const decode = (s: string) =>
   s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, e: string) => {
@@ -47,7 +73,8 @@ export async function fileText(bytes: Uint8Array): Promise<{ text: string } | { 
   let text: string;
   try {
     text = pdf ? await pdfText(bytes) : docxText(bytes);
-  } catch {
+  } catch (error) {
+    if (error instanceof CvFileError) return { error: error.message, status: 422 };
     return { error: `This ${pdf ? 'PDF' : 'Word file'} could not be read. Paste the text instead.`, status: 415 };
   }
   if (!text.trim())

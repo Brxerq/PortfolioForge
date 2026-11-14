@@ -1,6 +1,6 @@
 import { Profile, type SocialKind } from '@portfolioforge/schema';
 
-// The links a CV gives, found in its text on this computer. Read here and not by the AI, so no link on the
+// The person's links a CV gives, found in its text on this computer. Read here and not by the AI, so no link on the
 // page can be one the AI made up.
 
 type Social = Profile['socials'][number];
@@ -32,9 +32,13 @@ const EMAIL = /[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
 // A link with or without its scheme. Without one, only a known host counts: "Node.js" is not a link.
 const URL_LIKE = /\b(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/[^\s<>"'()[\],;]*)?/gi;
 
+// The person's own site is taken only where the CV labels it, as in "Website: https://example.com".
+const SITE_LABEL = /\b(website|portfolio|homepage|home page|site|web|blog)\s*:\s*$/i;
+
 /**
- * The person's own links in a CV's text: the first email and the first link of each kind (so a project or
- * employer address further down is not taken for the person's site), each one the profile accepts.
+ * The person's own links in a CV's text: the first email, the first profile page of each known kind
+ * (github.com/example, linkedin.com/in/example; not a repo, a company or a post), and a site the CV labels
+ * as theirs. An http:// link is left out: changing it to https would make up an address. Each one fits the profile.
  */
 export function cvLinks(text: string): Social[] {
   const out = new Map<string, Social>();
@@ -42,15 +46,32 @@ export function cvLinks(text: string): Social[] {
     if (!out.has(s.kind) && Profile.shape.socials.element.safeParse(s).success) out.set(s.kind, s);
   };
   for (const [email] of text.matchAll(EMAIL)) add({ kind: 'email', handle: email, href: `mailto:${email}` });
-  for (const m of text.replace(EMAIL, ' ').matchAll(URL_LIKE)) {
+  const rest = text.replace(EMAIL, ' ');
+  for (const m of rest.matchAll(URL_LIKE)) {
+    const scheme = m[1]?.toLowerCase();
+    if (scheme === 'http://') continue;
     const host = m[2]!.toLowerCase();
     const path = (m[3] ?? '').replace(/[.:!?]+$/, '').replace(/\/+$/, '');
-    const kind = HOSTS.find(([re]) => re.test(host.replace(/^www\./, '')))?.[1];
-    if (!kind && !m[1]) continue;
-    // The profile takes https links only; a CV that wrote http:// gets the same address over https.
     const href = `https://${host}${path}`;
-    const handle = kind ? (path.split('/').filter((p) => p && p !== 'in')[0] ?? host) : `${host}${path}`;
-    add({ kind: kind ?? 'website', handle: handle.slice(0, 120), href });
+    const kind = HOSTS.find(([re]) => re.test(host.replace(/^www\./, '')))?.[1];
+    if (kind) {
+      const parts = path.split(/[?#]/)[0]!.split('/').filter(Boolean);
+      // A person's page has one part after the host; LinkedIn's is /in/<name>.
+      const handle =
+        kind === 'linkedin'
+          ? parts.length === 2 && parts[0] === 'in'
+            ? parts[1]
+            : undefined
+          : parts.length === 1
+            ? parts[0]
+            : undefined;
+      if (handle) add({ kind, handle: handle.slice(0, 120), href });
+      continue;
+    }
+    // Without a scheme only a known host is a link: "Node.js" is not one.
+    if (!scheme) continue;
+    const line = rest.slice(rest.lastIndexOf('\n', m.index) + 1, m.index);
+    if (SITE_LABEL.test(line)) add({ kind: 'website', handle: `${host}${path}`.slice(0, 120), href });
   }
   return [...out.values()];
 }
