@@ -87,6 +87,19 @@ Decisions the author should check:
 - Export writes `.gitattributes` (`* -text`); a file that differs only by CRLF is replaced. The Pages workflow
   uploads only the site files (no `DEPLOY.md`, `README.md`, marker or `.github`).
 
+- After the final review (to `3d510d7`): Export keeps a file it cannot read (only ENOENT counts as gone; tested
+  with a stubbed `readFile`, not a real locked file); the CRLF rule is for text only (no NUL byte). The CV email
+  link changes only from the AI's email, never from an email found in the text. On Windows a running program is
+  stopped only by Ctrl+C in the builder's console. The unit-test network guard patches `net.Socket` connect (DNS
+  is not covered).
+- Left open: after a CV fill the Overview still shows the demo jobs and no Score check flags them; changing the
+  name by hand leaves the site title; `write.ts` temp-file and check-then-act LOWs; `safePath` does not refuse
+  Windows device names (not reachable today); the wizard's first focus ring; raw validator text in AI errors; the
+  `AiConnect` selects use `disabled`; the builder port (3200) is fixed and not in the docs.
+- The main checkout has an empty untracked `tests/e2e/connect.spec.ts` (made 04:58 during Wave 2, likely a worker
+  writing to the wrong folder, like the empty `builder.tsx` in this worktree) and a `.gitignore` line for
+  `ALL_IN_ONE_PROMPT.md`. Both were left as they are.
+
 Where the build differs from the plan text: no AI alt text (no provider sends pictures); the `certificates`
 section is not filled by CV import; README cards have no animation.
 
