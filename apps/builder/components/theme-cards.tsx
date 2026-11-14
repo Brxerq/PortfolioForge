@@ -42,7 +42,13 @@ function Thumb({ config, theme }: { config: PortfolioConfig; theme: Theme }) {
   const send = () => {
     if (sent.current === latest.current) return;
     sent.current = latest.current;
-    const msg: ToPreview = { type: 'config', config: JSON.parse(latest.current), selected: null, changed: null };
+    const msg: ToPreview = {
+      type: 'config',
+      config: JSON.parse(latest.current),
+      selected: null,
+      changed: null,
+      language: null
+    };
     frame.current?.contentWindow?.postMessage(msg, location.origin);
   };
 

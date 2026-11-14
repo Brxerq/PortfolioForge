@@ -14,6 +14,7 @@ export const en = {
     button: 'Translate',
     sends:
       'all the text of your site ({texts} texts: profile, site title and description, alt texts and every section) and the target language',
+    sendsNew: 'the texts of your site with no translation in this language yet ({texts} texts) and the target language',
     parts: 'the text split into {parts} requests',
     progress: 'Part {at} of {count}',
     fixing: 'Part {at} of {count}: fixing the reply…',
@@ -24,7 +25,34 @@ export const en = {
     applied: 'Translated. Undo (Ctrl+Z) takes it back.',
     kept: 'Names of companies, schools and issuers, and testimonial quotes, stay as written.',
     review:
-      "Your name may also appear inside the headline, bio and alt texts, and is sent there. Only the reply's links, numbers and marks are checked, not its wording: read the change before you Accept."
+      "Your name may also appear inside the headline, bio and alt texts, and is sent there. Only the reply's links, numbers and marks are checked, not its wording: read the change before you Accept.",
+    mode: 'What to do with the translation',
+    replace: 'Replace the site text',
+    addLanguage: 'Add as a language',
+    addHint:
+      'Keeps your text and adds a page at /{tag}/ with a language switch. Only texts with no translation yet are sent.',
+    isMain: 'This is the main language of the site. Pick another one, or replace the site text.',
+    upToDate: 'Every text already has a translation in this language.',
+    added: 'Language added. Undo (Ctrl+Z) takes it back.'
+  },
+  languages: {
+    title: 'Languages',
+    none: 'Only the main language. Add one here, or with Translate.',
+    main: '{name} (main)',
+    missing: '{count} texts not translated yet',
+    complete: 'Every text is translated',
+    preview: 'Preview',
+    edit: 'Edit texts',
+    close: 'Close',
+    remove: 'Remove',
+    removeAsk: 'Remove {name} and its {count} translations?',
+    cancel: 'Cancel',
+    add: 'Add language',
+    exists: 'The site already has this language.',
+    full: 'The site has 7 extra languages, the most it can have.',
+    onlyMissing: 'Show only texts with no translation',
+    emptyHint: 'Leave empty to show the main text.',
+    textsOf: 'Texts in {name}'
   },
   language: 'Builder language',
   loading: 'Loading…',
@@ -317,6 +345,8 @@ export const en = {
     theme: 'Theme',
     title: 'Title',
     tools: 'Tools',
+    texts: 'Texts',
+    translations: 'Languages',
     travel: 'Travel',
     unit: 'Unit',
     variant: 'Variant',

@@ -52,6 +52,7 @@ export const ar: Strings = {
     navigate: 'تنقّل',
     enterToSelect: 'Enter للاختيار',
     switchTheme: '{theme}: انتقل إلى هذه السمة',
+    language: 'اللغة',
     previousPicture: 'الصورة السابقة',
     nextPicture: 'الصورة التالية',
     close: 'إغلاق',

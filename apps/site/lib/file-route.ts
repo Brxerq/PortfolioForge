@@ -5,8 +5,8 @@ import { faviconFile, files, manifest, sitemap } from './site-files';
 
 // Files written beside index.html at build time (see `files`). Next's own manifest.ts and sitemap.ts are not
 // used: one names the file manifest.webmanifest, the other always writes a sitemap, even with no site address.
-// SPIKE: one static route folder per file (app/<file>/route.ts), as `[[...lang]]` must be the only dynamic
-// segment at the root. A file this config does not need answers 410 (see the probe in the design report).
+// Each file has its own static route folder (app/<file>/route.ts): `[[...lang]]` must be the only dynamic segment
+// at the root. A file this config does not need answers 410, and Next's static export then writes no file.
 export async function fileResponse(file: string) {
   if (!files(config).includes(file)) return new Response(null, { status: 410 });
   if (file === 'sitemap.xml') return new Response(sitemap(config), { headers: { 'Content-Type': 'application/xml' } });

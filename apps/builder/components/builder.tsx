@@ -23,6 +23,7 @@ import { registry } from '@portfolioforge/sections';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { addSection, duplicateSection, moveSection, removeSection, updateSection } from '../lib/history';
 import type { FromPreview, ToPreview } from '../lib/messages';
+import { setPreviewLanguage, usePreviewLanguage } from '../lib/preview-language';
 import { loadFromSite, saveToSite } from '../lib/site-api';
 import { useBuilder, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
@@ -671,24 +672,33 @@ function PreviewFrame({
 }) {
   const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
-  const latest = useRef({ config, selected, changed, onPick });
-  latest.current = { config, selected, changed, onPick };
+  const language = usePreviewLanguage();
+  const latest = useRef({ config, selected, changed, onPick, language });
+  latest.current = { config, selected, changed, onPick, language };
 
   // Each edit is sent once: a later send (a new selection, a reload) does not outline it again.
   const sentAt = useRef(latest.current.changed?.at);
   const send = () => {
-    const { config, selected, changed } = latest.current;
+    const { config, selected, changed, language } = latest.current;
     const fresh = changed && changed.at !== sentAt.current ? changed : null;
     sentAt.current = changed?.at;
-    const msg: ToPreview = { type: 'config', config, selected, changed: fresh };
+    // A removed language falls back to the main one.
+    const shown = language && config.translations?.some((t) => t.language === language) ? language : null;
+    const msg: ToPreview = { type: 'config', config, selected, changed: fresh, language: shown };
     frame.current?.contentWindow?.postMessage(msg, location.origin);
   };
-  useEffect(send, [config, selected]);
+  useEffect(send, [config, selected, language]);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent<FromPreview>) => {
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
       if (e.data?.type === 'ready') send();
+      if (e.data?.type === 'language') {
+        const { tag } = e.data;
+        const { config } = latest.current;
+        setPreviewLanguage(config.translations?.some((t) => t.language === tag) ? tag : null);
+        return;
+      }
       if (e.data?.type !== 'select' || typeof e.data.id !== 'string') return;
       const { id, item, part, menu } = e.data;
       // The menu point comes in preview pixels; the preview may be scaled down to fit.

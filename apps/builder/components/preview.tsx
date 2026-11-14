@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { buildTokenCss, htmlAttributes, Page } from '@portfolioforge/engine';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { buildTokenCss, htmlAttributes, Page, translateConfig } from '@portfolioforge/engine';
 import { registry } from '@portfolioforge/sections';
 import { partAt, targetsFor } from '../lib/highlight';
 import type { FromPreview, ToPreview } from '../lib/messages';
@@ -39,7 +39,14 @@ export function Preview() {
       post({ type: 'select', id, item, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined });
     };
     const onClick = (e: MouseEvent) => {
-      if ((e.target as Element).closest('a')) e.preventDefault();
+      const link = (e.target as Element).closest('a');
+      if (link) e.preventDefault();
+      // The page's language switch shows that language here instead of leaving the preview.
+      const tag = link?.closest('[data-pf-languages]') && link.getAttribute('hreflang');
+      if (link && tag) {
+        link.closest('details')?.removeAttribute('open');
+        return post({ type: 'language', tag });
+      }
       pick(e);
     };
     const onMenu = (e: MouseEvent) => pick(e, true);
@@ -54,7 +61,13 @@ export function Preview() {
     };
   }, []);
 
-  const config = state?.config;
+  const main = state?.config;
+  const language = state?.language;
+  // The page in the language picked; the main one is the same object, so the effects below run once per change.
+  const config = useMemo(
+    () => main && translateConfig(main, language ?? main.site.language, registry),
+    [main, language]
+  );
   // What the config last set for the parts a visitor can switch in the page (Day/Night, palette).
   const applied = useRef<Record<string, string | undefined>>({});
   useEffect(() => {
@@ -126,7 +139,7 @@ export function Preview() {
   return (
     <>
       <style>{buildTokenCss(config)}</style>
-      <Page config={config} registry={registry} />
+      <Page config={main!} registry={registry} language={config.site.language} />
     </>
   );
 }

@@ -52,6 +52,7 @@ export const ur: Strings = {
     navigate: 'چلیں',
     enterToSelect: 'چننے کے لیے Enter',
     switchTheme: '{theme}: یہ تھیم لگائیں',
+    language: 'زبان',
     previousPicture: 'پچھلی تصویر',
     nextPicture: 'اگلی تصویر',
     close: 'بند کریں',

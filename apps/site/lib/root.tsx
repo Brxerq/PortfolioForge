@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { buildTokenCss, htmlAttributes, PREPAINT_SCRIPT } from '@portfolioforge/engine';
+import { buildTokenCss, htmlAttributes, PREPAINT_SCRIPT, translateConfig } from '@portfolioforge/engine';
 import '@portfolioforge/engine/page.css';
 import '@portfolioforge/decor/decor.css';
 import '@portfolioforge/themes/themes.css';
@@ -11,7 +11,7 @@ import '@portfolioforge/themes/classic-fonts';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { basePath } from './base-path';
 import { files } from './site-files';
-import { LANGUAGES } from './languages';
+import { registry } from '@portfolioforge/sections';
 
 // Uploads are files in /uploads. An icon or share image that is a built-in picture has no file, so it is skipped.
 const file = (config: PortfolioConfig, image: PortfolioConfig['site']['favicon']) => {
@@ -20,9 +20,20 @@ const file = (config: PortfolioConfig, image: PortfolioConfig['site']['favicon']
     ? { url: `/${meta.path}`, width: meta.width, height: meta.height, alt: meta.decorative ? '' : meta.alt }
     : null;
 };
-/** The page's metadata; `path` is its address under the site: '/' or '/ar/'. */
-export function metadataFor(config: PortfolioConfig, main: string, path: string): Metadata {
+/** The address of a language's page under the site: '/' for the main language, '/<tag>/' for the others. */
+const pathOf = (main: PortfolioConfig, tag: string) => (tag === main.site.language ? '/' : `/${tag}/`);
+
+/** The metadata of the page in `language` (the main one when left out). */
+export function metadataFor(main: PortfolioConfig, language = main.site.language): Metadata {
+  const config = translateConfig(main, language, registry);
   const { site } = config;
+  const tags = (main.translations ?? []).map((t) => t.language);
+  // Each page names every language's page, itself included, and the main one as the default (hreflang).
+  const languages = tags.length
+    ? Object.fromEntries(
+        [main.site.language, ...tags].map((tag) => [tag, pathOf(main, tag)]).concat([['x-default', '/']])
+      )
+    : undefined;
   const icon = file(config, site.favicon);
   // The home-screen icon is the favicon PNG copied at build time; without that copy there is no apple icon link.
   const apple = files(config).includes('apple-touch-icon.png');
@@ -34,10 +45,7 @@ export function metadataFor(config: PortfolioConfig, main: string, path: string)
     description: site.description,
     ...(site.url && {
       metadataBase: new URL(site.url),
-      alternates: {
-        canonical: path,
-        languages: Object.fromEntries([[main, '/'], ...LANGUAGES.map((l) => [l, `/${l}/`]), ['x-default', '/']])
-      }
+      alternates: { canonical: pathOf(main, site.language), ...(languages && { languages }) }
     }),
     // Next adds the base path to its own files only. The share image gets it from the site address instead.
     ...(icon && {
@@ -54,7 +62,16 @@ export function metadataFor(config: PortfolioConfig, main: string, path: string)
   };
 }
 
-export function RootLayout({ config, children }: { config: PortfolioConfig; children: ReactNode }) {
+export function RootLayout({
+  config: main,
+  language = main.site.language,
+  children
+}: {
+  config: PortfolioConfig;
+  language?: string;
+  children: ReactNode;
+}) {
+  const config = translateConfig(main, language, registry);
   return (
     // The pre-paint script may set data-mode before React loads.
     <html {...htmlAttributes(config)} suppressHydrationWarning>

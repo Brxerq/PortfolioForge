@@ -52,6 +52,7 @@ export const zhHant: Strings = {
     navigate: '瀏覽',
     enterToSelect: '按 Enter 選取',
     switchTheme: '{theme}：切換至此主題',
+    language: '語言',
     previousPicture: '上一張圖片',
     nextPicture: '下一張圖片',
     close: '關閉',

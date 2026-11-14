@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -247,12 +247,14 @@ export const Profile = z.strictObject({
   socials: z.array(z.strictObject({ kind: SocialKind, handle: text(120), href: Href })).max(20)
 });
 
+/** BCP 47 language tag, for example en, en-GB, pt-BR. Letters and dashes only, so it is also a safe folder name. */
+export const LanguageTag = z.string().regex(/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/);
+
 export const Site = z.strictObject({
   title: text(120).min(1),
   description: text(300),
   url: z.url({ protocol: /^https$/ }).optional(),
-  /** BCP 47 language tag, for example en, en-GB, pt-BR. */
-  language: z.string().regex(/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/),
+  language: LanguageTag,
   ogImage: ImageRef.optional(),
   favicon: ImageRef.optional(),
   /** Shown in the top bar instead of the avatar. Added in schema version 2. */
@@ -281,6 +283,17 @@ export const AssetMeta = z
     path: ['alt']
   });
 
+/**
+ * One more language of the site, shown at /<language>/. Each text of the page in the main language maps to its
+ * translation; a text with no entry shows in the main language. Added in schema version 14.
+ */
+export const Translation = z.strictObject({
+  language: LanguageTag,
+  texts: z
+    .record(z.string().min(1).max(2000), z.string().min(1).max(2000))
+    .refine((t) => Object.keys(t).length <= 2000, { message: 'Keep 2000 or fewer texts' })
+});
+
 export const PortfolioConfig = z
   .strictObject({
     schemaVersion: z.literal(SCHEMA_VERSION),
@@ -293,9 +306,21 @@ export const PortfolioConfig = z
     assets: z.record(
       AssetId.refine((id) => !id.startsWith('builtin:'), { message: 'Reserved prefix' }),
       AssetMeta
-    )
+    ),
+    translations: z.array(Translation).max(7).optional()
   })
   .superRefine((config, ctx) => {
+    const tags = new Set([config.site.language]);
+    config.translations?.forEach((t, i) => {
+      if (tags.has(t.language))
+        ctx.addIssue({
+          code: 'custom',
+          message:
+            t.language === config.site.language ? 'This is the main language (site.language)' : 'Duplicate language',
+          path: ['translations', i, 'language']
+        });
+      tags.add(t.language);
+    });
     const seen = new Set<string>();
     config.sections.forEach((s, i) => {
       if (seen.has(s.id))
@@ -322,6 +347,7 @@ export type Chrome = z.infer<typeof Chrome>;
 export type SectionInstance = z.infer<typeof SectionInstance>;
 export type SectionStyle = z.infer<typeof SectionStyle>;
 export type AssetMeta = z.infer<typeof AssetMeta>;
+export type Translation = z.infer<typeof Translation>;
 export type ThemeId = z.infer<typeof ThemeId>;
 export type SectionKind = z.infer<typeof SectionKind>;
 export type SocialKind = z.infer<typeof SocialKind>;

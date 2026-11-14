@@ -12,6 +12,7 @@ import { PointerFx } from '../classic/pointer-fx';
 import { StripeSeparator } from '../classic/separator';
 import { socialIcon } from '../classic/social-icons';
 import { ThemeSwitch } from '../classic/theme-switch';
+import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
 import { FORGE_PALETTES } from './palettes';
 
@@ -128,6 +129,10 @@ export function ForgeShell({ name, socials, sections, rails, footer, dock, strin
                 />
                 <ModeToggle />
                 <ThemeSwitch className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground" />
+                <LanguageSwitch
+                  className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground"
+                  menuClassName="rounded-lg"
+                />
               </div>
             </div>
           </header>

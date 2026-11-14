@@ -1,7 +1,10 @@
+import type { Metadata } from 'next';
 import { config } from '../lib/config';
 import { RootLayout } from '../lib/root';
 
-// With one root layout per language there is no shared root, so Next's 404 page needs its own <html>.
+// The root layout lives in [[...lang]], one per language, so Next's 404 page needs its own <html>.
+export const metadata: Metadata = { title: config.site.title };
+
 export default function NotFound() {
   return (
     <RootLayout config={config}>

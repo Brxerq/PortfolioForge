@@ -36,6 +36,8 @@ export const SHELL_EN = {
   navigate: 'Navigate',
   enterToSelect: 'Enter to select',
   switchTheme: '{theme}: switch to this theme',
+  /** The name of the visitor's language menu. */
+  language: 'Language',
   previousPicture: 'Previous picture',
   nextPicture: 'Next picture',
   close: 'Close',

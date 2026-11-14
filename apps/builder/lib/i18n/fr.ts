@@ -13,6 +13,7 @@ export const fr: Messages = {
     button: 'Traduire',
     sends:
       'tout le texte de votre site ({texts} textes : profil, titre et description du site, textes alternatifs et chaque section) et la langue cible',
+    sendsNew: 'les textes de votre site encore sans traduction dans cette langue ({texts} textes) et la langue cible',
     parts: 'le texte réparti en {parts} requêtes',
     progress: 'Partie {at} sur {count}',
     fixing: 'Partie {at} sur {count} : correction de la réponse…',
@@ -23,7 +24,34 @@ export const fr: Messages = {
     applied: 'Traduit. Annuler (Ctrl+Z) revient en arrière.',
     kept: "Les noms d'entreprises, d'écoles et d'émetteurs, et les citations de témoignages, restent tels quels.",
     review:
-      "Votre nom peut aussi figurer dans le titre, la bio et les textes alternatifs, et y est envoyé. Seuls les liens, nombres et marques de la réponse sont vérifiés, pas sa formulation : lisez le changement avant d'accepter."
+      "Votre nom peut aussi figurer dans le titre, la bio et les textes alternatifs, et y est envoyé. Seuls les liens, nombres et marques de la réponse sont vérifiés, pas sa formulation : lisez le changement avant d'accepter.",
+    mode: 'Que faire de la traduction',
+    replace: 'Remplacer le texte du site',
+    addLanguage: 'Ajouter comme langue',
+    addHint:
+      'Garde votre texte et ajoute une page à /{tag}/ avec un choix de langue. Seuls les textes encore sans traduction sont envoyés.',
+    isMain: 'C’est la langue principale du site. Choisissez-en une autre, ou remplacez le texte du site.',
+    upToDate: 'Chaque texte a déjà une traduction dans cette langue.',
+    added: 'Langue ajoutée. Annuler (Ctrl+Z) la retire.'
+  },
+  languages: {
+    title: 'Langues',
+    none: 'Seulement la langue principale. Ajoutez-en une ici, ou avec Traduire.',
+    main: '{name} (principale)',
+    missing: '{count} textes pas encore traduits',
+    complete: 'Tous les textes sont traduits',
+    preview: 'Aperçu',
+    edit: 'Modifier les textes',
+    close: 'Fermer',
+    remove: 'Retirer',
+    removeAsk: 'Retirer {name} et ses {count} traductions ?',
+    cancel: 'Annuler',
+    add: 'Ajouter une langue',
+    exists: 'Le site a déjà cette langue.',
+    full: 'Le site a 7 langues en plus, le maximum.',
+    onlyMissing: 'Afficher seulement les textes sans traduction',
+    emptyHint: 'Laissez vide pour afficher le texte principal.',
+    textsOf: 'Textes en {name}'
   },
   language: "Langue de l'éditeur",
   loading: 'Chargement…',
@@ -313,6 +341,8 @@ export const fr: Messages = {
     theme: 'Thème',
     title: 'Titre',
     tools: 'Outils',
+    texts: 'Textes',
+    translations: 'Langues',
     travel: 'Voyage',
     unit: 'Unité',
     variant: 'Variante',

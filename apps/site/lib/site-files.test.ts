@@ -30,6 +30,16 @@ describe('site files', () => {
     expect(xml).toContain('<loc>https://example.com/repo/</loc>');
   });
 
+  it('lists one address per language', () => {
+    const xml = sitemap({
+      ...demo,
+      site: { ...demo.site, url: 'https://example.com/' },
+      translations: [{ language: 'ar', texts: {} }]
+    });
+    expect(xml).toContain('<loc>https://example.com/</loc>');
+    expect(xml).toContain('<loc>https://example.com/ar/</loc>');
+  });
+
   it('keeps manifest addresses relative, so a sub-path needs nothing', () => {
     const m = manifest(icon('uploads/icon.png'), () => true);
     expect(m.start_url).toBe('.');

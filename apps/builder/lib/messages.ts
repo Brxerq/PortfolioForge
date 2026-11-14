@@ -9,6 +9,8 @@ export type ToPreview = {
   config: PortfolioConfig;
   selected: string | null;
   changed: { key: string; at: number } | null;
+  /** The language to show (a tag of config.translations), or null for the main one. */
+  language: string | null;
 };
 /**
  * Preview to builder. A click picks a section (`id`, empty outside one), the list item in it (`item`, the index a
@@ -16,4 +18,7 @@ export type ToPreview = {
  * also asks for the menu at `menu` (pointer position in the preview).
  */
 export type FromPreview =
-  { type: 'ready' } | { type: 'select'; id: string; item?: number; part?: string; menu?: { x: number; y: number } };
+  | { type: 'ready' }
+  | { type: 'select'; id: string; item?: number; part?: string; menu?: { x: number; y: number } }
+  /** A press on a link of the page's language switch: show that language (`tag`, the main one included). */
+  | { type: 'language'; tag: string };
