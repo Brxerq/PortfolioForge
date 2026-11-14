@@ -11,15 +11,13 @@ export default function TerminalCustom({ content, ctx }: VariantProps<CustomCont
     .map((p) => p.trim())
     .filter(Boolean);
   return (
-    <Output ctx={ctx} kind="custom" command={`cat ${sectionId(ctx)}.txt`}>
+    <Output ctx={ctx} command={`cat ${sectionId(ctx)}.txt`}>
       {content.image ? (
-        <Picture
-          image={content.image}
-          assets={ctx.assets}
-          basePath={ctx.basePath}
-          fallbackAlt={title}
-          className="term2-dither term2-picture"
-        />
+        <div className="term-dither term2-picture">
+          <Picture image={content.image} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt={title} />
+          <span className="term-ink-a" aria-hidden />
+          <span className="term-ink-b" aria-hidden />
+        </div>
       ) : null}
       {paragraphs.map((p, i) => (
         <p key={i} className="term2-text">

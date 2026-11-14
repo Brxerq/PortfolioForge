@@ -8,17 +8,18 @@ export default function TerminalGallery({ content, ctx }: VariantProps<GalleryCo
   const picture = { assets: ctx.assets, basePath: ctx.basePath };
   const title = ctx.title ?? ctx.strings.sections.gallery ?? '';
   return (
-    <Output ctx={ctx} kind="gallery" command="ls pictures/">
+    <Output ctx={ctx} command="ls pictures/">
       <GalleryListing
         title={title}
         layout={content.layout}
         t={ctx.strings.section}
         previous={ctx.strings.shell.previousPicture}
         next={ctx.strings.shell.nextPicture}
+        dir={ctx.dir}
         entries={content.items.map((item, index) => ({
           caption: item.caption,
           // The button around it has the name.
-          thumb: <Picture image={item.image} {...picture} fallbackAlt="" className="term2-dither" />,
+          thumb: <Picture image={item.image} {...picture} fallbackAlt="" />,
           full: (
             <Picture
               image={item.image}

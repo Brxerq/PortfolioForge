@@ -6,7 +6,7 @@ import { Output, wordsOf } from './tier2-kit';
 /** One HTTP response per demo, in one column. */
 export default function TerminalShowcase({ content, ctx }: VariantProps<ShowcaseContent>) {
   return (
-    <Output ctx={ctx} kind="showcase" command="curl -sI showcase/*">
+    <Output ctx={ctx} command="curl -sI showcase/*">
       <ShowcaseResponses
         {...content}
         t={ctx.strings.section}

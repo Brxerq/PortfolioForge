@@ -8,7 +8,7 @@ export default function TerminalCertificates({ content, ctx }: VariantProps<Cert
   const t = ctx.strings.section;
   const w = wordsOf(ctx);
   return (
-    <Output ctx={ctx} kind="certificates" command="gpg --list-keys certs">
+    <Output ctx={ctx} command="gpg --list-keys certs">
       <ul className="term2-list">
         {content.items.map((cert, index) => (
           <li key={index} data-pf-item={index} className="term-block term2-key-block">

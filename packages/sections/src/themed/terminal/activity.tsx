@@ -14,13 +14,13 @@ const day = (d: string) => new Date(`${d}T00:00:00Z`);
 export default function TerminalActivity({ content, ctx }: VariantProps<ActivityContent>) {
   const t = ctx.strings.section;
   const w = wordsOf(ctx);
-  const date = new Intl.DateTimeFormat(w.t2Locale, {
+  const date = new Intl.DateTimeFormat(ctx.language, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC'
   });
-  const month = new Intl.DateTimeFormat(w.t2Locale, { month: 'short', timeZone: 'UTC' });
+  const month = new Intl.DateTimeFormat(ctx.language, { month: 'short', timeZone: 'UTC' });
   const days = makeActivity(content.seed, content.end);
   const first = days[0];
   const last = days[days.length - 1];
@@ -30,7 +30,7 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
   const total = days.reduce((sum, d) => sum + d.count, 0);
   const label = ctx.title ?? ctx.strings.sections.activity ?? '';
   return (
-    <Output ctx={ctx} kind="activity" command="git log --since=1.year --heatmap" quiet>
+    <Output ctx={ctx} command="git log --since=1.year --heatmap" quiet>
       <figure className="term2-heat">
         {/* Oldest to newest, left to right, in every language: a timeline axis, as in the shared graph. */}
         <div role="img" aria-label={fill(t.graph, { label })} className="term2-heat-grid" dir="ltr">
@@ -59,7 +59,7 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
         </div>
         <figcaption className="term-dim">
           {fill(t.contributionsTotal, {
-            count: total.toLocaleString(w.t2Locale),
+            count: total.toLocaleString(ctx.language),
             from: date.format(day(first.date)),
             to: date.format(day(last.date))
           })}

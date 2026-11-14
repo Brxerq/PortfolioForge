@@ -1,7 +1,6 @@
 // Small helpers for Terminal's Tier 2 layouts, on top of the theme's section kit (./kit.tsx).
 import type { ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
-import type { SectionKind } from '@portfolioforge/schema';
 import type { Words } from '@portfolioforge/themes/words/terminal';
 import { Head, Screen } from './kit';
 
@@ -18,13 +17,11 @@ export const external = (href: string | undefined) =>
  */
 export function Output({
   ctx,
-  kind,
   command,
   quiet,
   children
 }: {
   ctx: SectionContext;
-  kind: SectionKind;
   command: string;
   quiet?: boolean;
   children: ReactNode;
@@ -32,7 +29,7 @@ export function Output({
   const [cmd = '', ...args] = command.split(' ');
   return (
     <Screen className="term2">
-      <Head ctx={ctx} cmd={cmd} args={args.join(' ')} fallback={ctx.strings.sections[kind] ?? kind} quiet={quiet} />
+      <Head ctx={ctx} cmd={cmd} args={args.join(' ')} quiet={quiet} />
       {children}
     </Screen>
   );

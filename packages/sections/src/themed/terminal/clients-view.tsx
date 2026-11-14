@@ -1,37 +1,63 @@
 'use client';
 import { useState } from 'react';
-import { GLOBE_SIZE, useGlobe } from '@portfolioforge/themes/classic';
+import { earthMask } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ClientsContent } from '../../clients/schema';
 import { fill } from '../../fill';
 
 const deg = (lat: number, lon: number) => `${lat.toFixed(2)},${lon.toFixed(2)}`;
+/** The map: one character per 5 degrees of longitude and 10 of latitude, so a cell of mono type keeps it 2:1. */
+const COLS = 72;
+const ROWS = 18;
+const col = (lon: number) => Math.min(COLS - 1, Math.floor((lon + 180) / 5));
+const row = (lat: number) => Math.min(ROWS - 1, Math.floor((90 - lat) / 10));
+
+/** Land as true per cell, sampled at each cell's middle from the shared hand-drawn map. */
+function land(): boolean[][] {
+  const { data, width } = earthMask();
+  return Array.from({ length: ROWS }, (_, y) =>
+    Array.from({ length: COLS }, (_, x) => data[((y * 10 + 5) * width + x * 5 + 2) * 4]! > 0)
+  );
+}
 
 /**
- * `traceroute clients`: the shared dotted globe in a pane, then one hop per line from home. Picking a hop turns the
- * globe to it and shows its description, as the Classic list does.
+ * `traceroute clients`: a flat dotted map (land `·`, home and each place `@`), then one hop per line from home.
+ * Picking a hop lights its `@` and shows its description.
  */
-export function ClientsHops({ home, places, t }: ClientsContent & { t: SectionStrings }) {
-  const { canvas, aim } = useGlobe(home, places);
+export function ClientsHops({ home, places, t, label }: ClientsContent & { t: SectionStrings; label: string }) {
   const [active, setActive] = useState<number | null>(null);
-  const choose = (i: number | null) => {
-    setActive(i);
-    aim(i === null ? null : (places[i] ?? null));
-  };
   const chosen = active === null ? null : places[active];
+  const cell = (lat: number, lon: number) => `${row(lat)},${col(lon)}`;
+  const picked = chosen ? cell(chosen.lat, chosen.lon) : null;
+  const homeKey = cell(home.lat, home.lon);
+  const marked = new Set(places.map((p) => cell(p.lat, p.lon)));
+  const map = land();
 
   return (
     <div className="term2-hops">
-      <figure className="term2-pane">
-        <canvas
-          ref={canvas}
-          width={GLOBE_SIZE}
-          height={GLOBE_SIZE}
-          role="img"
-          aria-label={fill(places.length === 1 ? t.globeOne : t.globe, { count: places.length, home: home.label })}
-          className="term2-globe"
-          data-globe
-        />
+      <figure className="term2-map-box">
+        {/* West to east in every language, as a map is drawn. */}
+        <div role="img" aria-label={label} className="term2-map" dir="ltr">
+          {map.map((cells, y) => (
+            <div key={y}>
+              {cells.map((isLand, x) => {
+                const key = `${y},${x}`;
+                if (key === picked || key === homeKey || marked.has(key))
+                  return (
+                    <span
+                      key={x}
+                      className="term2-at"
+                      data-on={key === picked ? '' : undefined}
+                      data-home={key === homeKey ? '' : undefined}
+                    >
+                      @
+                    </span>
+                  );
+                return isLand ? '·' : ' ';
+              })}
+            </div>
+          ))}
+        </div>
         <figcaption className="term-dim" aria-live="polite">
           {chosen ? chosen.description : fill(t.basedIn, { home: home.label })}
         </figcaption>
@@ -55,18 +81,18 @@ export function ClientsHops({ home, places, t }: ClientsContent & { t: SectionSt
                 aria-pressed={active === i}
                 className="term2-row term2-hop"
                 onPointerEnter={(e) => {
-                  if (e.pointerType === 'mouse') choose(i);
+                  if (e.pointerType === 'mouse') setActive(i);
                 }}
                 onPointerLeave={(e) => {
-                  if (e.pointerType === 'mouse') choose(null);
+                  if (e.pointerType === 'mouse') setActive(null);
                 }}
                 // a mouse already chose this row on hover, so its click keeps it; a tap or a key toggles it
                 onClick={(e) =>
-                  choose(active === i && (e.nativeEvent as PointerEvent).pointerType !== 'mouse' ? null : i)
+                  setActive(active === i && (e.nativeEvent as PointerEvent).pointerType !== 'mouse' ? null : i)
                 }
               >
                 <bdi dir="ltr" className="term2-num" aria-hidden>
-                  {active === i ? '@' : i + 1}
+                  {i + 1}
                 </bdi>
                 <span>{place.name}</span>
                 <bdi dir="ltr" className="term-dim" aria-hidden>

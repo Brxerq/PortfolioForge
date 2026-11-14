@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { GalleryContent } from '../../gallery/schema';
@@ -18,7 +18,8 @@ export function GalleryListing({
   entries,
   t,
   previous,
-  next
+  next,
+  dir
 }: {
   title: string;
   layout: GalleryContent['layout'];
@@ -26,6 +27,7 @@ export function GalleryListing({
   t: SectionStrings;
   previous: string;
   next: string;
+  dir: 'ltr' | 'rtl';
 }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
   const [at, setAt] = useState(0);
@@ -34,18 +36,36 @@ export function GalleryListing({
 
   return (
     <>
-      <ul className="term2-gallery" data-layout={layout}>
+      <ul
+        className="term2-gallery"
+        data-layout={layout}
+        // A carousel is one stop for the keyboard: the arrow keys turn it (mirrored right to left), focus stays here.
+        {...(carousel && entries.length > 1
+          ? {
+              tabIndex: 0,
+              'aria-label': title,
+              onKeyDown: (e: KeyboardEvent) => {
+                const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+                if (!by) return;
+                e.preventDefault();
+                move(dir === 'rtl' ? -by : by);
+              }
+            }
+          : {})}
+      >
         {entries.map((item, index) => (
           // A carousel keeps every picture in the list (each is an item to edit) and shows the current one.
           <li key={index} data-pf-item={index} hidden={carousel && index !== at}>
             <button
               type="button"
-              className="term2-thumb"
+              className="term-dither term2-thumb"
               aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
               aria-haspopup="dialog"
               onClick={(event) => setOpen({ index, from: event.currentTarget })}
             >
               {item.thumb}
+              <span className="term-ink-a" aria-hidden />
+              <span className="term-ink-b" aria-hidden />
             </button>
             <p className="term2-small" aria-hidden>
               <bdi dir="ltr" className="term-dim">

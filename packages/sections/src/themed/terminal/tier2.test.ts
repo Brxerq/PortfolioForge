@@ -111,6 +111,17 @@ describe('Terminal Tier 2 layouts', () => {
     expect(section).not.toMatch(/class="[^"]*\b(ml|mr|pl|pr|left|right|text-left|text-right|border-l|border-r)-/);
   });
 
+  it('clients draws a flat dotted map with an @ for home and each place', () => {
+    const html = page('clients', 'en');
+    const map = html.slice(
+      html.indexOf('class="term2-map"'),
+      html.indexOf('</figure>', html.indexOf('class="term2-map"'))
+    );
+    expect(map).toContain('·');
+    // Lahore (home) and Berlin each get their own @.
+    expect(map.match(/class="term2-at"/g)).toHaveLength(2);
+  });
+
   it('uses logical properties only in tier2.css', () => {
     const css = readFileSync(join(import.meta.dirname, '../../../../themes/src/terminal/tier2.css'), 'utf8');
     expect(css).not.toMatch(/\b(margin|padding|border)-(left|right)\b|\b(left|right)\s*:|text-align:\s*(left|right)/);

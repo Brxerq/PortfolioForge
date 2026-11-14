@@ -146,31 +146,33 @@ html[data-theme='terminal'] .term2-quote::before {
   color: var(--link-color);
 }
 
-/* clients: the globe in a one-line box, then the hop list. */
+/* clients: the flat dotted map, then the hop list. The map's font fits its 72 columns to the column width. */
 html[data-theme='terminal'] .term2-hops {
   display: grid;
-  gap: 1lh 4ch;
+  gap: 1lh;
 }
-@media (min-width: 48rem) {
-  html[data-theme='terminal'] .term2-hops {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-  }
-}
-html[data-theme='terminal'] .term2-pane {
+html[data-theme='terminal'] .term2-map-box {
   display: grid;
-  justify-items: center;
   gap: 0.5lh;
-  max-width: 28ch;
-  padding: 1ch;
-  border: var(--border-width) solid var(--line);
-  text-align: center;
-  font-size: var(--step--1);
+  container-type: inline-size;
 }
-html[data-theme='terminal'] .term2-globe {
-  width: 12rem;
-  aspect-ratio: 1;
-  image-rendering: pixelated;
+html[data-theme='terminal'] .term2-map {
+  width: max-content;
+  font-size: min(var(--step-0), 2.3cqi);
+  line-height: 1.2;
+  white-space: pre;
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] .term2-at {
+  color: var(--link-color);
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term2-at[data-home] {
+  color: var(--foreground);
+}
+html[data-theme='terminal'] .term2-at[data-on] {
+  color: var(--accent-fg);
+  background: var(--accent);
 }
 html[data-theme='terminal'] .term2-hop {
   grid-template-columns: 3ch minmax(0, 1fr) auto;
@@ -233,23 +235,7 @@ html[data-theme='terminal'] .term2-key {
   color: var(--muted-foreground);
 }
 
-/* Pictures: a dithered two-tone look in the theme's colours; the lightbox shows the full colour picture. */
-html[data-theme='terminal'] .term2-dither {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: grayscale(1) contrast(1.6);
-  image-rendering: pixelated;
-  mix-blend-mode: luminosity;
-}
-/* Light mode: a printed grey on the paper, not a dark tint, so the picture stays readable. */
-html[data-theme='terminal']:not(.dark) .term2-dither {
-  filter: grayscale(1) contrast(1.15);
-  mix-blend-mode: multiply;
-}
-html[data-theme='terminal']:not(.dark) .term2-thumb {
-  background: var(--background);
-}
+/* Pictures use the kit's .term-dither two-ink look; the lightbox shows the full colour picture. */
 html[data-theme='terminal'] .term2-picture {
   max-width: 48ch;
   border: var(--border-width) solid var(--line);
@@ -281,7 +267,6 @@ html[data-theme='terminal'] .term2-thumb {
   width: 100%;
   padding: 0;
   border: var(--border-width) solid var(--line);
-  background: var(--accent);
   cursor: zoom-in;
 }
 html[data-theme='terminal'] .term2-gallery:not([data-layout='masonry']) .term2-thumb img {
@@ -297,4 +282,8 @@ html[data-theme='terminal'] .term2-pager {
 html[data-theme='terminal'] .term2-pager:dir(rtl) .term2-arrow {
   display: inline-block;
   transform: scaleX(-1);
+}
+html[data-theme='terminal'] .term2-gallery:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
 }

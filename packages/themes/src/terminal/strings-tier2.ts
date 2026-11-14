@@ -6,8 +6,6 @@ import type { ThemeWords } from '../theme-words';
  * Commands, flags and file names (`git log`, `curl -sI`, `.txt`) are code and stay as typed; these are the labels.
  */
 const en = {
-  /** The Intl locale for dates and month names, the page's language. */
-  t2Locale: 'en',
   t2From: 'From:',
   t2Remote: 'remote:',
   t2Name: 'NAME',
@@ -24,13 +22,13 @@ const en = {
   t2HeaderMeta: 'meta:',
   t2HeaderTags: 'x-tags:',
   t2KindApp: 'app',
-  t2KindModel: 'model'
+  t2KindModel: 'model',
+  t2Map: 'Dotted world map. An @ marks each of my {count} client places and {home}, my home.'
 };
 
 export const tier2: ThemeWords<typeof en> = {
   en,
   ur: {
-    t2Locale: 'ur',
     t2From: 'از:',
     t2Remote: 'ماخذ:',
     t2Name: 'نام',
@@ -47,10 +45,10 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderMeta: 'تفصیل:',
     t2HeaderTags: 'ٹیگ:',
     t2KindApp: 'ایپ',
-    t2KindModel: 'ماڈل'
+    t2KindModel: 'ماڈل',
+    t2Map: 'نقطوں والا عالمی نقشہ۔ @ میرے {count} کلائنٹ مقامات اور میرے گھر {home} کو دکھاتا ہے۔'
   },
   ar: {
-    t2Locale: 'ar',
     t2From: 'من:',
     t2Remote: 'المصدر:',
     t2Name: 'الاسم',
@@ -67,10 +65,10 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderMeta: 'تفاصيل:',
     t2HeaderTags: 'وسوم:',
     t2KindApp: 'تطبيق',
-    t2KindModel: 'نموذج'
+    t2KindModel: 'نموذج',
+    t2Map: 'خريطة عالم منقّطة. تشير @ إلى كل مكان من أماكن عملائي الـ {count} وإلى {home}، موطني.'
   },
   es: {
-    t2Locale: 'es',
     t2From: 'De:',
     t2Remote: 'fuente:',
     t2Name: 'NOMBRE',
@@ -87,10 +85,10 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderMeta: 'meta:',
     t2HeaderTags: 'etiquetas:',
     t2KindApp: 'app',
-    t2KindModel: 'modelo'
+    t2KindModel: 'modelo',
+    t2Map: 'Mapa del mundo de puntos. Una @ marca cada uno de mis {count} lugares de clientes y {home}, mi casa.'
   },
   fr: {
-    t2Locale: 'fr',
     t2From: 'De :',
     t2Remote: 'source :',
     t2Name: 'NOM',
@@ -107,10 +105,10 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderMeta: 'méta :',
     t2HeaderTags: 'tags :',
     t2KindApp: 'appli',
-    t2KindModel: 'modèle'
+    t2KindModel: 'modèle',
+    t2Map: 'Carte du monde en points. Un @ marque chacun de mes {count} lieux de clients et {home}, chez moi.'
   },
   de: {
-    t2Locale: 'de',
     t2From: 'Von:',
     t2Remote: 'Quelle:',
     t2Name: 'NAME',
@@ -127,10 +125,10 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderMeta: 'Info:',
     t2HeaderTags: 'Tags:',
     t2KindApp: 'App',
-    t2KindModel: 'Modell'
+    t2KindModel: 'Modell',
+    t2Map: 'Gepunktete Weltkarte. Ein @ markiert jeden meiner {count} Kundenorte und {home}, mein Zuhause.'
   },
   'zh-Hans': {
-    t2Locale: 'zh-Hans',
     t2From: '来自：',
     t2Remote: '来源：',
     t2Name: '名称',
@@ -147,10 +145,10 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderMeta: '说明：',
     t2HeaderTags: '标签：',
     t2KindApp: '应用',
-    t2KindModel: '模型'
+    t2KindModel: '模型',
+    t2Map: '点状世界地图。@ 标出我的 {count} 个客户所在地，以及我的家 {home}。'
   },
   'zh-Hant': {
-    t2Locale: 'zh-Hant',
     t2From: '來自：',
     t2Remote: '來源：',
     t2Name: '名稱',
@@ -167,6 +165,7 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderMeta: '說明：',
     t2HeaderTags: '標籤：',
     t2KindApp: '應用',
-    t2KindModel: '模型'
+    t2KindModel: '模型',
+    t2Map: '點狀世界地圖。@ 標出我的 {count} 個客戶所在地，以及我的家 {home}。'
   }
 };

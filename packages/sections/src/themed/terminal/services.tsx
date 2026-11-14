@@ -8,7 +8,7 @@ export default function TerminalServices({ content, ctx }: VariantProps<Services
   const w = wordsOf(ctx);
   const title = ctx.title ?? ctx.strings.sections.services ?? '';
   return (
-    <Output ctx={ctx} kind="services" command="man services">
+    <Output ctx={ctx} command="man services">
       <div aria-hidden>
         <p className="term2-man-h">
           <Key>{w.t2Name}</Key>

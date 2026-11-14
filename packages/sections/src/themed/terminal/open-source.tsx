@@ -13,7 +13,7 @@ export default function TerminalOpenSource({ content, ctx }: VariantProps<OpenSo
   const t = ctx.strings.section;
   const w = wordsOf(ctx);
   return (
-    <Output ctx={ctx} kind="open-source" command="gh repo list --source">
+    <Output ctx={ctx} command="gh repo list --source">
       <div className="term2-list-tight">
         <p className="term2-row term2-repo term2-head" aria-hidden>
           <Key>{w.t2Name}</Key>

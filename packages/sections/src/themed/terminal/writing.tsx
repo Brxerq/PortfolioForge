@@ -9,7 +9,7 @@ export default function TerminalWriting({ content, ctx }: VariantProps<WritingCo
     .map((post, index) => ({ post, index }))
     .sort((a, b) => b.post.date.localeCompare(a.post.date));
   return (
-    <Output ctx={ctx} kind="writing" command="ls -t posts/ | head">
+    <Output ctx={ctx} command="ls -t posts/ | head">
       <ul className="term2-list-tight">
         {posts.map(({ post, index }) => (
           <li key={index} data-pf-item={index} className="term2-row term2-post">
