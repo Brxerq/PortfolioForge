@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseConfig, STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
+import { parseConfig } from '@portfolioforge/schema';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../contrast';
 import { PLATE_GLYPHS } from './name-plate';
@@ -9,11 +9,9 @@ import { forge } from './theme';
 
 const read = (file: string) =>
   readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
-const classicCss = read('../classic/classic.css');
 // The @import of tier2.css is not a rule; the shared scope test in themes.test.ts reads tier2.css itself.
 const css = read('./forge.css').replace(/@import[^;]*;/g, '');
 const shell = read('./shell.tsx');
-const attr = (part: string) => `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 describe('the forge theme is shown as Midnight', () => {
   it('has the label Midnight and keeps the id forge', () => {
@@ -28,47 +26,44 @@ describe('the forge theme is shown as Midnight', () => {
   });
 });
 
-// Forge wears the shared section kit: Classic's part rules key on [data-classic], so its page carries it.
-describe('Forge draws every look.style option', () => {
-  it('its page carries the attribute the part rules key on', () => {
+// The shared part rules key on [data-classic], so the page carries it (style-parts.test.ts checks every option).
+describe('the Midnight shell', () => {
+  it('its root carries the attribute the part rules key on', () => {
     expect(shell).toMatch(/data-classic\s+data-forge/);
   });
-  for (const part of STYLE_PARTS) {
-    it.each(STYLE_OPTIONS[part].slice(1))(`${part}: %s`, (option) => {
-      expect(classicCss).toContain(`[${attr(part)}='${option}']`);
-    });
-  }
+  it('has no top bar: the sections are in the floating dock', () => {
+    expect(shell).not.toContain('<header');
+    expect(shell).toContain('className="forge-nav"');
+  });
 });
 
 describe('forge.css', () => {
-  // Every rule is scoped, so nothing reaches Classic or another theme.
-  it('scopes every rule to the theme', () => {
-    const selectors = css
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .split('}')
-      // A block inside @media has two openings: the media query, then its selector.
-      .flatMap((block) =>
-        block
-          .split('{')
-          .slice(0, -1)
-          .map((s) => s.trim())
-      )
-      .filter((s) => s && !s.startsWith('@') && !/^(from|to|\d+%)$/.test(s));
-    for (const selector of selectors)
-      // Commas inside :where() are not new selectors.
-      for (const part of selector.split(/,(?![^(]*\))/))
-        expect(part.trim(), selector).toMatch(/^html\[data-theme='forge'\]/);
+  it('keeps the Tier 2 file', () => {
+    expect(read('./forge.css')).toContain("@import './tier2.css';");
   });
-  it('plays the sparks only when the visitor allows motion', () => {
-    const [before, rest = ''] = css.split('@media (prefers-reduced-motion: no-preference) {');
-    const [block = '', after = ''] = rest.split('}\n}');
-    expect(block).toContain('animation: forge-sparks');
-    expect(before + after).not.toMatch(/animation:/);
+  // Every animation and transition needs both leaves: the system setting and look.motion.
+  it('plays motion only when the visitor and look.motion allow it', () => {
+    const src = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    let media = '';
+    const moving: { media: string; selector: string }[] = [];
+    for (const m of src.matchAll(/(@media[^{]*)\{|([^{}]+)\{([^{}]*)\}|\}/g)) {
+      if (m[1]) media = m[1];
+      else if (m[2] === undefined) media = '';
+      else if (/\b(animation|transition):/.test(m[3]!)) moving.push({ media, selector: m[2].trim() });
+    }
+    expect(moving.length).toBeGreaterThan(0);
+    for (const { media, selector } of moving) {
+      expect(media, selector).toContain('prefers-reduced-motion: no-preference');
+      expect(selector).toMatch(/data-motion='(lively|subtle)'|:not\(\[data-motion='none'\]\)/);
+    }
   });
   it('uses palette variables only', () => {
-    // Shadows and the film frame may use black; text and fills come from the palette.
-    const colours = css.replace(/rgb\(0 0 0 \/ [\d.]+\)/g, '').match(/#[0-9a-f]{3,8}\b/gi) ?? [];
+    // Shadows and the stage's edges may use black; text and fills come from the palette.
+    const colours = css.replace(/rgb\(0 0 0 \/ [\d.]+\)/g, '').match(/#[0-9a-f]{3,8}/gi) ?? [];
     expect(colours).toEqual([]);
+  });
+  it.each(['spotlight', 'sparks', 'nameplate'])('acts on look.themeOptions.forge.%s', (key) => {
+    expect(css).toContain(`[data-opt-${key}=`);
   });
 });
 
