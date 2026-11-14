@@ -1,0 +1,193 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { noSavedSite, open, showPane } from './helpers';
+
+// The AI helper's connect screen: Claude, Codex or an API key. All specs share one settings file, so every
+// test here answers /api/settings and /api/ai/models itself: nothing is written, no program runs, no network.
+
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+
+type Provider = {
+  id: string;
+  label: string;
+  kind: 'cli' | 'key';
+  fields: string[];
+  presets?: { label: string; baseUrl: string }[];
+  model: string;
+  baseUrl: string;
+  keyLast4: string;
+  hasKey: boolean;
+  canConnect?: boolean;
+  ready: boolean;
+  message?: string;
+};
+
+const PROVIDERS: Provider[] = [
+  { id: 'claude', label: 'Claude', kind: 'cli', fields: [], canConnect: true },
+  { id: 'codex', label: 'Codex', kind: 'cli', fields: [], canConnect: true },
+  { id: 'anthropic', label: 'Anthropic', kind: 'key', fields: ['key'] },
+  {
+    id: 'openai-compatible',
+    label: 'OpenAI-compatible API',
+    kind: 'key',
+    fields: ['baseUrl', 'key'],
+    presets: [{ label: 'Ollama (this computer)', baseUrl: 'http://localhost:11434/v1' }]
+  }
+].map((p) => ({ model: '', baseUrl: '', keyLast4: '', hasKey: false, ready: false, ...p }) as Provider);
+
+/**
+ * Answers /api/settings like the builder would, from memory. `connect` says how a Connect check ends.
+ * Returns every save the page sent.
+ */
+async function fakeSettings(page: Page, connect: { error?: string } = {}) {
+  let current = 'claude';
+  const list = PROVIDERS.map((p) => ({ ...p }));
+  const reply = () => {
+    const p = list.find((x) => x.id === current)!;
+    return {
+      provider: current,
+      model: p.model,
+      baseUrl: p.baseUrl,
+      keyLast4: p.keyLast4,
+      exportDir: '',
+      providers: list
+    };
+  };
+  const saves: Record<string, unknown>[] = [];
+  await page.route('**/api/settings', async (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: reply() });
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    saves.push(body);
+    if (typeof body.provider === 'string') current = body.provider;
+    const p = list.find((x) => x.id === current)!;
+    if (body.connect) {
+      if (connect.error) return route.fulfill({ status: 400, json: { error: connect.error } });
+      p.ready = true;
+    }
+    if (body.disconnect) Object.assign(p, { ready: false, hasKey: false, keyLast4: '' });
+    if (typeof body.model === 'string') p.model = body.model;
+    if (typeof body.baseUrl === 'string') p.baseUrl = body.baseUrl;
+    if (typeof body.key === 'string' && body.key) Object.assign(p, { hasKey: true, keyLast4: body.key.slice(-4) });
+    if (p.kind === 'key') p.ready = p.hasKey && !!p.model;
+    await route.fulfill({ json: reply() });
+  });
+  return saves;
+}
+
+/** Answers /api/ai/models with `answer` and records each ask. */
+async function fakeModels(page: Page, answer: { models?: string[]; error?: string; status?: number }) {
+  const asks: Record<string, unknown>[] = [];
+  await page.route('**/api/ai/models', async (route) => {
+    asks.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: answer.status ?? 200,
+      json: answer.error ? { error: answer.error } : { models: answer.models }
+    });
+  });
+  return asks;
+}
+
+async function openHelper(page: Page, isMobile: boolean) {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'AI helper' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'AI helper' })).toBeVisible();
+  return page.locator('.pf-ai-settings').first();
+}
+
+const axe = async (page: Page) =>
+  expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+
+test.beforeEach(({ page }) => noSavedSite(page));
+
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`Claude: not connected, and a Connect that fails says why; axe, ${colorScheme}`, async ({ page, isMobile }) => {
+    await page.emulateMedia({ colorScheme });
+    const saves = await fakeSettings(page, {
+      error: 'Claude is not signed in. Run claude in a terminal and sign in, then press Connect again.'
+    });
+    const ai = await openHelper(page, isMobile);
+    const choices = ai.getByRole('group', { name: 'Connect with' });
+    await expect(choices.getByRole('button', { name: 'Claude' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(choices.getByRole('button', { name: 'Codex' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(choices.getByRole('button', { name: 'API key' })).toBeVisible();
+    await expect(ai.getByText('Not connected: Claude')).toBeVisible();
+    await expect(ai.getByRole('button', { name: 'Disconnect' })).toHaveCount(0);
+    await axe(page);
+    // The error state: the check's own words.
+    await ai.getByRole('button', { name: 'Connect', exact: true }).click();
+    await expect(ai.getByRole('status')).toHaveText(/Claude is not signed in. Run claude in a terminal/);
+    expect(saves).toEqual([{ provider: 'claude', connect: true }]);
+    await expect(ai.getByText('Not connected: Claude')).toBeVisible();
+    await axe(page);
+  });
+
+test('Codex connects by keyboard, shows it is connected, and Disconnect takes it back', async ({ page, isMobile }) => {
+  const saves = await fakeSettings(page);
+  const ai = await openHelper(page, isMobile);
+  await ai.getByRole('button', { name: 'Codex' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(ai.getByText('Not connected: Codex')).toBeVisible();
+  await ai.getByRole('button', { name: 'Connect', exact: true }).press('Enter');
+  await expect(ai.getByText('Connected: Codex')).toBeVisible();
+  await expect(ai.getByRole('status')).toHaveText('Codex is connected.');
+  await axe(page);
+  await ai.getByRole('button', { name: 'Disconnect' }).click();
+  await expect(ai.getByText('Not connected: Codex')).toBeVisible();
+  expect(saves).toEqual([
+    { provider: 'codex' },
+    { provider: 'codex', connect: true },
+    { provider: 'codex', disconnect: true }
+  ]);
+});
+
+test('the model list comes from the provider; with none picked, the first is used', async ({ page, isMobile }) => {
+  const saves = await fakeSettings(page);
+  const asks = await fakeModels(page, { models: ['model-new', 'model-old'] });
+  const ai = await openHelper(page, isMobile);
+  await ai.getByRole('button', { name: 'API key' }).click();
+  await expect(ai.getByLabel('Provider')).toHaveValue('anthropic');
+  await ai.getByLabel('API key').fill('sk-test-0123456789abcdWXYZ');
+  await ai.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(ai.getByText('Connected: Anthropic')).toBeVisible();
+  // Nothing is fetched until the button is pressed.
+  expect(asks).toEqual([]);
+  await expect(ai.getByText('Model: none picked')).toBeVisible();
+  await ai.getByRole('button', { name: 'List models' }).click();
+  const model = ai.getByLabel('Model', { exact: true });
+  await expect(model).toHaveValue('model-new');
+  await expect(model.locator('option')).toHaveText(['model-new', 'model-old']);
+  await model.selectOption('model-old');
+  await expect(model).toHaveValue('model-old');
+  await ai.getByRole('button', { name: 'Refresh' }).click();
+  expect(asks).toEqual([{ provider: 'anthropic' }, { provider: 'anthropic', refresh: true }]);
+  expect(saves.slice(-2)).toEqual([
+    { provider: 'anthropic', model: 'model-new' },
+    { provider: 'anthropic', model: 'model-old' }
+  ]);
+  await axe(page);
+});
+
+test('a model list that fails shows why, and a field for a model id', async ({ page, isMobile }) => {
+  const saves = await fakeSettings(page);
+  await fakeModels(page, {
+    status: 502,
+    error: 'Nothing answers at localhost:11434. Start the model server on this computer, then try again.'
+  });
+  const ai = await openHelper(page, isMobile);
+  await ai.getByRole('button', { name: 'API key' }).click();
+  await ai.getByLabel('Provider').selectOption('openai-compatible');
+  await ai.getByLabel('Host').selectOption('http://localhost:11434/v1');
+  await expect(ai.getByLabel('Base URL')).toHaveValue('http://localhost:11434/v1');
+  await ai.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(ai.getByText('Connected: OpenAI-compatible API (localhost:11434)')).toBeVisible();
+  await ai.getByRole('button', { name: 'List models' }).click();
+  await expect(ai.getByRole('alert')).toHaveText(
+    /The model list could not be read. Nothing answers at localhost:11434/
+  );
+  await ai.getByLabel('Model id').fill('qwen3:8b');
+  await ai.getByRole('button', { name: 'Use this model' }).click();
+  await expect(ai.getByText('Model: qwen3:8b')).toBeVisible();
+  expect(saves.at(-1)).toEqual({ provider: 'openai-compatible', model: 'qwen3:8b' });
+  await axe(page);
+});
