@@ -91,7 +91,7 @@ export function profileReadme(config: PortfolioConfig): ExportFile[] {
     .slice(0, 8)
     .map((i) => ({ label: str(i.label), number: i.number as number, suffix: str(i.suffix) }));
   if (numbers.length) {
-    const title = stats.title || 'Stats';
+    const title = stats.title || 'In numbers';
     cards.push({ path: 'cards/stats.svg', content: statsCard(config, title, numbers) });
     alts.push(`${title}: ${numbers.map((n) => `${n.number}${n.suffix} ${n.label}`).join(', ')}`);
   }
@@ -124,8 +124,8 @@ export function profileReadme(config: PortfolioConfig): ExportFile[] {
   const projectLinks = work.flatMap((p) => (p.link ? [`- [${md(p.title)}](${p.link})`] : []));
 
   const blocks = [
+    // The headline is in the header card and its alt text, so it is not written twice.
     `# ${md(profile.name)}`,
-    clean(profile.headline) && md(profile.headline),
     siteUrl ? `[${image(0)}](${siteUrl})` : image(0),
     ...profile.bio.map(bio),
     links.join('\n'),

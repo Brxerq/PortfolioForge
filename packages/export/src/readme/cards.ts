@@ -38,7 +38,7 @@ export function cardPalette(config: PortfolioConfig): Palette {
 export function clean(s: string, trim = true): string {
   const line = s
     // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
     .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
     .replace(/\s+/g, ' ');
   return trim ? line.trim() : line;
@@ -159,13 +159,11 @@ export function skillsCard(config: PortfolioConfig, title: string, names: string
         .map(
           (c) =>
             `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${CHIP.height}" rx="${CHIP.height / 2}"${paint('chip')}/>` +
-            `<text x="${c.x + CHIP.pad}" y="${c.y + 18.5}" font-size="${CHIP.size}"${paint('fg')}>${xml(c.label)}</text>`
+            `<text x="${c.x + c.w / 2}" y="${c.y + 18.5}" font-size="${CHIP.size}" text-anchor="middle"${paint('fg')}>${xml(c.label)}</text>`
         )
         .join('')
   });
 }
-
-const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 export function statsCard(
   config: PortfolioConfig,
@@ -174,7 +172,11 @@ export function statsCard(
 ): string {
   const cols = Math.min(4, items.length);
   const cell = (WIDTH - 2 * PAD) / cols;
-  const shown = items.map((i) => ({ value: NUMBER.format(i.number) + clean(i.suffix ?? ''), label: clean(i.label) }));
+  // The number as the site writes it (stats/count-up.tsx); a long one gets smaller type, never cut.
+  const shown = items.map((i) => {
+    const value = String(i.number) + clean(i.suffix ?? '');
+    return { value, label: clean(i.label), size: Math.min(30, Math.floor((cell - 16) / (textWidth(value, 1) * 1.07))) };
+  });
   return svg(config, {
     label: cut(`${title}: ${shown.map((s) => `${s.value} ${s.label}`).join(', ')}`),
     height: 72 + Math.ceil(items.length / cols) * 76 + 8,
@@ -185,7 +187,7 @@ export function statsCard(
           const x = PAD + (i % cols) * cell;
           const y = 72 + Math.floor(i / cols) * 76;
           return (
-            `<text x="${x}" y="${y + 32}" font-size="30" font-weight="700"${paint('ln')}>${xml(fit(s.value, cell - 16, 30, true))}</text>` +
+            `<text x="${x}" y="${y + 32}" font-size="${s.size}" font-weight="700"${paint('ln')}>${xml(s.value)}</text>` +
             `<text x="${x}" y="${y + 56}" font-size="13"${paint('mu')}>${xml(fit(s.label, cell - 16, 13))}</text>`
           );
         })
@@ -214,7 +216,7 @@ export function projectsCard(
           const y = PROJECTS.top + i * PROJECTS.row;
           const name = fit(p.title, line * 0.6, 15, true);
           const role = clean(p.role);
-          const roleText = role ? fit(` · ${role}`, line - textWidth(name, 15) * 1.07, 13) : '';
+          const roleText = role ? fit(`· ${role}`, line - textWidth(name, 15) * 1.07 - 8, 13) : '';
           const skills = p.skills
             .map((s) => clean(s))
             .filter(Boolean)
@@ -222,7 +224,7 @@ export function projectsCard(
           return (
             (i ? `<rect x="${PAD}" y="${y - 2}" width="${line}" height="1"${paint('rule')}/>` : '') +
             `<text x="${PAD}" y="${y + 20}" font-size="15"><tspan font-weight="700"${paint('fg')}>${xml(name)}</tspan>` +
-            (roleText ? `<tspan font-size="13"${paint('mu')}>${xml(roleText)}</tspan>` : '') +
+            (roleText ? `<tspan dx="8" font-size="13"${paint('mu')}>${xml(roleText)}</tspan>` : '') +
             `</text>` +
             (p.description
               ? `<text x="${PAD}" y="${y + 42}" font-size="13"${paint('mu')}>${xml(fit(p.description, line, 13))}</text>`

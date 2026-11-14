@@ -152,6 +152,20 @@ describe('profileReadme', () => {
     for (const card of cards) checkSafe(card.content);
     expect(cards[0]!.content).toContain('Hassaan &lt;script&gt;&amp;&quot;&apos;');
     expect(cards[0]!.content).not.toContain('\u0001');
+    // Characters XML 1.0 forbids: a non-character and a lone surrogate would break the whole image.
+    c.profile.name = `Hassaan${String.fromCharCode(0xfffe)}${String.fromCharCode(0xd800)}x`;
+    const again = profileReadme(c);
+    for (const f of again) expect(f.content).not.toMatch(/[\uFFFE\uD800]/);
+    expect(again[1]!.content).toContain('<title>Hassaanx: ');
+  });
+
+  it('keeps a long number whole and puts a space before the role', () => {
+    const c = full();
+    c.sections[1]!.content = { items: [1, 2, 3, 4].map(() => ({ label: 'Lines', number: 1e9, suffix: 'thousand' })) };
+    const [, , , stats, projects] = profileReadme(c);
+    expect(stats!.content).toContain('>1000000000thousand</text>');
+    expect(projects!.content).toContain('<tspan dx="8" font-size="13" class="mu"');
+    expect(projects!.content).toContain('>· Lead developer at Acme Labs</tspan>');
   });
 
   it('gives fewer cards, not broken ones, when sections are off or empty', () => {
@@ -188,8 +202,16 @@ describe('profileReadme', () => {
     c.look.mode = 'system';
     const looks: PortfolioConfig['look'][] = [
       ...Object.values(themes).flatMap((t) => t.palettes.map((p) => ({ ...c.look, theme: t.id, palette: p.id }))),
-      { ...c.look, palette: { kind: 'custom', base: '#2d6a4f', accent: '#e76f51' } },
-      { ...c.look, palette: { kind: 'custom', base: '#ffff00', accent: '#ffffff' } }
+      ...Object.values(themes).flatMap((t) =>
+        [
+          ['#2d6a4f', '#e76f51'],
+          ['#ffff00', '#ffffff']
+        ].map(([base, accent]) => ({
+          ...c.look,
+          theme: t.id,
+          palette: { kind: 'custom' as const, base: base!, accent: accent! }
+        }))
+      )
     ];
     for (const look of looks) {
       for (const mode of ['light', 'dark', 'system'] as const) {
