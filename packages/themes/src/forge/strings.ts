@@ -2,8 +2,8 @@ import type { ThemeWords } from '../theme-words';
 
 /**
  * Midnight's own fixed words, in English. Add a key here and the same key in every language below (the type and
- * `themes.test.ts` check it). The shell reads them as `ShellProps.words`, a layout as `ctx.words`, both already in
- * the page's language: `const w = props.words as Words`.
+ * `theme-words.test.ts` check it). The shell reads them as `ShellProps.words`, a layout as `ctx.words`, both already
+ * in the page's language: `props.words as Words`. A layout imports the type from `@portfolioforge/themes/words/forge`.
  */
 const en = {};
 
