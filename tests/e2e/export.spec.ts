@@ -1,0 +1,135 @@
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { noSavedSite, open } from './helpers';
+
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+const DIR = 'C:\\Users\\demo\\portfolio-export';
+
+/** Settings with an export folder. Never the shared settings file. */
+const settings = (page: Page) => {
+  const p = { id: 'fake', label: 'Fake provider (tests)', kind: 'cli', fields: [], model: 'fake-1', ready: true };
+  return page.route('**/api/settings', (route) =>
+    route.fulfill({
+      json: {
+        provider: p.id,
+        model: p.model,
+        baseUrl: '',
+        keyLast4: '',
+        exportDir: DIR,
+        providers: [{ ...p, baseUrl: '', keyLast4: '', hasKey: false }]
+      }
+    })
+  );
+};
+
+/** Answers the save without writing the shared site folder, and keeps the order of calls. */
+async function stubs(page: Page, folder: { problem?: string } = {}, post?: (what: string) => object) {
+  const calls: string[] = [];
+  await page.route('**/api/site', async (route) => {
+    if (route.request().method() !== 'PUT') return route.fulfill({ status: 404, json: { error: 'none' } });
+    calls.push('save');
+    return route.fulfill({ json: { config: route.request().postDataJSON() } });
+  });
+  await page.route('**/api/export', (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { dir: DIR, ...folder } });
+    const what = (route.request().postDataJSON() as { what: string }).what;
+    calls.push(what);
+    return post ? route.fulfill(post(what)) : route.continue();
+  });
+  return calls;
+}
+
+async function openExport(page: Page) {
+  await open(page);
+  await page.locator('.pf-bar').getByRole('button', { name: 'Export', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Export' });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test.beforeEach(async ({ page }) => {
+  await noSavedSite(page);
+  await settings(page);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the Export dialog shows the folder and its buttons, and passes axe, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await stubs(page);
+    const dialog = await openExport(page);
+    await expect(dialog.getByLabel('Export folder')).toHaveValue(DIR);
+    await expect(dialog.getByText('No web address in Site')).toBeVisible();
+    for (const name of ['Export', 'Download zip', 'GitHub README'])
+      await expect(dialog.getByRole('button', { name, exact: true })).toBeEnabled();
+    const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+}
+
+test('Export saves to the site first, then exports, and says where; Escape closes it after', async ({ page }) => {
+  const calls = await stubs(page, {}, (what) => ({
+    json: { dir: what === 'readme' ? `${DIR}\\github-profile` : DIR, files: 9 }
+  }));
+  const dialog = await openExport(page);
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  await expect(dialog.getByRole('status')).toHaveText(`Exported to ${DIR}. DEPLOY.md in it says how to put it online.`);
+  await dialog.getByRole('button', { name: 'GitHub README' }).click();
+  await expect(dialog.getByRole('status')).toContainText(`GitHub README written to ${DIR}\\github-profile.`);
+  expect(calls).toEqual(['save', 'site', 'save', 'readme']);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('Download zip gives portfolio-site.zip', async ({ page }) => {
+  await stubs(page, {}, () => ({
+    body: Buffer.from('PK\u0005\u0006' + '\0'.repeat(18), 'binary'),
+    contentType: 'application/zip'
+  }));
+  const dialog = await openExport(page);
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download zip' }).click();
+  expect((await download).suggestedFilename()).toBe('portfolio-site.zip');
+  await expect(dialog.getByRole('status')).toContainText('Zip downloaded.');
+});
+
+test('a refused folder shows why, and Export and GitHub README stay off', async ({ page }) => {
+  const problem = `Export cannot write to ${DIR}: it is not empty and holds no earlier export (no .portfolioforge-export file). Pick an empty folder.`;
+  await stubs(page, { problem });
+  const dialog = await openExport(page);
+  await expect(dialog.getByText(problem)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'GitHub README' })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Download zip' })).toBeEnabled();
+  const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test('a typed folder is used only once saved', async ({ page }) => {
+  await stubs(page);
+  const dialog = await openExport(page);
+  const exportButton = dialog.getByRole('button', { name: 'Export', exact: true });
+  await expect(exportButton).toBeEnabled();
+  await dialog.getByLabel('Export folder').fill('D:\\elsewhere');
+  await expect(exportButton).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'GitHub README' })).toBeDisabled();
+  await expect(dialog.getByText('Press Save folder to export there.')).toBeVisible();
+  await dialog.getByLabel('Export folder').fill(DIR);
+  await expect(exportButton).toBeEnabled();
+});
+
+test('the real route refuses a folder in the repo, and the site build while PF_SITE_DIR is set', async ({ page }) => {
+  // The save and the export reach the builder: its site folder is the scratch PF_SITE_DIR, and its export
+  // folder (test-results/export) is inside the repo but not in export/, so the real folder rule refuses it.
+  await stubs(page);
+  await page.route('**/api/site', (route) =>
+    route.request().method() === 'PUT' ? route.continue() : route.fulfill({ status: 404, json: { error: 'none' } })
+  );
+  const dialog = await openExport(page);
+  const status = dialog.getByRole('status');
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  await expect(status).toContainText('it is inside the PortfolioForge repo');
+  await expect(status).toHaveAttribute('data-ok', 'false');
+  // A zip needs no folder, so it reaches the build, which is refused.
+  await dialog.getByRole('button', { name: 'Download zip' }).click();
+  await expect(status).toContainText('Export is off while PF_SITE_DIR is set');
+});
