@@ -1,10 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { open, preview, showPane } from './helpers';
+import { noSavedSite, open, preview, showPane } from './helpers';
 
 // Hero games as tabs: the visitor switches games live. A mouse gets key caps in the bar and no touch buttons;
 // a touch screen (the phone project: Pixel 7, a coarse pointer) gets the touch buttons and a touch hint.
 // Sizes are read inside the preview frame (CSS pixels): the builder scales the desktop preview down.
+
+// Every spec shares one scratch site folder: start from the demo, as if nothing was saved.
+test.beforeEach(({ page }) => noSavedSite(page));
 
 /** Picks `game` in "Game" and ticks `tabs` under "Games as tabs", then shows the preview. */
 async function pick(page: Page, isMobile: boolean, game: string, tabs: string[]) {
