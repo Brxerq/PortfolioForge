@@ -30,8 +30,7 @@ export const projects: Check = {
               id: `project-link:${s.id}:${j}`,
               message: `Add a link to "${name}".`,
               weight: 1,
-              path: `${at}.link`,
-              skill: 'tighten-projects'
+              path: `${at}.link`
             });
           return out;
         });

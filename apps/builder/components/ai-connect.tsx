@@ -394,6 +394,8 @@ function ModelPick({ provider }: { provider: PublicProvider }) {
  * One request at a time, started by a button, with Cancel. `run` gets the `ask` that sends to the provider
  * the screen names, and returns the proposal, or nothing when it failed (the error shows) or was cancelled.
  */
+type Sent<T> = { ok: true; proposal: T } | Exclude<Proposed, { ok: true }>;
+
 export function useSend() {
   const { settings } = useAiSettings();
   const [busy, setBusy] = useState(false);
@@ -401,15 +403,25 @@ export function useSend() {
   const running = useRef<AbortController | null>(null);
   // Leaving the screen stops the request too: nobody is there to read the reply.
   useEffect(() => () => running.current?.abort(), []);
-  const run = async (work: (ask: Ask, signal: AbortSignal) => Promise<Proposed>): Promise<Proposal | undefined> => {
+  /** `T` is what a success carries in `proposal`: a proposal unless the caller says otherwise. */
+  const run = async <T = Proposal,>(
+    work: (ask: Ask, signal: AbortSignal) => Promise<Sent<T>>
+  ): Promise<T | undefined> => {
     if (!settings || running.current) return undefined;
     const control = new AbortController();
     running.current = control;
     setBusy(true);
     setError('');
-    const r = await work(askServer(settings), control.signal);
-    running.current = null;
-    setBusy(false);
+    let r: Sent<T>;
+    try {
+      r = await work(askServer(settings), control.signal);
+    } catch (e) {
+      // A throw must not leave the request marked as running: every later send would be refused.
+      r = { ok: false, message: e instanceof Error ? e.message : 'The request failed.' };
+    } finally {
+      running.current = null;
+      setBusy(false);
+    }
     if (r.ok) return r.proposal;
     if (!r.cancelled && !control.signal.aborted) setError(r.message);
     return undefined;
