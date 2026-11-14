@@ -79,6 +79,7 @@ export const en = {
   design: {
     title: 'Design',
     visitorThemes: 'Visitors can also switch to',
+    visitorThemesLimit: 'Up to 3 themes.',
     themeName: '{theme} theme',
     presets: 'Ready-made looks',
     colours: 'Colours',

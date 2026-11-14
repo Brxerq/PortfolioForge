@@ -78,6 +78,7 @@ export const ur: Messages = {
   design: {
     title: 'ڈیزائن',
     visitorThemes: 'آنے والے یہ بھی چن سکتے ہیں',
+    visitorThemesLimit: 'زیادہ سے زیادہ 3 تھیمز۔',
     themeName: '{theme} تھیم',
     presets: 'تیار انداز',
     colours: 'رنگ',

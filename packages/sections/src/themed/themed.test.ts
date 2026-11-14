@@ -30,6 +30,17 @@ describe('theme layouts (themed/<theme>/)', () => {
       expect(Object.keys(registry[kind]!.variants), `${theme} ${kind}`).toContain(variant);
   });
 
+  // A section keeps its variant across themes, and the builder's Layout list and the AI read the theme's ids, so a
+  // theme that maps a kind maps every variant id of it (one component may serve several).
+  it("a theme that maps a kind maps every one of the kind's variant ids", () => {
+    for (const [theme, map] of Object.entries(themed))
+      for (const [kind, layouts] of Object.entries(map ?? {}))
+        if (Object.keys(layouts ?? {}).length)
+          expect(Object.keys(layouts!).sort(), `${theme} ${kind}`).toEqual(
+            Object.keys(registry[kind as SectionKind]!.variants).sort()
+          );
+  });
+
   it("no layout is one of Classic's components, and no two themes share one", () => {
     const classic = new Set(Object.values(registry).flatMap((d) => Object.values(d!.variants).map((v) => v.Component)));
     const owner = new Map<unknown, ThemeId>();

@@ -76,6 +76,7 @@ export const zhHant: Messages = {
   design: {
     title: '設計',
     visitorThemes: '訪客也可切換為',
+    visitorThemesLimit: '最多 3 個主題。',
     themeName: '{theme} 主題',
     presets: '現成外觀',
     colours: '色彩',

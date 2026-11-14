@@ -89,6 +89,7 @@ export function DesignForm({ config, store }: Props) {
         }}
       />
       <FieldGroup legend={m.visitorThemes}>
+        <p className="pf-field-hint">{m.visitorThemesLimit}</p>
         {Object.values(themes)
           .filter((t) => t.id !== theme.id)
           .map((t) => (
@@ -96,6 +97,8 @@ export function DesignForm({ config, store }: Props) {
               key={t.id}
               label={fill(m.themeName, { theme: t.label })}
               checked={look.visitorThemes?.includes(t.id) ?? false}
+              // look.visitorThemes takes 3 at most.
+              disabled={!look.visitorThemes?.includes(t.id) && (look.visitorThemes?.length ?? 0) >= 3}
               onChange={(on) =>
                 store.change('look:visitorThemes', (c) => {
                   const { visitorThemes = [], ...rest } = c.look;
@@ -407,12 +410,16 @@ function ThemeOptionsGroup({ config, store }: Props) {
               onChange={(v) => set(key, v)}
             />
           );
+        const text = (config.look.themeOptions?.[id] as Record<string, string> | undefined)?.[key] ?? '';
+        const bad =
+          text !== '' && !(field as { safeParse: (v: string) => { success: boolean } }).safeParse(text).success;
         return (
           <TextField
             key={key}
             label={labelFor(key)}
-            value={(config.look.themeOptions?.[id] as Record<string, string> | undefined)?.[key] ?? ''}
-            hint={hints.prompt}
+            value={text}
+            hint={bad ? undefined : hints.prompt}
+            error={bad ? hints.prompt : undefined}
             onChange={(v) => set(key, v.trim())}
           />
         );

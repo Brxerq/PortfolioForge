@@ -76,6 +76,7 @@ export const zhHans: Messages = {
   design: {
     title: '设计',
     visitorThemes: '访客还可以切换到',
+    visitorThemesLimit: '最多 3 个主题。',
     themeName: '{theme} 主题',
     presets: '现成外观',
     colours: '颜色',

@@ -76,6 +76,7 @@ export const ar: Messages = {
   design: {
     title: 'التصميم',
     visitorThemes: 'يمكن للزوار أيضًا التبديل إلى',
+    visitorThemesLimit: 'حتى 3 سمات.',
     themeName: 'سمة {theme}',
     presets: 'مظاهر جاهزة',
     colours: 'الألوان',

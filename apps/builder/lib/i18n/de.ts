@@ -79,6 +79,7 @@ export const de: Messages = {
   design: {
     title: 'Design',
     visitorThemes: 'Besucher können auch wechseln zu',
+    visitorThemesLimit: 'Bis zu 3 Themes.',
     themeName: 'Theme {theme}',
     presets: 'Fertige Looks',
     colours: 'Farben',

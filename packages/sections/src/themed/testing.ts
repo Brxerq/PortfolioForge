@@ -56,8 +56,9 @@ export function renderSection(
   return { page, start, section: page.slice(start, end < 0 ? undefined : end) };
 }
 
+// Unique: a layout may mark one item twice (Classic's testimonials and writing do).
 const items = (html: string) =>
-  [...html.matchAll(/data-pf-item="(\d+)"/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+  [...new Set([...html.matchAll(/data-pf-item="(\d+)"/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
 const slots = (html: string) => new Set([...html.matchAll(/data-slot="([a-z-]+)"/g)].map((m) => m[1]));
 const hasClass = (html: string, name: string) => new RegExp(`class="[^"]*\\b${name}\\b`).test(html);
 
