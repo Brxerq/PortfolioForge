@@ -11,25 +11,36 @@ const demoQuotes = new Set(
 );
 const has = (text: string, name: string) => text.toLowerCase().includes(name.trim().toLowerCase());
 
-/** The first text under `value` that names one of `names`, with its path and the names it has. */
-function namedIn(value: unknown, path: string, names: string[]): { path: string; names: string[] } | null {
+// Text only the demo has: its company names as whole words, and its sentences as they are. Not the demo
+// person's first name, which a real person can have, and not "Northwind", a name real companies use.
+const demoNames = demoCompanies.filter((c) => c !== 'Northwind');
+const nameRes = demoNames.map((n) => [n, new RegExp(`(?<![\\p{L}\\p{N}])${n}(?![\\p{L}\\p{N}])`, 'u')] as const);
+const strings = (v: unknown): string[] =>
+  typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : Object.values(record(v) ?? {}).flatMap(strings);
+/** A demo sentence: words that end with a full stop, or a long line. A short title like "Founder" is not one. */
+const demoSentences = new Set(
+  strings([demoProfile.bio, demoConfig.sections.map((s) => s.content)]).filter(
+    (t) => t.includes(' ') && (/[.!?]$/.test(t.trim()) || t.length >= 40)
+  )
+);
+
+/** The first text under `value` that is a demo sentence or names a demo company, with its path and the names. */
+function sampleIn(value: unknown, path: string): { path: string; names: string[] } | null {
   if (typeof value === 'string') {
-    const found = names.filter((n) => value.includes(n));
-    return found.length ? { path, names: found } : null;
+    const names = nameRes.filter(([, re]) => re.test(value)).map(([n]) => n);
+    return names.length || demoSentences.has(value) ? { path, names } : null;
   }
-  if (Array.isArray(value)) {
-    for (const [i, v] of value.entries()) {
-      const hit = namedIn(v, `${path}[${i}]`, names);
-      if (hit) return hit;
-    }
-    return null;
-  }
-  for (const [k, v] of Object.entries(record(value) ?? {})) {
-    const hit = namedIn(v, `${path}.${k}`, names);
+  const entries = Array.isArray(value)
+    ? value.map((v, i) => [`${path}[${i}]`, v] as const)
+    : Object.entries(record(value) ?? {}).map(([k, v]) => [`${path}.${k}`, v] as const);
+  for (const [at, v] of entries) {
+    const hit = sampleIn(v, at);
     if (hit) return hit;
   }
   return null;
 }
+const sample = (hit: { names: string[] }) =>
+  hit.names.length ? `Replace the sample text: it names ${hit.names.join(', ')}.` : 'Replace the sample text.';
 
 /** Text from the demo person that is still on the page of someone else, as after "Fill from my CV". Listed, not deleted. */
 export const demoContent: Check = {
@@ -37,13 +48,25 @@ export const demoContent: Check = {
   category: 'content',
   run: (config) => {
     const { profile, site } = config;
-    if (!profile.name.trim() || profile.name.trim() === demoProfile.name) return [];
     const out: Suggestion[] = [];
-    // The sample person's name, and the sample companies, anywhere on the page.
-    const names = [...demoCompanies, ...(has(profile.name, demoProfile.name) ? [] : [demoProfile.name])];
-    const sample = (hit: { names: string[] }) => `Replace the sample text: it names ${hit.names.join(', ')}.`;
-    const bio = namedIn(profile.bio, 'profile.bio', names);
+    const demoPerson = !profile.name.trim() || profile.name.trim() === demoProfile.name;
+    // Sample text is listed whoever the person is: the name says nothing about the rest of the page.
+    const bio = sampleIn(profile.bio, 'profile.bio');
     if (bio) out.push({ id: 'demo-bio', message: sample(bio), weight: 3, path: bio.path });
+    for (const { s, i } of visibleSections(config)) {
+      // Sample testimonials are listed below on their own.
+      const quotes = record(s.content)?.items;
+      if (
+        !demoPerson &&
+        s.kind === 'testimonials' &&
+        Array.isArray(quotes) &&
+        quotes.some((t) => demoQuotes.has(record(t)?.quote as string))
+      )
+        continue;
+      const hit = sampleIn(s.content, `sections[${i}].content`);
+      if (hit) out.push({ id: `demo-names:${s.id}`, message: sample(hit), weight: 3, path: hit.path });
+    }
+    if (demoPerson) return out;
     if (!has(site.title, profile.name))
       out.push({ id: 'demo-site-title', message: 'Put your name in the site title.', weight: 2, path: 'site.title' });
     // A description without the name is often the person's own (the CV fill writes it from the bio): only the
@@ -83,11 +106,6 @@ export const demoContent: Check = {
           weight: 3,
           path: `sections[${i}].content.items`
         });
-      // Testimonials are listed above when their quotes are the sample ones.
-      const named = out.some((o) => o.id === `demo-testimonials:${s.id}`)
-        ? null
-        : namedIn(s.content, `sections[${i}].content`, names);
-      if (named) out.push({ id: `demo-names:${s.id}`, message: sample(named), weight: 3, path: named.path });
       // The hero's buttons, such as "Email me", can still go to the sample address.
       const ctas = content?.ctas;
       if (s.kind === 'hero' && Array.isArray(ctas) && ctas.some((c) => demoLinks.has(record(c)?.href as string)))
