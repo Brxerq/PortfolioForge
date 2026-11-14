@@ -114,6 +114,13 @@ Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache w
 - The mode switch has a "Theme default" choice that clears `look.style.modeSwitch`.
 - Gates on `run/next` at `34ce3a3`: all 8 pass (unit 1907 passed, 3 skipped; e2e 316 passed, 8 skipped, 0 failed).
   `check:demo-data` skipped its denylist part: there is no `.private-denylist.txt`.
+- Wave 3 review fixes (worker J): a failed site build shows its last log lines again; a keyboard-focused Forge or
+  Terminal nav link is scrolled into view; the hero form's type comes from the hero schema by a type-only relative
+  import (`packages/sections/src/hero/schema`), and its limits from the schema.
+- Left as known risks: `ownText` guesses whether a message is the builder's own by its first 6 characters, so a
+  few short-headed messages may be marked English (better: mark English at the source); Score reads a problem's
+  detail back out of its id; two AI changes with the same label (such as two section titles) look the same, the path
+  is only in a `title`.
 - Wave 3 checks: axe 0 WCAG A/AA violations in the builder (en, ar) and the preview (3 themes, light and dark). The
   walk-through found 7 problems, none blocking; the a11y pass found 8. Workers G, H, I fixed them (merged).
 - Still English in other languages: AI prompts, server errors, DEPLOY.md and README in the export, section kind and
