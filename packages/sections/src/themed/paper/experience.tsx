@@ -8,7 +8,7 @@ import { CvTable } from './experience-table';
 export default function Cv({ content, ctx }: VariantProps<ExperienceContent>) {
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title="Experience" />
+      <PaperHeading ctx={ctx} kind="experience" />
       <CvTable
         id={ctx.headingId.replace(/-title$/, '')}
         t={ctx.strings.section}

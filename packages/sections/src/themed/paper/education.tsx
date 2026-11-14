@@ -10,7 +10,7 @@ export default function Ruled({ content, ctx }: VariantProps<EducationContent>) 
   const t = ctx.strings.section;
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title="Education" />
+      <PaperHeading ctx={ctx} kind="education" />
       {content.items.length ? (
         <div className="pp-cv">
           {content.items.map((item, index) => (

@@ -6,7 +6,7 @@ import { PaperHeading, PaperPanel } from './kit';
 export default function Figures({ content, ctx }: VariantProps<StatsContent>) {
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title="In numbers" />
+      <PaperHeading ctx={ctx} kind="stats" />
       <dl className="pp-figures">
         {content.items.map((stat, index) => (
           // The label comes first for a screen reader and sits under the figure on screen.

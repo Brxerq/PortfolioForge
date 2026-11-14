@@ -8,7 +8,7 @@ export default function BookIndex({ content, ctx }: VariantProps<SkillsContent>)
   for (const item of content.items) groups.set(item.group, [...(groups.get(item.group) ?? []), item.name]);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title="Skills" />
+      <PaperHeading ctx={ctx} kind="skills" />
       <div className="pp-index">
         {[...groups].map(([group, names]) => (
           <div key={group} data-pf-item={content.items.findIndex((item) => item.group === group)} className="pp-entry">

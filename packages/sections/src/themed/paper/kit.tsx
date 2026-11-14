@@ -1,6 +1,7 @@
 // The pieces every Paper layout shares (both tiers). Their look is in packages/themes/src/paper/paper.css.
 import type { ComponentProps } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
+import type { SectionKind } from '@portfolioforge/schema';
 import { cn } from '@portfolioforge/themes/classic';
 import type { Words } from '@portfolioforge/themes/words/paper';
 
@@ -16,11 +17,11 @@ export function PaperPanel({ className, ...props }: ComponentProps<'div'>) {
  * A section heading: its number (01, 02 in page order, a CSS counter so it matches the contents row) above the
  * person's title in the serif. The title links to its own section.
  */
-export function PaperHeading({ ctx, title }: { ctx: SectionContext; title: string }) {
+export function PaperHeading({ ctx, kind }: { ctx: SectionContext; kind: SectionKind }) {
   return (
     <header className="pp-head">
       <h2 id={ctx.headingId} data-slot="panel-title">
-        <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>{ctx.title ?? title}</a>
+        <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>{ctx.title ?? ctx.strings.sections[kind]}</a>
       </h2>
     </header>
   );

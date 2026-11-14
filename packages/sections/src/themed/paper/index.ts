@@ -4,7 +4,7 @@ import About from './about';
 import Contact from './contact';
 import Education from './education';
 import Experience from './experience';
-import { CoverAfter, CoverCentred, CoverFirst } from './hero';
+import { CoverAfter, CoverCentred, CoverFirst, CoverInset } from './hero';
 import Projects from './projects';
 import Skills from './skills';
 import Socials from './socials';
@@ -20,7 +20,7 @@ export const paper: ThemedLayouts = {
     centered: { label: 'Cover, centred', Component: CoverCentred },
     split: { label: 'Cover, portrait after', Component: CoverAfter },
     editorial: { label: 'Cover, portrait first', Component: CoverFirst },
-    classic: { label: 'Cover', Component: CoverAfter }
+    classic: { label: 'Cover, portrait inset', Component: CoverInset }
   },
   about: { classic: { label: 'Editor’s letter', Component: About } },
   socials: { classic: { label: 'Find me line', Component: Socials } },

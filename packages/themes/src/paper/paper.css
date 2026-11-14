@@ -90,6 +90,8 @@ html[data-theme='paper'] [data-paper] .pp-sheet {
   margin-inline: auto;
   padding-inline: 1rem;
   background: var(--background);
+  /* Classic's panel rails run 200vw wide: keep them on the sheet. */
+  overflow-x: clip;
 }
 @media (min-width: 48rem) {
   html[data-theme='paper'] [data-paper] .pp-sheet {
@@ -233,12 +235,12 @@ html[data-theme='paper'] [data-paper] .pp-nav a:hover {
 html[data-theme='paper'] [data-paper] .pp-contents-button {
   display: none;
 }
-/* Phone: one ear line (date, Contents); the button opens the controls and the contents row. */
+/* Phone: the controls stay in the ear lines; the Contents button opens the contents row. */
 @media (max-width: 47.99rem) {
   html[data-theme='paper'] [data-paper] .pp-contents-button {
     display: inline-flex;
   }
-  html[data-theme='paper'] [data-paper] .pp-masthead :is(.pp-controls, .pp-nav):not([data-open]) {
+  html[data-theme='paper'] [data-paper] .pp-masthead .pp-nav:not([data-open]) {
     display: none;
   }
   html[data-theme='paper'] [data-paper] .pp-masthead .pp-controls {
@@ -363,6 +365,10 @@ html[data-theme='paper'][data-opt-drop-cap='true']:not(
   font-weight: 600;
   line-height: 0.82;
   color: var(--pp-spot);
+}
+/* A short paragraph keeps its sunk capital: nothing below slides under it. */
+html[data-theme='paper'] [data-paper] .pp-drop {
+  display: flow-root;
 }
 @supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
   html[data-theme='paper'][data-opt-drop-cap='true']:not(
@@ -602,7 +608,7 @@ html[data-theme='paper'] [data-paper] .pp-puzzle .pf-game-tab {
 html[data-theme='paper'] [data-paper] .pp-cover {
   display: grid;
   gap: 1.5rem var(--pp-gutter);
-  align-items: end;
+  align-items: center;
 }
 html[data-theme='paper'] [data-paper] .pp-cover-text {
   display: grid;
@@ -620,10 +626,10 @@ html[data-theme='paper'] [data-paper] .pp-ctas {
 }
 html[data-theme='paper'] [data-paper] .pp-portrait {
   order: -1;
-  width: min(100%, 22rem);
+  width: min(100%, 14rem);
 }
 html[data-theme='paper'] [data-paper] .pp-portrait .pf-avatar {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
 }
 html[data-theme='paper'] [data-paper] .pp-portrait img {
   width: 100%;
@@ -636,14 +642,14 @@ html[data-theme='paper'] [data-paper] .pp-portrait figcaption {
 }
 @media (min-width: 48rem) {
   html[data-theme='paper'] [data-paper] .pp-cover[data-portrait] {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
   }
   html[data-theme='paper'] [data-paper] .pp-cover[data-portrait] .pp-portrait {
     order: 0;
     width: 100%;
   }
   html[data-theme='paper'] [data-paper] .pp-cover[data-portrait][data-cover='first'] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
   }
   html[data-theme='paper'] [data-paper] .pp-cover[data-cover='first'] .pp-portrait {
     order: -1;
@@ -660,6 +666,19 @@ html[data-theme='paper'] [data-paper] .pp-cover[data-cover='centred'] .pp-portra
 }
 html[data-theme='paper'] [data-paper] .pp-cover[data-cover='centred'] .pp-ctas {
   justify-content: center;
+}
+html[data-theme='paper'] [data-paper] .pp-cover[data-cover='inset'][data-portrait] {
+  grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
+  align-items: start;
+}
+html[data-theme='paper'] [data-paper] .pp-cover[data-cover='inset'] .pp-portrait {
+  order: -1;
+  width: 100%;
+}
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper] .pp-cover[data-cover='inset'][data-portrait] {
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  }
 }
 
 /* About: the letter's sign-off. */
@@ -900,11 +919,15 @@ html[data-theme='paper'] [data-paper] .pp-figures > div {
   display: flex;
   flex-direction: column-reverse;
   gap: 0.25rem;
+  min-width: 0;
   padding-inline: 1rem;
   border-inline-start: var(--border-width) solid var(--border);
+  container-type: inline-size;
 }
+/* Sized by its column, so six long figures still fit a row. */
 html[data-theme='paper'] [data-paper] .pp-figure {
-  font-size: var(--step-5);
+  font-size: min(var(--step-5), 24cqi);
+  overflow-wrap: anywhere;
   font-weight: 400;
   line-height: 1;
   font-variant-numeric: oldstyle-nums proportional-nums;
@@ -938,4 +961,9 @@ html[data-theme='paper'] [data-paper] .pp-colophon-links a {
 }
 html[data-theme='paper'] [data-paper] :is(.pp-colophon-links a, .pp-colophon a.pp-label):hover {
   color: var(--foreground);
+}
+
+/* The colophon opens with its own rule: no separator after the last section. */
+html[data-theme='paper'] [data-paper] .pp-main > * > .pf-sep:last-child {
+  display: none;
 }

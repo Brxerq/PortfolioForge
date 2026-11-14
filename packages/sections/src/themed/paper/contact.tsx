@@ -10,7 +10,7 @@ export default function Letters({ content, ctx }: VariantProps<ContactContent>) 
   const words = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title="Contact" />
+      <PaperHeading ctx={ctx} kind="contact" />
       <div className="pp-letters">
         {email ? (
           <>

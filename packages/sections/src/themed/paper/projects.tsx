@@ -9,7 +9,7 @@ export default function Magazine({ content, ctx }: VariantProps<ProjectsContent>
   const picture = { assets: ctx.assets, basePath: ctx.basePath, fallbackAlt: '' };
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title="Projects" />
+      <PaperHeading ctx={ctx} kind="projects" />
       <Feature
         id={ctx.headingId.replace(/-title$/, '')}
         t={ctx.strings.section}
