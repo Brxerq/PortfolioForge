@@ -7,10 +7,17 @@ import type { Store } from '../../lib/store';
 // without editing builder.tsx. Each registry is a list; the builder draws it in order.
 
 /**
- * What every slot component gets: the config as it is now, its problems, the store to change it, and `go`, which
- * opens the step that holds a config path (`sections[2].content.items[0].link`) and focuses its field.
+ * What every slot component gets: the config as it is now, its problems, the store to change it, `go`, which
+ * opens the step that holds a config path (`sections[2].content.items[0].link`) and focuses its field, and
+ * `openAiHelper`, which opens the AI helper step (to connect an AI).
  */
-export type SlotProps = { config: PortfolioConfig; issues: Issue[]; store: Store; go: (path: string) => void };
+export type SlotProps = {
+  config: PortfolioConfig;
+  issues: Issue[];
+  store: Store;
+  go: (path: string) => void;
+  openAiHelper: () => void;
+};
 
 /** A step in the rail, above the section list. Its component fills the editor pane. */
 export type RailStep = { id: string; label: string; icon: LucideIcon; Component: ComponentType<SlotProps> };

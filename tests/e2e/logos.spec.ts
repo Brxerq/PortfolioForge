@@ -90,7 +90,5 @@ test('a decorative logo is listed without its file name', async ({ page, isMobil
   await job.getByLabel('Decorative logo').check();
   await job.getByRole('button', { name: 'Use this logo' }).click();
   await expect.poll(() => uploads.length).toBe(1);
-  await expect(job.locator('.pf-picture select').locator('option:checked')).toHaveText(
-    `Upload: Picture with no description (${HASH.slice(0, 6)})`
-  );
+  await expect(job.locator('.pf-picture select').locator('option:checked')).toHaveText('Upload: Logo (decorative)');
 });

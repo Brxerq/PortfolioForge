@@ -25,7 +25,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
   useEffect(() => dialog.current?.showModal(), []);
   const { settings } = useAiSettings();
   const [dir, setDir] = useState<string | null>(null);
-  const [folder, setFolder] = useState({ dir: '', problem: '' });
+  const [folder, setFolder] = useState({ dir: '', problem: '', fromEnv: false });
   const [busy, setBusy] = useState<What | 'folder' | null>(null);
   const [note, setNote] = useState<Note>(null);
   const abort = useRef<AbortController | null>(null);
@@ -41,10 +41,11 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
         dir?: string;
         problem?: string;
         error?: string;
+        fromEnv?: boolean;
       };
-      setFolder({ dir: body.dir ?? '', problem: body.problem ?? body.error ?? '' });
+      setFolder({ dir: body.dir ?? '', problem: body.problem ?? body.error ?? '', fromEnv: body.fromEnv === true });
     } catch {
-      setFolder({ dir: '', problem: FAIL });
+      setFolder({ dir: '', problem: FAIL, fromEnv: false });
     }
   }, []);
   useEffect(() => void readFolder(), [readFolder]);
@@ -54,6 +55,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
   }, [settings, dir]);
 
   const saveFolder = async () => {
+    if (busy || dir === null) return;
     setBusy('folder');
     const error = await saveAiSettings({ exportDir: (dir ?? '').trim() });
     await readFolder();
@@ -66,7 +68,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
   // Export always uses the saved site, so the draft is saved first: the same as "Save to site".
   const siteReady = issues.length === 0 && store.get().site === 'ok';
   // A typed folder is used only once saved: until then Export would write to the old one.
-  const unsaved = dir !== null && settings !== null && dir.trim() !== settings.exportDir;
+  const unsaved = !folder.fromEnv && dir !== null && settings !== null && dir.trim() !== settings.exportDir;
   const run = async (what: What) => {
     if (busy) return;
     setBusy(what);
@@ -126,19 +128,40 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
     >
       <form method="dialog" className="pf-form" onSubmit={(e) => busy && e.preventDefault()}>
         <h2 id="pf-export-title">Export</h2>
-        <div className="pf-export-folder">
-          <TextField
-            label="Export folder"
-            value={dir ?? ''}
-            maxLength={500}
-            hint="A full path on this computer. Empty: the export folder in this repo. It must be empty or hold an earlier export."
-            error={folder.problem || undefined}
-            onChange={setDir}
-          />
-          <button type="button" className="pf-button" disabled={busy !== null || dir === null} onClick={saveFolder}>
-            Save folder
-          </button>
-        </div>
+        {folder.fromEnv ? (
+          <div className="pf-field">
+            <p>
+              Export folder: <code>{folder.dir}</code>
+            </p>
+            <p className="pf-field-hint">
+              Set by PF_EXPORT_DIR when the builder started. Unset it to pick a folder here.
+            </p>
+            {folder.problem && (
+              <p className="pf-field-error" role="alert">
+                {folder.problem}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="pf-export-folder">
+            <TextField
+              label="Export folder"
+              value={dir ?? ''}
+              maxLength={500}
+              hint="A full path on this computer. Empty: the export folder in this repo. It must be empty or hold an earlier export."
+              error={folder.problem || undefined}
+              onChange={setDir}
+            />
+            <button
+              type="button"
+              className="pf-button"
+              aria-disabled={busy !== null || dir === null}
+              onClick={saveFolder}
+            >
+              Save folder
+            </button>
+          </div>
+        )}
         <p className="pf-field-hint">
           {config.site.url
             ? `Builds for ${config.site.url}${path ? `, under ${path}` : ''}.`

@@ -150,7 +150,7 @@ export function CvImport() {
           }}
         />
       )}
-      <p className="pf-field-hint" role="status">
+      <p className={applied ? 'pf-field-hint' : 'pf-visually-hidden'} role="status">
         {applied ? 'Applied. Undo (Ctrl+Z) takes it back.' : ''}
       </p>
     </FieldGroup>

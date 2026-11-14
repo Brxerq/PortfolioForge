@@ -63,7 +63,8 @@ export async function handleExport(req: Request, build: Build = realBuild, place
   }
   if (req.method === 'GET') {
     const folder = await checkFolder(dir, places);
-    return send({ dir, ...(!folder.ok && { problem: folder.message }) });
+    // fromEnv: PF_EXPORT_DIR chose the folder, so the dialog does not offer to save one.
+    return send({ dir, fromEnv: !!process.env.PF_EXPORT_DIR, ...(!folder.ok && { problem: folder.message }) });
   }
   const body = await readJson(req, MAX_BYTES);
   if ('refused' in body) return body.refused;

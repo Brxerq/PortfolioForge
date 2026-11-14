@@ -48,7 +48,15 @@ export function Wizard(props: SlotProps) {
             Step {at + 1} of {WIZARD_STEPS.length}
           </p>
         )}
-        <step.Component key={step.id} {...props} />
+        <step.Component
+          key={step.id}
+          {...props}
+          // Going to the AI helper leaves the wizard: it closes first, as Skip on the last step does.
+          openAiHelper={() => {
+            props.openAiHelper();
+            dialog.current?.close();
+          }}
+        />
         <div className="pf-actions">
           {at > 0 && (
             <button type="button" className="pf-button" onClick={() => setAt(at - 1)}>
