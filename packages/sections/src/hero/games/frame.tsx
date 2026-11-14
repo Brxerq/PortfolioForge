@@ -1,8 +1,10 @@
 'use client';
 import { type ComponentType, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { GameId } from '@portfolioforge/schema';
+import type { GameStrings } from '@portfolioforge/themes';
+import { fill } from '../../fill';
 import { Board } from './board';
-import { GAMES, type GameProps } from './registry';
+import { GAMES, gameText, type GameProps } from './registry';
 import { play as sound, setSoundOn, soundOn } from './sound';
 
 type State = 'idle' | 'playing' | 'paused' | 'over';
@@ -38,8 +40,9 @@ function readBest(id: GameId) {
  * loaded on the first Play. A round pauses when the game leaves the screen or the tab is hidden. A game that
  * moves by itself does not run with reduced motion. The only stored data is the best score, in this browser.
  */
-export function HeroGame({ id, name }: { id: GameId; name: string }) {
+export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStrings }) {
   const game = GAMES[id];
+  const text = gameText(t, id);
   const root = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const helpId = useId();
@@ -94,8 +97,8 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
   }, [stopped, state]);
 
   useEffect(() => {
-    if (state === 'paused') setSaid(`Paused. ${game.score} ${scoreRef.current}.`);
-  }, [state, game.score]);
+    if (state === 'paused') setSaid(fill(t.paused, { score: text.score, n: scoreRef.current }));
+  }, [state, t.paused, text.score]);
 
   // Play and Pause swap places, so the pressed button goes away: keep the keyboard focus in the game. On Play the
   // field takes the focus. After Pause or the end of a round the visitor caused, Play takes it if the focus was in
@@ -149,7 +152,7 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
         // Private mode: the best score is not kept.
       }
     }
-    setSaid(`Round over. ${game.score} ${s}.`);
+    setSaid(fill(t.roundOver, { score: text.score, n: s }));
   };
   const onScore = (s: number) => {
     if (s !== scoreRef.current && s !== 0) sound('point');
@@ -169,40 +172,43 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
             running={state === 'playing'}
             onScore={onScore}
             onOver={over}
-            label={`${game.label}, play area`}
+            label={fill(t.playArea, { game: text.label })}
             name={name}
+            t={t}
           />
         ) : (
           <div className="pf-game-poster" aria-hidden="true" />
         )}
-        {!ownBoard && <Board name={name} {...(game.board ?? { middle: `${game.score} ${score}` })} />}
+        {!ownBoard && (
+          <Board name={name} timeLeft={t.timeLeft} {...(text.board ?? { middle: `${text.score} ${score}` })} />
+        )}
         {ready && state !== 'playing' && (
           <div className="pf-game-cta">
             {state === 'over' && result && <p className="pf-game-result">{result}</p>}
             <button type="button" className="pf-game-start" onClick={play}>
-              {state === 'paused' ? 'Resume' : state === 'over' ? 'Play again' : 'Play'}
+              {state === 'paused' ? t.resume : state === 'over' ? t.playAgain : t.play}
             </button>
           </div>
         )}
       </div>
       <div className="pf-game-bar">
         <span id={titleId} className="sr-only">
-          {game.label}
+          {text.label}
         </span>
         <span className="pf-game-venue" aria-hidden="true">
-          {game.venue}
+          {text.venue}
         </span>
         {stopped ? (
           <span id={helpId} className="pf-game-how">
-            Motion is off, so this game does not run.
+            {t.still}
           </span>
         ) : (
           <span className="pf-game-how">
             <span id={helpId} className="sr-only">
-              {game.help}
+              {text.help}
             </span>
             <span className="pf-game-keys" aria-hidden="true">
-              {game.keys.map((k) => (
+              {text.keys.map((k) => (
                 <span key={k.label}>
                   {k.caps.map((c) => (
                     <kbd key={c}>{c}</kbd>
@@ -212,14 +218,14 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
               ))}
             </span>
             <span className="pf-game-touch" aria-hidden="true">
-              {game.touch}
+              {text.touch}
             </span>
           </span>
         )}
         <span className="pf-game-side">
           <span className="pf-game-rules">
-            {game.rules}
-            {best > 0 && ` · Best ${best}`}
+            {text.rules}
+            {best > 0 && fill(t.best, { n: best })}
           </span>
           {/* A game that does not run makes no sound. */}
           {!stopped && (
@@ -232,7 +238,7 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
                 setLoud(!loud);
               }}
             >
-              Sound
+              {t.sound}
             </button>
           )}
           {ready && state === 'playing' && (
@@ -244,7 +250,7 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
                 setState('paused');
               }}
             >
-              Pause
+              {t.pause}
             </button>
           )}
         </span>
@@ -257,21 +263,21 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
 }
 
 /** One game, or 2 or more as tabs above the field (hero content `games`). The visitor's pick is not kept. */
-export function HeroGames({ ids, first, name }: { ids: GameId[]; first: GameId; name: string }) {
+export function HeroGames({ ids, first, name, t }: { ids: GameId[]; first: GameId; name: string; t: GameStrings }) {
   const [id, setId] = useState(first);
   return (
     <div className="pf-game-wrap">
       {ids.length > 1 && (
-        <div className="pf-game-tabs" role="group" aria-label="Pick a game">
+        <div className="pf-game-tabs" role="group" aria-label={t.pick}>
           {ids.map((g) => (
             <button key={g} type="button" className="pf-game-tab" aria-pressed={g === id} onClick={() => setId(g)}>
-              {GAMES[g].tab}
+              {gameText(t, g).tab}
             </button>
           ))}
         </div>
       )}
       {/* The key starts a new frame for a new game, so no state of the last game is kept. */}
-      <HeroGame key={id} id={id} name={name} />
+      <HeroGame key={id} id={id} name={name} t={t} />
     </div>
   );
 }

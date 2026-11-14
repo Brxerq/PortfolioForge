@@ -59,6 +59,12 @@ export function Game({ content, ctx }: Pick<HeroProps, 'content' | 'ctx'>) {
   const pick = heroGames(content);
   // The key starts again when the owner changes the list, so the tab shown is the one they put first.
   return pick ? (
-    <HeroGames key={`${pick.first}:${pick.ids.join()}`} ids={pick.ids} first={pick.first} name={ctx.profile.name} />
+    <HeroGames
+      key={`${pick.first}:${pick.ids.join()}`}
+      ids={pick.ids}
+      first={pick.first}
+      name={ctx.profile.name}
+      t={ctx.strings.game}
+    />
   ) : null;
 }

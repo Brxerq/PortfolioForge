@@ -2,7 +2,7 @@ import type { BoardText } from './registry';
 
 /**
  * The scoreboard over the top middle of the field: [name and score] [clock or round] [score and other side].
- * `low` marks a clock that is about to run out. `timer` names the middle as the time left: pass it only while the middle is a clock.
+ * `low` marks a clock that is about to run out. `timer` names the middle as the time left (`timeLeft`, in the site's language): pass it only while the middle is a clock.
  */
 export function Board({
   name,
@@ -11,8 +11,9 @@ export function Board({
   otherScore,
   other,
   low,
-  timer
-}: BoardText & { name: string; low?: boolean; timer?: boolean }) {
+  timer,
+  timeLeft
+}: BoardText & { name: string; low?: boolean; timer?: boolean; timeLeft: string }) {
   return (
     <p className="pf-game-board">
       <span className="pf-game-team">
@@ -22,7 +23,7 @@ export function Board({
       <span
         className="pf-game-clock"
         data-low={low ? '' : undefined}
-        {...(timer ? { role: 'timer', 'aria-label': 'Time left' } : {})}
+        {...(timer ? { role: 'timer', 'aria-label': timeLeft } : {})}
       >
         {middle}
       </span>

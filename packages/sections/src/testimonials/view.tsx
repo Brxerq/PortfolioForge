@@ -2,9 +2,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
 import { cn, Panel, PanelHeading } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
 import type { TestimonialsContent } from './schema';
 
-export function TestimonialsView({ id, title, items }: TestimonialsContent & { id: string; title: string }) {
+export function TestimonialsView({
+  id,
+  title,
+  items,
+  t
+}: TestimonialsContent & { id: string; title: string; t: SectionStrings }) {
   const [active, setActive] = useState(0);
   // The quotes turn by themselves until a tap or a key picks one. A mouse only holds them while it is over them.
   const [auto, setAuto] = useState(true);
@@ -36,7 +42,7 @@ export function TestimonialsView({ id, title, items }: TestimonialsContent & { i
         <ol
           ref={list}
           className="no-scrollbar scroll-fade-x flex overflow-x-auto sm:![-webkit-mask-image:none] sm:![mask-image:none] border-b border-line sm:grid sm:auto-rows-fr sm:overflow-visible sm:border-r sm:border-b-0"
-          aria-label="Who said it"
+          aria-label={t.whoSaidIt}
         >
           {items.map((t, i) => (
             <li

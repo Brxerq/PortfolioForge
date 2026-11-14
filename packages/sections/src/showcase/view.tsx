@@ -2,11 +2,17 @@
 import { useState } from 'react';
 import { BoxesIcon, SparklesIcon } from 'lucide-react';
 import { LinkRow, Panel, PanelHeading, ShowMore } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
 import type { ShowcaseContent } from './schema';
 
 const MAX = 3;
 
-export function ShowcaseView({ id, title, items }: ShowcaseContent & { id: string; title: string }) {
+export function ShowcaseView({
+  id,
+  title,
+  items,
+  t
+}: ShowcaseContent & { id: string; title: string; t: SectionStrings }) {
   const [open, setOpen] = useState(false);
   const visible = open ? items : items.slice(0, MAX);
 
@@ -26,6 +32,7 @@ export function ShowcaseView({ id, title, items }: ShowcaseContent & { id: strin
               page={demo.href}
               description={demo.description}
               tags={demo.tags}
+              t={t}
             />
           </li>
         ))}

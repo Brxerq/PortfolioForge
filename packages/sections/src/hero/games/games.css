@@ -77,6 +77,20 @@
   position: relative;
   aspect-ratio: 100 / 29;
   background: var(--bg);
+  /*
+   * Left to right in every language: the canvas does not mirror, so the person's side of the board stays over
+   * the person's side of the pitch, and "Run left" stays the left button.
+   */
+  direction: ltr;
+}
+
+/* Words in the field (name, result line, Play) still read in their own direction. */
+.pf-game-name,
+.pf-game-clock,
+.pf-game-result,
+.pf-game-start,
+.pf-game-pad .pf-button {
+  unicode-bidi: plaintext;
 }
 
 /* A game played on a pitch grows to 2:1 while a round runs. */

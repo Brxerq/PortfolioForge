@@ -7,13 +7,13 @@ import { Page } from './page';
 import { dirFor, STRINGS, stringsFor } from './strings';
 import { htmlAttributes } from './tokens';
 
-/** Every leaf as "path": "{placeholders}" (functions as "fn"), so a missing key or placeholder shows by name. */
+/** Every leaf as "path": "{placeholders}" (functions as "fn"; marks sorted, as a language may order them otherwise), so a missing key or placeholder shows by name. */
 const shape = (o: object, at = ''): Record<string, string> =>
   Object.fromEntries(
     Object.entries(o).flatMap(([k, v]) =>
       typeof v === 'object'
         ? Object.entries(shape(v as object, `${at}${k}.`))
-        : [[`${at}${k}`, typeof v === 'function' ? 'fn' : [...String(v).matchAll(/\{\w+\}/g)].join(' ')]]
+        : [[`${at}${k}`, typeof v === 'function' ? 'fn' : [...String(v).matchAll(/\{\w+\}/g)].sort().join(' ')]]
     )
   );
 
@@ -44,6 +44,21 @@ describe('site strings', () => {
     const html = renderToStaticMarkup(createElement(Page, { config: c, registry }));
     expect(html).toContain('Saltar al contenido');
     expect(html).toContain('aria-label="Abrir menú de comandos"');
+  });
+
+  it("draws the sections' fixed text and the hero game in the site's language", () => {
+    const c = structuredClone(demoConfig);
+    c.site.language = 'es';
+    const hero = c.sections.find((s) => s.kind === 'hero')!;
+    (hero.content as { game?: string }).game = 'pairs';
+    const html = renderToStaticMarkup(createElement(Page, { config: c, registry }));
+    expect(html).toContain('Periodo de empleo');
+    expect(html).toContain('aria-label="Copiar la dirección de correo"');
+    expect(html).toContain('aria-label="Quién lo dijo"');
+    expect(html).toContain('>Jugar<');
+    expect(html).toContain('Parejas pixeladas');
+    expect(html).not.toContain('Employment Period');
+    expect(html).not.toContain('>Play<');
   });
 
   it("names a section with no title of its own in the site's language, in its heading and the nav", () => {

@@ -26,6 +26,7 @@ export default function Classic({ content, ctx }: VariantProps<OpenSourceContent
               description={repo.description}
               tags={[repo.language]}
               page={repo.page}
+              t={ctx.strings.section}
             />
           </li>
         ))}

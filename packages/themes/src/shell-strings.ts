@@ -41,3 +41,158 @@ export const SHELL_EN = {
 };
 
 export type ShellStrings = typeof SHELL_EN;
+
+/**
+ * The fixed text the sections draw (screen reader names, small labels), in English. The engine holds the other
+ * languages and passes them as `ctx.strings.section`. Plain strings only: they go to client components.
+ */
+export const SECTION_EN = {
+  copyEmail: 'Copy email address',
+  emailCopied: 'Email address copied',
+  /** Read for the "@" between a line and its place in the overview. */
+  at: 'at',
+  graph: '{label} graph',
+  contribution: '{count} contribution on {date}',
+  contributions: '{count} contributions on {date}',
+  contributionsTotal: '{count} contributions, {from} – {to}.',
+  source: 'Source:',
+  newTab: ' (opens in a new tab)',
+  places: '{count} places',
+  globe: 'Dotted globe. A pin marks each of my {count} client places. {home} is amber.',
+  basedIn: 'Based in {home}. Pick a place to see the work there.',
+  clientPlaces: 'Where my clients are',
+  studyPeriod: 'Study period: ',
+  present: 'Present',
+  degree: 'Degree: ',
+  certifications: 'Certifications',
+  partTime: 'Part-time',
+  current: 'Current',
+  employmentPeriod: 'Employment Period',
+  duration: 'Duration',
+  years: '{n}y',
+  months: '{n}m',
+  openPicture: 'Open picture {n} of {count}',
+  picture: 'Picture {n}',
+  forClients: 'Websites for clients',
+  openSite: 'Open site',
+  openProject: 'Open {title} (opens in a new tab)',
+  openShot: 'Open picture {n} of {count} of {title}',
+  picturesOf: 'Pictures of {title}',
+  pictureOf: 'Picture of {title}',
+  price: 'Price: ',
+  whoSaidIt: 'Who said it',
+  name: 'Name',
+  email: 'Email',
+  message: 'Message',
+  send: 'Send message',
+  mailSubject: 'Portfolio: message from {name}',
+  mailOpens: 'Your mail app opens with the note. Nothing opened?',
+  tryAgain: 'Try again',
+  writeTo: ', or write to {email}.',
+  logo: '{company} logo',
+  openPage: 'Open page',
+  openPageOf: 'Open the {title} page (opens in a new tab)'
+};
+
+/**
+ * The hero games' text in English (frame, scoreboard, buttons, what a screen reader hears). The engine holds the
+ * other languages and passes them as `ctx.strings.game`. `games` is each game's own text by id.
+ */
+export const GAME_EN = {
+  play: 'Play',
+  pause: 'Pause',
+  resume: 'Resume',
+  playAgain: 'Play again',
+  sound: 'Sound',
+  best: ' · Best {n}',
+  still: 'Motion is off, so this game does not run.',
+  pick: 'Pick a game',
+  playArea: '{game}, play area',
+  paused: 'Paused. {score} {n}.',
+  roundOver: 'Round over. {score} {n}.',
+  score: 'Score',
+  moves: 'Moves',
+  timeLeft: 'Time left',
+  runLeft: 'Run left',
+  runRight: 'Run right',
+  aimLeft: 'Aim left',
+  aimRight: 'Aim right',
+  jump: 'Jump',
+  chip: 'Chip',
+  kick: 'Kick',
+  dive: 'Dive',
+  set: 'Set',
+  hit: 'Hit',
+  loft: 'Loft',
+  swing: 'Swing',
+  goldenGoal: 'Golden goal',
+  firstTo: 'First to {n}',
+  ball: '{n} ball',
+  balls: '{n} balls',
+  need: 'Need {n}',
+  youWin: 'You win',
+  bowledOut: 'Bowled out',
+  outOfBalls: 'Out of balls',
+  innings: '{runs} for {wickets}, {balls} balls left, target {target}.',
+  goal: 'Goal. {name} {score}, {other} {cpu}.',
+  fullTime: 'Full time. {winner} wins, {score} to {cpu}.',
+  point: 'Point. {name} {score}, {other} {cpu}.',
+  matchOver: 'Match over. {winner} wins, {score} to {cpu}.',
+  matchEnd: 'Match over.',
+  wins: '{winner} wins {score}–{cpu}',
+  allPairs: 'All pairs in {n} moves',
+  tile: 'Tile {n}, {what}',
+  hidden: 'hidden',
+  found: ', found',
+  glyphs: {
+    heart: 'heart',
+    star: 'star',
+    key: 'key',
+    moon: 'moon',
+    gem: 'gem',
+    leaf: 'leaf',
+    bolt: 'bolt',
+    cup: 'cup'
+  },
+  games: {
+    pairs: {
+      label: 'Pixel pairs',
+      tab: 'Pairs',
+      help: 'Turn two tiles with Enter, Space or a tap. Find all eight pairs in as few moves as you can.',
+      keys: ['Next tile', 'Turn'],
+      touch: 'Tap two tiles to turn them',
+      venue: 'Memory / Solo',
+      rules: '8 pairs'
+    },
+    football: {
+      label: 'Pixel football',
+      tab: 'Football',
+      help: 'Run with the arrow keys or A and D, jump with Up or W, kick with Space, chip with Down or S. On a phone, use the buttons. Score more goals than the computer before the clock runs out.',
+      keys: ['Move', 'Jump', 'Kick', 'Chip'],
+      touch: 'Hold ◀ ▶ to run, tap Jump, Chip or Kick',
+      venue: 'Pixel Arena / 1v1',
+      rules: 'Normal · {time}'
+    },
+    volleyball: {
+      label: 'Beach volleyball',
+      tab: 'Volleyball',
+      help: 'Run with the arrow keys or A and D, jump with Up or W, hit with Space (in a jump near the net it is a spike), set with Down or S, and dive with Down or S while running. On a phone, use the buttons. The first to 7 points wins.',
+      keys: ['Move', 'Jump', 'Hit', 'Set'],
+      touch: 'Hold ◀ ▶ to run, tap Jump, Dive, Set or Hit',
+      venue: 'Pixel Beach / 1v1',
+      rules: 'First to {n}'
+    },
+    cricket: {
+      label: 'Pixel cricket',
+      tab: 'Cricket',
+      help: 'Aim with A, W and D or the arrow keys (two together aim between), swing with Space as the ball reaches you, and hold S, Shift or Down while you swing to loft it. On a phone, use the buttons. Score the target before you lose 3 wickets or run out of balls.',
+      keys: ['Aim', 'Swing', 'Loft'],
+      touch: 'Tap ◀ ▶ to aim, tap Swing or Loft',
+      venue: '{opponent} bowls / {overs} overs',
+      rules: '{wickets} wickets'
+    }
+  }
+};
+
+export type SectionStrings = typeof SECTION_EN;
+export type GameStrings = typeof GAME_EN;

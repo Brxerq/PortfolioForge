@@ -3,7 +3,7 @@ import { useId } from 'react';
 import type { EditorProps } from '@portfolioforge/engine';
 import { GAME_IDS, type GameId } from '@portfolioforge/schema';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
-import { GAMES } from './games/registry';
+import { GAME_EN } from '@portfolioforge/themes';
 import type { HeroContent } from './schema';
 
 const MAX_CTAS = 2;
@@ -64,7 +64,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           <option value="">None</option>
           {GAME_IDS.map((g) => (
             <option key={g} value={g}>
-              {GAMES[g].label}
+              {GAME_EN.games[g].label}
             </option>
           ))}
         </select>
@@ -74,7 +74,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
         {GAME_IDS.map((g) => (
           <CheckField
             key={g}
-            label={GAMES[g].label}
+            label={GAME_EN.games[g].label}
             checked={!!value.games?.includes(g)}
             onChange={(on) => {
               // None picked removes the key.

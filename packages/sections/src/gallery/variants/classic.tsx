@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { fill } from '../../fill';
 import type { GalleryContent } from '../schema';
 import { GalleryView } from '../view';
 
@@ -16,6 +17,7 @@ export default function Classic({ content, ctx }: VariantProps<GalleryContent>) 
       id={ctx.headingId.replace(/-title$/, '')}
       title={ctx.title ?? 'Gallery'}
       layout={content.layout}
+      t={ctx.strings.section}
       entries={content.items.map((item, index) => ({
         caption: item.caption,
         // The button around it has the name.
@@ -24,7 +26,7 @@ export default function Classic({ content, ctx }: VariantProps<GalleryContent>) 
           <Picture
             image={item.image}
             {...picture}
-            fallbackAlt={item.caption ?? `Picture ${index + 1}`}
+            fallbackAlt={item.caption ?? fill(ctx.strings.section.picture, { n: index + 1 })}
             className="mx-auto block h-auto max-h-[70vh] w-auto max-w-full rounded-md object-contain"
             eager
           />

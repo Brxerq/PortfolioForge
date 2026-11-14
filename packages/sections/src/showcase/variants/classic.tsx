@@ -3,5 +3,12 @@ import type { ShowcaseContent } from '../schema';
 import { ShowcaseView } from '../view';
 
 export default function Classic({ content, ctx }: VariantProps<ShowcaseContent>) {
-  return <ShowcaseView id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? 'Showcase'} {...content} />;
+  return (
+    <ShowcaseView
+      id={ctx.headingId.replace(/-title$/, '')}
+      title={ctx.title ?? 'Showcase'}
+      t={ctx.strings.section}
+      {...content}
+    />
+  );
 }

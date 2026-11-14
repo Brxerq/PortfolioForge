@@ -39,7 +39,7 @@ export default function Classic({ content, ctx }: VariantProps<CertificatesConte
                         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       >
                         {cert.name}
-                        {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                        {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                       </a>
                     ) : (
                       cert.name
