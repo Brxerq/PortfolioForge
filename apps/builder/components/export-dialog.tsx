@@ -29,6 +29,11 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
   const [busy, setBusy] = useState<What | 'folder' | null>(null);
   const [note, setNote] = useState<Note>(null);
   const abort = useRef<AbortController | null>(null);
+  const last = useRef<HTMLButtonElement>(null);
+  // An export turns its buttons off: focus goes to Cancel, which becomes Close again when it ends.
+  useEffect(() => {
+    if (busy && busy !== 'folder') last.current?.focus();
+  }, [busy]);
 
   const readFolder = useCallback(async () => {
     try {
@@ -63,6 +68,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
   // A typed folder is used only once saved: until then Export would write to the old one.
   const unsaved = dir !== null && settings !== null && dir.trim() !== settings.exportDir;
   const run = async (what: What) => {
+    if (busy) return;
     setBusy(what);
     setNote({ ok: true, text: 'Saving to apps/site…' });
     const saved = await saveToSite(config);
@@ -168,18 +174,23 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
             GitHub README
           </button>
           {busy && busy !== 'folder' ? (
-            <button type="button" className="pf-button" onClick={() => abort.current?.abort()}>
+            <button ref={last} type="button" className="pf-button" onClick={() => abort.current?.abort()}>
               Cancel
             </button>
           ) : (
-            <button type="submit" className="pf-button">
+            <button ref={last} type="submit" className="pf-button">
               Close
             </button>
           )}
         </div>
         <p className="pf-export-note" role="status" data-ok={note?.ok}>
-          {note?.text}
+          {note?.ok !== false && note?.text}
         </p>
+        {note?.ok === false && (
+          <p className="pf-export-note" role="alert" data-ok="false">
+            {note.text}
+          </p>
+        )}
       </form>
     </dialog>
   );

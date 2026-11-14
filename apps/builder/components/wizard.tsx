@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { focusEditorHeading } from '../lib/focus';
 import { WIZARD_STEPS } from './slots/wizard-steps';
 import type { SlotProps } from './slots/types';
 import './wizard.css';
@@ -13,11 +14,25 @@ export function Wizard(props: SlotProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [at, setAt] = useState(0);
   useEffect(() => dialog.current?.showModal(), []);
+  // Each new step's title takes focus, so it is read out and Back or Next going away loses nothing.
+  // The first step keeps the dialog's own first focus.
+  const title = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(at);
+  useEffect(() => {
+    if (shown.current === at) return;
+    shown.current = at;
+    title.current?.focus();
+  }, [at]);
   const step = WIZARD_STEPS[at]!;
   const last = at === WIZARD_STEPS.length - 1;
   const next = () => (last ? dialog.current?.close() : setAt(at + 1));
+  const close = () => {
+    props.store.markSeen();
+    // Focus goes to the Editor; on a phone, where it is hidden, to the pane switch.
+    if (!focusEditorHeading()) document.querySelector<HTMLElement>(".pf-tabs [aria-pressed='true']")?.focus();
+  };
   return (
-    <dialog ref={dialog} className="pf-wizard" aria-labelledby="pf-wizard-title" onClose={props.store.markSeen}>
+    <dialog ref={dialog} className="pf-wizard" aria-labelledby="pf-wizard-title" onClose={close}>
       <form
         className="pf-form"
         onSubmit={(e) => {
@@ -25,7 +40,9 @@ export function Wizard(props: SlotProps) {
           next();
         }}
       >
-        <h2 id="pf-wizard-title">{step.title}</h2>
+        <h2 id="pf-wizard-title" ref={title} tabIndex={-1}>
+          {step.title}
+        </h2>
         {WIZARD_STEPS.length > 1 && (
           <p className="pf-field-hint">
             Step {at + 1} of {WIZARD_STEPS.length}

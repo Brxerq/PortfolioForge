@@ -38,10 +38,10 @@
   border-radius: var(--radius-md);
   cursor: pointer;
 }
-.pf-site-kit-pick:not(:disabled):hover {
+.pf-site-kit-pick:not([aria-disabled='true']):hover {
   background: var(--hover);
 }
-.pf-site-kit-pick:disabled {
+.pf-site-kit-pick[aria-disabled='true'] {
   cursor: progress;
   opacity: 0.6;
 }

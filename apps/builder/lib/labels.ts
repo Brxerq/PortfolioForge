@@ -31,6 +31,12 @@ export const labelFor = (key: string) =>
       .replace(/([A-Z])/g, ' $1')
       .toLowerCase();
 
+/** A path's last key in words, as the form labels it: "sections[2].content.tags[0]" is "Tags 1". */
+export function pathLabel(path: string) {
+  const [, key, at] = /([^.[\]]+)(?:\[(\d+)\])?$/.exec(path) ?? [];
+  return key ? `${labelFor(key)}${at ? ` ${Number(at) + 1}` : ''}` : path;
+}
+
 export const LINK_KEYS = new Set(['href', 'link', 'page']);
 // Input formats must be visible before the user gets them wrong.
 export function hintFor(key: string, s: Json): string | undefined {

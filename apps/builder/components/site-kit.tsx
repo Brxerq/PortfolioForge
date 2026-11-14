@@ -21,7 +21,8 @@ import { SendButton } from './ai-connect';
 import type { SlotProps } from './slots/types';
 import './site-kit.css';
 
-type Note = { ok: boolean; text: string } | null;
+/** `at` makes each note new, so the same text twice is read out twice. */
+type Note = { ok: boolean; text: string; at?: number } | null;
 type Field = 'favicon' | 'ogImage';
 type Save = (field: Field, blob: Blob, alt: string, design: string) => Promise<boolean>;
 
@@ -48,7 +49,8 @@ const host = (url?: string) => {
 /** Favicon and share image designs, "Make with AI", a link card preview and warnings, under the Site form. */
 export function SiteKit({ config, store }: SlotProps) {
   const id = useId();
-  const [note, setNote] = useState<Note>(null);
+  const [note, setNoteNow] = useState<Note>(null);
+  const setNote = (n: Note) => setNoteNow(n && { ...n, at: performance.now() });
   const [busy, setBusy] = useState(false);
   // Which design made the picture each field holds now, by its upload.
   const [picked, setPicked] = useState<Partial<Record<Field, { design: string; asset: string }>>>({});
@@ -78,6 +80,7 @@ export function SiteKit({ config, store }: SlotProps) {
   const isPicked = (field: Field, design: string) =>
     picked[field]?.design === design && picked[field]?.asset === config.site[field]?.asset;
   const draw = async (field: Field, design: string, make: () => Promise<Blob>, alt: string) => {
+    if (busy) return;
     // Busy before drawing, so a second press cannot start a second upload and Undo step.
     setBusy(true);
     try {
@@ -111,7 +114,7 @@ export function SiteKit({ config, store }: SlotProps) {
                 key={shape}
                 type="button"
                 className="pf-site-kit-pick"
-                disabled={busy}
+                aria-disabled={busy}
                 aria-label={`Use the ${FAVICON_SHAPES[shape].label.toLowerCase()} site icon`}
                 aria-pressed={isPicked('favicon', shape)}
                 onClick={() => draw('favicon', shape, () => svgToImage(svg, FAVICON_SIZE, FAVICON_SIZE), '')}
@@ -134,7 +137,7 @@ export function SiteKit({ config, store }: SlotProps) {
                 key={t}
                 type="button"
                 className="pf-site-kit-pick"
-                disabled={busy}
+                aria-disabled={busy}
                 aria-label={`Use the ${SHARE_TEMPLATES[t].label.toLowerCase()} share image`}
                 aria-pressed={isPicked('ogImage', t)}
                 onClick={() =>
@@ -162,7 +165,7 @@ export function SiteKit({ config, store }: SlotProps) {
         use your own picture, upload it in the fields above.
       </p>
       <p className={note?.ok === false ? 'pf-field-error' : 'pf-field-hint'} aria-live="polite">
-        {note?.text}
+        {note && <span key={note.at}>{note.text}</span>}
       </p>
 
       <LinkCards config={config} />
@@ -223,7 +226,13 @@ function MakeWithAi({
     null
   );
   const running = useRef<AbortController | null>(null);
+  const sendButton = useRef<HTMLButtonElement>(null);
+  const shown = useRef<HTMLDivElement>(null);
   useEffect(() => () => running.current?.abort(), []);
+  // The design gets focus when it arrives, so the keyboard lands on Accept and Reject.
+  useEffect(() => {
+    if (made) shown.current?.focus();
+  }, [made]);
   useEffect(() => () => void (made && URL.revokeObjectURL(made.url)), [made]);
   const ready = useMemo(() => settings?.providers.find((p) => p.id === settings.provider)?.ready, [settings]);
   if (!settings || !ready) return null;
@@ -231,6 +240,7 @@ function MakeWithAi({
   const { width, height } = SIZE[kind];
 
   const send = async () => {
+    if (running.current) return;
     const control = new AbortController();
     running.current = control;
     setBusy(true);
@@ -260,6 +270,7 @@ function MakeWithAi({
         what={kind === 'favicon' ? 'your name and colours' : 'your name, headline and colours'}
         onClick={send}
         onCancel={() => running.current?.abort()}
+        sendRef={sendButton}
       >
         Make with AI
       </SendButton>
@@ -269,7 +280,7 @@ function MakeWithAi({
         </p>
       )}
       {made && (
-        <div className="pf-site-kit-made">
+        <div className="pf-site-kit-made" ref={shown} tabIndex={-1} role="group" aria-label={`Proposed ${label}`}>
           <img
             src={made.url}
             alt={`The ${label} from the AI`}
@@ -285,14 +296,25 @@ function MakeWithAi({
               type="button"
               className="pf-button"
               data-primary=""
-              disabled={saving}
+              aria-disabled={saving}
               onClick={async () => {
-                if (await save(kind === 'favicon' ? 'favicon' : 'ogImage', made.blob, made.alt, 'ai')) setMade(null);
+                if (saving) return;
+                if (!(await save(kind === 'favicon' ? 'favicon' : 'ogImage', made.blob, made.alt, 'ai'))) return;
+                setMade(null);
+                // The design goes away; the note says it is set, and focus goes back to Make with AI.
+                sendButton.current?.focus();
               }}
             >
               Accept
             </button>
-            <button type="button" className="pf-button" onClick={() => setMade(null)}>
+            <button
+              type="button"
+              className="pf-button"
+              onClick={() => {
+                setMade(null);
+                sendButton.current?.focus();
+              }}
+            >
               Reject
             </button>
           </div>

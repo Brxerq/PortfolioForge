@@ -243,11 +243,7 @@ function Fix({
           {error || send.error}
         </p>
       )}
-      {proposal && (
-        <div ref={shown} tabIndex={-1} role="group" aria-label="Proposed change">
-          <ProposalView proposal={proposal} onDone={onDone} />
-        </div>
-      )}
+      {proposal && <ProposalView proposal={proposal} onDone={onDone} focusRef={shown} />}
     </div>
   );
 }

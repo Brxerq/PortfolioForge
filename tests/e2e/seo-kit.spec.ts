@@ -119,5 +119,7 @@ test('site kit: Make with AI shows a cleaned design and saves it only on Accept'
 
   await ai.getByRole('button', { name: 'Accept' }).click();
   await expect(page.getByLabel('Favicon')).toHaveValue('kit1');
+  // The design goes; focus goes back to Make with AI, not to the page.
+  await expect(ai.getByRole('button', { name: 'Make with AI' })).toBeFocused();
   expect(sent[0]).toEqual({ width: 256, height: 256, ext: 'png' });
 });

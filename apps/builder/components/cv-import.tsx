@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { applyCv, CV_PARTS, cvParts, pickCv, proposeCv, type CvFound, type CvPart } from '../lib/ai/cv';
 import { proposalFrom, type Proposal } from '../lib/ai/propose';
@@ -43,6 +43,13 @@ export function CvImport() {
   const [applied, setApplied] = useState(false);
   const { busy, error, setError, run, cancel } = useSend();
   const fileId = useId();
+  const sendButton = useRef<HTMLButtonElement>(null);
+  const shown = useRef<HTMLDivElement>(null);
+  // Bumped when a reply arrives: the diff gets focus then, not on each part taken out or put back.
+  const [arrived, setArrived] = useState(0);
+  useEffect(() => {
+    if (arrived) shown.current?.focus();
+  }, [arrived]);
   const config = snap.history.config;
   const over = text.length - CV_MAX;
   const send = async () => {
@@ -54,6 +61,7 @@ export function CvImport() {
     if (!p || !fill) return;
     setFound({ fill, base: p.base, parts: cvParts(fill) });
     setProposal(p);
+    setArrived((n) => n + 1);
   };
   // A part taken out or put back: the same fill, applied again to the config it was asked for.
   const keep = (part: CvPart, on: boolean) => {
@@ -102,7 +110,14 @@ export function CvImport() {
         value={text}
         onChange={setText}
       />
-      <SendButton busy={busy} disabled={!text.trim() || over > 0} what="your CV text" onClick={send} onCancel={cancel}>
+      <SendButton
+        busy={busy}
+        disabled={!text.trim() || over > 0}
+        what="your CV text"
+        onClick={send}
+        onCancel={cancel}
+        sendRef={sendButton}
+      >
         Read my CV
       </SendButton>
       {error && (
@@ -125,14 +140,19 @@ export function CvImport() {
       {proposal && (
         <ProposalView
           proposal={proposal}
+          focusRef={shown}
           onDone={(accepted) => {
             setProposal(null);
             setFound(null);
             setApplied(accepted);
+            // The diff goes away; focus goes back to the send button.
+            sendButton.current?.focus();
           }}
         />
       )}
-      {applied && <p className="pf-field-hint">Applied. Undo (Ctrl+Z) takes it back.</p>}
+      <p className="pf-field-hint" role="status">
+        {applied ? 'Applied. Undo (Ctrl+Z) takes it back.' : ''}
+      </p>
     </FieldGroup>
   );
 }

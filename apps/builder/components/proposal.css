@@ -19,3 +19,6 @@
 .pf-ai-changes del {
   color: var(--fg-muted);
 }
+.pf-ai-change-name {
+  font-weight: 600;
+}

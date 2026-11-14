@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { registry } from '@portfolioforge/sections';
 import { toJson, type Json } from './json-schema';
-import { hintFor, labelFor } from './labels';
+import { hintFor, labelFor, pathLabel } from './labels';
 
 function fields(s: Json | undefined, key = '', out: [string, Json][] = []): [string, Json][] {
   if (!s) return out;
@@ -15,6 +15,13 @@ const all = Object.values(registry).flatMap((def) => fields(toJson(def.schema)))
 describe('builder labels', () => {
   it('turns a key into words', () => {
     expect(labelFor('showEmail')).toBe('Show email');
+  });
+
+  it('names a changed path by its last key, counting from 1', () => {
+    expect(pathLabel('profile.headline')).toBe('Headline');
+    expect(pathLabel('sections[2].content.tags[0]')).toBe('Tags 1');
+    expect(pathLabel('site.ogImage.asset')).toBe('Asset');
+    expect(pathLabel('')).toBe('');
   });
 
   it('gives short or code-like keys a real name', () => {

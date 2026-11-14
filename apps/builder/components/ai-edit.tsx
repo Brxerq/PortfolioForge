@@ -58,6 +58,12 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const [instruction, setInstruction] = useState('');
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const { busy, error, run, cancel } = useSend();
+  const sendButton = useRef<HTMLButtonElement>(null);
+  const shown = useRef<HTMLDivElement>(null);
+  // The diff gets focus when it arrives, so the keyboard lands on Accept and Reject.
+  useEffect(() => {
+    if (proposal) shown.current?.focus();
+  }, [proposal]);
   const config = snap.history.config;
   // Against the config as it is now, the same one the list of changes is shown against.
   const summary = useMemo(() => {
@@ -91,6 +97,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
         what={`${what(scope, target.full)} and your instruction`}
         onClick={send}
         onCancel={cancel}
+        sendRef={sendButton}
       >
         Send
       </SendButton>
@@ -103,11 +110,14 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       {proposal && (
         <ProposalView
           proposal={proposal}
+          focusRef={shown}
           onDone={(accepted) => {
             setProposal(null);
-            if (!accepted) return;
+            if (!accepted) return sendButton.current?.focus();
             setInstruction('');
-            onClose?.();
+            // With a box to close, its Ask AI button takes focus; without one, the emptied field.
+            if (onClose) onClose();
+            else sendButton.current?.closest('fieldset')?.querySelector('textarea')?.focus();
           }}
         />
       )}
@@ -129,6 +139,7 @@ export function AskAi({
 }) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   // On open, the instruction field gets focus, so typing can start at once.
   useEffect(() => {
     if (open) box.current?.querySelector<HTMLElement>('textarea')?.focus();
@@ -137,6 +148,7 @@ export function AskAi({
     <>
       <div className="pf-actions">
         <button
+          ref={button}
           type="button"
           className="pf-button"
           aria-expanded={open}
@@ -148,7 +160,16 @@ export function AskAi({
         </button>
       </div>
       <div id={id} ref={box} className="pf-ai-edit">
-        {open && <AiEdit scope={scope} target={target} onClose={() => onOpen(false)} />}
+        {open && (
+          <AiEdit
+            scope={scope}
+            target={target}
+            onClose={() => {
+              onOpen(false);
+              button.current?.focus();
+            }}
+          />
+        )}
       </div>
     </>
   );
