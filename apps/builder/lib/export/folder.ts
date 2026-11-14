@@ -126,6 +126,7 @@ export async function checkFolder(dir: string, places: Places = here()): Promise
   // Windows drops a trailing dot or space when it reads a name, but a new folder keeps it, and then Explorer
   // cannot open or delete it. The same rule as safePath.
   if (
+    win &&
     path
       .resolve(/*turbopackIgnore: true*/ dir)
       .split(/[\\/]/)

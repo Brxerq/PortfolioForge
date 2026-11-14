@@ -191,13 +191,15 @@ describe('the export folder', () => {
     expect(await refused('export')).toMatch(/full path/);
   });
 
-  it('refuses a folder name that ends in a dot or a space, which Windows cannot open later', async () => {
+  it('on Windows, refuses a folder name that ends in a dot or a space, which Windows cannot open later', async () => {
     for (const dir of [
       path.join(scratch, 'x', 'three.'),
       path.join(scratch, 'x', '.git.', 'y'),
       path.join(scratch, 'x', 'a ', 'y')
-    ])
-      expect(await refused(dir)).toMatch(/ends in a dot or a space/);
+    ]) {
+      expect(await refused(dir, { platform: 'win32' })).toMatch(/ends in a dot or a space/);
+      expect(await refused(dir, { platform: 'linux' })).not.toMatch(/ends in a dot or a space/);
+    }
     expect(existsSync(path.join(scratch, 'x'))).toBe(false);
   });
 
@@ -618,6 +620,25 @@ describe('links, hard links and a folder that changes during the build', () => {
     // The next export still sees it as the person's.
     const again = await post('site', fakeBuild(withPictures(URL_SUB)));
     expect(((await again.res.json()) as { kept: string[] }).kept).toEqual(['.gitignore']);
+  });
+
+  it('replaces a file git only gave CRLF line endings, and keeps one with a real edit too', async () => {
+    expect((await post('site', fakeBuild(withPictures(URL_SUB)))).status).toBe(200);
+    const crlf = (p: string, edit = '') =>
+      writeFileSync(path.join(out, p), (readFileSync(path.join(out, p), 'utf8') + edit).replace(/\n/g, '\r\n'));
+    for (const p of ['README.md', 'DEPLOY.md', '.gitignore', 'robots.txt']) crlf(p);
+    crlf('.nojekyll', 'my line\n');
+    const changed = withPictures(URL_SUB);
+    const next = { ...changed, site: { ...changed.site, description: 'Portfolio of Hassaan. Changed.' } };
+    save(next);
+    const r = await post('site', fakeBuild(next));
+    expect(((await r.res.json()) as { kept: string[] }).kept).toEqual(['.nojekyll']);
+    const readme = readFileSync(path.join(out, 'README.md'), 'utf8');
+    expect(readme).toContain('Changed.');
+    expect(readme).not.toContain('\r');
+    for (const p of ['DEPLOY.md', '.gitignore', 'robots.txt'])
+      expect(readFileSync(path.join(out, p), 'utf8')).not.toContain('\r');
+    expect(readFileSync(path.join(out, '.nojekyll'), 'utf8')).toContain('my line\r\n');
   });
 
   it('a cloned marker cannot delete a file whose content it does not know', async () => {

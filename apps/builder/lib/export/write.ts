@@ -113,8 +113,16 @@ async function dropTemps(root: string, listed: string[]) {
   }
 }
 
-/** The sha256 of a file on disk, or null when it is not there. */
-const hashOf = (file: string) => readFile(file).then(sha256, () => null);
+/** Whether a file on disk still holds what the export wrote (its sha256 is `want`), or null when it is not there. */
+async function asWritten(file: string, want: string | undefined): Promise<boolean | null> {
+  const data = await readFile(file).catch(() => null);
+  if (data === null) return null;
+  if (sha256(data) === want) return true;
+  // A git clone with core.autocrlf (the Git for Windows default) turns LF into CRLF: only that may differ.
+  return (
+    data.includes('\r\n') && sha256(Buffer.from(data.toString('latin1').replace(/\r\n/g, '\n'), 'latin1')) === want
+  );
+}
 
 /**
  * Writes `files` (path to content) into the folder `dir` names, for `part`. The folder is checked again here,
@@ -155,9 +163,8 @@ export async function writeExport(
   );
   for (const name of names) {
     await noLinks(root, name);
-    const now = await hashOf(at(name));
     // There already, and not as an export wrote it: the person's own file stays.
-    if (now !== null && now !== old[name]) {
+    if ((await asWritten(at(name), old[name])) === false) {
       kept.push(name);
       if (old[name]) next[name] = old[name]!;
       continue;
@@ -169,9 +176,9 @@ export async function writeExport(
   const stale = Object.keys(old).filter((p) => owns(part, p) && !(p in files));
   for (const name of stale) {
     await noLinks(root, name);
-    const now = await hashOf(at(name));
-    if (now === null) continue;
-    if (now !== old[name]) {
+    const same = await asWritten(at(name), old[name]);
+    if (same === null) continue;
+    if (!same) {
       kept.push(name);
       next[name] = old[name]!;
       continue;

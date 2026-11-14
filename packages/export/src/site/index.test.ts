@@ -9,11 +9,12 @@ const withUrl = (url?: string): PortfolioConfig => ({ ...demoConfig, site: { ...
 const file = (config: PortfolioConfig, path: string) => siteExtras(config).find((f) => f.path === path)?.content ?? '';
 
 describe('siteExtras', () => {
-  it('gives DEPLOY.md first, then README, .gitignore, .nojekyll and the Pages workflow', () => {
+  it('gives DEPLOY.md first, then README, .gitignore, .gitattributes, .nojekyll and the Pages workflow', () => {
     expect(siteExtras(demoConfig).map((f) => f.path)).toEqual([
       'DEPLOY.md',
       'README.md',
       '.gitignore',
+      '.gitattributes',
       '.nojekyll',
       '.github/workflows/pages.yml'
     ]);
@@ -46,8 +47,32 @@ describe('siteExtras', () => {
     // Each pinned to a full commit, its tag in a comment.
     for (const [, ref] of uses) expect(ref).toMatch(/^[a-f0-9]{40}$/);
     expect(yml.match(/@[a-f0-9]{40} # v\d+\.\d+\.\d+\n/g)).toHaveLength(4);
-    expect(yml).toMatch(/path: \.\n/);
+    expect(yml).toMatch(/path: _site\n/);
+    expect(yml).not.toMatch(/path: \.\n/);
     expect(yml).not.toMatch(/pnpm|npm |build/);
+  });
+
+  it('the workflow uploads only the site: not the notes, the marker or the repo files', () => {
+    const yml = file(demoConfig, '.github/workflows/pages.yml');
+    const copy = /^ +tar -cf - (.*) \. \| tar -xf - -C _site$/m.exec(yml)?.[1] ?? '';
+    const left = copy.split(' ').map((a) => a.replace(/^--exclude=\.\//, ''));
+    for (const p of [
+      '_site',
+      '.git',
+      '.github',
+      'DEPLOY.md',
+      'README.md',
+      '.portfolioforge-export',
+      '.gitattributes',
+      '.gitignore',
+      'github-profile'
+    ])
+      expect(left).toContain(p);
+    expect(left).not.toContain('index.html');
+  });
+
+  it('.gitattributes keeps every file as it is, so a clone keeps the bytes the marker lists', () => {
+    expect(file(demoConfig, '.gitattributes')).toBe('* -text\n');
   });
 
   it('the same config gives the same files', () => {

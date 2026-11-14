@@ -15,8 +15,20 @@ export function sitePath(url: string | undefined): string {
 }
 
 // Deploys the files as they are: the folder is the built site, so there is no install and no build step.
-// upload-pages-artifact leaves out .git and .github. Each action is pinned to the commit of its release tag
-// (from each repo's tags on GitHub), so a moved tag cannot change what runs.
+// Only the site goes online: a copy in _site leaves out the notes, the marker and the repo's own files. Each
+// action is pinned to the commit of its release tag (from each repo's tags on GitHub), so a moved tag cannot
+// change what runs.
+const PAGES_EXCLUDE = [
+  '_site',
+  '.git',
+  '.github',
+  'DEPLOY.md',
+  'README.md',
+  '.portfolioforge-export',
+  '.gitattributes',
+  '.gitignore',
+  'github-profile'
+];
 const PAGES_WORKFLOW = `name: Deploy to GitHub Pages
 
 # DEPLOY.md says how to turn it on.
@@ -44,9 +56,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      # Only the site goes online: not DEPLOY.md, README.md, the export's marker or the repo's own files.
+      - run: |
+          mkdir _site
+          tar -cf - ${PAGES_EXCLUDE.map((p) => `--exclude=./${p}`).join(' ')} . | tar -xf - -C _site
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 `;
@@ -82,7 +98,7 @@ ${where(config)}
 3. Open the **Actions** tab. If it asks, turn workflows on. Pick **Deploy to GitHub Pages** and click **Run workflow**. After that, each push to \`main\` puts the site online again.
 4. Wait for the run to turn green. The address is on the run's page, and in **Settings**, **Pages**.
 
-The workflow is \`.github/workflows/pages.yml\`. It uploads the files as they are.
+The workflow is \`.github/workflows/pages.yml\`. It uploads the site files as they are, without \`DEPLOY.md\`, \`README.md\` and the export's own files.
 
 - A repo with any name: \`https://<user>.github.io/<repo>/\`
 - A repo named \`<user>.github.io\`: \`https://<user>.github.io/\`
@@ -113,6 +129,7 @@ Upload every file in this folder to the folder your host serves, keeping the fol
 
 - Search engines read \`robots.txt\` only at the root of a host. Under a repo name it has no effect; the sitemap still works when you submit its address yourself.
 - \`.portfolioforge-export\` lists the files the export wrote. Keep it: the next export into this folder needs it.
+- \`.gitattributes\` tells git to keep every file as it is, so a clone on Windows does not change its line endings.
 - \`github-profile/\`, if there, is your GitHub profile README. It goes in a repo named after your GitHub user, not here, so \`.gitignore\` leaves it out.
 `;
 }
@@ -136,6 +153,8 @@ export function siteExtras(config: PortfolioConfig): ExportFile[] {
     { path: 'DEPLOY.md', content: deploy(config) },
     { path: 'README.md', content: readme(config) },
     { path: '.gitignore', content: GITIGNORE },
+    // Git for Windows turns LF into CRLF on clone by default; then the next export takes the files for the person's own.
+    { path: '.gitattributes', content: '* -text\n' },
     // GitHub Pages from a branch runs Jekyll, which drops folders that start with `_`, such as `_next`.
     // Not empty: some uploaders skip an empty file.
     { path: '.nojekyll', content: 'Tells GitHub Pages to serve these files as they are.\n' },
