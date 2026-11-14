@@ -11,7 +11,7 @@ export default function StudioCustom({ content, ctx }: VariantProps<CustomConten
     .filter(Boolean);
   return (
     <Board ctx={ctx} kind="custom">
-      <div className="sb-tile sb-l sb-text">
+      <div data-tile="l" className="sb-text">
         {paragraphs.map((p, i) => (
           <p key={i}>{rich(p)}</p>
         ))}
@@ -28,7 +28,7 @@ export default function StudioCustom({ content, ctx }: VariantProps<CustomConten
         ) : null}
       </div>
       {content.image ? (
-        <div className="sb-tile sb-t sb-pic">
+        <div data-tile="t" className="sb-pic">
           <Picture
             image={content.image}
             assets={ctx.assets}

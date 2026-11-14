@@ -49,7 +49,7 @@ describe('Studio Tier 2 layouts', () => {
     };
     const page = renderToStaticMarkup(createElement(Page, { config, registry }));
     for (const kind of KINDS) expect(page, kind).toContain(`id="${kind}-title"`);
-    expect(page).toContain('sb-board');
+    expect(page).toContain('st-board');
     expect(page).toContain('التفاصيل');
   });
 

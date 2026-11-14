@@ -20,7 +20,7 @@ export function ClientsTiles({ home, places, tones, t }: ClientsContent & { tone
   const chosen = active === null ? null : places[active];
   return (
     <>
-      <figure className="sb-tile sb-t sb-map">
+      <figure data-tile="t" className="sb-map">
         <canvas
           ref={canvas}
           width={GLOBE_SIZE}
@@ -36,11 +36,10 @@ export function ClientsTiles({ home, places, tones, t }: ClientsContent & { tone
       </figure>
       <ol className="sb-items" aria-label={t.clientPlaces}>
         {places.map((c, i) => (
-          <li key={c.name} data-pf-item={i} className="sb-s">
+          <li key={c.name} data-pf-item={i} data-tile="s" data-tone={tones[i]} className="sb-place-tile">
             <button
               type="button"
-              className="sb-tile sb-place"
-              data-tone={tones[i]}
+              className="st-cover-link sb-place"
               aria-pressed={active === i}
               onPointerEnter={(e) => {
                 if (e.pointerType === 'mouse') choose(i);

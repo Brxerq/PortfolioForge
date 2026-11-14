@@ -10,7 +10,7 @@ export default function StudioClients({ content, ctx, tokens }: VariantProps<Cli
   const tone = tones(tokens);
   return (
     <Board ctx={ctx} kind="clients" className="sb-clients">
-      <p className="sb-tile sb-s sb-fact" data-tone="2">
+      <p data-tile="s" data-tone="1" className="sb-fact">
         {fill(content.places.length === 1 ? t.placesOne : t.places, { count: content.places.length })}
       </p>
       <ClientsTiles {...content} tones={content.places.map((_, i) => tone(i + 1))} t={t} />

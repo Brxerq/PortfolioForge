@@ -26,13 +26,13 @@ export function ShowcaseTiles({
       <ul className="sb-items">
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((demo, i) => (
-          <li key={demo.href} data-pf-item={i} className="sb-tile sb-m sb-demo" data-tone={tones[i]}>
+          <li key={demo.href} data-pf-item={i} data-tile="m" className="sb-demo" data-tone={tones[i]}>
             <Sticker className="sb-corner">
               {demo.kind === 'model' ? <BoxesIcon aria-hidden /> : <SparklesIcon aria-hidden />}
               {kinds[demo.kind]}
             </Sticker>
-            <h3 className="sb-tile-title sb-big">
-              <a href={demo.href} className="sb-stretch" target="_blank" rel="noopener noreferrer">
+            <h3 className="st-title sb-big">
+              <a href={demo.href} className="st-cover-link" target="_blank" rel="noopener noreferrer">
                 {demo.name}
                 <span className="sr-only">{newTab}</span>
               </a>
@@ -40,7 +40,7 @@ export function ShowcaseTiles({
             {demo.meta ? <p className="sb-meta">{demo.meta}</p> : null}
             {demo.description ? <p className="sb-clamp">{demo.description}</p> : null}
             {demo.tags.length ? (
-              <ul className="sb-row">
+              <ul className="st-stickers sb-row">
                 {demo.tags.map((tag) => (
                   <li key={tag}>
                     <Sticker>{tag}</Sticker>
@@ -54,7 +54,8 @@ export function ShowcaseTiles({
       {items.length > MAX ? (
         <button
           type="button"
-          className="pf-btn sb-tile sb-s sb-more"
+          data-tile="s"
+          className="pf-btn sb-more"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >

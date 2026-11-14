@@ -45,7 +45,7 @@ export default function StudioServices({ content, ctx, tokens }: VariantProps<Se
         {content.items.map((service, i) => {
           const Icon = service.icon ? ICONS[service.icon] : BriefcaseBusinessIcon;
           return (
-            <li key={i} data-pf-item={i} className="sb-tile sb-t sb-service" data-tone={tone(i)}>
+            <li key={i} data-pf-item={i} data-tile="t" className="sb-service" data-tone={tone(i)}>
               <Icon aria-hidden className="sb-service-icon" />
               {service.price ? (
                 <Sticker className="sb-price">
@@ -53,7 +53,7 @@ export default function StudioServices({ content, ctx, tokens }: VariantProps<Se
                   {service.price}
                 </Sticker>
               ) : null}
-              <h3 className="sb-tile-title sb-big">{service.title}</h3>
+              <h3 className="st-title sb-big">{service.title}</h3>
               <p>{service.description}</p>
               {service.link ? (
                 <a href={service.link} className="pf-btn sb-btn" {...away(service.link)}>

@@ -9,9 +9,9 @@ export default function StudioTestimonials({ content, ctx, tokens }: VariantProp
     <Board ctx={ctx} kind="testimonials" count={content.items.length}>
       <ul className="sb-items">
         {content.items.map((item, i) => (
-          <li key={i} data-pf-item={i} className={item.quote.length > 180 ? 'sb-w' : 'sb-m'}>
+          <li key={i} data-pf-item={i} className="sb-cell" data-size={item.quote.length > 180 ? 'w' : 'm'}>
             <figure className="sb-quote">
-              <blockquote className="sb-tile sb-bubble" data-tone={tone(i)}>
+              <blockquote data-tile="" className="sb-bubble" data-tone={tone(i)}>
                 <p>{item.quote}</p>
               </blockquote>
               <figcaption>

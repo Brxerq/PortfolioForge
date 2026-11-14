@@ -17,15 +17,15 @@ export default function StudioWriting({ content, ctx, tokens }: VariantProps<Wri
         {posts.map(({ post, index }, i) => {
           const [year, month, day] = post.date.split('-');
           return (
-            <li key={index} data-pf-item={index} className="sb-tile sb-w sb-post" data-tone={tone(i)}>
+            <li key={index} data-pf-item={index} data-tile="w" className="sb-post" data-tone={tone(i)}>
               <time dateTime={post.date} className="sb-stamp">
                 <span>{months[Number(month) - 1]}</span>
                 <span className="sb-stamp-big">{day ? Number(day) : year}</span>
                 {day ? <span>{year}</span> : null}
               </time>
               <div className="sb-post-text">
-                <h3 className="sb-tile-title sb-big">
-                  <a href={post.link} className="sb-stretch" {...away(post.link)}>
+                <h3 className="st-title sb-big">
+                  <a href={post.link} className="st-cover-link" {...away(post.link)}>
                     {post.title}
                     {post.link.startsWith('https://') ? (
                       <span className="sr-only">{ctx.strings.section.newTab}</span>
@@ -34,7 +34,7 @@ export default function StudioWriting({ content, ctx, tokens }: VariantProps<Wri
                 </h3>
                 {post.summary ? <p className="sb-clamp">{post.summary}</p> : null}
                 {post.tags.length ? (
-                  <ul className="sb-row">
+                  <ul className="st-stickers sb-row">
                     {post.tags.map((tag) => (
                       <li key={tag}>
                         <Sticker>{tag}</Sticker>

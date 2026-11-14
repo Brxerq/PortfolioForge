@@ -15,9 +15,9 @@ export default function StudioOpenSource({ content, ctx, tokens }: VariantProps<
     <Board ctx={ctx} kind="open-source" count={content.items.length}>
       <ul className="sb-items">
         {content.items.map((repo, i) => (
-          <li key={i} data-pf-item={i} className="sb-tile sb-s sb-repo" data-tone={i % 2 ? undefined : tone(i)}>
-            <h3 className="sb-tile-title">
-              <a href={repo.href} className="sb-stretch" target="_blank" rel="noopener noreferrer">
+          <li key={i} data-pf-item={i} data-tile="s" className="sb-repo" data-tone={i % 2 ? undefined : tone(i / 2)}>
+            <h3 className="st-title">
+              <a href={repo.href} className="st-cover-link" target="_blank" rel="noopener noreferrer">
                 {repo.name}
                 <span className="sr-only">{t.newTab}</span>
               </a>

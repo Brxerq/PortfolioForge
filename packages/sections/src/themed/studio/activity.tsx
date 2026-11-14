@@ -15,7 +15,7 @@ export default function StudioActivity({ content, ctx }: VariantProps<ActivityCo
   const offset = days[0] ? new Date(`${days[0].date}T00:00:00Z`).getUTCDay() : 0;
   return (
     <Board ctx={ctx} kind="activity">
-      <figure className="sb-tile sb-f sb-heat-tile">
+      <figure data-tile="f" className="sb-heat-tile">
         {/* Left to right also in a right-to-left page: the weeks are a timeline, oldest first, as in Classic. */}
         <div
           className="sb-heat-scroll"

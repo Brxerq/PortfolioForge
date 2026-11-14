@@ -43,7 +43,8 @@ export function GalleryTiles({
         <li
           key={index}
           data-pf-item={index}
-          className={carousel ? 'sb-slide' : `sb-tile sb-shot sb-${layout === 'grid' ? 'sq' : item.shape}`}
+          className={carousel ? 'sb-slide' : layout === 'grid' ? 'sb-shot sb-sq' : 'sb-shot'}
+          data-tile={carousel ? undefined : layout === 'grid' ? 's' : item.shape}
         >
           <button
             type="button"
@@ -67,7 +68,7 @@ export function GalleryTiles({
   return (
     <>
       {carousel ? (
-        <div className="sb-tile sb-f sb-carousel">
+        <div data-tile="f" className="sb-carousel">
           {list}
           {entries.length > 1 ? (
             <div className="sb-carousel-nav">

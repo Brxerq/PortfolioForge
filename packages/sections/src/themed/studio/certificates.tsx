@@ -24,7 +24,8 @@ export default function StudioCertificates({ content, ctx, tokens }: VariantProp
           <li
             key={i}
             data-pf-item={i}
-            className="sb-tile sb-s sb-badge"
+            data-tile="s"
+            className="sb-badge"
             data-tone={latest.has(i) ? tone(i) : undefined}
             data-tilt={latest.has(i) ? (i % 2 ? 'b' : 'a') : undefined}
           >
@@ -36,9 +37,9 @@ export default function StudioCertificates({ content, ctx, tokens }: VariantProp
               )}
             </span>
             <div className="sb-badge-text">
-              <h3 className="sb-tile-title">
+              <h3 className="st-title">
                 {cert.link ? (
-                  <a href={cert.link} className="sb-stretch" {...away(cert.link)}>
+                  <a href={cert.link} className="st-cover-link" {...away(cert.link)}>
                     {cert.name}
                     {cert.link.startsWith('https://') ? (
                       <span className="sr-only">{ctx.strings.section.newTab}</span>
