@@ -565,7 +565,8 @@ export const en = {
     was: 'was ',
     now: 'now ',
     removed: 'removed',
-    nothing: 'The AI changed nothing.',
+    nothing:
+      "The AI changed nothing. It can change this part's text, choices and layout, but it cannot make a new kind of layout or chart.",
     acceptWrites: 'Accept writes {ticked} of {count} changes: the ticked ones.',
     acceptWritesOne: 'Accept writes {ticked} of {count} change: the ticked one.',
     accept: 'Accept',

@@ -555,7 +555,8 @@ export const fr: Messages = {
     was: 'avant ',
     now: 'maintenant ',
     removed: 'supprimé',
-    nothing: "L'IA n'a rien changé.",
+    nothing:
+      "L'IA n'a rien changé. Elle peut changer le texte, les choix et la mise en page de cette partie, mais pas créer une nouvelle mise en page ni un nouveau graphique.",
     acceptWrites: 'Accepter écrit {ticked} modifications sur {count} : celles cochées.',
     acceptWritesOne: 'Accepter écrit {ticked} modification sur {count} : celle cochée.',
     accept: 'Accepter',

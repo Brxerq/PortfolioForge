@@ -117,9 +117,12 @@ export function ProposalView({
         </p>
       )}
       <div className="pf-actions">
-        <button type="button" className="pf-button" data-primary="" disabled={!ticked || busy} onClick={onAccept}>
-          {t.accept}
-        </button>
+        {/* With no change there is nothing to accept: only Reject closes it. */}
+        {list.length > 0 && (
+          <button type="button" className="pf-button" data-primary="" disabled={!ticked || busy} onClick={onAccept}>
+            {t.accept}
+          </button>
+        )}
         <button type="button" className="pf-button" onClick={() => onDone(false)}>
           {t.reject}
         </button>
