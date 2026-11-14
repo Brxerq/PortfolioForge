@@ -13,10 +13,10 @@ pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.m
 | Wave | Workstream                        | Branch        | State       | Next step                    |
 | ---- | --------------------------------- | ------------- | ----------- | ---------------------------- |
 | 0    | Audit (gates, AI edit, game/mode) | none          | done        | none                         |
-| 1    | E Author decisions 1-4            | `run/next-e`  | working     | worker in worktree next-e    |
-| 1    | B Hero game like the author's     | `run/next-b`  | working     | worker in worktree next-b    |
-| 1    | A Edit with AI that works well    | `run/next-a`  | working     | worker in worktree next-a    |
-| 1    | D1 Interface text per language    | `run/next-d1` | working     | worker in worktree next-d1   |
+| 1    | E Author decisions 1-4            | `run/next-e`  | merged      | none                         |
+| 1    | B Hero game like the author's     | `run/next-b`  | merged      | none                         |
+| 1    | A Edit with AI that works well    | `run/next-a`  | merged      | none                         |
+| 1    | D1 Interface text per language    | `run/next-d1` | merged      | none                         |
 | 2    | C Light and dark switch effects   | `run/next-c`  | not started | lead makes the schema change |
 | 2    | D2 Translate content with AI      | `run/next-d2` | not started | needs A and D1               |
 | 3    | Polish and proof                  | none yet      | not started | needs Wave 2                 |
@@ -57,7 +57,29 @@ registry `keys` and `touch`; 9 fixed bar text per game; 10 per-kind `aiGuide`; 1
 
 ### CLI commands run on the author's installed programs
 
-None yet.
+All on 2026-11-14 about 11:49 +05:00, by worker E, to measure the Codex check's cost. Each with `CODEX_HOME` set to a
+new empty temp folder and the working folder a new temp folder; both deleted after.
+
+- `codex --version`: 154 ms, exit 0.
+- `codex --help`: 117 ms, exit 0.
+- `codex features list`, three times: 149, 114 and 123 ms, exit 0. It warned that it would not create helper
+  binaries under the temp folder; `CODEX_HOME` stayed empty.
+
+Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache was added and the limit is unchanged.
+
+### Decisions taken by the lead (the author should check)
+
+- Wave 1 merge order B, E, A, D1. After the first merge the full gates ran; E, A and D1 then merged one after the
+  other with lint, typecheck and unit tests after each, and one full gate run (with e2e) after D1.
+- Score: the demo's own sample texts are now listed as "replace the sample text", so the demo's local content score
+  drops from 91 to 26. The bare demo first name is not flagged (a real person may have it); "Northwind" is left out
+  as too generic.
+- Stale run folders: deleted only when named `pf-ai-` plus 6 letters or digits and older than builder start minus
+  10 minutes (other builders share the temp folder); both the OS temp folder and the runs folder are swept.
+- The game bar keeps `venue` and `rules` (arena and mode on the left, fixed text on the right), as the author's
+  reference shows, though they are short labels.
+- `ShellProps.skipLabel` is replaced by `ShellProps.strings` (all shell text, per language). No caller passes
+  `skipLabel` any more.
 
 ## All-in-one run
 
