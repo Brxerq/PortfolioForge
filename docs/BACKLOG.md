@@ -3,6 +3,59 @@
 One line per item: what is wrong or missing, where, how we know it is fixed. Grouped by phase, most visible first.
 `[x]` done, `[ ]` open, `[!]` blocked.
 
+## Next run
+
+Integration branch `run/next` (worktree `.claude/worktrees/next`, made from `run/all-in-one` at `271b810`; not
+pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.md`. Started 2026-11-14.
+
+### Workstreams
+
+| Wave | Workstream                        | Branch        | State       | Next step                    |
+| ---- | --------------------------------- | ------------- | ----------- | ---------------------------- |
+| 0    | Audit (gates, AI edit, game/mode) | none          | done        | none                         |
+| 1    | E Author decisions 1-4            | `run/next-e`  | not started | wait for the author's answer |
+| 1    | B Hero game like the author's     | `run/next-b`  | not started | wait for the author's answer |
+| 1    | A Edit with AI that works well    | `run/next-a`  | not started | wait for the author's answer |
+| 1    | D1 Interface text per language    | `run/next-d1` | not started | wait for the author's answer |
+| 2    | C Light and dark switch effects   | `run/next-c`  | not started | lead makes the schema change |
+| 2    | D2 Translate content with AI      | `run/next-d2` | not started | needs A and D1               |
+| 3    | Polish and proof                  | none yet      | not started | needs Wave 2                 |
+
+### Wave 0 results
+
+- Gates on `run/next` at `271b810`: all 8 pass (unit 1703 passed, 3 skipped; e2e 264 passed, 8 skipped, all
+  phone-only skips). One non-fatal warning in the e2e server log from the PDF reader: `Ensure that the
+standardFontDataUrl API parameter is provided.`
+- AI edit audit. Why results are weak:
+  - `apps/builder/lib/ai/providers/anthropic.ts:22` sends `effort: 'low'` on every request.
+  - One generic system prompt for every scope (`propose.ts:105`): no purpose of the part, no person context
+    (name, headline, theme, other sections).
+  - Rules the model cannot see: per-theme palettes and fonts, built themes only (`paper`, `studio` are in the enum
+    but refused), built-in picture ids, real dates. A reply that fails the check ends the run: no retry.
+  - Rule contradictions: "links start with https/mailto/tel" but `#anchor` links are allowed; "plain text only"
+    but the bio allows `**bold**`, `*italic*`, `[link]`.
+  - Hero, socials and contact scopes hold only toggles: their visible text lives in the profile.
+  - Site scope sends no bio, so the hint "write a description from my bio" cannot work.
+  - Page scope sends no titles or variants.
+  - The schema is sent twice for Claude CLI, Gemini and openai-compatible (`propose.ts:73` and `http.ts:102`).
+  - No item pick (`FromPreview` carries only `{id, part}`), no follow-up, no per-field untick, list diffs match by
+    index (`diff.ts:6`). Cancel works (API and CLI). An accepted change is one Undo step.
+- Game and mode switch compare with the author's site:
+  - Author: game first in the hero, above the name; tabs Football, Volleyball, Cricket; a pixel scoreboard; a big
+    pixel Play button; a bar with key caps; touch hints only on `pointer: coarse`, no on-screen buttons. PF: game
+    last in each hero variant, one fixed game, one prose help line, the touch pad on every device.
+  - At 375 px the Sound button covers the right end of the football scoreboard.
+  - The mode switch already matches the author's lens (View Transitions, radial-gradient mask, 1200 ms). Only the
+    Classic shell uses it: Terminal and Forge change mode at once (`terminal/shell.tsx:43`, `forge/shell.tsx:34`).
+
+### Author's answers
+
+Not asked yet.
+
+### CLI commands run on the author's installed programs
+
+None yet.
+
 ## All-in-one run
 
 Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: the maintainer's local
