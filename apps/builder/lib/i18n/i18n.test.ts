@@ -17,9 +17,8 @@ describe('builder messages', () => {
     for (const [lang, m] of Object.entries(MESSAGES)) expect([lang, shape(m)]).toEqual([lang, en]);
   });
 
-  it('lists every language under its own name, and nothing is empty', () => {
+  it('lists every language under its own name, and no label is empty', () => {
     expect(LANGUAGES.map((l) => l.id).sort()).toEqual(Object.keys(MESSAGES).sort());
-    for (const m of Object.values(MESSAGES)) for (const v of Object.values(shape(m))) expect(v).toBeDefined();
     for (const m of Object.values(MESSAGES))
       expect(Object.values(m.labels).every((v) => typeof v === 'string' && v.length > 0)).toBe(true);
   });

@@ -59,8 +59,10 @@ export function Lightbox({
       }}
       onKeyDown={(event) => {
         if (!many) return;
-        if (event.key === 'ArrowLeft') move(-1);
-        if (event.key === 'ArrowRight') move(1);
+        // Right to left, the next picture is to the left.
+        const back = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+        if (event.key === back) move(-1);
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') move(1);
       }}
     >
       {shot ? (
@@ -72,10 +74,10 @@ export function Lightbox({
             {many ? (
               <>
                 <button type="button" className={control} aria-label={strings.previousPicture} onClick={() => move(-1)}>
-                  <ChevronLeftIcon className="size-4" />
+                  <ChevronLeftIcon className="size-4 rtl:-scale-x-100" />
                 </button>
                 <button type="button" className={control} aria-label={strings.nextPicture} onClick={() => move(1)}>
-                  <ChevronRightIcon className="size-4" />
+                  <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
                 </button>
               </>
             ) : null}

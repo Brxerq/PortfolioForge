@@ -44,6 +44,7 @@ test.describe('in a browser set to Arabic', () => {
       await wizard.getByRole('button', { name: 'تخطٍّ' }).click();
     await expect(wizard).toBeHidden();
     await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeAttached();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
   });
 });

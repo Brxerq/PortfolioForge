@@ -8,6 +8,8 @@ export function LanguageSwitch() {
   return (
     <select
       className="pf-select"
+      // Its own width, never squeezed: in the top bar it sits beside icon buttons (builder.css is not this file's).
+      style={{ inlineSize: 'auto', flexShrink: 0 }}
       aria-label={t.language}
       title={t.language}
       value={lang}

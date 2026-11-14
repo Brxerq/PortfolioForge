@@ -301,3 +301,8 @@ html[data-theme='terminal'] [data-terminal] ::selection {
   background: color-mix(in oklab, var(--link-color) 30%, transparent);
   color: var(--foreground);
 }
+
+/* Right to left (site.language ur, ar): the prompts are commands, read left to right as typed ("$ cat …"). */
+html[data-theme='terminal'][dir='rtl'] [data-terminal] :is(.term-prompt, [data-slot='panel-title'], h1) {
+  unicode-bidi: plaintext;
+}

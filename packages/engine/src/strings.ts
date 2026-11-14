@@ -12,7 +12,10 @@ import { ur } from './strings/ur';
  */
 const en = {
   avatarAlt: (name: string) => `Portrait of ${name}`,
-  /** A section's name in the nav and the menus when it has no title of its own. */
+  /**
+   * A section's name in the nav and the menus when it has no title of its own. A kind with none here uses its
+   * English label, so a new kind (`pnpm new:section`) works before it is translated.
+   */
   sections: {
     hero: 'Hero',
     about: 'Overview',
@@ -33,7 +36,7 @@ const en = {
     contact: 'Contact',
     custom: 'Custom section',
     gallery: 'Gallery'
-  } satisfies Record<SectionKind, string> as Record<SectionKind, string>,
+  } as Partial<Record<SectionKind, string>>,
   /** What the theme's shell draws: nav, switches, command menu, dock. */
   shell: SHELL_EN
 };
