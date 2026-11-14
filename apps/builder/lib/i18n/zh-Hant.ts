@@ -445,6 +445,8 @@ export const zhHant: Messages = {
     gone: '此部分已不在頁面上。',
     editWithAi: '用 AI 編輯',
     providerAndKey: '供應商與金鑰',
+    changeProvider: '更換供應商',
+    typeModel: '輸入模型 ID…',
     whatToChange: '要修改的內容',
     fixing: '正在修正回覆…',
     send: '傳送',

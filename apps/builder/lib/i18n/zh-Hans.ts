@@ -445,6 +445,8 @@ export const zhHans: Messages = {
     gone: '此部分已不在页面上。',
     editWithAi: '用 AI 编辑',
     providerAndKey: '服务商和密钥',
+    changeProvider: '更换服务商',
+    typeModel: '输入模型 ID…',
     whatToChange: '要修改的内容',
     fixing: '正在修正回复…',
     send: '发送',
