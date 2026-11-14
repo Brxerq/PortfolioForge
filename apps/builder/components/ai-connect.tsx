@@ -332,7 +332,8 @@ export function AiConnect({ brief = false }: { brief?: boolean }) {
           {note.text}
         </p>
       ) : (
-        <p className="pf-field-hint" role="status">
+        // Beside a send button, aria-live, not role="status": the send button's wait line is that box's status.
+        <p className="pf-field-hint" role={brief ? undefined : 'status'} aria-live={brief ? 'polite' : undefined}>
           {note?.text}
         </p>
       )}
