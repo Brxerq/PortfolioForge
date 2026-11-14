@@ -22,7 +22,7 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
   const total = days.reduce((sum, d) => sum + d.count, 0);
   const label = ctx.title ?? ctx.strings.sections.activity ?? 'Activity';
   return (
-    <Output ctx={ctx} kind="activity" command="git log --since=1.year --heatmap">
+    <Output ctx={ctx} kind="activity" command="git log --since=1.year --heatmap" quiet>
       <figure className="term2-heat">
         {/* Oldest to newest, left to right, in every language: a timeline axis, as in the shared graph. */}
         <div role="img" aria-label={fill(t.graph, { label })} className="term2-heat-grid" dir="ltr">
@@ -49,7 +49,7 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
             );
           })}
         </div>
-        <figcaption className="term2-dim">
+        <figcaption className="term-dim">
           {fill(t.contributionsTotal, {
             count: total.toLocaleString('en-US'),
             from: date(first.date),

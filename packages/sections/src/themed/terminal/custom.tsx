@@ -27,13 +27,11 @@ export default function TerminalCustom({ content, ctx }: VariantProps<CustomCont
         </p>
       ))}
       {content.buttons.length ? (
-        <ul className="term2-tags">
+        <ul className="term-tags">
           {content.buttons.map((b, i) => (
             <li key={i}>
-              <a href={b.href} className="pf-btn term2-btn" {...external(b.href)}>
-                <span aria-hidden>[ </span>
+              <a href={b.href} className="pf-btn" {...external(b.href)}>
                 {b.label}
-                <span aria-hidden> ]</span>
               </a>
             </li>
           ))}

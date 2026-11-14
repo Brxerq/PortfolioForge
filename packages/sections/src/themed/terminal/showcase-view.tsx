@@ -29,8 +29,8 @@ export function ShowcaseResponses({
       <ul className="term2-list">
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((item, index) => (
-          <li key={index} data-pf-item={index} className="term2-item">
-            <p className="term2-dim" aria-hidden>
+          <li key={index} data-pf-item={index} className="term-block">
+            <p className="term-dim" aria-hidden>
               <bdi dir="ltr">$ curl -sI showcase/{slug(item.name)}</bdi>
             </p>
             <p>
@@ -69,9 +69,9 @@ export function ShowcaseResponses({
                   <dt>
                     <bdi dir="ltr">x-tags:</bdi>
                   </dt>
-                  <dd className="term2-tags">
+                  <dd className="term-tags">
                     {item.tags.map((tag) => (
-                      <span key={tag} data-slot="tag" className="term2-tag">
+                      <span key={tag} data-slot="tag">
                         {tag}
                       </span>
                     ))}
@@ -84,16 +84,11 @@ export function ShowcaseResponses({
         ))}
       </ul>
       {items.length > MAX ? (
-        <button
-          type="button"
-          className="pf-btn term2-btn term2-more"
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-        >
+        <button type="button" className="pf-btn term2-more" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <bdi dir="ltr" aria-hidden>
             $ ls | more{' '}
           </bdi>
-          <span>[ {open ? less : more} ]</span>
+          <span>{open ? less : more}</span>
         </button>
       ) : null}
     </>

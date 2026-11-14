@@ -2,48 +2,21 @@
    theme. Tokens only (docs/tokens.md). The layouts are packages/sections/src/themed/terminal/<kind>.tsx: each section is a
    `$ command` line, a `# Title` line, then its output. Lines, not boxes; one size of type, hierarchy from colour and weight. */
 
-html[data-theme='terminal'] .term2-out {
-  --term2-gap: 1lh;
+/* The output (the kit's .term-panel): lines apart by look.density. */
+html[data-theme='terminal'] .term2 {
+  --term2-gap: 0.75lh;
   display: grid;
   gap: var(--term2-gap);
-  padding: 1lh 2ch;
-  font-family: var(--font-mono, monospace);
-  font-size: var(--step-0);
-  line-height: var(--leading-normal, 1.5);
   overflow-wrap: anywhere;
 }
-html[data-theme='terminal'][data-density='compact'] .term2-out {
+html[data-theme='terminal'][data-density='compact'] .term2 {
   --term2-gap: 0.5lh;
 }
-html[data-theme='terminal'][data-density='airy'] .term2-out {
-  --term2-gap: 1.5lh;
-}
-
-/* The command and the heading: same size as the output, set apart by weight and colour. */
-html[data-theme='terminal'] .term2-cmd {
-  display: grid;
-  font-size: var(--step-0);
-  font-weight: 700;
-  letter-spacing: 0;
-}
-html[data-theme='terminal'] .term2-cmd::before {
-  content: none;
-}
-html[data-theme='terminal'] .term2-ps,
-html[data-theme='terminal'] .term2-h > [aria-hidden] {
-  color: var(--link);
-}
-html[data-theme='terminal'] .term2-h {
-  font-size: var(--step-1);
-}
-html[data-theme='terminal'].dark .term2-cmd {
-  text-shadow: 0 0 0.75em color-mix(in oklab, var(--link) 35%, transparent);
+html[data-theme='terminal'][data-density='airy'] .term2 {
+  --term2-gap: 1lh;
 }
 
 /* Shared output pieces. */
-html[data-theme='terminal'] .term2-dim {
-  color: var(--fg-muted);
-}
 html[data-theme='terminal'] .term2-small {
   font-size: var(--step--1);
 }
@@ -55,11 +28,6 @@ html[data-theme='terminal'] .term2-name {
   font-size: var(--step-0);
   font-weight: 700;
 }
-html[data-theme='terminal'] .term2-out a:not(.pf-btn) {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
 html[data-theme='terminal'] .term2-list {
   display: grid;
   gap: var(--term2-gap);
@@ -67,11 +35,6 @@ html[data-theme='terminal'] .term2-list {
 html[data-theme='terminal'] .term2-list-tight {
   display: grid;
   gap: 0.5lh;
-}
-html[data-theme='terminal'] .term2-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5ch 2ch;
 }
 html[data-theme='terminal'] .term2-text {
   max-width: 72ch;
@@ -87,7 +50,7 @@ html[data-theme='terminal'] .term2-row {
   align-items: baseline;
 }
 html[data-theme='terminal'] .term2-head {
-  color: var(--fg-muted);
+  color: var(--muted-foreground);
   font-weight: 700;
 }
 html[data-theme='terminal'] .term2-repo {
@@ -108,87 +71,21 @@ html[data-theme='terminal'] .term2-post {
   }
 }
 
-/* The `card` part on a list item's output block: `lines` a start rule, `bordered` (and `shadow`: no shadows here) a box,
-   `glass` a surface fill, `plain` nothing. */
-html[data-theme='terminal'] .term2-item {
-  padding-inline-start: 2ch;
-  border-inline-start: var(--border-width, 1px) solid var(--border);
-}
-html[data-theme='terminal']:is([data-card='bordered'], [data-card='shadow']) .term2-item {
-  padding: 0.5lh 2ch;
-  border: var(--border-width, 1px) solid var(--border);
-}
-html[data-theme='terminal'][data-card='glass'] .term2-item {
-  padding: 0.5lh 2ch;
-  border-inline-start: 0;
-  background: var(--surface-2);
-}
-html[data-theme='terminal'][data-card='plain'] .term2-item {
-  padding-inline-start: 0;
-  border-inline-start: 0;
-}
-
-/* `#tag` and `--flag` tokens (the `tag` part): plain mono by default. */
-html[data-theme='terminal'] .term2-tag,
-html[data-theme='terminal'] .term2-lang {
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-}
-html[data-theme='terminal'] .term2-out [data-slot='tag'] {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-html[data-theme='terminal'][data-tag='pill'] .term2-out [data-slot='tag'] {
-  padding-inline: 1ch;
-  border-radius: 999px;
-  color: var(--bg);
-  background: var(--fg-muted);
-}
-html[data-theme='terminal'][data-tag='outline'] .term2-out [data-slot='tag'] {
-  padding-inline: 1ch;
-  border: var(--border-width, 1px) solid var(--border);
-}
-html[data-theme='terminal'][data-tag='solid'] .term2-out [data-slot='tag'] {
-  padding-inline: 1ch;
-  color: var(--accent-fg);
-  background: var(--accent);
-}
-html[data-theme='terminal'][data-tag='solid'] .term2-out [data-slot='tag'] .term2-dot {
-  color: inherit;
-}
+/* open-source: the language's dot, one of four colours by its name. */
 html[data-theme='terminal'] .term2-dot {
   color: var(--heat-4);
 }
 html[data-theme='terminal'] .term2-dot[data-hue='1'] {
-  color: var(--link);
+  color: var(--link-color);
 }
 html[data-theme='terminal'] .term2-dot[data-hue='2'] {
   color: var(--success, var(--heat-3));
 }
 html[data-theme='terminal'] .term2-dot[data-hue='3'] {
-  color: var(--fg-muted);
+  color: var(--muted-foreground);
 }
 
-/* `[ label ]` buttons and `[docs]` links: brackets, no box (the `button` part draws its other options). */
-html[data-theme='terminal'] .term2-btn {
-  display: inline-flex;
-  gap: 1ch;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  color: var(--link);
-  background: none;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-html[data-theme='terminal'] .term2-btn:hover {
-  color: var(--accent-fg);
-  background: var(--accent);
-}
-html[data-theme='terminal'] .term2-btn:focus-visible,
+/* Keyboard focus on the thumbs and hops. */
 html[data-theme='terminal'] .term2-thumb:focus-visible,
 html[data-theme='terminal'] .term2-hop:focus-visible {
   outline: 2px solid var(--focus);
@@ -210,11 +107,11 @@ html[data-theme='terminal'] .term2-heat-grid {
   grid-auto-rows: 1.15em;
   font-size: min(var(--step-0), 2.9cqi);
   line-height: 1.15;
-  font-family: var(--font-mono, monospace);
+  font-family: inherit;
 }
 html[data-theme='terminal'] .term2-heat-month {
   white-space: nowrap;
-  color: var(--fg-muted);
+  color: var(--muted-foreground);
 }
 html[data-theme='terminal'] .term2-heat-cell {
   color: var(--heat-0);
@@ -246,7 +143,7 @@ html[data-theme='terminal'] .term2-quote::before {
   inset-block: 0;
   inset-inline-start: 0;
   white-space: pre;
-  color: var(--link);
+  color: var(--link-color);
 }
 
 /* clients: the globe in a one-line box, then the hop list. */
@@ -266,8 +163,7 @@ html[data-theme='terminal'] .term2-pane {
   gap: 0.5lh;
   max-width: 28ch;
   padding: 1ch;
-  border: var(--border-width, 1px) solid var(--border);
-  border-radius: var(--radius-sm, 0);
+  border: var(--border-width) solid var(--line);
   text-align: center;
   font-size: var(--step--1);
 }
@@ -294,11 +190,11 @@ html[data-theme='terminal'] button.term2-hop[aria-pressed='true'] {
   color: var(--accent-fg);
   background: var(--accent);
 }
-html[data-theme='terminal'] button.term2-hop:is(:hover, [aria-pressed='true']) .term2-dim {
+html[data-theme='terminal'] button.term2-hop:is(:hover, [aria-pressed='true']) .term-dim {
   color: inherit;
 }
 html[data-theme='terminal'] .term2-num {
-  color: var(--fg-muted);
+  color: var(--muted-foreground);
   text-align: end;
 }
 
@@ -309,7 +205,7 @@ html[data-theme='terminal'] .term2-headers {
   gap: 0 1ch;
 }
 html[data-theme='terminal'] .term2-headers dt {
-  color: var(--fg-muted);
+  color: var(--muted-foreground);
 }
 html[data-theme='terminal'] .term2-body {
   margin-block-start: 1lh;
@@ -334,7 +230,7 @@ html[data-theme='terminal'] .term2-key-block {
   gap: 0 2ch;
 }
 html[data-theme='terminal'] .term2-key {
-  color: var(--fg-muted);
+  color: var(--muted-foreground);
 }
 
 /* Pictures: a dithered two-tone look in the theme's colours; the lightbox shows the full colour picture. */
@@ -348,7 +244,7 @@ html[data-theme='terminal'] .term2-dither {
 }
 html[data-theme='terminal'] .term2-picture {
   max-width: 48ch;
-  border: var(--border-width, 1px) solid var(--border);
+  border: var(--border-width) solid var(--line);
 }
 
 /* gallery: `ls` thumbs in a grid, in columns, or one at a time. */
@@ -376,7 +272,7 @@ html[data-theme='terminal'] .term2-thumb {
   display: block;
   width: 100%;
   padding: 0;
-  border: var(--border-width, 1px) solid var(--border);
+  border: var(--border-width) solid var(--line);
   background: var(--accent);
   cursor: zoom-in;
 }
@@ -388,4 +284,9 @@ html[data-theme='terminal'] .term2-pager {
   display: flex;
   align-items: center;
   gap: 2ch;
+}
+/* The arrows point the way the pictures move: mirrored right to left. */
+html[data-theme='terminal'] .term2-pager:dir(rtl) .term2-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
 }

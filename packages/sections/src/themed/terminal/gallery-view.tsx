@@ -48,7 +48,7 @@ export function GalleryListing({
               {item.thumb}
             </button>
             <p className="term2-small" aria-hidden>
-              <bdi dir="ltr" className="term2-dim">
+              <bdi dir="ltr" className="term-dim">
                 {file(index + 1)}
               </bdi>{' '}
               {item.caption}
@@ -58,14 +58,14 @@ export function GalleryListing({
       </ul>
       {carousel && entries.length > 1 ? (
         <p className="term2-pager">
-          <button type="button" className="pf-btn term2-btn" aria-label={previous} onClick={() => move(-1)}>
-            <bdi dir="ltr">[&lt;]</bdi>
+          <button type="button" className="pf-btn" aria-label={previous} onClick={() => move(-1)}>
+            <span className="term2-arrow">&lt;</span>
           </button>
           <bdi dir="ltr" aria-live="polite">
             {at + 1}/{entries.length}
           </bdi>
-          <button type="button" className="pf-btn term2-btn" aria-label={next} onClick={() => move(1)}>
-            <bdi dir="ltr">[&gt;]</bdi>
+          <button type="button" className="pf-btn" aria-label={next} onClick={() => move(1)}>
+            <span className="term2-arrow">&gt;</span>
           </button>
         </p>
       ) : null}

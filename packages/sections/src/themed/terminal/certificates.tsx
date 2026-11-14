@@ -10,14 +10,14 @@ export default function TerminalCertificates({ content, ctx }: VariantProps<Cert
     <Output ctx={ctx} kind="certificates" command="gpg --list-keys certs">
       <ul className="term2-list">
         {content.items.map((cert, index) => (
-          <li key={index} data-pf-item={index} className="term2-item term2-key-block">
+          <li key={index} data-pf-item={index} className="term-block term2-key-block">
             <Key hidden>pub</Key>
             <p>
               {cert.issuer}
               {cert.date ? (
                 <>
                   {'  '}
-                  <bdi dir="ltr" className="term2-dim">
+                  <bdi dir="ltr" className="term-dim">
                     [{cert.date}]
                   </bdi>
                 </>
@@ -31,11 +31,11 @@ export default function TerminalCertificates({ content, ctx }: VariantProps<Cert
                   {' '}
                   <a
                     href={cert.link}
-                    className="pf-btn term2-btn"
+                    className="pf-btn"
                     aria-label={fill(t.openPageOf, { title: cert.name })}
                     {...external(cert.link)}
                   >
-                    <bdi dir="ltr">[verify]</bdi>
+                    <bdi dir="ltr">verify</bdi>
                   </a>
                 </>
               ) : null}

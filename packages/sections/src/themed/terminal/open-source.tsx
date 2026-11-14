@@ -13,50 +13,52 @@ export default function TerminalOpenSource({ content, ctx }: VariantProps<OpenSo
   const t = ctx.strings.section;
   return (
     <Output ctx={ctx} kind="open-source" command="gh repo list --source">
-      <p className="term2-row term2-repo term2-head" aria-hidden>
-        <Key>NAME</Key>
-        <Key>LANGUAGE</Key>
-        <Key>DESCRIPTION</Key>
-      </p>
-      <ul className="term2-list-tight">
-        {content.items.map((repo, index) => (
-          <li key={index} data-pf-item={index} className="term2-row term2-repo">
-            <div className="min-w-0">
-              <h3 className="term2-name">
-                <a href={repo.href} {...external(repo.href)}>
-                  {repo.name}
-                  {repo.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
-                </a>
-              </h3>
-              <bdi dir="ltr" className="term2-dim term2-small term2-break">
-                {repoPath(repo.href)}
-              </bdi>
-            </div>
-            <span data-slot="tag" className="term2-lang">
-              <span aria-hidden className="term2-dot" data-hue={hue(repo.language)}>
-                ●
-              </span>{' '}
-              {repo.language}
-            </span>
-            <p className="term2-dim">
-              {repo.description}
-              {repo.page ? (
-                <>
-                  {' '}
-                  <a
-                    href={repo.page}
-                    className="pf-btn term2-btn"
-                    aria-label={fill(t.openPageOf, { title: repo.name })}
-                    {...external(repo.page)}
-                  >
-                    <bdi dir="ltr">[docs]</bdi>
+      <div className="term2-list-tight">
+        <p className="term2-row term2-repo term2-head" aria-hidden>
+          <Key>NAME</Key>
+          <Key>LANGUAGE</Key>
+          <Key>DESCRIPTION</Key>
+        </p>
+        <ul className="term2-list-tight">
+          {content.items.map((repo, index) => (
+            <li key={index} data-pf-item={index} className="term2-row term2-repo">
+              <div className="min-w-0">
+                <h3 className="term2-name">
+                  <a href={repo.href} {...external(repo.href)}>
+                    {repo.name}
+                    {repo.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
                   </a>
-                </>
-              ) : null}
-            </p>
-          </li>
-        ))}
-      </ul>
+                </h3>
+                <bdi dir="ltr" className="term-dim term2-small term2-break">
+                  {repoPath(repo.href)}
+                </bdi>
+              </div>
+              <span data-slot="tag" className="term-meta">
+                <span aria-hidden className="term2-dot" data-hue={hue(repo.language)}>
+                  ●
+                </span>{' '}
+                {repo.language}
+              </span>
+              <p className="term-dim">
+                {repo.description}
+                {repo.page ? (
+                  <>
+                    {' '}
+                    <a
+                      href={repo.page}
+                      className="pf-btn"
+                      aria-label={fill(t.openPageOf, { title: repo.name })}
+                      {...external(repo.page)}
+                    >
+                      <bdi dir="ltr">docs</bdi>
+                    </a>
+                  </>
+                ) : null}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </Output>
   );
 }

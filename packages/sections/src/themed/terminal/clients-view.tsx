@@ -32,18 +32,18 @@ export function ClientsHops({ home, places, t }: ClientsContent & { t: SectionSt
           className="term2-globe"
           data-globe
         />
-        <figcaption className="term2-dim" aria-live="polite">
+        <figcaption className="term-dim" aria-live="polite">
           {chosen ? chosen.description : fill(t.basedIn, { home: home.label })}
         </figcaption>
       </figure>
 
-      <div>
+      <div className="term2-list-tight">
         <p className="term2-row term2-hop" aria-hidden>
           <bdi dir="ltr" className="term2-num">
             0
           </bdi>
           <span>{home.label}</span>
-          <bdi dir="ltr" className="term2-dim">
+          <bdi dir="ltr" className="term-dim">
             {deg(home.lat, home.lon)}
           </bdi>
         </p>
@@ -69,7 +69,7 @@ export function ClientsHops({ home, places, t }: ClientsContent & { t: SectionSt
                   {active === i ? '@' : i + 1}
                 </bdi>
                 <span>{place.name}</span>
-                <bdi dir="ltr" className="term2-dim" aria-hidden>
+                <bdi dir="ltr" className="term-dim" aria-hidden>
                   {deg(place.lat, place.lon)}
                 </bdi>
               </button>

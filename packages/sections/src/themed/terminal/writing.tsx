@@ -13,7 +13,7 @@ export default function TerminalWriting({ content, ctx }: VariantProps<WritingCo
       <ul className="term2-list-tight">
         {posts.map(({ post, index }) => (
           <li key={index} data-pf-item={index} className="term2-row term2-post">
-            <bdi dir="ltr" className="term2-dim">
+            <bdi dir="ltr" className="term-dim">
               <time dateTime={post.date}>{post.date}</time>
             </bdi>
             <div className="min-w-0">
@@ -25,9 +25,9 @@ export default function TerminalWriting({ content, ctx }: VariantProps<WritingCo
                   ) : null}
                 </a>
               </h3>
-              {post.summary ? <p className="term2-dim">{post.summary}</p> : null}
+              {post.summary ? <p className="term-dim">{post.summary}</p> : null}
               {post.tags.length ? (
-                <ul className="term2-tags">
+                <ul className="term-tags">
                   {post.tags.map((tag) => (
                     <li key={tag}>
                       <HashTag>{tag}</HashTag>
