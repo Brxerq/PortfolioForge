@@ -3,6 +3,57 @@
 One line per item: what is wrong or missing, where, how we know it is fixed. Grouped by phase, most visible first.
 `[x]` done, `[ ]` open, `[!]` blocked.
 
+## Themes run
+
+Goal: Terminal, Midnight (`forge`), Paper and Studio each get their own page design (structure, section layouts,
+nav, hero, type, spacing, motion), not Classic re-coloured. Every edit keeps working in every theme.
+
+Integration branch `run/themes` (worktree `.claude/worktrees/themes`, made from `main` at `0eeaf57`: `run/next` was
+already merged into `main` and deleted). Worker branches `run/themes-<name>` start from `run/themes`. Not merged into
+`main`, not pushed.
+
+### Wave 0 findings
+
+- [x] Gates on `run/themes` at `0eeaf57`: all 8 pass (e2e 338 passed, 10 skipped).
+- [x] Today every theme draws the same 19 section components; Terminal and Forge are one CSS file plus a Shell. Only
+      hero, skills and socials are touched by name. Page heights differ by under 4%.
+- [x] `variant` is required (`packages/schema/src/config.ts:219`, no default); the demo config sets `classic` on every
+      section; 18 of 19 kinds have only a `classic` variant.
+- [x] Visitor theme switch (`look.visitorThemes`) is client-side, no reload; it swaps `<html>` attributes and the Shell
+      only. Sections are one server-drawn tree. Changing layouts on a switch needs one section tree per offered theme,
+      mounting only the active one (CSS hiding would duplicate ids).
+- [x] `themes` cannot import `sections` (cycle), so a theme cannot hold its layouts. Proposed instead: a variant whose
+      id equals a theme id is that theme's layout (`packages/sections/src/<kind>/variants/<theme>.tsx`, the existing
+      variant recipe); an unset variant resolves to the theme's own, else the first.
+- [x] Style parts `card`, `title`, `tag`, `entrance` key on `data-slot`; today's part tests check only `classic.css`, so
+      a layout that drops the hooks would pass silently. Tests must loop over all themes.
+- [ ] Terminal bugs seen: the projects title reads `$ cat live sites (8).log` (count inside the command); in light
+      mode the dot-mask avatar is nearly unreadable.
+- [ ] Incident: during Wave 0, all of `apps/builder`, `.github/workflows` and `.claude/launch.json` vanished from this
+      worktree for about one minute (00:32–00:33) and came back; cause not found. A 0-byte `builder.tsx` sits in the
+      worktree root (not tracked, not from this run).
+
+Design specs for the four themes: written in Wave 0 (scratch file, carried into each worker brief). Proposed own
+choices: one optional block `look.themeOptions` (terminal `prompt`, `cursor`; forge `spotlight`, `sparks`,
+`nameplate`; paper `columns`, `dropCap`, `rule`; studio `tiles`, `marquee`). Exempt kinds from distinctness: none.
+
+### Author answers
+
+Waiting. Asked: optional `variant` and theme layouts; `look.themeOptions`; four new OFL fonts (new `@fontsource`
+packages); names Paper, Studio, Midnight.
+
+### Workstreams
+
+| Workstream                   | Branch                          | State       | Next step        |
+| ---------------------------- | ------------------------------- | ----------- | ---------------- |
+| Wave 0 audit and design      | none                            | done        | author answers   |
+| Wave 1 mechanism             | `run/themes-base`               | not started | waits for author |
+| Wave 2 Terminal tier 1 and 2 | `run/themes-terminal-t1`, `-t2` | not started | waits for Wave 1 |
+| Wave 2 Midnight tier 1 and 2 | `run/themes-forge-t1`, `-t2`    | not started | waits for Wave 1 |
+| Wave 2 Paper tier 1 and 2    | `run/themes-paper-t1`, `-t2`    | not started | waits for Wave 1 |
+| Wave 2 Studio tier 1 and 2   | `run/themes-studio-t1`, `-t2`   | not started | waits for Wave 1 |
+| Wave 3 review and polish     | none                            | not started | waits for Wave 2 |
+
 ## Next run
 
 Integration branch `run/next` (worktree `.claude/worktrees/next`, made from `run/all-in-one` at `271b810`; not
