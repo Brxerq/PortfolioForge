@@ -85,7 +85,12 @@ export function Preview() {
     const looks: Record<string, Record<string, string>> = JSON.parse(attrs['data-visitor-looks'] ?? '{}');
     const shown = html.getAttribute('data-theme');
     if (shown && shown !== attrs['data-theme'] && applied.current['data-theme'] === attrs['data-theme'] && looks[shown])
-      attrs = { ...attrs, ...looks[shown] };
+      attrs = {
+        ...Object.fromEntries(Object.entries(attrs).filter(([k]) => !k.startsWith('data-opt-'))),
+        ...looks[shown]
+      };
+    // The own choices (data-opt-*) of a theme no longer shown go.
+    for (const k of html.getAttributeNames()) if (k.startsWith('data-opt-') && !(k in attrs)) html.removeAttribute(k);
     for (const [k, v] of Object.entries(attrs)) {
       // A visitor's own pick in the preview stays until the config changes that same setting.
       if (VISITOR_ATTRS.includes(k) && applied.current[k] === v && html.hasAttribute(k)) continue;

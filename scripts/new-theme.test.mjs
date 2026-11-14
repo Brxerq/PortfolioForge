@@ -6,7 +6,17 @@ import { newTheme } from './new-theme.mjs';
 
 const repo = resolve(import.meta.dirname, '..');
 // The real files, so the edits are tested on the real text.
-const FILES = ['packages/schema/src/config.ts', 'packages/themes/src/index.ts'];
+const FILES = [
+  'packages/schema/src/config.ts',
+  'packages/themes/src/index.ts',
+  'packages/themes/src/paper/strings.ts',
+  'packages/themes/src/paper/strings-tier2.ts',
+  'packages/themes/src/paper/exempt.ts',
+  'packages/themes/src/paper/tier2.css',
+  'packages/themes/src/paper/paper.css',
+  'packages/sections/src/themed/paper/index.ts',
+  'packages/sections/src/themed/paper/tier2.ts'
+];
 /** @type {string} */
 let root = '';
 /** @param {string} file */
@@ -38,6 +48,13 @@ describe('pnpm new:theme', () => {
     const index = read('packages/themes/src/index.ts');
     expect(index).toContain("import { studio } from './studio/theme';");
     expect(index).toMatch(/= \{ classic, [a-z, ]*studio \};/);
+    // Paper's empty slots, renamed.
+    const css = read('packages/themes/src/studio/studio.css');
+    expect(css).toContain("html[data-theme='studio']");
+    expect(css).toContain("@import './tier2.css';");
+    expect(read('packages/sections/src/themed/studio/index.ts')).toContain('export const studio: ThemedLayouts');
+    for (const f of ['strings.ts', 'strings-tier2.ts', 'exempt.ts', 'tier2.css'])
+      expect(read(`packages/themes/src/studio/${f}`)).not.toMatch(/paper/i);
   });
 
   it('refuses an id outside THEME_IDS or one that exists, and changes nothing', () => {

@@ -1,5 +1,5 @@
-import type { SectionKind } from '@portfolioforge/schema';
-import { GAME_EN, SECTION_EN, SHELL_EN } from '@portfolioforge/themes';
+import type { SectionKind, ThemeId } from '@portfolioforge/schema';
+import { GAME_EN, SECTION_EN, SHELL_EN, themeWords } from '@portfolioforge/themes';
 import { ar } from './strings/ar';
 import { de } from './strings/de';
 import { es } from './strings/es';
@@ -65,6 +65,10 @@ export function langKey(tag: string): string {
 
 /** `en-GB` falls back to `en`, `zh-TW` to `zh-Hant`, and anything unknown to English. */
 export const stringsFor = (language: string): Strings => STRINGS[language] ?? STRINGS[langKey(language)] ?? en;
+
+/** A theme's own words (`packages/themes/src/<theme>/strings.ts`) in a page language, with the fallback of `stringsFor`. */
+export const wordsFor = (theme: ThemeId, language: string): Record<string, string> =>
+  themeWords(theme, Object.hasOwn(STRINGS, language) ? language : langKey(language));
 
 // Primary subtags of languages written right to left.
 const RTL = new Set(['ar', 'arc', 'ckb', 'dv', 'fa', 'he', 'ks', 'ps', 'sd', 'ug', 'ur', 'yi']);

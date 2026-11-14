@@ -45,6 +45,11 @@ export const look: Scope = {
         (t) =>
           `- ${t!.id}: palettes ${t!.palettes.map((p) => p.id).join(', ')}; fonts ${t!.fonts.map((f) => f.id).join(', ')}`
       ),
-      'Instead of a palette id, own colours are { "kind": "custom", "base": "#rrggbb", "accent": "#rrggbb" }.'
+      `Only ${Object.values(themes)
+        .filter((t) => t!.customPalette)
+        .map((t) => t!.id)
+        .join(
+          ', '
+        )} take own colours instead of a palette id: { "kind": "custom", "base": "#rrggbb", "accent": "#rrggbb" }.`
     ].join('\n')
 };

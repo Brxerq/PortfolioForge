@@ -3,9 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { registry } from '@portfolioforge/sections';
-import { themes } from '@portfolioforge/themes';
+import { THEME_WORDS, themes, WORD_LANGUAGES } from '@portfolioforge/themes';
 import { Page } from './page';
-import { dirFor, STRINGS, stringsFor } from './strings';
+import { dirFor, STRINGS, stringsFor, wordsFor } from './strings';
 import { htmlAttributes } from './tokens';
 
 /** Every leaf as "path": "{placeholders}" (functions as "fn"; marks sorted, as a language may order them otherwise), so a missing key or placeholder shows by name. */
@@ -31,6 +31,20 @@ describe('site strings', () => {
     expect(stringsFor('es-MX')).toBe(STRINGS.es);
     expect(stringsFor('xx')).toBe(STRINGS.en);
     for (const s of Object.values(STRINGS)) expect(s.avatarAlt('Hassaan')).toContain('Hassaan');
+  });
+
+  it("gives each theme's own words in the same languages, with the same fallback", () => {
+    expect([...WORD_LANGUAGES].sort()).toEqual(Object.keys(STRINGS).sort());
+    const saved = THEME_WORDS.paper;
+    const words = Object.fromEntries(WORD_LANGUAGES.map((l) => [l, { edition: `edition ${l}` }]));
+    THEME_WORDS.paper = words as never;
+    try {
+      expect(wordsFor('paper', 'zh-TW')).toEqual({ edition: 'edition zh-Hant' });
+      expect(wordsFor('paper', 'es-MX')).toEqual({ edition: 'edition es' });
+      expect(wordsFor('paper', 'xx')).toEqual({ edition: 'edition en' });
+    } finally {
+      THEME_WORDS.paper = saved;
+    }
   });
 
   it('sets dir="rtl" on <html> for right-to-left languages only', () => {

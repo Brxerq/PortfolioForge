@@ -67,6 +67,7 @@ function accentOf(c: PortfolioConfig) {
 export function DesignForm({ config, store }: Props) {
   const { look, decor, chrome } = config;
   const theme = getTheme(look.theme);
+  const limitId = useId();
   const setLook = (key: string, patch: Partial<PortfolioConfig['look']>) =>
     store.change(`look:${key}`, (c) => ({ ...c, look: { ...c.look, ...patch } }));
   const setGrid = (key: string, patch: Partial<PortfolioConfig['decor']['grid']>) =>
@@ -88,8 +89,10 @@ export function DesignForm({ config, store }: Props) {
           if (next.id !== theme.id) store.change(`theme:${next.id}`, (c) => switchTheme(c, next));
         }}
       />
-      <FieldGroup legend={m.visitorThemes}>
-        <p className="pf-field-hint">{m.visitorThemesLimit}</p>
+      <FieldGroup legend={m.visitorThemes} describedBy={limitId}>
+        <p id={limitId} className="pf-field-hint">
+          {m.visitorThemesLimit}
+        </p>
         {Object.values(themes)
           .filter((t) => t.id !== theme.id)
           .map((t) => (
@@ -381,7 +384,6 @@ function Choice<T extends string>({
   );
 }
 
-/** One row of toggle chips: every option stays visible, so the choice is one click. */
 type OptionTheme = keyof typeof THEME_OPTION_DEFAULTS;
 
 /** The current theme's own choices (look.themeOptions), under the theme's name. Nothing for a theme without any. */
@@ -428,6 +430,7 @@ function ThemeOptionsGroup({ config, store }: Props) {
   );
 }
 
+/** One row of toggle chips: every option stays visible, so the choice is one click. */
 function Chips({
   part,
   label,

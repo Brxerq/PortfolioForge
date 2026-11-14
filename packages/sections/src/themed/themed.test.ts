@@ -3,11 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { STYLE_OPTIONS, STYLE_PARTS, THEME_IDS, type SectionKind, type ThemeId } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { registry } from '../index';
-import { themed } from './index';
-import { expectEditHooks, renderSection, unmappedKinds } from './testing';
-
-// Kinds a theme may leave to the kind's own variant. Each entry needs a reason; none so far.
-const EXEMPT: Partial<Record<ThemeId, SectionKind[]>> = {};
+import { exempt, themed } from './index';
+import { expectEditHooks, renderSection, underClassicRoot, unmappedKinds } from './testing';
 
 const mapped = (Object.entries(themed) as [ThemeId, NonNullable<(typeof themed)[ThemeId]>][]).flatMap(([theme, map]) =>
   Object.entries(map).flatMap(([kind, layouts]) =>
@@ -58,9 +55,19 @@ describe('theme layouts (themed/<theme>/)', () => {
   );
 
   // Wave 3 turns this on: every kind has its own layout in every theme but Classic.
+  it('each theme lists its exempt kinds with a reason, and maps none of them', () => {
+    expect(Object.keys(exempt).sort()).toEqual(Object.keys(themed).sort());
+    for (const [theme, kinds] of Object.entries(exempt) as [ThemeId, Partial<Record<SectionKind, string>>][])
+      for (const [kind, reason] of Object.entries(kinds)) {
+        expect(registry[kind as SectionKind], kind).toBeDefined();
+        expect(reason.trim(), `${theme} ${kind}`).not.toBe('');
+        expect(themed[theme]?.[kind as SectionKind], `${theme} maps ${kind}`).toBeUndefined();
+      }
+  });
+
   it.todo('every kind is mapped in terminal, forge, paper and studio', () => {
     for (const theme of ['terminal', 'forge', 'paper', 'studio'] as const)
-      expect(unmappedKinds(theme).filter((k) => !EXEMPT[theme]?.includes(k))).toEqual([]);
+      expect(unmappedKinds(theme).filter((k) => !exempt[theme]?.[k])).toEqual([]);
   });
 
   // The helper itself: a layout that drops the hooks fails it; an unmapped kind (its own variant) passes it.
@@ -73,6 +80,14 @@ describe('theme layouts (themed/<theme>/)', () => {
     } finally {
       registry.about = about;
     }
+  });
+
+  it('underClassicRoot finds an open data-classic ancestor only', () => {
+    const at = (html: string) => underClassicRoot(html, html.indexOf('<section'));
+    expect(at('<div data-classic=""><main><img src="a"/><br><section>')).toBe(true);
+    expect(at('<div data-classic=""></div><main><section>')).toBe(false);
+    expect(at('<div title="data-classic"><section>')).toBe(false);
+    expect(at('<div data-classic-x=""><section>')).toBe(false);
   });
 
   it.each(Object.keys(themes).flatMap((t) => unmappedKinds(t as ThemeId).map((k) => [t, k] as const)))(

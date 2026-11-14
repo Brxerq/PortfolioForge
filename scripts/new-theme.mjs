@@ -1,5 +1,7 @@
 // `pnpm new:theme <id>`: starts a theme. It writes packages/themes/src/<id>/theme.ts (one palette, one font pair,
-// no own page shell) and adds it to `themes` in packages/themes/src/index.ts. The id must already be in
+// no own page shell) and adds it to `themes` in packages/themes/src/index.ts. It copies Paper's empty slots (words,
+// exempt list, Tier 2 files, CSS entry and section layout map) for the id; add their lines to THEME_WORDS and
+// packages/sections/src/themed/index.ts yourself. The id must already be in
 // THEME_IDS (packages/schema/src/config.ts); a new id there is a schema change.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -77,6 +79,17 @@ ${COLOURS.replace(/^/gm, '  ')}
 `;
 };
 
+// Paper's empty slots, copied with its id and name replaced.
+const SLOTS = [
+  'packages/themes/src/paper/strings.ts',
+  'packages/themes/src/paper/strings-tier2.ts',
+  'packages/themes/src/paper/exempt.ts',
+  'packages/themes/src/paper/tier2.css',
+  'packages/themes/src/paper/paper.css',
+  'packages/sections/src/themed/paper/index.ts',
+  'packages/sections/src/themed/paper/tier2.ts'
+];
+
 /**
  * Adds the theme under \`root\`. Returns the files it wrote or changed. Throws before writing if the id is bad.
  * @param {string} root @param {string | undefined} id @returns {string[]}
@@ -100,10 +113,20 @@ export function newTheme(root, id) {
   const next = index
     .replace(imports[0], `${imports[0]}import { ${id} } from './${id}/theme';\n`)
     .replace(list[0], list[0].replace(` ${list[1]} `, ` ${list[1]}, ${id} `));
+  const label = id.charAt(0).toUpperCase() + id.slice(1);
+  const slots = SLOTS.map(
+    (from) =>
+      /** @type {[string, string]} */ ([
+        from.replace(/paper/g, id),
+        read(root, from).replace(/paper/g, id).replace(/Paper/g, label)
+      ])
+  );
   mkdirSync(join(root, folder), { recursive: true });
+  mkdirSync(join(root, `packages/sections/src/themed/${id}`), { recursive: true });
   writeFileSync(join(root, folder, 'theme.ts'), themeFile(id));
+  for (const [file, text] of slots) writeFileSync(join(root, file), text);
   writeFileSync(join(root, indexPath), next);
-  return [`${folder}/theme.ts`, indexPath];
+  return [`${folder}/theme.ts`, ...slots.map(([file]) => file), indexPath];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

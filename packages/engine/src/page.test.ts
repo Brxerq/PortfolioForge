@@ -284,3 +284,59 @@ describe('theme layouts (resolveLayout)', () => {
     expect(html.match(/id="about-title"/g)).toHaveLength(1);
   });
 });
+
+describe('what a shell and a layout can read', () => {
+  const shellProps = (c: PortfolioConfig) => {
+    const top = Page({ config: c, registry }) as ReactElement<{ children: ReactElement }>;
+    const body = top.props.children;
+    return (body.type as (p: unknown) => ReactElement<Record<string, unknown>>)(body.props).props;
+  };
+
+  it('gives the shell the language, location, time zone, logo flag, decor and chrome', () => {
+    const c = visitorConfig(demoConfig, themes.terminal!);
+    c.profile = { ...c.profile, location: 'Lahore', timeZone: 'Asia/Karachi' };
+    const props = shellProps(c);
+    expect(props).toMatchObject({
+      language: c.site.language,
+      location: 'Lahore',
+      timeZone: 'Asia/Karachi',
+      logo: false,
+      decor: c.decor,
+      chrome: c.chrome,
+      words: {}
+    });
+  });
+
+  it('gives each visitor theme its own decor, chrome and words', () => {
+    const c = structuredClone(demoConfig);
+    c.look.visitorThemes = ['terminal'];
+    const looks = shellProps(c).looks as { id: string; chrome: unknown; decor: unknown }[];
+    const t = visitorConfig(c, themes.terminal!);
+    expect(looks[1]).toMatchObject({ id: 'terminal', chrome: t.chrome, decor: t.decor, words: {} });
+  });
+
+  it("lets a layout read the other sections' content", () => {
+    const skills = registry.skills!;
+    const fake: typeof registry = {
+      ...registry,
+      skills: {
+        ...skills,
+        variants: {
+          classic: {
+            label: 'Count',
+            Component: ({ ctx }) => createElement('p', null, `kinds:${ctx.sections.map((s) => s.kind).join(',')}`)
+          }
+        }
+      }
+    };
+    const c = structuredClone(demoConfig);
+    c.sections = c.sections.filter((s) => ['experience', 'projects', 'skills'].includes(s.kind));
+    const html = renderToStaticMarkup(createElement(Page, { config: c, registry: fake }));
+    expect(html).toContain(
+      `kinds:${c.sections
+        .filter((s) => s.enabled)
+        .map((s) => s.kind)
+        .join(',')}`
+    );
+  });
+});

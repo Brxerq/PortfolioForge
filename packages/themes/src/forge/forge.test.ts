@@ -10,7 +10,8 @@ import { forge } from './theme';
 const read = (file: string) =>
   readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 const classicCss = read('../classic/classic.css');
-const css = read('./forge.css');
+// The @import of tier2.css is not a rule; the shared scope test in themes.test.ts reads tier2.css itself.
+const css = read('./forge.css').replace(/@import[^;]*;/g, '');
 const shell = read('./shell.tsx');
 const attr = (part: string) => `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 

@@ -15,6 +15,9 @@ function run(attrs: Record<string, string>, saved: Record<string, string>) {
     removeAttribute(k: string) {
       delete this.attrs[k];
     },
+    getAttributeNames() {
+      return Object.keys(this.attrs);
+    },
     classList: { add: (c: string) => el.classes.push(c) }
   };
   const storage = { getItem: (k: string) => saved[k] ?? null };
@@ -66,6 +69,12 @@ describe('pre-paint script', () => {
     const picked = run(page, saved);
     expect(picked.attrs).toMatchObject({ 'data-theme': 'terminal', 'data-palette': 'amber', 'data-mode': 'light' });
     expect(picked.classes).not.toContain('dark');
+  });
+
+  it("drops the page theme's own choices (data-opt-*) for the saved theme's", () => {
+    const el = run({ ...page, 'data-opt-prompt': 'guest@portfolio' }, { 'pf-theme': 'terminal' });
+    expect(el.attrs['data-theme']).toBe('terminal');
+    expect(el.attrs).not.toHaveProperty('data-opt-prompt');
   });
 
   it('drops the mode of the page when the saved theme follows the system', () => {

@@ -149,7 +149,7 @@ function lookAttributes(config: PortfolioConfig): Record<string, string> {
 
 /**
  * Attributes for <html>. Mode "system" sets no data-mode, so the media query decides. When a visitor may switch
- * theme, data-visitor-looks holds each theme's attributes (enums and palette ids only), for the pre-paint script
+ * theme, data-visitor-looks holds each theme's attributes (enums, palette ids and the theme's own choices), for the pre-paint script
  * and the switch.
  */
 export function htmlAttributes(config: PortfolioConfig) {
@@ -170,4 +170,4 @@ export function htmlAttributes(config: PortfolioConfig) {
  * goes on first. Then a visitor's saved mode (from the optional visitor switcher)
  * wins over the config, except over the owner's own colours. Each theme keeps its own saved palette. It is a fixed string with no user data, so it is safe to inline.
  */
-export const PREPAINT_SCRIPT = `try{var d=document.documentElement,v=d.getAttribute('data-visitor-looks'),s=localStorage.getItem('pf-theme'),l=v&&s&&JSON.parse(v),k;if(l&&Object.prototype.hasOwnProperty.call(l,s)){l=l[s];d.removeAttribute('data-mode');for(k in l)d.setAttribute(k,l[k])}var m=localStorage.getItem('pf-mode');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);var t=d.getAttribute('data-theme'),p=localStorage.getItem(t==='classic'?'pf-palette':'pf-palette-'+t);if(p&&d.getAttribute('data-palette')!=='custom'&&/^[a-z][a-z0-9-]*$/.test(p))d.setAttribute('data-palette',p);m=d.getAttribute('data-mode');if(m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark')}catch(e){}`;
+export const PREPAINT_SCRIPT = `try{var d=document.documentElement,v=d.getAttribute('data-visitor-looks'),s=localStorage.getItem('pf-theme'),l=v&&s&&JSON.parse(v),k;if(l&&Object.prototype.hasOwnProperty.call(l,s)){l=l[s];d.removeAttribute('data-mode');for(var a=d.getAttributeNames(),i=0;i<a.length;i++)if(a[i].indexOf('data-opt-')===0)d.removeAttribute(a[i]);for(k in l)d.setAttribute(k,l[k])}var m=localStorage.getItem('pf-mode');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);var t=d.getAttribute('data-theme'),p=localStorage.getItem(t==='classic'?'pf-palette':'pf-palette-'+t);if(p&&d.getAttribute('data-palette')!=='custom'&&/^[a-z][a-z0-9-]*$/.test(p))d.setAttribute('data-palette',p);m=d.getAttribute('data-mode');if(m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark')}catch(e){}`;

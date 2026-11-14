@@ -1,7 +1,12 @@
 import type { ThemedLayouts } from '@portfolioforge/engine';
+import type { SectionKind } from '@portfolioforge/schema';
+import { tier2, tier2Exempt } from './tier2';
 
 /**
  * Terminal's own section layouts: kind, then variant id (one of that kind's own variants), then the layout. Each
  * layout lives in ./<kind>.tsx and takes the kind's VariantProps. A kind left out draws its own variant.
  */
-export const terminal: ThemedLayouts = {};
+export const terminal: ThemedLayouts = { ...tier2 };
+
+/** Kinds this theme leaves to the kind's own variant, each with its reason (`themed.test.ts` reads it). */
+export const exempt: Partial<Record<SectionKind, string>> = { ...tier2Exempt };

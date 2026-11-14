@@ -70,8 +70,18 @@ export type Theme = {
 /** What a theme's own page shell gets from the engine. Plain data and ready-made nodes only. */
 export type ShellProps = {
   name: string;
-  /** The person's picture for the top bar, already drawn. */
+  /** The person's picture for the top bar, already drawn: the site logo (site.logo) when there is one. */
   avatar: ReactNode;
+  /** True when `avatar` is the site logo, not the person's picture. */
+  logo: boolean;
+  /** profile.location and profile.timeZone (an IANA zone such as Europe/Berlin), when set. */
+  location?: string;
+  timeZone?: string;
+  /** The page's language tag (site.language, or the translation's on a /<language>/ page). */
+  language: string;
+  /** The look's decor and chrome as set (frame, rulers, texture, nav, footer, dock, separator). */
+  decor: Decor;
+  chrome: Chrome;
   socials: Profile['socials'];
   /** The enabled sections in page order, for menus. */
   sections: { id: string; title: string; kind: SectionKind }[];
@@ -80,6 +90,8 @@ export type ShellProps = {
   dock: boolean;
   /** The fixed text in the site's language (site.language). */
   strings: ShellStrings;
+  /** This theme's own fixed words (`<theme>/strings.ts`) in the site's language, English where one is missing. */
+  words: Record<string, string>;
   /**
    * Every theme's own choices (look.themeOptions), when the person set any. Read yours with
    * `themeOptionValues(themeOptions, '<id>')` from the schema: it fills the defaults.
@@ -87,3 +99,9 @@ export type ShellProps = {
   themeOptions?: ThemeOptions;
   children: ReactNode;
 };
+
+/**
+ * A raw value one file of a theme folder may use, with its reason (`themes.test.ts` reads each theme's
+ * `<theme>/exempt.ts`). `file` is the path inside the theme folder, for example `terminal.css`.
+ */
+export type TokenExempt = { file: string; value: string; reason: string };

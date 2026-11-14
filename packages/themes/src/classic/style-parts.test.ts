@@ -11,10 +11,13 @@ const attr = (part: string) => `data-${part.replace(/[A-Z]/g, (c) => `-${c.toLow
 // The first option is the theme's own look; every other option must have a rule, or picking it does nothing.
 // Each theme draws the parts it lists (Theme.parts, all when left out) with Classic's shared rules, which key on
 // [data-classic] and so reach every theme's page (packages/sections/src/themed/themed.test.ts checks the root), or
-// with its own rules in <id>/<id>.css.
+// with its own rules in <id>/<id>.css and <id>/tier2.css.
 for (const theme of Object.values(themes)) {
   const own = new URL(`../${theme!.id}/${theme!.id}.css`, import.meta.url);
-  const rules = css + (theme!.id !== 'classic' && existsSync(own) ? readFileSync(own, 'utf8') : '');
+  const tier2 = new URL(`../${theme!.id}/tier2.css`, import.meta.url);
+  const rules =
+    css +
+    (theme!.id !== 'classic' ? [own, tier2].map((f) => (existsSync(f) ? readFileSync(f, 'utf8') : '')).join('\n') : '');
   describe(`${theme!.label} draws every look.style option it lists`, () => {
     for (const part of theme!.parts ?? STYLE_PARTS) {
       it.each(STYLE_OPTIONS[part].slice(1))(`${part}: %s`, (option) => {

@@ -1,2 +1,3 @@
 /* The Studio theme's own rules. Every rule is scoped to html[data-theme='studio'], so nothing reaches another theme.
    Tokens only (docs/tokens.md). */
+@import './tier2.css';

@@ -65,7 +65,9 @@ for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
 // an axe run of the builder and its preview takes several seconds).
 const THEMES: { name: string; id: string; palettes: [string, ...string[]] }[] = [
   { name: 'Terminal', id: 'terminal', palettes: ['Phosphor', 'Amber', 'Ice', 'Gruvbox', 'Dracula'] },
-  { name: 'Midnight', id: 'forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] }
+  { name: 'Midnight', id: 'forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] },
+  { name: 'Paper', id: 'paper', palettes: ['Default'] },
+  { name: 'Studio', id: 'studio', palettes: ['Default'] }
 ];
 for (const { name, id, palettes } of THEMES)
   for (const palette of palettes)
@@ -235,7 +237,7 @@ test('a visitor can switch to another theme and back by keyboard, and the conten
   expect(errors).toEqual([]);
 });
 
-for (const theme of ['Classic', 'Terminal', 'Midnight']) {
+for (const theme of ['Classic', 'Terminal', 'Midnight', 'Paper', 'Studio']) {
   test(`theme ${theme}: a design change outlines the parts it changes and scrolls to them`, async ({
     page,
     isMobile
@@ -262,7 +264,7 @@ for (const theme of ['Classic', 'Terminal', 'Midnight']) {
   });
 }
 
-for (const theme of ['Classic', 'Terminal', 'Midnight']) {
+for (const theme of ['Classic', 'Terminal', 'Midnight', 'Paper', 'Studio']) {
   test(`theme ${theme}: own part colours reach their parts and keep text readable`, async ({ page, isMobile }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await open(page);
@@ -294,6 +296,33 @@ for (const theme of ['Classic', 'Terminal', 'Midnight']) {
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(result.violations).toEqual([]);
+  });
+}
+
+// A picture per theme of the hero, experience, projects and skills, for a person to look at: saved under
+// test-results, not compared and not committed.
+for (const { name, id } of [{ name: 'Classic', id: 'classic' }, ...THEMES]) {
+  test(`theme ${name}: a picture of the hero, experience, projects and skills`, async ({
+    page,
+    isMobile
+  }, testInfo) => {
+    test.skip(isMobile, 'One picture per theme, at desktop width.');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    // A tall window makes a tall preview, so the four sections fit in one picture.
+    await page.setViewportSize({ width: 1440, height: 4000 });
+    await open(page);
+    await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+    await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name, exact: true }).click();
+    await expect(preview(page).locator('html')).toHaveAttribute('data-theme', id);
+    await preview(page)
+      .locator('html')
+      .evaluate(() => {
+        for (const s of document.querySelectorAll<HTMLElement>('section.pf-section'))
+          if (!['hero', 'experience', 'projects', 'skills'].includes(s.dataset.kind ?? '')) s.style.display = 'none';
+        window.scrollTo(0, 0);
+      });
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    await page.locator('iframe.pf-frame').screenshot({ path: testInfo.outputPath(`${id}.png`) });
   });
 }
 

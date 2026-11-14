@@ -7,7 +7,7 @@ import { LanguagesProvider, StringsProvider, VisitorShell } from '@portfolioforg
 import { BUILTINS } from './builtins';
 import { Picture } from './picture';
 import { resolveLayout, type Layout, type SectionDef, type SectionRegistry } from './section';
-import { stringsFor } from './strings';
+import { stringsFor, wordsFor } from './strings';
 import { visitorConfig, visitorThemes } from './tokens';
 import { translateConfig } from './translations';
 
@@ -193,8 +193,10 @@ function drawSections(
   titleOf: (p: PreparedSection) => string
 ) {
   const strings = stringsFor(config.site.language);
+  const words = wordsFor(config.look.theme, config.site.language);
   const theme = getTheme(config.look.theme);
   const { Shell, Divider } = theme;
+  const page = sections.map(({ instance, content }) => ({ id: instance.id, kind: instance.kind, content }));
   // A theme's own divider stands in for the hatch separator; its joined kinds sit against the section above.
   const separator: ReactNode =
     Divider && config.chrome.separator === 'hatch' ? <Divider /> : <Separator kind={config.chrome.separator} />;
@@ -226,8 +228,10 @@ function drawSections(
                   assets: config.assets,
                   basePath,
                   strings,
+                  words,
                   headingId,
-                  title: titleOf(prepared)
+                  title: titleOf(prepared),
+                  sections: page
                 }}
               />
             </section>
@@ -255,7 +259,6 @@ function Body({
   // A section with no title of its own is named in the site's language; English when that has no name for it.
   const titleOf = ({ instance, def }: PreparedSection) =>
     instance.title ?? strings.sections[instance.kind] ?? def.label;
-  const { body } = drawSections(config, sections, basePath, titleOf);
   // A theme with its own shell draws the skip link, <main>, the frame and the chrome itself.
   if (Shell) {
     const { profile } = config;
@@ -272,6 +275,10 @@ function Body({
           eager
         />
       ),
+      logo: Boolean(config.site.logo),
+      ...(profile.location && { location: profile.location }),
+      ...(profile.timeZone && { timeZone: profile.timeZone }),
+      language: config.site.language,
       socials: profile.socials,
       sections: sections.map((prepared) => ({
         id: prepared.instance.id,
@@ -281,10 +288,14 @@ function Body({
       strings: strings.shell,
       ...(config.look.themeOptions && { themeOptions: config.look.themeOptions })
     };
+    // What differs between the themes a visitor may switch to.
     const chrome = (c: PortfolioConfig) => ({
       rails: c.decor.frame.variant === 'rails',
       footer: c.chrome.footer !== 'none',
-      dock: c.chrome.dock !== 'none'
+      dock: c.chrome.dock !== 'none',
+      words: wordsFor(c.look.theme, c.site.language),
+      decor: c.decor,
+      chrome: c.chrome
     });
     // The page inside the shell for one theme: its layouts, divider, joined kinds and grid.
     const inside = (c: PortfolioConfig, prepared: PreparedSection[]) => {
@@ -326,6 +337,7 @@ function Body({
       </Shell>
     );
   }
+  const { body } = drawSections(config, sections, basePath, titleOf);
   return (
     <StringsProvider value={strings.shell}>
       <a className="pf-skip" href="#main">
