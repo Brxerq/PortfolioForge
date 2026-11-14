@@ -86,7 +86,8 @@ export const en = {
     entrance: 'Entrance animation',
     nodes: 'Grid squares',
     background: 'Page background',
-    canvas: 'Moving background'
+    canvas: 'Moving background',
+    modeSwitch: 'Light and dark switch'
   },
   form: {
     commas: 'Separate with commas',

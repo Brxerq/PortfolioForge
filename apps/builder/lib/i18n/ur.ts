@@ -84,7 +84,8 @@ export const ur: Messages = {
     entrance: 'آمد کی حرکت',
     nodes: 'گرڈ کے خانے',
     background: 'صفحے کا پس منظر',
-    canvas: 'متحرک پس منظر'
+    canvas: 'متحرک پس منظر',
+    modeSwitch: 'روشن اور تاریک سوئچ'
   },
   form: {
     commas: 'کاما سے الگ کریں',
