@@ -17,10 +17,10 @@ pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.m
 | 1    | B Hero game like the author's     | `run/next-b`   | merged      | none                         |
 | 1    | A Edit with AI that works well    | `run/next-a`   | merged      | none                         |
 | 1    | D1 Interface text per language    | `run/next-d1`  | merged      | none                         |
-| 2    | C Light and dark switch effects   | `run/next-c`   | working     | worker in worktree next-c    |
-| 2    | D2 Translate content with AI      | `run/next-d2`  | working     | worker in worktree next-d2   |
-| 2    | D1b Rest of the interface text    | `run/next-d1b` | working     | worker in worktree next-d1b  |
-| 3    | Polish and proof                  | none yet       | not started | needs Wave 2                 |
+| 2    | C Light and dark switch effects   | `run/next-c`   | merged      | none                         |
+| 2    | D2 Translate content with AI      | `run/next-d2`  | merged      | none                         |
+| 2    | D1b Rest of the interface text    | `run/next-d1b` | merged      | none                         |
+| 3    | Polish and proof                  | `run/next`     | working     | full gates, then walk-through |
 
 ### Wave 0 results
 
@@ -83,6 +83,16 @@ Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache w
   reference shows, though they are short labels.
 - `ShellProps.skipLabel` is replaced by `ShellProps.strings` (all shell text, per language). No caller passes
   `skipLabel` any more.
+- Wave 2 merge order C, D2, D1b. C ran the full gates (unit 1876, e2e 296 passed, 8 skipped). D2 and D1b had
+  lint, typecheck and unit tests after each; the full gates run after D1b.
+- Every page has `data-mode-toggle` on the mode button. With `look.style.modeSwitch` unset, the command menu uses the
+  lens, as the Classic shell does.
+- Translate keeps quotes, names, companies, schools and issuers as they are. Digits stay ASCII in the builder.
+- The activity calendar and the game field stay left to right in Arabic and Urdu.
+- Arabic gets only singular and plural forms (no dual).
+- Still English in other languages: AI prompts, server errors, DEPLOY.md and README in the export, section kind and
+  variant names, the hero editor's own labels, canvas pixel text, dates and months. Translations are machine
+  written; a native speaker should check them.
 
 ## All-in-one run
 
