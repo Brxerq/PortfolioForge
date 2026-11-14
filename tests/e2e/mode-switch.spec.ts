@@ -39,10 +39,20 @@ async function switchBothWays(page: Page, shape: 'shape' | 'lens') {
   const html = preview(page).locator('html');
   const toggle = preview(page).locator('[data-mode-toggle]').first();
   for (const mode of ['dark', 'light']) {
+    // Records each data-lens value: the effect lasts under a second, too short to poll for reliably.
+    await html.evaluate((el) => {
+      const seen: (string | null)[] = [];
+      (window as unknown as { pfLens: typeof seen }).pfLens = seen;
+      new MutationObserver(() => seen.push(el.getAttribute('data-lens'))).observe(el, {
+        attributes: true,
+        attributeFilter: ['data-lens']
+      });
+    });
     await toggle.click();
     await expect(html).toHaveAttribute('data-mode', mode);
-    await expect(html).toHaveAttribute('data-lens', shape);
-    await expect(html).not.toHaveAttribute('data-lens', /.*/);
+    await expect
+      .poll(() => html.evaluate(() => (window as unknown as { pfLens: (string | null)[] }).pfLens))
+      .toEqual([shape, null]);
     await axe(page);
   }
 }
