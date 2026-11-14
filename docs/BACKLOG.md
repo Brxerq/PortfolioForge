@@ -95,8 +95,16 @@ Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache w
 - The hero form moved from `packages/sections/src/hero/editor.tsx` to the builder (`apps/builder/components/hero-editor.tsx`),
   so its text follows the builder language. No exported API changed.
 - Theme names (Classic, Terminal, Midnight) stay as names in every language.
+- Small additive props, no config change: `GameProps.helpId?` (a moving game's canvas is `role="application"`
+  described by the help text), and `TextField` in `packages/ui` takes `dir` and a node `hint`. The site string
+  `toggleMode` is replaced by `toDark` and `toLight`: the mode button is named after where it goes.
+- Export with `PF_SITE_DIR` set (only scratch and test setups): the draft is still saved before the build refuses.
+  Fixing it needs a new field in the GET reply of `/api/export`; not added without asking. The dialog now says that
+  each button saves the draft first, and a refused export folder is checked before the save.
+- The section rail cuts long section names with "…" at 1024 to 1280 px so it never scrolls sideways.
+- The mode switch has a "Theme default" choice that clears `look.style.modeSwitch`.
 - Wave 3 checks: axe 0 WCAG A/AA violations in the builder (en, ar) and the preview (3 themes, light and dark). The
-  walk-through found 7 problems, none blocking; the a11y pass found 8. Workers G, H, I fix them.
+  walk-through found 7 problems, none blocking; the a11y pass found 8. Workers G, H, I fixed them (merged).
 - Still English in other languages: AI prompts, server errors, DEPLOY.md and README in the export, section kind and
   variant names, canvas pixel text, dates and months. Translations are machine
   written; a native speaker should check them.
