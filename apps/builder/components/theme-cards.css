@@ -1,0 +1,52 @@
+/* The Theme choice as cards with a small live page each. Tokens only. */
+.pf-theme-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+}
+.pf-theme-card {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.pf-theme-card:hover {
+  background: var(--hover);
+}
+.pf-theme-card[aria-checked='true'] {
+  background: var(--selected);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pf-theme-thumb {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  pointer-events: none;
+}
+.pf-theme-current {
+  display: grid;
+  place-items: center;
+  padding: var(--space-1);
+  color: var(--fg-muted);
+  text-align: center;
+  white-space: normal;
+}
+.pf-theme-thumb iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+}
+.pf-theme-name {
+  font-weight: 500;
+  text-align: center;
+}

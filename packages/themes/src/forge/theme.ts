@@ -6,8 +6,9 @@ import { ForgeShell, SeamDivider } from './shell';
 
 /** A forge at night: a dark film frame, large pixel headings, hot-metal colours and sparks. */
 export const forge: Theme = {
+  // People see "Midnight"; the id stays `forge`, so saved configs keep loading.
   id: 'forge',
-  label: 'Forge',
+  label: 'Midnight',
   palettes: FORGE_PALETTES.map((p) => ({
     id: p.id,
     label: p.name,
