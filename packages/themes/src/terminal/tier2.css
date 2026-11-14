@@ -1,2 +1,391 @@
 /* Terminal's Tier 2 rules, imported by terminal.css. Every rule is scoped to html[data-theme='terminal'], so nothing reaches another
-   theme. Tokens only (docs/tokens.md). */
+   theme. Tokens only (docs/tokens.md). The layouts are packages/sections/src/themed/terminal/<kind>.tsx: each section is a
+   `$ command` line, a `# Title` line, then its output. Lines, not boxes; one size of type, hierarchy from colour and weight. */
+
+html[data-theme='terminal'] .term2-out {
+  --term2-gap: 1lh;
+  display: grid;
+  gap: var(--term2-gap);
+  padding: 1lh 2ch;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--step-0);
+  line-height: var(--leading-normal, 1.5);
+  overflow-wrap: anywhere;
+}
+html[data-theme='terminal'][data-density='compact'] .term2-out {
+  --term2-gap: 0.5lh;
+}
+html[data-theme='terminal'][data-density='airy'] .term2-out {
+  --term2-gap: 1.5lh;
+}
+
+/* The command and the heading: same size as the output, set apart by weight and colour. */
+html[data-theme='terminal'] .term2-cmd {
+  display: grid;
+  font-size: var(--step-0);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+html[data-theme='terminal'] .term2-cmd::before {
+  content: none;
+}
+html[data-theme='terminal'] .term2-ps,
+html[data-theme='terminal'] .term2-h > [aria-hidden] {
+  color: var(--link);
+}
+html[data-theme='terminal'] .term2-h {
+  font-size: var(--step-1);
+}
+html[data-theme='terminal'].dark .term2-cmd {
+  text-shadow: 0 0 0.75em color-mix(in oklab, var(--link) 35%, transparent);
+}
+
+/* Shared output pieces. */
+html[data-theme='terminal'] .term2-dim {
+  color: var(--fg-muted);
+}
+html[data-theme='terminal'] .term2-small {
+  font-size: var(--step--1);
+}
+html[data-theme='terminal'] .term2-break {
+  display: block;
+  overflow-wrap: anywhere;
+}
+html[data-theme='terminal'] .term2-name {
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term2-out a:not(.pf-btn) {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+html[data-theme='terminal'] .term2-list {
+  display: grid;
+  gap: var(--term2-gap);
+}
+html[data-theme='terminal'] .term2-list-tight {
+  display: grid;
+  gap: 0.5lh;
+}
+html[data-theme='terminal'] .term2-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5ch 2ch;
+}
+html[data-theme='terminal'] .term2-text {
+  max-width: 72ch;
+}
+html[data-theme='terminal'] .term2-line {
+  display: block;
+}
+
+/* A table row: columns in ch, never spaces. Each mirrors with the page direction. */
+html[data-theme='terminal'] .term2-row {
+  display: grid;
+  gap: 0 2ch;
+  align-items: baseline;
+}
+html[data-theme='terminal'] .term2-head {
+  color: var(--fg-muted);
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term2-repo {
+  grid-template-columns: minmax(0, 24ch) 14ch minmax(0, 1fr);
+}
+html[data-theme='terminal'] .term2-post {
+  grid-template-columns: 10ch minmax(0, 1fr);
+}
+@media (max-width: 40rem) {
+  html[data-theme='terminal'] .term2-repo {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-theme='terminal'] .term2-repo > p {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='terminal'] .term2-head > :last-child {
+    display: none;
+  }
+}
+
+/* The `card` part on a list item's output block: `lines` a start rule, `bordered` (and `shadow`: no shadows here) a box,
+   `glass` a surface fill, `plain` nothing. */
+html[data-theme='terminal'] .term2-item {
+  padding-inline-start: 2ch;
+  border-inline-start: var(--border-width, 1px) solid var(--border);
+}
+html[data-theme='terminal']:is([data-card='bordered'], [data-card='shadow']) .term2-item {
+  padding: 0.5lh 2ch;
+  border: var(--border-width, 1px) solid var(--border);
+}
+html[data-theme='terminal'][data-card='glass'] .term2-item {
+  padding: 0.5lh 2ch;
+  border-inline-start: 0;
+  background: var(--surface-2);
+}
+html[data-theme='terminal'][data-card='plain'] .term2-item {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+/* `#tag` and `--flag` tokens (the `tag` part): plain mono by default. */
+html[data-theme='terminal'] .term2-tag,
+html[data-theme='terminal'] .term2-lang {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+html[data-theme='terminal'] .term2-out [data-slot='tag'] {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-theme='terminal'][data-tag='pill'] .term2-out [data-slot='tag'] {
+  padding-inline: 1ch;
+  border-radius: 999px;
+  color: var(--bg);
+  background: var(--fg-muted);
+}
+html[data-theme='terminal'][data-tag='outline'] .term2-out [data-slot='tag'] {
+  padding-inline: 1ch;
+  border: var(--border-width, 1px) solid var(--border);
+}
+html[data-theme='terminal'][data-tag='solid'] .term2-out [data-slot='tag'] {
+  padding-inline: 1ch;
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+html[data-theme='terminal'][data-tag='solid'] .term2-out [data-slot='tag'] .term2-dot {
+  color: inherit;
+}
+html[data-theme='terminal'] .term2-dot {
+  color: var(--heat-4);
+}
+html[data-theme='terminal'] .term2-dot[data-hue='1'] {
+  color: var(--link);
+}
+html[data-theme='terminal'] .term2-dot[data-hue='2'] {
+  color: var(--success, var(--heat-3));
+}
+html[data-theme='terminal'] .term2-dot[data-hue='3'] {
+  color: var(--fg-muted);
+}
+
+/* `[ label ]` buttons and `[docs]` links: brackets, no box (the `button` part draws its other options). */
+html[data-theme='terminal'] .term2-btn {
+  display: inline-flex;
+  gap: 1ch;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--link);
+  background: none;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+html[data-theme='terminal'] .term2-btn:hover {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+html[data-theme='terminal'] .term2-btn:focus-visible,
+html[data-theme='terminal'] .term2-thumb:focus-visible,
+html[data-theme='terminal'] .term2-hop:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+html[data-theme='terminal'] .term2-more {
+  justify-self: start;
+}
+
+/* activity: block glyphs on a 53 x 7 grid, months on the first row. Sized to fit the column at any width. */
+html[data-theme='terminal'] .term2-heat {
+  display: grid;
+  gap: 0.5lh;
+  container-type: inline-size;
+}
+html[data-theme='terminal'] .term2-heat-grid {
+  display: grid;
+  grid-template-columns: repeat(53, 1ch);
+  grid-auto-rows: 1.15em;
+  font-size: min(var(--step-0), 2.9cqi);
+  line-height: 1.15;
+  font-family: var(--font-mono, monospace);
+}
+html[data-theme='terminal'] .term2-heat-month {
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+html[data-theme='terminal'] .term2-heat-cell {
+  color: var(--heat-0);
+}
+html[data-theme='terminal'] .term2-heat-cell[data-level='1'] {
+  color: var(--heat-1);
+}
+html[data-theme='terminal'] .term2-heat-cell[data-level='2'] {
+  color: var(--heat-2);
+}
+html[data-theme='terminal'] .term2-heat-cell[data-level='3'] {
+  color: var(--heat-3);
+}
+html[data-theme='terminal'] .term2-heat-cell[data-level='4'] {
+  color: var(--heat-4);
+}
+
+/* testimonials: a mail reply. One `>` per line down the start edge, however the quote wraps. */
+html[data-theme='terminal'] .term2-quote {
+  position: relative;
+  display: grid;
+  gap: 0.5lh;
+  overflow: hidden;
+  padding-inline-start: 2ch;
+}
+html[data-theme='terminal'] .term2-quote::before {
+  content: '>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A' / '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  white-space: pre;
+  color: var(--link);
+}
+
+/* clients: the globe in a one-line box, then the hop list. */
+html[data-theme='terminal'] .term2-hops {
+  display: grid;
+  gap: 1lh 4ch;
+}
+@media (min-width: 48rem) {
+  html[data-theme='terminal'] .term2-hops {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+}
+html[data-theme='terminal'] .term2-pane {
+  display: grid;
+  justify-items: center;
+  gap: 0.5lh;
+  max-width: 28ch;
+  padding: 1ch;
+  border: var(--border-width, 1px) solid var(--border);
+  border-radius: var(--radius-sm, 0);
+  text-align: center;
+  font-size: var(--step--1);
+}
+html[data-theme='terminal'] .term2-globe {
+  width: 12rem;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+html[data-theme='terminal'] .term2-hop {
+  grid-template-columns: 3ch minmax(0, 1fr) auto;
+  width: 100%;
+  padding: 0 1ch;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+html[data-theme='terminal'] button.term2-hop {
+  cursor: pointer;
+}
+html[data-theme='terminal'] button.term2-hop:hover,
+html[data-theme='terminal'] button.term2-hop[aria-pressed='true'] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+html[data-theme='terminal'] button.term2-hop:is(:hover, [aria-pressed='true']) .term2-dim {
+  color: inherit;
+}
+html[data-theme='terminal'] .term2-num {
+  color: var(--fg-muted);
+  text-align: end;
+}
+
+/* showcase: response headers as a two-column list. */
+html[data-theme='terminal'] .term2-headers {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 1ch;
+}
+html[data-theme='terminal'] .term2-headers dt {
+  color: var(--fg-muted);
+}
+html[data-theme='terminal'] .term2-body {
+  margin-block-start: 1lh;
+}
+
+/* services: a man page. Caps headings, each entry indented 4ch under its bold name. */
+html[data-theme='terminal'] .term2-man-h {
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term2-man-body {
+  padding-inline-start: 4ch;
+}
+html[data-theme='terminal'] .term2-man-entry {
+  display: grid;
+  gap: 0.25lh;
+}
+
+/* certificates: `pub` and `uid` keys in a fixed column. */
+html[data-theme='terminal'] .term2-key-block {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr);
+  gap: 0 2ch;
+}
+html[data-theme='terminal'] .term2-key {
+  color: var(--fg-muted);
+}
+
+/* Pictures: a dithered two-tone look in the theme's colours; the lightbox shows the full colour picture. */
+html[data-theme='terminal'] .term2-dither {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) contrast(1.6);
+  image-rendering: pixelated;
+  mix-blend-mode: luminosity;
+}
+html[data-theme='terminal'] .term2-picture {
+  max-width: 48ch;
+  border: var(--border-width, 1px) solid var(--border);
+}
+
+/* gallery: `ls` thumbs in a grid, in columns, or one at a time. */
+html[data-theme='terminal'] .term2-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18ch), 1fr));
+  gap: 1lh 2ch;
+}
+html[data-theme='terminal'] .term2-gallery[data-layout='masonry'] {
+  display: block;
+  columns: 18ch;
+  column-gap: 2ch;
+}
+html[data-theme='terminal'] .term2-gallery[data-layout='masonry'] > li {
+  break-inside: avoid;
+  margin-block-end: 1lh;
+}
+html[data-theme='terminal'] .term2-gallery[data-layout='carousel'] {
+  grid-template-columns: minmax(0, 48ch);
+}
+html[data-theme='terminal'] .term2-gallery > li[hidden] {
+  display: none;
+}
+html[data-theme='terminal'] .term2-thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: var(--border-width, 1px) solid var(--border);
+  background: var(--accent);
+  cursor: zoom-in;
+}
+html[data-theme='terminal'] .term2-gallery:not([data-layout='masonry']) .term2-thumb img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+html[data-theme='terminal'] .term2-pager {
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+}
