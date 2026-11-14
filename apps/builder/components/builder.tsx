@@ -29,6 +29,7 @@ import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
 import type { ScopeId, Target } from '../lib/ai/scopes';
 import { focusEditorHeading } from '../lib/focus';
+import { withProfile } from '../lib/site-title';
 import { focusAt, stepFor } from '../lib/score/go';
 import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
@@ -93,6 +94,8 @@ const sectionLabel = (s: PortfolioConfig['sections'][number]) => s.title || regi
 export function Builder() {
   const [snap, store] = useBuilder();
   const [selection, setSelection] = useState<Selection>({ step: 'profile' });
+  // The last name that was not empty, so the site title follows a name that was cleared and typed again.
+  const lastName = useRef('');
   const [tab, setTab] = useState<Tab>('preview');
   const [announce, setAnnounce] = useState('');
   const [device, setDevice] = useState<Device>('desktop');
@@ -435,7 +438,10 @@ export function Builder() {
               schema={toJson(Profile)}
               value={config.profile}
               errors={issuesUnder(snap.issues, 'profile.')}
-              onChange={(p) => store.change('profile', (c) => ({ ...c, profile: p as PortfolioConfig['profile'] }))}
+              onChange={(p) => {
+                if (config.profile.name.trim()) lastName.current = config.profile.name;
+                store.change('profile', (c) => withProfile(c, p as PortfolioConfig['profile'], lastName.current));
+              }}
             />
           </div>
         ) : (

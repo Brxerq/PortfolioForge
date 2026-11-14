@@ -13,6 +13,7 @@
     "app",
     "lib",
     "components",
-    "next.config.ts"
+    "next.config.ts",
+    "instrumentation.ts"
   ]
 }
