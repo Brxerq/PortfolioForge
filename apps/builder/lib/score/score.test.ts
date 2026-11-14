@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
+import { applyCv } from '../ai/cv';
 import { setProfile } from '../history';
 import { stepFor } from './go';
 import { checks, combine, FIX_SKILLS, localScore, suggestions } from './index';
@@ -66,6 +67,52 @@ describe('each check', () => {
       'problem:site.title:Required'
     ]);
     expect(ids(withPicture(demoConfig, ''), 'problems')).toEqual([]);
+  });
+
+  it('demo-content: the demo text on the page of someone else is listed; the demo itself has none', () => {
+    const other = setProfile(demoConfig, { name: 'Sam Example' });
+    expect(ids(demoConfig, 'demo-content')).toEqual([]);
+    expect(ids(other, 'demo-content')).toEqual([
+      // Heaviest first.
+      'demo-socials',
+      'demo-hero-links:hero',
+      'demo-testimonials:testimonials',
+      'demo-site-title',
+      'demo-site-description',
+      'demo-flip-headlines'
+    ]);
+    const testimonials = demoConfig.sections.findIndex((s) => s.kind === 'testimonials');
+    expect(suggestions(other).find((s) => s.id === 'demo-testimonials:testimonials')).toMatchObject({
+      message: 'Replace or remove the sample testimonials.',
+      path: `sections[${testimonials}].content.items`
+    });
+    // Once changed, nothing is left to list. A flip headline that is the headline is the person's own, and a
+    // description without the demo name is too.
+    const own: PortfolioConfig = {
+      ...setProfile(other, {
+        flipHeadlines: [demoConfig.profile.headline],
+        socials: [{ kind: 'github', handle: 'sam', href: 'https://github.com/sam' }]
+      }),
+      site: { ...demoConfig.site, title: 'Sam Example - Developer', description: 'I build web apps.' },
+      sections: demoConfig.sections.map((s) =>
+        ['testimonials', 'hero'].includes(s.kind) ? { ...s, enabled: false } : s
+      )
+    };
+    expect(ids(own, 'demo-content')).toEqual([]);
+  });
+
+  it('demo-content after a CV fill lists only what the CV could not replace', () => {
+    const next = applyCv(demoConfig, {
+      profile: { name: 'Sam Example', headline: 'Pipe welder', bio: ['I weld pipes.'], email: 'sam@example.com' },
+      experience: [],
+      education: [],
+      certifications: [],
+      skills: [],
+      projects: [],
+      socials: [{ kind: 'github', handle: 'sam', href: 'https://github.com/sam' }]
+    });
+    // Linkedin, x and the website stay from the demo, and so do the testimonials. The hero's Email me follows the CV email.
+    expect(ids(next, 'demo-content')).toEqual(['demo-socials', 'demo-testimonials:testimonials']);
   });
 
   it('bio: empty or short', () => {

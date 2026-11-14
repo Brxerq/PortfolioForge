@@ -151,12 +151,64 @@ describe('the whole CV fill', () => {
     expect(next.profile.bio).toEqual(demoConfig.profile.bio);
   });
 
-  it('links merge by kind: the person keeps the links they have, and the CV adds only new kinds', () => {
+  it('links merge by kind: a kind the CV gives replaces the old link, and the email link follows the CV email', () => {
     const github = { kind: 'github' as const, handle: 'other', href: 'https://github.com/other' };
-    const next = applyCv(demoConfig, { ...full, socials: [github, ...socials] });
-    expect(next.profile.socials).toEqual([...demoConfig.profile.socials, ...socials]);
-    // Only kinds the person already has: nothing changes.
-    expect(applyCv(demoConfig, { ...full, socials: [github] }).profile.socials).toBe(demoConfig.profile.socials);
+    const fill = { ...full, profile: { ...full.profile, email: 'other@example.com' }, socials: [github, ...socials] };
+    const kinds = (c: PortfolioConfig) => Object.fromEntries(c.profile.socials.map((s) => [s.kind, s.href]));
+    expect(kinds(applyCv(demoConfig, fill))).toEqual({
+      ...kinds(demoConfig),
+      github: 'https://github.com/other',
+      email: 'mailto:other@example.com',
+      gitlab: 'https://gitlab.com/example'
+    });
+    // Without links or an email from the CV, the links stay as they are.
+    const none = { ...full, profile: { name: 'Hassaan' }, socials: [] };
+    expect(applyCv(demoConfig, none).profile.socials).toBe(demoConfig.profile.socials);
+  });
+
+  it('a new headline drops the old rotating headlines; name and headline make the site title, the bio its description', () => {
+    const fill = {
+      ...full,
+      profile: {
+        name: 'Hassaan',
+        headline: 'Pipe welder',
+        bio: ['I weld **pipes** at [Acme Labs](https://example.com).']
+      }
+    };
+    const next = applyCv(demoConfig, fill);
+    expect(demoConfig.profile.flipHeadlines?.length).toBeGreaterThan(0);
+    expect(next.profile.flipHeadlines).toBeUndefined();
+    expect(next.site).toEqual({
+      ...demoConfig.site,
+      title: 'Hassaan - Pipe welder',
+      description: 'I weld pipes at Acme Labs.'
+    });
+    expect(check(next).issues).toEqual([]);
+    // Without a bio the description stays; without a headline, the title and the rotating headlines stay.
+    expect(
+      applyCv(demoConfig, { ...fill, profile: { name: 'Hassaan', headline: 'Pipe welder' } }).site.description
+    ).toBe(demoConfig.site.description);
+    const named = applyCv(demoConfig, { ...fill, profile: { name: 'Hassaan' } });
+    expect(named.site).toBe(demoConfig.site);
+    expect(named.profile.flipHeadlines).toEqual(demoConfig.profile.flipHeadlines);
+    // A long bio is cut at a word, inside the limit.
+    const long = applyCv(demoConfig, { ...fill, profile: { ...fill.profile, bio: ['word '.repeat(100)] } });
+    expect(long.site.description.length).toBeLessThanOrEqual(300);
+    expect(long.site.description).toMatch(/word…$/);
+  });
+
+  it('an About line that linked to a replaced item keeps its label without the dead link', () => {
+    const about = (c: PortfolioConfig) =>
+      (c.sections.find((s) => s.kind === 'about')!.content as { items: { at?: { label: string; href?: string } }[] })
+        .items;
+    // The fill replaces the experience list with Acme Labs only: Initech Studio's anchor is gone.
+    const next = applyCv(demoConfig, { ...full, about: undefined });
+    expect(about(next).map((i) => i.at)).toEqual([
+      { label: 'Acme Labs', href: '#experience-acme-labs' },
+      { label: 'Initech Studio' },
+      { label: 'Example University', href: '#education' }
+    ]);
+    expect(check(next).issues).toEqual([]);
   });
 
   it('an edit made between Read and Accept is kept, and Accept twice adds no second Undo step', async () => {
@@ -175,10 +227,38 @@ describe('the whole CV fill', () => {
     expect(accept(r.proposal, change)).toEqual({ ok: true });
     expect(history.config.profile).toMatchObject({ location: 'Somewhere else', headline: 'Full-stack developer' });
     expect(history.config.sections.find((s) => s.kind === 'skills')!.content).toEqual({ items: cv.skills });
+    // A removed field and a change outside the profile and sections go through Accept too.
+    expect(history.config.profile.flipHeadlines).toBeUndefined();
+    expect(history.config.site.title).toBe('Hassaan - Full-stack developer');
+    expect(undo(history).config.profile.flipHeadlines).toEqual(demoConfig.profile.flipHeadlines);
     expect(history.past).toHaveLength(2);
     accept(r.proposal, change);
     expect(history.past).toHaveLength(2);
     expect(undo(history).config.profile.location).toBe('Somewhere else');
+  });
+
+  it('a new email moves the section links to the old one, as "Email me"; other links stay, and Undo brings it back', async () => {
+    const hrefs = (c: PortfolioConfig) =>
+      (c.sections.find((s) => s.kind === 'hero')!.content as { ctas: { href: string }[] }).ctas.map((a) => a.href);
+    expect(hrefs(demoConfig)).toEqual(['#projects', 'mailto:hassaan@example.com']);
+    const r = await proposeCv({
+      config: demoConfig,
+      text: text({ ...cv, profile: { ...cv.profile, email: 'other@example.com' } }),
+      ask
+    });
+    if (!r.ok) throw new Error(r.message);
+    let history: History = start(demoConfig);
+    expect(
+      accept(r.proposal, (key, update) => {
+        history = edit(history, key, update(history.config), Date.now());
+      })
+    ).toEqual({ ok: true });
+    expect(hrefs(history.config)).toEqual(['#projects', 'mailto:other@example.com']);
+    expect(check(history.config).issues).toEqual([]);
+    expect(hrefs(undo(history).config)).toEqual(hrefs(demoConfig));
+    // The same email changes no section.
+    const same = applyCv(demoConfig, CvFill.parse(cv));
+    expect(same.sections.find((s) => s.kind === 'hero')).toBe(demoConfig.sections.find((s) => s.kind === 'hero'));
   });
 
   it('lists the parts found, and a part left out changes nothing', () => {
