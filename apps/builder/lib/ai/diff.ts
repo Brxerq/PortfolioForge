@@ -1,3 +1,4 @@
+import { fill, messagesNow } from '../i18n';
 /** One step down a JSON value: an object key, a list index, or the list item with this `id`. */
 export type Step = string | number | { id: string };
 
@@ -39,7 +40,7 @@ function itemName(x: unknown, i?: number): string {
       if (typeof x[k] === 'string' && x[k]) return String(x[k]).slice(0, 60);
     if (typeof x.id === 'string') return x.id;
   }
-  return i === undefined ? '' : `Item ${i + 1}`;
+  return i === undefined ? '' : fill(messagesNow().ai.itemN, { n: i + 1 });
 }
 
 /** A value in words: a leaf as it is, a list of plain values joined, an object as its leaves. */

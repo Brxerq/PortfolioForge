@@ -6,7 +6,9 @@ import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { applyCv } from '../ai/cv';
 import { setProfile } from '../history';
-import { stepFor } from './go';
+import { MESSAGES } from '../i18n';
+import { labelFor } from '../labels';
+import { findField, stepFor } from './go';
 import { checks, combine, FIX_SKILLS, localScore, suggestions } from './index';
 
 const ids = (c: PortfolioConfig, check: string) =>
@@ -369,10 +371,36 @@ describe('a jump to a field', () => {
     expect(stepFor(demoConfig, 'look.colors.button')).toEqual({ at: { step: 'design' }, field: '' });
     expect(stepFor(demoConfig, 'sections[0].variant')).toEqual({
       at: { step: 'section', id: 'hero' },
-      field: '@Layout'
+      field: '@variant'
     });
     expect(stepFor(demoConfig, 'profile.avatar.asset')).toEqual({ at: { step: 'profile' }, field: 'avatar' });
     expect(stepFor(demoConfig, 'assets.me.alt')).toBeNull();
     expect(stepFor(demoConfig, '(root)')).toBeNull();
   });
+});
+
+describe('a jump to a field in another language', () => {
+  // Just enough of the DOM for labels: each control sits inside its label, as TextField draws it.
+  const control = (name: string) => ({ name, closest: () => null });
+  const label = (text: string) => {
+    const c = control(text);
+    return { htmlFor: '', childNodes: [{ textContent: text }], querySelector: () => c, control: c };
+  };
+  const editor = (texts: string[]) => {
+    const labels = texts.map(label);
+    return { labels, root: { querySelectorAll: () => labels } as unknown as HTMLElement };
+  };
+
+  for (const lang of ['es', 'de'] as const) {
+    it(`finds the section's own fields and a form field by the ${lang} labels`, () => {
+      const m = MESSAGES[lang];
+      const { root, labels } = editor([m.section.layout, m.section.title, labelFor('bio', m)]);
+      const at = (path: string) => findField(root, stepFor(demoConfig, path)!.field, m);
+      expect(at('sections[0].variant')).toBe(labels[0]!.control);
+      expect(at('sections[0].title')).toBe(labels[1]!.control);
+      expect(at('profile.bio')).toBe(labels[2]!.control);
+      // The English labels are not there: the jump reads the language the editor is drawn in.
+      expect(findField(editor([MESSAGES.en.section.title]).root, '@title', m)).toBeNull();
+    });
+  }
 });

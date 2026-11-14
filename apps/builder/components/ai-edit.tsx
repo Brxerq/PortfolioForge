@@ -8,31 +8,22 @@ import { consent } from '../lib/ai/consent';
 import { CHANGED, propose, rebase, stillThere, withTicks, type Proposal } from '../lib/ai/propose';
 import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
 import { INSTRUCTION_MAX } from '../lib/ai/types';
+import { fill, messagesNow, useT, type Messages } from '../lib/i18n';
 import { useBuilder } from '../lib/store';
 import { AiConnect, SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
 import './ai-edit.css';
 
-const APPLIED = 'Applied. Undo (Ctrl+Z) takes it back.';
-
-const HINT: Record<ScopeId, string> = {
-  section: 'For example: make the descriptions shorter.',
-  profile: 'For example: make the headline shorter.',
-  site: 'For example: write a description from my bio.',
-  look: 'For example: rounder buttons and a darker mode.',
-  page: 'For example: put Projects before Experience.'
-};
-
 /** The section list's change in words: a reorder or a removal shows as many paths in the list of changes. */
-function pageSummary(before: PortfolioConfig, after: PortfolioConfig): string {
+function pageSummary(before: PortfolioConfig, after: PortfolioConfig, t: Messages['ai']): string {
   const ids = (c: PortfolioConfig) => c.sections.map((s) => s.id);
   const [a, b] = [ids(before), ids(after)];
   const added = b.filter((id) => !a.includes(id));
   const removed = a.filter((id) => !b.includes(id));
   return [
-    added.length && `Adds: ${added.join(', ')}.`,
-    removed.length && `Removes: ${removed.join(', ')}. Their content is deleted; Undo brings it back.`,
-    a.join() !== b.join() && `Order: ${b.join(', ')}.`
+    added.length && fill(t.adds, { list: added.join(', ') }),
+    removed.length && fill(t.removes, { list: removed.join(', ') }),
+    a.join() !== b.join() && fill(t.order, { list: b.join(', ') })
   ]
     .filter(Boolean)
     .join(' ');
@@ -44,6 +35,7 @@ function pageSummary(before: PortfolioConfig, after: PortfolioConfig): string {
  * `target.part` is the design part the person picked in the preview; it goes along as a hint.
  */
 export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target?: Target; onClose?: () => void }) {
+  const t = useT().ai;
   const [snap] = useBuilder();
   const { settings } = useAiSettings();
   const [instruction, setInstruction] = useState('');
@@ -76,15 +68,15 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   // Against the config as it is now, the same one the list of changes is shown against.
   const summary = useMemo(() => {
     const merged = proposal && scope === 'page' ? rebase(proposal, config) : null;
-    return merged?.ok ? pageSummary(config, merged.config) : '';
-  }, [proposal, config, scope]);
+    return merged?.ok ? pageSummary(config, merged.config, t) : '';
+  }, [proposal, config, scope, t]);
   if (!scopes[scope].schema(config, target))
     return (
-      <FieldGroup legend="Ask AI">
-        <p className="pf-field-hint">This part is no longer on the page.</p>
+      <FieldGroup legend={t.askAi}>
+        <p className="pf-field-hint">{t.gone}</p>
       </FieldGroup>
     );
-  const sent = consent(config, scope, target);
+  const sent = consent(config, scope, target, messagesNow());
   const ready = settings?.providers.find((p) => p.id === settings.provider)?.ready;
   const send = async () => {
     setProposal(null);
@@ -120,15 +112,15 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
     }
   };
   return (
-    <FieldGroup legend="Edit with AI">
+    <FieldGroup legend={t.editWithAi}>
       {/* Open while there is nothing to send with; `key` re-reads that once the settings arrive. */}
       <details key={String(!!settings)} open={ready === false}>
-        <summary>Provider and key</summary>
+        <summary>{t.providerAndKey}</summary>
         <AiConnect />
       </details>
       <TextField
-        label="What to change"
-        hint={HINT[scope]}
+        label={t.whatToChange}
+        hint={t.hints[scope]}
         multiline
         maxLength={INSTRUCTION_MAX}
         value={instruction}
@@ -139,12 +131,12 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
         disabled={!instruction.trim()}
         what={sent.what}
         also={sent.also}
-        note={fixing ? 'Fixing the reply…' : undefined}
+        note={fixing ? t.fixing : undefined}
         onClick={send}
         onCancel={cancel}
         sendRef={sendButton}
       >
-        Send
+        {t.send}
       </SendButton>
       {error && (
         <p className="pf-field-error" role="alert">
@@ -173,8 +165,8 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       {proposal && (
         <>
           <TextField
-            label="Change this proposal"
-            hint="For example: shorter, or more formal. Sends the same as Send, plus this proposal."
+            label={t.changeProposal}
+            hint={t.changeHint}
             multiline
             maxLength={INSTRUCTION_MAX}
             value={feedback}
@@ -187,15 +179,15 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
               aria-disabled={busy || !feedback.trim()}
               onClick={() => void revise()}
             >
-              {revising ? 'Revising…' : 'Revise'}
+              {revising ? t.revising : t.revise}
             </button>
             {/* The same wait as Send's, here too: Send may be scrolled out of view. */}
             {revising && (
               <>
                 <button type="button" className="pf-button" onClick={cancel}>
-                  Cancel
+                  {t.cancel}
                 </button>
-                <Seconds note={fixing ? 'Fixing the reply…' : undefined} />
+                <Seconds note={fixing ? t.fixing : undefined} />
               </>
             )}
           </div>
@@ -204,7 +196,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       {/* aria-live, not role="status": the top bar's save line is the page's one status. */}
       {/* Visually hidden while empty, so it takes no room but stays a live region. */}
       <p className={applied && !onClose ? 'pf-field-hint' : 'pf-visually-hidden'} aria-live="polite">
-        {applied && !onClose ? APPLIED : ''}
+        {applied && !onClose ? t.applied : ''}
       </p>
     </FieldGroup>
   );
@@ -222,6 +214,7 @@ export function AskAi({
   open: boolean;
   onOpen: (open: boolean) => void;
 }) {
+  const t = useT().ai;
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -245,7 +238,7 @@ export function AskAi({
           onClick={() => onOpen(!open)}
         >
           <Sparkles aria-hidden />
-          Edit with AI
+          {t.editWithAi}
         </button>
       </div>
       <div id={id} ref={box} className="pf-ai-edit">
@@ -262,7 +255,7 @@ export function AskAi({
         )}
       </div>
       <p className={applied ? 'pf-field-hint' : 'pf-visually-hidden'} aria-live="polite">
-        {applied ? APPLIED : ''}
+        {applied ? t.applied : ''}
       </p>
     </>
   );
@@ -270,6 +263,8 @@ export function AskAi({
 
 /** The seconds a request has waited, from when this is shown or `note` changes. */
 function Seconds({ note }: { note?: string }) {
+  const t = useT().ai;
   const seconds = useSeconds(true, note);
-  return <span className="pf-field-hint">{note ? `${note} ${seconds} s` : `${seconds} s`}</span>;
+  const time = fill(t.seconds, { n: seconds });
+  return <span className="pf-field-hint">{note ? `${note} ${time}` : time}</span>;
 }

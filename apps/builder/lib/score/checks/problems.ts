@@ -1,3 +1,4 @@
+import { fill, messagesNow } from '../../i18n';
 import { renderIssues } from '@portfolioforge/engine';
 import { parseConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
@@ -24,7 +25,7 @@ export const problems: Check = {
       const id = `problem:${i.path}:${i.message}`;
       if (/^assets\..+\.alt$/.test(i.path) || seen.has(id)) return [];
       seen.add(id);
-      return [{ id, message: `Fix: ${i.message}.`, weight: 5, path: i.path }];
+      return [{ id, message: fill(messagesNow().score.problem, { message: i.message }), weight: 5, path: i.path }];
     });
   }
 };

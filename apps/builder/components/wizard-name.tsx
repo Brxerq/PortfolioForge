@@ -4,6 +4,7 @@ import { TextField } from '@portfolioforge/ui';
 import { useAiSettings } from '../lib/ai/client';
 import { setProfile } from '../lib/history';
 import { withProfile } from '../lib/site-title';
+import { useT } from '../lib/i18n';
 import { CvImport } from './cv-import';
 import type { SlotProps } from './slots/types';
 
@@ -11,11 +12,12 @@ import type { SlotProps } from './slots/types';
 export function WizardName({ config, store, openAiHelper }: SlotProps) {
   const { settings } = useAiSettings();
   const ai = settings?.providers.find((p) => p.id === settings.provider);
+  const t = useT().wizardName;
   const lastName = useRef('');
   return (
     <>
       <TextField
-        label="Name"
+        label={t.name}
         value={config.profile.name}
         required
         maxLength={80}
@@ -26,7 +28,7 @@ export function WizardName({ config, store, openAiHelper }: SlotProps) {
         }}
       />
       <TextField
-        label="Headline"
+        label={t.headline}
         value={config.profile.headline}
         maxLength={160}
         onChange={(headline) =>
@@ -38,15 +40,15 @@ export function WizardName({ config, store, openAiHelper }: SlotProps) {
           })
         }
       />
-      <p className="pf-field-hint">What you type here stays on this computer.</p>
+      <p className="pf-field-hint">{t.stays}</p>
       {ai?.ready ? (
         <CvImport />
       ) : (
         ai && (
           <p className="pf-field-hint">
-            To fill the page from your CV, connect an AI in the{' '}
+            {t.connect}{' '}
             <button type="button" className="pf-link-button" onClick={openAiHelper}>
-              AI helper step
+              {t.step}
             </button>
             .
           </p>

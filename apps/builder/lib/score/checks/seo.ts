@@ -1,3 +1,4 @@
+import { fill, messagesNow } from '../../i18n';
 import type { Check, Suggestion } from '../types';
 
 /** Search engines cut longer descriptions; under this many letters there is little to show. */
@@ -21,15 +22,19 @@ export const seo: Check = {
         ...(TEXT.has(field) ? { skill: 'fix-seo' as const } : {})
       });
     const description = site.description.trim().length;
-    if (!description) add('seo-description', 'Add a site description for search results.', 3, 'description');
+    if (!description) add('seo-description', messagesNow().score.seoDescription, 3, 'description');
     else if (description < SHORT_DESCRIPTION)
-      add('seo-description-short', `Make the site description ${SHORT_DESCRIPTION} letters or more.`, 2, 'description');
+      add(
+        'seo-description-short',
+        fill(messagesNow().score.seoDescriptionShort, { min: SHORT_DESCRIPTION }),
+        2,
+        'description'
+      );
     // A blank title is already a `problems` suggestion.
     const title = site.title.trim().length;
-    if (title && title < SHORT_TITLE)
-      add('seo-title', 'Make the site title longer: your name and what you do.', 2, 'title');
-    if (!site.ogImage) add('seo-share-image', 'Add a social image: link previews show it.', 2, 'ogImage');
-    if (!site.favicon) add('seo-favicon', 'Add a favicon for the browser tab.', 1, 'favicon');
+    if (title && title < SHORT_TITLE) add('seo-title', messagesNow().score.seoTitle, 2, 'title');
+    if (!site.ogImage) add('seo-share-image', messagesNow().score.seoShare, 2, 'ogImage');
+    if (!site.favicon) add('seo-favicon', messagesNow().score.seoFavicon, 1, 'favicon');
     return out;
   }
 };

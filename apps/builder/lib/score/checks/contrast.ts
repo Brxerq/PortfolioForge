@@ -1,3 +1,4 @@
+import { fill, messagesNow } from '../../i18n';
 import { resolvePalette } from '@portfolioforge/engine';
 import { CONTRAST_PAIRS, contrast as ratio } from '@portfolioforge/themes';
 import type { Check } from '../types';
@@ -20,7 +21,9 @@ export const contrast: Check = {
       ? [
           {
             id: 'contrast-palette',
-            message: `Some text on your own colours is hard to read in ${low.join(' and ')} mode. Pick a lighter or darker accent.`,
+            message: fill(messagesNow().score.contrast, {
+              modes: low.map((m) => messagesNow().score[m]).join(messagesNow().score.and)
+            }),
             weight: 4,
             path: 'look.palette',
             skill: 'improve-contrast'

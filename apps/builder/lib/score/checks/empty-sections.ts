@@ -1,3 +1,4 @@
+import { fill, messagesNow } from '../../i18n';
 import { registry } from '@portfolioforge/sections';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { Check } from '../types';
@@ -25,7 +26,7 @@ export const emptySections: Check = {
       return [
         {
           id: `empty-section:${s.id}`,
-          message: `"${name}" is shown but empty. Fill it in or hide it.`,
+          message: fill(messagesNow().score.empty, { name }),
           weight: 3,
           path: `sections[${i}].content`
         }

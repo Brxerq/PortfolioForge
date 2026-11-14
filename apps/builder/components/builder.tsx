@@ -24,7 +24,7 @@ import { CheckField, TextField } from '@portfolioforge/ui';
 import { addSection, duplicateSection, moveSection, removeSection, updateSection } from '../lib/history';
 import type { FromPreview, ToPreview } from '../lib/messages';
 import { loadFromSite, saveToSite } from '../lib/site-api';
-import { useBuilder, type SaveState, type Store } from '../lib/store';
+import { useBuilder, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
 import type { ScopeId, Target } from '../lib/ai/scopes';
@@ -42,6 +42,7 @@ import { BAR_ACTIONS } from './slots/bar-actions';
 import { RAIL_STEPS } from './slots/rail-steps';
 import { SITE_KIT } from './slots/site-kit';
 import { Wizard } from './wizard';
+import { fill, messagesNow, useT, type Messages } from '../lib/i18n';
 
 type Selection =
   | { step: 'profile' }
@@ -59,29 +60,14 @@ type Tab = 'steps' | 'preview' | 'edit';
 /** What was last clicked in the preview: a section (empty id: outside one) and the design part under the pointer. */
 type Picked = { id: string; item?: number; part?: PickPart };
 type Action = { label: string; pressed: boolean; run: () => void };
-/** Design options are site-wide: the label says so, so nobody expects one button to change alone. */
-const DESIGN_LABEL: Record<PickPart, string> = {
-  button: 'Design all buttons',
-  tag: 'Design all tags',
-  title: 'Design all section titles',
-  card: 'Design all cards',
-  avatar: 'Design the avatar'
-};
-const PAGE_STEPS: [Exclude<Selection['step'], 'section' | 'slot'>, string, LucideIcon][] = [
-  ['profile', 'Profile', UserRound],
-  ['site', 'Site', Globe],
-  ['design', 'Design', Palette],
-  ['ai', 'AI helper', Sparkles]
+// Design options are site-wide: the label says so (`bar.designAll`), so nobody expects one button to change alone.
+const PAGE_STEPS: [keyof Messages['bar']['steps'], LucideIcon][] = [
+  ['profile', UserRound],
+  ['site', Globe],
+  ['design', Palette],
+  ['ai', Sparkles]
 ];
 type Device = 'desktop' | 'phone';
-
-const SAVE_TEXT: Record<SaveState, string> = {
-  saved: 'Saved',
-  pending: 'Saving…',
-  invalid: 'Not saved: fix the problems',
-  full: 'Not saved: browser storage is full',
-  blocked: 'Not saved: this browser blocks storage'
-};
 
 /** Issues whose path starts with `prefix`, keyed by the rest of the path. */
 export function issuesUnder(issues: Issue[], prefix: string): Record<string, string> {
@@ -93,6 +79,7 @@ export function issuesUnder(issues: Issue[], prefix: string): Record<string, str
 const sectionLabel = (s: PortfolioConfig['sections'][number]) => s.title || registry[s.kind]?.label || s.kind;
 
 export function Builder() {
+  const t = useT();
   const [snap, store] = useBuilder();
   const [selection, setSelection] = useState<Selection>({ step: 'profile' });
   // The last name that was not empty, so the site title follows a name that was cleared and typed again.
@@ -114,10 +101,10 @@ export function Builder() {
       e.preventDefault();
       if (isRedo) {
         store.redo();
-        setAnnounce('Redone');
+        setAnnounce(messagesNow().bar.redone);
       } else {
         store.undo();
-        setAnnounce('Undone');
+        setAnnounce(messagesNow().bar.undone);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -173,8 +160,8 @@ export function Builder() {
   const pickedName =
     picked && (pickedSection || !picked.id)
       ? [
-          pickedSection ? sectionLabel(pickedSection) : 'Profile',
-          picked.item !== undefined && `item ${picked.item + 1}`,
+          pickedSection ? sectionLabel(pickedSection) : t.bar.steps.profile,
+          picked.item !== undefined && fill(t.bar.item, { n: picked.item + 1 }),
           picked.part && PART_LABELS[picked.part]
         ]
           .filter(Boolean)
@@ -200,7 +187,7 @@ export function Builder() {
   const actions: Action[] = picked
     ? [
         {
-          label: 'Edit',
+          label: t.bar.edit,
           pressed: selection.step !== 'design' && !pickedAiOpen,
           run: () => {
             setAiFor(null);
@@ -210,7 +197,7 @@ export function Builder() {
         ...(pickedAi
           ? [
               {
-                label: 'Edit with AI',
+                label: t.bar.editWithAi,
                 pressed: pickedAiOpen && (selection.step === 'design') === (pickedAi.scope === 'look'),
                 run: () => {
                   select(picked.id ? { step: 'section', id: picked.id } : { step: 'design' });
@@ -220,7 +207,7 @@ export function Builder() {
             ]
           : []),
         {
-          label: picked.part ? DESIGN_LABEL[picked.part] : 'Design',
+          label: picked.part ? t.bar.designAll[picked.part] : t.bar.steps.design,
           pressed: selection.step === 'design' && !lookAiOpen,
           run: () => {
             select({ step: 'design' });
@@ -245,7 +232,7 @@ export function Builder() {
     const r = await saveToSite(config);
     setBusy(false);
     if (r.ok) store.saved(config, r.config);
-    tell(r.ok, r.ok ? 'Saved to apps/site. Run pnpm build:site to publish.' : r.message);
+    tell(r.ok, r.ok ? messagesNow().bar.savedToSite : r.message);
   };
   const loadSite = async () => {
     setBusy(true);
@@ -256,7 +243,7 @@ export function Builder() {
       store.siteKnown();
       setSelection({ step: 'profile' });
     }
-    tell(r.ok, r.ok ? 'Loaded from apps/site. Undo brings your edits back.' : r.message);
+    tell(r.ok, r.ok ? messagesNow().bar.loadedFromSite : r.message);
   };
 
   return (
@@ -264,7 +251,7 @@ export function Builder() {
       <header className="pf-bar">
         <span className="pf-brand">PortfolioForge</span>
         {pickedShows && (
-          <div className="pf-picked" role="group" aria-label={`Selected: ${pickedName}`}>
+          <div className="pf-picked" role="group" aria-label={fill(t.bar.selected, { name: pickedName })}>
             <span className="pf-picked-name" title={pickedName}>
               {pickedName}
             </span>
@@ -275,63 +262,69 @@ export function Builder() {
             ))}
           </div>
         )}
-        <div className="pf-bar-group" role="group" aria-label="Preview size">
+        <div className="pf-bar-group" role="group" aria-label={t.bar.previewSize}>
           {(['desktop', 'phone'] as const).map((d) => (
             <button key={d} type="button" className="pf-chip" aria-pressed={device === d} onClick={() => setDevice(d)}>
               {d === 'desktop' ? <Monitor aria-hidden /> : <Smartphone aria-hidden />}
-              {d === 'desktop' ? 'Desktop' : 'Phone'}
+              {d === 'desktop' ? t.bar.desktop : t.bar.phone}
             </button>
           ))}
         </div>
         <div className="pf-bar-end">
           <p className="pf-save" role="status" data-state={snap.save}>
-            {SAVE_TEXT[snap.save]}
+            {t.bar.save[snap.save]}
           </p>
           <div className="pf-bar-group">
             <button
               type="button"
               className="pf-icon-button"
-              aria-label="Undo"
-              title="Undo (Ctrl+Z)"
+              aria-label={t.bar.undo}
+              title={t.bar.undoTitle}
               disabled={!snap.history.past.length}
               aria-keyshortcuts="Control+Z"
-              onClick={() => (store.undo(), setAnnounce('Undone'))}
+              onClick={() => (store.undo(), setAnnounce(t.bar.undone))}
             >
               <Undo2 aria-hidden />
             </button>
             <button
               type="button"
               className="pf-icon-button"
-              aria-label="Redo"
-              title="Redo (Ctrl+Shift+Z)"
+              aria-label={t.bar.redo}
+              title={t.bar.redoTitle}
               disabled={!snap.history.future.length}
               aria-keyshortcuts="Control+Shift+Z"
-              onClick={() => (store.redo(), setAnnounce('Redone'))}
+              onClick={() => (store.redo(), setAnnounce(t.bar.redone))}
             >
               <Redo2 aria-hidden />
             </button>
           </div>
           <ModeSwitch />
           <LanguageSwitch />
-          <button type="button" className="pf-button" title="Load from site" disabled={busy} onClick={loadSite}>
+          <button type="button" className="pf-button" title={t.bar.loadFromSite} disabled={busy} onClick={loadSite}>
             <Download aria-hidden />
-            <span className="pf-bar-label">Load from site</span>
+            <span className="pf-bar-label">{t.bar.loadFromSite}</span>
           </button>
           <button
             type="button"
             className="pf-button"
             data-primary
-            title="Save to site"
+            title={t.bar.saveToSite}
             disabled={busy || snap.issues.length > 0 || snap.site !== 'ok'}
             onClick={saveSite}
           >
             <Upload aria-hidden />
-            <span className="pf-bar-label">Save to site</span>
+            <span className="pf-bar-label">{t.bar.saveToSite}</span>
           </button>
           {BAR_ACTIONS.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" className="pf-button" title={label} onClick={() => setBarAction(id)}>
+            <button
+              key={id}
+              type="button"
+              className="pf-button"
+              title={t.bar.slots[id] ?? label}
+              onClick={() => setBarAction(id)}
+            >
               <Icon aria-hidden />
-              <span className="pf-bar-label">{label}</span>
+              <span className="pf-bar-label">{t.bar.slots[id] ?? label}</span>
             </button>
           ))}
         </div>
@@ -345,54 +338,46 @@ export function Builder() {
         {snap.site === 'failed' && (
           <p className="pf-site-note" data-ok="false" role="alert">
             <span>
-              The site saved in apps/site could not be read, so “Save to site” is off and nothing there is overwritten.{' '}
-              {snap.siteError}
+              {t.bar.siteFailed} {snap.siteError}
             </span>
             <button type="button" className="pf-link-button" disabled={busy} onClick={loadSite}>
-              Try again
+              {t.bar.tryAgain}
             </button>
             <button type="button" className="pf-link-button" onClick={store.siteKnown}>
-              Allow saving over it
+              {t.bar.allowSaving}
             </button>
           </p>
         )}
         {snap.loadedOver && (
           <p className="pf-site-note" data-ok="true" role="status">
-            <span>
-              The page saved in apps/site was loaded over the edits you made while it was read. Undo brings them back.
-            </span>
+            <span>{t.bar.loadedOver}</span>
             <button type="button" className="pf-link-button" onClick={store.dismissLoadedOver}>
-              Dismiss
+              {t.bar.dismiss}
             </button>
           </p>
         )}
-        {snap.restoreFailed && (
-          <p role="alert">
-            Your saved portfolio could not be read. The builder started from the page saved in apps/site, or the demo
-            when there is none.
-          </p>
-        )}
+        {snap.restoreFailed && <p role="alert">{t.bar.restoreFailed}</p>}
         {siteNote && (
           <p className="pf-site-note" data-ok={siteNote.ok}>
             {/* The live region already reads this text out. */}
             <span aria-hidden="true">{siteNote.text}</span>
             <button type="button" className="pf-link-button" onClick={() => setSiteNote(null)}>
-              Dismiss
+              {t.bar.dismiss}
             </button>
           </p>
         )}
       </div>
-      <nav className="pf-tabs" aria-label="Panels">
-        {(['steps', 'edit', 'preview'] as const).map((t) => (
-          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>
-            {t === 'steps' ? 'Sections' : t === 'preview' ? 'Preview' : 'Edit'}
+      <nav className="pf-tabs" aria-label={t.bar.panels}>
+        {(['steps', 'edit', 'preview'] as const).map((p) => (
+          <button key={p} type="button" aria-pressed={tab === p} onClick={() => setTab(p)}>
+            {p === 'steps' ? t.bar.sections : p === 'preview' ? t.bar.preview : t.bar.edit}
           </button>
         ))}
       </nav>
-      <aside className="pf-pane pf-rail" aria-label="Sections">
+      <aside className="pf-pane pf-rail" aria-label={t.bar.sections}>
         <Rail config={config} store={store} selection={selection} onSelect={fromRail} />
       </aside>
-      <section id="pf-inspector" className="pf-pane pf-inspector" aria-label="Editor">
+      <section id="pf-inspector" className="pf-pane pf-inspector" aria-label={t.bar.editor}>
         {selection.step === 'design' ? (
           <>
             <div className="pf-ai-design">
@@ -409,12 +394,12 @@ export function Builder() {
           <AiHelper />
         ) : selection.step === 'page' ? (
           <div className="pf-form">
-            <h2>Sections</h2>
+            <h2>{t.bar.sections}</h2>
             <AiEdit scope="page" />
           </div>
         ) : selection.step === 'site' ? (
           <div className="pf-form">
-            <h2>Site</h2>
+            <h2>{t.bar.steps.site}</h2>
             <AskAi
               scope="site"
               open={aiOpen('site')}
@@ -434,7 +419,7 @@ export function Builder() {
           RAIL_STEPS.filter((s) => s.id === selection.id).map(({ id, Component }) => <Component key={id} {...slot} />)
         ) : selection.step === 'profile' ? (
           <div className="pf-form">
-            <h2>Profile</h2>
+            <h2>{t.bar.steps.profile}</h2>
             <AskAi
               scope="profile"
               open={aiOpen('profile')}
@@ -498,13 +483,14 @@ function Rail({
   selection: Selection;
   onSelect: (s: Selection) => void;
 }) {
+  const t = useT();
   const last = config.sections.length - 1;
   const [drag, setDrag] = useState<number | null>(null);
   const [drop, setDrop] = useState<number | null>(null);
   return (
     <>
       <ul className="pf-page-steps">
-        {PAGE_STEPS.map(([step, label, Icon]) => (
+        {PAGE_STEPS.map(([step, Icon]) => (
           <li key={step}>
             <button
               type="button"
@@ -513,7 +499,7 @@ function Rail({
               onClick={() => onSelect({ step } as Selection)}
             >
               <Icon aria-hidden />
-              {label}
+              {t.bar.steps[step]}
             </button>
           </li>
         ))}
@@ -526,13 +512,13 @@ function Rail({
               onClick={() => onSelect({ step: 'slot', id })}
             >
               <Icon aria-hidden />
-              {label}
+              {t.bar.slots[id] ?? label}
             </button>
           </li>
         ))}
       </ul>
       <h2 className="pf-rail-heading">
-        Sections <span>{config.sections.length}</span>
+        {t.bar.sections} <span>{config.sections.length}</span>
       </h2>
       <ol className="pf-section-list">
         {config.sections.map((s, i) => {
@@ -577,7 +563,7 @@ function Rail({
               <input
                 type="checkbox"
                 className="pf-show"
-                aria-label={`Show ${label}`}
+                aria-label={fill(t.section.show, { label })}
                 checked={s.enabled}
                 onChange={(e) =>
                   store.change(`show:${s.id}`, (c) => updateSection(c, s.id, { enabled: e.target.checked }))
@@ -586,7 +572,7 @@ function Rail({
               <button
                 type="button"
                 className="pf-icon-button"
-                aria-label={`Move ${label} up`}
+                aria-label={fill(t.section.moveUp, { label })}
                 disabled={i === 0}
                 onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, -1))}
               >
@@ -595,7 +581,7 @@ function Rail({
               <button
                 type="button"
                 className="pf-icon-button"
-                aria-label={`Move ${label} down`}
+                aria-label={fill(t.section.moveDown, { label })}
                 disabled={i === last}
                 onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, 1))}
               >
@@ -615,18 +601,19 @@ function Rail({
         onClick={() => onSelect({ step: 'page' })}
       >
         <Sparkles aria-hidden />
-        Change the sections with AI
+        {t.section.changeWithAi}
       </button>
     </>
   );
 }
 
 function AddSection({ store, onAdded }: { store: Store; onAdded: (id: string) => void }) {
+  const t = useT().section;
   const kinds = Object.values(registry);
   const [kind, setKind] = useState(kinds[0]!.kind);
   return (
     <div className="pf-add-section">
-      <label htmlFor="pf-add-kind">Add a section</label>
+      <label htmlFor="pf-add-kind">{t.addSection}</label>
       <div className="pf-add-row">
         <select
           id="pf-add-kind"
@@ -656,7 +643,7 @@ function AddSection({ store, onAdded }: { store: Store; onAdded: (id: string) =>
           }}
         >
           <Plus aria-hidden />
-          Add
+          {t.add}
         </button>
       </div>
     </div>
@@ -676,6 +663,7 @@ function PreviewFrame({
   changed: ToPreview['changed'];
   onPick: (pick: { id: string; item?: number; part?: string; menu?: { x: number; y: number } }) => void;
 }) {
+  const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef({ config, selected, changed, onPick });
   latest.current = { config, selected, changed, onPick };
@@ -743,7 +731,7 @@ function PreviewFrame({
       <iframe
         ref={frame}
         src="/preview"
-        title="Preview of your portfolio"
+        title={t.bar.previewTitle}
         className="pf-frame"
         data-device={device}
         style={{
@@ -867,9 +855,11 @@ function SectionInspector({
   aiFor: AiFor | null;
   setAiFor: (ai: AiFor | null) => void;
 }) {
+  const m = useT();
+  const t = m.section;
   const index = config.sections.findIndex((s) => s.id === id);
   const section = config.sections[index];
-  if (!section) return <p>Select a section in the preview or in the list.</p>;
+  if (!section) return <p>{t.none}</p>;
   const def = registry[section.kind];
   const Editor = editorFor(section.kind);
   const base = `sections[${index}]`;
@@ -889,13 +879,13 @@ function SectionInspector({
         />
       )}
       <CheckField
-        label="Show on page"
+        label={t.showOnPage}
         checked={section.enabled}
         onChange={(enabled) => store.change(`show:${id}`, (c) => updateSection(c, id, { enabled }))}
       />
       {def && (
         <div className="pf-field">
-          <label htmlFor="pf-variant">Layout</label>
+          <label htmlFor="pf-variant">{t.layout}</label>
           <select
             id="pf-variant"
             className="pf-select"
@@ -911,13 +901,13 @@ function SectionInspector({
         </div>
       )}
       <TextField
-        label="Section title"
-        hint="Empty uses the default."
+        label={t.title}
+        hint={t.titleHint}
         value={section.title ?? ''}
-        onChange={(t) => store.change(`title:${id}`, (c) => updateSection(c, id, { title: t || undefined }))}
+        onChange={(v) => store.change(`title:${id}`, (c) => updateSection(c, id, { title: v || undefined }))}
       />
       {Editor ? (
-        <Suspense fallback={<p>Loading…</p>}>
+        <Suspense fallback={<p>{m.loading}</p>}>
           <Editor value={section.content} errors={errors} onChange={onContent} />
         </Suspense>
       ) : (
@@ -931,7 +921,7 @@ function SectionInspector({
         )
       )}
       {section.kind === 'socials' && <ProfileSocials config={config} issues={issues} store={store} />}
-      {!section.enabled && <p className="pf-field-hint">Hidden sections are not checked or shown.</p>}
+      {!section.enabled && <p className="pf-field-hint">{t.hidden}</p>}
       <button
         type="button"
         className="pf-button"
@@ -945,7 +935,7 @@ function SectionInspector({
           onDuplicated(copy);
         }}
       >
-        Duplicate section
+        {t.duplicate}
       </button>
       <button
         type="button"
@@ -955,9 +945,9 @@ function SectionInspector({
           onRemoved();
         }}
       >
-        Remove section
+        {t.remove}
       </button>
-      <p className="pf-field-hint">Undo brings it back.</p>
+      <p className="pf-field-hint">{t.undoBack}</p>
     </div>
   );
 }

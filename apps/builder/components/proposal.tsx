@@ -2,6 +2,7 @@
 import { useMemo, useState, type RefObject } from 'react';
 import { changeKey, changes } from '../lib/ai/diff';
 import { accept, rebase, withTicks, type Proposal } from '../lib/ai/propose';
+import { fill, useT } from '../lib/i18n';
 import { pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import './proposal.css';
@@ -29,6 +30,7 @@ export function ProposalView({
   skipped?: ReadonlySet<string>;
   onSkipped?: (skipped: ReadonlySet<string>) => void;
 }) {
+  const t = useT().ai;
   const [snap, store] = useBuilder();
   const config = snap.history.config;
   const merged = useMemo(() => rebase(proposal, config), [proposal, config]);
@@ -53,14 +55,14 @@ export function ProposalView({
     else setFailed(r.message);
   };
   return (
-    <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label="Proposed change">
+    <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label={t.proposed}>
       {!merged.ok ? (
         <p className="pf-field-error" role="alert">
           {merged.message}
         </p>
       ) : list.length ? (
         // Focusable, so the keyboard can scroll a long list.
-        <ul className="pf-ai-changes" aria-label="Changes" tabIndex={0}>
+        <ul className="pf-ai-changes" aria-label={t.changes} tabIndex={0}>
           {list.map((c, i) => (
             <li key={c.path}>
               {c.group && c.group !== list[i - 1]?.group && <span className="pf-ai-change-group">{c.group}</span>}
@@ -71,21 +73,21 @@ export function ProposalView({
                   onChange={(e) => toggle(changeKey(c), e.target.checked)}
                 />
                 <span>
-                  <span className="pf-ai-change-name">{c.kind === 'order' ? 'Order' : pathLabel(c.path)}</span>{' '}
+                  <span className="pf-ai-change-name">{c.kind === 'order' ? t.orderChange : pathLabel(c.path)}</span>{' '}
                   <code>{c.path}</code>{' '}
                   {c.before ? (
                     <del>
-                      <span className="pf-visually-hidden">was </span>
+                      <span className="pf-visually-hidden">{t.was}</span>
                       {c.before}
                     </del>
                   ) : null}{' '}
                   {c.after ? (
                     <ins>
-                      <span className="pf-visually-hidden">now </span>
+                      <span className="pf-visually-hidden">{t.now}</span>
                       {c.after}
                     </ins>
                   ) : (
-                    <em>removed</em>
+                    <em>{t.removed}</em>
                   )}
                 </span>
               </label>
@@ -93,12 +95,10 @@ export function ProposalView({
           ))}
         </ul>
       ) : (
-        <p className="pf-field-hint">The AI changed nothing.</p>
+        <p className="pf-field-hint">{t.nothing}</p>
       )}
       {merged.ok && ticked < list.length && (
-        <p className="pf-field-hint">
-          Accept writes {ticked} of {list.length} changes: the ticked ones.
-        </p>
+        <p className="pf-field-hint">{fill(t.acceptWrites, { ticked, count: list.length })}</p>
       )}
       {failed && (
         <p className="pf-field-error" role="alert">
@@ -107,10 +107,10 @@ export function ProposalView({
       )}
       <div className="pf-actions">
         <button type="button" className="pf-button" data-primary="" disabled={!ticked || busy} onClick={onAccept}>
-          Accept
+          {t.accept}
         </button>
         <button type="button" className="pf-button" onClick={() => onDone(false)}>
-          Reject
+          {t.reject}
         </button>
       </div>
     </div>

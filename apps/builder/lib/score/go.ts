@@ -1,15 +1,16 @@
 import type { PortfolioConfig } from '@portfolioforge/schema';
+import { messagesNow, type Messages } from '../i18n';
 import { labelFor } from '../labels';
 
 /** The builder step that holds a config path. */
 export type StepFor = { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'section'; id: string };
 
-/** Section fields drawn above the content form, by their labels there. */
-const SECTION_FIELDS: Record<string, string> = { variant: 'Layout', title: 'Section title' };
+/** Section fields drawn above the content form (builder.tsx), by the message key of their label there. */
+const SECTION_FIELDS: Record<string, keyof Messages['section']> = { variant: 'layout', title: 'title' };
 
 /**
  * The step that holds `path`, and the path inside that step's form: `sections[2].content.items[0].link` -> `items[0].link`.
- * A section field above the content starts with `@` and its label: `sections[2].variant` -> `@Layout`. Null for a
+ * A section field above the content starts with `@` and its key: `sections[2].variant` -> `@variant`. Null for a
  * path no step shows (an `assets.*` entry, the whole file).
  */
 export function stepFor(config: PortfolioConfig, path: string): { at: StepFor; field: string } | null {
@@ -19,8 +20,7 @@ export function stepFor(config: PortfolioConfig, path: string): { at: StepFor; f
     const id = config.sections[Number(section[1])]?.id;
     if (!id) return null;
     const rest = section[2]!.replace(/^\./, '');
-    const own = SECTION_FIELDS[rest];
-    return { at: { step: 'section', id }, field: own ? `@${own}` : rest.replace(/^content\.?/, '') };
+    return { at: { step: 'section', id }, field: SECTION_FIELDS[rest] ? `@${rest}` : rest.replace(/^content\.?/, '') };
   }
   const [head, ...rest] = path.split('.');
   if (head === 'profile' || head === 'site') return { at: { step: head }, field: rest.join('.') };
@@ -38,23 +38,28 @@ const controlOf = (label: HTMLLabelElement | undefined) =>
       label.querySelector<HTMLElement>('input, select, textarea')
     : null;
 
+const legendOf = (f: HTMLFieldSetElement) => f.querySelector(':scope > legend')?.textContent?.trim();
 const groupIn = (scope: ParentNode, legend: string) =>
-  [...scope.querySelectorAll<HTMLFieldSetElement>('fieldset.pf-group')].find(
-    (f) => f.querySelector(':scope > legend')?.textContent?.trim() === legend
-  );
+  [...scope.querySelectorAll<HTMLFieldSetElement>('fieldset.pf-group')].find((f) => legendOf(f) === legend);
+/** A group whose legend ends in the item's number ("Button 2"): the number reads the same in every language. */
+const numberedIn = (scope: ParentNode, n: number) =>
+  [...scope.querySelectorAll<HTMLFieldSetElement>('fieldset.pf-group')].find((f) => legendOf(f)?.endsWith(` ${n}`));
 
 /**
  * The field at `field` inside the editor `root` (as `stepFor` gives it), found by its labels segment by segment,
- * opening list items on the way. Null when a segment is not drawn (yet).
+ * opening list items on the way. Null when a segment is not drawn (yet). `m`: the text the editor is drawn in.
  */
-export function findField(root: HTMLElement, field: string): HTMLElement | null {
-  if (field.startsWith('@')) return controlOf(labelIn(root, field.slice(1)));
+export function findField(root: HTMLElement, field: string, m: Messages = messagesNow()): HTMLElement | null {
+  if (field.startsWith('@')) {
+    const key = SECTION_FIELDS[field.slice(1)];
+    return key ? controlOf(labelIn(root, m.section[key])) : null;
+  }
   const parts = field.match(/[^.[\]]+/g) ?? [];
   let scope: ParentNode = root;
   let target: HTMLElement | null = null;
   for (let i = 0; i < parts.length; i++) {
     const key = parts[i]!;
-    const label = labelFor(key);
+    const label = labelFor(key, m);
     const index = /^\d+$/.test(parts[i + 1] ?? '') ? Number(parts[++i]) : null;
     if (index !== null) {
       const list = scope.querySelector(`[role='group'][aria-label="${CSS.escape(label)}"]`);
@@ -66,7 +71,7 @@ export function findField(root: HTMLElement, field: string): HTMLElement | null 
         continue;
       }
       // An editor of its own draws items as numbered groups ("Button 1" for the hero's buttons).
-      const group = groupIn(scope, `${label.replace(/s$/, '')} ${index + 1}`);
+      const group = numberedIn(scope, index + 1);
       if (group) {
         scope = group;
         target = group.querySelector<HTMLElement>('input, select, textarea');
