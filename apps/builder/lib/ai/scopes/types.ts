@@ -17,6 +17,8 @@ export type Target = {
    */
   item?: number;
   itemId?: string;
+  /** Skills: the picked group's name, pinned at Send, so the reply and Accept read the same group. */
+  group?: string;
 };
 
 /**

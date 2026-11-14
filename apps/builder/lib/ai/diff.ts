@@ -28,10 +28,13 @@ function byId(list: unknown[]): Map<string, Obj> | null {
   return map;
 }
 
+const isSection = (x: unknown): x is Obj & { kind: string } =>
+  isObject(x) && typeof x.kind === 'string' && 'content' in x;
+
 /** A list item in words: a section by its title and kind, others by their first name-like field. */
 function itemName(x: unknown, i?: number): string {
   if (isObject(x)) {
-    if (typeof x.kind === 'string' && 'content' in x) return x.title ? `${x.title} (${x.kind})` : x.kind;
+    if (isSection(x)) return x.title ? `${x.title} (${x.kind})` : x.kind;
     for (const k of ['title', 'name', 'company', 'school', 'label', 'text', 'quote'])
       if (typeof x[k] === 'string' && x[k]) return String(x[k]).slice(0, 60);
     if (typeof x.id === 'string') return x.id;
@@ -43,7 +46,7 @@ function itemName(x: unknown, i?: number): string {
 function text(v: unknown): string {
   if (v === undefined) return '';
   if (Array.isArray(v)) return v.map(text).join(', ');
-  if (isObject(v)) return Object.values(v).map(text).filter(Boolean).join(' · ').slice(0, 300);
+  if (isObject(v)) return Object.values(v).map(text).filter(Boolean).join(' · ');
   return String(v);
 }
 
@@ -73,7 +76,7 @@ export function changes(before: unknown, after: unknown): Change[] {
           const p = `${path}.${id}`;
           const step = [...at, { id }];
           const y = ib.get(id);
-          if (!y) push({ path: p, before: itemName(x), after: '', kind: 'removed', at: step });
+          if (!y) push({ path: p, before: isSection(x) ? itemName(x) : text(x), after: '', kind: 'removed', at: step });
           else walk(x, y, p, step, [...group, itemName(y)]);
         }
         for (const [id, y] of ib)
@@ -81,7 +84,8 @@ export function changes(before: unknown, after: unknown): Change[] {
             push({
               path: `${path}.${id}`,
               before: '',
-              after: itemName(y) || text(y),
+              // A section by its name: its content is long. Any other item in full.
+              after: isSection(y) ? itemName(y) : text(y),
               kind: 'added',
               at: [...at, { id }]
             });

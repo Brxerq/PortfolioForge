@@ -1,5 +1,5 @@
 'use client';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { PublicSettings, SettingsPatch } from '../settings';
 import type { Ask } from './types';
 
@@ -135,4 +135,17 @@ export function forgetOldKey() {
   } catch {
     // No storage: nothing is kept there.
   }
+}
+
+/** Whole seconds since `busy` turned on; 0 while it is off. For the wait shown beside a send button. */
+export function useSeconds(busy: boolean) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    setSeconds(0);
+    if (!busy) return;
+    const start = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [busy]);
+  return seconds;
 }

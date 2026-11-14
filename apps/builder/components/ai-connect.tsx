@@ -1,7 +1,15 @@
 'use client';
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { TextField } from '@portfolioforge/ui';
-import { askServer, forgetOldKey, listModels, oldStoredKey, saveAiSettings, useAiSettings } from '../lib/ai/client';
+import {
+  askServer,
+  forgetOldKey,
+  listModels,
+  oldStoredKey,
+  saveAiSettings,
+  useAiSettings,
+  useSeconds
+} from '../lib/ai/client';
 import type { Proposal, Proposed } from '../lib/ai/propose';
 import type { Ask } from '../lib/ai/types';
 import type { PublicProvider, PublicSettings } from '../lib/settings';
@@ -466,6 +474,7 @@ export function SendButton({
   busy,
   disabled,
   what,
+  also,
   onClick,
   onCancel,
   sendRef,
@@ -475,6 +484,8 @@ export function SendButton({
   disabled: boolean;
   /** What is sent, for "This sends ... to ...". */
   what: string;
+  /** What also goes along, to read: said after the provider's name. */
+  also?: string;
   onClick: () => void;
   onCancel: () => void;
   sendRef?: RefObject<HTMLButtonElement | null>;
@@ -483,16 +494,8 @@ export function SendButton({
   const { settings, error } = useAiSettings();
   const own = useRef<HTMLButtonElement>(null);
   const button = sendRef ?? own;
-  // Seconds since Send, while it waits: shown beside the button, not in the status line, which would read it out
-  // every second.
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    setSeconds(0);
-    if (!busy) return;
-    const start = Date.now();
-    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
-    return () => clearInterval(timer);
-  }, [busy]);
+  // Shown beside the button, not in the status line, which would read it out every second.
+  const seconds = useSeconds(busy);
   if (!settings) return <p className="pf-field-hint">{error || 'Reading the settings…'}</p>;
   const { current, name } = providerName(settings);
   const off = busy || disabled || !current.ready;
@@ -529,7 +532,7 @@ export function SendButton({
       </p>
       <p className="pf-field-hint">
         {current.ready
-          ? `This sends ${what} to ${name}. Nothing is sent until you press the button.`
+          ? `This sends ${what} to ${name}${also ? `, with ${also}` : ''}. Nothing is sent until you press the button.`
           : (current.message ?? 'Add your API key first.')}
       </p>
     </>

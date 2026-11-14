@@ -78,7 +78,12 @@ export async function proposeValue<T>(input: {
 }): Promise<Proposed> {
   const { config, schema } = input;
   const json = toJson(schema);
-  let user = input.user;
+  // The fields with their limits lead every request: structured output modes drop lengths and patterns.
+  const first = `Fields of the reply:
+${fieldList(json)}
+
+${input.user}`;
+  let user = first;
   for (let attempt = 0; ; attempt++) {
     const r = await input.ask({ system: input.system, user, schema: json }, input.signal);
     if (!r.ok) return { ok: false, message: r.message, cancelled: r.cancelled };
@@ -97,7 +102,7 @@ export async function proposeValue<T>(input: {
       return fail(
         `${fit ? 'This reply cannot be used.' : 'The AI reply does not fit:'} ${list(issues)}. It was sent back once to be fixed.`
       );
-    user = `${input.user}
+    user = `${first}
 
 Your last reply:
 ${fence('content', JSON.stringify(r.value ?? null))}
@@ -121,13 +126,17 @@ function context(config: PortfolioConfig, scope: ScopeId) {
   };
 }
 
-/** The target with `itemId` when the picked list item has an id, so Accept finds it after a reorder. */
+/**
+ * The target with `itemId` when the picked list item has an id, so Accept finds it after a reorder; for skills
+ * with the picked item's `group`, so the reply and Accept read that group whatever the reply does to it.
+ */
 function pin(config: PortfolioConfig, target: Target): Target {
-  if (target.item === undefined || target.itemId) return target;
+  if (target.item === undefined || target.itemId || target.group !== undefined) return target;
   const s = config.sections.find((x) => x.id === target.sectionId);
   const def = s && registry[s.kind as keyof typeof registry];
   const key = def?.schema && listKey(def.schema);
   const item = key && ((s!.content as Record<string, unknown[]>)[key] ?? [])[target.item];
+  if (s?.kind === 'skills' && isObject(item) && typeof item.group === 'string') return { ...target, group: item.group };
   const id = isObject(item) && typeof item.id === 'string' ? item.id : undefined;
   return id ? { ...target, itemId: id } : target;
 }
@@ -178,15 +187,12 @@ ${scope.guide?.(config, target) ?? ''}
 You get its fields with their limits and allowed values, read-only context about the person and the page, its current value as JSON and the person's instruction. Return the whole new value.
 Change only what the instruction asks for. Keep everything else exactly as it is, including ids and pictures ("asset"). Do not change the context: it is there to read.
 ${RULES}`,
-    user: `Fields:
-${fieldList(json)}${
+    user: `${
       choices &&
-      `
+      `${choices}
 
-${choices}`
-    }
-
-Context (read-only):
+`
+    }Context (read-only):
 ${fence('content', JSON.stringify(context(config, input.scope)))}
 
 Current value:

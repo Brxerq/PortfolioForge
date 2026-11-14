@@ -85,7 +85,9 @@ test('Edit with AI: a follow-up sends the last proposal and the feedback; the wa
     .getByLabel('Change this proposal')
     .fill(`More formal\n${fakeSays({ wait: 1500, reply: { ...project, title: 'Two' } })}`);
   await ai.getByRole('button', { name: 'Revise' }).click();
-  await expect(ai.getByText(/^\d+ s$/)).toBeVisible();
+  // Beside Revise (and Send): the wait in seconds, and its own Cancel.
+  await expect(ai.getByText(/^\d+ s$/).first()).toBeVisible();
+  await expect(ai.getByRole('button', { name: 'Cancel' })).toHaveCount(2);
   await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('Two');
   expect(sent[1]).toMatch(/Your last proposal:[\s\S]*"title":"One"[\s\S]*The person's feedback on it:\nMore formal/);
 });

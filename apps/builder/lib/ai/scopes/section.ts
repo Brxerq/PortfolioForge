@@ -32,19 +32,21 @@ export function listKey(schema: z.ZodType): string | undefined {
 }
 
 /** The picked item: the list key, the list, and its index (by `itemId` first), or null when it is not there. */
-function picked(config: Config, { sectionId, item, itemId }: Target) {
+function picked(config: Config, { sectionId, item, itemId, group: pinned }: Target) {
   const s = find(config, sectionId);
   const def = defOf(config, sectionId);
   const key = def?.schema && listKey(def.schema);
   const list = key && s ? ((s.content as Content)[key] as unknown[]) : undefined;
   if (!s || !def || !key || !Array.isArray(list)) return null;
+  // Skills show by group: the picked item stands for every item of its group. A pinned group stays that group,
+  // even when a reply empties it.
+  if (def.kind === 'skills' && pinned !== undefined) return { s, def, key, list, at: item ?? 0, group: pinned };
   const at = itemId
     ? list.findIndex((x) => (x as { id?: unknown }).id === itemId)
     : Number.isInteger(item) && item! >= 0 && item! < list.length
       ? item!
       : -1;
   if (at < 0) return null;
-  // Skills show by group: the picked item stands for every item of its group.
   const group = def.kind === 'skills' ? (list[at] as { group: string }).group : undefined;
   return { s, def, key, list, at, group };
 }
@@ -118,11 +120,14 @@ export const section: Scope = {
       let list: unknown[];
       if (p.group === undefined) list = p.list.with(p.at, value);
       else {
-        // The group's new items go where its first item was; its other items go.
-        const first = p.list.findIndex((x) => (x as { group: string }).group === p.group);
-        list = p.list.flatMap((x, i) =>
-          i === first ? (value as { items: unknown[] }).items : (x as { group: string }).group === p.group ? [] : [x]
-        );
+        // The group's new items go where its first item was (or the picked place), and stay in that group:
+        // shortcut: a reply cannot move a skill to another group; add a group field to the value if that is wanted.
+        const inGroup = (x: unknown) => (x as { group: string }).group === p.group;
+        const items = (value as { items: object[] }).items.map((x) => ({ ...x, group: p.group }));
+        const first = p.list.findIndex(inGroup);
+        const rest = p.list.filter((x) => !inGroup(x));
+        const at = first >= 0 ? p.list.slice(0, first).filter((x) => !inGroup(x)).length : Math.min(p.at, rest.length);
+        list = [...rest.slice(0, at), ...items, ...rest.slice(at)];
       }
       return updateSection(config, sectionId ?? '', { content: { ...(p.s.content as Content), [p.key]: list } });
     }

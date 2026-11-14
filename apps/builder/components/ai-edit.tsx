@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { FieldGroup, TextField } from '@portfolioforge/ui';
-import { useAiSettings } from '../lib/ai/client';
+import { useAiSettings, useSeconds } from '../lib/ai/client';
 import { propose, rebase, type Proposal } from '../lib/ai/propose';
 import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
 import { profileShown } from '../lib/ai/scopes/section';
@@ -62,6 +62,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const [instruction, setInstruction] = useState('');
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [feedback, setFeedback] = useState('');
+  const [revising, setRevising] = useState(false);
   // Another item or section picked: the proposal was for the one before.
   const picked = `${target.sectionId}:${target.item}`;
   useEffect(() => setProposal(null), [picked]);
@@ -87,7 +88,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
     fields.length && `your profile's ${fields.map((k) => pathLabel(k).toLowerCase()).join(', ')}`,
     `${scope === 'profile' ? 'your theme and section titles' : 'your name, headline, bio, theme and section titles'} to read`
   ].filter(Boolean);
-  const sent = `${scope === 'section' && target.item !== undefined ? 'this item of the section' : what(scope, target.full)} and your instruction, with ${extra.join(' and ')}`;
+  const sent = `${scope === 'section' && target.item !== undefined ? 'this item of the section' : what(scope, target.full)} and your instruction`;
   const ready = settings?.providers.find((p) => p.id === settings.provider)?.ready;
   const send = async () => {
     setProposal(null);
@@ -99,9 +100,11 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const revise = async () => {
     if (!proposal || busy || !feedback.trim()) return;
     const previous = scopes[scope].read(proposal.proposed, proposal.scope?.target ?? target);
+    setRevising(true);
     const next = await run((ask, signal) =>
       propose({ config, scope, target, instruction, followUp: { previous, feedback }, ask, signal })
     );
+    setRevising(false);
     if (next) {
       setFeedback('');
       setProposal(next);
@@ -126,6 +129,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
         busy={busy}
         disabled={!instruction.trim()}
         what={sent}
+        also={extra.join(' and ')}
         onClick={send}
         onCancel={cancel}
         sendRef={sendButton}
@@ -171,8 +175,17 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
               aria-disabled={busy || !feedback.trim()}
               onClick={() => void revise()}
             >
-              Revise
+              {revising ? 'Revising…' : 'Revise'}
             </button>
+            {/* The same wait as Send's, here too: Send may be scrolled out of view. */}
+            {revising && (
+              <>
+                <button type="button" className="pf-button" onClick={cancel}>
+                  Cancel
+                </button>
+                <Seconds />
+              </>
+            )}
           </div>
         </>
       )}
@@ -241,4 +254,9 @@ export function AskAi({
       </p>
     </>
   );
+}
+
+/** The seconds a request has waited, from when this is shown. */
+function Seconds() {
+  return <span className="pf-field-hint">{useSeconds(true)} s</span>;
 }

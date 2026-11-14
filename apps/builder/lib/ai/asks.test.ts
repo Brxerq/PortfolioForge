@@ -69,6 +69,35 @@ describe('one list item', () => {
     ]);
   });
 
+  describe('skills: the group is pinned at Send, so Accept and the diff read the same group', () => {
+    const list = items(demoConfig, skills.id) as { name: string; group: string }[];
+    const groups = [...new Set(list.map((x) => x.group))];
+    const firstOf = (g: string) => list.findIndex((x) => x.group === g);
+    const run = async (g: string, reply: unknown) => {
+      const r = await send({ sectionId: skills.id, item: firstOf(g) }, replies(reply));
+      if (!r.ok) throw new Error(r.message);
+      const merged = rebase(r.proposal, demoConfig);
+      if (!merged.ok) throw new Error(merged.message);
+      return items(merged.config, skills.id) as { name: string; group: string }[];
+    };
+
+    it.each([groups[1]!, groups.at(-1)!])('emptying the group %s leaves every other skill once', async (g) => {
+      expect(await run(g, { items: [] })).toEqual(list.filter((x) => x.group !== g));
+    });
+
+    it('a reply that names another group keeps its skills in the picked group, and drops none', async () => {
+      const g = groups[1]!;
+      const got = await run(g, {
+        items: [
+          { name: 'Zig', group: 'Elsewhere' },
+          { name: 'Odin', group: g }
+        ]
+      });
+      expect(got.filter((x) => x.group !== g)).toEqual(list.filter((x) => x.group !== g));
+      expect(got.filter((x) => x.group === g).map((x) => x.name)).toEqual(['Zig', 'Odin']);
+    });
+  });
+
   it('an accepted item change is one Undo step', async () => {
     const r = await send(target, replies({ ...p1, title: 'Renamed' }));
     if (!r.ok) throw new Error(r.message);
