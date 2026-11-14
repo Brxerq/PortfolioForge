@@ -4,6 +4,7 @@ import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { childEnv, killTree, spawnPlan } from '../ai/cli';
 import { onBuilderExit } from '../exit-hook';
+import { en } from '../i18n/en';
 import { siteDir } from '../site-files';
 
 /** The built site as path (with `/`) to bytes, or why there is none. */
@@ -21,17 +22,16 @@ const MAX_LOG = 200_000;
 const BUSY =
   /EBUSY|EPERM|resource busy or locked|operation not permitted|another .*(build|instance).* running|already running/i;
 
+// The route answers in English; the dialog shows these in the builder's language (`buildText`).
+const B = en.exporter.build;
 export const BUILD = {
-  siteDirSet:
-    'This builder saves to the folder in PF_SITE_DIR, but the site build reads apps/site. Export is off while PF_SITE_DIR is set.',
-  notInstalled: 'The site cannot be built: Next.js is not installed in apps/site. Run pnpm install, then export again.',
-  busy: 'The site build folder is in use, most likely by the site dev server (pnpm dev). Stop it, then export again.',
-  tooLong: 'The site build took more than 10 minutes, so it was stopped.',
-  stopped: 'The site build was stopped.',
-  envFile: (name: string) =>
-    `apps/site/${name} exists. The site build reads it by itself and could put its values in the public site. Move it out of apps/site, then export again.`,
-  failed: (tail: string) =>
-    `The site build failed. Run pnpm build:site in a terminal to see why.${tail ? `\n${tail}` : ''}`
+  siteDirSet: B.siteDirSet,
+  notInstalled: B.notInstalled,
+  busy: B.busy,
+  tooLong: B.tooLong,
+  stopped: B.stopped,
+  envFile: (name: string) => B.envFile.replace('{name}', name),
+  failed: (tail: string) => `${B.failed}${tail ? `\n${tail}` : ''}`
 };
 
 /** Every file in a folder, by its path with `/`. Links are skipped: a build writes none. */

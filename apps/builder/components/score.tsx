@@ -12,6 +12,7 @@ import { stepFor } from '../lib/score/go';
 import { keepReview, keptReview, review } from '../lib/score/review';
 import { AiConnect, ConnectFirst, SendButton, useAiReady, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
+import { Said } from './said';
 import type { SlotProps } from './slots/types';
 import './score.css';
 
@@ -88,7 +89,7 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
       {ai && <p className="pf-field-hint">{t.kept}</p>}
       {send.error && !open && (
         <p className="pf-field-error" role="alert">
-          {send.error}
+          <Said text={send.error} />
         </p>
       )}
       <h3>{t.suggestions}</h3>
@@ -245,7 +246,7 @@ function Fix({
       )}
       {(error || send.error) && (
         <p className="pf-field-error" role="alert">
-          {error || send.error}
+          <Said text={error || send.error} />
         </p>
       )}
       {proposal && <ProposalView proposal={proposal} onDone={onDone} focusRef={shown} />}

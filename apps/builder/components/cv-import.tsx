@@ -9,6 +9,7 @@ import { fill, messagesNow, useT } from '../lib/i18n';
 import { useBuilder } from '../lib/store';
 import { SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
+import { Said } from './said';
 
 /**
  * The text of a CV file, read on this computer: a .txt or .md file in the browser, a PDF or .docx by the
@@ -119,7 +120,7 @@ export function CvImport() {
       </SendButton>
       {error && (
         <p className="pf-field-error" role="alert">
-          {error}
+          <Said text={error} />
         </p>
       )}
       {found && (proposal || error) && (

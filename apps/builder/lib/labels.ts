@@ -16,9 +16,13 @@ export const labelFor = (key: string, m = messagesNow()) =>
 
 /** A path's last key in words, as the form labels it: "sections[2].content.tags[0]" is "Tags 1". */
 export function pathLabel(path: string) {
-  const [, key, at] = /([^.[\]]+)(?:\[(\d+)\])?$/.exec(path) ?? [];
+  const [, key, at] = LAST_KEY.exec(path) ?? [];
   return key ? `${labelFor(key)}${at ? ` ${Number(at) + 1}` : ''}` : path;
 }
+const LAST_KEY = /([^.[\]]+)(?:\[(\d+)\])?$/;
+
+/** True when a path ends in a config key with a name, not in a list item's id ("items.paper-trail"). */
+export const hasLabel = (path: string) => Object.hasOwn(messagesNow().labels, LAST_KEY.exec(path)?.[1] ?? '');
 
 export const LINK_KEYS = new Set(['href', 'link', 'page']);
 // Input formats must be visible before the user gets them wrong.

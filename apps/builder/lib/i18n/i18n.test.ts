@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dirFor } from '@portfolioforge/engine';
-import { BUILDER_LANG_KEY, fill, LANGUAGES, MESSAGES, pickLang } from './index';
+import { BUILDER_LANG_KEY, fill, LANGUAGES, MESSAGES, ownText, pickLang } from './index';
 import { BUILDER_LANG_SCRIPT, RTL_LANGS, SHIPPED_LANGS } from './script';
 
 /** Every leaf as "path": "{marks}", so a missing or extra key, or a lost `{mark}`, shows by name. */
@@ -44,6 +44,14 @@ describe('builder messages', () => {
     expect(pickLang('xx', ['es-MX', 'en'])).toBe('es');
     expect(pickLang(null, ['ja', 'ko'])).toBe('en');
     expect(pickLang(null, ['en-US'])).toBe('en');
+  });
+
+  it("tells the builder's own text from English messages, which are marked lang=en", () => {
+    const { ar, fr } = MESSAGES;
+    expect(ownText(ar, fill(ar.translate.stillLong, { list: 'x' }))).toBe(true);
+    expect(ownText(ar, ar.ai.requestFailed)).toBe(true);
+    expect(ownText(ar, 'This reply cannot be used. chrome.nav: Invalid option')).toBe(false);
+    expect(ownText(fr, 'Cancelled')).toBe(false);
   });
 
   it('fills marks and leaves unknown ones', () => {

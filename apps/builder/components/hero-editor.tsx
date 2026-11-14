@@ -5,6 +5,7 @@ import { GAME_IDS, type GameId } from '@portfolioforge/schema';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { fill, useLang, useT } from '../lib/i18n';
 import { labelFor } from '../lib/labels';
+import { Hint } from './said';
 
 /** The hero's content (`packages/sections/src/hero/schema.ts`), which the sections package does not export. */
 type HeroContent = {
@@ -51,7 +52,8 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
             <TextField
               label={labelFor('href', m)}
               value={cta.href}
-              hint={m.hints.link}
+              dir="ltr"
+              hint={<Hint text={m.hints.link} />}
               required
               error={errors[`ctas[${i}].href`]}
               onChange={(href) => setCta(i, { href })}
