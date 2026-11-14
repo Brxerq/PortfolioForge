@@ -16,6 +16,7 @@ export default function Classic({ content, ctx }: VariantProps<ActivityContent>)
         label={label}
         source={content.source}
         t={ctx.strings.section}
+        language={ctx.language}
       />
     </Panel>
   );
