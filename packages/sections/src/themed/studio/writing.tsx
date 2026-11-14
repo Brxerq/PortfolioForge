@@ -5,7 +5,10 @@ import { Board, Sticker, away, tones } from './tier2-board';
 
 /** Wide tiles, newest first: a date stamp (month over day), the title large, the cover on its own plate beside it. */
 export default function StudioWriting({ content, ctx, tokens }: VariantProps<WritingContent>) {
-  const months = (ctx.words as Words).writingMonths.split(',');
+  const locale = (ctx.words as Words).dateLocale;
+  // The stamp's parts in the page's language. UTC, so the day never moves with the reader's time zone.
+  const part = (date: Date, option: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...option, timeZone: 'UTC' }).format(date);
   const tone = tones(tokens);
   // The two date forms sort as text: "2026-03-14" comes after "2026-03". Each post keeps its index in `items`.
   const posts = content.items
@@ -15,16 +18,17 @@ export default function StudioWriting({ content, ctx, tokens }: VariantProps<Wri
     <Board ctx={ctx} kind="writing" count={posts.length}>
       <ul className="sb-items">
         {posts.map(({ post, index }, i) => {
-          const [year, month, day] = post.date.split('-');
+          const [year, month, day] = post.date.split('-').map(Number);
+          const date = new Date(Date.UTC(year!, month! - 1, day ?? 1));
           return (
             <li key={index} data-pf-item={index} data-tile="w" className="sb-post" data-tone={tone(i)}>
               <time dateTime={post.date} className="sb-stamp">
-                <span>{months[Number(month) - 1]}</span>
-                <span className="sb-stamp-big">{day ? Number(day) : year}</span>
-                {day ? <span>{year}</span> : null}
+                <span>{part(date, { month: 'short' })}</span>
+                <span className="sb-stamp-big">{part(date, day ? { day: 'numeric' } : { year: 'numeric' })}</span>
+                {day ? <span>{part(date, { year: 'numeric' })}</span> : null}
               </time>
               <div className="sb-post-text">
-                <h3 className="st-title sb-big">
+                <h3 className="st-title">
                   <a href={post.link} className="st-cover-link" {...away(post.link)}>
                     {post.title}
                     {post.link.startsWith('https://') ? (

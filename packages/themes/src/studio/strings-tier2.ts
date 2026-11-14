@@ -5,8 +5,8 @@ import type { ThemeWords } from '../theme-words';
  * language below (the type and `theme-words.test.ts` check it).
  */
 const en = {
-  /** The writing date stamp's month names, January first, comma-separated. */
-  writingMonths: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec',
+  /** The language tag the writing date stamp is formatted in (Intl): this record's own language. */
+  dateLocale: 'en',
   /** The corner sticker of a showcase item, by its kind. */
   showcaseModel: 'Model',
   showcaseApp: 'App',
@@ -17,43 +17,43 @@ const en = {
 export const tier2: ThemeWords<typeof en> = {
   en,
   ur: {
-    writingMonths: 'جنوری,فروری,مارچ,اپریل,مئی,جون,جولائی,اگست,ستمبر,اکتوبر,نومبر,دسمبر',
+    dateLocale: 'ur',
     showcaseModel: 'ماڈل',
     showcaseApp: 'ایپ',
     servicesDetails: 'تفصیل'
   },
   ar: {
-    writingMonths: 'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر',
+    dateLocale: 'ar',
     showcaseModel: 'نموذج',
     showcaseApp: 'تطبيق',
     servicesDetails: 'التفاصيل'
   },
   es: {
-    writingMonths: 'ene,feb,mar,abr,may,jun,jul,ago,sept,oct,nov,dic',
+    dateLocale: 'es',
     showcaseModel: 'Modelo',
     showcaseApp: 'App',
     servicesDetails: 'Detalles'
   },
   fr: {
-    writingMonths: 'janv.,févr.,mars,avr.,mai,juin,juil.,août,sept.,oct.,nov.,déc.',
+    dateLocale: 'fr',
     showcaseModel: 'Modèle',
     showcaseApp: 'Appli',
     servicesDetails: 'Détails'
   },
   de: {
-    writingMonths: 'Jan.,Feb.,März,Apr.,Mai,Juni,Juli,Aug.,Sept.,Okt.,Nov.,Dez.',
+    dateLocale: 'de',
     showcaseModel: 'Modell',
     showcaseApp: 'App',
     servicesDetails: 'Details'
   },
   'zh-Hans': {
-    writingMonths: '1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月',
+    dateLocale: 'zh-Hans',
     showcaseModel: '模型',
     showcaseApp: '应用',
     servicesDetails: '详情'
   },
   'zh-Hant': {
-    writingMonths: '1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月',
+    dateLocale: 'zh-Hant',
     showcaseModel: '模型',
     showcaseApp: '應用',
     servicesDetails: '詳情'
