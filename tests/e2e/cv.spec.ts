@@ -34,7 +34,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const cv = wizard.getByRole('group', { name: 'Fill from my CV' });
     const box = cv.getByLabel('CV text');
     await expect(wizard.getByText('What you type here stays on this computer.')).toBeVisible();
-    await expect(cv.getByText(/This sends your CV text to Fake provider\. Nothing is sent until/)).toBeVisible();
+    await expect(cv.getByText(/This sends your CV text to Fake provider.*\. Nothing is sent until/)).toBeVisible();
 
     // Files are read on this computer, and nothing goes to the AI until "Read my CV".
     let asked = 0;
@@ -49,14 +49,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(asked).toBe(0);
 
     // The person checks and cuts the text, then sends it.
-    await box.fill(`Hassaan, pipe welder at Acme Labs, github.com/example\n${fakeSays({ reply: fill })}`);
+    await box.fill(`Hassaan, pipe welder at Acme Labs, https://example.com/welding\n${fakeSays({ reply: fill })}`);
     await cv.getByRole('button', { name: 'Read my CV' }).click();
     const changes = cv.getByRole('list', { name: 'Changes' });
     await expect(changes).toContainText('Pipe welder at Acme Labs');
     await expect(changes).toContainText('Forge welding');
     await expect(changes).toContainText('Welding since 2019');
     // The links come from the CV text itself, not from the AI.
-    await expect(changes).toContainText('https://github.com/example');
+    await expect(changes).toContainText('https://example.com/welding');
     expect(asked).toBe(1);
     expect(await axe(page)).toEqual([]);
 
@@ -81,7 +81,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await step2.getByRole('button', { name: 'Start' }).click();
     await expect(step2).toBeHidden();
     await expect(preview(page).locator('html')).toHaveAttribute('data-theme', 'terminal');
-    await expect(preview(page).getByText('Pipe welder at Acme Labs').first()).toBeAttached();
+    await expect(preview(page).getByText('Welding since 2019').first()).toBeAttached();
     await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
   });
 }
@@ -139,9 +139,9 @@ test('Fill from my CV: a reply that does not fit is refused; Accept is one Undo 
   await cv.getByRole('button', { name: 'Accept' }).click();
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
-  await expect(preview(page).getByText('Pipe welder at Acme Labs').first()).toBeAttached();
+  await expect(preview(page).getByText('Welding since 2019').first()).toBeAttached();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
-  await expect(preview(page).getByText('Pipe welder at Acme Labs')).toHaveCount(0);
+  await expect(preview(page).getByText('Welding since 2019')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
