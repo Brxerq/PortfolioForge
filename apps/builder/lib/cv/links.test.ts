@@ -28,6 +28,18 @@ Reach me at office@example.com`;
     ]);
   });
 
+  it('one site written two ways is one link: www., a trailing slash or the case', () => {
+    const text = `Website: https://www.example.com/me/
+Portfolio: https://example.com/Me
+github.com/example https://www.github.com/Example/`;
+    expect(cvLinks(text)).toEqual([
+      { kind: 'website', handle: 'www.example.com/me', href: 'https://www.example.com/me' },
+      { kind: 'github', handle: 'example', href: 'https://github.com/example' }
+    ]);
+    // An http:// link is never taken, so it cannot make a second one either.
+    expect(cvLinks('Website: https://example.com\nBlog: http://example.com')).toHaveLength(1);
+  });
+
   it('an unlabelled site, an http link and a repo or company page are not the person own', () => {
     expect(cvLinks('Built https://pulse.example.com at https://acme.example.com')).toEqual([]);
     expect(cvLinks('Website: http://example.com\nhttp://github.com/example')).toEqual([]);

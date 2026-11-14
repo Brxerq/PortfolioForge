@@ -44,8 +44,13 @@ const SITE_LABEL = /\b(website|portfolio|homepage|home page|site|web|blog)\s*:\s
  */
 export function cvLinks(text: string): Social[] {
   const out: Social[] = [];
-  const same = (a: Social, b: Social) =>
-    a.kind === b.kind && (a.kind === 'email' || a.handle.toLowerCase() === b.handle.toLowerCase());
+  // One site written two ways is one link: case, http or https, `www.` and a trailing slash do not count.
+  const site = (href: string) =>
+    href
+      .toLowerCase()
+      .replace(/^https?:\/\/(www\.)?/, '')
+      .replace(/\/+$/, '');
+  const same = (a: Social, b: Social) => a.kind === b.kind && (a.kind === 'email' || site(a.href) === site(b.href));
   const add = (s: Social) => {
     if (!out.some((o) => same(o, s)) && Profile.shape.socials.element.safeParse(s).success) out.push(s);
   };
