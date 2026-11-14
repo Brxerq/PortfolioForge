@@ -1,4 +1,3 @@
-import { statSync } from 'node:fs';
 import path from 'node:path';
 import { checkCli, CLI, cliFailure, type Command, findCommand, localBin, runCli } from '../cli';
 import { outputSchema } from '../schema';
@@ -68,41 +67,45 @@ export function stillOn(stdout: string): string[] | null {
 
 export const FEATURES_UNKNOWN = `${LABEL} could not confirm that its shell tool and add-ons are turned off, so it was not run. Update Codex, then try again.`;
 
-/** The features to turn off, per Codex program and version, for as long as the builder runs. */
-const featureCache = new Map<string, string[]>();
-export const clearFeatureCache = () => featureCache.clear();
+/** Only `exec` takes this: `features list` refuses it (exit 2, "unexpected argument"). */
+const IGNORE_USER_CONFIG = ['--ignore-user-config'];
+/** The config overrides both `exec` and `features list` get. */
+const CONFIG_OVERRIDES = [
+  '-c',
+  'web_search="disabled"',
+  '-c',
+  'project_doc_max_bytes=0',
+  '-c',
+  'skills.bundled.enabled=false'
+];
 
+/**
+ * The features to turn off. `features list` cannot ignore the user config as `exec` does, so it is read twice:
+ * with an empty CODEX_HOME (what `--ignore-user-config` sees) and with the person's own. Every feature on in
+ * either is turned off (turning off one that is off does nothing), and both must then show nothing left on.
+ * Read on every run, not cached: the person's Codex files can change between runs.
+ */
 async function featuresOn(cmd: Command, signal: AbortSignal): Promise<string[] | null> {
-  const version = await runCli(cmd, { args: () => ['--version'], signal, maxBytes: 10_000 });
-  if (!version.ok || version.code !== 0) return null;
-  // A program replaced in place under the same version is read again: its files' size and time are in the key.
-  const files = [cmd.file, ...cmd.prefix].map((f) => {
-    try {
-      const s = statSync(f);
-      return `${f}:${s.size}:${s.mtimeMs}`;
-    } catch {
-      return f;
-    }
-  });
-  const key = `${files.join('\0')}\0${version.stdout.trim()}`;
-  const cached = featureCache.get(key);
-  if (cached) return cached;
-  // An empty CODEX_HOME: the defaults, as `exec --ignore-user-config` sees them, and no login files read.
-  const list = (disable: string[]) =>
+  const list = (disable: string[], emptyHome: boolean) =>
     runCli(cmd, {
-      args: () => ['features', 'list', ...disable.flatMap((name) => ['--disable', name])],
-      env: ({ cwd }) => ({ CODEX_HOME: cwd }),
+      args: () => ['features', 'list', ...CONFIG_OVERRIDES, ...disable.flatMap((name) => ['--disable', name])],
+      ...(emptyHome && { env: ({ cwd }: { cwd: string }) => ({ CODEX_HOME: cwd }) }),
       signal,
       maxBytes: 200_000
     });
-  const r = await list([]);
-  const on = r.ok && r.code === 0 ? enabledFeatures(r.stdout) : null;
-  if (!on) return null;
-  const check = await list(on);
-  const left = check.ok && check.code === 0 ? stillOn(check.stdout) : null;
-  if (!left || left.length) return null;
-  featureCache.set(key, on);
-  return on;
+  const on = new Set<string>();
+  for (const emptyHome of [true, false]) {
+    const r = await list([], emptyHome);
+    const names = r.ok && r.code === 0 ? enabledFeatures(r.stdout) : null;
+    if (!names) return null;
+    for (const name of names) on.add(name);
+  }
+  for (const emptyHome of [true, false]) {
+    const check = await list([...on], emptyHome);
+    const left = check.ok && check.code === 0 ? stillOn(check.stdout) : null;
+    if (!left || left.length) return null;
+  }
+  return [...on];
 }
 
 /** Our arguments. `dir` holds the schema and the reply file; `cwd` is the empty working folder. */
@@ -113,15 +116,10 @@ export function codexArgs(model: string, { dir, cwd }: { dir: string; cwd: strin
     'read-only',
     '--ephemeral',
     '--skip-git-repo-check',
-    '--ignore-user-config',
     '--ignore-rules',
+    ...IGNORE_USER_CONFIG,
+    ...CONFIG_OVERRIDES,
     ...disable.flatMap((name) => ['--disable', name]),
-    '-c',
-    'web_search="disabled"',
-    '-c',
-    'project_doc_max_bytes=0',
-    '-c',
-    'skills.bundled.enabled=false',
     '--color',
     'never',
     '-C',

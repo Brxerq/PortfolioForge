@@ -3,6 +3,7 @@ import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import { onBuilderExit } from '../exit-hook';
 import { repoRoot } from '../settings';
 
 // Runs the person's own installed AI program (Claude Code, Codex) with their own login. Server only.
@@ -164,21 +165,11 @@ const watch = (pid: number) => {
   running.add(pid);
   if (exitHook) return;
   exitHook = true;
-  const killAll = () => {
+  // Exit, Ctrl+C or a stop: the groups go first. Cleared after, so a later kill cannot hit a reused pid.
+  onBuilderExit(() => {
     for (const p of running) killTree(p);
-  };
-  process.once('exit', killAll);
-  // Ctrl+C or a stop: the groups go first. When no one else (Next) handles the signal, it is raised again
-  // so the builder still ends as it would have.
-  for (const sig of ['SIGINT', 'SIGTERM'] as const) {
-    const onSignal = () => {
-      killAll();
-      if (process.listenerCount(sig) > 1) return;
-      process.removeListener(sig, onSignal);
-      process.kill(process.pid, sig);
-    };
-    process.on(sig, onSignal);
-  }
+    running.clear();
+  });
 };
 
 /** How the program is started. Kept apart so a test can check it: no shell, a list of arguments. */
@@ -252,7 +243,6 @@ export async function runCli(cmd: Command, run: CliRun): Promise<CliResult> {
       const finish = (r: CliResult) => {
         clearTimeout(grace);
         run.signal.removeEventListener('abort', onAbort);
-        if (child.pid) running.delete(child.pid);
         done(r);
       };
       const stop = (reason: 'stopped' | 'too-long') => {
@@ -277,7 +267,9 @@ export async function runCli(cmd: Command, run: CliRun): Promise<CliResult> {
       child.stdin?.on('error', () => undefined);
       child.stdin?.end(run.stdin ?? '');
       child.on('error', () => finish(ended ?? { ok: false, reason: 'not-started' }));
-      child.on('close', (code) =>
+      child.on('close', (code) => {
+        // Only here: a program the grace timer gave up on is still killed when the builder exits.
+        if (child.pid) running.delete(child.pid);
         finish(
           ended ?? {
             ok: true,
@@ -286,8 +278,8 @@ export async function runCli(cmd: Command, run: CliRun): Promise<CliResult> {
             stderr: Buffer.concat(chunks.stderr).toString('utf8'),
             files: {}
           }
-        )
-      );
+        );
+      });
     });
     if (result.ok)
       for (const name of run.read ?? []) {
