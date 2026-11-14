@@ -49,7 +49,7 @@ export default function Classic({ content, ctx }: HeroProps) {
       ) : null}
 
       <div className={cn('z-[1] flex flex-col justify-end pt-3.5 sm:justify-start', !avatar && 'col-span-2')}>
-        <div className="flex -translate-x-px items-center gap-2 pl-4">
+        <div className="flex -translate-x-px items-center gap-2 ps-4">
           <h1
             id={headingId}
             className="-translate-y-px text-2xl leading-none font-semibold tracking-tight sm:text-4xl sm:leading-none"
@@ -59,10 +59,10 @@ export default function Classic({ content, ctx }: HeroProps) {
         </div>
 
         <div className="relative">
-          <FlipSentences className="h-[3.125rem] border-t border-line py-1 pl-4 sm:h-9">{lines}</FlipSentences>
+          <FlipSentences className="h-[3.125rem] border-t border-line py-1 ps-4 sm:h-9">{lines}</FlipSentences>
           {/* The empty right side of the row gets the local time. No room for it on a phone. */}
           {profile.timeZone ? (
-            <p className="absolute top-1/2 right-4 hidden -translate-y-1/2 font-mono text-sm text-muted-foreground sm:block">
+            <p className="absolute top-1/2 end-4 hidden -translate-y-1/2 font-mono text-sm text-muted-foreground sm:block">
               <LocalTime timeZone={profile.timeZone} place={profile.location} />
             </p>
           ) : null}
