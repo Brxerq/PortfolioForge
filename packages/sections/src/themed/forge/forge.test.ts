@@ -23,6 +23,19 @@ const TIER1: SectionKind[] = [
   'stats'
 ];
 
+/** A class only Midnight's layout of each kind draws. */
+const MARK: Record<string, string> = {
+  hero: 'forge-nameplate',
+  about: 'forge-bio',
+  experience: 'forge-rail',
+  projects: 'forge-strip',
+  skills: 'forge-embers',
+  education: 'forge-stair',
+  socials: 'forge-lamps',
+  contact: 'forge-door',
+  stats: 'forge-numerals'
+};
+
 describe('Midnight Tier 1 layouts', () => {
   it.each(TIER1)('%s has its own layout for every variant', (kind) => {
     expect(Object.keys(forge[kind] ?? {}).sort()).toEqual(Object.keys(registry[kind]!.variants).sort());
@@ -40,13 +53,27 @@ describe('Midnight Tier 1 layouts', () => {
       ]
     };
     const page = renderToStaticMarkup(createElement(Page, { config, registry }));
-    expect(page).toContain('<section id="x"');
+    const section = page.slice(page.indexOf('<section id="x"'));
+    const html = section.slice(0, section.indexOf('</section>'));
+    expect(html).toContain(MARK[kind]);
+    // Some visible word of the section (its heading, a label, a button) comes from the Arabic strings.
+    expect(html).toMatch(/[؀-ۿ]/);
     if (kind === 'projects') expect(page).toContain('المشروع التالي');
   });
 
   it('forge.css sets sides with logical properties only', () => {
-    const css = readFileSync(new URL('../../../../themes/src/forge/forge.css', import.meta.url), 'utf8');
-    expect(css).not.toMatch(/(margin|padding|border)-(left|right)\b|[\s{;](left|right):/);
+    const css = readFileSync(new URL('../../../../themes/src/forge/forge.css', import.meta.url), 'utf8')
+      .replace(/\r\n/g, '\n')
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(
+      /(margin|padding|border)-(left|right)\b|border-(top|bottom)-(left|right)-radius|[\s{;](left|right):|(text-align|float|clear):\s*(left|right)/
+    );
+    // A sideways move is flipped for right to left, or is the button's sheen (a light sweep, the same both ways).
+    for (const [, selector] of css.matchAll(/([^{}]+)\{[^{}]*translateX\([^{}]*\}/g)) {
+      const s = selector!.trim();
+      if (s.includes('sheen') || s.includes('.forge-btn::after') || s.includes("[dir='rtl']")) continue;
+      expect(css, s).toContain(s.replace("html[data-theme='forge']", "html[data-theme='forge'][dir='rtl']"));
+    }
   });
 });
 

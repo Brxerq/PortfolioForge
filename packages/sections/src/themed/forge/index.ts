@@ -4,7 +4,7 @@ import ForgeAbout from './about';
 import ForgeContact from './contact';
 import ForgeEducation from './education';
 import ForgeExperience from './experience';
-import ForgeHero from './hero';
+import ForgeHero, { ForgeEditorialHero, ForgeSplitHero } from './hero';
 import ForgeProjects from './projects';
 import ForgeSkills from './skills';
 import ForgeSocials from './socials';
@@ -17,11 +17,11 @@ import { tier2, tier2Exempt } from './tier2';
  */
 export const forge: ThemedLayouts = {
   ...tier2,
-  // One stage for every hero variant: the theme draws its own structure.
+  // One stage, three arrangements of it (data-stage); classic is the centred one.
   hero: {
-    centered: { label: 'Stage', Component: ForgeHero },
-    split: { label: 'Stage', Component: ForgeHero },
-    editorial: { label: 'Stage', Component: ForgeHero },
+    centered: { label: 'Centre stage', Component: ForgeHero },
+    split: { label: 'Split stage', Component: ForgeSplitHero },
+    editorial: { label: 'Marquee name', Component: ForgeEditorialHero },
     classic: { label: 'Stage', Component: ForgeHero }
   },
   about: { classic: { label: 'Lit bio', Component: ForgeAbout } },

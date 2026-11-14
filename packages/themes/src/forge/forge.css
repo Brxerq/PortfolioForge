@@ -48,6 +48,10 @@ html[data-theme='forge'] {
   --forge-slot: 2.5rem;
   --header-height: 0rem;
 }
+/* By day the glow is a crisp edge: a darker accent step reads on the pale stage. */
+html[data-theme='forge']:not(.dark) {
+  --forge-glow: var(--canvas-color, var(--colors-accent-600));
+}
 html[data-theme='forge'].dark {
   --forge-light: var(--forge-glow);
   --forge-cone: 0.2;
@@ -395,8 +399,10 @@ html[data-theme='forge'].dark .forge-spark {
 html[data-theme='forge']:not(.dark) .forge-spark {
   background: var(--foreground);
 }
+/* look.style.canvas: the sparks are Midnight's particles; another moving background (stars, waves, rain) has none. */
 html[data-theme='forge'][data-opt-sparks='some'] .forge-spark:nth-child(n + 6),
-html[data-theme='forge'][data-opt-sparks='none'] .forge-spark {
+html[data-theme='forge'][data-opt-sparks='none'] .forge-spark,
+html[data-theme='forge']:is([data-canvas='stars'], [data-canvas='waves'], [data-canvas='rain']) .forge-spark {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -650,6 +656,73 @@ html[data-theme='forge'] .forge-hero-body {
   gap: 1.5rem;
   text-align: center;
 }
+/* data-stage: split and editorial arrange the same parts on a grid from 48em; centred (and classic) stay a column. */
+@media (min-width: 48em) {
+  html[data-theme='forge'] [data-stage='split'] .forge-hero-body,
+  html[data-theme='forge'] [data-stage='editorial'] .forge-hero-body {
+    display: grid;
+    align-items: center;
+    justify-items: start;
+    gap: 1.5rem 3rem;
+    text-align: start;
+  }
+  html[data-theme='forge'] [data-stage] .forge-hero-body > .forge-avatar {
+    grid-area: avatar;
+  }
+  html[data-theme='forge'] [data-stage] .forge-hero-body > .forge-nameplate {
+    grid-area: name;
+  }
+  html[data-theme='forge'] [data-stage] .forge-hero-body > .forge-headline {
+    grid-area: line;
+  }
+  html[data-theme='forge'] [data-stage] .forge-hero-body > .forge-onair {
+    grid-area: onair;
+  }
+  html[data-theme='forge'] [data-stage] .forge-hero-body > .forge-ctas {
+    grid-area: ctas;
+    justify-content: flex-start;
+    margin: 0;
+  }
+  html[data-theme='forge'] [data-stage='split'] .forge-hero-body {
+    grid-template-columns: 7fr 5fr;
+    grid-template-areas: 'name avatar' 'name onair' 'line ctas';
+  }
+  html[data-theme='forge'] [data-stage='split'] .forge-hero-body > .forge-avatar {
+    margin: 0;
+  }
+  /* The name fits its 7 of 12 columns. */
+  html[data-theme='forge'] [data-stage='split'] .forge-hero-body {
+    container-type: inline-size;
+  }
+  html[data-theme='forge'] [data-forge] [data-stage='split'] .forge-nameplate {
+    font-size: min(9rem, calc(80cqi / var(--len, 6)));
+  }
+  html[data-theme='forge'] [data-stage='editorial'] .forge-hero-body {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'onair onair onair' 'name name name' 'avatar line ctas';
+  }
+  /* The lit rule over the last row. */
+  html[data-theme='forge'] [data-stage='editorial'] .forge-hero-body::after {
+    content: '';
+    grid-area: 3 / 1 / 4 / -1;
+    align-self: start;
+    width: 100%;
+    height: 2px;
+    margin-block-start: -1.5rem;
+    background: var(--forge-glow);
+  }
+  html[data-theme='forge'].dark [data-stage='editorial'] .forge-hero-body::after {
+    box-shadow: 0 0 1rem var(--forge-glow);
+  }
+  html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-nameplate {
+    margin-inline-start: -4vw;
+    font-size: min(clamp(4rem, 16vw, 15rem), calc(100vw / var(--len, 6)));
+  }
+  html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-avatar {
+    width: 4rem;
+    margin: 0;
+  }
+}
 html[data-theme='forge'] [data-forge] .forge-avatar {
   position: relative;
   width: clamp(6rem, 14vw, 9rem);
@@ -664,7 +737,8 @@ html[data-theme='forge'] [data-forge] .forge-nameplate {
   max-width: 100%;
   font-family: var(--forge-display);
   font-weight: var(--forge-display-weight);
-  font-size: clamp(3rem, 12vw, 10rem);
+  /* --len (the longest word's letters) keeps a long one-word name on one line. */
+  font-size: min(clamp(3rem, 12vw, 10rem), calc(80vw / var(--len, 6)));
   line-height: 0.9;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -1014,6 +1088,9 @@ html[data-theme='forge'] .forge-strip {
   scrollbar-width: none;
   list-style: none;
 }
+html[data-theme='forge'] .forge-strip:focus-visible {
+  outline-offset: -0.25rem;
+}
 html[data-theme='forge'] .forge-proj {
   flex: 0 0 var(--forge-card);
   scroll-snap-align: center;
@@ -1172,6 +1249,7 @@ html[data-theme='forge'] .forge-coal[data-size='2'] {
 html[data-theme='forge'] .forge-dot {
   width: var(--coal);
   height: var(--coal);
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--heat);
 }
@@ -1194,7 +1272,8 @@ html[data-theme='forge'][data-tag='mono'] [data-forge] .forge-coal [data-slot='t
 /* Education: a stair of plinths rising from the start, on one floor line; the certifications as lit plates. */
 html[data-theme='forge'] .forge-stair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  /* At most 4 a row: each row is its own stair (--k counts 0 to 3 in each row of 4). */
+  grid-template-columns: repeat(auto-fit, minmax(max(14rem, 25% - 1rem), 1fr));
   align-items: end;
   gap: 1rem;
   padding: 0 0 0.5rem;
@@ -1310,7 +1389,10 @@ html[data-theme='forge'] .forge-numerals {
   padding-inline: 1rem;
   text-align: center;
 }
+/* Each numeral is sized by its own column (--len: the longest numeral's characters), so none is cut. */
 html[data-theme='forge'] .forge-numerals > div {
+  container-type: inline-size;
+  min-width: 0;
   display: flex;
   flex-direction: column-reverse;
   gap: 0.75rem;
@@ -1318,23 +1400,23 @@ html[data-theme='forge'] .forge-numerals > div {
 html[data-theme='forge'] [data-forge] .forge-num {
   font-family: var(--forge-display);
   font-weight: var(--forge-display-weight);
-  font-size: clamp(4rem, 14vw, 11rem);
+  font-size: min(11rem, calc(130cqi / var(--len, 3)));
   line-height: 0.9;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 html[data-theme='forge'].dark [data-forge] .forge-num {
   text-shadow: 0 0 2rem color-mix(in oklab, var(--forge-glow) 45%, transparent);
 }
+/* Clipped to the feet of the numerals, which the flip puts next to the row. */
 html[data-theme='forge'] .forge-numerals.forge-mirror {
   height: 4rem;
   overflow: hidden;
+  align-content: unsafe end;
 }
 @media (max-width: 47.99em) {
   html[data-theme='forge'] .forge-numerals {
     grid-template-columns: 1fr 1fr;
-  }
-  html[data-theme='forge'] [data-forge] .forge-num {
-    font-size: clamp(2.5rem, 14vw, 5rem);
   }
 }
 

@@ -81,16 +81,18 @@ export function ForgeStrip({
           if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
           event.preventDefault();
           go(at + ((event.key === 'ArrowRight') !== rtl() ? 1 : -1));
+          // The link that had focus is hidden with its slab: keep focus on the strip.
+          if (event.target !== strip.current) strip.current?.focus({ preventScroll: true });
         }}
       >
-        <ul ref={strip} className="forge-strip">
+        {/* Focusable itself, so the keys work and the scroller is reachable when no slab has a link. */}
+        <ul ref={strip} className="forge-strip" tabIndex={0} aria-label={w.projectStrip}>
           {list.map(({ project, index, cover, gallery }, i) => (
             <li
               key={project.id}
               data-pf-item={index}
               data-focus={i === at || undefined}
               className="forge-proj"
-              onFocus={() => i !== at && go(i)}
               onClick={() => i !== at && go(i)}
             >
               <article className="forge-plinth forge-proj-slab">
@@ -133,7 +135,7 @@ export function ForgeStrip({
             <ChevronLeftIcon aria-hidden />
           </button>
           {list.length > DOTS ? (
-            <p className="forge-label forge-counter">
+            <p className="forge-label forge-counter" aria-live="polite">
               {String(at + 1).padStart(2, '0')} / {list.length}
             </p>
           ) : (

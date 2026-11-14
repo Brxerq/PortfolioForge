@@ -38,7 +38,7 @@ import type { Words } from './strings';
 /** Sections without a visible heading: not in the dock or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
 const OPTIONS = FORGE_PALETTES.map(paletteOption);
-/** Section icons the dock shows on a wide screen; more open the command menu ("…"). */
+/** Section icons the dock shows on a wide screen when it has over 8; the rest open the command menu ("…"). */
 const MAX = 7;
 
 const ICONS: Partial<Record<SectionKind, ReactNode>> = {
@@ -179,13 +179,14 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
               <p className="forge-footer-name" aria-hidden>
                 {name}
               </p>
-              <p>
+              {/* A static page built last year shows the build's year until it hydrates. */}
+              <p suppressHydrationWarning>
                 © {new Date().getFullYear()} {name}
               </p>
             </footer>
           ) : null}
           {dock ? (
-            <div className="forge-dock" data-more={titled.length > MAX ? '' : undefined}>
+            <div className="forge-dock" data-more={titled.length > MAX + 1 ? '' : undefined}>
               <nav aria-label={strings.sections} className="forge-nav">
                 {titled.map((s) => (
                   <a
@@ -200,7 +201,7 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
                   </a>
                 ))}
               </nav>
-              {titled.length > MAX ? (
+              {titled.length > MAX + 1 ? (
                 <button
                   type="button"
                   className="forge-slot forge-more"
@@ -219,8 +220,11 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
               {menu}
             </div>
           ) : (
-            // chrome.dock "none": only the menu button stays (and ⌘K).
+            // chrome.dock "none": no sections, but the menu and the switches a visitor needs stay (and ⌘K).
             <div className="forge-dock" data-min="">
+              <ModeToggle />
+              <ThemeSwitch className="forge-slot" />
+              <LanguageSwitch className="forge-slot" menuClassName="forge-menu" />
               {menu}
             </div>
           )}
