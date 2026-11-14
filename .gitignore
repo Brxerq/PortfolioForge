@@ -24,6 +24,8 @@ apps/builder/AGENTS.md
 # The maintainer's build notes hold real details; keep them local
 BUILD_PROMPT.md
 AGENT_RUN_PROMPT.md
+ALL_IN_ONE_PROMPT.md
+NEXT_RUN_PROMPT.md
 
 # OS and editor files
 .DS_Store
@@ -31,3 +33,4 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+THEMES_RUN_PROMPT.md
