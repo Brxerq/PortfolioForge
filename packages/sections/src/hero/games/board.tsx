@@ -2,7 +2,7 @@ import type { BoardText } from './registry';
 
 /**
  * The scoreboard over the top middle of the field: [name and score] [clock or round] [score and other side].
- * `low` marks a clock that is about to run out. `timer` names the middle as the time left.
+ * `low` marks a clock that is about to run out. `timer` names the middle as the time left: pass it only while the middle is a clock.
  */
 export function Board({
   name,

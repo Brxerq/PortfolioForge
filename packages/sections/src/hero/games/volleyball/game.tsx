@@ -132,15 +132,22 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
   const release = (a: Action) => input.current.held.delete(a);
   const key = (e: KeyboardEvent, down: boolean) => {
     const a = KEYS[e.code];
-    if (!a || !running || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
     if (!down) return void release(a);
-    if (e.repeat) return;
+    if (!running || e.repeat) return;
     // The set key while running is a dive.
     const k = input.current.held;
     press(a === 'set' && (k.has('left') || k.has('right')) ? 'dive' : a);
   };
   useGameKeys(canvas, key, () => input.current.held.clear());
+  // A step still running when the game goes away is dropped.
+  const steps = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => {
+    const list = steps.current;
+    return () => list.forEach(clearTimeout);
+  }, []);
   // Hold to run, tap the others: buttons, not swipes (WCAG 2.5.7).
   const hold = (a: Action) => ({
     onPointerDown: () => press(a),
@@ -151,7 +158,7 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
     onClick: (e: { detail: number }) => {
       if (e.detail !== 0) return;
       press(a);
-      setTimeout(() => release(a), 150);
+      steps.current.push(setTimeout(() => release(a), 150));
     }
   });
   const tap = (a: Action) => ({ onClick: () => press(a) });

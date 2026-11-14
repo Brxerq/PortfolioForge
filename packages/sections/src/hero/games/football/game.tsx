@@ -131,12 +131,19 @@ export default function Football({ running, onScore, onOver, label, name }: Game
   const release = (a: Action) => input.current.held.delete(a);
   const key = (e: KeyboardEvent, down: boolean) => {
     const a = KEYS[e.code];
-    if (!a || !running || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
     if (!down) release(a);
-    else if (!e.repeat) press(a);
+    else if (running && !e.repeat) press(a);
   };
   useGameKeys(canvas, key, () => input.current.held.clear());
+  // A step still running when the game goes away is dropped.
+  const steps = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => {
+    const list = steps.current;
+    return () => list.forEach(clearTimeout);
+  }, []);
   // Hold to run, tap to jump, kick or chip: buttons, not swipes (WCAG 2.5.7).
   const hold = (a: Action) => ({
     onPointerDown: () => press(a),
@@ -147,7 +154,7 @@ export default function Football({ running, onScore, onOver, label, name }: Game
     onClick: (e: { detail: number }) => {
       if (e.detail !== 0) return;
       press(a);
-      setTimeout(() => release(a), 150);
+      steps.current.push(setTimeout(() => release(a), 150));
     }
   });
   const tap = (a: Action) => ({ onClick: () => press(a) });
@@ -170,7 +177,7 @@ export default function Football({ running, onScore, onOver, label, name }: Game
         otherScore={String(board.cpu)}
         other={OPPONENT_NAME}
         low={!board.golden && board.time < 10}
-        timer
+        timer={!board.golden}
       />
       <div className="pf-game-pad">
         <span>

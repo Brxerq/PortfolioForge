@@ -53,6 +53,16 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
   const [said, setSaid] = useState('');
   const [result, setResult] = useState('');
   const [loud, setLoud] = useState(true);
+  // Set when Pause or the end of a round came from the visitor's own play, not from an automatic pause.
+  const handFocus = useRef(false);
+  // False once the frame is gone, for example when the visitor picks another tab while a game module loads.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
   const stopped = still === true && game.realtime;
   // A game that moves shows Play only once the page knows motion is allowed.
   const ready = !stopped && (still === false || !game.realtime);
@@ -87,20 +97,31 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
     if (state === 'paused') setSaid(`Paused. ${game.score} ${scoreRef.current}.`);
   }, [state, game.score]);
 
-  // Play and Pause swap places, so the pressed button goes away: keep the keyboard focus in the game.
+  // Play and Pause swap places, so the pressed button goes away: keep the keyboard focus in the game. On Play the
+  // field takes the focus. After Pause or the end of a round the visitor caused, Play takes it if the focus was in
+  // the field or was lost; an automatic pause (off-screen, hidden tab) moves no focus.
   useEffect(() => {
-    if (state === 'idle' || document.activeElement !== document.body) return;
+    if (state === 'idle') return;
     const field = root.current?.querySelector('.pf-game-field');
-    const next =
-      state === 'playing'
-        ? field?.querySelector<HTMLElement>('[tabindex="0"], .pf-game-tile:not(:disabled)')
-        : field?.querySelector<HTMLElement>('.pf-game-start');
-    next?.focus({ preventScroll: true });
+    const active = document.activeElement;
+    const lost = !active || active === document.body;
+    if (state === 'playing') {
+      if (lost)
+        field
+          ?.querySelector<HTMLElement>('[tabindex="0"], .pf-game-tile:not(:disabled)')
+          ?.focus({ preventScroll: true });
+      return;
+    }
+    if (!handFocus.current) return;
+    handFocus.current = false;
+    if (lost || field?.contains(active))
+      field?.querySelector<HTMLElement>('.pf-game-start')?.focus({ preventScroll: true });
   }, [state, Game]);
 
   const play = async () => {
     if (!Game) {
       const mod = await game.load();
+      if (!alive.current) return;
       setGame(() => mod.default);
     }
     if (state === 'idle' || state === 'over') {
@@ -115,6 +136,7 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
 
   const over = (line?: string) => {
     const s = scoreRef.current;
+    handFocus.current = true;
     setResult(line ?? '');
     setState('over');
     sound('over');
@@ -137,7 +159,8 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
 
   const ownBoard = game.board && Game && state !== 'idle';
   return (
-    <div ref={root} className="pf-game" role="group" aria-labelledby={titleId} aria-describedby={helpId}>
+    // tabIndex -1: a click on the bar's text keeps the focus, and so the keys, in the game.
+    <div ref={root} className="pf-game" role="group" aria-labelledby={titleId} aria-describedby={helpId} tabIndex={-1}>
       {/* The field: a wide strip with the scoreboard on top and Play in the middle, as on a pitch. */}
       <div className="pf-game-field" data-state={state} data-tall={game.tall && state !== 'idle' ? '' : undefined}>
         {Game && state !== 'idle' ? (
@@ -213,7 +236,14 @@ export function HeroGame({ id, name }: { id: GameId; name: string }) {
             </button>
           )}
           {ready && state === 'playing' && (
-            <button type="button" className="pf-button pf-game-small" onClick={() => setState('paused')}>
+            <button
+              type="button"
+              className="pf-button pf-game-small"
+              onClick={() => {
+                handFocus.current = true;
+                setState('paused');
+              }}
+            >
               Pause
             </button>
           )}

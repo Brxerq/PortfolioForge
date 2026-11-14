@@ -12,10 +12,12 @@ const GAME_KEYS = [CONTROLS.swing, ...CONTROLS.loft, ...CONTROLS.left, ...CONTRO
 const seed = () => Math.floor(Math.random() * 2 ** 31);
 type Images = Record<keyof typeof ART, HTMLImageElement>;
 
-const need = (s: State) => {
+// The middle of the scoreboard: the balls left, as before Play (registry `board`), and the ending once over.
+const left = (s: State) => {
   const balls = ballsLeft(s);
-  return `Need ${Math.max(0, s.target - s.runs)} off ${balls} ${balls === 1 ? 'ball' : 'balls'}`;
+  return `${balls} ${balls === 1 ? 'ball' : 'balls'}`;
 };
+const need = (s: State) => `Need ${Math.max(0, s.target - s.runs)}`;
 const ending = (s: State) => (won(s) ? 'You win' : s.wickets >= MATCH.wickets ? 'Bowled out' : 'Out of balls');
 const sentence = (s: State) => `${s.runs} for ${s.wickets}, ${ballsLeft(s)} balls left, target ${s.target}.`;
 
@@ -29,7 +31,7 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
   s.current ??= newMatch(1, MATCH.overs, seed());
   // A swing is a press: it goes into the next tick once. The aim stays for the next ball.
   const input = useRef({ held: new Set<string>(), swing: false, loft: false, aim: 0 as Aim });
-  const [board, setBoard] = useState(() => ({ runs: 0, wickets: 0, need: need(s.current), target: s.current.target }));
+  const [board, setBoard] = useState(() => ({ runs: 0, wickets: 0, middle: left(s.current), need: need(s.current) }));
   const [said, setSaid] = useState('');
   const latest = useRef({ onScore, onOver });
   latest.current = { onScore, onOver };
@@ -89,11 +91,13 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
       paint();
       if (g.n !== results) {
         results = g.n;
-        setBoard({ runs: g.runs, wickets: g.wickets, need: g.over ? ending(g) : need(g), target: g.target });
+        setBoard({ runs: g.runs, wickets: g.wickets, middle: g.over ? ending(g) : left(g), need: need(g) });
         latest.current.onScore(g.runs);
         if (!g.over) setSaid(`${g.result!.text}. ${sentence(g)}`);
       }
       if (g.over) {
+        // The match ends after the last result's pause, in a later tick: the board shows the ending.
+        setBoard({ runs: g.runs, wickets: g.wickets, middle: ending(g), need: need(g) });
         setSaid(`${g.result!.text}. Match over. ${ending(g)}. ${sentence(g)}`);
         latest.current.onOver(`${ending(g)}, ${g.runs}/${g.wickets}`);
         return;
@@ -127,11 +131,12 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
     else if (w || l) k.aim = 0;
   };
   const key = (e: KeyboardEvent, isDown: boolean) => {
-    if (!running || !GAME_KEYS.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!GAME_KEYS.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
     const held = input.current.held;
     if (!isDown) return void held.delete(e.code);
-    if (e.repeat) return;
+    if (!running || e.repeat) return;
     held.add(e.code);
     if (e.code === CONTROLS.swing) swing();
     else aimKeys();
@@ -159,12 +164,7 @@ export default function Cricket({ running, onScore, onOver, label, name }: GameP
           if (running && e.button === 0) swing();
         }}
       />
-      <Board
-        name={name}
-        score={`${board.runs}/${board.wickets}`}
-        middle={board.need}
-        other={`Target ${board.target}`}
-      />
+      <Board name={name} score={`${board.runs}/${board.wickets}`} middle={board.middle} other={board.need} />
       <div className="pf-game-pad">
         <span>
           <button
