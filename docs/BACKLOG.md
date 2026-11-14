@@ -13,10 +13,10 @@ pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.m
 | Wave | Workstream                        | Branch        | State       | Next step                    |
 | ---- | --------------------------------- | ------------- | ----------- | ---------------------------- |
 | 0    | Audit (gates, AI edit, game/mode) | none          | done        | none                         |
-| 1    | E Author decisions 1-4            | `run/next-e`  | not started | wait for the author's answer |
-| 1    | B Hero game like the author's     | `run/next-b`  | not started | wait for the author's answer |
-| 1    | A Edit with AI that works well    | `run/next-a`  | not started | wait for the author's answer |
-| 1    | D1 Interface text per language    | `run/next-d1` | not started | wait for the author's answer |
+| 1    | E Author decisions 1-4            | `run/next-e`  | working     | worker in worktree next-e    |
+| 1    | B Hero game like the author's     | `run/next-b`  | working     | worker in worktree next-b    |
+| 1    | A Edit with AI that works well    | `run/next-a`  | working     | worker in worktree next-a    |
+| 1    | D1 Interface text per language    | `run/next-d1` | working     | worker in worktree next-d1   |
 | 2    | C Light and dark switch effects   | `run/next-c`  | not started | lead makes the schema change |
 | 2    | D2 Translate content with AI      | `run/next-d2` | not started | needs A and D1               |
 | 3    | Polish and proof                  | none yet      | not started | needs Wave 2                 |
