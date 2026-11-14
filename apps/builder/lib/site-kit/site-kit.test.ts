@@ -89,6 +89,8 @@ describe('sanitizeSvg', () => {
   it.each([['<svg>' + '<a '.repeat(20000)], ['<svg>' + '<a"'.repeat(20000)], ['<svg>' + "<a b='".repeat(20000)]])(
     'stays fast on a < with no >',
     (input) => {
+      // One small run first, so the time measured is the scan, not the first compile (the old scan took seconds).
+      clean(input.slice(0, 600));
       const start = performance.now();
       clean(input);
       expect(performance.now() - start).toBeLessThan(200);
