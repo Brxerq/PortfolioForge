@@ -64,7 +64,7 @@ const scoreStep = async (page: Page, isMobile: boolean) => {
 test('a suggestion click opens its field', async ({ page, isMobile }) => {
   const editor = await openScore(page, isMobile);
   await editor.getByRole('button', { name: 'Add the web address the site will live at.' }).press('Enter');
-  await expect(editor.getByRole('heading', { name: 'Site' })).toBeVisible();
+  await expect(editor.getByRole('heading', { name: 'Site', exact: true })).toBeVisible();
   await expect(editor.getByLabel('Web address')).toBeFocused();
   // A field inside a list item: the item opens.
   await scoreStep(page, isMobile);
