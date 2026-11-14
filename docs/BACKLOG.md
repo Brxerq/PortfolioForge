@@ -10,16 +10,17 @@ pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.m
 
 ### Workstreams
 
-| Wave | Workstream                        | Branch        | State       | Next step                    |
-| ---- | --------------------------------- | ------------- | ----------- | ---------------------------- |
-| 0    | Audit (gates, AI edit, game/mode) | none          | done        | none                         |
-| 1    | E Author decisions 1-4            | `run/next-e`  | merged      | none                         |
-| 1    | B Hero game like the author's     | `run/next-b`  | merged      | none                         |
-| 1    | A Edit with AI that works well    | `run/next-a`  | merged      | none                         |
-| 1    | D1 Interface text per language    | `run/next-d1` | merged      | none                         |
-| 2    | C Light and dark switch effects   | `run/next-c`  | not started | lead makes the schema change |
-| 2    | D2 Translate content with AI      | `run/next-d2` | not started | needs A and D1               |
-| 3    | Polish and proof                  | none yet      | not started | needs Wave 2                 |
+| Wave | Workstream                        | Branch         | State       | Next step                    |
+| ---- | --------------------------------- | -------------- | ----------- | ---------------------------- |
+| 0    | Audit (gates, AI edit, game/mode) | none           | done        | none                         |
+| 1    | E Author decisions 1-4            | `run/next-e`   | merged      | none                         |
+| 1    | B Hero game like the author's     | `run/next-b`   | merged      | none                         |
+| 1    | A Edit with AI that works well    | `run/next-a`   | merged      | none                         |
+| 1    | D1 Interface text per language    | `run/next-d1`  | merged      | none                         |
+| 2    | C Light and dark switch effects   | `run/next-c`   | working     | worker in worktree next-c    |
+| 2    | D2 Translate content with AI      | `run/next-d2`  | working     | worker in worktree next-d2   |
+| 2    | D1b Rest of the interface text    | `run/next-d1b` | working     | worker in worktree next-d1b  |
+| 3    | Polish and proof                  | none yet       | not started | needs Wave 2                 |
 
 ### Wave 0 results
 
@@ -70,7 +71,9 @@ Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache w
 ### Decisions taken by the lead (the author should check)
 
 - Wave 1 merge order B, E, A, D1. After the first merge the full gates ran; E, A and D1 then merged one after the
-  other with lint, typecheck and unit tests after each, and one full gate run (with e2e) after D1.
+  other with lint, typecheck and unit tests after each, and one full gate run (with e2e) after D1. That run found 6 e2e failures (top bar too wide at 1024 px with the
+  language switch and the longer "Edit with AI"; a Score test number that changed on purpose). Fixed: the top bar now
+  wraps at every width (2 rows at 1024 px). Gates then all green: unit 1789, e2e 280 passed.
 - Score: the demo's own sample texts are now listed as "replace the sample text", so the demo's local content score
   drops from 91 to 26. The bare demo first name is not flagged (a real person may have it); "Northwind" is left out
   as too generic.

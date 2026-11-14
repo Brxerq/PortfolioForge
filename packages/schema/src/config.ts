@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -106,7 +106,8 @@ export const STYLE_OPTIONS = {
   entrance: ['fade', 'slide', 'zoom', 'blur', 'none'],
   nodes: ['square', 'dot', 'ring', 'plus', 'none'],
   background: ['wash', 'flat', 'gradient', 'aurora', 'horizon'],
-  canvas: ['none', 'particles', 'stars', 'waves', 'rain']
+  canvas: ['none', 'particles', 'stars', 'waves', 'rain'],
+  modeSwitch: ['lens', 'circle', 'square', 'triangle', 'diamond', 'wipe']
 } as const;
 export type StylePart = keyof typeof STYLE_OPTIONS;
 export const STYLE_PARTS = Object.keys(STYLE_OPTIONS) as StylePart[];
@@ -123,7 +124,9 @@ export const Style = z.strictObject({
   entrance: z.enum(STYLE_OPTIONS.entrance).optional(),
   nodes: z.enum(STYLE_OPTIONS.nodes).optional(),
   background: z.enum(STYLE_OPTIONS.background).optional(),
-  canvas: z.enum(STYLE_OPTIONS.canvas).optional()
+  canvas: z.enum(STYLE_OPTIONS.canvas).optional(),
+  /** How the light and dark switch reveals the new mode (schema version 13). */
+  modeSwitch: z.enum(STYLE_OPTIONS.modeSwitch).optional()
 });
 
 /** Colours the person picks for single parts. Added in schema version 9. A missing key keeps the theme's colour. */

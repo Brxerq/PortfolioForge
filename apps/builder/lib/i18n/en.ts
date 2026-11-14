@@ -3,6 +3,27 @@
  * (`i18n.test.ts` checks it). `{name}` marks a value filled in where it is drawn, with `fill`.
  */
 export const en = {
+  translate: {
+    title: 'Translate the site',
+    into: 'Translate into',
+    other: 'Other language',
+    tag: 'Language tag',
+    tagHint: 'A BCP 47 tag, for example pt-BR or ja.',
+    tagError: 'Use a tag such as es or pt-BR.',
+    name: 'Translate my name too',
+    button: 'Translate',
+    sends:
+      'all the text of your site ({texts} texts: profile, site title and description, alt texts and every section) and the target language',
+    parts: 'the text split into {parts} requests',
+    progress: 'Part {at} of {count}',
+    fixing: 'Part {at} of {count}: fixing the reply…',
+    failed: 'Part {at} of {count} failed.',
+    noAi: 'No AI is connected. Translate opens the AI helper step.',
+    applied: 'Translated. Undo (Ctrl+Z) takes it back.',
+    kept: 'Names of companies, schools and issuers, and testimonial quotes, stay as written.',
+    review:
+      "Your name may also appear inside the headline, bio and alt texts, and is sent there. Only the reply's links, numbers and marks are checked, not its wording: read the change before you Accept."
+  },
   language: 'Builder language',
   loading: 'Loading…',
   none: 'None',
@@ -86,7 +107,8 @@ export const en = {
     entrance: 'Entrance animation',
     nodes: 'Grid squares',
     background: 'Page background',
-    canvas: 'Moving background'
+    canvas: 'Moving background',
+    modeSwitch: 'Light and dark switch'
   },
   form: {
     commas: 'Separate with commas',

@@ -82,16 +82,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     const sent = await fakeReplies(page, [{ reply: reviewReply }]);
     const editor = await openScore(page, isMobile);
-    // The demo's local parts before rounding: 90.91, 62.5, 100, 100 (mean 88.35); mixed with 40: 64.18.
-    expect(await number(editor)).toBe(88);
-    const local = 88;
+    // The demo's local parts before rounding: 26.32 (1000/38: a project link and 9 sample texts), 62.5, 100, 100
+    // (mean 72.2); mixed with 40: 33.16, 51.25, 70, 70 (mean 56.1).
+    expect(await number(editor)).toBe(72);
+    const local = 72;
     await expect(editor.getByText('Local checks only')).toBeVisible();
     await expect(
       editor.getByText(/^This sends your whole portfolio \(its text and settings, not the pictures\) to Fake provider/)
     ).toBeVisible();
     await editor.getByRole('button', { name: 'Review with AI' }).click();
     await expect(editor.getByText(`Local checks ${local}, AI review 40`)).toBeVisible();
-    await expect(editor.locator('.pf-score-number')).toHaveText('64');
+    await expect(editor.locator('.pf-score-number')).toHaveText('56');
     await expect(editor.getByText('Open your bio with what you do.')).toBeVisible();
     expect(sent).toHaveLength(1);
     expect(sent[0]!.user).not.toMatch(/uploads\/|base64/);

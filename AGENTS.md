@@ -41,6 +41,7 @@ Rules for the config:
   - `nodes` (grid corners): square, dot, ring, plus, none
   - `background`: wash, flat, gradient, aurora, horizon
   - `canvas` (moving background): none, particles, stars, waves, rain
+  - `modeSwitch` (light and dark switch): lens, circle, square, triangle, diamond, wipe
 - `look.colors` (optional): `canvas` is the moving background's colour, a hex like `#2d6a4f`, the same in light and dark. Without it the moving background uses the accent. `avatarRing`, `button`, `tag` and `title` give that one part its own colour; the theme moves it darker or lighter where needed so text stays readable (WCAG AA).
 - `look.visitorThemes` (optional): up to 3 other built themes a visitor may switch to with a button in the top bar, for example `["terminal", "forge"]`. The page opens with `look.theme`; do not list it again. Each other theme shows with its own defaults, first palette and first font pair. Own colours (`look.palette` kind `custom`) stay on `look.theme`; `look.colors` apply in every theme. The visitor's pick is kept in that browser only.
 - `decor`: frame, grid, rulers, texture and pointer effects. `chrome`: nav, footer, dock and the separator between sections. See the JSON Schema for their values.

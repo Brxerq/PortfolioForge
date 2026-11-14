@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import type { Profile, SectionKind } from '@portfolioforge/schema';
 import { cn } from './cn';
-import { lensSwitch } from './lens-switch';
+import { modeSwitch } from './lens-switch';
 import { setMode } from './mode';
 import { socialLabel, useStrings } from './strings';
 
@@ -242,7 +242,8 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                           className={s.item}
                           onSelect={() => {
                             setOpen(false);
-                            lensSwitch(() => setMode('light'));
+                            // Unset: the lens in every theme, as this menu always did.
+                            void modeSwitch(() => setMode('light'));
                           }}
                         >
                           <SunMediumIcon className={iconClass} />
@@ -252,7 +253,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                           className={s.item}
                           onSelect={() => {
                             setOpen(false);
-                            lensSwitch(() => setMode('dark'));
+                            void modeSwitch(() => setMode('dark'));
                           }}
                         >
                           <MoonStarIcon className={iconClass} />

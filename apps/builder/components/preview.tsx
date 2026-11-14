@@ -63,6 +63,8 @@ export function Preview() {
     let attrs: Record<string, string | undefined> = htmlAttributes(config);
     // Set only while visitors may switch theme (look.visitorThemes).
     if (!attrs['data-visitor-looks']) html.removeAttribute('data-visitor-looks');
+    // Set only while look.style.modeSwitch is (the theme's own switch otherwise).
+    if (!attrs['data-mode-switch']) html.removeAttribute('data-mode-switch');
     // A visitor's theme pick in the preview stays while the config keeps its own theme and still offers that one.
     const looks: Record<string, Record<string, string>> = JSON.parse(attrs['data-visitor-looks'] ?? '{}');
     const shown = html.getAttribute('data-theme');
