@@ -15,6 +15,12 @@ export type SectionContext = {
   headingId: string;
   /** The user's heading for this section, if they renamed it. */
   title: string | undefined;
+  /**
+   * Every enabled section on the page, in page order, with its checked content, for a layout that draws from
+   * another section (skills strength counts the experience and project `skills`). Read only; narrow `content` by
+   * `kind` yourself and do not import another kind's code.
+   */
+  sections: readonly { id: string; kind: SectionKind; content: unknown }[];
 };
 
 /** Every variant gets the same props. `tokens` is the look; colours come only from CSS tokens. */

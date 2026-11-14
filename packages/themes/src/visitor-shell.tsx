@@ -9,8 +9,8 @@ import type { ShellProps } from './types';
 export { StringsProvider } from './classic/strings';
 export { LanguagesProvider, VisitorLanguages } from './classic/language-switch';
 
-type ShellChrome = Pick<ShellProps, 'rails' | 'footer' | 'dock' | 'words'>;
-/** One theme a visitor can see: its id, the chrome its defaults turn on and its own words. */
+type ShellChrome = Pick<ShellProps, 'rails' | 'footer' | 'dock' | 'words' | 'decor' | 'chrome'>;
+/** One theme a visitor can see: its id, its decor and chrome (its defaults applied) and its own words. */
 export type VisitorLook = { id: ThemeId } & ShellChrome;
 
 /**
@@ -35,7 +35,7 @@ export function VisitorShell({
   if (!Shell) return body;
   return (
     <VisitorThemes.Provider value={looks.map((l) => ({ id: l.id, label: getTheme(l.id).label }))}>
-      <Shell {...props} {...chrome}>
+      <Shell key={id} {...props} {...chrome}>
         {body}
       </Shell>
     </VisitorThemes.Provider>

@@ -70,8 +70,18 @@ export type Theme = {
 /** What a theme's own page shell gets from the engine. Plain data and ready-made nodes only. */
 export type ShellProps = {
   name: string;
-  /** The person's picture for the top bar, already drawn. */
+  /** The person's picture for the top bar, already drawn: the site logo (site.logo) when there is one. */
   avatar: ReactNode;
+  /** True when `avatar` is the site logo, not the person's picture. */
+  logo: boolean;
+  /** profile.location and profile.timeZone (an IANA zone such as Europe/Berlin), when set. */
+  location?: string;
+  timeZone?: string;
+  /** The page's language tag (site.language, or the translation's on a /<language>/ page). */
+  language: string;
+  /** The look's decor and chrome as set (frame, rulers, texture, nav, footer, dock, separator). */
+  decor: Decor;
+  chrome: Chrome;
   socials: Profile['socials'];
   /** The enabled sections in page order, for menus. */
   sections: { id: string; title: string; kind: SectionKind }[];
