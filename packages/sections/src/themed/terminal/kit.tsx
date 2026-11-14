@@ -1,6 +1,6 @@
 // Terminal's section kit, for Tier 1 and Tier 2 layouts alike: a section is a command, then its output.
 // Styles: packages/themes/src/terminal/terminal.css ("The section kit").
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/terminal';
 
@@ -14,11 +14,17 @@ export function Screen({ className, ...props }: ComponentProps<'div'>) {
 
 /**
  * A command line, `$ cmd args`. Fixed latin, left to right, never translated and not read aloud: it is the joke,
- * not the content. `cmd` is the command word (look.style.title highlight marks it).
+ * not the content. `cmd` is the command word (look.style.title highlight marks it). `--n`, its length, paces the
+ * typing on first view (the shell's useTyping, terminal.css).
  */
 export function Command({ cmd, args }: { cmd: string; args?: string }) {
   return (
-    <bdi dir="ltr" className="term-cmd" aria-hidden>
+    <bdi
+      dir="ltr"
+      className="term-cmd"
+      aria-hidden
+      style={{ '--n': 2 + cmd.length + (args ? args.length + 1 : 0) } as CSSProperties}
+    >
       <b>$</b> <span className="term-cmd-word">{cmd}</span>
       {args ? ` ${args}` : ''}
     </bdi>
