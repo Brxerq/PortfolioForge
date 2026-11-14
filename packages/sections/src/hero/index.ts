@@ -19,6 +19,6 @@ export const hero = defineSection({
     split: { label: 'Split with avatar', Component: Split },
     editorial: { label: 'Editorial', Component: Editorial },
     classic: { label: 'Classic', Component: Classic }
-  },
-  editor: () => import('./editor')
+  }
+  // Its form is the builder's own (apps/builder/components/hero-editor.tsx), in the builder's language.
 });

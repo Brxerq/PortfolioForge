@@ -3,31 +3,45 @@ import { useId } from 'react';
 import { stringsFor, type EditorProps } from '@portfolioforge/engine';
 import { GAME_IDS, type GameId } from '@portfolioforge/schema';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
-import type { HeroContent } from './schema';
+import { fill, useLang, useT } from '../lib/i18n';
+import { labelFor } from '../lib/labels';
+
+/** The hero's content (`packages/sections/src/hero/schema.ts`), which the sections package does not export. */
+type HeroContent = {
+  showAvatar: boolean;
+  showAvailability: boolean;
+  ctas: { label: string; href: string }[];
+  game?: GameId;
+  games?: GameId[];
+};
 
 const MAX_CTAS = 2;
 
+/** The hero's own form: its buttons as numbered groups, and its games. */
 export default function HeroEditor({ value, onChange, errors }: EditorProps<HeroContent>) {
   const gameId = useId();
-  // Game names in the builder's language: the builder sets it on <html lang> and redraws its forms on a switch.
-  const games = stringsFor(typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en').game.games;
+  const m = useT();
+  const t = m.hero;
+  // Game names in the builder's language.
+  const games = stringsFor(useLang()).game.games;
   const set = (patch: Partial<HeroContent>) => onChange({ ...value, ...patch });
   const setCta = (i: number, patch: Partial<HeroContent['ctas'][number]>) =>
     set({ ctas: value.ctas.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
   return (
     <>
-      <CheckField label="Show photo" checked={value.showAvatar} onChange={(showAvatar) => set({ showAvatar })} />
+      <CheckField label={t.showAvatar} checked={value.showAvatar} onChange={(showAvatar) => set({ showAvatar })} />
       <CheckField
-        label="Show availability"
+        label={t.showAvailability}
         checked={value.showAvailability}
         onChange={(showAvailability) => set({ showAvailability })}
       />
-      {/* The score's jump to a field finds a button by this list key and its number (apps/builder/lib/score/go.ts). */}
+      {/* The score's jump to a field finds a button by this list key and its number, and its fields by
+          `labelFor` (apps/builder/lib/score/go.ts): keep the labels from there. */}
       <div data-pf-list="ctas" style={{ display: 'contents' }}>
         {value.ctas.map((cta, i) => (
-          <FieldGroup key={i} legend={`Button ${i + 1}`}>
+          <FieldGroup key={i} legend={fill(t.button, { n: i + 1 })}>
             <TextField
-              label="Label"
+              label={labelFor('label', m)}
               value={cta.label}
               maxLength={40}
               required
@@ -35,9 +49,9 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
               onChange={(label) => setCta(i, { label })}
             />
             <TextField
-              label="Link"
+              label={labelFor('href', m)}
               value={cta.href}
-              hint="https://…, mailto:…, tel:… or #section"
+              hint={m.hints.link}
               required
               error={errors[`ctas[${i}].href`]}
               onChange={(href) => setCta(i, { href })}
@@ -47,13 +61,13 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
               className="pf-button"
               onClick={() => set({ ctas: value.ctas.filter((_, j) => j !== i) })}
             >
-              Remove button {i + 1}
+              {fill(t.removeButton, { n: i + 1 })}
             </button>
           </FieldGroup>
         ))}
       </div>
       <div className="pf-field">
-        <label htmlFor={gameId}>Game</label>
+        <label htmlFor={gameId}>{t.game}</label>
         <select
           id={gameId}
           className="pf-select"
@@ -65,7 +79,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
             onChange(next);
           }}
         >
-          <option value="">None</option>
+          <option value="">{t.noGame}</option>
           {GAME_IDS.map((g) => (
             <option key={g} value={g}>
               {games[g].label}
@@ -73,8 +87,8 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           ))}
         </select>
       </div>
-      <FieldGroup legend="Games as tabs">
-        <p className="pf-field-hint">Pick 2 or more to show tabs. The Game above opens first.</p>
+      <FieldGroup legend={t.tabs}>
+        <p className="pf-field-hint">{t.tabsHint}</p>
         {GAME_IDS.map((g) => (
           <CheckField
             key={g}
@@ -96,7 +110,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           className="pf-button"
           onClick={() => set({ ctas: [...value.ctas, { label: '', href: '' }] })}
         >
-          Add button
+          {t.addButton}
         </button>
       )}
     </>

@@ -153,6 +153,7 @@ export const fr: Messages = {
   },
   labels: {
     href: 'Lien',
+    label: 'Libellé',
     layout: 'Disposition',
     at: 'Lieu',
     lat: 'Latitude',
@@ -250,6 +251,17 @@ export const fr: Messages = {
     duplicate: 'Dupliquer la section',
     remove: 'Supprimer la section',
     undoBack: 'Annuler la rétablit.'
+  },
+  hero: {
+    showAvatar: 'Afficher la photo',
+    showAvailability: 'Afficher la disponibilité',
+    button: 'Bouton {n}',
+    removeButton: 'Retirer le bouton {n}',
+    addButton: 'Ajouter un bouton',
+    game: 'Jeu',
+    noGame: 'Aucun',
+    tabs: 'Jeux en onglets',
+    tabsHint: "Choisissez-en 2 ou plus pour afficher des onglets. Le jeu ci-dessus s'ouvre en premier."
   },
   wizardName: {
     name: 'Nom',

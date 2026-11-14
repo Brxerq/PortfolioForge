@@ -152,6 +152,7 @@ export const ar: Messages = {
   },
   labels: {
     href: 'الرابط',
+    label: 'التسمية',
     layout: 'الترتيب',
     at: 'المكان',
     lat: 'خط العرض',
@@ -247,6 +248,17 @@ export const ar: Messages = {
     duplicate: 'تكرار القسم',
     remove: 'إزالة القسم',
     undoBack: 'التراجع يعيده.'
+  },
+  hero: {
+    showAvatar: 'إظهار الصورة',
+    showAvailability: 'إظهار التوفر',
+    button: 'الزر {n}',
+    removeButton: 'إزالة الزر {n}',
+    addButton: 'إضافة زر',
+    game: 'اللعبة',
+    noGame: 'بلا',
+    tabs: 'الألعاب كعلامات تبويب',
+    tabsHint: 'اختر لعبتين أو أكثر لإظهار علامات التبويب. اللعبة أعلاه تُفتح أولًا.'
   },
   wizardName: {
     name: 'الاسم',

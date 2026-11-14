@@ -153,6 +153,7 @@ export const es: Messages = {
   },
   labels: {
     href: 'Enlace',
+    label: 'Texto',
     layout: 'Disposición',
     at: 'Lugar',
     lat: 'Latitud',
@@ -250,6 +251,17 @@ export const es: Messages = {
     duplicate: 'Duplicar sección',
     remove: 'Quitar sección',
     undoBack: 'Deshacer la recupera.'
+  },
+  hero: {
+    showAvatar: 'Mostrar foto',
+    showAvailability: 'Mostrar disponibilidad',
+    button: 'Botón {n}',
+    removeButton: 'Quitar botón {n}',
+    addButton: 'Añadir botón',
+    game: 'Juego',
+    noGame: 'Ninguno',
+    tabs: 'Juegos en pestañas',
+    tabsHint: 'Elige 2 o más para mostrar pestañas. El juego de arriba se abre primero.'
   },
   wizardName: {
     name: 'Nombre',

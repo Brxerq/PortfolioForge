@@ -6,7 +6,7 @@ import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { applyCv } from '../ai/cv';
 import { setProfile } from '../history';
-import { MESSAGES } from '../i18n';
+import { fill, MESSAGES } from '../i18n';
 import { labelFor } from '../labels';
 import { findField, stepFor } from './go';
 import { checks, combine, FIX_SKILLS, localScore, suggestions } from './index';
@@ -404,8 +404,14 @@ describe('a jump to a field in another language', () => {
     });
   }
 
-  it("finds the hero's button by its number, and not a numbered group nested inside it", () => {
-    const m = MESSAGES.es;
+  it("ends the hero's button legend with its number in every language: the jump finds a button by it", () => {
+    for (const [lang, m] of Object.entries(MESSAGES))
+      expect([lang, m.hero.button]).toEqual([lang, expect.stringMatching(/ \{n\}$/)]);
+  });
+
+  // The hero editor (components/hero-editor.tsx) draws these: legend `hero.button`, field labels by `labelFor`.
+  it("finds the hero's button by its number, and not a numbered group nested inside it (Arabic)", () => {
+    const m = MESSAGES.ar;
     const link = label(labelFor('href', m));
     const group = (legend: string, labels: unknown[], children: unknown[] = []) => ({
       tagName: 'FIELDSET',
@@ -416,7 +422,7 @@ describe('a jump to a field in another language', () => {
       querySelectorAll: () => labels
     });
     // "Tag 2" sits inside "Button 1": it must not count as the second button.
-    const box = { children: [group('Button 1', [link], [group('Tag 2', [])])] };
+    const box = { children: [group(fill(m.hero.button, { n: 1 }), [link], [group('Tag 2', [])])] };
     const root = {
       querySelector: (sel: string) => (sel === "[data-pf-list='ctas']" ? box : null),
       querySelectorAll: () => []
