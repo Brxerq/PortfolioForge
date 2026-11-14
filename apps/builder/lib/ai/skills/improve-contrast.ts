@@ -11,14 +11,16 @@ const mix = (a: string, b: string, t: number) => {
   return '#' + x.map((v, i) => hex(v + (y[i]! - v) * t)).join('');
 };
 
-/** Each colour the pick can move to, nearest first: toward black and toward white, in steps of 5%. */
+/** Each colour the pick can move to, with how far: toward black and toward white, in steps of 5%. */
 const steps = (c: string) =>
-  Array.from({ length: 21 }, (_, i) => i / 20).flatMap((t) => (t ? [mix(c, '#000000', t), mix(c, '#ffffff', t)] : [c]));
+  Array.from({ length: 21 }, (_, i) => i / 20).flatMap((t) =>
+    t ? [mix(c, '#000000', t), mix(c, '#ffffff', t)].map((color) => ({ color, t })) : [{ color: c, t }]
+  );
 
 /**
  * No AI. Own colours whose text is hard to read: the nearest colours that pass the contrast rules (WCAG AA,
- * docs/tokens.md) in light and dark mode, judged as the `contrast` score check judges them. The accent moves
- * first; only when no accent passes does the base move too.
+ * docs/tokens.md) in light and dark mode, judged as the `contrast` score check judges them. Pairs are tried by how
+ * far both colours move in all, so the nearest passing pair wins; on a tie, the one that moves the base less.
  */
 export const improveContrast: Skill = {
   id: 'improve-contrast',
@@ -34,11 +36,14 @@ export const improveContrast: Skill = {
     });
     const passes = (c: PortfolioConfig) => contrast.run(c).length === 0;
     if (passes(config)) throw new Error('Your colours are readable already.');
-    for (const base of steps(palette.base))
-      for (const accent of steps(palette.accent)) {
-        const next = withColors(base, accent);
-        if (passes(next)) return next;
-      }
+    const pairs = steps(palette.base)
+      .flatMap((base) => steps(palette.accent).map((accent) => ({ base, accent })))
+      // A stable sort keeps the order of steps (black before white) on a tie.
+      .sort((a, b) => a.base.t + a.accent.t - (b.base.t + b.accent.t) || a.base.t - b.base.t);
+    for (const { base, accent } of pairs) {
+      const next = withColors(base.color, accent.color);
+      if (passes(next)) return next;
+    }
     throw new Error('No nearby colours pass. Pick another accent.');
   }
 };

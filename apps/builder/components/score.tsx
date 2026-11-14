@@ -4,7 +4,7 @@ import type { PortfolioConfig } from '@portfolioforge/schema';
 import { TextField } from '@portfolioforge/ui';
 import { proposalFrom, runSkill, type Proposal } from '../lib/ai/propose';
 import { skills } from '../lib/ai/skills';
-import { FILL_ALT_TEXT, missingAlt, withAlt } from '../lib/ai/skills/fill-alt-text';
+import { FILL_ALT_TEXT, missingAlt, pictureName, withAlt } from '../lib/ai/skills/fill-alt-text';
 import type { Ask } from '../lib/ai/types';
 import { CATEGORIES, combine, localScore, type Category, type Found } from '../lib/score';
 import { stepFor } from '../lib/score/go';
@@ -21,14 +21,10 @@ const CATEGORY_LABELS: Record<Category, string> = {
   design: 'Design'
 };
 
-// shortcut: these suggestions name a skill that cannot do them without inventing facts (a link, a web address,
-// a picture, a bio from nothing), so they get no Fix; drop their `skill` in the checks to remove this list.
-const NO_FIX = /^(project-link|site-url|seo-share-image|seo-favicon|bio-empty)(:|$)/;
-
 /** For a skill that does not use AI: it never asks. */
 const noAsk: Ask = async () => ({ ok: false, message: 'This fix does not use AI.' });
 
-const fixable = (s: Found) => !!s.skill && !NO_FIX.test(s.id) && skills.some((k) => k.id === s.skill);
+const fixable = (s: Found) => !!s.skill && skills.some((k) => k.id === s.skill);
 
 /** The Score step: the score, its categories, and what to do, each one a jump to its field and, where it can, a Fix. */
 export function Score({ config, go }: SlotProps) {
@@ -46,16 +42,12 @@ export function Score({ config, go }: SlotProps) {
 
   const reviewNow = async () => {
     setFixing(null);
-    let got: Awaited<ReturnType<typeof review>> | null = null;
-    // shortcut: `useSend` only returns proposals, so the review comes out through `got` and an empty proposal;
-    // upgrade when `useSend` returns any value.
-    await send.run(async (ask, signal) => {
-      got = await review(config, ask, signal);
-      return got.ok ? { ok: true, proposal: { base: config, proposed: config } } : got;
+    const got = await send.run(async (ask, signal) => {
+      const r = await review(config, ask, signal);
+      return r.ok ? { ok: true as const, proposal: r.review } : r;
     });
-    const r = got as Awaited<ReturnType<typeof review>> | null;
-    if (r?.ok) {
-      keepReview(r.review);
+    if (got) {
+      keepReview(got);
       setReviewed((n) => n + 1);
     }
   };
@@ -94,7 +86,7 @@ export function Score({ config, go }: SlotProps) {
       >
         Review with AI
       </SendButton>
-      {ai && <p className="pf-field-hint">The AI review counts until you change your portfolio.</p>}
+      {ai && <p className="pf-field-hint">The AI review is kept until your portfolio changes or the page reloads.</p>}
       {send.error && !open && (
         <p className="pf-field-error" role="alert">
           {send.error}
@@ -172,6 +164,11 @@ function Fix({
   const [error, setError] = useState('');
   const [texts, setTexts] = useState<Record<string, string>>({});
   const skill = skills.find((k) => k.id === skillId);
+  const shown = useRef<HTMLDivElement>(null);
+  // The diff gets focus when it opens, so the keyboard lands on Accept and Reject.
+  useEffect(() => {
+    if (proposal) shown.current?.focus();
+  }, [proposal]);
   const pictures = useMemo(() => (skillId === FILL_ALT_TEXT ? missingAlt(config) : []), [skillId, config]);
 
   // A fix without AI runs on the Fix press itself (this panel opens with it): the diff shows at once.
@@ -192,7 +189,7 @@ function Fix({
       {skillId === FILL_ALT_TEXT && !proposal && (
         <>
           <p className="pf-field-hint">No AI can see your pictures here: say what each one shows.</p>
-          {pictures.map(({ asset, meta }, n) => (
+          {pictures.map(({ asset, path, meta }) => (
             <div key={asset} className="pf-picture-meta">
               <img
                 src={`/${meta.path}`}
@@ -201,7 +198,7 @@ function Fix({
                 height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
               />
               <TextField
-                label={pictures.length > 1 ? `Alt text, picture ${n + 1}` : 'Alt text'}
+                label={`Alt text: ${pictureName(config, path)}`}
                 hint="Say what the picture shows. 300 letters at most."
                 maxLength={300}
                 value={texts[asset] ?? ''}
@@ -246,7 +243,11 @@ function Fix({
           {error || send.error}
         </p>
       )}
-      {proposal && <ProposalView proposal={proposal} onDone={onDone} />}
+      {proposal && (
+        <div ref={shown} tabIndex={-1} role="group" aria-label="Proposed change">
+          <ProposalView proposal={proposal} onDone={onDone} />
+        </div>
+      )}
     </div>
   );
 }

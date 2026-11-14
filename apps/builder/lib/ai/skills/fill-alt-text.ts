@@ -1,4 +1,5 @@
 import type { PortfolioConfig } from '@portfolioforge/schema';
+import { registry } from '@portfolioforge/sections';
 import { pictureRefs } from '../../score/walk';
 import type { Skill } from './types';
 
@@ -30,6 +31,24 @@ export function missingAlt(
     seen.add(asset);
     return [{ asset, path, meta }];
   });
+}
+
+const NAMES: Record<string, string> = {
+  'profile.avatar': 'Profile photo',
+  'site.logo': 'Logo',
+  'site.ogImage': 'Social image',
+  'site.favicon': 'Favicon',
+  'decor.background.image': 'Background picture'
+};
+
+/** Where a picture is used, in words: "Profile photo", or a section's name and item: "Projects, item 2". */
+export function pictureName(config: PortfolioConfig, path: string): string {
+  if (NAMES[path]) return NAMES[path];
+  const at = /^sections\[(\d+)\](?:.*?\.items\[(\d+)\])?/.exec(path);
+  const s = at && config.sections[Number(at[1])];
+  if (!s) return path;
+  const name = s.title || registry[s.kind]?.label || s.kind;
+  return at[2] ? `${name}, item ${Number(at[2]) + 1}` : name;
 }
 
 /** The config with the typed alt texts (by asset id) put in; blank ones are left out. */

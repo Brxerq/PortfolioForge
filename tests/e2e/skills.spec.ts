@@ -82,14 +82,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     const sent = await fakeReplies(page, [{ reply: reviewReply }]);
     const editor = await openScore(page, isMobile);
-    const local = await number(editor);
+    // The demo's local parts before rounding: 90.91, 62.5, 100, 100 (mean 88.35); mixed with 40: 64.18.
+    expect(await number(editor)).toBe(88);
+    const local = 88;
     await expect(editor.getByText('Local checks only')).toBeVisible();
     await expect(
       editor.getByText(/^This sends your whole portfolio \(its text and settings, not the pictures\) to Fake provider/)
     ).toBeVisible();
     await editor.getByRole('button', { name: 'Review with AI' }).click();
     await expect(editor.getByText(`Local checks ${local}, AI review 40`)).toBeVisible();
-    await expect(editor.locator('.pf-score-number')).toHaveText(String(Math.round((local + 40) / 2)));
+    await expect(editor.locator('.pf-score-number')).toHaveText('64');
     await expect(editor.getByText('Open your bio with what you do.')).toBeVisible();
     expect(sent).toHaveLength(1);
     expect(sent[0]!.user).not.toMatch(/uploads\/|base64/);
@@ -115,6 +117,7 @@ test('a Fix sends its skill, shows the diff, applies on Accept as one Undo step,
   await editor.getByRole('button', { name: 'Rewrite my bio' }).click();
   const changes = editor.getByRole('list', { name: 'Changes' });
   await expect(changes).toContainText(bio[0]!);
+  await expect(editor.getByRole('group', { name: 'Proposed change' })).toBeFocused();
   expect(sent[1]!.user).toContain('headline');
   // Reject writes nothing and puts focus back on Fix.
   const fix = editor.getByRole('button', { name: 'Fix', description: 'Open your bio with what you do.' });

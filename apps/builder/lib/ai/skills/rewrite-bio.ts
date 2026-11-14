@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { Profile } from '@portfolioforge/schema';
 import { fence, RULES } from '../types';
 import { proposeValue } from '../propose';
-import type { Skill } from './types';
+import { guardFacts, type Skill } from './types';
 
 const Reply = z.strictObject({ bio: Profile.shape.bio.min(1) });
 
@@ -25,7 +25,10 @@ Make it clear and friendly: one to three short paragraphs, 80 letters or more in
 Bio paragraphs may use **bold**, *italic* and [link](https://...). Keep every link the bio has.
 ${RULES}`,
       user: `Headline and bio:\n${fence('content', JSON.stringify({ headline, bio }))}`,
-      apply: (c, value) => ({ ...c, profile: { ...c.profile, bio: value.bio } }),
+      apply: (c, value) => {
+        guardFacts('profile.bio', [headline, ...bio].join('\n'), value.bio.join('\n'), true);
+        return { ...c, profile: { ...c.profile, bio: value.bio } };
+      },
       ask,
       signal
     });

@@ -80,7 +80,9 @@ const mean = (values: number[]) => values.reduce((n, v) => n + v, 0) / values.le
  */
 export function combine(local: Score, ai?: AiReview): Score {
   if (!ai) return local;
-  const raw = Object.fromEntries(CATEGORIES.map((c) => [c, (local.categories[c] + ai.categories[c]) / 2])) as Record<
+  // The local parts before rounding, from the same weights `localScore` used, so nothing is rounded twice.
+  const weights = (c: Category) => local.suggestions.filter((s) => s.category === c).reduce((n, s) => n + s.weight, 0);
+  const raw = Object.fromEntries(CATEGORIES.map((c) => [c, (part(weights(c)) + ai.categories[c]) / 2])) as Record<
     Category,
     number
   >;

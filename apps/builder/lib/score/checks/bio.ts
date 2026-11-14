@@ -15,8 +15,7 @@ export const bio: Check = {
           id: 'bio-empty',
           message: 'Add a short bio to your profile.',
           weight: 3,
-          path: 'profile.bio',
-          skill: 'rewrite-bio'
+          path: 'profile.bio'
         }
       ];
     if (length < SHORT)

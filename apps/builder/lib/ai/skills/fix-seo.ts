@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { fence, RULES } from '../types';
 import { proposeValue } from '../propose';
-import type { Skill } from './types';
+import { guardFacts, type Skill } from './types';
 
 // The lengths the `seo` score check asks for, and the schema's limits.
 const Reply = z.strictObject({
@@ -26,7 +26,12 @@ export const fixSeo: Skill = {
 Title: the person's name and what they do, 10 to 70 letters. Description: one or two sentences, 50 to 160 letters. Use only what you are given.
 ${RULES}`,
       user: `Profile and site:\n${fence('content', JSON.stringify({ name, headline, bio, title, description }))}`,
-      apply: (c, value) => ({ ...c, site: { ...c.site, ...value } }),
+      apply: (c, value) => {
+        const sent = [name, headline, ...bio, title, description].join('\n');
+        guardFacts('site.title', sent, value.title);
+        guardFacts('site.description', sent, value.description);
+        return { ...c, site: { ...c.site, ...value } };
+      },
       ask,
       signal
     });

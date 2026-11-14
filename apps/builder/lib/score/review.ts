@@ -38,7 +38,9 @@ const stable = (v: unknown): string =>
 /** A short fingerprint of the config (FNV-1a over its stable JSON): a review is kept while it is the same. */
 export function configHash(config: PortfolioConfig): string {
   let h = 0x811c9dc5;
-  for (const ch of stable(config)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  const text = stable(config);
+  // Every UTF-16 unit, so two emoji that share a high surrogate still differ.
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return h.toString(16);
 }
 
@@ -92,7 +94,8 @@ ${RULES}`,
   };
 }
 
-// The last review, kept outside the screen so it outlives a step change; shown only while the config is the same.
+// The last review, kept in memory outside the screen so it outlives a step change, not a reload (no browser
+// storage). Shown only while the config is the same.
 let kept: AiReview | null = null;
 export const keepReview = (r: AiReview | null) => void (kept = r);
 export const keptReview = (config: PortfolioConfig): AiReview | undefined =>

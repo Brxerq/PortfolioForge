@@ -4,7 +4,7 @@ import { registry } from '@portfolioforge/sections';
 import { updateSection } from '../../history';
 import { fence, RULES } from '../types';
 import { proposeValue } from '../propose';
-import type { Skill } from './types';
+import { guardFacts, type Skill } from './types';
 
 type Project = { id: string; title: string; role: string; skills: string[]; description?: string };
 
@@ -53,6 +53,8 @@ ${RULES}`,
         for (const { key, description } of value.items) {
           const at = known.get(key);
           if (!at) throw new Error(`The AI reply does not fit: items: unknown project "${key}"`);
+          const { title, role, skills, description: was = '' } = at.p;
+          guardFacts(`Project "${title}" description`, [title, role, ...skills, was].join('\n'), description);
           const section = next.sections.find((s) => s.id === at.section)!;
           const content = section.content as { items: { id: string }[] };
           next = updateSection(next, at.section, {

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import type { Ask } from '../ai/types';
@@ -64,6 +64,8 @@ describe('the AI review', () => {
 });
 
 describe('configHash and the kept review', () => {
+  afterEach(() => keepReview(null));
+
   it('is the same for the same config, whatever the key order, and changes with any value', () => {
     const reordered = JSON.parse(JSON.stringify({ ...demoConfig, profile: { ...demoConfig.profile } }));
     const flipped = Object.fromEntries(Object.entries(reordered).reverse()) as PortfolioConfig;
@@ -79,7 +81,11 @@ describe('configHash and the kept review', () => {
     keepReview(r.review);
     expect(keptReview(structuredClone(demoConfig))).toBe(r.review);
     expect(keptReview({ ...demoConfig, site: { ...demoConfig.site, title: 'Other' } })).toBeUndefined();
-    keepReview(null);
+  });
+
+  it('tells apart two emoji that share a high surrogate', () => {
+    const named = (name: string) => ({ ...demoConfig, profile: { ...demoConfig.profile, name } });
+    expect(configHash(named('Hassaan 😀'))).not.toBe(configHash(named('Hassaan 😁')));
   });
 });
 
@@ -98,18 +104,24 @@ describe('combine', () => {
   it('mixes each category half and half, shows both parts, and keeps every suggestion', () => {
     const c = combine(local, ai);
     expect(c.ai).toBe(true);
-    for (const k of ['content', 'seo', 'accessibility', 'design'] as const)
-      expect(c.categories[k]).toBe(Math.round((local.categories[k] + 50) / 2));
+    // The demo's local parts before rounding: content 1000/11, seo 1000/16 (62.5), accessibility and design 100.
+    // Mixed with 50 each: 70.45, 56.25, 75, 75; their mean 69.18. Rounding the local parts first would give 71 and 57.
+    expect(c.categories).toEqual({ content: 70, seo: 56, accessibility: 75, design: 75 });
+    expect(c.total).toBe(69);
     expect(c.parts).toEqual({ local: local.total, ai: 50 });
-    expect(c.total).toBeGreaterThanOrEqual(Math.min(local.total, 50));
-    expect(c.total).toBeLessThanOrEqual(Math.max(local.total, 50));
     expect(c.suggestions.map((s) => s.id)).toEqual([...local.suggestions.map((s) => s.id), 'ai:0']);
     expect(c.suggestions.at(-1)).toMatchObject({ check: 'ai', category: 'design' });
     expect(combine(local, ai)).toEqual(c);
   });
 
   it('a perfect local score and a perfect review give 100', () => {
-    const full = { ...local, total: 100, categories: { content: 100, seo: 100, accessibility: 100, design: 100 } };
+    // Nothing to suggest is what makes the local score 100.
+    const full = {
+      ...local,
+      suggestions: [],
+      total: 100,
+      categories: { content: 100, seo: 100, accessibility: 100, design: 100 }
+    };
     expect(combine(full, { ...ai, categories: full.categories }).total).toBe(100);
   });
 });

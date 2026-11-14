@@ -12,8 +12,7 @@ export const siteUrl: Check = {
             id: 'site-url',
             message: 'Add the web address the site will live at.',
             weight: 3,
-            path: 'site.url',
-            skill: 'fix-seo'
+            path: 'site.url'
           }
         ]
 };
