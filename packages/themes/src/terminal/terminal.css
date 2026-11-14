@@ -1,57 +1,225 @@
 /*
- * The Terminal theme. It wears the shared section kit (classic.css draws panels, parts and nodes on
- * [data-classic]); these rules re-skin it, scoped to html[data-theme='terminal']. Colours come from the
- * palette variables only (terminal/palettes.ts).
+ * The Terminal theme: one terminal window. Each section is a command and its output, drawn by the layouts in
+ * packages/sections/src/themed/terminal/. Lines, not boxes: no cards, no shadows, no rounded content.
+ * Every rule is scoped to html[data-theme='terminal']. Colours come from the palette variables only.
  */
 @import './tier2.css';
 
-/* Mono type everywhere, a little smaller, as on a terminal. */
+/* Mono type everywhere, one size for almost everything. Non-latin text falls back to the system's own fonts. */
 html[data-theme='terminal'] {
-  --font-inter: 'JetBrains Mono', ui-monospace, var(--font-cjk, monospace), monospace;
-  --header-height: 3rem;
+  --font-inter: 'JetBrains Mono', ui-monospace, 'Noto Sans Mono', var(--font-cjk, monospace), monospace;
+  --header-height: 2.75rem;
+  /* One blank line between outputs per look.density step. */
+  --term-gap: 2lh;
+  /* Column width in characters, from look.width (40, 48 or 64rem): about 72, 96 and 120 characters. */
+  --term-width: calc(var(--content-width, 48rem) * 1.1 + 2rem);
+  --term-glow: none;
 }
 html[data-theme='terminal'][data-fonts='cascadia'] {
-  --font-inter: 'Cascadia Code', ui-monospace, var(--font-cjk, monospace), monospace;
+  --font-inter: 'Cascadia Code', ui-monospace, 'Noto Sans Mono', var(--font-cjk, monospace), monospace;
+}
+html[data-theme='terminal'][data-density='compact'] {
+  --term-gap: 1lh;
+}
+html[data-theme='terminal'][data-density='airy'] {
+  --term-gap: 3lh;
+}
+html[data-theme='terminal'].dark {
+  --term-glow: 0 0 0.6em color-mix(in oklab, var(--link-color) 45%, transparent);
 }
 html[data-theme='terminal'] [data-terminal] {
   font-family: var(--font-inter);
-  font-size: 0.9375rem;
+  font-size: var(--step-0);
+  line-height: 1.5;
 }
-
-/* Section titles are commands: a prompt sign before each, smaller and lighter than Classic's. */
-html[data-theme='terminal'] [data-terminal] [data-slot='panel-title'] {
-  font-size: 1.125rem;
-  font-weight: 600;
+@media (max-width: 40em) {
+  html[data-theme='terminal'] [data-terminal] {
+    font-size: 0.95rem;
+  }
+}
+html[data-theme='terminal'] [data-terminal] :is(h1, h2, h3, h4) {
+  font-size: inherit;
   letter-spacing: 0;
 }
-html[data-theme='terminal'] [data-terminal] [data-slot='panel-title']::before {
-  content: '$ ';
-  color: var(--link-color);
-}
-html[data-theme='terminal'] [data-terminal] h1 {
-  letter-spacing: -0.01em;
+html[data-theme='terminal'] [data-terminal] ::selection {
+  background: color-mix(in oklab, var(--link-color) 30%, transparent);
+  color: var(--foreground);
 }
 
-/* Lit characters glow a little in the dark: the prompt, the accent marks and the name. */
-html[data-theme='terminal'].dark [data-terminal] :where(.term-prompt, .term-accent, h1) {
-  text-shadow: 0 0 14px color-mix(in oklab, var(--link-color) 40%, transparent);
+/* The window: the column, flat inside. Its frame (decor.frame) and corners (look.radius) are the only box. */
+html[data-theme='terminal'] .term-window {
+  position: relative;
+  width: min(100%, var(--term-width));
+  margin-inline: auto;
+  background: var(--background);
 }
-html[data-theme='terminal'] [data-terminal] .term-accent {
-  color: var(--link-color);
+html[data-theme='terminal'] [data-window] .term-window {
+  width: min(100% - 1rem, var(--term-width));
+  margin-block: 1rem;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+html[data-theme='terminal'] .term-titlebar {
+  display: none;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0.35rem 1ch;
+  border-bottom: var(--border-width) solid var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+html[data-theme='terminal'] [data-window] .term-titlebar {
+  display: grid;
+}
+html[data-theme='terminal'] .term-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-theme='terminal'] .term-dots {
+  display: flex;
+  gap: 0.6ch;
+}
+html[data-theme='terminal'] .term-dots i {
+  width: 0.75em;
+  height: 0.75em;
+  border: var(--border-width) solid var(--muted-foreground);
+  border-radius: 50%;
+}
+/* A column ruler under the title bar (decor.rulers top): a tick every character, a long one every tenth. */
+html[data-theme='terminal'] .term-ruler {
+  height: 0.6rem;
+  margin-inline: 2ch;
+  background:
+    linear-gradient(90deg, var(--muted-foreground) 1px, transparent 1px) 0 0 / 10ch 100% repeat-x,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 100% / 1ch 40% repeat-x;
 }
 
-/* The prompt's cursor blinks a few times, then stays. */
-html[data-theme='terminal'] [data-terminal] .term-cursor {
+/* The prompt line: the nav, fixed at the top of the window. */
+html[data-theme='terminal'] .term-promptline {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  min-height: var(--header-height);
+  padding-inline: 2ch;
+  border-bottom: var(--border-width) solid var(--border);
+  background: var(--background);
+  font-size: var(--step--1);
+}
+html[data-theme='terminal'] .term-ps {
+  flex-shrink: 0;
+  color: var(--link-color);
+  font-weight: 700;
+  text-decoration: none;
+  text-shadow: var(--term-glow);
+}
+html[data-theme='terminal'] .term-ps-user {
+  display: none;
+  color: var(--foreground);
+}
+/*
+ * The nav shows one row of whole commands. One that does not fit wraps to a second row, which the box hides; the
+ * command menu (Ctrl K) lists every section. A keyboard-focused command on the hidden row: the row stops wrapping and
+ * scrolls to it.
+ */
+html[data-theme='terminal'] .term-nav {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: 1.9rem;
+  padding: 0.2rem 0.25rem;
+  column-gap: 2ch;
+  row-gap: 2rem;
+  overflow: hidden;
+}
+html[data-theme='terminal'] .term-nav:has(a:focus-visible) {
+  flex-wrap: nowrap;
+}
+html[data-theme='terminal'] .term-nav a {
+  padding-inline: 0.5ch;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-theme='terminal'] .term-nav a:hover {
+  color: var(--foreground);
+}
+html[data-theme='terminal'] .term-nav a[aria-current] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] .term-nav {
+    display: flex;
+  }
+  html[data-theme='terminal'] .term-ps-user {
+    display: inline;
+  }
+}
+html[data-theme='terminal'] .term-controls {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5ch;
+  margin-inline-start: auto;
+}
+/* Each control is a real button drawn as a bracketed token: [dark] [phosphor] [ctrl k]. */
+html[data-theme='terminal'] .term-token {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding-inline: 0.25ch;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted-foreground);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-theme='terminal'] .term-token::before {
+  content: '[' / '';
+}
+html[data-theme='terminal'] .term-token::after {
+  content: ']' / '';
+}
+html[data-theme='terminal'] .term-token:hover {
+  color: var(--foreground);
+}
+html[data-theme='terminal'] .term-token svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* The cursor (look.themeOptions.terminal.cursor): a block, a bar or an underline. */
+html[data-theme='terminal'] .term-cursor {
   display: inline-block;
-  width: 0.5em;
-  height: 0.9em;
-  margin-inline-start: 0.25em;
-  vertical-align: -0.1em;
+  flex-shrink: 0;
+  width: 0.6em;
+  height: 1.1em;
   background: var(--link-color);
+  box-shadow: var(--term-glow);
 }
+html[data-theme='terminal'][data-opt-cursor='bar'] .term-cursor {
+  width: 0.15em;
+}
+html[data-theme='terminal'][data-opt-cursor='underline'] .term-cursor {
+  height: 0.15em;
+  align-self: flex-end;
+  margin-bottom: 0.75em;
+}
+/* It blinks a few times, then stays: blinking past 5 s needs a pause control (WCAG 2.2.2). Never with motion off. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-theme='terminal'] [data-terminal] .term-cursor {
-    animation: term-blink 1s steps(2, jump-none) 6;
+  html[data-theme='terminal']:not([data-motion='none']) .term-cursor {
+    animation: term-blink 1s steps(2, jump-none) 4;
   }
 }
 @keyframes term-blink {
@@ -60,261 +228,471 @@ html[data-theme='terminal'] [data-terminal] .term-cursor {
   }
 }
 
+/* The screen: the sections. The gutter (decor.rulers left) numbers each line block on the start side. */
+html[data-theme='terminal'] .term-screen {
+  padding: 1lh 2ch 2lh;
+  counter-reset: term-line;
+}
+html[data-theme='terminal'] [data-gutter] .term-screen {
+  padding-inline-start: 6ch;
+  background: linear-gradient(var(--line), var(--line)) 4.5ch 0 / var(--border-width) 100% no-repeat;
+}
+html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen {
+  background-position: calc(100% - 4.5ch) 0;
+}
+html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > * {
+  position: relative;
+  counter-increment: term-line;
+}
+html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::before {
+  content: counter(term-line) / '';
+  position: absolute;
+  inset-inline-start: -6ch;
+  width: 3.5ch;
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+  font-weight: 400;
+  line-height: calc(1.5 * var(--step-0));
+  text-align: end;
+  text-shadow: none;
+}
+@media (max-width: 40em) {
+  html[data-theme='terminal'] .term-screen {
+    padding-inline: 1ch;
+  }
+  html[data-theme='terminal'] [data-gutter] .term-screen {
+    padding-inline-start: 4.5ch;
+    background-position: 3.5ch 0;
+  }
+  html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen {
+    background-position: calc(100% - 3.5ch) 0;
+  }
+  html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::before {
+    inset-inline-start: -4.5ch;
+    width: 3ch;
+  }
+}
+
+/* Between two outputs: blank lines. */
+html[data-theme='terminal'] .term-blank {
+  height: var(--term-gap);
+}
+
+/* $ exit: the last line, with the copyright and the links. */
+html[data-theme='terminal'] .term-exit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1ch 2ch;
+  padding: 0.5lh 2ch;
+  border-top: var(--border-width) solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+}
+html[data-theme='terminal'] .term-exit ul {
+  display: flex;
+  gap: 0.5ch;
+}
+html[data-theme='terminal'] .term-exit a {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+html[data-theme='terminal'] .term-exit a:hover {
+  color: var(--foreground);
+}
+html[data-theme='terminal'] .term-cmd-sign {
+  color: var(--link-color);
+  font-weight: 700;
+}
+
+/* The status bar (the dock), fixed at the foot, tmux style. The page keeps room for it. */
+html[data-theme='terminal'] .term-status {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+  min-height: 1.75rem;
+  padding-inline-end: 2ch;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+html[data-theme='terminal'] [data-status] {
+  padding-bottom: 1.75rem;
+}
+html[data-theme='terminal'] .term-status-mode {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-inline: 1ch;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term-status-id {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--foreground);
+}
+html[data-theme='terminal'] .term-status-end {
+  display: flex;
+  gap: 2ch;
+  margin-inline-start: auto;
+}
+html[data-theme='terminal']:not(.dark) .term-status {
+  background: var(--foreground);
+  color: var(--background);
+}
+html[data-theme='terminal']:not(.dark) .term-status-id {
+  color: var(--background);
+}
+
 /*
- * The tube: fine scan lines over the page and a dark edge. Fixed, takes no clicks, never moves.
- * Light mode is paper, so it only gets the faintest lines.
+ * The tube (decor.texture scanlines): scan lines and a dark edge over the screen, its strength from the texture's
+ * intensity. Fixed, takes no clicks, never moves. Half as strong on paper; off with motion off.
  */
-html[data-theme='terminal'] [data-terminal] .term-tube {
+html[data-theme='terminal'] .term-tube {
+  display: none;
+}
+html[data-theme='terminal'] [data-tube] .term-tube {
   position: fixed;
   inset: 0;
   z-index: 60;
+  display: block;
   pointer-events: none;
+  opacity: calc(var(--tube, 0.3) * 0.5);
   background: repeating-linear-gradient(
     180deg,
-    color-mix(in oklab, var(--foreground) 3%, transparent) 0 1px,
+    color-mix(in oklab, var(--foreground) 30%, transparent) 0 1px,
     transparent 1px 3px
   );
 }
-html[data-theme='terminal'].dark [data-terminal] .term-tube {
+html[data-theme='terminal'].dark [data-tube] .term-tube {
+  opacity: var(--tube, 0.3);
   background:
-    repeating-linear-gradient(180deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px),
-    radial-gradient(125% 95% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.45));
-}
-
-/* The divider between sections: a dashed rule across the column, in place of Classic's stripes. */
-html[data-theme='terminal'] [data-terminal] .stripe-divider::before {
-  left: 0;
-  width: 100%;
-  z-index: 0;
-  background: linear-gradient(90deg, var(--line) 50%, transparent 50%) left center / 0.75rem 1px repeat-x;
-}
-
-/* The side rails: a dotted column, like a gutter of a text screen. */
-html[data-theme='terminal'] [data-terminal] .guide-rails::before,
-html[data-theme='terminal'] [data-terminal] .guide-rails::after {
-  background-image: radial-gradient(circle, var(--hatch) 0 1px, transparent 1.5px);
-  background-size: 0.5rem 0.5rem;
-}
-html[data-theme='terminal'] [data-terminal] .guide-rails-top::before,
-html[data-theme='terminal'] [data-terminal] .guide-rails-top::after {
-  background-color: var(--background);
-}
-
-/*
- * The nav shows one row of whole links. A link that does not fit wraps to a second row, which the box hides; the
- * command menu lists every section. The padding keeps the focus ring inside the box.
- */
-html[data-theme='terminal'] .term-nav {
-  flex-wrap: wrap;
-  align-content: flex-start;
-  height: 2rem;
-  padding: 0.5rem 0.25rem;
-  row-gap: 2rem;
-  overflow: hidden;
-}
-/* A keyboard-focused link on the hidden row: the links make one row, which the box scrolls to show the link
- * with its ring. After blur they wrap again, and the box is back on row 1. */
-html[data-theme='terminal'] .term-nav:has(a:focus-visible) {
-  flex-wrap: nowrap;
-  scroll-padding-inline: 0.5rem;
-}
-
-/* The corner dock, on wide screens with a mouse. */
-html[data-theme='terminal'] .term-dock {
-  position: fixed;
-  inset-inline-end: 1.5rem;
-  bottom: 1.5rem;
-  z-index: 52;
-  display: none;
-  width: 15rem;
-  border: 1px solid var(--border);
-  background: var(--background);
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-@media (min-width: 96em) and (hover: hover) and (pointer: fine) {
-  html[data-theme='terminal'] .term-dock {
-    display: block;
-  }
-}
-html[data-theme='terminal'] .term-dock-bar {
-  padding: 0.3rem 0.6rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--muted);
-  color: var(--link-color);
-}
-html[data-theme='terminal'] .term-dock ul {
-  padding: 0.4rem 0.25rem;
-}
-html[data-theme='terminal'] .term-dock button {
-  display: block;
-  width: 100%;
-  padding: 0.2rem 0.5rem;
-  text-align: start;
-  color: var(--muted-foreground);
-  white-space: pre;
-}
-html[data-theme='terminal'] .term-dock button:hover,
-html[data-theme='terminal'] .term-dock button[aria-pressed='true'] {
-  color: var(--foreground);
-  background: var(--muted);
-}
-
-/*
- * No Classic frame: a terminal is one open screen. The full-width lines, the column borders, the cell
- * lines inside the hero and the stack, and the hatch between sections all go; only space remains.
- */
-html[data-theme='terminal'] [data-terminal] .screen-line-top::before,
-html[data-theme='terminal'] [data-terminal] .screen-line-bottom::after {
-  content: none;
-}
-html[data-theme='terminal'] [data-terminal] .pf-section > :is(.border-x, [data-slot='panel']) {
-  border-inline-color: transparent;
-}
-html[data-theme='terminal'] [data-terminal] .pf-section:is([data-kind='hero'], [data-kind='skills']) .border-line,
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='skills'] .border-r {
-  border-color: transparent;
-}
-html[data-theme='terminal'] [data-terminal] .stripe-divider {
-  border-inline-color: transparent;
-}
-html[data-theme='terminal'] [data-terminal] .stripe-divider::before {
-  background: none;
-}
-/* The grid squares go with the frame; another node style, picked in Parts, still shows. */
-html[data-theme='terminal'][data-nodes='square'] [data-terminal] .stripe-divider::after,
-html[data-theme='terminal'][data-nodes='square'] [data-terminal] .rail-nodes {
-  display: none;
-}
-
-/* Section titles read as a command: "$ cat experience.log". The added words are not read aloud. */
-html[data-theme='terminal'] [data-terminal] [data-slot='panel-title'] {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-transform: lowercase;
-}
-html[data-theme='terminal'] [data-terminal] [data-slot='panel-title']::before {
-  content: '$ cat ' / '';
-}
-html[data-theme='terminal'] [data-terminal] [data-slot='panel-title']::after {
-  content: '.log' / '';
-  color: var(--muted-foreground);
-}
-
-/* The hero: "~ whoami", then the name in lower case with a block cursor, then "▸ headline". */
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1 {
-  text-transform: lowercase;
-  font-weight: 700;
-}
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1::before {
-  content: '~ whoami' / '';
-  display: block;
-  margin-bottom: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: var(--muted-foreground);
-  text-shadow: none;
-}
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1::after {
-  content: '';
-  display: inline-block;
-  width: 0.55em;
-  height: 0.85em;
-  margin-inline-start: 0.15em;
-  vertical-align: -0.05em;
-  background: var(--link-color);
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0.5) 0 1px, transparent 1px 3px),
+    radial-gradient(125% 95% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.9));
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1::after {
-    /* Stops after 6 s: blinking past 5 s needs a pause control (WCAG 2.2.2). */
-    animation: term-blink 1s steps(2, jump-none) 6;
+  html[data-theme='terminal'][data-motion='lively'].dark [data-tube] .term-tube {
+    animation: term-flicker 4s steps(8) infinite;
   }
 }
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] [class*='h-[3.125rem]'] p::before {
-  content: '▸ ' / '';
-  color: var(--link-color);
+@keyframes term-flicker {
+  50% {
+    opacity: calc(var(--tube, 0.3) * 0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme='terminal'] [data-tube] .term-tube {
+    display: none;
+  }
+}
+html[data-theme='terminal'][data-motion='none'] [data-tube] .term-tube {
+  display: none;
 }
 
-/*
- * The photo as a text screen draws it: square, grey, tinted with the scheme and broken into dots.
- * The dot mask covers every avatar shape; the square corners only replace the default circle.
- */
-html[data-theme='terminal'][data-avatar='circle'] [data-terminal] .pf-avatar {
-  border-radius: 0;
-}
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] .pf-avatar {
-  isolation: isolate;
-  mask: radial-gradient(circle, black 1.15px, transparent 1.75px) 0 0 / 4px 4px;
-}
-/* Grey on the picture only, so the tint layer above it keeps its colour. */
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] .pf-avatar > :first-child {
-  filter: grayscale(1) contrast(1.15);
-}
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] .pf-avatar > .pointer-events-none {
-  background: var(--link-color);
-  mix-blend-mode: multiply;
-  box-shadow: none;
-}
+/* ---------- The section kit (themed/terminal/kit.tsx): a command, then its output. ---------- */
 
-/* The default button is a terminal key: an outline in the scheme's link colour; hover fills it. */
-html[data-theme='terminal'][data-button='classic'] [data-terminal] .pf-btn {
-  color: var(--link-color);
-  background: transparent;
-  border: 1px solid color-mix(in oklab, var(--link-color) 55%, transparent);
-  border-radius: 2px;
-  box-shadow: none;
+/* The command line, "$ git log --graph", then the title as a Markdown heading, "# Experience". */
+html[data-theme='terminal'] [data-terminal] .term-head {
+  display: grid;
+  gap: 0.25lh;
+  margin-bottom: 0.75lh;
 }
-html[data-theme='terminal'][data-button='classic'] [data-terminal] .pf-btn::after {
+html[data-theme='terminal'] [data-terminal] .term-cmd {
+  font-weight: 700;
+  text-shadow: var(--term-glow);
+}
+html[data-theme='terminal'] [data-terminal] .term-cmd b {
+  color: var(--link-color);
+}
+html[data-theme='terminal'] [data-terminal] .term-title {
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.3;
+}
+html[data-theme='terminal'] [data-terminal] .term-title a {
+  color: inherit;
+  text-decoration: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-title-sign {
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] .term-dim {
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] .term-meta {
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+}
+html[data-theme='terminal'] [data-terminal] .term-out {
+  display: grid;
+  gap: 0.5lh;
+}
+html[data-theme='terminal'] [data-terminal] .term-out a:not(.pf-btn) {
+  color: var(--link-color);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+html[data-theme='terminal'] [data-terminal] .term-key {
+  color: var(--link-color);
+}
+/* A line that starts with a node glyph (look.style.nodes): ■ • ○ + or nothing. */
+html[data-theme='terminal'] [data-terminal] .term-node::before {
+  content: '■ ' / '';
+  color: var(--link-color);
+}
+html[data-theme='terminal'][data-nodes='dot'] [data-terminal] .term-node::before {
+  content: '• ' / '';
+}
+html[data-theme='terminal'][data-nodes='ring'] [data-terminal] .term-node::before {
+  content: '○ ' / '';
+}
+html[data-theme='terminal'][data-nodes='plus'] [data-terminal] .term-node::before {
+  content: '+ ' / '';
+}
+html[data-theme='terminal'][data-nodes='none'] [data-terminal] .term-node::before {
   content: none;
 }
+/* A table (ls -l, top): grid columns in characters, never spaces. */
+html[data-theme='terminal'] [data-terminal] .term-table {
+  display: grid;
+  column-gap: 2ch;
+  overflow-wrap: anywhere;
+}
+html[data-theme='terminal'] [data-terminal] .term-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+/* ---------- look.style parts, as Terminal draws them. ---------- */
+
+/* Cards: the output block of a section. lines = a rule on the start edge; shadow has no shadow here: a box. */
+html[data-theme='terminal'] [data-terminal] [data-slot='panel'] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-theme='terminal'][data-card='lines'] [data-terminal] .term-block {
+  padding-inline-start: 1.5ch;
+  border-inline-start: var(--border-width) solid var(--line);
+}
+html[data-theme='terminal']:is([data-card='bordered'], [data-card='shadow']) [data-terminal] .term-block {
+  padding: 0.5lh 1.5ch;
+  border: var(--border-width) solid var(--line);
+}
+html[data-theme='terminal'][data-card='glass'] [data-terminal] .term-block {
+  padding: 0.5lh 1.5ch;
+  background: var(--muted);
+}
+html[data-theme='terminal'][data-card='plain'] [data-terminal] .term-block {
+  padding: 0;
+}
+
+/* Titles: the $ command line. classic = $ and bold; highlight = the command word in the accent. */
+html[data-theme='terminal'] [data-terminal] [data-slot='panel-title'] {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: none;
+}
+html[data-theme='terminal'][data-title='plain'] [data-terminal] .term-cmd {
+  font-weight: 400;
+  text-shadow: none;
+}
+html[data-theme='terminal'][data-title='plain'] [data-terminal] .term-cmd b {
+  color: inherit;
+}
+html[data-theme='terminal'][data-title='underline'] [data-terminal] .term-cmd::after {
+  content: '========================================' / '';
+  display: block;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-weight: 400;
+  white-space: nowrap;
+}
+html[data-theme='terminal'][data-title='bar'] [data-terminal] .term-cmd {
+  padding-inline: 1ch;
+  background: var(--foreground);
+  color: var(--background);
+  text-shadow: none;
+}
+html[data-theme='terminal'][data-title='bar'] [data-terminal] .term-cmd b {
+  color: inherit;
+}
+html[data-theme='terminal'][data-title='highlight'] [data-terminal] .term-cmd-word {
+  padding-inline: 0.5ch;
+  background: var(--accent);
+  color: var(--accent-fg);
+  text-shadow: none;
+}
+
+/* Tags: #tag and --flag tokens. mono = plain text. */
+html[data-theme='terminal'] [data-terminal] [data-slot='tag'] {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--term-ink, var(--link-color));
+  font-size: inherit;
+  font-weight: 400;
+}
+html[data-theme='terminal'][data-tag='pill'] [data-terminal] [data-slot='tag'] {
+  padding-inline: 1ch;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+}
+html[data-theme='terminal'][data-tag='outline'] [data-terminal] [data-slot='tag'] {
+  padding-inline: 0.5ch;
+  border: var(--border-width) solid var(--line);
+}
+html[data-theme='terminal'][data-tag='solid'] [data-terminal] [data-slot='tag'] {
+  padding-inline: 0.5ch;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+html[data-theme='terminal'][data-tag='plain'] [data-terminal] [data-slot='tag'] {
+  color: var(--muted-foreground);
+}
+/* Each mono tag in the next colour of the scheme's table, as ls --color prints. */
+html[data-theme='terminal'] [data-terminal] .term-tags > :nth-child(6n + 1) {
+  --term-ink: var(--term-ink-1);
+}
+html[data-theme='terminal'] [data-terminal] .term-tags > :nth-child(6n + 2) {
+  --term-ink: var(--term-ink-2);
+}
+html[data-theme='terminal'] [data-terminal] .term-tags > :nth-child(6n + 3) {
+  --term-ink: var(--term-ink-3);
+}
+html[data-theme='terminal'] [data-terminal] .term-tags > :nth-child(6n + 4) {
+  --term-ink: var(--term-ink-4);
+}
+html[data-theme='terminal'] [data-terminal] .term-tags > :nth-child(6n + 5) {
+  --term-ink: var(--term-ink-5);
+}
+html[data-theme='terminal'] [data-terminal] .term-tags > :nth-child(6n) {
+  --term-ink: var(--term-ink-6);
+}
+html[data-theme='terminal'] [data-terminal] .term-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5ch;
+}
+
+/* Buttons: [ label ]. classic = brackets; solid = inverted block; brutal = a block with a hard offset line. */
+html[data-theme='terminal'] [data-terminal] .pf-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-inline: 0.5ch;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--link-color);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+html[data-theme='terminal'] [data-terminal] .pf-btn::after {
+  content: none;
+}
+html[data-theme='terminal'][data-button='classic'] [data-terminal] .pf-btn::before {
+  content: '[ ' / '';
+}
+html[data-theme='terminal'][data-button='classic'] [data-terminal] .pf-btn::after {
+  content: ' ]' / '';
+}
+html[data-theme='terminal'][data-button='solid'] [data-terminal] .pf-btn {
+  padding-inline: 1.5ch;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+html[data-theme='terminal'][data-button='outline'] [data-terminal] .pf-btn {
+  padding-inline: 1.5ch;
+  border: var(--border-width) solid currentColor;
+}
+html[data-theme='terminal'][data-button='soft'] [data-terminal] .pf-btn {
+  padding-inline: 1.5ch;
+  background: var(--muted);
+}
+html[data-theme='terminal'][data-button='brutal'] [data-terminal] .pf-btn {
+  padding-inline: 1.5ch;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: 1ch 0.35em 0 var(--border);
+}
+/* Button hover: sheen = inverse; lift, grow; glow = phosphor glow; none. */
 @media (hover: hover) {
-  html[data-theme='terminal'][data-button='classic'] [data-terminal] .pf-btn:hover {
-    color: var(--background);
+  html[data-theme='terminal'][data-button-hover='sheen'] [data-terminal] .pf-btn:hover {
     background: var(--link-color);
+    color: var(--background);
+  }
+  html[data-theme='terminal'][data-button-hover='glow'] [data-terminal] .pf-btn:hover {
+    text-shadow: 0 0 0.6em var(--link-color);
+  }
+  html[data-theme='terminal'][data-button-hover='lift'] [data-terminal] .pf-btn:hover {
+    transform: translateY(-2px);
+  }
+  html[data-theme='terminal'][data-button-hover='grow'] [data-terminal] .pf-btn:hover {
+    transform: scale(1.03);
+  }
+  html[data-theme='terminal'][data-button-hover='none'] [data-terminal] .pf-btn:hover {
+    transform: none;
   }
 }
 
-/* The default tag: a thin box, each in the next colour of the scheme's table, as `ls --color` prints. */
-html[data-theme='terminal'][data-tag='mono'] [data-terminal] [data-slot='tag'] {
-  color: var(--term-ink, var(--link-color));
-  font-weight: 400;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  box-shadow: none;
-}
-html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 1) > [data-slot='tag'] {
-  --term-ink: var(--term-ink-1);
-}
-html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 2) > [data-slot='tag'] {
-  --term-ink: var(--term-ink-2);
-}
-html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 3) > [data-slot='tag'] {
-  --term-ink: var(--term-ink-3);
-}
-html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 4) > [data-slot='tag'] {
-  --term-ink: var(--term-ink-4);
-}
-html[data-theme='terminal'] [data-terminal] li:nth-child(6n + 5) > [data-slot='tag'] {
-  --term-ink: var(--term-ink-5);
-}
-html[data-theme='terminal'] [data-terminal] li:nth-child(6n) > [data-slot='tag'] {
-  --term-ink: var(--term-ink-6);
+/* Entrance: zoom and blur are not drawn in a terminal (blur is no transform or opacity): both fade. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='terminal']:is([data-entrance='zoom'], [data-entrance='blur']) [data-classic] [data-seen] {
+    animation-name: classic-reveal;
+    animation-duration: 240ms;
+  }
 }
 
-/* Social links are bare icons, as in a status line. */
-html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='socials'] a.rounded-full {
-  border-color: transparent;
-  border-radius: 0;
+/* The background outside the window: wash is the hero's light; inside the window stays flat. */
+html[data-theme='terminal'][data-background='wash'] [data-terminal] {
+  background-image: radial-gradient(60rem 24rem at 50% -6rem, var(--wash, transparent), transparent 70%);
+}
+html[data-theme='terminal'] [data-terminal] .term-window {
+  background-image: none;
+}
+/* With a moving background (look.style.canvas) the window stays readable over it. */
+html[data-theme='terminal']:is(
+    [data-canvas='particles'],
+    [data-canvas='stars'],
+    [data-canvas='waves'],
+    [data-canvas='rain']
+  )
+  [data-terminal]
+  .term-window {
+  background: color-mix(in srgb, var(--background) 90%, transparent);
 }
 
-/* Selected text in the accent, as on a terminal. */
-html[data-theme='terminal'] [data-terminal] ::selection {
-  background: color-mix(in oklab, var(--link-color) 30%, transparent);
-  color: var(--foreground);
-}
-
-/* Right to left (site.language ur, ar): the prompts are commands, read left to right as typed ("$ cat …"). */
-html[data-theme='terminal'][dir='rtl'] [data-terminal] :is(.term-prompt, [data-slot='panel-title'], h1) {
-  unicode-bidi: plaintext;
+/* Right to left (site.language ar, ur): the window mirrors; the prompt and the commands stay as typed. */
+html[data-theme='terminal'][dir='rtl'] [data-terminal] :is(.term-ps, .term-cmd) {
+  unicode-bidi: isolate;
+  direction: ltr;
+  text-align: end;
 }
