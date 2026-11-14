@@ -28,7 +28,9 @@ function Headline({ post, ctx }: { post: Post; ctx: SectionContext }) {
 
 const Dateline = ({ date }: { date: string }) => (
   <p className="p2-label p2-figures">
-    <time dateTime={date}>{date}</time>
+    <time dateTime={date} dir="ltr">
+      {date}
+    </time>
   </p>
 );
 

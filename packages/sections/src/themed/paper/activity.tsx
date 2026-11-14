@@ -4,6 +4,9 @@ import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
 import { outside, titleOf, words } from './tier2-kit';
 
+/** A left-to-right isolate (LRI ... PDI) round an ISO date. */
+const isolate = (date: string) => String.fromCharCode(0x2066) + date + String.fromCharCode(0x2069);
+
 /** The days grouped by calendar month, oldest first. A year of days can touch 13 months. */
 function byMonth(days: Day[]) {
   const months = new Map<string, Day[]>();
@@ -57,8 +60,9 @@ export default function PaperActivity({ content, ctx }: VariantProps<ActivityCon
         <figcaption className="p2-label p2-caption">
           {fill(t.contributionsTotal, {
             count: total.toLocaleString('en-US'),
-            from: first.date,
-            to: last.date
+            // Isolated, so an ISO date keeps its order in a right-to-left sentence.
+            from: isolate(first.date),
+            to: isolate(last.date)
           })}
           {content.source ? (
             <>

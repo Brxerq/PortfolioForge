@@ -116,10 +116,13 @@ html[data-theme='paper'] .p2-more {
   border: 0;
   padding: 0;
   cursor: pointer;
+}
+html[data-theme='paper'] button.p2-more {
   font: inherit;
 }
 html[data-theme='paper'] .p2-arrow {
   display: inline-block;
+  margin-inline: 0.25em;
 }
 html[data-theme='paper'][dir='rtl'] .p2-arrow {
   transform: scaleX(-1);
@@ -275,8 +278,11 @@ html[data-theme='paper'] .p2-quote blockquote {
 html[data-theme='paper'] .p2-quote blockquote::before {
   content: '\201C';
   position: absolute;
-  inset-inline-start: -0.1em;
-  inset-block-start: -0.05em;
+  inset-inline-start: -0.15em;
+  inset-block-start: -0.1em;
+  font-size: 2em;
+  line-height: 1;
+  font-family: var(--font-heading, serif);
   color: var(--link-color);
   font-style: normal;
 }
