@@ -809,11 +809,15 @@ function PickMenu({
 }
 
 type AnyEditor = ComponentType<EditorProps<unknown>>;
+/** Section forms of the builder's own, so their text follows the builder's language. */
+const OWN_EDITORS: Record<string, () => Promise<{ default: AnyEditor }>> = {
+  hero: () => import('./hero-editor') as Promise<{ default: AnyEditor }>
+};
 const editors = new Map<string, AnyEditor>();
 const editorFor = (kind: string): AnyEditor | null => {
-  const def = registry[kind as keyof typeof registry];
-  if (!def?.editor) return null;
-  if (!editors.has(kind)) editors.set(kind, lazy(def.editor) as AnyEditor);
+  const load = OWN_EDITORS[kind] ?? registry[kind as keyof typeof registry]?.editor;
+  if (!load) return null;
+  if (!editors.has(kind)) editors.set(kind, lazy(load) as AnyEditor);
   return editors.get(kind)!;
 };
 

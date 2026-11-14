@@ -153,6 +153,7 @@ export const ur: Messages = {
   },
   labels: {
     href: 'لنک',
+    label: 'لیبل',
     layout: 'ترتیب',
     at: 'جگہ',
     lat: 'عرض بلد',
@@ -250,6 +251,17 @@ export const ur: Messages = {
     duplicate: 'سیکشن کی نقل بنائیں',
     remove: 'سیکشن ہٹائیں',
     undoBack: 'واپس لیں اسے لوٹا دیتا ہے۔'
+  },
+  hero: {
+    showAvatar: 'تصویر دکھائیں',
+    showAvailability: 'دستیابی دکھائیں',
+    button: 'بٹن {n}',
+    removeButton: 'بٹن {n} ہٹائیں',
+    addButton: 'بٹن شامل کریں',
+    game: 'گیم',
+    noGame: 'کوئی نہیں',
+    tabs: 'گیمز بطور ٹیب',
+    tabsHint: 'ٹیب دکھانے کے لیے 2 یا زیادہ چنیں۔ اوپر والا گیم پہلے کھلتا ہے۔'
   },
   wizardName: {
     name: 'نام',

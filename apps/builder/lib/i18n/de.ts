@@ -153,6 +153,7 @@ export const de: Messages = {
   },
   labels: {
     href: 'Link',
+    label: 'Beschriftung',
     layout: 'Anordnung',
     at: 'Ort',
     lat: 'Breitengrad',
@@ -250,6 +251,17 @@ export const de: Messages = {
     duplicate: 'Abschnitt duplizieren',
     remove: 'Abschnitt entfernen',
     undoBack: 'Rückgängig holt ihn zurück.'
+  },
+  hero: {
+    showAvatar: 'Foto zeigen',
+    showAvailability: 'Verfügbarkeit zeigen',
+    button: 'Schaltfläche {n}',
+    removeButton: 'Schaltfläche {n} entfernen',
+    addButton: 'Schaltfläche hinzufügen',
+    game: 'Spiel',
+    noGame: 'Keins',
+    tabs: 'Spiele als Tabs',
+    tabsHint: 'Wähle 2 oder mehr, um Tabs zu zeigen. Das Spiel oben öffnet zuerst.'
   },
   wizardName: {
     name: 'Name',

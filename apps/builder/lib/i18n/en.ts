@@ -156,6 +156,7 @@ export const en = {
   /** Form labels for config keys (lib/labels.ts). A key with none is turned into words. */
   labels: {
     href: 'Link',
+    label: 'Label',
     layout: 'Arrangement',
     at: 'Place',
     lat: 'Latitude',
@@ -257,6 +258,18 @@ export const en = {
     duplicate: 'Duplicate section',
     remove: 'Remove section',
     undoBack: 'Undo brings it back.'
+  },
+  /** The hero section's own form (components/hero-editor.tsx). A button's number stays last: the score finds it by that. */
+  hero: {
+    showAvatar: 'Show photo',
+    showAvailability: 'Show availability',
+    button: 'Button {n}',
+    removeButton: 'Remove button {n}',
+    addButton: 'Add button',
+    game: 'Game',
+    noGame: 'None',
+    tabs: 'Games as tabs',
+    tabsHint: 'Pick 2 or more to show tabs. The Game above opens first.'
   },
   /** The welcome wizard's first step (wizard-name.tsx). */
   wizardName: {
