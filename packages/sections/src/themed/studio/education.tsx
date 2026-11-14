@@ -1,7 +1,7 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { Tag } from '@portfolioforge/themes/classic';
 import type { EducationContent } from '../../education/schema';
-import { Board, HeadTile, shortYear, tones } from './kit';
+import { Board, HeadTile, period, shortYear, tones, titleOf } from './kit';
 
 /** A tile per school with its years as a big number pair ('18–'22); certifications as a row of small tiles. */
 export default function StudioEducation({ content, tokens, ctx }: VariantProps<EducationContent>) {
@@ -9,7 +9,7 @@ export default function StudioEducation({ content, tokens, ctx }: VariantProps<E
   const t = ctx.strings.section;
   return (
     <Board>
-      <HeadTile ctx={ctx} fallback="Education" />
+      <HeadTile ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'education') }} />
       {content.items.map((item, index) => (
         <div key={index} data-pf-item={index} data-tile="m" data-tone={tone(index)} className="st-school">
           {item.start || item.end ? (
@@ -56,7 +56,7 @@ export default function StudioEducation({ content, tokens, ctx }: VariantProps<E
               <div key={c.title + i} data-tile="s" className="st-cert">
                 <p className="font-semibold">{c.title}</p>
                 <p className="st-small">
-                  {c.by} · <span className="tabular-nums">{c.date}</span>
+                  {c.by} · <span className="tabular-nums">{period(c.date, ctx.language)}</span>
                 </p>
               </div>
             ))}

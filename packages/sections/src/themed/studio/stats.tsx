@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { CountUp } from '../../stats/count-up';
 import type { StatsContent } from '../../stats/schema';
-import { Board, HeadTile, tones, type Size } from './kit';
+import { Board, HeadTile, tones, type Size, titleOf } from './kit';
 
 /** Tile size by the number's rank: the largest gets a wide tile, the next two medium ones, the rest small. */
 export function sizes(numbers: number[]): Size[] {
@@ -19,7 +19,7 @@ export default function StudioStats({ content, tokens, ctx }: VariantProps<Stats
   const size = sizes(content.items.map((s) => s.number));
   return (
     <Board>
-      <HeadTile ctx={ctx} fallback="In numbers" />
+      <HeadTile ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'stats') }} />
       {content.items.map((stat, index) => (
         // The label comes first for a screen reader and sits under the number on screen.
         <dl key={index} data-pf-item={index} data-tile={size[index]} data-tone={tone(index)} className="st-stat">

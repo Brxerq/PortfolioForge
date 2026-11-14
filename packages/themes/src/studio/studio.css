@@ -282,9 +282,8 @@ html[data-theme='studio'] [data-tile='s'] {
   html[data-theme='studio'] [data-tile='m'] {
     grid-row: span 2;
   }
-  /* A layout may set --st-rows, so a wide tile is as tall as the small tiles beside it. */
   html[data-theme='studio'] [data-tile='w'] {
-    grid-row: span var(--st-rows, 2);
+    grid-row: span 2;
   }
   html[data-theme='studio'] :is([data-tile='t'], [data-tile='l']) {
     grid-row: span 3;
@@ -296,6 +295,10 @@ html[data-theme='studio'] [data-tile='s'] {
   }
   html[data-theme='studio'] :is([data-tile='w'], [data-tile='l'], [data-tile='h']) {
     grid-column: span 6;
+  }
+  /* A layout may set --st-rows, so a wide tile is as tall as the small tiles beside it. */
+  html[data-theme='studio'] [data-tile='w'] {
+    grid-row: span var(--st-rows, 2);
   }
 }
 
@@ -1107,4 +1110,10 @@ html[data-theme='studio'] .st-stat {
 html[data-theme='studio'] .st-stat .st-big {
   font-size: clamp(1.5rem, calc(150cqi / var(--st-chars, 4)), 7rem);
   white-space: nowrap;
+}
+/* The number and its "+" or "%" read left to right in a right-to-left page too. */
+html[data-theme='studio'] .st-stat .st-big > span {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
 }

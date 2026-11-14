@@ -3,7 +3,7 @@ import type { SectionContext, VariantProps } from '@portfolioforge/engine';
 import { Tag } from '@portfolioforge/themes/classic';
 import { themeOptionValues } from '@portfolioforge/schema';
 import type { SkillsContent } from '../../skills/schema';
-import { Board, hash, HeadTile, tones } from './kit';
+import { Board, hash, HeadTile, tones, titleOf } from './kit';
 
 type Named = { skills?: unknown };
 
@@ -45,7 +45,7 @@ export default function StudioSkills({ content, tokens, ctx }: VariantProps<Skil
   );
   return (
     <Board>
-      <HeadTile ctx={ctx} fallback="Skills" />
+      <HeadTile ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'skills') }} />
       {/* Decoration: the same names are in the sheet below. */}
       {marquee ? (
         <div data-tile="f" data-tone={tone(1)} className="st-marquee" aria-hidden>

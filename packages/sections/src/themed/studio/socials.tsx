@@ -1,7 +1,7 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialsContent } from '../../socials/schema';
-import { Board, tones } from './kit';
+import { Board, tones, titleOf } from './kit';
 
 /** A row of square icon tiles, each its own colour, the handle under the icon. */
 export default function StudioSocials({ content, tokens, ctx }: VariantProps<SocialsContent>) {
@@ -9,7 +9,7 @@ export default function StudioSocials({ content, tokens, ctx }: VariantProps<Soc
   return (
     <>
       <h2 id={ctx.headingId} className="sr-only">
-        {ctx.title ?? 'Social links'}
+        {titleOf(ctx, 'socials')}
       </h2>
       <Board>
         {ctx.profile.socials.map((s, i) => (
@@ -24,7 +24,7 @@ export default function StudioSocials({ content, tokens, ctx }: VariantProps<Soc
               {socialIcon(s.kind)}
             </a>
             <p className="st-small" aria-hidden>
-              {s.handle}
+              <bdi>{s.handle}</bdi>
             </p>
           </div>
         ))}

@@ -35,7 +35,7 @@ export function ProjectBoard({
     ));
   return (
     <Board>
-      <HeadTile ctx={ctx} fallback="Projects">
+      <HeadTile ctx={ctx}>
         <span className="st-count">{entries.length}</span>
       </HeadTile>
       {tiles(more ? main : main.slice(0, MAX))}

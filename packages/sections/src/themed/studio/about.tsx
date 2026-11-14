@@ -37,7 +37,7 @@ import type { ComponentType } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { rich } from '../../hero/rich';
 import type { AboutContent } from '../../about/schema';
-import { Board, tones } from './kit';
+import { Board, tones, titleOf } from './kit';
 
 /** The same icon per `icon` id as the kind's own variant. */
 const ICONS: Record<AboutContent['items'][number]['icon'], ComponentType<{ 'aria-hidden'?: boolean }>> = {
@@ -86,7 +86,7 @@ export default function StudioAbout({ content, tokens, ctx }: VariantProps<About
   return (
     <>
       <h2 id={ctx.headingId} className="sr-only">
-        {ctx.title ?? 'Overview'}
+        {titleOf(ctx, 'about')}
       </h2>
       <Board>
         {profile.bio.length ? (

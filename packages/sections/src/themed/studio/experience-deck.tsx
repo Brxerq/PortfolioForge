@@ -9,7 +9,7 @@ import { Board, HeadTile } from './kit';
 const MAX = 3;
 /** Each card's lean, in turn. */
 const TILTS = [-2, 1.5, -1, 2, -1.5, 1];
-type Entry = { item: ExperienceItemData; index: number; tone: number; logo: ReactNode };
+type Entry = { item: ExperienceItemData; index: number; tone: number; logo: ReactNode; dates: (string | null)[][] };
 
 export function Deck({
   ctx,
@@ -43,7 +43,7 @@ export function Deck({
   );
   return (
     <Board>
-      <HeadTile ctx={ctx} fallback="Experience" />
+      <HeadTile ctx={ctx} />
       {deck(open ? main : main.slice(0, MAX))}
       {main.length > MAX ? (
         <div className="st-wide">
@@ -62,7 +62,7 @@ export function Deck({
 
 /** One job: the company, then each position with its dates, text, highlights and skills as stickers. */
 function Card({
-  entry: { item, index, tone, logo },
+  entry: { item, index, tone, logo, dates },
   anchor,
   lean,
   on,
@@ -103,7 +103,7 @@ function Card({
           <h4 className="st-pos-title">{p.title}</h4>
           <p className="st-small">
             <span className="sr-only">{t.employmentPeriod}: </span>
-            {p.start} – {p.end ?? t.present}
+            {dates[i]?.[0]} – {dates[i]?.[1] ?? t.present}
             {p.where ? ` · ${p.where}` : null}
           </p>
           {p.description ? <p>{p.description}</p> : null}

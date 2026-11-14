@@ -1,7 +1,7 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { fill } from '../../fill';
 import type { ProjectsContent } from '../../projects/schema';
-import { tones } from './kit';
+import { tones, titleOf } from './kit';
 import { ProjectBoard } from './projects-board';
 
 /** The projects as a bento of numbered colour tiles (projects-board.tsx); the pictures are drawn here, on the server. */
@@ -10,7 +10,7 @@ export default function StudioProjects({ content, tokens, ctx }: VariantProps<Pr
   const picture = { assets: ctx.assets, basePath: ctx.basePath, fallbackAlt: '' };
   return (
     <ProjectBoard
-      ctx={{ headingId: ctx.headingId, title: ctx.title ?? 'Projects' }}
+      ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'projects') }}
       t={ctx.strings.section}
       close={ctx.strings.shell.close}
       entries={content.items.map((project, index) => ({

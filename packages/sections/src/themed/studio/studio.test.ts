@@ -8,7 +8,7 @@ import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { demoContent, expectEditHooks, renderSection } from '../testing';
 import { studio } from './index';
-import { tones } from './kit';
+import { period, tones } from './kit';
 import { step, uses } from './skills';
 import { sizes } from './stats';
 
@@ -58,6 +58,13 @@ describe('the board kit', () => {
     expect([0, 1, 2, 3, 4].map(tones(look()))).toEqual([1, 2, 3, 4, 1]);
     expect([0, 1, 2, 3].map(tones(look('three')))).toEqual([1, 2, 3, 1]);
     expect([4, 5, 6].map(tones(look('six')))).toEqual([5, 6, 1]);
+  });
+
+  it('writes content dates in the page language and leaves free text as it is', () => {
+    expect(period('03.2023', 'en')).toBe('Mar 2023');
+    expect(period('2017', 'en')).toBe('2017');
+    expect(period('03.2023', 'de')).toBe('März 2023');
+    expect(period('Spring term', 'en')).toBe('Spring term');
   });
 
   it('sizes stats by rank: the largest wide, two medium, the rest small', () => {

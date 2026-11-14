@@ -4,7 +4,7 @@ import type { Words } from '@portfolioforge/themes/words/studio';
 import { LocalTime, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import { ContactForm } from '../../contact/form';
 import type { ContactContent } from '../../contact/schema';
-import { Board, tones } from './kit';
+import { Board, tones, titleOf } from './kit';
 
 /** The closing tile: the page ends on one full colour block with a huge line, the email and the socials. */
 export default function StudioContact({ content, tokens, ctx }: VariantProps<ContactContent>) {
@@ -14,7 +14,7 @@ export default function StudioContact({ content, tokens, ctx }: VariantProps<Con
     <Board>
       <div data-tile="f" data-tone={tones(tokens)(0)} className="st-closing">
         <h2 id={ctx.headingId} data-st-head="" data-slot="panel-title">
-          <a href={`#${id}`}>{ctx.title ?? 'Contact'}</a>
+          <a href={`#${id}`}>{titleOf(ctx, 'contact')}</a>
         </h2>
         <p className="st-shout">{(ctx.words as Words).letsTalk}</p>
         {email ? (
