@@ -1111,16 +1111,16 @@ html[data-lens='shape'][data-mode-switch='wipe'][dir='rtl']::view-transition-new
     );
   }
 }
-/* Point up, centred on the switch; its inner circle (half the outer one) is the covering circle. */
+/* Point down (the switch sits in the top bar), centred on it; its inner circle (half the outer one) covers the page. */
 @keyframes pf-reveal-triangle {
   from {
     clip-path: polygon(var(--lens-x) var(--lens-y), var(--lens-x) var(--lens-y), var(--lens-x) var(--lens-y));
   }
   to {
     clip-path: polygon(
-      var(--lens-x) calc(var(--lens-y) - 2 * var(--reveal-r)),
-      calc(var(--lens-x) + 1.7321 * var(--reveal-r)) calc(var(--lens-y) + var(--reveal-r)),
-      calc(var(--lens-x) - 1.7321 * var(--reveal-r)) calc(var(--lens-y) + var(--reveal-r))
+      var(--lens-x) calc(var(--lens-y) + 2 * var(--reveal-r)),
+      calc(var(--lens-x) - 1.7321 * var(--reveal-r)) calc(var(--lens-y) - var(--reveal-r)),
+      calc(var(--lens-x) + 1.7321 * var(--reveal-r)) calc(var(--lens-y) - var(--reveal-r))
     );
   }
 }
