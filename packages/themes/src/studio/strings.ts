@@ -6,17 +6,26 @@ import { tier2 } from './strings-tier2';
  * `theme-words.test.ts` check it). The shell reads them as `ShellProps.words`, a layout as `ctx.words`, both already
  * in the page's language: `props.words as Words`. A layout imports the type from `@portfolioforge/themes/words/studio`.
  */
-const en = { ...tier2.en };
+const en = {
+  /** The phone nav's button and the sheet it opens. */
+  menu: 'Menu',
+  closeMenu: 'Close menu',
+  /** The sticker on the current job's card. */
+  now: 'Now',
+  /** The big line of the closing contact tile. */
+  letsTalk: "Let's talk",
+  ...tier2.en
+};
 
 export type Words = typeof en;
 
 export const words: ThemeWords<Words> = {
   en,
-  ur: { ...tier2.ur },
-  ar: { ...tier2.ar },
-  es: { ...tier2.es },
-  fr: { ...tier2.fr },
-  de: { ...tier2.de },
-  'zh-Hans': { ...tier2['zh-Hans'] },
-  'zh-Hant': { ...tier2['zh-Hant'] }
+  ur: { menu: 'مینو', closeMenu: 'مینو بند کریں', now: 'ابھی', letsTalk: 'آئیے بات کریں', ...tier2.ur },
+  ar: { menu: 'القائمة', closeMenu: 'إغلاق القائمة', now: 'الآن', letsTalk: 'لنتحدث', ...tier2.ar },
+  es: { menu: 'Menú', closeMenu: 'Cerrar menú', now: 'Ahora', letsTalk: 'Hablemos', ...tier2.es },
+  fr: { menu: 'Menu', closeMenu: 'Fermer le menu', now: 'En cours', letsTalk: 'Parlons-en', ...tier2.fr },
+  de: { menu: 'Menü', closeMenu: 'Menü schließen', now: 'Jetzt', letsTalk: 'Lass uns reden', ...tier2.de },
+  'zh-Hans': { menu: '菜单', closeMenu: '关闭菜单', now: '现在', letsTalk: '聊聊吧', ...tier2['zh-Hans'] },
+  'zh-Hant': { menu: '選單', closeMenu: '關閉選單', now: '現在', letsTalk: '聊聊吧', ...tier2['zh-Hant'] }
 };
