@@ -1,4 +1,5 @@
 import { lstat, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 // On Windows a program still running when the builder is closed is not stopped (SECURITY.md), so its run folder
@@ -28,3 +29,6 @@ export async function sweepStale(dir: string, before: number): Promise<void> {
       })
   );
 }
+
+/** At the builder's start: the temp folder, not awaited, so the start does not wait for it. */
+export const sweepAtStart = () => void sweepStale(tmpdir(), Date.now() - STALE_MS);
