@@ -9,8 +9,8 @@ import type { ShellProps } from './types';
 export { StringsProvider } from './classic/strings';
 export { LanguagesProvider, VisitorLanguages } from './classic/language-switch';
 
-type ShellChrome = Pick<ShellProps, 'rails' | 'footer' | 'dock'>;
-/** One theme a visitor can see: its id and the chrome its defaults turn on. */
+type ShellChrome = Pick<ShellProps, 'rails' | 'footer' | 'dock' | 'words'>;
+/** One theme a visitor can see: its id, the chrome its defaults turn on and its own words. */
 export type VisitorLook = { id: ThemeId } & ShellChrome;
 
 /**

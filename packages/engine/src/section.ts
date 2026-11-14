@@ -9,6 +9,8 @@ export type SectionContext = {
   assets: PortfolioConfig['assets'];
   basePath: string;
   strings: Strings;
+  /** The page theme's own fixed words (`packages/themes/src/<theme>/strings.ts`) in the site's language. */
+  words: Record<string, string>;
   /** The id the variant puts on its heading; the section is labelled by it. */
   headingId: string;
   /** The user's heading for this section, if they renamed it. */

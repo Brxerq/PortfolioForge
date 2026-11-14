@@ -7,7 +7,7 @@ import { LanguagesProvider, StringsProvider, VisitorShell } from '@portfolioforg
 import { BUILTINS } from './builtins';
 import { Picture } from './picture';
 import { resolveLayout, type Layout, type SectionDef, type SectionRegistry } from './section';
-import { stringsFor } from './strings';
+import { stringsFor, wordsFor } from './strings';
 import { visitorConfig, visitorThemes } from './tokens';
 import { translateConfig } from './translations';
 
@@ -193,6 +193,7 @@ function drawSections(
   titleOf: (p: PreparedSection) => string
 ) {
   const strings = stringsFor(config.site.language);
+  const words = wordsFor(config.look.theme, config.site.language);
   const theme = getTheme(config.look.theme);
   const { Shell, Divider } = theme;
   // A theme's own divider stands in for the hatch separator; its joined kinds sit against the section above.
@@ -226,6 +227,7 @@ function drawSections(
                   assets: config.assets,
                   basePath,
                   strings,
+                  words,
                   headingId,
                   title: titleOf(prepared)
                 }}
@@ -281,10 +283,12 @@ function Body({
       strings: strings.shell,
       ...(config.look.themeOptions && { themeOptions: config.look.themeOptions })
     };
+    // What differs between the themes a visitor may switch to.
     const chrome = (c: PortfolioConfig) => ({
       rails: c.decor.frame.variant === 'rails',
       footer: c.chrome.footer !== 'none',
-      dock: c.chrome.dock !== 'none'
+      dock: c.chrome.dock !== 'none',
+      words: wordsFor(c.look.theme, c.site.language)
     });
     // The page inside the shell for one theme: its layouts, divider, joined kinds and grid.
     const inside = (c: PortfolioConfig, prepared: PreparedSection[]) => {

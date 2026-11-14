@@ -80,6 +80,8 @@ export type ShellProps = {
   dock: boolean;
   /** The fixed text in the site's language (site.language). */
   strings: ShellStrings;
+  /** This theme's own fixed words (`<theme>/strings.ts`) in the site's language, English where one is missing. */
+  words: Record<string, string>;
   /**
    * Every theme's own choices (look.themeOptions), when the person set any. Read yours with
    * `themeOptionValues(themeOptions, '<id>')` from the schema: it fills the defaults.
