@@ -191,6 +191,16 @@ describe('the export folder', () => {
     expect(await refused('export')).toMatch(/full path/);
   });
 
+  it('refuses a folder name that ends in a dot or a space, which Windows cannot open later', async () => {
+    for (const dir of [
+      path.join(scratch, 'x', 'three.'),
+      path.join(scratch, 'x', '.git.', 'y'),
+      path.join(scratch, 'x', 'a ', 'y')
+    ])
+      expect(await refused(dir)).toMatch(/ends in a dot or a space/);
+    expect(existsSync(path.join(scratch, 'x'))).toBe(false);
+  });
+
   it('compares letter case as the system does', async () => {
     if (process.platform !== 'win32') return;
     expect(await refused(places.repo.toUpperCase())).toMatch(/repo/);
@@ -467,6 +477,26 @@ describe('writeExport for the GitHub README', () => {
     ]);
   });
 
+  it('removes the temp files a stopped export left, and only those', async () => {
+    const files = { 'github-profile/README.md': '# Hassaan', 'github-profile/cards/header.svg': '<svg/>' };
+    await writeExport(out, files, 'readme', places);
+    const gp = path.join(out, 'github-profile');
+    const left = ['README.md.0123abcd.tmp', 'cards/header.svg.89abcdef.tmp', `../${MARKER}.0a1b2c3d.tmp`];
+    const mine = ['notes.md.0123abcd.tmp', 'README.md.0123abc.tmp', 'README.md.0123abcd.tmp.bak', 'README.md.tmp'];
+    for (const f of [...left, ...mine]) writeFileSync(path.join(gp, f), 'x');
+    mkdirSync(path.join(gp, 'cards', 'header.svg.fedcba98.tmp'));
+    const elsewhere = path.join(places.home, 'elsewhere');
+    mkdirSync(elsewhere);
+    writeFileSync(path.join(elsewhere, 'keep.txt'), 'keep');
+    symlinkSync(elsewhere, path.join(gp, 'README.md.bbbbbbbb.tmp'), 'junction');
+    await writeExport(out, files, 'readme', places);
+    expect(existsSync(path.join(gp, 'README.md.bbbbbbbb.tmp'))).toBe(true);
+    expect(readFileSync(path.join(elsewhere, 'keep.txt'), 'utf8')).toBe('keep');
+    for (const f of left) expect(existsSync(path.join(gp, f))).toBe(false);
+    for (const f of mine) expect(existsSync(path.join(gp, f))).toBe(true);
+    expect(existsSync(path.join(gp, 'cards', 'header.svg.fedcba98.tmp'))).toBe(true);
+  });
+
   it('may not write outside github-profile/', async () => {
     await expect(writeExport(out, { 'index.html': '' }, 'readme', places)).rejects.toThrow(/may not write/);
   });
@@ -643,6 +673,15 @@ describe('one export at a time, Cancel and the build', () => {
     const r = await realBuild('', new AbortController().signal);
     expect(r.ok).toBe(false);
     expect(!r.ok && r.message).toMatch(/apps\/site\/\.env\.local exists/);
+  });
+
+  it('the .env check ignores letter case', async () => {
+    for (const name of ['.ENV', '.Env.local']) {
+      writeFileSync(path.join(site, name), 'NEXT_PUBLIC_X=1\n');
+      const r = await realBuild('', new AbortController().signal);
+      expect(!r.ok && r.message).toContain(`apps/site/${name} exists`);
+      rmSync(path.join(site, name));
+    }
   });
 });
 

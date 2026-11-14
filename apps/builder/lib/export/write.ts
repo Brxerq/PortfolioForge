@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { lstat, mkdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { checkFolder, MARKER, readMarker, type Marker, type Places } from './folder';
 
@@ -84,6 +84,35 @@ async function put(file: string, data: Uint8Array | string) {
   }
 }
 
+/**
+ * Removes the temp files `put` leaves when an export stops between write and rename: only files named exactly
+ * `<name>.<8 hex>.tmp` beside a file in `listed`, and never through a link.
+ */
+async function dropTemps(root: string, listed: string[]) {
+  const byDir = new Map<string, Set<string>>();
+  for (const p of listed) {
+    const d = path.posix.dirname(p);
+    byDir.set(d, (byDir.get(d) ?? new Set()).add(path.posix.basename(p)));
+  }
+  for (const [d, names] of byDir) {
+    const entries = await readdir(path.join(root, ...d.split('/'))).catch(() => [] as string[]);
+    for (const entry of entries) {
+      const name = /^(.+)\.[0-9a-f]{8}\.tmp$/.exec(entry)?.[1];
+      const rel = d === '.' ? entry : `${d}/${entry}`;
+      if (!name || !names.has(name) || !safePath(rel)) continue;
+      // A link above it, or a folder by that name: not one `put` left, so it stays.
+      if (
+        !(await noLinks(root, rel).then(
+          () => true,
+          () => false
+        ))
+      )
+        continue;
+      await rm(path.join(root, ...rel.split('/')), { force: true });
+    }
+  }
+}
+
 /** The sha256 of a file on disk, or null when it is not there. */
 const hashOf = (file: string) => readFile(file).then(sha256, () => null);
 
@@ -113,6 +142,7 @@ export async function writeExport(
   await noLinkAbove(root);
   await noLinks(root, MARKER);
   const old: Marker = Object.fromEntries(Object.entries((await readMarker(root)) ?? {}).filter(([p]) => safePath(p)));
+  await dropTemps(root, [MARKER, ...Object.keys(old)]);
   const at = (p: string) => path.join(root, ...p.split('/'));
   const kept: string[] = [];
   const next: Marker = Object.fromEntries(Object.entries(old).filter(([p]) => !owns(part, p)));

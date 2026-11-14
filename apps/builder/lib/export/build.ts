@@ -79,7 +79,7 @@ function stayWithBuilder(kill: () => void): () => void {
 export const realBuild: Build = async (basePath, signal) => {
   const site = siteDir();
   // `next build` reads apps/site/.env* by itself, and puts any NEXT_PUBLIC_ value from it into the page.
-  const envFile = (await readdir(site).catch(() => [] as string[])).find((f) => f.startsWith('.env'));
+  const envFile = (await readdir(site).catch(() => [] as string[])).find((f) => f.toLowerCase().startsWith('.env'));
   if (envFile) return { ok: false, message: BUILD.envFile(envFile) };
   if (process.env.PF_SITE_DIR) return { ok: false, message: BUILD.siteDirSet };
   const bin = path.join(site, 'node_modules', 'next', 'dist', 'bin', 'next');

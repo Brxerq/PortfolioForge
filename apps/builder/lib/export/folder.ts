@@ -123,6 +123,15 @@ export async function checkFolder(dir: string, places: Places = here()): Promise
     return no('it is a device path.');
   // A share, an admin share (`\\localhost\c$`) or `\\?\UNC\`: another place than it looks like.
   if (win && /^[\\/]{2}/.test(dir)) return no('it is a network path. Use a folder on a drive of this computer.');
+  // Windows drops a trailing dot or space when it reads a name, but a new folder keeps it, and then Explorer
+  // cannot open or delete it. The same rule as safePath.
+  if (
+    path
+      .resolve(/*turbopackIgnore: true*/ dir)
+      .split(/[\\/]/)
+      .some((part) => /[. ]$/.test(part))
+  )
+    return no('a folder name in it ends in a dot or a space.');
   let at: string;
   let home: string;
   let repo: string;
