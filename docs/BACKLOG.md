@@ -56,6 +56,42 @@ No test runs a real program with a prompt. Run this once, by hand, with your own
 Known side effects: Codex runs with `secret_auth_storage`, `system_proxy_fallback` and `enable_request_compression`
 disabled, like every other feature it reports as on.
 
+### For the final report (kept here so it survives)
+
+Decisions the author should check:
+
+- Claude and Codex run as the person's own program and login (the T3 Code answer). Codex keeps `unified_exec` on
+  (it ignores opt-outs) and `apply_patch` for some models (no switch); the read-only sandbox is what stops writes.
+  Codex's global `$CODEX_HOME/AGENTS.md` still loads. Organization-managed Claude settings and hooks still run.
+- CV import puts certificates in `education.certifications`, not the `certificates` section. A bare
+  `gitlab.com/x` (no scheme) in a CV gets `https://`; `http://` links are dropped.
+- The "invented facts" code check (new link, email or number refused) runs only in the three text skills
+  (`rewrite-bio`, `tighten-projects`, `fix-seo`). CV import and Ask AI rely on the prompt rules and the diff.
+- The AI score part is kept in memory until the page changes or reloads (no browser storage).
+- `fill-alt-text`: the person types alt text; no provider sends pictures. `fix-accessibility` turns off the
+  moving background and lowers motion.
+- Ask AI "Change the sections" adds a section with that kind's sample content, as "Add a section" does.
+- GitHub README: no animation; bare addresses, `@handle` and `#123` get an invisible U+2060 so GitHub does not
+  link them (not checked on GitHub; copied text holds the joiner).
+- Export: a folder holding only `.git` is refused; folders below `export/` are allowed; a second export gets
+  409; `github-profile/` is in the export's `.gitignore`; a sub-path export leaves `apps/site/out` built for that
+  sub-path; a file the person changed is kept (hash in the marker); refused while an `apps/site/.env*` exists.
+
+Where the build differs from the plan text: no AI alt text (no provider sends pictures); the `certificates`
+section is not filled by CV import; README cards have no animation.
+
+Not checked:
+
+- No real `claude` or `codex` run with a prompt (see the hand check above). No real API key provider call.
+- Export: the "dev server holds the build folder" message (not reproduced on Next 16.4.6), the 10-minute limit, a
+  real build failure, a UNC path seen only after realpath (mapped drive), Linux and macOS folder rules, whether
+  the GitHub web uploader takes `.github`.
+- The README cards on GitHub itself. The alt text list in a browser. A real large or scanned CV.
+- `check:demo-data` skips its deny-list part in worktrees (no `.private-denylist.txt`), so new fixtures are not
+  checked against it. Run it in the main checkout.
+- `cli.test.ts` "the time limit kills it too" reads `.pids` right after a 1.5 s limit; under load the fake has
+  not written it yet (ENOENT). Test race, not product code.
+
 ### Slow tests under load (Wave 4)
 
 With five workers on one machine, these ran out of time and then passed alone. Make them faster or give them
