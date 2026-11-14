@@ -1,7 +1,7 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { OpenSourceContent } from '../../open-source/schema';
 import { fill } from '../../fill';
-import { external, Key, Output } from './tier2-kit';
+import { external, Key, Output, wordsOf } from './tier2-kit';
 
 /** "owner/name" from a repository link. A link that is not a web address shows as it is. */
 const repoPath = (href: string) => (URL.canParse(href) ? new URL(href).pathname.replace(/^\/|\/$/g, '') : '') || href;
@@ -11,13 +11,14 @@ const hue = (language: string) => [...language.toLowerCase()].reduce((n, c) => n
 /** `gh repo list --source`: a table, one repository per row: name, language with a coloured dot, description. */
 export default function TerminalOpenSource({ content, ctx }: VariantProps<OpenSourceContent>) {
   const t = ctx.strings.section;
+  const w = wordsOf(ctx);
   return (
     <Output ctx={ctx} kind="open-source" command="gh repo list --source">
       <div className="term2-list-tight">
         <p className="term2-row term2-repo term2-head" aria-hidden>
-          <Key>NAME</Key>
-          <Key>LANGUAGE</Key>
-          <Key>DESCRIPTION</Key>
+          <Key>{w.t2Name}</Key>
+          <Key>{w.t2Language}</Key>
+          <Key>{w.t2Description}</Key>
         </p>
         <ul className="term2-list-tight">
           {content.items.map((repo, index) => (
@@ -50,7 +51,7 @@ export default function TerminalOpenSource({ content, ctx }: VariantProps<OpenSo
                       aria-label={fill(t.openPageOf, { title: repo.name })}
                       {...external(repo.page)}
                     >
-                      <bdi dir="ltr">docs</bdi>
+                      {w.t2Docs}
                     </a>
                   </>
                 ) : null}

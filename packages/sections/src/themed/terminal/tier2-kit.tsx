@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { SectionKind } from '@portfolioforge/schema';
+import type { Words } from '@portfolioforge/themes/words/terminal';
 import { Head, Screen } from './kit';
 
 /** The section's own id (its heading id without `-title`). */
@@ -47,11 +48,14 @@ export function HashTag({ children }: { children: string }) {
   );
 }
 
-/** A fixed latin key such as `From:` or `pub`, read left to right in every language. */
+/** Terminal's words in the page's language. */
+export const wordsOf = (ctx: SectionContext) => ctx.words as Words;
+
+/** A label such as `From:` or `PRICE:`, in the page's language and direction. */
 export function Key({ children, hidden = false }: { children: string; hidden?: boolean }) {
   return (
-    <bdi dir="ltr" className="term2-key" aria-hidden={hidden || undefined}>
+    <span className="term2-key" aria-hidden={hidden || undefined}>
       {children}
-    </bdi>
+    </span>
   );
 }

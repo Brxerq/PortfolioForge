@@ -226,7 +226,7 @@ html[data-theme='terminal'] .term2-man-entry {
 /* certificates: `pub` and `uid` keys in a fixed column. */
 html[data-theme='terminal'] .term2-key-block {
   display: grid;
-  grid-template-columns: 4ch minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 0 2ch;
 }
 html[data-theme='terminal'] .term2-key {
@@ -241,6 +241,14 @@ html[data-theme='terminal'] .term2-dither {
   filter: grayscale(1) contrast(1.6);
   image-rendering: pixelated;
   mix-blend-mode: luminosity;
+}
+/* Light mode: a printed grey on the paper, not a dark tint, so the picture stays readable. */
+html[data-theme='terminal']:not(.dark) .term2-dither {
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+}
+html[data-theme='terminal']:not(.dark) .term2-thumb {
+  background: var(--background);
 }
 html[data-theme='terminal'] .term2-picture {
   max-width: 48ch;

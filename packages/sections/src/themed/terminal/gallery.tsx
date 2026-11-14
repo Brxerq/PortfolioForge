@@ -6,7 +6,7 @@ import { Output } from './tier2-kit';
 
 export default function TerminalGallery({ content, ctx }: VariantProps<GalleryContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath };
-  const title = ctx.title ?? ctx.strings.sections.gallery ?? 'Gallery';
+  const title = ctx.title ?? ctx.strings.sections.gallery ?? '';
   return (
     <Output ctx={ctx} kind="gallery" command="ls pictures/">
       <GalleryListing

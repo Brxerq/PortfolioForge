@@ -1,6 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { TestimonialsContent } from '../../testimonials/schema';
-import { Key, Output } from './tier2-kit';
+import { Key, Output, wordsOf } from './tier2-kit';
 
 /** `cat reviews/*.txt`: each quote as a mail reply, a `From:` header and `>` quoted lines. All open at once. */
 export default function TerminalTestimonials({ content, ctx }: VariantProps<TestimonialsContent>) {
@@ -11,7 +11,7 @@ export default function TerminalTestimonials({ content, ctx }: VariantProps<Test
           <li key={index} data-pf-item={index} className="term-block">
             <figure>
               <figcaption className="term-dim">
-                <Key>From:</Key> {item.name}
+                <Key>{wordsOf(ctx).t2From}</Key> {item.name}
                 {item.company ? (
                   <>
                     {' '}

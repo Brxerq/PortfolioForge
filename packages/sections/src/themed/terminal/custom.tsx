@@ -5,7 +5,7 @@ import { external, Output, sectionId } from './tier2-kit';
 
 /** `cat <id>.txt`: the text as plain output, the picture dithered, the buttons as `[ label ]` tokens. */
 export default function TerminalCustom({ content, ctx }: VariantProps<CustomContent>) {
-  const title = ctx.title ?? ctx.strings.sections.custom ?? 'More';
+  const title = ctx.title ?? ctx.strings.sections.custom ?? '';
   const paragraphs = content.text
     .split(/\n\s*\n/)
     .map((p) => p.trim())

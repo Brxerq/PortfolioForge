@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { SectionStrings } from '@portfolioforge/themes';
+import type { Words } from '@portfolioforge/themes/words/terminal';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { fill } from '../../fill';
 
@@ -20,8 +21,9 @@ export function ShowcaseResponses({
   items,
   t,
   more,
-  less
-}: ShowcaseContent & { t: SectionStrings; more: string; less: string }) {
+  less,
+  w
+}: ShowcaseContent & { t: SectionStrings; more: string; less: string; w: Words }) {
   const [open, setOpen] = useState(false);
   const visible = open ? items : items.slice(0, MAX);
   return (
@@ -44,31 +46,21 @@ export function ShowcaseResponses({
               </a>
             </p>
             <dl className="term2-headers">
-              <dt>
-                <bdi dir="ltr">name:</bdi>
-              </dt>
+              <dt>{w.t2HeaderName}</dt>
               <dd>
                 <h3 className="term2-name">{item.name}</h3>
               </dd>
-              <dt>
-                <bdi dir="ltr">kind:</bdi>
-              </dt>
-              <dd>
-                <bdi dir="ltr">{item.kind}</bdi>
-              </dd>
+              <dt>{w.t2HeaderKind}</dt>
+              <dd>{item.kind === 'model' ? w.t2KindModel : w.t2KindApp}</dd>
               {item.meta ? (
                 <>
-                  <dt>
-                    <bdi dir="ltr">meta:</bdi>
-                  </dt>
+                  <dt>{w.t2HeaderMeta}</dt>
                   <dd>{item.meta}</dd>
                 </>
               ) : null}
               {item.tags.length ? (
                 <>
-                  <dt>
-                    <bdi dir="ltr">x-tags:</bdi>
-                  </dt>
+                  <dt>{w.t2HeaderTags}</dt>
                   <dd className="term-tags">
                     {item.tags.map((tag) => (
                       <span key={tag} data-slot="tag">

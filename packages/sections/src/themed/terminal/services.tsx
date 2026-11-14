@@ -1,16 +1,17 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ServicesContent } from '../../services/schema';
-import { external, Key, Output } from './tier2-kit';
+import { external, Key, Output, wordsOf } from './tier2-kit';
 
 /** `man services`: a man page. NAME, then DESCRIPTION with each service as a definition: price, then SEE ALSO. */
 export default function TerminalServices({ content, ctx }: VariantProps<ServicesContent>) {
   const t = ctx.strings.section;
-  const title = ctx.title ?? ctx.strings.sections.services ?? 'Services';
+  const w = wordsOf(ctx);
+  const title = ctx.title ?? ctx.strings.sections.services ?? '';
   return (
     <Output ctx={ctx} kind="services" command="man services">
       <div aria-hidden>
         <p className="term2-man-h">
-          <Key>NAME</Key>
+          <Key>{w.t2Name}</Key>
         </p>
         <p className="term2-man-body">
           <bdi dir="ltr">services</bdi> — {title}
@@ -18,7 +19,7 @@ export default function TerminalServices({ content, ctx }: VariantProps<Services
       </div>
       <div className="term2-list-tight">
         <p className="term2-man-h" aria-hidden>
-          <Key>DESCRIPTION</Key>
+          <Key>{w.t2Description}</Key>
         </p>
         <ul className="term2-list">
           {content.items.map((service, index) => (
@@ -27,13 +28,12 @@ export default function TerminalServices({ content, ctx }: VariantProps<Services
               <p className="term2-man-body">{service.description}</p>
               {service.price ? (
                 <p className="term2-man-body">
-                  <Key hidden>PRICE:</Key> <span className="sr-only">{t.price}</span>
-                  {service.price}
+                  <Key>{w.t2Price}</Key> {service.price}
                 </p>
               ) : null}
               {service.link ? (
                 <p className="term2-man-body">
-                  <Key hidden>SEE ALSO:</Key>{' '}
+                  <Key>{w.t2SeeAlso}</Key>{' '}
                   <a href={service.link} {...external(service.link)}>
                     {service.title}
                     <span aria-hidden>(7)</span>

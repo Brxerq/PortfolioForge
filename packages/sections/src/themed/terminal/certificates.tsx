@@ -1,17 +1,18 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { CertificatesContent } from '../../certificates/schema';
 import { fill } from '../../fill';
-import { external, Key, Output } from './tier2-kit';
+import { external, Key, Output, wordsOf } from './tier2-kit';
 
 /** `gpg --list-keys certs`: each certificate as a key: `pub issuer date`, then `uid name`, and `[verify]`. No logos. */
 export default function TerminalCertificates({ content, ctx }: VariantProps<CertificatesContent>) {
   const t = ctx.strings.section;
+  const w = wordsOf(ctx);
   return (
     <Output ctx={ctx} kind="certificates" command="gpg --list-keys certs">
       <ul className="term2-list">
         {content.items.map((cert, index) => (
           <li key={index} data-pf-item={index} className="term-block term2-key-block">
-            <Key hidden>pub</Key>
+            <Key hidden>{w.t2Issuer}</Key>
             <p>
               {cert.issuer}
               {cert.date ? (
@@ -23,7 +24,7 @@ export default function TerminalCertificates({ content, ctx }: VariantProps<Cert
                 </>
               ) : null}
             </p>
-            <Key hidden>uid</Key>
+            <Key hidden>{w.t2Holder}</Key>
             <h3 className="term2-name">
               {cert.name}
               {cert.link ? (
@@ -35,7 +36,7 @@ export default function TerminalCertificates({ content, ctx }: VariantProps<Cert
                     aria-label={fill(t.openPageOf, { title: cert.name })}
                     {...external(cert.link)}
                   >
-                    <bdi dir="ltr">verify</bdi>
+                    {w.t2Verify}
                   </a>
                 </>
               ) : null}

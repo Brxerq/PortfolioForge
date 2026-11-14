@@ -90,6 +90,23 @@ describe('Terminal Tier 2 layouts', () => {
     expect(section).toMatch(/<bdi dir="ltr" class="term-cmd" aria-hidden="true"><b>\$<\/b>/);
     // The heading is the kind's name in the page's language (the page's <html dir> comes from the app's root).
     expect(section).toMatch(/id="x-title"[^]*[؀-ۿ]/);
+    // Labels and month names come in the page's language; only commands stay as typed.
+    const visible = section.replace(/<bdi dir="ltr" class="term-cmd"[^]*?<\/bdi>/g, '');
+    for (const label of [
+      'From:',
+      'remote:',
+      'NAME',
+      'LANGUAGE',
+      'DESCRIPTION',
+      'PRICE:',
+      'SEE ALSO:',
+      'verify',
+      'docs',
+      'kind:',
+      'Jan',
+      'Feb'
+    ])
+      expect(visible, label).not.toContain(label);
     // No physical-side Tailwind classes: logical ones only.
     expect(section).not.toMatch(/class="[^"]*\b(ml|mr|pl|pr|left|right|text-left|text-right|border-l|border-r)-/);
   });
