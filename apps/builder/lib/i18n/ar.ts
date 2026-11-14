@@ -352,7 +352,22 @@ export const ar: Messages = {
     writing: 'كتابة',
     x: 'X',
     y: 'Y',
-    zoom: 'التكبير'
+    zoom: 'التكبير',
+    themeOptions: 'خيارات السمة',
+    terminal: 'الطرفية',
+    forge: 'منتصف الليل',
+    paper: 'ورق',
+    studio: 'استوديو',
+    prompt: 'موجّه الأوامر',
+    cursor: 'المؤشر',
+    spotlight: 'الضوء المسلط',
+    sparks: 'الشرر',
+    nameplate: 'لوحة الاسم',
+    columns: 'الأعمدة',
+    dropCap: 'حرف استهلالي',
+    rule: 'الخطوط الفاصلة',
+    tiles: 'ألوان المربعات',
+    marquee: 'شريط المهارات المتحرك'
   },
   hints: {
     link: 'https://…، mailto:…، tel:… أو #section',

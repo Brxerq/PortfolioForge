@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 14
+      "const": 15
     },
     "profile": {
       "type": "object",
@@ -474,6 +474,104 @@
               "studio"
             ]
           }
+        },
+        "themeOptions": {
+          "type": "object",
+          "properties": {
+            "terminal": {
+              "type": "object",
+              "properties": {
+                "prompt": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9._-]{1,24}@[a-z0-9._-]{1,24}$"
+                },
+                "cursor": {
+                  "type": "string",
+                  "enum": [
+                    "block",
+                    "bar",
+                    "underline"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "forge": {
+              "type": "object",
+              "properties": {
+                "spotlight": {
+                  "type": "string",
+                  "enum": [
+                    "soft",
+                    "strong",
+                    "off"
+                  ]
+                },
+                "sparks": {
+                  "type": "string",
+                  "enum": [
+                    "some",
+                    "many",
+                    "none"
+                  ]
+                },
+                "nameplate": {
+                  "type": "string",
+                  "enum": [
+                    "pixel",
+                    "outline",
+                    "embossed",
+                    "plain"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "paper": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "string",
+                  "enum": [
+                    "two",
+                    "one",
+                    "three"
+                  ]
+                },
+                "dropCap": {
+                  "type": "boolean"
+                },
+                "rule": {
+                  "type": "string",
+                  "enum": [
+                    "hair",
+                    "medium",
+                    "heavy"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "studio": {
+              "type": "object",
+              "properties": {
+                "tiles": {
+                  "type": "string",
+                  "enum": [
+                    "four",
+                    "three",
+                    "five",
+                    "six"
+                  ]
+                },
+                "marquee": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [

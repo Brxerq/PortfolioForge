@@ -354,7 +354,22 @@ export const fr: Messages = {
     writing: 'Écriture',
     x: 'X',
     y: 'Y',
-    zoom: 'Zoom'
+    zoom: 'Zoom',
+    themeOptions: 'Options du thème',
+    terminal: 'Terminal',
+    forge: 'Minuit',
+    paper: 'Papier',
+    studio: 'Studio',
+    prompt: 'Invite',
+    cursor: 'Curseur',
+    spotlight: 'Projecteur',
+    sparks: 'Étincelles',
+    nameplate: 'Plaque du nom',
+    columns: 'Colonnes',
+    dropCap: 'Lettrine',
+    rule: 'Filets',
+    tiles: 'Couleurs des tuiles',
+    marquee: 'Bandeau de compétences défilant'
   },
   hints: {
     link: 'https://…, mailto:…, tel:… ou #section',

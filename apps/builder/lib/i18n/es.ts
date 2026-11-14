@@ -355,7 +355,22 @@ export const es: Messages = {
     writing: 'Escritura',
     x: 'X',
     y: 'Y',
-    zoom: 'Zoom'
+    zoom: 'Zoom',
+    themeOptions: 'Opciones del tema',
+    terminal: 'Terminal',
+    forge: 'Medianoche',
+    paper: 'Papel',
+    studio: 'Estudio',
+    prompt: 'Prompt',
+    cursor: 'Cursor',
+    spotlight: 'Foco',
+    sparks: 'Chispas',
+    nameplate: 'Placa del nombre',
+    columns: 'Columnas',
+    dropCap: 'Letra capital',
+    rule: 'Filetes',
+    tiles: 'Colores de las fichas',
+    marquee: 'Franja de habilidades en movimiento'
   },
   hints: {
     link: 'https://…, mailto:…, tel:… o #seccion',

@@ -354,7 +354,22 @@ export const ur: Messages = {
     writing: 'تحریر',
     x: 'X',
     y: 'Y',
-    zoom: 'زوم'
+    zoom: 'زوم',
+    themeOptions: 'تھیم کے اختیارات',
+    terminal: 'ٹرمینل',
+    forge: 'مڈنائٹ',
+    paper: 'پیپر',
+    studio: 'اسٹوڈیو',
+    prompt: 'پرامپٹ',
+    cursor: 'کرسر',
+    spotlight: 'اسپاٹ لائٹ',
+    sparks: 'چنگاریاں',
+    nameplate: 'نام کی تختی',
+    columns: 'کالم',
+    dropCap: 'بڑا پہلا حرف',
+    rule: 'لکیریں',
+    tiles: 'ٹائل کے رنگ',
+    marquee: 'چلتی مہارتوں کی پٹی'
   },
   hints: {
     link: 'https://…، mailto:…، tel:… یا #section',

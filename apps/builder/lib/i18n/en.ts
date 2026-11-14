@@ -358,7 +358,22 @@ export const en = {
     writing: 'Writing',
     x: 'X',
     y: 'Y',
-    zoom: 'Zoom'
+    zoom: 'Zoom',
+    themeOptions: 'Theme options',
+    terminal: 'Terminal',
+    forge: 'Midnight',
+    paper: 'Paper',
+    studio: 'Studio',
+    prompt: 'Prompt',
+    cursor: 'Cursor',
+    spotlight: 'Spotlight',
+    sparks: 'Sparks',
+    nameplate: 'Name plate',
+    columns: 'Columns',
+    dropCap: 'Drop cap',
+    rule: 'Rules',
+    tiles: 'Tile colours',
+    marquee: 'Moving skills strip'
   } as Record<string, string>,
   /** Input formats under form fields (lib/labels.ts `hintFor`). */
   hints: {

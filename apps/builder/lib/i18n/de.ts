@@ -355,7 +355,22 @@ export const de: Messages = {
     writing: 'Schreiben',
     x: 'X',
     y: 'Y',
-    zoom: 'Zoom'
+    zoom: 'Zoom',
+    themeOptions: 'Theme-Optionen',
+    terminal: 'Terminal',
+    forge: 'Mitternacht',
+    paper: 'Papier',
+    studio: 'Studio',
+    prompt: 'Eingabeaufforderung',
+    cursor: 'Cursor',
+    spotlight: 'Spotlight',
+    sparks: 'Funken',
+    nameplate: 'Namensschild',
+    columns: 'Spalten',
+    dropCap: 'Initiale',
+    rule: 'Linien',
+    tiles: 'Kachelfarben',
+    marquee: 'Laufband der Fähigkeiten'
   },
   hints: {
     link: 'https://…, mailto:…, tel:… oder #abschnitt',

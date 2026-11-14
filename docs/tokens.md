@@ -79,6 +79,8 @@ Swappable parts (`look.style`, schema v3) add one attribute each: `data-avatar`,
 
 With mode `system`, no `data-mode` is set and a `prefers-color-scheme` media query picks the dark values, so it works without JavaScript.
 
+Each theme's own choices (`look.themeOptions`, schema v15) add one attribute each, for the page's theme only: `data-opt-<key>` in kebab case, for example `data-opt-cursor`, `data-opt-drop-cap`, `data-opt-sparks`. Every key of that theme is always set, defaults filled in (`THEME_OPTION_DEFAULTS` and `themeOptionValues` in `packages/schema/src/config.ts`), so theme CSS keys on them like on the parts: `html[data-theme='paper'][data-opt-rule='heavy'] ...`. Classic has no own choices and gets none. Components read the same values: a layout with `themeOptionValues(tokens.themeOptions, '<id>')`, a shell with `themeOptionValues(props.themeOptions, '<id>')`.
+
 `look.visitorThemes` (schema v11) lets a visitor switch to other built themes. Then `<html>` also carries `data-visitor-looks`: a JSON map from theme id to that theme's attributes (enums and palette ids only), the page's own theme first. The token CSS gains, for each other theme, its shape and contract colours under `:root[data-theme='<id>']` (its defaults and first palette) and its palettes' rules. The switch (`packages/themes/src/classic/theme-switch.tsx`) sets the attributes of the picked theme, and `VisitorShell` (`packages/themes/src/visitor-shell.tsx`) draws that theme's shell around the same sections. The pick is saved as `pf-theme`. Own colours stay on the page's own theme; `look.colors` part colours are checked against the palettes of every offered theme. A page without the list has none of this.
 
 ## The only two inline blocks

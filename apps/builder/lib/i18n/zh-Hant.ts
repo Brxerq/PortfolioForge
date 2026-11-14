@@ -352,7 +352,22 @@ export const zhHant: Messages = {
     writing: '文章',
     x: 'X',
     y: 'Y',
-    zoom: '縮放'
+    zoom: '縮放',
+    themeOptions: '主題選項',
+    terminal: '終端',
+    forge: '午夜',
+    paper: '紙張',
+    studio: '工作室',
+    prompt: '提示符',
+    cursor: '游標',
+    spotlight: '聚光燈',
+    sparks: '火花',
+    nameplate: '名牌',
+    columns: '欄數',
+    dropCap: '首字放大',
+    rule: '分隔線',
+    tiles: '色塊顏色',
+    marquee: '滾動技能條'
   },
   hints: {
     link: 'https://…、mailto:…、tel:… 或 #section',

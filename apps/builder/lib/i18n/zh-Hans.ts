@@ -352,7 +352,22 @@ export const zhHans: Messages = {
     writing: '文章',
     x: 'X',
     y: 'Y',
-    zoom: '缩放'
+    zoom: '缩放',
+    themeOptions: '主题选项',
+    terminal: '终端',
+    forge: '午夜',
+    paper: '纸张',
+    studio: '工作室',
+    prompt: '提示符',
+    cursor: '光标',
+    spotlight: '聚光灯',
+    sparks: '火花',
+    nameplate: '名牌',
+    columns: '栏数',
+    dropCap: '首字下沉',
+    rule: '分隔线',
+    tiles: '色块颜色',
+    marquee: '滚动技能条'
   } as Record<string, string>,
   hints: {
     link: 'https://…、mailto:…、tel:… 或 #版块',

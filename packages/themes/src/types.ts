@@ -1,6 +1,6 @@
 import type { ShellStrings } from './shell-strings';
 import type { ComponentType, ReactNode } from 'react';
-import type { Chrome, Decor, Look, Profile, SectionKind, ThemeId } from '@portfolioforge/schema';
+import type { Chrome, Decor, Look, Profile, SectionKind, ThemeId, ThemeOptions } from '@portfolioforge/schema';
 
 /** The colour half of the token contract (docs/tokens.md). Names are the CSS variables without `--`. */
 export const COLOR_TOKENS = [
@@ -66,5 +66,10 @@ export type ShellProps = {
   dock: boolean;
   /** The fixed text in the site's language (site.language). */
   strings: ShellStrings;
+  /**
+   * Every theme's own choices (look.themeOptions), when the person set any. Read yours with
+   * `themeOptionValues(themeOptions, '<id>')` from the schema: it fills the defaults.
+   */
+  themeOptions?: ThemeOptions;
   children: ReactNode;
 };

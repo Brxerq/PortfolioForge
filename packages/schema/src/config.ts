@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -140,6 +140,60 @@ export const LookColors = z.strictObject({
   title: HexColor.optional()
 });
 
+/**
+ * Each theme's own choices (schema version 15). A theme reads only its own key and ignores the others, so a
+ * visitor's switch (look.visitorThemes) keeps every theme's choices. Each list starts with its default.
+ */
+export const ThemeOptions = z.strictObject({
+  terminal: z
+    .strictObject({
+      /** The prompt in the nav line. Lowercase latin, never translated. Default guest@portfolio. */
+      prompt: z
+        .string()
+        .regex(/^[a-z0-9._-]{1,24}@[a-z0-9._-]{1,24}$/)
+        .optional(),
+      cursor: z.enum(['block', 'bar', 'underline']).optional()
+    })
+    .optional(),
+  forge: z
+    .strictObject({
+      spotlight: z.enum(['soft', 'strong', 'off']).optional(),
+      sparks: z.enum(['some', 'many', 'none']).optional(),
+      nameplate: z.enum(['pixel', 'outline', 'embossed', 'plain']).optional()
+    })
+    .optional(),
+  paper: z
+    .strictObject({
+      columns: z.enum(['two', 'one', 'three']).optional(),
+      dropCap: z.boolean().optional(),
+      rule: z.enum(['hair', 'medium', 'heavy']).optional()
+    })
+    .optional(),
+  studio: z
+    .strictObject({
+      /** How many of the palette's 6 tile colours the board uses. */
+      tiles: z.enum(['four', 'three', 'five', 'six']).optional(),
+      marquee: z.boolean().optional()
+    })
+    .optional()
+});
+export type ThemeOptions = z.infer<typeof ThemeOptions>;
+type OptionTheme = keyof ThemeOptions;
+
+/** What each theme option is when left out: an enum's first choice, and these for the text and on/off ones. */
+export const THEME_OPTION_DEFAULTS = {
+  terminal: { prompt: 'guest@portfolio', cursor: 'block' },
+  forge: { spotlight: 'soft', sparks: 'some', nameplate: 'pixel' },
+  paper: { columns: 'two', dropCap: true, rule: 'hair' },
+  studio: { tiles: 'four', marquee: true }
+} as const satisfies { [T in OptionTheme]-?: Required<NonNullable<ThemeOptions[T]>> };
+
+/** A theme's own choices with every default filled in; empty for a theme without any (Classic). */
+export function themeOptionValues(options: ThemeOptions | undefined, theme: string): Record<string, string | boolean> {
+  if (!Object.hasOwn(THEME_OPTION_DEFAULTS, theme)) return {};
+  return { ...THEME_OPTION_DEFAULTS[theme as OptionTheme], ...options?.[theme as OptionTheme] };
+}
+
 export const Look = z.strictObject({
   theme: ThemeId,
   mode: z.enum(['light', 'dark', 'system']),
@@ -155,7 +209,9 @@ export const Look = z.strictObject({
    * Other built themes a visitor may switch to with a button on the page. Added in schema version 11. Each shows
    * with its own defaults, first palette and first font pair; `theme` stays the one the page opens with.
    */
-  visitorThemes: z.array(ThemeId).max(3).optional()
+  visitorThemes: z.array(ThemeId).max(3).optional(),
+  /** Each theme's own choices (schema version 15). */
+  themeOptions: ThemeOptions.optional()
 });
 
 export const Decor = z.strictObject({

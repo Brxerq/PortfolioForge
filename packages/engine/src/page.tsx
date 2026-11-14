@@ -256,7 +256,8 @@ function Body({
         title: titleOf(prepared),
         kind: prepared.instance.kind
       })),
-      strings: strings.shell
+      strings: strings.shell,
+      ...(config.look.themeOptions && { themeOptions: config.look.themeOptions })
     };
     const chrome = (c: PortfolioConfig) => ({
       rails: c.decor.frame.variant === 'rails',

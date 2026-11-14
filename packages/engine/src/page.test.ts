@@ -182,6 +182,25 @@ describe('htmlAttributes', () => {
     expect(attrs['data-avatar']).toBe('circle');
     expect(attrs['data-button-hover']).toBe('sheen');
   });
+
+  it("sets the page theme's own choices (look.themeOptions) as data-opt-*, defaults filled in", () => {
+    const c = visitorConfig(demoConfig, themes.forge!);
+    c.look.themeOptions = { forge: { sparks: 'many' }, terminal: { cursor: 'bar' } };
+    const attrs = htmlAttributes(c) as Record<string, string>;
+    expect(attrs).toMatchObject({
+      'data-opt-sparks': 'many',
+      'data-opt-spotlight': 'soft',
+      'data-opt-nameplate': 'pixel'
+    });
+    // Another theme's keys stay off <html> until a visitor switches to it.
+    expect(attrs).not.toHaveProperty('data-opt-cursor');
+    const looks = JSON.parse(
+      htmlAttributes({ ...c, look: { ...c.look, visitorThemes: ['terminal'] } })['data-visitor-looks']!
+    ) as Record<string, Record<string, string>>;
+    expect(looks.terminal).toMatchObject({ 'data-opt-cursor': 'bar', 'data-opt-prompt': 'guest@portfolio' });
+    // Classic has no own choices, so its <html> is unchanged.
+    expect(Object.keys(htmlAttributes(demoConfig)).some((k) => k.startsWith('data-opt-'))).toBe(false);
+  });
 });
 
 describe('look.style.modeSwitch on <html>', () => {
