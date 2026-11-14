@@ -6,8 +6,11 @@ import type { Store } from '../../lib/store';
 // The builder's slots: places where a workstream adds a component with one line in a registry file here,
 // without editing builder.tsx. Each registry is a list; the builder draws it in order.
 
-/** What every slot component gets: the config as it is now, its problems, and the store to change it. */
-export type SlotProps = { config: PortfolioConfig; issues: Issue[]; store: Store };
+/**
+ * What every slot component gets: the config as it is now, its problems, the store to change it, and `go`, which
+ * opens the step that holds a config path (`sections[2].content.items[0].link`) and focuses its field.
+ */
+export type SlotProps = { config: PortfolioConfig; issues: Issue[]; store: Store; go: (path: string) => void };
 
 /** A step in the rail, above the section list. Its component fills the editor pane. */
 export type RailStep = { id: string; label: string; icon: LucideIcon; Component: ComponentType<SlotProps> };

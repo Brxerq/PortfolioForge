@@ -48,10 +48,11 @@
   text-align: start;
   color: var(--fg);
   background: none;
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-md);
+  border: 0;
 }
 button.pf-score-item {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 button.pf-score-item:hover {

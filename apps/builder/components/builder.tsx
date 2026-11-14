@@ -27,6 +27,7 @@ import { loadFromSite, saveToSite } from '../lib/site-api';
 import { useBuilder, type SaveState, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
+import { focusAt, stepFor } from '../lib/score/go';
 import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
 import { AiEdit } from './ai-edit';
@@ -127,7 +128,21 @@ export function Builder() {
   const [aiFor, setAiFor] = useState<AiFor | null>(null);
   const [barAction, setBarAction] = useState<string | null>(null);
   const BarDialog = BAR_ACTIONS.find((a) => a.id === barAction)?.Dialog;
-  const slot = { config, issues: snap.issues, store };
+  // A jump from a slot (a Score suggestion): open the step that holds the path, then focus its field.
+  const [goal, setGoal] = useState<string | null>(null);
+  const go = (path: string) => {
+    const to = stepFor(config, path);
+    if (!to) return;
+    select(to.at);
+    setGoal(path);
+  };
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.pf-inspector');
+    if (goal === null || !root) return;
+    focusAt(root, config, goal);
+    setGoal(null);
+  }, [goal, selection, config]);
+  const slot = { config, issues: snap.issues, store, go };
   const pickedSection = picked?.id ? config.sections.find((s) => s.id === picked.id) : undefined;
   const pickedName =
     picked && (pickedSection || !picked.id)
