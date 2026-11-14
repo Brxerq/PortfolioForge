@@ -77,6 +77,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(axe.violations).toEqual([]);
     await proposal.getByRole('button', { name: 'Accept' }).click();
     await expect(editor.getByText('Translated. Undo (Ctrl+Z) takes it back.')).toBeVisible();
+    await showPane(page, isMobile, 'Preview');
     const html = preview(page).locator('html');
     await expect(html).toHaveAttribute('lang', 'es');
     await expect(html).toHaveAttribute('dir', 'ltr');
@@ -93,6 +94,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('translate to Arabic: the site reads right to left', async ({ page, isMobile }) => {
   const { proposal } = await translate(page, isMobile, 'ar', words({ 'Live sites': 'مواقع حية' }));
   await proposal.getByRole('button', { name: 'Accept' }).click();
+  await showPane(page, isMobile, 'Preview');
   const html = preview(page).locator('html');
   await expect(html).toHaveAttribute('lang', 'ar');
   await expect(html).toHaveAttribute('dir', 'rtl');

@@ -10,7 +10,8 @@ export const noSavedSite = (page: Page) =>
     route.request().method() === 'GET' ? route.fulfill({ status: 404, json: { error: 'none' } }) : route.continue()
   );
 
-export const preview = (page: Page) => page.frameLocator('iframe[title="Preview of your portfolio"]');
+// By class, not title: the title follows the builder language.
+export const preview = (page: Page) => page.frameLocator('iframe.pf-frame');
 
 /** Skips the welcome wizard, however many steps it has. */
 export async function closeWizard(page: Page) {
