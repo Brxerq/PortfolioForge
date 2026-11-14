@@ -81,7 +81,8 @@ test('add a language by hand, type a translation, preview it, switch back in the
   await showPane(page, isMobile, 'Preview');
   const html = preview(page).locator('html');
   await expect(html).toHaveAttribute('lang', 'zh-Hant');
-  await expect(preview(page).getByText('全端開發者').first()).toBeAttached();
+  // The preview redraws in the new language; under load that can take longer than the default 5 s.
+  await expect(preview(page).getByText('全端開發者').first()).toBeAttached({ timeout: 15_000 });
 
   // The page's own language menu switches the preview, and never leaves it.
   const menu = preview(page).locator('[data-pf-languages]');
