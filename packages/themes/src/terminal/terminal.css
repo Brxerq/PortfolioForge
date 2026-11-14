@@ -397,7 +397,7 @@ html[data-theme='terminal']:not(.dark) .term-status {
   background: var(--foreground);
   color: var(--background);
 }
-html[data-theme='terminal']:not(.dark) .term-status-id {
+html[data-theme='terminal']:not(.dark) :is(.term-status-id, .term-status .term-token) {
   color: var(--background);
 }
 
