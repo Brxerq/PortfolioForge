@@ -34,7 +34,9 @@ describe('propose', () => {
     await propose({ config: demoConfig, scope: 'section', target, instruction: 'Add React to Languages', ask: sent });
     const request: AskRequest = sent.mock.calls[0]![0];
     expect(request.system).toMatch(/Never invent facts/);
-    expect(request.user).toContain('"maxLength":40');
+    expect(request.user).toContain('- items[].name: text, 1-40 characters');
+    // The JSON Schema goes once, as `schema`; providers without a schema mode add it to the prompt themselves.
+    expect(request.user).not.toContain('JSON Schema');
     expect(request.user).toContain(JSON.stringify(skillsSection.content));
     expect(request.user).toContain('Instruction:\nAdd React to Languages');
     expect(request.user).not.toContain(demoConfig.profile.email);

@@ -19,7 +19,7 @@ export function anthropicRequest(req: AskRequest, model: string, key: string): {
     max_tokens: MAX_TOKENS,
     system: req.system,
     messages: [{ role: 'user', content: req.user }],
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: outputSchema(req.schema, false) } }
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: outputSchema(req.schema, false) } }
   };
   return { url: `${API}/messages`, init: { method: 'POST', headers: headers(key), body: JSON.stringify(body) } };
 }

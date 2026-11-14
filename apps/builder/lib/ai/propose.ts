@@ -1,9 +1,12 @@
 import type { z } from 'zod';
 import type { Issue, PortfolioConfig } from '@portfolioforge/schema';
+import { registry } from '@portfolioforge/sections';
 import { check } from '../check';
 import { toJson } from '../json-schema';
 import { dropNulls } from './schema';
 import { scopes, type Scope, type ScopeId, type Target } from './scopes';
+import { fieldList, pictureChoices } from './fields';
+import { listKey } from './scopes/section';
 import type { Skill } from './skills/types';
 import { fence, INSTRUCTION_MAX, RULES, type Ask } from './types';
 
@@ -53,9 +56,15 @@ export function proposalFrom(base: PortfolioConfig, proposed: PortfolioConfig, s
   return issue ? refused(issue) : { ok: true, proposal: { base, proposed, scope } };
 }
 
+/** At most this many problems go back to the model, and into the message the person sees. */
+const ISSUES_MAX = 8;
+const list = (issues: string[]) => issues.slice(0, ISSUES_MAX).join('; ');
+
 /**
  * Asks for a value that fits `schema` and turns it into a proposal with `apply`. The reply is checked with
- * the zod schema, then the whole config with `check`. `user` is what is sent (the data and the instruction).
+ * the zod schema, then the whole config with `check`. A reply that fails either goes back once with its problems,
+ * for a fixed one; a second failure is refused with every problem. `user` is what is sent (the data and the
+ * instruction); the JSON Schema goes along as `schema` (providers without a schema mode put it in the prompt).
  */
 export async function proposeValue<T>(input: {
   config: PortfolioConfig;
@@ -69,44 +78,122 @@ export async function proposeValue<T>(input: {
 }): Promise<Proposed> {
   const { config, schema } = input;
   const json = toJson(schema);
-  const r = await input.ask(
-    { system: input.system, user: `JSON Schema of the reply:\n${JSON.stringify(json)}\n\n${input.user}`, schema: json },
-    input.signal
-  );
-  if (!r.ok) return { ok: false, message: r.message, cancelled: r.cancelled };
-  const parsed = schema.safeParse(dropNulls(r.value));
-  if (!parsed.success) {
-    const first = parsed.error.issues[0]!;
-    return fail(`The AI reply does not fit: ${first.path.join('.') || 'reply'}: ${first.message}`);
+  let user = input.user;
+  for (let attempt = 0; ; attempt++) {
+    const r = await input.ask({ system: input.system, user, schema: json }, input.signal);
+    if (!r.ok) return { ok: false, message: r.message, cancelled: r.cancelled };
+    const parsed = schema.safeParse(dropNulls(r.value));
+    let issues: string[];
+    let fit = false;
+    if (parsed.success) {
+      const proposed = input.apply(config, parsed.data);
+      const found = newIssues(config, proposed);
+      if (!found.length) return { ok: true, proposal: { base: config, proposed, scope: input.scope } };
+      issues = found.map((i) => `${i.path}: ${i.message}`);
+      fit = true;
+    } else issues = parsed.error.issues.map((i) => `${i.path.join('.') || 'reply'}: ${i.message}`);
+    // Plain words first; the paths say where. The second failure is what the person sees.
+    if (attempt === 1 || input.signal?.aborted)
+      return fail(
+        `${fit ? 'This reply cannot be used.' : 'The AI reply does not fit:'} ${list(issues)}. It was sent back once to be fixed.`
+      );
+    user = `${input.user}
+
+Your last reply:
+${fence('content', JSON.stringify(r.value ?? null))}
+
+It cannot be used:
+${issues
+  .slice(0, ISSUES_MAX)
+  .map((i) => `- ${i}`)
+  .join('\n')}
+Send the whole value again with these problems fixed. Change nothing else.`;
   }
-  return proposalFrom(config, input.apply(config, parsed.data), input.scope);
 }
 
-/** "Ask AI" on one scope: sends that scope's value and the instruction, and proposes the new value. */
+/** What a scope's request is told besides the value: the person and the page, read-only. Never the email. */
+function context(config: PortfolioConfig, scope: ScopeId) {
+  const { name, headline, bio } = config.profile;
+  return {
+    ...(scope !== 'profile' && { name, headline, bio }),
+    theme: config.look.theme,
+    sections: config.sections.map((s) => ({ id: s.id, kind: s.kind, ...(s.title && { title: s.title }) }))
+  };
+}
+
+/** The target with `itemId` when the picked list item has an id, so Accept finds it after a reorder. */
+function pin(config: PortfolioConfig, target: Target): Target {
+  if (target.item === undefined || target.itemId) return target;
+  const s = config.sections.find((x) => x.id === target.sectionId);
+  const def = s && registry[s.kind as keyof typeof registry];
+  const key = def?.schema && listKey(def.schema);
+  const item = key && ((s!.content as Record<string, unknown[]>)[key] ?? [])[target.item];
+  const id = isObject(item) && typeof item.id === 'string' ? item.id : undefined;
+  return id ? { ...target, itemId: id } : target;
+}
+
+/**
+ * "Edit with AI" on one scope: sends that scope's value, its fields with their limits and choices, what the part
+ * is for, read-only context and the instruction, and proposes the new value. With `followUp`, the last proposal
+ * and the person's feedback on it go along too.
+ */
 export async function propose(input: {
   config: PortfolioConfig;
   scope: ScopeId;
   target?: Target;
   instruction: string;
+  followUp?: { previous: unknown; feedback: string };
   ask: Ask;
   signal?: AbortSignal;
 }): Promise<Proposed> {
-  const { config, target = {} } = input;
+  const { config } = input;
+  const target = pin(config, input.target ?? {});
   const scope: Scope = scopes[input.scope];
   const schema = scope.schema(config, target);
   if (!schema) return fail('This part is no longer on the page.');
   const instruction = input.instruction.trim();
   if (!instruction) return fail('Say what to change first');
-  if (instruction.length > INSTRUCTION_MAX) return fail(`The instruction is longer than ${INSTRUCTION_MAX} characters`);
+  const feedback = input.followUp?.feedback.trim() ?? '';
+  for (const text of [instruction, feedback])
+    if (text.length > INSTRUCTION_MAX) return fail(`The instruction is longer than ${INSTRUCTION_MAX} characters`);
+  if (input.followUp && !feedback) return fail('Say what to change first');
+  const json = toJson(schema);
   const part = target.part ? `\n\nThe person clicked this part of it: ${target.part}.` : '';
+  const choices = pictureChoices(json, config);
+  const follow = input.followUp
+    ? `
+
+Your last proposal:
+${fence('content', JSON.stringify(input.followUp.previous))}
+
+The person's feedback on it:
+${feedback}
+Return the whole value again: your last proposal with the feedback applied.`
+    : '';
   return proposeValue({
     config,
     schema,
     system: `You edit ${scope.label} of a person's portfolio page.
-You get its content as JSON and the person's instruction. Return the whole new content.
-Change only what the instruction asks for. Keep everything else exactly as it is, including ids and pictures ("asset").
+${scope.guide?.(config, target) ?? ''}
+You get its fields with their limits and allowed values, read-only context about the person and the page, its current value as JSON and the person's instruction. Return the whole new value.
+Change only what the instruction asks for. Keep everything else exactly as it is, including ids and pictures ("asset"). Do not change the context: it is there to read.
 ${RULES}`,
-    user: `Content:\n${fence('content', JSON.stringify(scope.read(config, target)))}\n\nInstruction:\n${instruction}${part}`,
+    user: `Fields:
+${fieldList(json)}${
+      choices &&
+      `
+
+${choices}`
+    }
+
+Context (read-only):
+${fence('content', JSON.stringify(context(config, input.scope)))}
+
+Current value:
+${fence('content', JSON.stringify(scope.read(config, target)))}
+
+Instruction:
+${instruction}${part}${follow}`,
     apply: (c, value) => scope.write(c, target, value),
     ask: input.ask,
     signal: input.signal,
