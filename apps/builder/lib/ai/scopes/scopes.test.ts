@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { demoConfig } from '@portfolioforge/demo-data';
+import { registry } from '@portfolioforge/sections';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { edit, start, undo, type History } from '../../history';
 import { toJson, type Json } from '../../json-schema';
@@ -196,4 +198,82 @@ describe('the page scope', () => {
     expect(r.ok && r.config.sections.find((s) => s.id === skills.id)!.content).toEqual({ items: [] });
     expect(r.ok && ids(r.config)).toEqual(ids(demoConfig).reverse());
   });
+
+  // What the person did to the section list while the request ran; the AI's change is applied on top, by id.
+  const page = (c: PortfolioConfig, sections: PortfolioConfig['sections']) => ({ ...c, sections });
+  const [first, second] = demoConfig.sections;
+
+  it('the AI removes one while the person reorders: both stay', async () => {
+    const p = await run(items.filter((i) => i.id !== skills.id));
+    const r = rebase(p, page(demoConfig, [...demoConfig.sections].reverse()));
+    expect(r.ok && ids(r.config)).toEqual(
+      ids(demoConfig)
+        .reverse()
+        .filter((id) => id !== skills.id)
+    );
+  });
+
+  it('the AI reorders while the person adds or hides one: both stay', async () => {
+    const p = await run([...items].reverse());
+    const extra = { ...skills, id: 'skills-2' };
+    const added = rebase(p, page(demoConfig, [...demoConfig.sections, extra]));
+    // The added one goes in after the section it followed: the last one, which the AI moved to the top.
+    const [top, ...rest] = ids(demoConfig).reverse();
+    expect(added.ok && ids(added.config)).toEqual([top, 'skills-2', ...rest]);
+    const hidden = page(
+      demoConfig,
+      demoConfig.sections.map((s) => (s.id === first!.id ? { ...s, enabled: false } : s))
+    );
+    const r = rebase(p, hidden);
+    expect(r.ok && ids(r.config)).toEqual(ids(demoConfig).reverse());
+    expect(r.ok && r.config.sections.find((s) => s.id === first!.id)!.enabled).toBe(false);
+  });
+
+  it('the AI hides one the person removed: a conflict, and Accept leaves the store as it was', async () => {
+    const p = await run(items.map((i) => (i.id === second!.id ? { ...i, enabled: false } : i)));
+    const current = page(
+      demoConfig,
+      demoConfig.sections.filter((s) => s.id !== second!.id)
+    );
+    expect(rebase(p, current)).toMatchObject({ ok: false, message: expect.stringMatching(/changed here/) });
+    const s = store(current);
+    expect(accept(p, s.change)).toMatchObject({ ok: false });
+    expect(s.get().config).toBe(current);
+    expect(s.get().past).toHaveLength(0);
+  });
 });
+
+describe('Accept of a reply that no longer fits', () => {
+  it('both changed the section title: refused, the config and Undo stack stay', async () => {
+    const target = { sectionId: hero.id, full: true };
+    const { r } = await ask1('section', target, { ...(hero.content as object), sectionTitle: 'From the AI' });
+    if (!r.ok) throw new Error(r.message);
+    const current = scopes.section.write(demoConfig, target, { ...(hero.content as object), sectionTitle: 'Mine' });
+    const s = store(current);
+    expect(accept(r.proposal, s.change)).toMatchObject({ ok: false, message: expect.stringMatching(/changed here/) });
+    expect(s.get().config).toBe(current);
+    expect(s.get().past).toHaveLength(0);
+  });
+});
+
+describe('the section scope with `full`, for every kind', () => {
+  it.each(Object.keys(registry))('%s: an object with the layout and title beside the content', (kind) => {
+    const config = page1(kind);
+    const schema = scopes.section.schema(config, { sectionId: 'x', full: true });
+    expect(schema).toBeInstanceOf(z.ZodObject);
+    expect(Object.keys((schema as z.ZodObject).shape)).toEqual(
+      expect.arrayContaining(['sectionLayout', 'sectionTitle'])
+    );
+  });
+});
+
+/** The demo with one section of `kind`, id `x`. */
+const page1 = (kind: string): PortfolioConfig => {
+  const def = registry[kind as keyof typeof registry]!;
+  return {
+    ...demoConfig,
+    sections: [
+      { id: 'x', kind: def.kind, variant: Object.keys(def.variants)[0]!, enabled: true, content: def.defaults }
+    ]
+  };
+};

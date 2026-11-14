@@ -1,0 +1,11 @@
+/* The open form's box: no box of its own, so a closed one adds no gap in the pane's grid. */
+.pf-ai-edit {
+  display: contents;
+}
+/* Ask AI above the Design form: the pane's side padding, and no second bottom padding before the form. */
+.pf-ai-design {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) 0;
+}

@@ -84,7 +84,9 @@ for (const colorScheme of ['light', 'dark'] as const)
       .getByLabel('What to change')
       .fill(`Drop the stack, reverse the rest\n${fakeSays({ reply: { sections: kept } })}`);
     await ai.getByRole('button', { name: 'Send' }).click();
-    await expect(ai.getByText(`Removes: ${skills.id}.`, { exact: false })).toBeVisible();
+    await expect(
+      ai.getByText(`Removes: ${skills.id}. Their content is deleted; Undo brings it back.`, { exact: false })
+    ).toBeVisible();
     await expect(ai.getByRole('list', { name: 'Changes' })).toBeVisible();
     await axe(page);
     await ai.getByRole('button', { name: 'Accept' }).click();
@@ -121,6 +123,11 @@ test('Ask AI on a section changes its layout and title in one Undo step', async 
     .click();
   await showPane(page, isMobile, 'Edit');
   const ai = form(page);
+  await expect(
+    ai.getByText(/This sends this section's text, its layout and its title and your instruction/)
+  ).toBeVisible();
+  // The instruction field has focus at once (on a phone the Edit tab press took it).
+  if (!isMobile) await expect(ai.getByLabel('What to change')).toBeFocused();
   const reply = { ...(hero.content as object), sectionLayout: 'split', sectionTitle: 'Hello there' };
   await ai.getByLabel('What to change').fill(`Split layout\n${fakeSays({ reply })}`);
   await ai.getByRole('button', { name: 'Send' }).click();
@@ -133,6 +140,31 @@ test('Ask AI on a section changes its layout and title in one Undo step', async 
   await expect(editor.getByLabel('Section title')).toHaveValue(hero.title ?? '');
 });
 
+test('a part picked outside any section opens Ask AI on the design, with that part as the hint', async ({
+  page,
+  isMobile
+}) => {
+  await open(page);
+  await showPane(page, isMobile, 'Preview');
+  // The top bar's avatar or a button in the nav or footer: a design part that is in no section.
+  const part = preview(page).locator('.pf-avatar:not(#main *), .pf-btn:not(#main *)').filter({ visible: true }).first();
+  await part.click();
+  await page
+    .getByRole('group', { name: /^Selected: / })
+    .getByRole('button', { name: 'Ask AI' })
+    .click();
+  await showPane(page, isMobile, 'Edit');
+  const ai = form(page);
+  await expect(ai.getByText(/nav, footer, dock and separator and your instruction/)).toBeVisible();
+  const sent: { user?: string } = {};
+  page.on('request', (r) => r.url().endsWith('/api/ai') && (sent.user = r.postDataJSON().user));
+  await ai.getByLabel('What to change').fill(`Rounder\n${fakeSays({ error: 'stop here' })}`);
+  await ai.getByRole('button', { name: 'Send' }).click();
+  await expect(ai.getByRole('alert')).toContainText('stop here');
+  expect(sent.user).toMatch(/clicked this part of it: (button|avatar)/);
+  expect(sent.user).toContain('"chrome"');
+});
+
 for (const colorScheme of ['light', 'dark'] as const)
   test(`Ask AI on the design: decor and chrome too, refusal with path, Accept, axe ${colorScheme}`, async ({
     page,
@@ -142,6 +174,9 @@ for (const colorScheme of ['light', 'dark'] as const)
     await open(page);
     await ENTRIES.design!(page, isMobile);
     const ai = form(page);
+    await expect(
+      ai.getByText(/frame, grid, rulers, texture, nodes, pointer and background; nav, footer, dock and separator/)
+    ).toBeVisible();
     const box = ai.getByLabel('What to change');
     const send = ai.getByRole('button', { name: 'Send' });
     const { look, decor, chrome } = demoConfig;

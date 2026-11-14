@@ -18,7 +18,9 @@ export const section: Scope = {
   schema: (config, { sectionId, full }) => {
     const def = registry[find(config, sectionId)?.kind as keyof typeof registry];
     if (!def?.schema) return null;
-    if (!full || !(def.schema instanceof z.ZodObject)) return def.schema;
+    if (!full) return def.schema;
+    // The layout and title ride beside the content fields, so the content must be an object.
+    if (!(def.schema instanceof z.ZodObject)) throw new Error(`The ${def.kind} schema is not an object.`);
     return def.schema.extend({
       sectionLayout: z
         .enum(Object.keys(def.variants) as [string, ...string[]])

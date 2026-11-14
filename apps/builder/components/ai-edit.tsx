@@ -1,23 +1,26 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { FieldGroup, TextField } from '@portfolioforge/ui';
 import { useAiSettings } from '../lib/ai/client';
-import { propose, type Proposal } from '../lib/ai/propose';
+import { propose, rebase, type Proposal } from '../lib/ai/propose';
 import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
 import { INSTRUCTION_MAX } from '../lib/ai/types';
 import { useBuilder } from '../lib/store';
 import { AiConnect, SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
+import './ai-edit.css';
 
 /** What the consent line says is sent, by scope. */
 const what = (scope: ScopeId, full?: boolean) =>
   ({
-    section: "this section's text",
+    section: full ? "this section's text, its layout and its title" : "this section's text",
     profile: 'your profile',
     site: 'your site settings',
-    look: full ? 'your design settings (look, decorations, nav and footer)' : 'your design settings',
+    look: full
+      ? 'your design settings (look; frame, grid, rulers, texture, nodes, pointer and background; nav, footer, dock and separator)'
+      : 'your design settings',
     page: 'the list of your sections (id, kind, shown or hidden)'
   })[scope];
 
@@ -37,7 +40,7 @@ function pageSummary(before: PortfolioConfig, after: PortfolioConfig): string {
   const removed = a.filter((id) => !b.includes(id));
   return [
     added.length && `Adds: ${added.join(', ')}.`,
-    removed.length && `Removes: ${removed.join(', ')}.`,
+    removed.length && `Removes: ${removed.join(', ')}. Their content is deleted; Undo brings it back.`,
     a.join() !== b.join() && `Order: ${b.join(', ')}.`
   ]
     .filter(Boolean)
@@ -56,13 +59,17 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const { busy, error, run, cancel } = useSend();
   const config = snap.history.config;
+  // Against the config as it is now, the same one the list of changes is shown against.
+  const summary = useMemo(() => {
+    const merged = proposal && scope === 'page' ? rebase(proposal, config) : null;
+    return merged?.ok ? pageSummary(config, merged.config) : '';
+  }, [proposal, config, scope]);
   if (!scopes[scope].schema(config, target)) return null;
   const ready = settings?.providers.find((p) => p.id === settings.provider)?.ready;
   const send = async () => {
     setProposal(null);
     setProposal((await run((ask, signal) => propose({ config, scope, target, instruction, ask, signal }))) ?? null);
   };
-  const summary = proposal && scope === 'page' ? pageSummary(proposal.base, proposal.proposed) : '';
   return (
     <FieldGroup legend="Ask AI">
       {/* Open while there is nothing to send with; `key` re-reads that once the settings arrive. */}
@@ -120,15 +127,29 @@ export function AskAi({
   open: boolean;
   onOpen: (open: boolean) => void;
 }) {
+  const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+  // On open, the instruction field gets focus, so typing can start at once.
+  useEffect(() => {
+    if (open) box.current?.querySelector<HTMLElement>('textarea')?.focus();
+  }, [open]);
   return (
     <>
       <div className="pf-actions">
-        <button type="button" className="pf-button" aria-expanded={open} onClick={() => onOpen(!open)}>
+        <button
+          type="button"
+          className="pf-button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => onOpen(!open)}
+        >
           <Sparkles aria-hidden />
           Ask AI
         </button>
       </div>
-      {open && <AiEdit scope={scope} target={target} onClose={() => onOpen(false)} />}
+      <div id={id} ref={box} className="pf-ai-edit">
+        {open && <AiEdit scope={scope} target={target} onClose={() => onOpen(false)} />}
+      </div>
     </>
   );
 }
