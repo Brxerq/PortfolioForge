@@ -19,7 +19,7 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 | 2    | 3 Company logos                        | `run/logos`    | merged      | none            |
 | 2    | 4 SEO kit                              | `run/seo-kit`  | merged      | none            |
 | 2    | 5 Score, local part                    | `run/score`    | merged      | none            |
-| 3    | 6 CV import and start flow             | `run/cv`       | working     | build           |
+| 3    | 6 CV import and start flow             | `run/cv`       | merged      | none            |
 | 3    | 7 AI edit everywhere                   | `run/ai-edit`  | merged      | none            |
 | 3    | 8 Skills and AI score                  | `run/skills`   | merged      | none            |
 | 3    | 9 Export and hosting                   | `run/export`   | working     | build           |
@@ -85,7 +85,7 @@ check:demo-data skipped (no deny-list in the worktree); `pnpm format:check` fail
 - [x] API key in browser storage and a request header (`lib/ai-client.ts:176`, `:214`,
       `lib/ai-provider.ts:170`); `AGENTS.md` and this file say the key never goes to a file. Owner: base (local
       settings file), lead (docs).
-- [ ] No Cancel for an AI request; leaving the step loses pasted CV text and the reply (`components/ai.tsx:121`,
+- [x] No Cancel for an AI request; leaving the step loses pasted CV text and the reply (`components/ai.tsx:121`,
       `:260`; `components/builder.tsx:289`). Owner: base (Cancel), connect, cv.
 - [x] `pnpm format:check` fails on 23 files (games, `docs/assets.md`, `lib/messages.ts`,
       `classic/tooltip.tsx`). Owner: base.
@@ -94,7 +94,7 @@ check:demo-data skipped (no deny-list in the worktree); `pnpm format:check` fail
       pane only. Owner: base.
 - [x] Unclear AI errors: any other 4xx says "Check the model id" (`lib/ai-provider.ts:95`); any fetch failure
       says "run pnpm dev:builder" (`lib/ai-client.ts:222`). Owner: connect.
-- [ ] `file.text()` not in a try (`components/ai.tsx:288`). Owner: cv.
+- [x] `file.text()` not in a try (`components/ai.tsx:288`). Owner: cv.
 - [x] Pixel pairs at phone width: tiles 35x23 px; the Sound button covers the top-right tiles at every width
       (`packages/sections/src/hero/games/pairs.tsx`, `frame.tsx`). Owner: base.
 - [x] Game touch pad buttons are 32 px high on phone (football, volleyball, cricket). Owner: base.
