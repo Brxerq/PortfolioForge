@@ -1,5 +1,7 @@
 'use client';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Board } from '../board';
+import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
 import { ART } from './art';
 import { H, MATCH, OPPONENT_NAME, W } from './config';
@@ -103,8 +105,9 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
       }
       if (g.over) {
         const won = g.score > g.cpu;
-        setSaid(`Match over. ${won ? latest.current.name : OPPONENT_NAME} wins, ${g.score} to ${g.cpu}.`);
-        latest.current.onOver();
+        const winner = won ? latest.current.name : OPPONENT_NAME;
+        setSaid(`Match over. ${winner} wins, ${g.score} to ${g.cpu}.`);
+        latest.current.onOver(`${winner} wins ${g.score}–${g.cpu}`);
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -129,14 +132,22 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
   const release = (a: Action) => input.current.held.delete(a);
   const key = (e: KeyboardEvent, down: boolean) => {
     const a = KEYS[e.code];
-    if (!a || !running || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
     if (!down) return void release(a);
-    if (e.repeat) return;
+    if (!running || e.repeat) return;
     // The set key while running is a dive.
     const k = input.current.held;
     press(a === 'set' && (k.has('left') || k.has('right')) ? 'dive' : a);
   };
+  useGameKeys(canvas, key, () => input.current.held.clear());
+  // A step still running when the game goes away is dropped.
+  const steps = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => {
+    const list = steps.current;
+    return () => list.forEach(clearTimeout);
+  }, []);
   // Hold to run, tap the others: buttons, not swipes (WCAG 2.5.7).
   const hold = (a: Action) => ({
     onPointerDown: () => press(a),
@@ -147,7 +158,7 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
     onClick: (e: { detail: number }) => {
       if (e.detail !== 0) return;
       press(a);
-      setTimeout(() => release(a), 150);
+      steps.current.push(setTimeout(() => release(a), 150));
     }
   });
   const tap = (a: Action) => ({ onClick: () => press(a) });
@@ -162,16 +173,14 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
         tabIndex={0}
         role="img"
         aria-label={label}
-        onKeyDown={(e) => key(e, true)}
-        onKeyUp={(e) => key(e, false)}
       />
-      <p className="pf-game-board">
-        <span className="pf-game-name">{name}</span>
-        <span>{board.score}</span>
-        <span>First to {MATCH.target}</span>
-        <span>{board.cpu}</span>
-        <span>{OPPONENT_NAME}</span>
-      </p>
+      <Board
+        name={name}
+        score={String(board.score)}
+        middle={`First to ${MATCH.target}`}
+        otherScore={String(board.cpu)}
+        other={OPPONENT_NAME}
+      />
       <div className="pf-game-pad">
         <span>
           <button type="button" className="pf-button" aria-label="Run left" disabled={!running} {...hold('left')}>

@@ -58,7 +58,7 @@ export default function Pairs({ running, onScore, onOver, label, name }: GamePro
     const next = new Set(found).add(tiles[i]!);
     setFound(next);
     setOpen([]);
-    if (next.size === NAMES.length) onOver();
+    if (next.size === NAMES.length) onOver(`All pairs in ${moves + 1} moves`);
   };
 
   return (

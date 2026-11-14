@@ -4,6 +4,7 @@ export default function Split(props: HeroProps) {
   const { profile, headingId } = props.ctx;
   return (
     <div className="pf-hero-split">
+      <Game {...props} />
       <div className="pf-hero-split-text">
         <Status {...props} />
         <h1 id={headingId} className="pf-hero-split-name">
@@ -12,7 +13,6 @@ export default function Split(props: HeroProps) {
         {profile.headline && <p className="pf-hero-headline">{profile.headline}</p>}
         {profile.location && <p className="pf-hero-meta">{profile.location}</p>}
         <Ctas {...props} />
-        <Game {...props} />
       </div>
       <div className="pf-hero-split-frame">
         <Avatar {...props} className="pf-hero-split-avatar" />

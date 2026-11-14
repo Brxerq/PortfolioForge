@@ -4,6 +4,7 @@ export default function Editorial(props: HeroProps) {
   const { profile, headingId } = props.ctx;
   return (
     <div className="pf-hero-editorial">
+      <Game {...props} />
       <h1 id={headingId} className="pf-hero-editorial-name">
         {profile.name}
       </h1>
@@ -15,7 +16,6 @@ export default function Editorial(props: HeroProps) {
         </div>
       </div>
       <Ctas {...props} asLinks />
-      <Game {...props} />
     </div>
   );
 }

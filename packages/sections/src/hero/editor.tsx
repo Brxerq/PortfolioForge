@@ -69,6 +69,23 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           ))}
         </select>
       </div>
+      <FieldGroup legend="Games as tabs">
+        <p className="pf-field-hint">Pick 2 or more to show tabs. The Game above opens first.</p>
+        {GAME_IDS.map((g) => (
+          <CheckField
+            key={g}
+            label={GAMES[g].label}
+            checked={!!value.games?.includes(g)}
+            onChange={(on) => {
+              // None picked removes the key.
+              const games = GAME_IDS.filter((x) => (x === g ? on : value.games?.includes(x)));
+              const next: typeof value = { ...value, games };
+              if (!games.length) delete next.games;
+              onChange(next);
+            }}
+          />
+        ))}
+      </FieldGroup>
       {value.ctas.length < MAX_CTAS && (
         <button
           type="button"
