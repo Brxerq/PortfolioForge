@@ -260,6 +260,11 @@ html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::
   text-align: end;
   text-shadow: none;
 }
+/* A left-to-right line (a command) on a right-to-left page: its own start is the far side, so the number goes at its end. */
+html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen [data-slot='panel'] > [dir='ltr']::before {
+  inset-inline: auto -6ch;
+  text-align: start;
+}
 @media (max-width: 40em) {
   html[data-theme='terminal'] .term-screen {
     padding-inline: 1ch;
@@ -274,6 +279,9 @@ html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::
   html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::before {
     inset-inline-start: -4.5ch;
     width: 3ch;
+  }
+  html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen [data-slot='panel'] > [dir='ltr']::before {
+    inset-inline: auto -4.5ch;
   }
 }
 
@@ -562,6 +570,68 @@ html[data-theme='terminal'] [data-terminal] .term-ctas {
   flex-wrap: wrap;
   gap: 0.5lh 2ch;
   margin-top: 0.5lh;
+}
+
+/* The four hero arrangements (data-arrange, one per hero variant). */
+html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-hero-out {
+  justify-items: center;
+  text-align: center;
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-hero-text {
+  justify-items: center;
+  width: 100%;
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-avatar {
+  order: -1;
+  width: 7rem;
+}
+html[data-theme='terminal'][dir] [data-terminal] [data-arrange='centered'] .term-banner {
+  text-align: center;
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-ctas {
+  justify-content: center;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-hero-out:has(.term-avatar) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme='terminal'] [data-terminal] [data-arrange='split'] .term-hero-out:has(.term-avatar) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  html[data-theme='terminal'] [data-terminal] [data-arrange='split'] .term-avatar {
+    order: -1;
+    width: 14rem;
+  }
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='split'] .term-name {
+  color: var(--link-color);
+  font-size: var(--step-1);
+}
+/* neofetch's line of dashes under user@host. */
+html[data-theme='terminal'] [data-terminal] .term-rule {
+  width: min(100%, 24ch);
+  border-top: var(--border-width) dashed var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-name {
+  font-size: var(--step-3);
+  line-height: 1.1;
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-title-sign {
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-headline {
+  padding-inline-start: 1.5ch;
+  border-inline-start: var(--border-width) solid var(--link-color);
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-hero-out:has(.term-avatar) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-avatar {
+  width: 6rem;
 }
 
 /* The picture in two inks: grey, then the page's own ink and paper over it, pixel sharp. Readable in both modes. */

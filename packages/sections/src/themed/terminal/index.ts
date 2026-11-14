@@ -4,7 +4,7 @@ import About from './about';
 import Contact from './contact';
 import Education from './education';
 import Experience from './experience';
-import Hero from './hero';
+import { heroAs } from './hero';
 import Projects from './projects';
 import Skills from './skills';
 import Socials from './socials';
@@ -16,12 +16,11 @@ import { tier2, tier2Exempt } from './tier2';
  * layout lives in ./<kind>.tsx and takes the kind's VariantProps. A kind left out draws its own variant.
  */
 export const terminal: ThemedLayouts = {
-  // A terminal prints the hero one way: the same layout for all four variant ids.
   hero: {
-    centered: { label: 'whoami', Component: Hero },
-    split: { label: 'whoami', Component: Hero },
-    editorial: { label: 'whoami', Component: Hero },
-    classic: { label: 'whoami', Component: Hero }
+    centered: { label: 'figlet', Component: heroAs('centered') },
+    split: { label: 'neofetch', Component: heroAs('split') },
+    editorial: { label: 'cat README.md', Component: heroAs('editorial') },
+    classic: { label: 'whoami', Component: heroAs('classic') }
   },
   about: { classic: { label: 'cat about.md', Component: About } },
   socials: { classic: { label: 'ls ~/links', Component: Socials } },

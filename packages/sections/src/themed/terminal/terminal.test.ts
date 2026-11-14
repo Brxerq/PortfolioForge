@@ -30,6 +30,18 @@ describe('Terminal Tier 1 layouts', () => {
     for (const layout of Object.values(terminal[kind]!)) expect(own.has(layout.Component)).toBe(false);
   });
 
+  it('the four hero variants are four arrangements, each with its own command', () => {
+    const labels = Object.values(terminal.hero!).map((l) => l.label);
+    expect(new Set(labels).size).toBe(4);
+    const seen = new Set<string>();
+    for (const variant of ['classic', 'centered', 'split', 'editorial']) {
+      const { section } = renderSection('terminal', 'hero', variant);
+      expect(section).toContain(`data-arrange="${variant}"`);
+      seen.add(section.match(/class="term-cmd-word">([^<]+)/)![1]!);
+    }
+    expect(seen.size).toBe(4);
+  });
+
   // Wave 0 bug: the heading read "$ cat live sites (8).log". The count is ls's own "total" line now.
   it('the projects command holds no count', () => {
     const { section } = renderSection('terminal', 'projects', 'classic');
@@ -51,7 +63,13 @@ describe('Terminal Tier 1 layouts', () => {
     const config = { ...base, site: { ...base.site, language: 'ar' } };
     const page = renderToStaticMarkup(createElement(Page, { config, registry }));
     expect(page).toContain('<bdi dir="ltr" class="term-cmd"');
-    expect(page).toContain('data-kind="experience"');
+    // Real content in the page's language: the labels from the Arabic words, the person's jobs and projects.
+    expect(page).toContain('الموقع: </span>');
+    expect(page).toMatch(/المجموع \d+/);
+    expect(page).toContain('الاستخدام:');
+    const experience = page.slice(page.indexOf('data-kind="experience"'), page.indexOf('data-kind="projects"'));
+    expect(experience.match(/data-pf-item=/g)?.length).toBeGreaterThan(1);
+    expect(page).toContain('$</b> <span class="term-cmd-word">git</span> log');
     const css = readFileSync(new URL('../../../../themes/src/terminal/terminal.css', import.meta.url), 'utf8');
     expect(css).not.toMatch(/(margin|padding|border)-(left|right)\b|\b(left|right):/);
   });
