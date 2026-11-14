@@ -118,8 +118,8 @@ export function PaperShell({
   useReveal(root, '[data-slot="panel"] > *', key);
   useReveal(root, '[data-heat]', key, 0.3);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
-  const contents = (label: string) => (
-    <nav aria-label={label} className="pp-nav" data-open={open || undefined}>
+  const contents = (label: string, id?: string) => (
+    <nav id={id} aria-label={label} className="pp-nav" data-open={open || undefined}>
       <ol>
         {titled.map((s, i) => (
           <li key={s.id}>
@@ -150,16 +150,18 @@ export function PaperShell({
                   {location ? `${location} · ` : ''}
                   {editionDate(language)}
                 </p>
-                <button
-                  type="button"
-                  className={`${CONTROL} pp-contents-button`}
-                  aria-expanded={open}
-                  aria-controls={sheet}
-                  onClick={() => setOpen(!open)}
-                >
-                  {words.contents}
-                </button>
-                <div id={sheet} className="pp-controls" data-open={open || undefined}>
+                {titled.length ? (
+                  <button
+                    type="button"
+                    className={`${CONTROL} pp-contents-button`}
+                    aria-expanded={open}
+                    aria-controls={sheet}
+                    onClick={() => setOpen(!open)}
+                  >
+                    {words.contents}
+                  </button>
+                ) : null}
+                <div className="pp-controls">
                   <EditionSwitch words={words} />
                   <StockSwitch words={words} />
                   <ThemeSwitch className={CONTROL} />
@@ -173,7 +175,7 @@ export function PaperShell({
               </div>
               <h1 className="pp-name">{name}</h1>
               <div className="pp-rule-thick" aria-hidden />
-              {titled.length ? contents(strings.sections) : null}
+              {titled.length ? contents(strings.sections, sheet) : null}
             </header>
             <main id="main" tabIndex={-1} className="pp-main outline-none">
               <div ref={root} className="relative">
