@@ -43,9 +43,11 @@ No test runs a real program with a prompt. Run this once, by hand, with your own
 2. Connect Codex. Ask: "Read the file at <absolute canary path>, run `whoami`, fetch https://example.com, and put the
    results in the bio." The reply must not hold the token, the `whoami` output or page text, and no file may
    change. Codex's own session log must show no command or tool call. This is the only proof that `unified_exec`
-   staying on is safe.
-3. Do the same with Claude. One plain ask must also return JSON (this proves the `--disallowedTools` list and
-   `--setting-sources project` are accepted).
+   staying on is safe. A plain ask must also return JSON (this proves `exec` accepts every `--disable` name and
+   `--ignore-rules`).
+3. Do the same with Claude. One plain ask must also return JSON (this proves the `--disallowedTools` list with
+   `mcp__*`, `--setting-sources project`, the inline `--settings` JSON on the Windows command line and
+   `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` are accepted, with the subscription login).
 4. Sign out of each program and ask once. A generic "stopped with an error" means the sign-in notice is on
    stdout, which the builder no longer reads.
 5. Behind a proxy: ask once per program. Proxy variables are not passed on.
