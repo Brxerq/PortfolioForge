@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { childEnv, killTree, spawnPlan } from '../ai/cli';
+import { onBuilderExit } from '../exit-hook';
 import { siteDir } from '../site-files';
 
 /** The built site as path (with `/`) to bytes, or why there is none. */
@@ -54,25 +55,7 @@ export async function readTree(dir: string): Promise<Record<string, Uint8Array>>
  */
 function stayWithBuilder(kill: () => void): () => void {
   if (process.platform === 'win32') return () => undefined;
-  const signals = ['SIGINT', 'SIGTERM'] as const;
-  // With no other handler, Node would have exited on the signal: after the kill it still does.
-  const handlers = signals.map((s) => {
-    const alone = process.listenerCount(s) === 0;
-    const on = () => {
-      kill();
-      if (alone) {
-        process.off(s, on);
-        process.kill(process.pid, s);
-      }
-    };
-    process.on(s, on);
-    return [s, on] as const;
-  });
-  process.once('exit', kill);
-  return () => {
-    for (const [s, on] of handlers) process.off(s, on);
-    process.off('exit', kill);
-  };
+  return onBuilderExit(kill);
 }
 
 /** `next build` in apps/site: node runs the Next bin, no shell, the few variables `childEnv` keeps. */

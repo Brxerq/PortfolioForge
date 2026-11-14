@@ -1,28 +1,11 @@
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  utimesSync,
-  writeFileSync
-} from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeSettings, handleSettings, readSettings } from '../settings';
 import { childEnv, findCommand, runCli, shimCommand, spawnPlan, untrustedDir } from './cli';
 import { BUILT_IN_TOOLS, claude, claudeArgs, helpAliases } from './providers/claude';
-import {
-  catalogSlugs,
-  clearFeatureCache,
-  codex,
-  codexArgs,
-  enabledFeatures,
-  FEATURES_UNKNOWN,
-  stillOn
-} from './providers/codex';
+import { catalogSlugs, codex, codexArgs, enabledFeatures, FEATURES_UNKNOWN, stillOn } from './providers/codex';
 import { clearModelCache, handleAi, handleModels } from './server';
 
 // The Claude and Codex providers against a fake CLI script: never the real programs, never a real login.
@@ -43,7 +26,7 @@ process.stdin.on('data', (c) => (stdin += c));
 process.stdin.on('end', () => {
   if (args[0] === '--version') return console.log('9.9.9 (fake)');
   if (args[0] === 'features') {
-    fs.writeFileSync(log + '.features', JSON.stringify({ codexHome: process.env.CODEX_HOME, files: fs.readdirSync(process.env.CODEX_HOME) }));
+    fs.appendFileSync(log + '.features', JSON.stringify({ codexHome: process.env.CODEX_HOME, args }) + '\n');
     if (mode === 'features-bad') return console.log('Features:\n  shell_tool is on');
     // With --disable: off, but unified_exec stays on (as the real one does) and so does a removed one.
     const off = (name) => args.includes(name) && name !== 'unified_exec' && name !== 'item_ids' && !(mode === 'features-stuck' && name === 'apps');
@@ -130,11 +113,12 @@ beforeEach(() => {
   install('codex');
   vi.stubEnv('USERPROFILE', path.join(dir, 'home'));
   vi.stubEnv('HOME', path.join(dir, 'home'));
+  // Never the person's own Codex home: a scratch one.
+  vi.stubEnv('CODEX_HOME', path.join(dir, 'home', '.codex'));
   mkdirSync(path.join(dir, 'home'));
   setMode('ok');
   vi.stubEnv('PF_SETTINGS_FILE', path.join(dir, 'settings.json'));
   clearModelCache();
-  clearFeatureCache();
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -315,22 +299,27 @@ describe('a run', () => {
     expect(existsSync(root)).toBe(false);
   });
 
-  it('Codex: every feature it reports as on is turned off, the list read once per version', async () => {
+  it('Codex: every feature it reports as on is turned off, the list read on every run as exec sees it', async () => {
     await codex.ask(request, settings, never);
-    expect(after(ran().args, '--disable')).toEqual(['shell_tool', 'unified_exec', 'apps', 'item_ids']);
-    // The list is read with an empty CODEX_HOME: no login files, no config.
-    const features = JSON.parse(readFileSync(`${log}.features`, 'utf8')) as { codexHome: string; files: string[] };
-    expect(features.files).toEqual([]);
-    expect(features.codexHome).not.toBe(path.join(dir, 'home', '.codex'));
+    const { args } = ran();
+    expect(after(args, '--disable')).toEqual(['shell_tool', 'unified_exec', 'apps', 'item_ids']);
+    // The list is read with the same CODEX_HOME and the same config flags as exec.
+    const lists = () =>
+      readFileSync(`${log}.features`, 'utf8')
+        .trim()
+        .split('\n')
+        .map((l) => JSON.parse(l) as { codexHome: string; args: string[] });
+    expect(lists()).toHaveLength(2);
+    for (const list of lists()) {
+      expect(list.codexHome).toBe(path.join(dir, 'home', '.codex'));
+      expect(list.args).toContain('--ignore-user-config');
+      expect(after(list.args, '-c')).toEqual(after(args, '-c'));
+    }
+    expect(after(lists()[1]!.args, '--disable')).toEqual(after(args, '--disable'));
+    // Not cached: the person's Codex files can change between runs.
     rmSync(`${log}.features`);
     await codex.ask(request, settings, never);
-    expect(existsSync(`${log}.features`)).toBe(false);
-    // The same version, but the program's files changed: the list is read again.
-    const cmd = findCommand('codex')!;
-    const later = new Date(Date.now() + 60_000);
-    for (const f of [cmd.file, ...cmd.prefix]) if (f !== process.execPath) utimesSync(f, later, later);
-    await codex.ask(request, settings, never);
-    expect(existsSync(`${log}.features`)).toBe(true);
+    expect(lists()).toHaveLength(2);
     expect(enabledFeatures('apps  stable  true\nmemories  under development  false')).toEqual(['apps']);
     expect(enabledFeatures('guardianv2.thread_context  removed  true')).toEqual(['guardianv2.thread_context']);
     expect(enabledFeatures('')).toBeNull();

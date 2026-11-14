@@ -1,4 +1,3 @@
-import { statSync } from 'node:fs';
 import path from 'node:path';
 import { checkCli, CLI, cliFailure, type Command, findCommand, localBin, runCli } from '../cli';
 import { outputSchema } from '../schema';
@@ -68,30 +67,25 @@ export function stillOn(stdout: string): string[] | null {
 
 export const FEATURES_UNKNOWN = `${LABEL} could not confirm that its shell tool and add-ons are turned off, so it was not run. Update Codex, then try again.`;
 
-/** The features to turn off, per Codex program and version, for as long as the builder runs. */
-const featureCache = new Map<string, string[]>();
-export const clearFeatureCache = () => featureCache.clear();
+/** The config flags `exec` gets, so the features check loads what the real run loads. */
+const CONFIG_FLAGS = [
+  '--ignore-user-config',
+  '-c',
+  'web_search="disabled"',
+  '-c',
+  'project_doc_max_bytes=0',
+  '-c',
+  'skills.bundled.enabled=false'
+];
 
+/**
+ * The features to turn off, read on every run with the same environment (the person's CODEX_HOME) and config
+ * flags as `exec`. Not cached: what is on can change with the person's Codex files between runs.
+ */
 async function featuresOn(cmd: Command, signal: AbortSignal): Promise<string[] | null> {
-  const version = await runCli(cmd, { args: () => ['--version'], signal, maxBytes: 10_000 });
-  if (!version.ok || version.code !== 0) return null;
-  // A program replaced in place under the same version is read again: its files' size and time are in the key.
-  const files = [cmd.file, ...cmd.prefix].map((f) => {
-    try {
-      const s = statSync(f);
-      return `${f}:${s.size}:${s.mtimeMs}`;
-    } catch {
-      return f;
-    }
-  });
-  const key = `${files.join('\0')}\0${version.stdout.trim()}`;
-  const cached = featureCache.get(key);
-  if (cached) return cached;
-  // An empty CODEX_HOME: the defaults, as `exec --ignore-user-config` sees them, and no login files read.
   const list = (disable: string[]) =>
     runCli(cmd, {
-      args: () => ['features', 'list', ...disable.flatMap((name) => ['--disable', name])],
-      env: ({ cwd }) => ({ CODEX_HOME: cwd }),
+      args: () => ['features', 'list', ...CONFIG_FLAGS, ...disable.flatMap((name) => ['--disable', name])],
       signal,
       maxBytes: 200_000
     });
@@ -101,7 +95,6 @@ async function featuresOn(cmd: Command, signal: AbortSignal): Promise<string[] |
   const check = await list(on);
   const left = check.ok && check.code === 0 ? stillOn(check.stdout) : null;
   if (!left || left.length) return null;
-  featureCache.set(key, on);
   return on;
 }
 
@@ -113,15 +106,9 @@ export function codexArgs(model: string, { dir, cwd }: { dir: string; cwd: strin
     'read-only',
     '--ephemeral',
     '--skip-git-repo-check',
-    '--ignore-user-config',
     '--ignore-rules',
+    ...CONFIG_FLAGS,
     ...disable.flatMap((name) => ['--disable', name]),
-    '-c',
-    'web_search="disabled"',
-    '-c',
-    'project_doc_max_bytes=0',
-    '-c',
-    'skills.bundled.enabled=false',
     '--color',
     'never',
     '-C',
