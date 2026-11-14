@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { resolvePalette } from '@portfolioforge/engine';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 
@@ -10,15 +12,20 @@ export const faviconFile = (config: PortfolioConfig) => {
   return (id && config.assets[id]) || null;
 };
 
+/** Whether an upload's file is in public/ (the build runs in apps/site). */
+const inPublic = (file: string) => existsSync(path.join(process.cwd(), 'public', file));
+
 /**
  * The files the site writes beside index.html, by `app/[file]/route.ts`. `site.webmanifest` is always there
- * (Next needs at least one); the sitemap needs the site address, and the home-screen icon a PNG favicon.
+ * (Next needs at least one); the sitemap needs the site address, and the home-screen icon a PNG favicon
+ * whose file is there.
  */
-export function files(config: PortfolioConfig): string[] {
+export function files(config: PortfolioConfig, exists = inPublic): string[] {
+  const icon = faviconFile(config)?.path;
   return [
     'site.webmanifest',
     ...(siteUrl(config) ? ['sitemap.xml'] : []),
-    ...(faviconFile(config)?.path.endsWith('.png') ? ['apple-touch-icon.png'] : [])
+    ...(icon?.endsWith('.png') && exists(icon) ? ['apple-touch-icon.png'] : [])
   ];
 }
 
@@ -37,25 +44,28 @@ export const sitemap = (config: PortfolioConfig) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${xml(siteUrl(config))}/</loc></url>\n</urlset>\n`;
 
 /** Relative addresses: a browser reads them against the manifest's own address, so a sub-path needs nothing. */
-export function manifest(config: PortfolioConfig) {
+export function manifest(config: PortfolioConfig, exists = inPublic) {
   const icon = faviconFile(config);
-  const { light } = resolvePalette(config);
+  const palette = resolvePalette(config);
+  // "Follow the device" has no one colour here; light is the default.
+  const bg = palette[config.look.mode === 'dark' ? 'dark' : 'light'].bg;
   return {
     name: config.site.title,
     short_name: config.profile.name,
     description: config.site.description,
     start_url: '.',
     display: 'browser',
-    background_color: light.bg,
-    theme_color: light.bg,
-    icons: icon
-      ? [
-          {
-            src: icon.path,
-            sizes: `${icon.width}x${icon.height}`,
-            type: TYPES[icon.path.split('.').pop()!]
-          }
-        ]
-      : []
+    background_color: bg,
+    theme_color: bg,
+    icons:
+      icon && exists(icon.path)
+        ? [
+            {
+              src: icon.path,
+              sizes: `${icon.width}x${icon.height}`,
+              type: TYPES[icon.path.split('.').pop()!]
+            }
+          ]
+        : []
   };
 }

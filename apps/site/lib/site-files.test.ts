@@ -19,8 +19,10 @@ describe('site files', () => {
   });
 
   it('copies the home-screen icon only from a PNG favicon', () => {
-    expect(files(icon('uploads/icon.png'))).toContain('apple-touch-icon.png');
-    expect(files(icon('uploads/icon.webp'))).not.toContain('apple-touch-icon.png');
+    expect(files(icon('uploads/icon.png'), () => true)).toContain('apple-touch-icon.png');
+    expect(files(icon('uploads/icon.webp'), () => true)).not.toContain('apple-touch-icon.png');
+    // A config that names a PNG whose file is missing still builds, without the copy.
+    expect(files(icon('uploads/icon.png'), () => false)).not.toContain('apple-touch-icon.png');
   });
 
   it('lists the site address once, without a double slash', () => {
@@ -29,9 +31,11 @@ describe('site files', () => {
   });
 
   it('keeps manifest addresses relative, so a sub-path needs nothing', () => {
-    const m = manifest(icon('uploads/icon.png'));
+    const m = manifest(icon('uploads/icon.png'), () => true);
     expect(m.start_url).toBe('.');
     expect(m.icons).toEqual([{ src: 'uploads/icon.png', sizes: '256x256', type: 'image/png' }]);
     expect(m.theme_color).toMatch(/^#[0-9a-f]{6}$/i);
+    const dark = manifest({ ...demo, look: { ...demo.look, mode: 'dark' } });
+    expect(dark.theme_color).not.toBe(manifest({ ...demo, look: { ...demo.look, mode: 'light' } }).theme_color);
   });
 });
