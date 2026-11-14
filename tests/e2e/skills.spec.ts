@@ -116,6 +116,13 @@ test('a Fix sends its skill, shows the diff, applies on Accept as one Undo step,
   const changes = editor.getByRole('list', { name: 'Changes' });
   await expect(changes).toContainText(bio[0]!);
   expect(sent[1]!.user).toContain('headline');
+  // Reject writes nothing and puts focus back on Fix.
+  const fix = editor.getByRole('button', { name: 'Fix', description: 'Open your bio with what you do.' });
+  await editor.getByRole('button', { name: 'Reject' }).click();
+  await expect(fix).toBeFocused();
+  await fix.click();
+  await editor.getByRole('button', { name: 'Rewrite my bio' }).click();
+  await expect(changes).toContainText(bio[0]!);
   await editor.getByRole('button', { name: 'Accept' }).click();
   // The config changed: the AI part is gone, the local score counts again, and focus is on it.
   await expect(editor.getByText('Local checks only')).toBeVisible();

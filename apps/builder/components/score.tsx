@@ -39,10 +39,13 @@ export function Score({ config, go }: SlotProps) {
   const ai = useMemo(() => keptReview(config), [config, reviewed]);
   const score = combine(local, ai);
   const [fixing, setFixing] = useState<string | null>(null);
+  // A fix whose suggestion went (an Undo, a change elsewhere) closes.
+  const open = fixing && score.suggestions.some((s) => s.id === fixing) ? fixing : null;
   const send = useSend();
   const total = useRef<HTMLParagraphElement>(null);
 
   const reviewNow = async () => {
+    setFixing(null);
     let got: Awaited<ReturnType<typeof review>> | null = null;
     // shortcut: `useSend` only returns proposals, so the review comes out through `got` and an empty proposal;
     // upgrade when `useSend` returns any value.
@@ -92,7 +95,7 @@ export function Score({ config, go }: SlotProps) {
         Review with AI
       </SendButton>
       {ai && <p className="pf-field-hint">The AI review counts until you change your portfolio.</p>}
-      {send.error && !fixing && (
+      {send.error && !open && (
         <p className="pf-field-error" role="alert">
           {send.error}
         </p>
@@ -117,18 +120,19 @@ export function Score({ config, go }: SlotProps) {
                     type="button"
                     className="pf-button"
                     aria-describedby={`${id}-${i}`}
-                    aria-expanded={fixing === s.id}
+                    id={`${id}-${i}-fix`}
+                    aria-expanded={open === s.id}
                     disabled={send.busy}
                     onClick={() => {
                       send.setError('');
-                      setFixing(fixing === s.id ? null : s.id);
+                      setFixing(open === s.id ? null : s.id);
                     }}
                   >
                     Fix
                   </button>
                 )}
               </div>
-              {fixing === s.id && (
+              {open === s.id && (
                 <Fix
                   key={s.id}
                   skill={s.skill!}
@@ -136,8 +140,9 @@ export function Score({ config, go }: SlotProps) {
                   send={send}
                   onDone={(accepted) => {
                     setFixing(null);
-                    // The suggestion is gone after a fix: the new score is where focus goes.
+                    // The suggestion is gone after a fix: the new score is where focus goes. After Reject, back to Fix.
                     if (accepted) total.current?.focus();
+                    else document.getElementById(`${id}-${i}-fix`)?.focus();
                   }}
                 />
               )}
@@ -187,7 +192,7 @@ function Fix({
       {skillId === FILL_ALT_TEXT && !proposal && (
         <>
           <p className="pf-field-hint">No AI can see your pictures here: say what each one shows.</p>
-          {pictures.map(({ asset, meta }) => (
+          {pictures.map(({ asset, meta }, n) => (
             <div key={asset} className="pf-picture-meta">
               <img
                 src={`/${meta.path}`}
@@ -196,7 +201,7 @@ function Fix({
                 height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
               />
               <TextField
-                label="Alt text"
+                label={pictures.length > 1 ? `Alt text, picture ${n + 1}` : 'Alt text'}
                 hint="Say what the picture shows. 300 letters at most."
                 maxLength={300}
                 value={texts[asset] ?? ''}

@@ -1,8 +1,8 @@
 import type { Skill } from './types';
 
 /**
- * No AI. Stops what moves by itself without a pause button (WCAG 2.2.2): the moving background goes, and lively
- * motion becomes subtle. Visitors who ask for reduced motion already get none; this is for everyone else.
+ * No AI. Calms what moves by itself, which can distract or upset some visitors: the moving background goes, and
+ * lively motion becomes subtle. Visitors who ask for reduced motion already get none; this is for everyone else.
  */
 export const fixAccessibility: Skill = {
   id: 'fix-accessibility',
