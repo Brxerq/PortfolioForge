@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { docxText, pdfText } from './read';
+import { docxText, fileText, pdfText } from './read';
 
 const fixture = (name: string) => new Uint8Array(readFileSync(path.join(import.meta.dirname, 'fixtures', name)));
 const LINES = ['Hassaan', 'Full-stack developer', 'hassaan@example.com', 'Acme Labs, Developer, 03.2024 to now'];
@@ -31,5 +31,25 @@ describe('CV file text', () => {
 
   it('refuses bytes that are not a .docx', () => {
     expect(() => docxText(new TextEncoder().encode('not a zip'))).toThrow();
+  });
+});
+
+describe('fileText (the /api/cv route)', () => {
+  it('tells a PDF and a .docx apart by their bytes, not their name', async () => {
+    expect(await fileText(fixture('cv.pdf'))).toEqual({ text: LINES.join('\n') });
+    expect(await fileText(fixture('cv.docx'))).toMatchObject({ text: expect.stringContaining('Acme Labs') });
+  });
+
+  it('a PDF with no text says to paste the text', async () => {
+    expect(await fileText(fixture('cv-scan.pdf'))).toEqual({
+      error: expect.stringMatching(/no text.*Paste/),
+      status: 422
+    });
+  });
+
+  it('refuses other files and broken ones without throwing', async () => {
+    expect(await fileText(new TextEncoder().encode('plain text'))).toMatchObject({ status: 415 });
+    expect(await fileText(new TextEncoder().encode('%PDF-1.4 broken'))).toMatchObject({ status: 415 });
+    expect(await fileText(new TextEncoder().encode('PK broken'))).toMatchObject({ status: 415 });
   });
 });

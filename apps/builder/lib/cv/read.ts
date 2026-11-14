@@ -35,6 +35,29 @@ const decode = (s: string) =>
     return code <= 0x10ffff ? String.fromCodePoint(code) : all;
   });
 
+const starts = (bytes: Uint8Array, magic: string) => [...magic].every((c, i) => bytes[i] === c.charCodeAt(0));
+
+/**
+ * The text of a PDF or .docx CV, told apart by its first bytes (never by its name), or why there is none.
+ * A PDF with no text (a scan) is an error that says to paste the text.
+ */
+export async function fileText(bytes: Uint8Array): Promise<{ text: string } | { error: string; status: number }> {
+  const pdf = starts(bytes, '%PDF-');
+  if (!pdf && !starts(bytes, 'PK')) return { error: 'Use a PDF or Word (.docx) file, or paste the text.', status: 415 };
+  let text: string;
+  try {
+    text = pdf ? await pdfText(bytes) : docxText(bytes);
+  } catch {
+    return { error: `This ${pdf ? 'PDF' : 'Word file'} could not be read. Paste the text instead.`, status: 415 };
+  }
+  if (!text.trim())
+    return {
+      error: `This ${pdf ? 'PDF' : 'Word file'} has no text in it${pdf ? ' (a scan is pictures only)' : ''}. Paste the text instead.`,
+      status: 422
+    };
+  return { text };
+}
+
 /** The text of a Word .docx file, one line per paragraph. Throws when the file is not a .docx. */
 export function docxText(bytes: Uint8Array): string {
   const files = unzipSync(bytes, {

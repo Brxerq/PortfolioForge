@@ -1,17 +1,44 @@
 'use client';
 import { useId, useState } from 'react';
-import { FieldGroup, TextField } from '@portfolioforge/ui';
-import { proposeCv } from '../lib/ai/cv';
-import type { Proposal } from '../lib/ai/propose';
+import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
+import { applyCv, CV_PARTS, cvParts, pickCv, proposeCv, type CvFound, type CvPart } from '../lib/ai/cv';
+import { proposalFrom, type Proposal } from '../lib/ai/propose';
 import { CV_MAX } from '../lib/ai/types';
+import { CV_FILE_MAX } from '../lib/cv/limits';
 import { useBuilder } from '../lib/store';
 import { SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
 
-/** "Fill from my CV": sends the CV text, shows what it would fill in, and applies it on Accept. */
+/**
+ * The text of a CV file, read on this computer: a .txt or .md file in the browser, a PDF or .docx by the
+ * builder's own `/api/cv` route. Nothing goes to an AI here.
+ */
+async function readCvFile(file: File): Promise<{ text: string } | { error: string }> {
+  const paste = 'Paste the text instead.';
+  if (file.size > CV_FILE_MAX) return { error: `This file is over 10 MB. ${paste}` };
+  try {
+    if (/\.(txt|md)$/i.test(file.name)) return { text: await file.text() };
+    if (!/\.(pdf|docx)$/i.test(file.name))
+      return { error: `Pick a PDF, Word (.docx), .txt or .md file. Or ${paste.toLowerCase()}` };
+    const res = await fetch('/api/cv', { method: 'POST', body: file });
+    const body = (await res.json()) as { text?: string; error?: string };
+    return typeof body.text === 'string'
+      ? { text: body.text }
+      : { error: body.error ?? `This file could not be read. ${paste}` };
+  } catch {
+    return { error: `This file could not be read. ${paste}` };
+  }
+}
+
+/**
+ * "Fill from my CV": reads a file or takes pasted text, sends it on a button press, shows what it would fill
+ * in, part by part, and applies the parts kept on Accept (one Undo step).
+ */
 export function CvImport() {
   const [snap] = useBuilder();
   const [text, setText] = useState('');
+  const [reading, setReading] = useState(false);
+  const [found, setFound] = useState<{ fill: CvFound; base: Proposal['base']; parts: CvPart[] } | null>(null);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [applied, setApplied] = useState(false);
   const { busy, error, setError, run, cancel } = useSend();
@@ -20,8 +47,22 @@ export function CvImport() {
   const over = text.length - CV_MAX;
   const send = async () => {
     setProposal(null);
+    setFound(null);
     setApplied(false);
-    setProposal((await run((ask, signal) => proposeCv({ config, text, ask, signal }))) ?? null);
+    let fill: CvFound | undefined;
+    const p = await run((ask, signal) => proposeCv({ config, text, ask, signal, onFill: (f) => (fill = f) }));
+    if (!p || !fill) return;
+    setFound({ fill, base: p.base, parts: cvParts(fill) });
+    setProposal(p);
+  };
+  // A part taken out or put back: the same fill, applied again to the config it was asked for.
+  const keep = (part: CvPart, on: boolean) => {
+    if (!found) return;
+    const parts = cvParts(found.fill).filter((p) => (p === part ? on : found.parts.includes(p)));
+    setFound({ ...found, parts });
+    const r = proposalFrom(found.base, applyCv(found.base, pickCv(found.fill, parts)));
+    setError(r.ok ? '' : r.message);
+    setProposal(r.ok ? r.proposal : null);
   };
   return (
     <FieldGroup legend="Fill from my CV">
@@ -30,18 +71,24 @@ export function CvImport() {
         <input
           id={fileId}
           type="file"
-          accept=".txt,.md,text/plain,text/markdown"
+          accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
           aria-describedby={`${fileId}-hint`}
+          disabled={reading}
           onChange={async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            if (!/\.(txt|md)$/i.test(file.name)) return setError('Pick a .txt or .md file, or paste the text below.');
             setError('');
-            setText(await file.text());
+            setReading(true);
+            const r = await readCvFile(file);
+            setReading(false);
+            if ('text' in r) setText(r.text);
+            else setError(r.error);
           }}
         />
-        <p id={`${fileId}-hint`} className="pf-field-hint">
-          A .txt or .md file. PDF and Word files are not read: paste their text below.
+        <p id={`${fileId}-hint`} className="pf-field-hint" role="status">
+          {reading
+            ? 'Reading the fileâ€¦'
+            : 'PDF, Word (.docx), .txt or .md, up to 10 MB. It is read on this computer; check and cut the text below before you send it.'}
         </p>
       </div>
       <TextField
@@ -60,11 +107,24 @@ export function CvImport() {
           {error}
         </p>
       )}
+      {found && (proposal || error) && (
+        <FieldGroup legend="Parts to fill">
+          {cvParts(found.fill).map((part) => (
+            <CheckField
+              key={part}
+              label={CV_PARTS[part]}
+              checked={found.parts.includes(part)}
+              onChange={(on) => keep(part, on)}
+            />
+          ))}
+        </FieldGroup>
+      )}
       {proposal && (
         <ProposalView
           proposal={proposal}
           onDone={(accepted) => {
             setProposal(null);
+            setFound(null);
             setApplied(accepted);
           }}
         />

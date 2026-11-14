@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { WIZARD_STEPS } from './slots/wizard-steps';
 import type { SlotProps } from './slots/types';
+import './wizard.css';
 
 /**
  * The welcome wizard: the steps in `slots/wizard-steps.ts`, one at a time. Next checks the step's required

@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
+import type { PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
-import { applyCv, CvFill, proposeCv } from './cv';
+import { edit, start, undo, type History } from '../history';
+import { applyCv, CvFill, cvParts, pickCv, proposeCv, type CvFound } from './cv';
 import { fake } from './providers/fake';
-import { rebase } from './propose';
+import { accept, proposalFrom, rebase } from './propose';
 import { CV_MAX, type Ask } from './types';
 
 const cv = {
@@ -112,5 +114,90 @@ describe('proposeCv', () => {
     expect((await proposeCv({ config: demoConfig, text: ' ', ask: sent })).ok).toBe(false);
     expect((await proposeCv({ config: demoConfig, text: 'x'.repeat(CV_MAX + 1), ask: sent })).ok).toBe(false);
     expect(sent).not.toHaveBeenCalled();
+  });
+});
+
+describe('the whole CV fill', () => {
+  const socials = [{ kind: 'github' as const, handle: 'example', href: 'https://github.com/example' }];
+  const full: CvFound = {
+    ...CvFill.parse({
+      ...cv,
+      profile: { ...cv.profile, bio: ['I build web apps.'] },
+      about: [{ icon: 'work', text: 'Developer at Acme Labs' }],
+      certifications: [{ title: 'Cloud Foundations', by: 'Acme Labs', date: '2024' }]
+    }),
+    socials
+  };
+
+  it('fills the profile, about, links and every list, and the result passes check()', () => {
+    const next = applyCv(demoConfig, full);
+    expect(check(next).issues).toEqual([]);
+    expect(next.profile).toMatchObject({ ...cv.profile, bio: ['I build web apps.'], socials });
+    expect((next.sections.find((s) => s.kind === 'about')!.content as { items: unknown[] }).items).toEqual(full.about);
+  });
+
+  it('no links and an empty bio are nothing found: the profile keeps its own', () => {
+    const next = applyCv(demoConfig, { ...full, profile: { name: 'Hassaan', bio: [] }, socials: [] });
+    expect(next.profile.socials).toEqual(demoConfig.profile.socials);
+    expect(next.profile.bio).toEqual(demoConfig.profile.bio);
+  });
+
+  it('lists the parts found, and a part left out changes nothing', () => {
+    expect(cvParts(full)).toEqual([
+      'profile',
+      'socials',
+      'about',
+      'experience',
+      'education',
+      'certifications',
+      'skills',
+      'projects'
+    ]);
+    expect(cvParts({ ...CvFill.parse({ ...cv, experience: [], profile: {} }), socials: [] })).toEqual([
+      'education',
+      'skills',
+      'projects'
+    ]);
+    const some = applyCv(demoConfig, pickCv(full, ['skills', 'socials']));
+    expect(check(some).issues).toEqual([]);
+    expect(some.profile).toEqual({ ...demoConfig.profile, socials });
+    for (const kind of ['about', 'experience', 'education', 'projects'])
+      expect(some.sections.find((s) => s.kind === kind)).toBe(demoConfig.sections.find((s) => s.kind === kind));
+    expect(applyCv(demoConfig, pickCv(full, []))).toEqual(demoConfig);
+  });
+
+  it('an older reply without "about" still fits', () => {
+    expect(CvFill.safeParse(cv).success).toBe(true);
+  });
+
+  it('a reply that does not fit is refused with its path, and links from the AI are not taken', async () => {
+    const r = await proposeCv({ config: demoConfig, text: text({ ...cv, about: [{ icon: 'nope', text: 'x' }] }), ask });
+    expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/does not fit: about\.0\.icon/) });
+    const made = await proposeCv({ config: demoConfig, text: text({ ...cv, profile: { socials } }), ask });
+    expect(made).toMatchObject({ ok: false, message: expect.stringMatching(/does not fit/) });
+  });
+
+  it('the links come from the CV text; Accept, of all or some parts, is one store change and one Undo step', async () => {
+    let got: CvFound | undefined;
+    const reply: CvFill = { ...full };
+    delete (reply as Partial<CvFound>).socials;
+    const cvText = `Hassaan\nhttps://github.com/example\n${text(reply).split('\n')[1]}`;
+    const r = await proposeCv({ config: demoConfig, text: cvText, ask, onFill: (f) => (got = f) });
+    expect(r.ok).toBe(true);
+    // The fake's reply line holds the email too, so it is found as a link as well.
+    expect(got).toEqual({ ...reply, socials: expect.arrayContaining(socials) });
+    for (const parts of [cvParts(got!), ['skills' as const]]) {
+      const p = proposalFrom(demoConfig, applyCv(demoConfig, pickCv(got!, parts)));
+      if (!p.ok) throw new Error(p.message);
+      let history: History = start(demoConfig);
+      const change = vi.fn((key: string, update: (c: PortfolioConfig) => PortfolioConfig) => {
+        history = edit(history, key, update(history.config), Date.now());
+      });
+      expect(accept(p.proposal, change)).toEqual({ ok: true });
+      expect(change).toHaveBeenCalledTimes(1);
+      expect(history.past).toHaveLength(1);
+      expect(check(history.config).issues).toEqual([]);
+      expect(undo(history).config).toBe(demoConfig);
+    }
   });
 });

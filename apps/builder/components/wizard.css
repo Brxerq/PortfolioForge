@@ -1,0 +1,4 @@
+/* The welcome wizard is wider than its base rule in builder.css: step 1 can hold "Fill from my CV" and step 2 the theme cards. Tokens only. */
+.pf-wizard.pf-wizard {
+  width: min(40rem, calc(100vw - 2 * var(--space-4)));
+}
