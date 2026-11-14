@@ -367,29 +367,18 @@ html[data-theme='paper'][data-opt-drop-cap='true']:not(
   color: var(--pp-spot);
 }
 /* A short paragraph keeps its sunk capital: nothing below slides under it. */
-html[data-theme='paper'] [data-paper] .pp-drop {
+html[data-theme='paper'][data-opt-drop-cap='true']:not(
+    [lang|='ar'],
+    [lang|='ur'],
+    [lang|='fa'],
+    [lang|='he'],
+    [lang|='zh']
+  )
+  [data-paper]
+  .pp-drop {
   display: flow-root;
+  break-inside: avoid;
 }
-@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
-  html[data-theme='paper'][data-opt-drop-cap='true']:not(
-      [lang|='ar'],
-      [lang|='ur'],
-      [lang|='fa'],
-      [lang|='he'],
-      [lang|='zh']
-    )
-    [data-paper]
-    .pp-drop::first-letter {
-    float: none;
-    margin: 0;
-    margin-inline-end: 0.08em;
-    font-size: 1em;
-    line-height: 1;
-    -webkit-initial-letter: 3;
-    initial-letter: 3;
-  }
-}
-
 /* The margin column on the end side (wide screens); margin notes drop inline as small sans asides below. */
 @media (min-width: 64rem) {
   html[data-theme='paper'] [data-paper] .pp-spread {
@@ -629,8 +618,11 @@ html[data-theme='paper'] [data-paper] .pp-portrait {
   width: min(100%, 14rem);
 }
 html[data-theme='paper'] [data-paper] .pp-portrait .pf-avatar {
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
+  background: var(--muted);
 }
+/* A built-in square picture sits centred in the tall frame; a photo fills it. */
+html[data-theme='paper'] [data-paper] .pp-portrait .pf-avatar > *,
 html[data-theme='paper'] [data-paper] .pp-portrait img {
   width: 100%;
   height: 100%;

@@ -18,9 +18,9 @@ import { tier2, tier2Exempt } from './tier2';
 export const paper: ThemedLayouts = {
   hero: {
     centered: { label: 'Cover, centred', Component: CoverCentred },
-    split: { label: 'Cover, portrait after', Component: CoverAfter },
+    split: { label: 'Cover, portrait inset', Component: CoverInset },
     editorial: { label: 'Cover, portrait first', Component: CoverFirst },
-    classic: { label: 'Cover, portrait inset', Component: CoverInset }
+    classic: { label: 'Cover', Component: CoverAfter }
   },
   about: { classic: { label: 'Editor’s letter', Component: About } },
   socials: { classic: { label: 'Find me line', Component: Socials } },
