@@ -36,7 +36,7 @@ export function Planet({
             data-globe
           />
         </div>
-        <figcaption className="fg-caption" aria-live="polite">
+        <figcaption className="fg-caption forge-plinth" aria-live="polite">
           {chosen ? (
             <>
               <span className="fg-item-title">{chosen.name}</span>

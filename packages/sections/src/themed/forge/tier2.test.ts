@@ -11,6 +11,7 @@ import { words } from '@portfolioforge/themes/words/forge';
 import { registry } from '../../index';
 import { demoContent, expectEditHooks } from '../testing';
 import { tier2 } from './tier2';
+import { longDate } from './writing';
 
 const KINDS: SectionKind[] = [
   'activity',
@@ -70,6 +71,12 @@ describe('Midnight Tier 2 layouts', () => {
     for (const kind of KINDS) expect(page, kind).toContain(`data-fg="${kind === 'gallery' ? 'gallery-grid' : kind}"`);
     // The page's own words, not English: the showcase kinds in Arabic.
     expect(page).toContain(words.ar.kindApp);
+  });
+
+  it('writes post dates in the page language', () => {
+    expect(longDate('2026-03-14', words.en.locale)).toBe('March 14, 2026');
+    expect(longDate('2025-11', words.de.locale)).toBe('November 2025');
+    expect(longDate('2025-11', words.ar.locale)).not.toMatch(/November|2025-11/);
   });
 
   it('scopes every rule of tier2.css to Midnight', () => {

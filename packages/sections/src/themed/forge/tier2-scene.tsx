@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { SectionKind } from '@portfolioforge/schema';
 import { cn } from '@portfolioforge/themes/classic';
+import { latin } from './latin';
 
 /**
  * A Midnight scene for the Tier 2 layouts: the section's block (`data-slot="panel"`: the card part and the shell's
@@ -13,9 +14,12 @@ export function Scene({ layout, className, ...props }: ComponentProps<'div'> & {
 
 /** The scene's heading: the person's own section title, labelling the section (`id` is `ctx.headingId`). */
 export function SceneTitle({ id, title }: { id: string; title: string }) {
+  // The first word gets its own span for look.style.title "highlight"; pixel capitals fit latin text only.
+  const [, first = '', rest = ''] = /^(\S*)(.*)$/su.exec(title) ?? [];
   return (
-    <h2 id={id} data-slot="panel-title" className="forge-heading">
-      {title}
+    <h2 id={id} data-slot="panel-title" className="forge-heading" data-script={latin(title) ? undefined : 'other'}>
+      <span className="forge-first">{first}</span>
+      {rest}
     </h2>
   );
 }

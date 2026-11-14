@@ -42,7 +42,7 @@ export default function ForgeServices({ content, ctx }: VariantProps<ServicesCon
         {content.items.map((service, index) => {
           const external = service.link?.startsWith('https://');
           return (
-            <li key={index} data-pf-item={index} className="fg-plinth">
+            <li key={index} data-pf-item={index} className="fg-plinth forge-plinth">
               <span className="fg-lamp-icon" aria-hidden>
                 {service.icon ? ICONS[service.icon] : <BriefcaseBusinessIcon />}
               </span>

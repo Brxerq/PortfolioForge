@@ -82,7 +82,7 @@ export function GalleryStage({
           <button type="button" className="fg-arrow" aria-label={move.back} disabled={on === 0} onClick={() => go(-1)}>
             <ChevronLeftIcon aria-hidden className="rtl:rotate-180" />
           </button>
-          <span className="forge-label tabular-nums" aria-hidden>
+          <span className="forge-label tabular-nums" dir="ltr" aria-hidden>
             {String(on + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')}
           </span>
           <button

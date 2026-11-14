@@ -4,7 +4,7 @@ import { Tag } from '@portfolioforge/themes/classic';
 import type { WritingContent } from '../../writing/schema';
 import { Scene, SceneTitle } from './tier2-scene';
 
-type Post = { post: WritingContent['items'][number]; index: number; cover: ReactNode };
+type Post = { post: WritingContent['items'][number]; index: number; date: string; cover: ReactNode };
 
 export function Billboard({ id, title, posts, newTab }: { id: string; title: string; posts: Post[]; newTab: string }) {
   // The lit post: the last one hovered or focused. Its place in `posts`, not its index in the content.
@@ -23,7 +23,7 @@ export function Billboard({ id, title, posts, newTab }: { id: string; title: str
           )}
         </div>
         <ul>
-          {posts.map(({ post, index }, at) => {
+          {posts.map(({ post, index, date }, at) => {
             const external = post.link.startsWith('https://');
             return (
               <li
@@ -40,7 +40,7 @@ export function Billboard({ id, title, posts, newTab }: { id: string; title: str
                   </a>
                 </h3>
                 <p className="forge-label">
-                  <time dateTime={post.date}>{post.date}</time>
+                  <time dateTime={post.date}>{date}</time>
                 </p>
                 {post.summary ? <p className="fg-body">{post.summary}</p> : null}
                 {post.tags.length ? (

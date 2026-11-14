@@ -19,7 +19,7 @@ export default function ForgeCustom({ content, ctx }: VariantProps<CustomContent
         ))}
       </div>
       {content.image ? (
-        <figure className="fg-stand">
+        <figure className="fg-stand forge-plinth">
           <Picture image={content.image} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt={title} />
         </figure>
       ) : null}
@@ -29,7 +29,7 @@ export default function ForgeCustom({ content, ctx }: VariantProps<CustomContent
             <li key={i}>
               <a
                 href={b.href}
-                className="pf-btn fg-btn"
+                className="pf-btn forge-btn"
                 {...(b.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 {b.label}

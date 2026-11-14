@@ -5,6 +5,7 @@ import { Tag } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import type { OpenSourceContent } from '../../open-source/schema';
+import { latin } from './latin';
 import { Scene, SceneTitle } from './tier2-scene';
 
 /** "owner/name" from a repository link. A link that is not a web address shows as it is. */
@@ -19,7 +20,12 @@ export function Shelf({ id, title, items, t }: OpenSourceContent & { id: string;
       <SceneTitle id={id} title={title} />
       <ul className="fg-shelf">
         {items.map((r, i) => (
-          <li key={r.href} data-pf-item={i} data-on={on === i ? '' : undefined}>
+          <li
+            key={r.href}
+            data-pf-item={i}
+            data-on={on === i ? '' : undefined}
+            data-script={latin(r.name) ? undefined : 'other'}
+          >
             <a
               href={r.href}
               target="_blank"
