@@ -10,21 +10,21 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 
 ### Workstreams
 
-| Wave | Workstream                             | Branch         | State       | Next step       |
-| ---- | -------------------------------------- | -------------- | ----------- | --------------- |
-| 0    | Audit (gates, browser, code, research) | none           | done        | none            |
-| 1    | Base                                   | `run/base`     | merged      | none            |
-| 2    | 1 Connect and models                   | `run/connect`  | merged      | none            |
-| 2    | 2 Midnight                             | `run/midnight` | merged      | none            |
-| 2    | 3 Company logos                        | `run/logos`    | merged      | none            |
-| 2    | 4 SEO kit                              | `run/seo-kit`  | merged      | none            |
-| 2    | 5 Score, local part                    | `run/score`    | merged      | none            |
-| 3    | 6 CV import and start flow             | `run/cv`       | merged      | none            |
-| 3    | 7 AI edit everywhere                   | `run/ai-edit`  | merged      | none            |
-| 3    | 8 Skills and AI score                  | `run/skills`   | merged      | none            |
-| 3    | 9 Export and hosting                   | `run/export`   | merged      | none            |
-| 3    | 10 GitHub profile README               | `run/readme`   | merged      | none            |
-| 4    | Polish and proof                       | none           | not started | wait for Wave 3 |
+| Wave | Workstream                             | Branch         | State  | Next step |
+| ---- | -------------------------------------- | -------------- | ------ | --------- |
+| 0    | Audit (gates, browser, code, research) | none           | done   | none      |
+| 1    | Base                                   | `run/base`     | merged | none      |
+| 2    | 1 Connect and models                   | `run/connect`  | merged | none      |
+| 2    | 2 Midnight                             | `run/midnight` | merged | none      |
+| 2    | 3 Company logos                        | `run/logos`    | merged | none      |
+| 2    | 4 SEO kit                              | `run/seo-kit`  | merged | none      |
+| 2    | 5 Score, local part                    | `run/score`    | merged | none      |
+| 3    | 6 CV import and start flow             | `run/cv`       | merged | none      |
+| 3    | 7 AI edit everywhere                   | `run/ai-edit`  | merged | none      |
+| 3    | 8 Skills and AI score                  | `run/skills`   | merged | none      |
+| 3    | 9 Export and hosting                   | `run/export`   | merged | none      |
+| 3    | 10 GitHub profile README               | `run/readme`   | merged | none      |
+| 4    | Polish and proof                       | `run/a11y`     | merged | none      |
 
 ### Decisions taken in this run
 
@@ -77,6 +77,16 @@ Decisions the author should check:
   409; `github-profile/` is in the export's `.gitignore`; a sub-path export leaves `apps/site/out` built for that
   sub-path; a file the person changed is kept (hash in the marker); refused while an `apps/site/.env*` exists.
 
+- A CV fill replaces the demo links of each kind it finds, the email button, the rotating headlines (removed) and
+  the site title; testimonials are not deleted. A new local Score check (`demo-content`) flags demo content left
+  while `profile.name` is not Hassaan.
+- The facts guard reads digits in any script and bare domains (`www.x.org`, `x.org/a`). Dotted words like
+  `Node.js` count as facts. A number already in the text that moves is not caught.
+- Codex: `features list` has no `--ignore-user-config`, so the list is read before every run twice (an empty
+  Codex home and the person's own) and a feature on in either is turned off. Four list calls per ask.
+- Export writes `.gitattributes` (`* -text`); a file that differs only by CRLF is replaced. The Pages workflow
+  uploads only the site files (no `DEPLOY.md`, `README.md`, marker or `.github`).
+
 Where the build differs from the plan text: no AI alt text (no provider sends pictures); the `certificates`
 section is not filled by CV import; README cards have no animation.
 
@@ -89,10 +99,11 @@ Not checked:
 - The README cards on GitHub itself. The alt text list in a browser. A real large or scanned CV.
 - `check:demo-data` skips its deny-list part in worktrees (no `.private-denylist.txt`), so new fixtures are not
   checked against it. Run it in the main checkout.
-- `cli.test.ts` "the time limit kills it too" reads `.pids` right after a 1.5 s limit; under load the fake has
-  not written it yet (ENOENT). Test race, not product code.
+- The Ctrl+C exit hook and the two pid fixes in `cli.ts` do not run on Windows, so no test here reached them.
+- A real screen reader and real 200% zoom (the Wave 4 pass read roles and live regions only).
+- The new Pages workflow on GitHub (only its tar step was tried locally).
 
-### Slow tests under load (Wave 4)
+### Slow tests under load (Wave 4, done in dca1cb7)
 
 With five workers on one machine, these ran out of time and then passed alone. Make them faster or give them
 more time:
