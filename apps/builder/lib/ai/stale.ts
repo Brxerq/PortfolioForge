@@ -11,14 +11,15 @@ import path from 'node:path';
 export const STALE_MS = 10 * 60_000;
 
 /**
- * Deletes the `pf-ai-*` folders directly in `dir` last changed before `before` (ms). Only real folders: a file
+ * Deletes the run folders (`pf-ai-` and 6 letters or digits) directly in `dir` last changed before `before` (ms). Only real folders: a file
  * or a link with that name is left. Never throws: a folder that cannot be deleted stays.
  */
 export async function sweepStale(dir: string, before: number): Promise<void> {
   const names = await readdir(dir).catch(() => [] as string[]);
   await Promise.all(
     names
-      .filter((n) => n.startsWith('pf-ai-'))
+      // As mkdtemp names them: `pf-ai-` and 6 letters or digits. A folder someone named `pf-ai-notes` stays.
+      .filter((n) => /^pf-ai-[A-Za-z0-9]{6}$/.test(n))
       .map(async (n) => {
         const p = path.join(dir, n);
         const s = await lstat(p).catch(() => null);

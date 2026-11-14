@@ -13,23 +13,30 @@ it('deletes only the pf-ai-* folders older than the start, directly in the temp 
   const start = Date.now();
   const old = new Date(start - 60_000);
   const at = (name: string) => path.join(dir, name);
-  for (const name of ['pf-ai-old', 'pf-ai-new', 'other-old', 'deep']) mkdirSync(at(name));
-  mkdirSync(at('deep/pf-ai-old'));
-  writeFileSync(at('pf-ai-old/reply.txt'), '{}');
-  writeFileSync(at('pf-ai-file'), 'x');
+  for (const name of ['pf-ai-oldAB1', 'pf-ai-newAB1', 'pf-ai-notes', 'other-old', 'deep']) mkdirSync(at(name));
+  mkdirSync(at('deep/pf-ai-oldAB1'));
+  writeFileSync(at('pf-ai-oldAB1/reply.txt'), '{}');
+  writeFileSync(at('pf-ai-fileAB'), 'x');
   const target = mkdtempSync(path.join(tmpdir(), 'pf-sweep-target-'));
   let link = false;
   try {
-    symlinkSync(target, at('pf-ai-link'), 'junction');
+    symlinkSync(target, at('pf-ai-linkAB'), 'junction');
     link = true;
   } catch {
     // No right to make links here: that case is not checked.
   }
-  for (const name of ['pf-ai-old', 'other-old', 'deep/pf-ai-old', 'pf-ai-file', ...(link ? ['pf-ai-link'] : [])])
+  for (const name of [
+    'pf-ai-oldAB1',
+    'pf-ai-notes',
+    'other-old',
+    'deep/pf-ai-oldAB1',
+    'pf-ai-fileAB',
+    ...(link ? ['pf-ai-linkAB'] : [])
+  ])
     utimesSync(at(name), old, old);
   await sweepStale(dir, start - 1000);
-  expect(existsSync(at('pf-ai-old'))).toBe(false);
-  for (const name of ['pf-ai-new', 'other-old', 'deep/pf-ai-old', 'pf-ai-file'])
+  expect(existsSync(at('pf-ai-oldAB1'))).toBe(false);
+  for (const name of ['pf-ai-newAB1', 'pf-ai-notes', 'other-old', 'deep/pf-ai-oldAB1', 'pf-ai-fileAB'])
     expect(existsSync(at(name))).toBe(true);
   if (link) expect(existsSync(target)).toBe(true);
   rmSync(target, { recursive: true, force: true });
