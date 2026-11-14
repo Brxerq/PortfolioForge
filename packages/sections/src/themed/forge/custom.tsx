@@ -1,0 +1,43 @@
+import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { rich } from '../../hero/rich';
+import type { CustomContent } from '../../custom/schema';
+import { Scene, SceneTitle, titleOf } from './tier2-scene';
+
+/** One lit scene: the text centred, the picture standing on a plinth, the buttons as plinth buttons. */
+export default function ForgeCustom({ content, ctx }: VariantProps<CustomContent>) {
+  const title = titleOf(ctx, 'custom');
+  const paragraphs = content.text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return (
+    <Scene layout="custom">
+      <SceneTitle id={ctx.headingId} title={title} />
+      <div className="fg-text">
+        {paragraphs.map((p, i) => (
+          <p key={i}>{rich(p)}</p>
+        ))}
+      </div>
+      {content.image ? (
+        <figure className="fg-stand">
+          <Picture image={content.image} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt={title} />
+        </figure>
+      ) : null}
+      {content.buttons.length ? (
+        <ul className="fg-buttons">
+          {content.buttons.map((b, i) => (
+            <li key={i}>
+              <a
+                href={b.href}
+                className="pf-btn fg-btn"
+                {...(b.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {b.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Scene>
+  );
+}

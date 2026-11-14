@@ -1,0 +1,107 @@
+'use client';
+import { useRef, useState, type ReactNode } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
+import { fill } from '../../fill';
+import type { GalleryContent } from '../../gallery/schema';
+import { Scene, SceneTitle } from './tier2-scene';
+
+type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
+
+export function GalleryStage({
+  id,
+  title,
+  layout,
+  entries,
+  t,
+  move
+}: {
+  id: string;
+  title: string;
+  layout: GalleryContent['layout'];
+  entries: Entry[];
+  t: SectionStrings;
+  move: { back: string; next: string };
+}) {
+  const [open, setOpen] = useState<LightboxOpen | null>(null);
+  // The carousel's picture nearest the middle of the strip: lit and full size, the rest dim.
+  const [on, setOn] = useState(0);
+  const strip = useRef<HTMLUListElement>(null);
+  const carousel = layout === 'carousel';
+
+  const nearest = () => {
+    const ul = strip.current;
+    if (!ul) return;
+    const mid = ul.getBoundingClientRect().left + ul.clientWidth / 2;
+    let best = 0;
+    let gap = Infinity;
+    [...ul.children].forEach((li, i) => {
+      const r = li.getBoundingClientRect();
+      const d = Math.abs(r.left + r.width / 2 - mid);
+      if (d < gap) [best, gap] = [i, d];
+    });
+    setOn(best);
+  };
+  const go = (by: number) => {
+    const next = Math.min(entries.length - 1, Math.max(0, on + by));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.current?.children[next]?.scrollIntoView({
+      inline: 'center',
+      block: 'nearest',
+      behavior: reduce ? 'auto' : 'smooth'
+    });
+    setOn(next);
+  };
+
+  return (
+    <Scene layout={`gallery-${layout}`}>
+      <SceneTitle id={id} title={title} />
+      <ul ref={strip} className="fg-pictures" onScroll={carousel ? nearest : undefined}>
+        {entries.map((item, index) => (
+          <li key={index} data-pf-item={index} data-on={carousel && on === index ? '' : undefined}>
+            <button
+              type="button"
+              className="fg-frame"
+              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
+              aria-haspopup="dialog"
+              onClick={(event) => setOpen({ index, from: event.currentTarget })}
+            >
+              {item.thumb}
+            </button>
+            {item.caption ? (
+              <p className="fg-label" aria-hidden>
+                {item.caption}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {carousel && entries.length > 1 ? (
+        <div className="fg-arrows">
+          <button type="button" className="fg-arrow" aria-label={move.back} disabled={on === 0} onClick={() => go(-1)}>
+            <ChevronLeftIcon aria-hidden className="rtl:rotate-180" />
+          </button>
+          <span className="fg-label tabular-nums" aria-hidden>
+            {String(on + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')}
+          </span>
+          <button
+            type="button"
+            className="fg-arrow"
+            aria-label={move.next}
+            disabled={on === entries.length - 1}
+            onClick={() => go(1)}
+          >
+            <ChevronRightIcon aria-hidden className="rtl:rotate-180" />
+          </button>
+        </div>
+      ) : null}
+      <Lightbox
+        label={title}
+        shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
+        open={open}
+        onClose={() => setOpen(null)}
+      />
+    </Scene>
+  );
+}
