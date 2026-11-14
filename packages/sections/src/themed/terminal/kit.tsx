@@ -1,0 +1,65 @@
+// Terminal's section kit, for Tier 1 and Tier 2 layouts alike: a section is a command, then its output.
+// Styles: packages/themes/src/terminal/terminal.css ("The section kit").
+import type { ComponentProps, ReactNode } from 'react';
+import type { SectionContext } from '@portfolioforge/engine';
+
+/**
+ * The section's block (`data-slot="panel"`: the entrance and the gutter number its direct children). Each direct
+ * child is one line block.
+ */
+export function Screen({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="panel" className={className ? `term-panel ${className}` : 'term-panel'} {...props} />;
+}
+
+/**
+ * A command line, `$ cmd args`. Fixed latin, left to right, never translated and not read aloud: it is the joke,
+ * not the content. `cmd` is the command word (look.style.title highlight marks it).
+ */
+export function Command({ cmd, args }: { cmd: string; args?: string }) {
+  return (
+    <bdi dir="ltr" className="term-cmd" aria-hidden>
+      <b>$</b> <span className="term-cmd-word">{cmd}</span>
+      {args ? ` ${args}` : ''}
+    </bdi>
+  );
+}
+
+/**
+ * The section heading: the command line, then the person's own title as a Markdown heading (`# Experience`),
+ * a link to its own section. `quiet` keeps the title for screen readers only (a kind with no visible heading).
+ */
+export function Head({
+  ctx,
+  cmd,
+  args,
+  fallback,
+  quiet
+}: {
+  ctx: SectionContext;
+  cmd: string;
+  args?: string;
+  /** The title when the person gave none and the site has no name for the kind. */
+  fallback: string;
+  quiet?: boolean;
+}) {
+  const title = ctx.title ?? fallback;
+  const id = ctx.headingId.replace(/-title$/, '');
+  return (
+    <h2 id={ctx.headingId} data-slot="panel-title" className="term-head">
+      <Command cmd={cmd} args={args} />
+      {quiet ? (
+        <span className="sr-only">{title}</span>
+      ) : (
+        <span className="term-title">
+          <span className="term-title-sign" aria-hidden>
+            #{' '}
+          </span>
+          <a href={`#${id}`}>{title}</a>
+        </span>
+      )}
+    </h2>
+  );
+}
+
+/** Text in the muted colour, for meta: dates, sizes, hashes. */
+export const Dim = ({ children }: { children: ReactNode }) => <span className="term-dim">{children}</span>;
