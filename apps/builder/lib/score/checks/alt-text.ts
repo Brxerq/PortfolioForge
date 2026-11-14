@@ -7,7 +7,11 @@ export const altText: Check = {
   category: 'accessibility',
   run: (config) => {
     const seen = new Set<string>();
-    return pictureRefs(config).flatMap(({ asset, path }) => {
+    // A picture used in a shown section and a hidden one jumps to the shown one.
+    const hidden = (path: string) =>
+      config.sections[Number(/^sections\[(\d+)\]/.exec(path)?.[1] ?? -1)]?.enabled === false;
+    const refs = pictureRefs(config).sort((a, b) => Number(hidden(a.path)) - Number(hidden(b.path)));
+    return refs.flatMap(({ asset, path }) => {
       const meta = config.assets[asset];
       if (!meta || meta.decorative || meta.alt.trim() || seen.has(asset)) return [];
       seen.add(asset);

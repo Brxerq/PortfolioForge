@@ -22,11 +22,13 @@ export type Found = Suggestion & { check: string; category: Category };
 export const suggestions = (config: PortfolioConfig): Found[] =>
   checks
     .flatMap((c) => {
+      const found = (s: Suggestion): Found => ({ ...s, check: c.id, category: c.category });
       // The builder's config can be mid-edit and break a check's assumptions; one broken check must not blank the screen.
       try {
-        return c.run(config).map((s) => ({ ...s, check: c.id, category: c.category }));
-      } catch {
-        return [];
+        return c.run(config).map(found);
+      } catch (e) {
+        if (process.env.NODE_ENV !== 'production') console.warn(`Score check "${c.id}" failed`, e);
+        return [found({ id: `check-failed:${c.id}`, message: `A check could not run: ${c.id}.`, weight: 1 })];
       }
     })
     .sort((a, b) => b.weight - a.weight);

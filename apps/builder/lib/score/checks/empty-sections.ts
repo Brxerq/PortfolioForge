@@ -1,21 +1,26 @@
 import { registry } from '@portfolioforge/sections';
+import type { SectionKind } from '@portfolioforge/schema';
 import type { Check } from '../types';
-import { blank, record, visibleSections } from '../walk';
+import { visibleSections } from '../walk';
 
-/**
- * Shown sections with nothing in them: every list in the content is empty, or, with no lists, every text is
- * blank. Sections made of switches only (contact, socials) have neither and never count as empty.
- */
+/** Kinds drawn from the profile or from settings alone, so their own content can look empty and still show a lot. */
+const FROM_ELSEWHERE = new Set<SectionKind>(['hero', 'about', 'socials', 'contact', 'activity']);
+
+/** Any non-blank text or any list item, however deep. Switches and numbers alone are not content. */
+const filled = (v: unknown): boolean =>
+  typeof v === 'string'
+    ? v.trim().length > 0
+    : Array.isArray(v)
+      ? v.length > 0
+      : !!v && typeof v === 'object' && Object.values(v).some(filled);
+
+/** Shown sections with nothing in them: no text and no list item anywhere in their content. */
 export const emptySections: Check = {
   id: 'empty-sections',
   category: 'content',
   run: (config) =>
     visibleSections(config).flatMap(({ s, i }) => {
-      const values = Object.values(record(s.content) ?? {});
-      const lists = values.filter(Array.isArray);
-      const texts = values.filter((v) => typeof v === 'string');
-      const empty = lists.length ? lists.every((l) => !l.length) : texts.length > 0 && texts.every(blank);
-      if (!empty) return [];
+      if (FROM_ELSEWHERE.has(s.kind) || filled(s.content)) return [];
       const name = s.title || registry[s.kind]?.label || s.kind;
       return [
         {
