@@ -2,6 +2,7 @@
 export { AvatarFx } from './avatar-fx';
 export { cn } from './cn';
 export * from './contribution-graph';
+export { earthMask } from './earth';
 export { FlipSentences } from './flip-sentences';
 export { GLOBE_SIZE, useGlobe, type GlobePlace } from './globe';
 export { IconTile } from './icon-tile';
