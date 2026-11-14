@@ -2,9 +2,31 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
+import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
+import { registry } from '@portfolioforge/sections';
 import { setProfile } from '../history';
-import { skills } from '../ai/skills';
-import { checks, suggestions } from './index';
+import { stepFor } from './go';
+import { checks, combine, FIX_SKILLS, localScore, suggestions } from './index';
+
+const ids = (c: PortfolioConfig, check: string) =>
+  suggestions(c)
+    .filter((s) => s.check === check)
+    .map((s) => s.id);
+const withSection = (c: PortfolioConfig, id: string, content: unknown): PortfolioConfig => ({
+  ...c,
+  sections: c.sections.map((s) => (s.id === id ? { ...s, content } : s))
+});
+const projectsAt = demoConfig.sections.findIndex((s) => s.id === 'projects');
+const demoProjects = demoConfig.sections[projectsAt]!.content as { items: Record<string, unknown>[] };
+const withPicture = (c: PortfolioConfig, alt: string): PortfolioConfig => ({
+  ...c,
+  profile: { ...c.profile, avatar: { asset: 'me' } },
+  assets: { me: { path: 'uploads/me.webp', width: 10, height: 10, alt, decorative: false, bytes: 10 } }
+});
+const look = (c: PortfolioConfig, patch: Partial<PortfolioConfig['look']>): PortfolioConfig => ({
+  ...c,
+  look: { ...c.look, ...patch }
+});
 
 describe('the check registry', () => {
   it('lists one entry per file in checks/, with unique ids and a category', () => {
@@ -15,22 +37,230 @@ describe('the check registry', () => {
     for (const c of checks) expect(['content', 'seo', 'accessibility', 'design']).toContain(c.category);
   });
 
-  it('the example check finds an empty bio and nothing in the demo', () => {
-    expect(suggestions(demoConfig)).toEqual([]);
-    expect(suggestions(setProfile(demoConfig, { bio: [' '] }))).toEqual([
-      {
-        id: 'bio-empty',
-        message: 'Add a short bio to your profile.',
-        weight: 3,
-        path: 'profile.bio',
-        check: 'bio',
-        category: 'content'
-      }
+  it('on the demo, finds only what the demo leaves out on purpose', () => {
+    // The demo has no web address, no uploads (so no social image or favicon), and one project with no link.
+    expect(suggestions(demoConfig).map((s) => s.id)).toEqual([
+      'site-url',
+      'seo-share-image',
+      `project-link:projects:3`,
+      'seo-favicon'
     ]);
   });
 
-  it('a suggestion that names a skill names one that exists', () => {
-    const broken = setProfile(demoConfig, { bio: [] });
-    for (const s of suggestions(broken)) if (s.skill) expect(skills.map((k) => k.id)).toContain(s.skill);
+  it('every suggestion has a weight from 1 to 5, a path, a unique id, and names only a known fix skill', () => {
+    const bad = withPicture(setProfile(demoConfig, { bio: [], email: undefined, socials: [] }), '');
+    const list = suggestions(bad);
+    expect(new Set(list.map((s) => s.id)).size).toBe(list.length);
+    for (const s of list) {
+      expect(s.weight).toBeGreaterThanOrEqual(1);
+      expect(s.weight).toBeLessThanOrEqual(5);
+      expect(s.path).toBeTruthy();
+      if (s.skill) expect(FIX_SKILLS).toContain(s.skill);
+    }
+  });
+});
+
+describe('each check', () => {
+  it('problems: what validate refuses, but not missing alt text (alt-text names that)', () => {
+    expect(ids({ ...demoConfig, site: { ...demoConfig.site, title: '' } }, 'problems')).toEqual([
+      'problem:site.title:Required'
+    ]);
+    expect(ids(withPicture(demoConfig, ''), 'problems')).toEqual([]);
+  });
+
+  it('bio: empty or short', () => {
+    expect(ids(setProfile(demoConfig, { bio: [' '] }), 'bio')).toEqual(['bio-empty']);
+    expect(ids(setProfile(demoConfig, { bio: ['Hi, I am Hassaan.'] }), 'bio')).toEqual(['bio-short']);
+  });
+
+  it('contact: no email and no social link', () => {
+    expect(ids(setProfile(demoConfig, { email: undefined, socials: [] }), 'contact')).toEqual(['contact-none']);
+    expect(ids(setProfile(demoConfig, { socials: [] }), 'contact')).toEqual([]);
+  });
+
+  it('empty-sections: a shown section with an empty list, but not a hidden one', () => {
+    const empty = withSection(demoConfig, 'projects', { items: [] });
+    expect(ids(empty, 'empty-sections')).toEqual(['empty-section:projects']);
+    const hidden = { ...empty, sections: empty.sections.map((s) => ({ ...s, enabled: s.id !== 'projects' })) };
+    expect(ids(hidden, 'empty-sections')).toEqual([]);
+  });
+
+  it('projects: no description, no link', () => {
+    const items = demoProjects.items.map((p, i) => (i === 0 ? { ...p, description: undefined } : p));
+    expect(ids(withSection(demoConfig, 'projects', { items }), 'projects')).toEqual([
+      'project-description:projects:0',
+      'project-link:projects:3'
+    ]);
+    const linked = demoProjects.items.map((p) => ({ ...p, link: 'https://example.com' }));
+    expect(ids(withSection(demoConfig, 'projects', { items: linked }), 'projects')).toEqual([]);
+  });
+
+  it('seo and site-url: missing or short fields', () => {
+    const full = {
+      ...demoConfig,
+      site: {
+        ...demoConfig.site,
+        url: 'https://example.com',
+        ogImage: { asset: 'builtin:pixel-dev' },
+        favicon: { asset: 'builtin:pixel-dev' }
+      }
+    };
+    expect(ids(full, 'seo')).toEqual([]);
+    expect(ids(full, 'site-url')).toEqual([]);
+    expect(ids({ ...full, site: { ...full.site, description: 'A site.' } }, 'seo')).toEqual(['seo-description-short']);
+    expect(ids({ ...full, site: { ...full.site, description: '' } }, 'seo')).toEqual(['seo-description']);
+  });
+
+  it('alt-text: an upload with no alt text, at the field that shows it; not a decorative one', () => {
+    const found = suggestions(withPicture(demoConfig, '')).filter((s) => s.check === 'alt-text');
+    expect(found.map((s) => [s.id, s.path])).toEqual([['alt-text:me', 'profile.avatar']]);
+    const decorative = withPicture(demoConfig, '');
+    decorative.assets.me!.decorative = true;
+    expect(ids(decorative, 'alt-text')).toEqual([]);
+  });
+
+  it('contrast: own colours whose button text falls under AA', () => {
+    expect(
+      ids(look(demoConfig, { palette: { kind: 'custom', base: '#000000', accent: '#777777' } }), 'contrast')
+    ).toEqual(['contrast-palette']);
+    expect(
+      ids(look(demoConfig, { palette: { kind: 'custom', base: '#2d6a4f', accent: '#e76f51' } }), 'contrast')
+    ).toEqual([]);
+  });
+
+  it('seo-title: a short title, but not a blank one (problems has that)', () => {
+    const titled = (title: string) => ({ ...demoConfig, site: { ...demoConfig.site, title } });
+    expect(ids(titled('Hi'), 'seo')).toContain('seo-title');
+    expect(ids(titled(''), 'seo')).not.toContain('seo-title');
+    expect(ids(titled(''), 'problems')).toEqual(['problem:site.title:Required']);
+  });
+
+  it('empty-sections: no kind fires on its defaults unless they hold no text and no item', () => {
+    const fired = Object.entries(registry)
+      .filter(([kind, def]) => {
+        const c: PortfolioConfig = {
+          ...demoConfig,
+          sections: [{ id: 'one', kind: kind as SectionKind, variant: 'classic', enabled: true, content: def.defaults }]
+        };
+        return ids(c, 'empty-sections').length > 0;
+      })
+      .map(([kind]) => kind)
+      .sort();
+    // These start with empty lists and nothing else: a new one is empty until it is filled in.
+    expect(fired).toEqual(['education', 'experience', 'open-source', 'projects', 'showcase', 'skills', 'testimonials']);
+  });
+
+  it('alt-text: a picture used in a hidden and a shown section jumps to the shown one', () => {
+    const gallery = (id: string, enabled: boolean) => ({
+      id,
+      kind: 'gallery' as const,
+      variant: 'classic',
+      enabled,
+      content: { layout: 'grid', items: [{ image: { asset: 'me' } }] }
+    });
+    const c = withPicture(demoConfig, '');
+    const both = { ...c, profile: demoConfig.profile, sections: [gallery('off', false), gallery('on', true)] };
+    expect(suggestions(both).find((s) => s.check === 'alt-text')?.path).toBe('sections[1].content.items[0].image');
+  });
+
+  it('a check that throws becomes a suggestion, not a blank screen', () => {
+    const broken = { ...demoConfig, profile: { ...demoConfig.profile, bio: null } } as unknown as PortfolioConfig;
+    expect(ids(broken, 'bio')).toEqual(['check-failed:bio']);
+  });
+});
+
+describe('the score', () => {
+  const bad = withPicture(
+    withSection(setProfile(demoConfig, { bio: [], email: undefined, socials: [] }), 'projects', { items: [] }),
+    ''
+  );
+
+  it('is the same for the same config, also after a JSON round trip', () => {
+    for (const c of [demoConfig, bad]) {
+      expect(localScore(c)).toEqual(localScore(c));
+      expect(localScore(JSON.parse(JSON.stringify(c)) as PortfolioConfig)).toEqual(localScore(c));
+    }
+  });
+
+  it('stays from 0 to 100, also with every category full of suggestions', () => {
+    const awful = { ...bad, site: { ...bad.site, title: '', description: '' } };
+    for (const c of [demoConfig, bad, awful]) {
+      const s = localScore(c);
+      for (const n of [s.total, ...Object.values(s.categories)]) {
+        expect(n).toBeGreaterThanOrEqual(0);
+        expect(n).toBeLessThanOrEqual(100);
+      }
+    }
+    expect(localScore(awful).total).toBeLessThan(localScore(demoConfig).total);
+  });
+
+  it('goes up after a fix: alt text added', () => {
+    const before = localScore(withPicture(demoConfig, ''));
+    const after = localScore(withPicture(demoConfig, 'Hassaan at a desk'));
+    expect(after.total).toBeGreaterThan(before.total);
+    expect(after.categories.accessibility).toBeGreaterThan(before.categories.accessibility);
+  });
+
+  it('is 100 with nothing to suggest, and never falls when a suggestion goes', () => {
+    const fixed = {
+      ...demoConfig,
+      site: {
+        ...demoConfig.site,
+        url: 'https://example.com',
+        ogImage: { asset: 'builtin:pixel-dev' },
+        favicon: { asset: 'builtin:pixel-dev' }
+      }
+    };
+    const clean = withSection(fixed, 'projects', {
+      items: demoProjects.items.map((p) => ({ ...p, link: 'https://example.com' }))
+    });
+    expect(localScore(clean)).toMatchObject({ total: 100, suggestions: [] });
+    // Fix the demo's suggestions one at a time: the score never falls.
+    const steps = [
+      demoConfig,
+      { ...demoConfig, site: { ...demoConfig.site, url: 'https://example.com' } },
+      fixed,
+      clean
+    ];
+    const totals = steps.map((c) => localScore(c).total);
+    expect([...totals].sort((a, b) => a - b)).toEqual(totals);
+  });
+
+  it('does not fall when the last parse problem is fixed and render problems show', () => {
+    const unknownLayout = {
+      ...demoConfig,
+      sections: demoConfig.sections.map((x, i) => (i < 2 ? { ...x, variant: 'nope' } : x))
+    };
+    const both = { ...unknownLayout, site: { ...unknownLayout.site, title: '' } };
+    expect(localScore(unknownLayout).total).toBeGreaterThanOrEqual(localScore(both).total);
+  });
+
+  it('combine gives the local score while there is no AI review', () => {
+    const local = localScore(demoConfig);
+    expect(combine(local)).toBe(local);
+    expect(local.ai).toBe(false);
+  });
+});
+
+describe('a jump to a field', () => {
+  it('finds the step and the path inside its form', () => {
+    expect(stepFor(demoConfig, 'profile.bio')).toEqual({ at: { step: 'profile' }, field: 'bio' });
+    expect(stepFor(demoConfig, 'site.url')).toEqual({ at: { step: 'site' }, field: 'url' });
+    expect(stepFor(demoConfig, `sections[${projectsAt}].content.items[3].link`)).toEqual({
+      at: { step: 'section', id: 'projects' },
+      field: 'items[3].link'
+    });
+    expect(stepFor(demoConfig, `sections[${projectsAt}].content`)).toEqual({
+      at: { step: 'section', id: 'projects' },
+      field: ''
+    });
+    expect(stepFor(demoConfig, 'look.colors.button')).toEqual({ at: { step: 'design' }, field: '' });
+    expect(stepFor(demoConfig, 'sections[0].variant')).toEqual({
+      at: { step: 'section', id: 'hero' },
+      field: '@Layout'
+    });
+    expect(stepFor(demoConfig, 'profile.avatar.asset')).toEqual({ at: { step: 'profile' }, field: 'avatar' });
+    expect(stepFor(demoConfig, 'assets.me.alt')).toBeNull();
+    expect(stepFor(demoConfig, '(root)')).toBeNull();
   });
 });
