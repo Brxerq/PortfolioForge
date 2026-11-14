@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { StringsContext, socialLabel, useStrings } from '../classic/strings';
@@ -15,6 +15,7 @@ import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
 import { TERMINAL_PALETTES } from './palettes';
+import type { Words } from './strings';
 
 /** Panels without a visible heading: not listed in the nav or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
@@ -51,6 +52,37 @@ function useCurrent(ids: string[]) {
     return () => io.disconnect();
   }, [key]);
   return current;
+}
+
+const WIDE = '(min-width: 48em)';
+/** A wide screen (48em up): the controls sit on the prompt line; on a phone, in the status bar. The server draws wide. */
+function useWide() {
+  return useSyncExternalStore(
+    (change) => {
+      const query = window.matchMedia(WIDE);
+      query.addEventListener('change', change);
+      return () => query.removeEventListener('change', change);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => true
+  );
+}
+
+/**
+ * The phone's `[menu]`: opens the command menu, which lists every section. It presses the menu's own shortcut, so
+ * there is one menu and one focus return.
+ */
+function MenuToken({ word }: { word: string }) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      className={`${TOKEN} term-menu`}
+      onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
+    >
+      {word}
+    </button>
+  );
 }
 
 function ModeToggle() {
@@ -115,6 +147,7 @@ export function TerminalShell({
   language,
   timeZone,
   themeOptions,
+  words,
   children
 }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -129,6 +162,19 @@ export function TerminalShell({
     0,
     sections.findIndex((s) => s.id === current)
   );
+  const wide = useWide();
+  const w = words as Words;
+  const here = sections[at];
+  const controls: ReactNode = (
+    <>
+      <ModeToggle />
+      <PaletteToken />
+      <ThemeSwitch className={`${TOKEN} lowercase`} />
+      <LanguageSwitch className={TOKEN} />
+    </>
+  );
+  // On a phone with a status bar, the controls go down there and the prompt line keeps the command and the menu.
+  const below = !wide && dock;
   const prompt = String(themeOptionValues(themeOptions, 'terminal').prompt);
   const ruler = decor.rulers.variant === 'top' || decor.rulers.variant === 'both';
   const gutter = decor.rulers.variant === 'left' || decor.rulers.variant === 'both';
@@ -180,6 +226,11 @@ export function TerminalShell({
                   </a>
                 ))}
               </nav>
+              {here && !UNTITLED.includes(here.kind) ? (
+                <span className="term-now" aria-hidden>
+                  <bdi dir="ltr">cd</bdi> {here.title}
+                </span>
+              ) : null}
               <span className="term-cursor" aria-hidden />
               <div className="term-controls">
                 <CommandMenu
@@ -187,10 +238,8 @@ export function TerminalShell({
                   socials={socials}
                   sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
                 />
-                <ModeToggle />
-                <PaletteToken />
-                <ThemeSwitch className={`${TOKEN} lowercase`} />
-                <LanguageSwitch className={TOKEN} />
+                <MenuToken word={w.menu} />
+                {below ? null : controls}
               </div>
             </header>
             <main id="main" tabIndex={-1} className="outline-none">
@@ -228,6 +277,7 @@ export function TerminalShell({
           </div>
           {dock ? (
             <div className="term-status">
+              {below ? <div className="term-controls term-status-controls">{controls}</div> : null}
               <span className="term-status-mode" aria-hidden>
                 NORMAL
               </span>
@@ -241,12 +291,8 @@ export function TerminalShell({
                 <bdi dir="ltr" aria-hidden>
                   {language}
                 </bdi>
-                <span aria-hidden>{dark ? 'dark' : 'light'}</span>
-                {timeZone ? (
-                  <time>
-                    <LocalTime timeZone={timeZone} />
-                  </time>
-                ) : null}
+                <span aria-hidden>{(dark ? strings.dark : strings.light).toLowerCase()}</span>
+                {timeZone ? <LocalTime timeZone={timeZone} /> : null}
               </span>
             </div>
           ) : null}

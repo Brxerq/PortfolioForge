@@ -164,6 +164,27 @@ html[data-theme='terminal'] .term-nav a[aria-current] {
     display: inline;
   }
 }
+/* The phone's prompt line: the current command instead of the nav, and [menu] instead of the menu's key. */
+html[data-theme='terminal'] .term-now {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] :is(.term-now, .term-menu) {
+    display: none;
+  }
+}
+@media (max-width: 47.99em) {
+  html[data-theme='terminal'] .term-controls [data-slot='command-menu-trigger'] {
+    display: none;
+  }
+  html[data-theme='terminal'] .term-promptline {
+    flex-wrap: wrap;
+  }
+}
 html[data-theme='terminal'] .term-controls {
   display: flex;
   flex-shrink: 0;
@@ -193,6 +214,10 @@ html[data-theme='terminal'] .term-token::after {
 }
 html[data-theme='terminal'] .term-token:hover {
   color: var(--foreground);
+}
+/* The menu's token is the key alone: [ctrl k]. Its name stays for screen readers (aria-label). */
+html[data-theme='terminal'] .term-controls [data-slot='command-menu-trigger'] > span {
+  display: none;
 }
 html[data-theme='terminal'] .term-token svg {
   width: 1em;
@@ -256,6 +281,11 @@ html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::
   text-align: end;
   text-shadow: none;
 }
+/* A left-to-right line (a command) on a right-to-left page: its own start is the far side, so the number goes at its end. */
+html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen [data-slot='panel'] > [dir='ltr']::before {
+  inset-inline: auto -6ch;
+  text-align: start;
+}
 @media (max-width: 40em) {
   html[data-theme='terminal'] .term-screen {
     padding-inline: 1ch;
@@ -270,6 +300,9 @@ html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::
   html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::before {
     inset-inline-start: -4.5ch;
     width: 3ch;
+  }
+  html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen [data-slot='panel'] > [dir='ltr']::before {
+    inset-inline: auto -4.5ch;
   }
 }
 
@@ -321,13 +354,25 @@ html[data-theme='terminal'] .term-status {
   gap: 2ch;
   min-height: 1.75rem;
   padding-inline-end: 2ch;
+  /* Clear of a phone's home bar. */
+  padding-bottom: env(safe-area-inset-bottom, 0);
   background: var(--muted);
   color: var(--muted-foreground);
   font-size: var(--step--1);
   white-space: nowrap;
 }
 html[data-theme='terminal'] [data-status] {
-  padding-bottom: 1.75rem;
+  padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0));
+}
+/* On a phone the status bar holds the controls instead of the section, count, language and clock. */
+html[data-theme='terminal'] .term-status-controls {
+  margin-inline-start: 0;
+  padding-inline-start: 1ch;
+}
+@media (max-width: 47.99em) {
+  html[data-theme='terminal'] .term-status:has(.term-status-controls) > :not(.term-status-controls) {
+    display: none;
+  }
 }
 html[data-theme='terminal'] .term-status-mode {
   align-self: stretch;
@@ -352,7 +397,7 @@ html[data-theme='terminal']:not(.dark) .term-status {
   background: var(--foreground);
   color: var(--background);
 }
-html[data-theme='terminal']:not(.dark) .term-status-id {
+html[data-theme='terminal']:not(.dark) :is(.term-status-id, .term-status .term-token) {
   color: var(--background);
 }
 
@@ -401,13 +446,30 @@ html[data-theme='terminal'][data-motion='none'] [data-tube] .term-tube {
   display: none;
 }
 
+/* A kind still in Classic's own variant loses Classic's frame: no full-width lines, no column borders. */
+html[data-theme='terminal']
+  [data-terminal]
+  :is(.screen-line-top, .screen-line-bottom, [data-slot='panel-header'])::before,
+html[data-theme='terminal']
+  [data-terminal]
+  :is(.screen-line-top, .screen-line-bottom, [data-slot='panel-header'])::after {
+  content: none;
+}
+html[data-theme='terminal'] [data-terminal] .pf-section > .border-x {
+  border-inline-color: transparent;
+}
+
 /* ---------- The section kit (themed/terminal/kit.tsx): a command, then its output. ---------- */
+
+html[data-theme='terminal'] [data-terminal] .term-panel {
+  display: grid;
+  gap: 0.75lh;
+}
 
 /* The command line, "$ git log --graph", then the title as a Markdown heading, "# Experience". */
 html[data-theme='terminal'] [data-terminal] .term-head {
   display: grid;
   gap: 0.25lh;
-  margin-bottom: 0.75lh;
 }
 html[data-theme='terminal'] [data-terminal] .term-cmd {
   font-weight: 700;
@@ -475,6 +537,509 @@ html[data-theme='terminal'] [data-terminal] .term-row {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: baseline;
+}
+
+/* ---------- The layouts (themed/terminal/<kind>.tsx). ---------- */
+
+/* Hero: $ ./play (a framed pane over the full width), then $ whoami. */
+html[data-theme='terminal'] [data-terminal] .term-play {
+  display: grid;
+  gap: 0.5lh;
+  margin-bottom: 1lh;
+}
+html[data-theme='terminal'] [data-terminal] .term-pane {
+  padding: 0.5lh 1ch;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-md);
+}
+html[data-theme='terminal'] [data-terminal] .term-hero-out {
+  display: grid;
+  gap: 1lh 4ch;
+  margin-top: 0.5lh;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] [data-terminal] .term-hero-out:has(.term-avatar) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}
+html[data-theme='terminal'] [data-terminal] .term-hero-text {
+  display: grid;
+  gap: 0.5lh;
+  min-width: 0;
+  container-type: inline-size;
+}
+/* The banner fills the column at most: its size follows the column's width and its length in characters. */
+html[data-theme='terminal'] [data-terminal] .term-banner {
+  margin: 0;
+  overflow: hidden;
+  color: var(--link-color);
+  font-family: inherit;
+  font-size: min(var(--step-3), 100cqi / var(--cols, 20) / 0.62);
+  line-height: 1;
+  text-shadow: var(--term-glow);
+  white-space: pre;
+}
+html[data-theme='terminal'][dir='rtl'] [data-terminal] .term-banner {
+  direction: ltr;
+  text-align: end;
+}
+html[data-theme='terminal'] [data-terminal] .term-name {
+  overflow-wrap: anywhere;
+  font-size: var(--step-2);
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: var(--term-glow);
+}
+html[data-theme='terminal'] [data-terminal] .term-headline {
+  font-weight: 700;
+}
+html[data-theme='terminal'] [data-terminal] .term-headline .term-cursor {
+  height: 1em;
+  margin-inline-start: 0.25ch;
+  vertical-align: -0.15em;
+}
+html[data-theme='terminal'] [data-terminal] .term-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5lh 2ch;
+  margin-top: 0.5lh;
+}
+
+/* The four hero arrangements (data-arrange, one per hero variant). */
+html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-hero-out {
+  justify-items: center;
+  text-align: center;
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-hero-text {
+  justify-items: center;
+  width: 100%;
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-avatar {
+  order: -1;
+  width: 7rem;
+}
+html[data-theme='terminal'][dir] [data-terminal] [data-arrange='centered'] .term-banner {
+  text-align: center;
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-ctas {
+  justify-content: center;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-hero-out:has(.term-avatar) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme='terminal'] [data-terminal] [data-arrange='split'] .term-hero-out:has(.term-avatar) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  html[data-theme='terminal'] [data-terminal] [data-arrange='split'] .term-avatar {
+    order: -1;
+    width: 14rem;
+  }
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='split'] .term-name {
+  color: var(--link-color);
+  font-size: var(--step-1);
+}
+/* neofetch's line of dashes under user@host. */
+html[data-theme='terminal'] [data-terminal] .term-rule {
+  width: min(100%, 24ch);
+  border-top: var(--border-width) dashed var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-name {
+  font-size: var(--step-3);
+  line-height: 1.1;
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-title-sign {
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-headline {
+  padding-inline-start: 1.5ch;
+  border-inline-start: var(--border-width) solid var(--link-color);
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-hero-out:has(.term-avatar) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+html[data-theme='terminal'] [data-terminal] [data-arrange='editorial'] .term-avatar {
+  width: 6rem;
+}
+
+/* The picture in two inks: grey, then the page's own ink and paper over it, pixel sharp. Readable in both modes. */
+html[data-theme='terminal'] [data-terminal] :is(.term-avatar, .term-dither) {
+  position: relative;
+  isolation: isolate;
+}
+html[data-theme='terminal'] [data-terminal] .term-dither {
+  overflow: hidden;
+}
+/* The avatar clips its layers, not its box: look.style.avatarRing draws around the box. */
+html[data-theme='terminal'] [data-terminal] .term-avatar > * {
+  overflow: hidden;
+  border-radius: inherit;
+}
+html[data-theme='terminal'] [data-terminal] .term-avatar {
+  width: 10rem;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+html[data-theme='terminal'][data-avatar='circle'] [data-terminal] .term-avatar {
+  border-radius: 50%;
+}
+/* avatarRing spin: a dotted ring that turns slowly (Classic's spinning line needs a part this layout does not draw). */
+html[data-theme='terminal'][data-avatar-ring='spin']:not([data-avatar='hexagon']) [data-terminal] .term-avatar {
+  box-shadow: none;
+}
+html[data-theme='terminal'][data-avatar-ring='spin']:not([data-avatar='hexagon']) [data-terminal] .term-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -0.4rem;
+  border: 0.15rem dotted var(--link-color);
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='terminal'][data-avatar-ring='spin']:not([data-avatar='hexagon'], [data-motion='none'])
+    [data-terminal]
+    .term-avatar::after {
+    animation: term-turn 24s linear infinite;
+  }
+}
+@keyframes term-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+html[data-theme='terminal'] [data-terminal] :is(.term-avatar, .term-dither) > :first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25);
+  image-rendering: pixelated;
+}
+html[data-theme='terminal'] [data-terminal] :is(.term-avatar, .term-dither) > :is(.term-ink-a, .term-ink-b) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Paper: dark parts of the picture print in the ink, light parts stay paper. */
+html[data-theme='terminal'] [data-terminal] .term-ink-a {
+  background: var(--background);
+  mix-blend-mode: multiply;
+}
+html[data-theme='terminal'] [data-terminal] .term-ink-b {
+  background: var(--foreground);
+  mix-blend-mode: lighten;
+}
+/* Screen: light parts glow in the scheme's colour, dark parts are the screen. */
+html[data-theme='terminal'].dark [data-terminal] .term-ink-a {
+  background: var(--link-color);
+}
+html[data-theme='terminal'].dark [data-terminal] .term-ink-b {
+  background: var(--background);
+}
+html[data-theme='terminal'] [data-terminal] .term-cover {
+  max-height: 16rem;
+  border: var(--border-width) solid var(--line);
+}
+
+/* Lines with a key: location: Somewhere. */
+html[data-theme='terminal'] [data-terminal] :is(.term-facts, .term-lines, .term-links) {
+  display: grid;
+  gap: 0.15lh;
+}
+html[data-theme='terminal'] [data-terminal] .term-out.term-links a {
+  text-decoration: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-links a > bdi:last-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+html[data-theme='terminal'] [data-terminal] .term-link-kind {
+  display: inline-block;
+  min-width: 9ch;
+  color: var(--foreground);
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes {
+  display: grid;
+  justify-items: start;
+  gap: 0.5lh;
+  margin-top: 1lh;
+}
+/* The scheme switch as name tokens, [phosphor] [amber]: the swatch's own name shows, the dot and ring do not. */
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-row {
+  flex-wrap: wrap;
+  gap: 0.25lh 1ch;
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes :is(.palette-ring, .palette-dot) {
+  display: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  padding-inline: 0.25ch;
+  border-radius: 0;
+  color: var(--muted-foreground);
+  text-transform: lowercase;
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch::before {
+  content: '[' / '';
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch::after {
+  content: ']' / '';
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch[data-on] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch > span {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: nowrap;
+}
+
+/* A sub-heading inside an output: ## Part-time. */
+html[data-theme='terminal'] [data-terminal] .term-sub {
+  margin-top: 1lh;
+  color: var(--muted-foreground);
+  font-weight: 700;
+}
+html[data-theme='terminal'] [data-terminal] .term-more {
+  margin-top: 0.5lh;
+}
+
+/* Experience: a git graph. The branch line runs down the start side of each company. */
+html[data-theme='terminal'] [data-terminal] .term-log {
+  display: grid;
+  gap: 1lh;
+}
+html[data-theme='terminal'] [data-terminal] .term-graph {
+  color: var(--link-color);
+  font-weight: 700;
+}
+html[data-theme='terminal'] [data-terminal] .term-branch-label {
+  font-weight: 700;
+}
+html[data-theme='terminal'] [data-terminal] .term-ref {
+  color: var(--term-ink-2, var(--link-color));
+}
+html[data-theme='terminal'] [data-terminal] .term-commits {
+  display: grid;
+  gap: 0.75lh;
+  margin-top: 0.25lh;
+  margin-inline-start: 0.3ch;
+  padding-inline-start: 2ch;
+  border-inline-start: var(--border-width) solid var(--link-color);
+}
+html[data-theme='terminal'] [data-terminal] .term-commit > .term-meta,
+html[data-theme='terminal'] [data-terminal] .term-body {
+  padding-inline-start: 4ch;
+}
+html[data-theme='terminal'] [data-terminal] .term-body {
+  display: grid;
+  gap: 0.25lh;
+  margin-top: 0.25lh;
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] .term-dash::before {
+  content: '- ' / '';
+}
+html[data-theme='terminal'] [data-terminal] .term-trailer {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* Projects: ls -l. A row is a summary with columns in characters; it opens the README under it. */
+html[data-theme='terminal'] [data-terminal] .term-ls {
+  gap: 0;
+}
+html[data-theme='terminal'] [data-terminal] .term-proj-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 2ch;
+  padding: 0.15lh 0.5ch;
+  cursor: pointer;
+  list-style: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-proj-row::-webkit-details-marker {
+  display: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-proj-row:hover {
+  background: var(--muted);
+}
+html[data-theme='terminal'] [data-terminal] .term-proj[open] > .term-proj-row {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+html[data-theme='terminal'] [data-terminal] .term-proj[open] > .term-proj-row .term-dim {
+  color: inherit;
+}
+html[data-theme='terminal'] [data-terminal] :is(.term-perm, .term-proj-size, .term-proj-client) {
+  display: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-proj-title {
+  grid-row: 1;
+  overflow-wrap: anywhere;
+}
+html[data-theme='terminal'] [data-terminal] .term-proj-role {
+  overflow: hidden;
+  font-size: var(--step--1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] [data-terminal] .term-proj-row {
+    grid-template-columns: 10ch minmax(0, 24ch) 6ch 3ch minmax(0, 1fr);
+  }
+  html[data-theme='terminal'] [data-terminal] :is(.term-perm, .term-proj-size, .term-proj-client) {
+    display: block;
+  }
+  html[data-theme='terminal'] [data-terminal] .term-proj-size {
+    text-align: end;
+  }
+  html[data-theme='terminal'] [data-terminal] :is(.term-proj-title, .term-proj-role) {
+    grid-row: auto;
+    font-size: inherit;
+  }
+}
+html[data-theme='terminal'] [data-terminal] .term-readme {
+  display: grid;
+  gap: 0.5lh;
+  margin-block: 0.5lh 1lh;
+}
+html[data-theme='terminal'] [data-terminal] .term-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1ch;
+}
+html[data-theme='terminal'] [data-terminal] .term-thumb {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: var(--border-width) solid var(--line);
+}
+
+/* Skills: --help. One options block per group; two columns of blocks on a wide screen. */
+html[data-theme='terminal'] [data-terminal] .term-help {
+  gap: 1lh 4ch;
+}
+@media (min-width: 48em) {
+  html[data-theme='terminal'] [data-terminal] .term-help {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+html[data-theme='terminal'] [data-terminal] .term-opt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2ch;
+  padding-inline-start: 2ch;
+}
+html[data-theme='terminal'] [data-terminal] .term-opt > span {
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* Education: tree. The branches are borders: a line down the start side, a short one to each leaf. */
+html[data-theme='terminal'] [data-terminal] .term-tree {
+  display: grid;
+}
+html[data-theme='terminal'] [data-terminal] .term-tree > li {
+  position: relative;
+  margin-inline-start: 0.5ch;
+  padding-inline-start: 3.5ch;
+}
+html[data-theme='terminal'] [data-terminal] .term-tree > li::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 2.5ch;
+  height: 0.75lh;
+  border-inline-start: var(--border-width) solid var(--muted-foreground);
+  border-bottom: var(--border-width) solid var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] .term-tree > li:not(:last-child) {
+  border-inline-start: var(--border-width) solid var(--muted-foreground);
+}
+html[data-theme='terminal'] [data-terminal] .term-tree > li:not(:last-child)::after {
+  inset-inline-start: calc(-1 * var(--border-width));
+  border-inline-start: 0;
+}
+html[data-theme='terminal'] [data-terminal] .term-folder {
+  color: var(--link-color);
+  font-weight: 700;
+}
+
+/* Stats: top. Label, the number on the end of its column, then the bar. */
+html[data-theme='terminal'] [data-terminal] .term-top {
+  gap: 0.25lh;
+}
+html[data-theme='terminal'] [data-terminal] .term-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 2ch;
+}
+html[data-theme='terminal'] [data-terminal] .term-top-row > dt {
+  overflow-wrap: anywhere;
+}
+html[data-theme='terminal'] [data-terminal] .term-top-num {
+  font-weight: 700;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme='terminal'] [data-terminal] .term-top-bar {
+  grid-column: 1 / -1;
+  white-space: pre;
+}
+@media (min-width: 40em) {
+  html[data-theme='terminal'] [data-terminal] .term-top-row {
+    grid-template-columns: minmax(0, 24ch) 12ch auto;
+  }
+  html[data-theme='terminal'] [data-terminal] .term-top-bar {
+    grid-column: auto;
+  }
+}
+
+/* Contact: the shared form as a compose prompt: flat fields with a line under each, square. */
+html[data-theme='terminal'] [data-terminal] .term-compose form {
+  padding: 0;
+}
+html[data-theme='terminal'] [data-terminal] .term-compose :is(input, textarea) {
+  border: 0;
+  border-bottom: var(--border-width) solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  box-shadow: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-compose :is(input, textarea):focus-visible {
+  border-bottom-color: var(--link-color);
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+html[data-theme='terminal'] [data-terminal] .term-compose label {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0;
+  align-items: baseline;
+  font-weight: 400;
+}
+html[data-theme='terminal'] [data-terminal] .term-compose label > :is(input, textarea) {
+  grid-column: 1 / -1;
+}
+html[data-theme='terminal'] [data-terminal] .term-compose label::before {
+  content: '> ' / '';
+  color: var(--link-color);
 }
 
 /* ---------- look.style parts, as Terminal draws them. ---------- */

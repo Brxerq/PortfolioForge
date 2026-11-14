@@ -2,6 +2,7 @@
 // Styles: packages/themes/src/terminal/terminal.css ("The section kit").
 import type { ComponentProps, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
+import type { Words } from '@portfolioforge/themes/words/terminal';
 
 /**
  * The section's block (`data-slot="panel"`: the entrance and the gutter number its direct children). Each direct
@@ -28,21 +29,9 @@ export function Command({ cmd, args }: { cmd: string; args?: string }) {
  * The section heading: the command line, then the person's own title as a Markdown heading (`# Experience`),
  * a link to its own section. `quiet` keeps the title for screen readers only (a kind with no visible heading).
  */
-export function Head({
-  ctx,
-  cmd,
-  args,
-  fallback,
-  quiet
-}: {
-  ctx: SectionContext;
-  cmd: string;
-  args?: string;
-  /** The title when the person gave none and the site has no name for the kind. */
-  fallback: string;
-  quiet?: boolean;
-}) {
-  const title = ctx.title ?? fallback;
+export function Head({ ctx, cmd, args, quiet }: { ctx: SectionContext; cmd: string; args?: string; quiet?: boolean }) {
+  // The engine always names a section (its own title, else the kind's name in the page's language).
+  const title = ctx.title ?? '';
   const id = ctx.headingId.replace(/-title$/, '');
   return (
     <h2 id={ctx.headingId} data-slot="panel-title" className="term-head">
@@ -63,3 +52,22 @@ export function Head({
 
 /** Text in the muted colour, for meta: dates, sizes, hashes. */
 export const Dim = ({ children }: { children: ReactNode }) => <span className="term-dim">{children}</span>;
+
+/** A `label: ` before a value, in the page's language (`words`). */
+export const Key = ({ name }: { name: string }) => <span className="term-key">{name}: </span>;
+
+/** Terminal's own words in the page's language (packages/themes/src/terminal/strings.ts). */
+export const wordsOf = (ctx: SectionContext) => ctx.words as Words;
+
+/** A link out of the page opens in a new tab; an in-page, mail or phone link does not. */
+export const ext = (href: string) =>
+  href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : ({} as Record<string, never>);
+
+/** A skill as a command-line flag: `React Native` is `--react-native`. */
+export const flag = (skill: string) =>
+  `--${
+    skill
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, '-')
+      .replace(/^-|-$/g, '') || skill
+  }`;
