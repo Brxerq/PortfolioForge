@@ -75,7 +75,7 @@ describe('hero games', () => {
       createElement(HeroGames, { ids: ['football', 'volleyball', 'cricket'], first: 'volleyball', name: 'Hassaan' })
     );
     expect(tabs.match(/class="pf-game-tab"/g)).toHaveLength(3);
-    expect(tabs).toMatch(/aria-pressed="true">Beach volleyball</);
+    expect(tabs).toMatch(/aria-pressed="true">Volleyball</);
     expect(tabs.match(/aria-pressed="false"/g)?.length).toBeGreaterThanOrEqual(2);
     const one = renderToStaticMarkup(createElement(HeroGames, { ids: ['pairs'], first: 'pairs', name: 'Hassaan' }));
     expect(one).not.toContain('pf-game-tab');

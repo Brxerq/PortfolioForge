@@ -211,12 +211,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2) var(--space-3);
   min-height: 2.75rem;
   padding: var(--space-1) var(--space-3);
   border-top: var(--border-width) solid var(--border);
   font-family: var(--font-mono);
-  font-size: var(--step--1);
+  font-size: calc(var(--step--1) * 0.9);
   line-height: 1.45;
   color: var(--fg-muted);
 }
@@ -238,7 +238,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1) var(--space-2);
 }
 
 .pf-game-keys kbd {
@@ -276,14 +276,32 @@
   font-size: var(--step--1);
 }
 
-/* A narrow game: no room for the place and mode. */
+/* A narrow game: no room for the place and mode; how to play gets a row of its own; a smaller Play. */
 @container (max-width: 33em) {
   .pf-game-venue {
     display: none;
   }
 
   .pf-game-bar {
-    gap: var(--space-2);
+    flex-wrap: wrap;
+    padding-block: var(--space-2);
+  }
+
+  .pf-game-how {
+    flex-basis: 100%;
+  }
+
+  .pf-game-side {
+    margin-inline-start: auto;
+  }
+
+  .pf-game-cta {
+    top: 64%;
+  }
+
+  .pf-game-start {
+    padding: var(--space-1) var(--space-4);
+    font-size: var(--step-0);
   }
 }
 
@@ -326,8 +344,8 @@
   font-size: var(--step--1);
 }
 
-/* On a phone the buttons of a pitch game go under the pitch, so they do not cover the players. */
-@media (max-width: 33em) {
+/* On a narrow game the buttons of a pitch game go under the pitch, so they do not cover the players. */
+@container (max-width: 33em) {
   .pf-game-field[data-tall] {
     aspect-ratio: auto;
   }
@@ -349,9 +367,14 @@
   }
 }
 
+/* A touch screen: the touch buttons, 44px high, and what to tap instead of the keys. */
 @media (pointer: coarse) {
   .pf-game-pad {
     display: flex;
+  }
+
+  .pf-game-pad .pf-button {
+    min-height: 2.75rem;
   }
 
   .pf-game-keys {
@@ -422,8 +445,8 @@
   fill: currentColor;
 }
 
-/* On a phone: four rows of four with tiles a finger can hit, and touch buttons 44px high. */
-@media (max-width: 33em) {
+/* On a narrow game: four rows of four with tiles a finger can hit. */
+@container (max-width: 33em) {
   .pf-game-field:has(.pf-game-grid) {
     aspect-ratio: auto;
   }
@@ -436,9 +459,5 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: none;
     grid-auto-rows: 2.75rem;
-  }
-
-  .pf-game-pad .pf-button {
-    min-height: 2.75rem;
   }
 }

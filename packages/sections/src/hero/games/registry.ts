@@ -23,6 +23,8 @@ export type BoardText = { score?: string; middle: string; otherScore?: string; o
 
 export type GameEntry = {
   label: string;
+  /** The name on its tab, when the hero shows 2 or more games. */
+  tab: string;
   /** How to play: keys and touch, in words. Read out by screen readers. */
   help: string;
   /** The keys as key caps in the bar under the field, on a mouse or trackpad. */
@@ -57,6 +59,7 @@ export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(
 export const GAMES: Record<GameId, GameEntry> = {
   pairs: {
     label: 'Pixel pairs',
+    tab: 'Pairs',
     help: 'Turn two tiles with Enter, Space or a tap. Find all eight pairs in as few moves as you can.',
     keys: [
       { caps: ['Tab'], label: 'Next tile' },
@@ -71,6 +74,7 @@ export const GAMES: Record<GameId, GameEntry> = {
   },
   football: {
     label: 'Pixel football',
+    tab: 'Football',
     help: 'Run with the arrow keys or A and D, jump with Up or W, kick with Space, chip with Down or S. On a phone, use the buttons. Score more goals than the computer before the clock runs out.',
     keys: [
       { caps: ['A', 'D'], label: 'Move' },
@@ -89,6 +93,7 @@ export const GAMES: Record<GameId, GameEntry> = {
   },
   volleyball: {
     label: 'Beach volleyball',
+    tab: 'Volleyball',
     help: 'Run with the arrow keys or A and D, jump with Up or W, hit with Space (in a jump near the net it is a spike), set with Down or S, and dive with Down or S while running. On a phone, use the buttons. The first to 7 points wins.',
     keys: [
       { caps: ['A', 'D'], label: 'Move' },
@@ -107,6 +112,7 @@ export const GAMES: Record<GameId, GameEntry> = {
   },
   cricket: {
     label: 'Pixel cricket',
+    tab: 'Cricket',
     help: 'Aim with A, W and D or the arrow keys (two together aim between), swing with Space as the ball reaches you, and hold S, Shift or Down while you swing to loft it. On a phone, use the buttons. Score the target before you lose 3 wickets or run out of balls.',
     keys: [
       { caps: ['A', 'W', 'D'], label: 'Aim' },

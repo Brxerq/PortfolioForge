@@ -231,7 +231,7 @@ export function HeroGames({ ids, first, name }: { ids: GameId[]; first: GameId; 
         <div className="pf-game-tabs" role="group" aria-label="Pick a game">
           {ids.map((g) => (
             <button key={g} type="button" className="pf-game-tab" aria-pressed={g === id} onClick={() => setId(g)}>
-              {GAMES[g].label}
+              {GAMES[g].tab}
             </button>
           ))}
         </div>
