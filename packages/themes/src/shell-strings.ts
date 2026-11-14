@@ -8,7 +8,10 @@ export const SHELL_EN = {
   home: 'Home',
   openMenu: 'Open Menu',
   sections: 'Sections',
-  /** The light/dark switch's name: where a press goes, so a screen reader hears the state. */
+  /**
+   * The light/dark switch's name: where a press goes, so a screen reader hears the state. Each holds the word of
+   * `dark` or `light` (Terminal shows that word, and a name must contain the visible text, WCAG 2.5.3).
+   */
   toDark: 'Switch to dark mode',
   toLight: 'Switch to light mode',
   light: 'Light',

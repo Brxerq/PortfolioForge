@@ -99,12 +99,17 @@ html[data-theme='terminal'] [data-terminal] .guide-rails-top::after {
   background-color: var(--background);
 }
 
-/* The nav scrolls sideways when it does not fit; no scroll bar. */
-html[data-theme='terminal'] .term-scroll {
-  scrollbar-width: none;
-}
-html[data-theme='terminal'] .term-scroll::-webkit-scrollbar {
-  display: none;
+/*
+ * The nav shows one row of whole links. A link that does not fit wraps to a second row, which the box hides; the
+ * command menu lists every section. The padding keeps the focus ring inside the box.
+ */
+html[data-theme='terminal'] .term-nav {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: 2rem;
+  padding: 0.5rem 0.25rem;
+  row-gap: 2rem;
+  overflow: hidden;
 }
 
 /* The corner dock, on wide screens with a mouse. */

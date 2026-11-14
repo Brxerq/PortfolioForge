@@ -103,7 +103,7 @@ export function TerminalShell({ name, socials, sections, rails, footer, dock, st
               </a>
               <nav
                 aria-label={strings.sections}
-                className="term-scroll hidden min-w-0 flex-1 items-center gap-4 overflow-x-auto md:flex"
+                className="term-nav hidden min-w-0 flex-1 items-center gap-x-4 md:flex"
               >
                 {titled.map((s) => (
                   <a
