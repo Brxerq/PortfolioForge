@@ -1,4 +1,5 @@
 'use client';
+import { useRef } from 'react';
 import { TextField } from '@portfolioforge/ui';
 import { useAiSettings } from '../lib/ai/client';
 import { setProfile } from '../lib/history';
@@ -10,6 +11,7 @@ import type { SlotProps } from './slots/types';
 export function WizardName({ config, store, openAiHelper }: SlotProps) {
   const { settings } = useAiSettings();
   const ai = settings?.providers.find((p) => p.id === settings.provider);
+  const lastName = useRef('');
   return (
     <>
       <TextField
@@ -17,7 +19,11 @@ export function WizardName({ config, store, openAiHelper }: SlotProps) {
         value={config.profile.name}
         required
         maxLength={80}
-        onChange={(name) => store.change('profile.name', (c) => withProfile(c, { ...c.profile, name }))}
+        onChange={(name) => {
+          // The last name that was not empty: a name cleared and typed again still finds it in the title.
+          if (config.profile.name.trim()) lastName.current = config.profile.name;
+          store.change('profile.name', (c) => withProfile(c, { ...c.profile, name }, lastName.current));
+        }}
       />
       <TextField
         label="Headline"

@@ -223,12 +223,14 @@ function aboutFromJobs(before: PortfolioConfig, after: PortfolioConfig): Portfol
   const now = after.sections.find((s) => s.kind === 'experience');
   if (!was || !now) return after;
   const jobs = [...((now.content as Jobs).items ?? [])];
+  const oldJobs = new Set(((was.content as Jobs).items ?? []).map((j) => `#${was.id}-${j.id}`));
+  const namesJob = (i: About['items'][number]) => !!i.at?.href && oldJobs.has(i.at.href);
   let next = after;
   for (const s of after.sections) {
     const content = s.content as About;
-    if (s.kind !== 'about' || !content?.items?.some((i) => i.at?.href?.startsWith(`#${was.id}-`))) continue;
+    if (s.kind !== 'about' || !content?.items?.some(namesJob)) continue;
     const items = content.items.flatMap((i) => {
-      if (!i.at?.href?.startsWith(`#${was.id}-`)) return [i];
+      if (!namesJob(i)) return [i];
       const job = jobs.shift();
       const title = job?.positions[0]?.title;
       if (!job || !title) return [];
