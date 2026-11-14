@@ -508,6 +508,8 @@ export const de: Messages = {
     modelId: 'Modell-ID',
     modelIdHint: 'Eine Modell-ID, die {label} annimmt, so wie seine Dokumentation sie nennt.',
     useModel: 'Dieses Modell nutzen',
+    changeProvider: 'Anbieter wechseln',
+    typeModel: 'Modell-ID eingeben…',
     connectAi: 'Eine KI verbinden',
     noAi: 'Keine KI ist verbunden. Das öffnet den Schritt KI-Helfer.',
     requestFailed: 'Die Anfrage ist fehlgeschlagen.',

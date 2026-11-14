@@ -78,10 +78,7 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
         <ConnectFirst onOpen={openAiHelper} />
       ) : (
         <>
-          <details>
-            <summary>{m.ai.providerAndKey}</summary>
-            <AiConnect />
-          </details>
+          <AiConnect brief />
           <SendButton busy={send.busy} disabled={!!ai} what={t.whole} onClick={reviewNow} onCancel={send.cancel}>
             {t.review}
           </SendButton>

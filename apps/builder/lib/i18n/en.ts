@@ -519,6 +519,8 @@ export const en = {
     modelId: 'Model id',
     modelIdHint: 'A model id {label} takes, as its own docs name it.',
     useModel: 'Use this model',
+    changeProvider: 'Change provider',
+    typeModel: 'Type a model id…',
     connectAi: 'Connect an AI',
     noAi: 'No AI is connected. This opens the AI helper step.',
     requestFailed: 'The request failed.',

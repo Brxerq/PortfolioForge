@@ -971,14 +971,18 @@ test('an API key goes to the settings route once and is never kept in the browse
   await expect(old).toHaveCount(0);
   expect(saves).toEqual([{ provider: 'anthropic', key: KEY }]);
   await expect(ai.getByRole('button', { name: 'Send' })).toBeEnabled();
-  // With a key the settings fold away; opened, they show its last 4 characters only.
-  await ai.getByText('Provider and key').click();
+  // With a key the settings fold to one row; opened, they show its last 4 characters only.
+  const change = ai.getByRole('button', { name: 'Change provider' });
+  await expect(ai.getByLabel('API key')).toHaveCount(0);
+  await change.click();
   await expect(ai.getByText(/A key ending in WXYZ is saved/)).toBeVisible();
-  // A new key typed in the field goes the same way, and the field is emptied.
+  // A new key typed in the field goes the same way, the screen folds again, and the field is emptied.
   await ai.getByLabel('API key').fill(`${KEY}2`);
   await ai.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(ai.getByLabel('API key')).toHaveValue('');
+  await expect(change).toHaveAttribute('aria-expanded', 'false');
   expect(saves[1]).toMatchObject({ provider: 'anthropic', key: `${KEY}2` });
+  await change.click();
+  await expect(ai.getByLabel('API key')).toHaveValue('');
   const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
   expect(stored).not.toContain(KEY);
   expect(stored).not.toContain('pf-builder-ai');

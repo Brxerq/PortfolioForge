@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { FieldGroup, TextField } from '@portfolioforge/ui';
-import { useAiSettings, useSeconds } from '../lib/ai/client';
+import { useSeconds } from '../lib/ai/client';
 import { consent } from '../lib/ai/consent';
 import { CHANGED, propose, rebase, stillThere, withTicks, type Proposal } from '../lib/ai/propose';
 import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
@@ -38,7 +38,6 @@ function pageSummary(before: PortfolioConfig, after: PortfolioConfig, t: Message
 export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target?: Target; onClose?: () => void }) {
   const t = useT().ai;
   const [snap] = useBuilder();
-  const { settings } = useAiSettings();
   const [instruction, setInstruction] = useState('');
   const [proposal, setShown] = useState<Proposal | null>(null);
   // The changes the person unticked (by `changeKey`): Accept and Revise both leave them out.
@@ -78,7 +77,6 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       </FieldGroup>
     );
   const sent = consent(config, scope, target, messagesNow());
-  const ready = settings?.providers.find((p) => p.id === settings.provider)?.ready;
   const send = async () => {
     setProposal(null);
     setApplied(false);
@@ -114,11 +112,8 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   };
   return (
     <FieldGroup legend={t.editWithAi}>
-      {/* Open while there is nothing to send with; `key` re-reads that once the settings arrive. */}
-      <details key={String(!!settings)} open={ready === false}>
-        <summary>{t.providerAndKey}</summary>
-        <AiConnect />
-      </details>
+      {/* Connected, one row: the provider, its model and "Change provider"; else the connect screen. */}
+      <AiConnect brief />
       <TextField
         label={t.whatToChange}
         hint={t.hints[scope]}

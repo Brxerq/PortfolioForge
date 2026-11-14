@@ -26,6 +26,13 @@ test('the builder switches to Arabic (right to left) and Spanish, and keeps the 
   await expect(html).toHaveAttribute('dir', 'ltr');
   await expect(page.getByRole('group', { name: 'Colores del editor' })).toBeVisible();
 
+  // Chinese uses its exact tag, left to right.
+  await page.getByRole('combobox', { name: 'Idioma del editor' }).selectOption('zh-Hant');
+  await expect(html).toHaveAttribute('lang', 'zh-Hant');
+  await expect(html).toHaveAttribute('dir', 'ltr');
+  await expect(page.getByRole('group', { name: '建構器配色' })).toBeVisible();
+  await page.getByRole('combobox', { name: '建構器語言' }).selectOption('es');
+
   // The choice stays in this browser.
   await page.reload();
   await expect(html).toHaveAttribute('lang', 'es');
