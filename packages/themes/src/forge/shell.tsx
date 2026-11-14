@@ -44,7 +44,7 @@ function ModeToggle() {
         );
       }}
       data-mode-toggle
-      aria-label={s.toggleMode}
+      aria-label={dark ? s.toLight : s.toDark}
       className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground"
     >
       {dark ? s.day : s.night}

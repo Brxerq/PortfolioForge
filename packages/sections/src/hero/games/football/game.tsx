@@ -28,7 +28,7 @@ const KICK_BUFFER = 0.15;
  * Pixel football, one on one against the computer. Score more goals before the clock runs out; level at full
  * time goes to golden goal. The pitch is drawn at 240 by 120 pixels and scaled up. The score is the person's goals.
  */
-export default function Football({ running, onScore, onOver, label, name, t }: GameProps) {
+export default function Football({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const s = useRef(kickoff());
   const input = useRef({ held: new Set<Action>(), jump: false, kick: 0, chip: false });
@@ -170,8 +170,9 @@ export default function Football({ running, onScore, onOver, label, name, t }: G
         width={W * SCALE}
         height={H * SCALE}
         tabIndex={0}
-        role="img"
+        role="application"
         aria-label={label}
+        aria-describedby={helpId}
       />
       <Board
         name={name}

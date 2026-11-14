@@ -94,6 +94,14 @@ describe('light/dark switch effects (look.style.modeSwitch)', () => {
     expect(apply).toHaveBeenCalledOnce();
     expect(page.startViewTransition).not.toHaveBeenCalled();
   });
+  it.each(STYLE_OPTIONS.modeSwitch)('%s is instant with look.motion "none"', async (pick) => {
+    const page = fakePage({ pick });
+    page.attrs.set('data-motion', 'none');
+    const apply = vi.fn();
+    await modeSwitch(apply);
+    expect(apply).toHaveBeenCalledOnce();
+    expect(page.startViewTransition).not.toHaveBeenCalled();
+  });
   it.each(STYLE_OPTIONS.modeSwitch)('%s is instant without view transitions', async (pick) => {
     fakePage({ pick, transitions: false });
     const apply = vi.fn();

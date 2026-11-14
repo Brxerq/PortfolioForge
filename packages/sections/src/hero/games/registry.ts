@@ -16,6 +16,11 @@ export type GameProps = {
   onOver: (result?: string) => void;
   /** Accessible name of the play area. */
   label: string;
+  /**
+   * Id of the how-to-play text. A game that takes keys on one element (role="application", so a screen reader
+   * passes the keys) points `aria-describedby` at it.
+   */
+  helpId?: string;
   /** The person's name (profile.name). It can change while the game runs: draw the latest value. */
   name: string;
   /** The game text in the site's language (site strings `game`). */

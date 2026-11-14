@@ -175,7 +175,7 @@ test('a Day/Night pick in the preview stays through other design edits', async (
   const html = preview(page).locator('html');
   await expect(html).toHaveAttribute('data-mode', 'light');
   await showPane(page, isMobile, 'Preview');
-  await preview(page).getByRole('button', { name: 'Toggle color mode' }).first().click();
+  await preview(page).getByRole('button', { name: 'Switch to dark mode' }).first().click();
   await expect(html).toHaveAttribute('data-mode', 'dark');
   await showPane(page, isMobile, 'Edit');
   await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Solid' }).click();
@@ -717,7 +717,7 @@ for (const g of GAME_PLAY) {
       const tile = (await game.locator('.pf-game-tile').first().boundingBox())!;
       if (isMobile) expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
     } else {
-      const area = game.getByRole('img', { name: `${g.label}, play area` });
+      const area = game.getByRole('application', { name: `${g.label}, play area` });
       await area.focus();
       for (const key of g.keys) await page.keyboard.press(key);
       await expect(area).toBeFocused();

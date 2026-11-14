@@ -43,7 +43,7 @@ export function shapeReach(shape: Shape, at: Point, w: number, h: number) {
 /**
  * Runs `update` behind a glass circle that opens from `origin` (the middle of the page when not
  * given): the new page shows inside it, see-through toward the rim. The
- * drawing is the `html[data-lens]` rules in styles/globals.css. With reduced motion, or in a
+ * drawing is the `html[data-lens]` rules in styles/globals.css. With reduced motion or look.motion "none", or in a
  * browser without view transitions, the change is instant.
  */
 async function lens(update: () => void | Promise<void>, tint: string, origin?: Point, shape?: Shape) {
@@ -55,7 +55,9 @@ async function lens(update: () => void | Promise<void>, tint: string, origin?: P
     await update();
     return;
   }
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // look.motion "none" (data-motion on <html>) turns the effect off, as reduced motion does.
+  const calm =
+    root.getAttribute('data-motion') === 'none' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (calm || !document.startViewTransition) {
     await update();
     return;
