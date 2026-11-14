@@ -11,7 +11,13 @@ const KEY = Symbol.for('portfolioforge.exit-hook');
 const shared = ((globalThis as Record<symbol, Shared | undefined>)[KEY] ??= (() => {
   const hooks = new Set<() => void>();
   const runAll = () => {
-    for (const hook of [...hooks]) hook();
+    // One hook that throws must not stop the others, or the re-raise after them.
+    for (const hook of [...hooks])
+      try {
+        hook();
+      } catch {
+        // Nothing to do on the way out.
+      }
   };
   const handlers = Object.fromEntries(
     SIGNALS.map((sig) => {
