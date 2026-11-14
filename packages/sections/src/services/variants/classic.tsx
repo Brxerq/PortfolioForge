@@ -43,6 +43,7 @@ export default function Classic({ content, ctx }: VariantProps<ServicesContent>)
           return (
             <li
               key={index}
+              data-pf-item={index}
               className="flex border-b border-line transition-[background-color] duration-150 ease-out last:border-b-0 hover:bg-accent-muted"
             >
               <IconTile className="mx-4 mt-4">

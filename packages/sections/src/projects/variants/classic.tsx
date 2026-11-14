@@ -8,8 +8,9 @@ export default function Classic({ content, ctx }: VariantProps<ProjectsContent>)
     <ProjectsView
       id={ctx.headingId.replace(/-title$/, '')}
       title={ctx.title ?? 'Projects'}
-      entries={content.items.map((project) => ({
+      entries={content.items.map((project, index) => ({
         project,
+        index,
         logo: project.logo ? <Picture image={project.logo} {...picture} className="!size-full object-cover" /> : null,
         cover: project.cover ? (
           <Picture

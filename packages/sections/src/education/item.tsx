@@ -5,14 +5,17 @@ import { ChevronsUpDownIcon, GraduationCapIcon, InfinityIcon } from 'lucide-reac
 import { IconTile, Tag, VerticalDivider } from '@portfolioforge/themes/classic';
 import type { EducationItemData } from './schema';
 
-export function EducationItem({ item, logo }: { item: EducationItemData; logo: ReactNode }) {
+export function EducationItem({ item, index, logo }: { item: EducationItemData; index: number; logo: ReactNode }) {
   const { start, end } = item;
   const isOngoing = !end;
   /** Lines the text up under the name: tile width plus the 12px gap. */
   const indent = logo ? 'pl-[60px]' : 'pl-9';
 
   return (
-    <div className="group/education-item relative before:absolute before:left-3 before:h-full before:w-px before:bg-border">
+    <div
+      data-pf-item={index}
+      className="group/education-item relative before:absolute before:left-3 before:h-full before:w-px before:bg-border"
+    >
       <div
         className="pointer-events-none absolute bottom-0 left-3 hidden size-4 bg-background group-last/education-item:flex"
         aria-hidden

@@ -41,6 +41,7 @@ export function TestimonialsView({ id, title, items }: TestimonialsContent & { i
           {items.map((t, i) => (
             <li
               key={t.name}
+              data-pf-item={i}
               className="shrink-0 border-r border-line last:border-r-0 sm:border-r-0 sm:border-b sm:last:border-b-0"
             >
               <button
@@ -82,6 +83,7 @@ export function TestimonialsView({ id, title, items }: TestimonialsContent & { i
           {items.map((t, i) => (
             <figure
               key={t.name}
+              data-pf-item={i}
               className="quote [grid-area:1/1]"
               data-on={active === i ? '' : undefined}
               aria-hidden={active !== i}

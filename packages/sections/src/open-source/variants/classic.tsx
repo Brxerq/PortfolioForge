@@ -16,8 +16,8 @@ export default function Classic({ content, ctx }: VariantProps<OpenSourceContent
       />
 
       <ul>
-        {content.items.map((repo) => (
-          <li key={repo.href} className="border-b border-line last:border-b-0">
+        {content.items.map((repo, index) => (
+          <li key={repo.href} data-pf-item={index} className="border-b border-line last:border-b-0">
             <LinkRow
               icon={<FaGithub />}
               title={repo.name}
