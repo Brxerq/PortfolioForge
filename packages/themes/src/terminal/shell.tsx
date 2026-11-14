@@ -1,5 +1,13 @@
 'use client';
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject
+} from 'react';
 import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { StringsContext, socialLabel, useStrings } from '../classic/strings';
@@ -85,6 +93,37 @@ function MenuToken({ word }: { word: string }) {
   );
 }
 
+/**
+ * Each `$ command` types once as it first comes into view. Visual only: the text is in the page from the start, and
+ * without JS, with reduced motion or with motion none it simply shows (terminal.css "Typing").
+ */
+function useTyping(root: RefObject<HTMLElement | null>, key: string) {
+  useEffect(() => {
+    const el = root.current;
+    const html = document.documentElement;
+    if (!el || html.dataset.motion === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const commands = [...el.querySelectorAll('.term-cmd')];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute('data-typed', '');
+          io.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -24px 0px' }
+    );
+    for (const c of commands) {
+      c.setAttribute('data-type', '');
+      io.observe(c);
+    }
+    return () => {
+      io.disconnect();
+      for (const c of commands) c.removeAttribute('data-type');
+    };
+  }, [root, key]);
+}
+
 function ModeToggle() {
   const dark = useDark();
   const s = useStrings();
@@ -156,6 +195,7 @@ export function TerminalShell({
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
   useReveal(root, '[data-heat]', key, 0.3);
+  useTyping(root, key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
   const current = useCurrent(sections.map((s) => s.id));
   const at = Math.max(

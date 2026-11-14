@@ -475,6 +475,26 @@ html[data-theme='terminal'] [data-terminal] .term-cmd {
   font-weight: 700;
   text-shadow: var(--term-glow);
 }
+/*
+ * Typing (shell.tsx useTyping): a command is uncovered a character at a time, left to right (it is always left to
+ * right, also on a right-to-left page), once, as it first comes into view. Its box never changes size.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='terminal']:not([data-motion='none']) [data-terminal] .term-cmd[data-type]:not([data-typed]) {
+    clip-path: inset(0 100% 0 0);
+  }
+  html[data-theme='terminal']:not([data-motion='none']) [data-terminal] .term-cmd[data-typed] {
+    animation: term-type calc(var(--n, 12) * 18ms) steps(var(--n, 12), end) both;
+  }
+}
+@keyframes term-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
 html[data-theme='terminal'] [data-terminal] .term-cmd b {
   color: var(--link-color);
 }
