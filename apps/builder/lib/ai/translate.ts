@@ -219,7 +219,10 @@ ${RULES}`;
       signal: input.signal,
       onRetry: input.onRetry
     });
-    if (!r.ok) return input.signal?.aborted ? { ok: false, message: r.message, cancelled: true } : r;
+    if (input.signal?.aborted) return { ok: false, message: r.ok ? 'Cancelled' : r.message, cancelled: true };
+    // The person never sees the keys: a problem names the field the text is in.
+    if (!r.ok)
+      return { ...r, message: r.message.replace(/\bt\d+(?=:)/g, (k) => chunk.at[k]?.[0]?.path.join('.') ?? k) };
     acc = r.proposal.proposed;
   }
   return proposalFrom(config, { ...acc, site: { ...acc.site, language } });

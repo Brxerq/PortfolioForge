@@ -125,6 +125,10 @@ describe('translate the site', () => {
       // The first request and its one retry; the other parts are not asked.
       expect(ask).toHaveBeenCalledTimes(2);
     }
+    // A text over its limit is named by its field, not by the key it was sent under.
+    const long = (t: Record<string, string>) => ({ ...t, t0: 'x'.repeat(5000) });
+    const r = await translateSite({ config: linked, language: 'es', ask: translator(long) });
+    expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/profile\.headline: /) });
   });
 
   it('refuses a language tag the site does not take, without asking', async () => {

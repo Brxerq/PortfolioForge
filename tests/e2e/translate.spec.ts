@@ -28,7 +28,7 @@ async function openTranslate(page: Page, isMobile: boolean) {
     .getByRole('button', { name: 'Translate', exact: true })
     .click();
   const editor = page.getByRole('region', { name: 'Editor' });
-  await expect(editor.getByRole('heading', { name: 'Translate the site' })).toBeVisible();
+  await expect(editor.getByRole('heading', { level: 2, name: 'Translate the site' })).toBeVisible();
   return editor;
 }
 
@@ -39,7 +39,7 @@ async function translate(page: Page, isMobile: boolean, language: string, words:
   await expect(editor.getByText(/This sends all the text of your site/)).toBeVisible();
   await editor.getByRole('button', { name: 'Translate', exact: true }).click();
   const proposal = editor.getByRole('group', { name: 'Proposed change' });
-  await expect(proposal).toBeVisible({ timeout: 30_000 });
+  await expect(proposal).toBeVisible();
   return { editor, proposal };
 }
 
@@ -48,12 +48,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     page,
     isMobile
   }) => {
+    test.slow(); // Twelve requests and an axe run.
     await page.emulateMedia({ colorScheme });
     const { editor, proposal } = await translate(page, isMobile, 'es', {
       'Live sites': 'Sitios en vivo',
       'Full-stack developer': 'Desarrollador full-stack'
     });
-    await expect(proposal.getByText('Sitios en vivo')).toBeVisible();
+    await expect(proposal.locator('ins', { hasText: 'Sitios en vivo' })).toBeVisible();
     const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(axe.violations).toEqual([]);
     await proposal.getByRole('button', { name: 'Accept' }).click();
@@ -61,13 +62,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const html = preview(page).locator('html');
     await expect(html).toHaveAttribute('lang', 'es');
     await expect(html).toHaveAttribute('dir', 'ltr');
-    await expect(preview(page).getByRole('heading', { name: 'Sitios en vivo' })).toBeAttached();
+    await expect(preview(page).getByRole('heading', { level: 2, name: 'Sitios en vivo' })).toBeAttached();
     // A section with no title of its own is named in the site's language.
-    await expect(preview(page).getByRole('heading', { name: 'Experiencia' })).toBeAttached();
+    await expect(preview(page).getByRole('heading', { level: 2, name: 'Experiencia' })).toBeAttached();
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(html).toHaveAttribute('lang', 'en');
-    await expect(preview(page).getByRole('heading', { name: 'Live sites' })).toBeAttached();
-    await expect(preview(page).getByRole('heading', { name: 'Experience' })).toBeAttached();
+    await expect(preview(page).getByRole('heading', { level: 2, name: 'Live sites' })).toBeAttached();
+    await expect(preview(page).getByRole('heading', { level: 2, name: 'Experience' })).toBeAttached();
   });
 }
 
@@ -77,7 +78,7 @@ test('translate to Arabic: the site reads right to left', async ({ page, isMobil
   const html = preview(page).locator('html');
   await expect(html).toHaveAttribute('lang', 'ar');
   await expect(html).toHaveAttribute('dir', 'rtl');
-  await expect(preview(page).getByRole('heading', { name: 'مواقع حية' })).toBeAttached();
+  await expect(preview(page).getByRole('heading', { level: 2, name: 'مواقع حية' })).toBeAttached();
 });
 
 test('another language takes a BCP 47 tag, checked before anything is sent', async ({ page, isMobile }) => {
