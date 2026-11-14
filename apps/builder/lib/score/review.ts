@@ -1,0 +1,99 @@
+import { z } from 'zod';
+import type { PortfolioConfig } from '@portfolioforge/schema';
+import { dropNulls } from '../ai/schema';
+import { fence, RULES, type Ask } from '../ai/types';
+import { toJson } from '../json-schema';
+import { stepFor } from './go';
+import type { AiReview } from './index';
+import { CATEGORIES, FIX_SKILLS } from './types';
+
+const Mark = z.number().int().min(0).max(100);
+export const ReviewReply = z.strictObject({
+  categories: z.strictObject({ content: Mark, seo: Mark, accessibility: Mark, design: Mark }),
+  suggestions: z
+    .array(
+      z.strictObject({
+        category: z.enum(CATEGORIES),
+        message: z.string().trim().min(1).max(200),
+        weight: z.number().int().min(1).max(5),
+        path: z.string().max(200).optional(),
+        skill: z.enum(FIX_SKILLS).optional()
+      })
+    )
+    .max(10)
+});
+
+/** JSON with every object's keys sorted, so the same config always gives the same text. */
+const stable = (v: unknown): string =>
+  Array.isArray(v)
+    ? `[${v.map(stable).join(',')}]`
+    : v && typeof v === 'object'
+      ? `{${Object.keys(v)
+          .sort()
+          .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
+          .map((k) => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`)
+          .join(',')}}`
+      : JSON.stringify(v);
+
+/** A short fingerprint of the config (FNV-1a over its stable JSON): a review is kept while it is the same. */
+export function configHash(config: PortfolioConfig): string {
+  let h = 0x811c9dc5;
+  for (const ch of stable(config)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  return h.toString(16);
+}
+
+/** What is sent: the config without the pictures' files and previews (only their alt text and size). */
+const sendable = (config: PortfolioConfig) => ({
+  ...config,
+  assets: Object.fromEntries(
+    Object.entries(config.assets).map(([id, a]) => [id, { alt: a.alt, decorative: a.decorative, width: a.width }])
+  )
+});
+
+/**
+ * "Review with AI": the AI scores each category from 0 to 100 and adds up to 10 suggestions. The reply is checked
+ * with `ReviewReply`; a path that no step shows is dropped, so a suggestion never jumps to nowhere.
+ */
+export async function review(
+  config: PortfolioConfig,
+  ask: Ask,
+  signal?: AbortSignal
+): Promise<{ ok: true; review: AiReview } | { ok: false; message: string; cancelled?: boolean }> {
+  const json = toJson(ReviewReply);
+  const r = await ask(
+    {
+      system: `You review a person's portfolio page, given as its config in JSON.
+Score each category from 0 to 100: content (is it clear what they do and what they made), seo (title, description, address), accessibility (alt text, readable text, motion), design (does the look suit the content).
+Add up to 10 short suggestions, each with its category, a weight from 1 (small) to 5 (large) and, when it is about one field, its config path (like profile.bio or sections[2].content.items[0].description).
+Name a skill only when it does the suggestion: ${FIX_SKILLS.join(', ')}.
+${RULES}`,
+      user: `JSON Schema of the reply:\n${JSON.stringify(json)}\n\nThe config:\n${fence('content', JSON.stringify(sendable(config)))}`,
+      schema: json
+    },
+    signal
+  );
+  if (!r.ok) return { ok: false, message: r.message, cancelled: r.cancelled };
+  const parsed = ReviewReply.safeParse(dropNulls(r.value));
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]!;
+    return { ok: false, message: `The AI reply does not fit: ${first.path.join('.') || 'reply'}: ${first.message}` };
+  }
+  return {
+    ok: true,
+    review: {
+      categories: parsed.data.categories,
+      suggestions: parsed.data.suggestions.map(({ path, ...s }, i) => ({
+        ...s,
+        id: `ai:${i}`,
+        ...(path && stepFor(config, path) ? { path } : {})
+      })),
+      configHash: configHash(config)
+    }
+  };
+}
+
+// The last review, kept outside the screen so it outlives a step change; shown only while the config is the same.
+let kept: AiReview | null = null;
+export const keepReview = (r: AiReview | null) => void (kept = r);
+export const keptReview = (config: PortfolioConfig): AiReview | undefined =>
+  kept && kept.configHash === configHash(config) ? kept : undefined;

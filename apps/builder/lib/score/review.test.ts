@@ -1,0 +1,115 @@
+import { describe, expect, it, vi } from 'vitest';
+import { demoConfig } from '@portfolioforge/demo-data';
+import type { PortfolioConfig } from '@portfolioforge/schema';
+import type { Ask } from '../ai/types';
+import { combine, localScore, type AiReview } from './index';
+import { configHash, keepReview, keptReview, review } from './review';
+
+const good = {
+  categories: { content: 80, seo: 60, accessibility: 90, design: 70 },
+  suggestions: [
+    { category: 'content', message: 'Say what you do first.', weight: 3, path: 'profile.bio', skill: 'rewrite-bio' },
+    { category: 'seo', message: 'Nowhere to jump.', weight: 2, path: 'assets.me.alt' }
+  ]
+};
+const answers = (reply: unknown) => vi.fn<Ask>(async () => ({ ok: true, value: reply }));
+
+describe('the AI review', () => {
+  it('scores each category and adds suggestions; a path no step shows is dropped', async () => {
+    const ask = answers(good);
+    const r = await review(demoConfig, ask);
+    if (!r.ok) throw new Error(r.message);
+    expect(r.review.categories).toEqual(good.categories);
+    expect(r.review.suggestions.map((s) => [s.id, s.path])).toEqual([
+      ['ai:0', 'profile.bio'],
+      ['ai:1', undefined]
+    ]);
+    expect(r.review.configHash).toBe(configHash(demoConfig));
+    expect(ask.mock.calls[0]![0].system).toMatch(/Never invent facts/);
+  });
+
+  it.each([
+    { ...good, categories: { ...good.categories, seo: 101 } },
+    { ...good, categories: { content: 1, seo: 1, accessibility: 1 } },
+    { ...good, suggestions: [{ ...good.suggestions[0], skill: 'delete-everything' }] },
+    { ...good, suggestions: [{ ...good.suggestions[0], weight: 9 }] },
+    { ...good, suggestions: Array.from({ length: 11 }, () => good.suggestions[0]) },
+    'text'
+  ])('refuses a reply that does not fit: %j', async (bad) => {
+    expect(await review(demoConfig, answers(bad))).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/does not fit/)
+    });
+  });
+
+  it('sends no picture files or previews', async () => {
+    const withPicture: PortfolioConfig = {
+      ...demoConfig,
+      assets: {
+        me: {
+          path: 'uploads/me.webp',
+          width: 10,
+          height: 10,
+          alt: 'Me',
+          decorative: false,
+          bytes: 10,
+          placeholder: 'data:image/webp;base64,AAAA'
+        }
+      }
+    };
+    const ask = answers(good);
+    await review(withPicture, ask);
+    expect(ask.mock.calls[0]![0].user).not.toMatch(/uploads\/me|base64/);
+  });
+});
+
+describe('configHash and the kept review', () => {
+  it('is the same for the same config, whatever the key order, and changes with any value', () => {
+    const reordered = JSON.parse(JSON.stringify({ ...demoConfig, profile: { ...demoConfig.profile } }));
+    const flipped = Object.fromEntries(Object.entries(reordered).reverse()) as PortfolioConfig;
+    expect(configHash(flipped)).toBe(configHash(demoConfig));
+    expect(configHash({ ...demoConfig, site: { ...demoConfig.site, title: 'Other' } })).not.toBe(
+      configHash(demoConfig)
+    );
+  });
+
+  it('is kept until the config changes, so the number does not jump', async () => {
+    const r = await review(demoConfig, answers(good));
+    if (!r.ok) throw new Error(r.message);
+    keepReview(r.review);
+    expect(keptReview(structuredClone(demoConfig))).toBe(r.review);
+    expect(keptReview({ ...demoConfig, site: { ...demoConfig.site, title: 'Other' } })).toBeUndefined();
+    keepReview(null);
+  });
+});
+
+describe('combine', () => {
+  const local = localScore(demoConfig);
+  const ai: AiReview = {
+    categories: { content: 50, seo: 50, accessibility: 50, design: 50 },
+    suggestions: [{ id: 'ai:0', category: 'design', message: 'More contrast.', weight: 2 }],
+    configHash: configHash(demoConfig)
+  };
+
+  it('without a review is the local score itself', () => {
+    expect(combine(local)).toBe(local);
+  });
+
+  it('mixes each category half and half, shows both parts, and keeps every suggestion', () => {
+    const c = combine(local, ai);
+    expect(c.ai).toBe(true);
+    for (const k of ['content', 'seo', 'accessibility', 'design'] as const)
+      expect(c.categories[k]).toBe(Math.round((local.categories[k] + 50) / 2));
+    expect(c.parts).toEqual({ local: local.total, ai: 50 });
+    expect(c.total).toBeGreaterThanOrEqual(Math.min(local.total, 50));
+    expect(c.total).toBeLessThanOrEqual(Math.max(local.total, 50));
+    expect(c.suggestions.map((s) => s.id)).toEqual([...local.suggestions.map((s) => s.id), 'ai:0']);
+    expect(c.suggestions.at(-1)).toMatchObject({ check: 'ai', category: 'design' });
+    expect(combine(local, ai)).toEqual(c);
+  });
+
+  it('a perfect local score and a perfect review give 100', () => {
+    const full = { ...local, total: 100, categories: { content: 100, seo: 100, accessibility: 100, design: 100 } };
+    expect(combine(full, { ...ai, categories: full.categories }).total).toBe(100);
+  });
+});

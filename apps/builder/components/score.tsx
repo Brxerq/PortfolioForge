@@ -1,7 +1,16 @@
 'use client';
-import { useMemo } from 'react';
-import { CATEGORIES, combine, localScore, type Category } from '../lib/score';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { PortfolioConfig } from '@portfolioforge/schema';
+import { TextField } from '@portfolioforge/ui';
+import { proposalFrom, runSkill, type Proposal } from '../lib/ai/propose';
+import { skills } from '../lib/ai/skills';
+import { FILL_ALT_TEXT, missingAlt, withAlt } from '../lib/ai/skills/fill-alt-text';
+import type { Ask } from '../lib/ai/types';
+import { CATEGORIES, combine, localScore, type Category, type Found } from '../lib/score';
 import { stepFor } from '../lib/score/go';
+import { keepReview, keptReview, review } from '../lib/score/review';
+import { AiConnect, SendButton, useSend } from './ai-connect';
+import { ProposalView } from './proposal';
 import type { SlotProps } from './slots/types';
 import './score.css';
 
@@ -12,16 +21,52 @@ const CATEGORY_LABELS: Record<Category, string> = {
   design: 'Design'
 };
 
-/** The Score step: the score, its categories, and what to do, each one a jump to its field. */
+// shortcut: these suggestions name a skill that cannot do them without inventing facts (a link, a web address,
+// a picture, a bio from nothing), so they get no Fix; drop their `skill` in the checks to remove this list.
+const NO_FIX = /^(project-link|site-url|seo-share-image|seo-favicon|bio-empty)(:|$)/;
+
+/** For a skill that does not use AI: it never asks. */
+const noAsk: Ask = async () => ({ ok: false, message: 'This fix does not use AI.' });
+
+const fixable = (s: Found) =>
+  !!s.skill && !NO_FIX.test(s.id) && (s.skill === FILL_ALT_TEXT || skills.some((k) => k.id === s.skill));
+
+/** The Score step: the score, its categories, and what to do, each one a jump to its field and, where it can, a Fix. */
 export function Score({ config, go }: SlotProps) {
-  const score = useMemo(() => combine(localScore(config)), [config]);
+  const id = useId();
+  const local = useMemo(() => localScore(config), [config]);
+  // Bumped when a review arrives: the review itself is kept in `review.ts`, so it outlives this step.
+  const [reviewed, setReviewed] = useState(0);
+  const ai = useMemo(() => keptReview(config), [config, reviewed]);
+  const score = combine(local, ai);
+  const [fixing, setFixing] = useState<string | null>(null);
+  const send = useSend();
+  const total = useRef<HTMLParagraphElement>(null);
+
+  const reviewNow = async () => {
+    let got: Awaited<ReturnType<typeof review>> | null = null;
+    // shortcut: `useSend` only returns proposals, so the review comes out through `got` and an empty proposal;
+    // upgrade when `useSend` returns any value.
+    await send.run(async (ask, signal) => {
+      got = await review(config, ask, signal);
+      return got.ok ? { ok: true, proposal: { base: config, proposed: config } } : got;
+    });
+    const r = got as Awaited<ReturnType<typeof review>> | null;
+    if (r?.ok) {
+      keepReview(r.review);
+      setReviewed((n) => n + 1);
+    }
+  };
+
   return (
     <div className="pf-form pf-score">
       <h2>Score</h2>
-      <p className="pf-score-total" role="status">
+      <p className="pf-score-total" role="status" ref={total} tabIndex={-1}>
         <span className="pf-score-number">{score.total}</span> of 100
       </p>
-      {!score.ai && <p className="pf-field-hint">Local checks only</p>}
+      <p className="pf-field-hint">
+        {score.parts ? `Local checks ${score.parts.local}, AI review ${score.parts.ai}` : 'Local checks only'}
+      </p>
       <dl className="pf-score-categories">
         {CATEGORIES.map((c) => (
           <div key={c}>
@@ -33,17 +78,69 @@ export function Score({ config, go }: SlotProps) {
           </div>
         ))}
       </dl>
+      <h3>Review with AI</h3>
+      <details>
+        <summary>Provider and key</summary>
+        <AiConnect />
+      </details>
+      <SendButton
+        busy={send.busy}
+        disabled={!!ai}
+        what="your whole portfolio (its text and settings, not the pictures)"
+        onClick={reviewNow}
+        onCancel={send.cancel}
+      >
+        Review with AI
+      </SendButton>
+      {ai && <p className="pf-field-hint">The AI review counts until you change your portfolio.</p>}
+      {send.error && !fixing && (
+        <p className="pf-field-error" role="alert">
+          {send.error}
+        </p>
+      )}
       <h3>Suggestions</h3>
       {score.suggestions.length ? (
         <ul className="pf-score-list">
-          {score.suggestions.map((s) => (
+          {score.suggestions.map((s, i) => (
             <li key={s.id}>
-              {s.path && stepFor(config, s.path) ? (
-                <button type="button" className="pf-score-item" onClick={() => go(s.path!)}>
-                  {s.message}
-                </button>
-              ) : (
-                <span className="pf-score-item">{s.message}</span>
+              <div className="pf-score-row">
+                {s.path && stepFor(config, s.path) ? (
+                  <button id={`${id}-${i}`} type="button" className="pf-score-item" onClick={() => go(s.path!)}>
+                    {s.message}
+                  </button>
+                ) : (
+                  <span id={`${id}-${i}`} className="pf-score-item">
+                    {s.message}
+                  </span>
+                )}
+                {fixable(s) && (
+                  <button
+                    type="button"
+                    className="pf-button"
+                    aria-describedby={`${id}-${i}`}
+                    aria-expanded={fixing === s.id}
+                    disabled={send.busy}
+                    onClick={() => {
+                      send.setError('');
+                      setFixing(fixing === s.id ? null : s.id);
+                    }}
+                  >
+                    Fix
+                  </button>
+                )}
+              </div>
+              {fixing === s.id && (
+                <Fix
+                  key={s.id}
+                  skill={s.skill!}
+                  config={config}
+                  send={send}
+                  onDone={(accepted) => {
+                    setFixing(null);
+                    // The suggestion is gone after a fix: the new score is where focus goes.
+                    if (accepted) total.current?.focus();
+                  }}
+                />
               )}
             </li>
           ))}
@@ -51,6 +148,101 @@ export function Score({ config, go }: SlotProps) {
       ) : (
         <p>Your portfolio passes every local check.</p>
       )}
+    </div>
+  );
+}
+
+/** One suggestion's fix: its skill's diff to Accept or Reject, after a send for a skill that uses AI. */
+function Fix({
+  skill: skillId,
+  config,
+  send,
+  onDone
+}: {
+  skill: string;
+  config: PortfolioConfig;
+  send: ReturnType<typeof useSend>;
+  onDone: (accepted: boolean) => void;
+}) {
+  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [error, setError] = useState('');
+  const [texts, setTexts] = useState<Record<string, string>>({});
+  const skill = skills.find((k) => k.id === skillId);
+  const pictures = useMemo(() => (skillId === FILL_ALT_TEXT ? missingAlt(config) : []), [skillId, config]);
+
+  // A fix without AI runs on the Fix press itself (this panel opens with it): the diff shows at once.
+  useEffect(() => {
+    if (!skill || skill.needsAi) return;
+    let live = true;
+    void runSkill(skill, config, noAsk).then((r) => {
+      if (!live) return;
+      if (r.ok) setProposal(r.proposal);
+      else setError(r.message);
+    });
+    return () => void (live = false);
+    // Once, on the config of the press.
+  }, []);
+
+  return (
+    <div className="pf-score-fix">
+      {skillId === FILL_ALT_TEXT && !proposal && (
+        <>
+          <p className="pf-field-hint">No AI can see your pictures here: say what each one shows.</p>
+          {pictures.map(({ asset, meta }) => (
+            <div key={asset} className="pf-picture-meta">
+              <img
+                src={`/${meta.path}`}
+                alt=""
+                width={64}
+                height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
+              />
+              <TextField
+                label="Alt text"
+                hint="Say what the picture shows. 300 letters at most."
+                maxLength={300}
+                value={texts[asset] ?? ''}
+                onChange={(alt) => setTexts((t) => ({ ...t, [asset]: alt }))}
+              />
+            </div>
+          ))}
+          <div className="pf-actions">
+            <button
+              type="button"
+              className="pf-button"
+              data-primary=""
+              disabled={!Object.values(texts).some((t) => t.trim())}
+              onClick={() => {
+                const r = proposalFrom(config, withAlt(config, texts));
+                if (r.ok) setProposal(r.proposal);
+                else setError(r.message);
+              }}
+            >
+              Show the change
+            </button>
+          </div>
+        </>
+      )}
+      {skill?.needsAi && !proposal && (
+        <SendButton
+          busy={send.busy}
+          disabled={false}
+          what={skill.sends ?? 'this part of your portfolio'}
+          onClick={async () => {
+            setError('');
+            const p = await send.run((ask, signal) => runSkill(skill, config, ask, signal));
+            if (p) setProposal(p);
+          }}
+          onCancel={send.cancel}
+        >
+          {skill.label}
+        </SendButton>
+      )}
+      {(error || send.error) && (
+        <p className="pf-field-error" role="alert">
+          {error || send.error}
+        </p>
+      )}
+      {proposal && <ProposalView proposal={proposal} onDone={onDone} />}
     </div>
   );
 }

@@ -40,6 +40,8 @@ export type Score = {
   suggestions: Found[];
   /** False while only the local checks count. */
   ai: boolean;
+  /** With an AI review: the two totals the final one is made of. */
+  parts?: { local: number; ai: number };
 };
 
 /**
@@ -63,11 +65,31 @@ export function localScore(config: PortfolioConfig): Score {
   };
 }
 
-/** What an AI review adds (Wave 3): its own category scores and suggestions, for the config it read. */
-export type AiReview = { categories: Record<Category, number>; suggestions: Suggestion[]; configHash: string };
+/** What an AI review adds: its own category scores and suggestions, for the config it read (`review.ts`). */
+export type AiReview = {
+  categories: Record<Category, number>;
+  suggestions: (Suggestion & { category: Category })[];
+  configHash: string;
+};
 
-/** The score the screen shows. Today the local one: the AI part is not built yet. */
+const mean = (values: number[]) => values.reduce((n, v) => n + v, 0) / values.length;
+
+/**
+ * The score the screen shows. Without a review, the local one. With one, each category is the mean of the local
+ * and the AI number, the total the mean of those, and the AI's suggestions follow the local ones, heaviest first.
+ */
 export function combine(local: Score, ai?: AiReview): Score {
-  void ai; // Wave 3 mixes it in and sets `ai: true`.
-  return local;
+  if (!ai) return local;
+  const raw = Object.fromEntries(CATEGORIES.map((c) => [c, (local.categories[c] + ai.categories[c]) / 2])) as Record<
+    Category,
+    number
+  >;
+  const extra: Found[] = ai.suggestions.map((s) => ({ ...s, check: 'ai' })).sort((a, b) => b.weight - a.weight);
+  return {
+    total: Math.round(mean(CATEGORIES.map((c) => raw[c]))),
+    categories: Object.fromEntries(CATEGORIES.map((c) => [c, Math.round(raw[c])])) as Record<Category, number>,
+    suggestions: [...local.suggestions, ...extra],
+    ai: true,
+    parts: { local: local.total, ai: Math.round(mean(CATEGORIES.map((c) => ai.categories[c]))) }
+  };
 }

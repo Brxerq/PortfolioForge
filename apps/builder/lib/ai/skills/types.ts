@@ -15,6 +15,8 @@ export type Skill = {
   scope: ScopeId;
   /** True when it calls `ask`: the screen must then name the provider and what is sent before the press. */
   needsAi: boolean;
+  /** For a skill that needs AI: what is sent, for the line "This sends ... to <provider>". */
+  sends?: string;
   /** The proposed config. Throw an Error with a message for the person when it cannot be made. */
   run(config: PortfolioConfig, ask: Ask, signal?: AbortSignal): Promise<PortfolioConfig>;
 };
