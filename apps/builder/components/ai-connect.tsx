@@ -126,7 +126,8 @@ export function AiConnect() {
     return true;
   };
   const choose = (provider: string) => {
-    if (provider === current.id) return;
+    // Before anything is cleared: a press while a save runs must not drop the typed key.
+    if (busy || provider === current.id) return;
     setNote(null);
     setBaseUrl(null);
     setKey('');

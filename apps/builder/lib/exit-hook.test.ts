@@ -33,6 +33,19 @@ it('two users of the hook and no one else: Ctrl+C kills both and the builder sti
   offBuild();
 });
 
+it('a hook that throws does not stop the next one or the re-raise', () => {
+  const offBad = onBuilderExit(() => {
+    throw new Error('kill failed');
+  });
+  const next = vi.fn();
+  const offNext = onBuilderExit(next);
+  process.emit('SIGTERM');
+  expect(next).toHaveBeenCalledOnce();
+  expect(kill).toHaveBeenCalledExactlyOnceWith(process.pid, 'SIGTERM');
+  offBad();
+  offNext();
+});
+
 it('a second copy of the module (another route, a dev reload) shares the one listener', async () => {
   vi.resetModules();
   const copy = (await import('./exit-hook')).onBuilderExit;
