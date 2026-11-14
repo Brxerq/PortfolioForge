@@ -24,6 +24,24 @@ const withPicture = (c: PortfolioConfig, alt: string): PortfolioConfig => ({
   profile: { ...c.profile, avatar: { asset: 'me' } },
   assets: { me: { path: 'uploads/me.webp', width: 10, height: 10, alt, decorative: false, bytes: 10 } }
 });
+/** The demo sections whose text is sample text (`demo-content` lists them, on the demo too). */
+const SAMPLE_SECTIONS = [
+  'about',
+  'experience',
+  'clients',
+  'projects',
+  'open-source',
+  'ai-demos',
+  'education',
+  'testimonials'
+];
+/** The config with its own bio and the sample sections hidden: no sample text left. */
+const withoutSamples = (c: PortfolioConfig): PortfolioConfig => ({
+  ...setProfile(c, {
+    bio: ['I build web apps for small teams, from the database to the page.', 'I like plain tools and short meetings.']
+  }),
+  sections: c.sections.map((s) => (SAMPLE_SECTIONS.includes(s.id) ? { ...s, enabled: false } : s))
+});
 const look = (c: PortfolioConfig, patch: Partial<PortfolioConfig['look']>): PortfolioConfig => ({
   ...c,
   look: { ...c.look, ...patch }
@@ -38,14 +56,12 @@ describe('the check registry', () => {
     for (const c of checks) expect(['content', 'seo', 'accessibility', 'design']).toContain(c.category);
   });
 
-  it('on the demo, finds only what the demo leaves out on purpose', () => {
+  it('on the demo, finds only what the demo leaves out on purpose, and its sample text', () => {
     // The demo has no web address, no uploads (so no social image or favicon), and one project with no link.
-    expect(suggestions(demoConfig).map((s) => s.id)).toEqual([
-      'site-url',
-      'seo-share-image',
-      `project-link:projects:3`,
-      'seo-favicon'
-    ]);
+    const other = suggestions(demoConfig).filter((s) => s.check !== 'demo-content');
+    expect(other.map((s) => s.id)).toEqual(['site-url', 'seo-share-image', `project-link:projects:3`, 'seo-favicon']);
+    expect(ids(demoConfig, 'demo-content')).toEqual(['demo-bio', ...SAMPLE_SECTIONS.map((id) => `demo-names:${id}`)]);
+    expect(ids(withoutSamples(demoConfig), 'demo-content')).toEqual([]);
   });
 
   it('every suggestion has a weight from 1 to 5, a path, a unique id, and names only a known fix skill', () => {
@@ -69,11 +85,20 @@ describe('each check', () => {
     expect(ids(withPicture(demoConfig, ''), 'problems')).toEqual([]);
   });
 
-  it('demo-content: the demo text on the page of someone else is listed; the demo itself has none', () => {
+  it('demo-content: the demo person’s links, title and testimonials are listed on the page of someone else', () => {
     const other = setProfile(demoConfig, { name: 'Sam Example' });
-    expect(ids(demoConfig, 'demo-content')).toEqual([]);
+    // A real person may be called Hassaan: the name alone is never sample text, and it hides no sample text.
+    expect(ids(setProfile(withoutSamples(demoConfig), { name: 'Hassaan' }), 'demo-content')).toEqual([]);
     expect(ids(other, 'demo-content')).toEqual([
       // Heaviest first.
+      'demo-bio',
+      'demo-names:about',
+      'demo-names:experience',
+      'demo-names:clients',
+      'demo-names:projects',
+      'demo-names:open-source',
+      'demo-names:ai-demos',
+      'demo-names:education',
       'demo-socials',
       'demo-hero-links:hero',
       'demo-testimonials:testimonials',
@@ -91,14 +116,23 @@ describe('each check', () => {
     const own: PortfolioConfig = {
       ...setProfile(other, {
         flipHeadlines: [demoConfig.profile.headline],
+        bio: ['I build web apps for small teams.'],
         socials: [{ kind: 'github', handle: 'sam', href: 'https://github.com/sam' }]
       }),
       site: { ...demoConfig.site, title: 'Sam Example - Developer', description: 'I build web apps.' },
       sections: demoConfig.sections.map((s) =>
-        ['testimonials', 'hero'].includes(s.kind) ? { ...s, enabled: false } : s
+        ['hero', ...SAMPLE_SECTIONS].includes(s.id) ? { ...s, enabled: false } : s
       )
     };
     expect(ids(own, 'demo-content')).toEqual([]);
+  });
+
+  it('demo-content: only whole demo company names and exact demo sentences count as sample text', () => {
+    const bio = (...lines: string[]) => ids(setProfile(withoutSamples(demoConfig), { bio: lines }), 'demo-content');
+    for (const own of ['I worked at Acme Laboratories.', 'I worked at Northwind.', 'I build fast web apps.'])
+      expect(bio(own)).toEqual([]);
+    expect(bio('I worked at Acme Labs.')).toEqual(['demo-bio']);
+    expect(bio('Hi.', demoConfig.profile.bio[0]!)).toEqual(['demo-bio']);
   });
 
   it('demo-content after a CV fill lists only what the CV could not replace', () => {
@@ -112,7 +146,42 @@ describe('each check', () => {
       socials: [{ kind: 'github', handle: 'sam', href: 'https://github.com/sam' }]
     });
     // Linkedin, x and the website stay from the demo, and so do the testimonials. The hero's Email me follows the CV email.
-    expect(ids(next, 'demo-content')).toEqual(['demo-socials', 'demo-testimonials:testimonials']);
+    // The CV had no jobs or projects, so the sample ones stay and are listed, each at its first sample name.
+    expect(ids(next, 'demo-content')).toEqual([
+      'demo-names:about',
+      'demo-names:experience',
+      'demo-names:clients',
+      'demo-names:projects',
+      'demo-names:open-source',
+      'demo-names:ai-demos',
+      'demo-names:education',
+      'demo-socials',
+      'demo-testimonials:testimonials'
+    ]);
+    expect(suggestions(next).find((s) => s.id === 'demo-names:about')).toMatchObject({
+      message: 'Replace the sample text: it names Acme Labs.',
+      path: `sections[${demoConfig.sections.findIndex((s) => s.id === 'about')}].content.items[0].at.label`
+    });
+    // With jobs from the CV, the About lines name them, not the sample jobs.
+    const job = {
+      company: 'Example Co',
+      current: true,
+      side: false,
+      positions: [{ title: 'Welder', start: '2024', highlights: [], skills: [] }]
+    };
+    const withJobs = applyCv(next, {
+      profile: {},
+      experience: [job],
+      education: [],
+      certifications: [],
+      skills: [],
+      projects: []
+    });
+    // The line about the sample's fifth job has no new job to point at, so it is still listed.
+    expect(suggestions(withJobs).find((s) => s.id === 'demo-names:about')?.message).toBe(
+      'Replace the sample text: it names Initech Studio.'
+    );
+    expect(ids(withJobs, 'demo-content')).not.toContain('demo-names:experience');
   });
 
   it('bio: empty or short', () => {
@@ -249,10 +318,11 @@ describe('the score', () => {
   });
 
   it('is 100 with nothing to suggest, and never falls when a suggestion goes', () => {
+    const base = withoutSamples(demoConfig);
     const fixed = {
-      ...demoConfig,
+      ...base,
       site: {
-        ...demoConfig.site,
+        ...base.site,
         url: 'https://example.com',
         ogImage: { asset: 'builtin:pixel-dev' },
         favicon: { asset: 'builtin:pixel-dev' }
@@ -263,12 +333,7 @@ describe('the score', () => {
     });
     expect(localScore(clean)).toMatchObject({ total: 100, suggestions: [] });
     // Fix the demo's suggestions one at a time: the score never falls.
-    const steps = [
-      demoConfig,
-      { ...demoConfig, site: { ...demoConfig.site, url: 'https://example.com' } },
-      fixed,
-      clean
-    ];
+    const steps = [demoConfig, base, { ...base, site: { ...base.site, url: 'https://example.com' } }, fixed, clean];
     const totals = steps.map((c) => localScore(c).total);
     expect([...totals].sort((a, b) => a - b)).toEqual(totals);
   });

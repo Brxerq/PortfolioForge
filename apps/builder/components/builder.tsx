@@ -202,7 +202,7 @@ export function Builder() {
         ...(pickedAi
           ? [
               {
-                label: 'Ask AI',
+                label: 'Edit with AI',
                 pressed: pickedAiOpen && (selection.step === 'design') === (pickedAi.scope === 'look'),
                 run: () => {
                   select(picked.id ? { step: 'section', id: picked.id } : { step: 'design' });

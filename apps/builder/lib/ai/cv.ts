@@ -123,12 +123,19 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
     projects: { items: withIds(fill.projects, 'title') }
   };
   // Links merge by kind: a kind the CV gives replaces the link of that kind (the diff shows it, the person can
-  // Reject), and the email link follows the CV's email. Other links stay. An email found only in the text can be
-  // a reference's or an employer's, so it never becomes the email link.
-  const fromCv = new Map((fill.socials ?? []).filter((s) => s.kind !== 'email').map((s) => [s.kind, s]));
+  // Reject), and the email link follows the CV's email. Other links stay. A kind the CV has two or more different
+  // links of does not say which is the person's: the person's own stays, and the first is added only when they
+  // have none of that kind. An email found only in the text can be a reference's or an employer's, so it never
+  // becomes the email link.
+  const fromCv = new Map<string, Profile['socials'][number]>();
+  const many = new Set<string>();
+  for (const s of fill.socials ?? [])
+    if (s.kind === 'email') continue;
+    else if (fromCv.has(s.kind)) many.add(s.kind);
+    else fromCv.set(s.kind, s);
   const email = fill.profile.email;
   if (email) fromCv.set('email', { kind: 'email', handle: email.slice(0, 120), href: `mailto:${email}` });
-  const kept = config.profile.socials.map((s) => fromCv.get(s.kind) ?? s);
+  const kept = config.profile.socials.map((s) => (many.has(s.kind) ? s : (fromCv.get(s.kind) ?? s)));
   const added = [...fromCv.values()].filter((s) => !config.profile.socials.some((h) => h.kind === s.kind));
   const relinked = added.length || kept.some((s, i) => s !== config.profile.socials[i]);
   const socials = relinked ? { socials: [...kept, ...added].slice(0, 20) } : {};
@@ -157,6 +164,7 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
       ? updateSection(next, existing.id, { content })
       : addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }).config;
   }
+  if (!fill.about?.length && fill.experience.length) next = aboutFromJobs(config, next);
   next = unlinkGone(config, next);
   const old = config.profile.email;
   return email && old && email !== old ? relinkEmail(next, `mailto:${old}`, `mailto:${email}`) : next;
@@ -202,12 +210,54 @@ const anchors = (config: PortfolioConfig) =>
     ])
   );
 
+type About = { items: { icon: string; text: string; at?: { label: string; href?: string } }[] };
+type Jobs = { items: { id?: string; company: string; positions: { title: string }[] }[] };
+
+/**
+ * Without About lines from the CV, a line that named an old job (linked to experience item n) is pointed at the
+ * new job n: its link goes there, and its text and label change only where they were the old job's own title and
+ * company. Everything else on the line is the person's and stays. With no new job n, the line stays without its
+ * link. Nothing is made up: the new words come from the CV's experience.
+ */
+function aboutFromJobs(before: PortfolioConfig, after: PortfolioConfig): PortfolioConfig {
+  const was = before.sections.find((s) => s.kind === 'experience');
+  const now = after.sections.find((s) => s.kind === 'experience');
+  if (!was || !now) return after;
+  const oldJobs = (was.content as Jobs).items ?? [];
+  const newJobs = (now.content as Jobs).items ?? [];
+  const index = (href?: string) => oldJobs.findIndex((j) => !!j.id && href === `#${was.id}-${j.id}`);
+  const same = (a: string | undefined, b: string | undefined) =>
+    !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+  let next = after;
+  for (const s of after.sections) {
+    const content = s.content as About;
+    if (s.kind !== 'about' || !content?.items?.some((i) => index(i.at?.href) >= 0)) continue;
+    const items = content.items.map((i) => {
+      const n = index(i.at?.href);
+      if (n < 0 || !i.at) return i;
+      const old = oldJobs[n]!;
+      const job = newJobs[n];
+      if (!job?.id) return { ...i, at: { label: i.at.label } };
+      const title = job.positions[0]?.title;
+      return {
+        ...i,
+        text: title && same(i.text, old.positions[0]?.title) ? title.slice(0, 120) : i.text,
+        at: {
+          label: same(i.at.label, old.company) ? job.company.slice(0, 80) : i.at.label,
+          href: `#${now.id}-${job.id}`
+        }
+      };
+    });
+    next = updateSection(next, s.id, { content: { ...content, items } });
+  }
+  return next;
+}
+
 /** An About line that linked to an item the fill replaced keeps its label, without the dead link. */
 function unlinkGone(before: PortfolioConfig, after: PortfolioConfig): PortfolioConfig {
   const had = anchors(before);
   const has = anchors(after);
   const gone = (href?: string) => !!href?.startsWith('#') && had.has(href.slice(1)) && !has.has(href.slice(1));
-  type About = { items: { at?: { label: string; href?: string } }[] };
   let next = after;
   for (const s of after.sections) {
     const content = s.content as About;

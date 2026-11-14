@@ -150,6 +150,12 @@ export function AiConnect() {
               onClick={() => choose(p.id)}
             >
               {p.label}
+              {p.id === 'codex' && (
+                <>
+                  {' '}
+                  <span className="pf-ai-tag">Experimental</span>
+                </>
+              )}
             </button>
           ))}
           {apis.length > 0 && (
@@ -170,7 +176,8 @@ export function AiConnect() {
       </p>
       {current.kind === 'cli' && current.canConnect && (
         <p className="pf-field-hint">
-          Uses the {label} program on this computer, with your own sign-in and plan, in a new empty folder.{' '}
+          Uses the {label} program on this computer, with its own sign-in, in a new empty folder. Connect checks only
+          that {label} is signed in: it cannot tell a subscription from an API key set up in {label}.{' '}
           {current.id === 'codex'
             ? 'Codex runs in its read-only sandbox, so it cannot change files. Its shell tool and add-ons are turned off.'
             : `${label} runs with every tool turned off.`}

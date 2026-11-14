@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
-import { edit, setProfile, start, undo, type History } from '../history';
+import { edit, setProfile, start, undo, updateSection, type History } from '../history';
 import { applyCv, CvFill, cvParts, pickCv, proposeCv, type CvFound } from './cv';
 import { fake } from './providers/fake';
 import { accept, proposalFrom, rebase } from './propose';
@@ -181,6 +181,21 @@ describe('the whole CV fill', () => {
     expect(applyCv(demoConfig, none).profile.socials).toBe(demoConfig.profile.socials);
   });
 
+  it('two different links of one kind in the CV: the person keeps theirs, and gets the first only when they have none', () => {
+    const one = { kind: 'linkedin' as const, handle: 'one', href: 'https://linkedin.com/in/one' };
+    const two = { kind: 'linkedin' as const, handle: 'two', href: 'https://linkedin.com/in/two' };
+    const fill = { ...full, profile: { name: 'Hassaan' }, socials: [one, two] };
+    // Through the part picker too, as the screen sends it.
+    for (const f of [fill, pickCv(fill, ['socials'])]) {
+      expect(applyCv(demoConfig, f).profile.socials).toBe(demoConfig.profile.socials);
+      const none = setProfile(demoConfig, { socials: demoConfig.profile.socials.filter((l) => l.kind !== 'linkedin') });
+      expect(applyCv(none, f).profile.socials).toEqual([...none.profile.socials, one]);
+    }
+    // One link of the kind still replaces the person's.
+    const linkedin = (c: PortfolioConfig) => c.profile.socials.filter((l) => l.kind === 'linkedin');
+    expect(linkedin(applyCv(demoConfig, { ...fill, socials: [two] }))).toEqual([two]);
+  });
+
   it('a new headline drops the old rotating headlines; name and headline make the site title, the bio its description', () => {
     const fill = {
       ...full,
@@ -214,18 +229,67 @@ describe('the whole CV fill', () => {
     expect(long.site.description).toMatch(/word…$/);
   });
 
-  it('an About line that linked to a replaced item keeps its label without the dead link', () => {
+  it('without About lines from the CV, the lines about the old jobs are made from the new ones', () => {
+    type Line = { icon: string; text: string; at?: { label: string; href?: string } };
     const about = (c: PortfolioConfig) =>
-      (c.sections.find((s) => s.kind === 'about')!.content as { items: { at?: { label: string; href?: string } }[] })
-        .items;
-    // The fill replaces the experience list with Acme Labs only: Initech Studio's anchor is gone.
-    const next = applyCv(demoConfig, { ...full, about: undefined });
-    expect(about(next).map((i) => i.at)).toEqual([
-      { label: 'Acme Labs', href: '#experience-acme-labs' },
-      { label: 'Initech Studio' },
-      { label: 'Example University', href: '#education' }
+      (c.sections.find((s) => s.kind === 'about')!.content as { items: Line[] }).items;
+    // The demo's lines name its jobs at Acme Labs and Initech Studio; the CV has one job, at Example Co.
+    const job = {
+      ...cv.experience[0]!,
+      company: 'Example Co',
+      positions: [{ ...cv.experience[0]!.positions[0]!, title: 'Engineer' }]
+    };
+    const next = applyCv(demoConfig, { ...full, about: undefined, experience: [job] });
+    // Matched by the old job's place: Acme Labs was job 1, so it gets the CV's job 1. Initech Studio was job 5:
+    // the CV has no job 5, so that line stays, without its dead link.
+    expect(about(next)).toEqual([
+      { icon: 'code', text: 'Engineer', at: { label: 'Example Co', href: '#experience-example-co' } },
+      { icon: 'idea', text: 'Founder', at: { label: 'Initech Studio' } },
+      { icon: 'study', text: 'Computer Science', at: { label: 'Example University', href: '#education' } }
     ]);
     expect(check(next).issues).toEqual([]);
+    // Words the person wrote on the line stay; only what was the old job's own title and company changes.
+    const own = updateSection(demoConfig, 'about', {
+      content: {
+        ...(demoConfig.sections.find((s) => s.kind === 'about')!.content as object),
+        items: [
+          { icon: 'code', text: 'I lead the web team', at: { label: 'Acme Labs', href: '#experience-acme-labs' } },
+          {
+            icon: 'code',
+            text: 'Senior full-stack developer',
+            at: { label: 'my day job', href: '#experience-acme-labs' }
+          }
+        ]
+      }
+    });
+    expect(about(applyCv(own, { ...full, about: undefined, experience: [job] }))).toEqual([
+      { icon: 'code', text: 'I lead the web team', at: { label: 'Example Co', href: '#experience-example-co' } },
+      { icon: 'code', text: 'Engineer', at: { label: 'my day job', href: '#experience-example-co' } }
+    ]);
+    // A line that linked to another replaced item keeps its label without the dead link.
+    const linked = updateSection(demoConfig, 'about', {
+      content: {
+        ...(demoConfig.sections.find((s) => s.kind === 'about')!.content as object),
+        items: [{ icon: 'rocket', text: 'Made', at: { label: 'Pulse', href: '#projects-paper-trail' } }]
+      }
+    });
+    expect(about(applyCv(linked, { ...full, about: undefined }))).toEqual([
+      { icon: 'rocket', text: 'Made', at: { label: 'Pulse' } }
+    ]);
+  });
+
+  it('About lines changed by a fill come back with one Undo after Accept', async () => {
+    const job = { ...cv.experience[0]!, company: 'Example Co' };
+    const r = await proposeCv({ config: demoConfig, text: text({ ...cv, experience: [job] }), ask });
+    if (!r.ok) throw new Error(r.message);
+    let history: History = start(demoConfig);
+    const change = (key: string, update: (c: PortfolioConfig) => PortfolioConfig) => {
+      history = edit(history, key, update(history.config), Date.now());
+    };
+    const about = (c: PortfolioConfig) => c.sections.find((s) => s.kind === 'about')!.content;
+    expect(accept(r.proposal, change)).toEqual({ ok: true });
+    expect(about(history.config)).not.toEqual(about(demoConfig));
+    expect(about(undo(history).config)).toEqual(about(demoConfig));
   });
 
   it('an edit made between Read and Accept is kept, and Accept twice adds no second Undo step', async () => {

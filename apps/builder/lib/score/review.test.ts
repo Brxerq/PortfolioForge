@@ -104,10 +104,11 @@ describe('combine', () => {
   it('mixes each category half and half, shows both parts, and keeps every suggestion', () => {
     const c = combine(local, ai);
     expect(c.ai).toBe(true);
-    // The demo's local parts before rounding: content 1000/11, seo 1000/16 (62.5), accessibility and design 100.
-    // Mixed with 50 each: 70.45, 56.25, 75, 75; their mean 69.18. Rounding the local parts first would give 71 and 57.
-    expect(c.categories).toEqual({ content: 70, seo: 56, accessibility: 75, design: 75 });
-    expect(c.total).toBe(69);
+    // The demo's local parts before rounding: content 1000/38 (one project link, weight 1, and 9 sample texts,
+    // weight 3 each), seo 1000/16 (62.5), accessibility and design 100. Mixed with 50 each: 38.16, 56.25, 75, 75;
+    // their mean 61.1. Rounding the local parts first would give 57 for seo.
+    expect(c.categories).toEqual({ content: 38, seo: 56, accessibility: 75, design: 75 });
+    expect(c.total).toBe(61);
     expect(c.parts).toEqual({ local: local.total, ai: 50 });
     expect(c.suggestions.map((s) => s.id)).toEqual([...local.suggestions.map((s) => s.id), 'ai:0']);
     expect(c.suggestions.at(-1)).toMatchObject({ check: 'ai', category: 'design' });

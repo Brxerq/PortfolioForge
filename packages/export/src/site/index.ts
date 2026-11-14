@@ -98,7 +98,11 @@ ${where(config)}
 3. Open the **Actions** tab. If it asks, turn workflows on. Pick **Deploy to GitHub Pages** and click **Run workflow**. After that, each push to \`main\` puts the site online again.
 4. Wait for the run to turn green. The address is on the run's page, and in **Settings**, **Pages**.
 
-The workflow is \`.github/workflows/pages.yml\`. It uploads the site files as they are, without \`DEPLOY.md\`, \`README.md\` and the export's own files.
+The workflow is \`.github/workflows/pages.yml\`. It uploads the site files as they are, without ${PAGES_EXCLUDE.filter(
+    (p) => p !== '_site'
+  )
+    .map((p) => `\`${p}\``)
+    .join(', ')}. It leaves out only those: any other file you put in this folder goes online too.
 
 - A repo with any name: \`https://<user>.github.io/<repo>/\`
 - A repo named \`<user>.github.io\`: \`https://<user>.github.io/\`
@@ -127,6 +131,7 @@ Upload every file in this folder to the folder your host serves, keeping the fol
 
 ## Notes
 
+- Netlify, Cloudflare Pages and other hosts serve the whole folder: every file in it goes online, \`DEPLOY.md\`, \`README.md\`, \`.portfolioforge-export\` and \`github-profile/\` too. Move out any file you do not want online before you upload.
 - Search engines read \`robots.txt\` only at the root of a host. Under a repo name it has no effect; the sitemap still works when you submit its address yourself.
 - \`.portfolioforge-export\` lists the files the export wrote. Keep it: the next export into this folder needs it.
 - \`.gitattributes\` tells git to keep every file as it is, so a clone on Windows does not change its line endings.

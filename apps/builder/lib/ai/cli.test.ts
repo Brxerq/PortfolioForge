@@ -2,11 +2,19 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { demoConfig } from '@portfolioforge/demo-data';
+import { setProfile } from '../history';
+import { review } from '../score/review';
 import { writeSettings, handleSettings, readSettings } from '../settings';
+import { askSvg } from '../site-kit/ai';
 import { childEnv, findCommand, runCli, shimCommand, spawnPlan, untrustedDir } from './cli';
 import { BUILT_IN_TOOLS, claude, claudeArgs, helpAliases } from './providers/claude';
 import { catalogSlugs, codex, codexArgs, enabledFeatures, FEATURES_UNKNOWN, stillOn } from './providers/codex';
+import { proposeCv } from './cv';
+import { propose, runSkill } from './propose';
 import { clearModelCache, handleAi, handleModels } from './server';
+import { skills } from './skills';
+import type { Ask } from './types';
 
 // The Claude and Codex providers against a fake CLI script: never the real programs, never a real login.
 // PATH and the home folder point at a scratch folder, so the real claude.exe in ~/.local/bin is not found.
@@ -46,7 +54,10 @@ process.stdin.on('end', () => {
   }
   if (args[0] === '--help') return console.log("  --model <model>  Provide an alias (e.g. 'fable', 'opus', or 'sonnet')\n  --name <n>  x");
   if (args[0] === 'debug') return console.log(JSON.stringify({ models: [{ slug: 'gpt-a', visibility: 'list' }, { slug: 'gpt-hidden', visibility: 'hide' }] }));
-  fs.writeFileSync(log, JSON.stringify({ args, cwd: process.cwd(), files: fs.readdirSync(process.cwd()), stdin, env: Object.keys(process.env) }));
+  const record = JSON.stringify({ args, cwd: process.cwd(), files: fs.readdirSync(process.cwd()), stdin, env: Object.keys(process.env) });
+  fs.writeFileSync(log, record);
+  // Every run, not only the last.
+  fs.appendFileSync(log + '.all', record + '\n');
   if (mode === 'hang') {
     const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
     fs.writeFileSync(log + '.pids', JSON.stringify([process.pid, child.pid]));
@@ -69,7 +80,9 @@ process.stdin.on('end', () => {
     fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], 'x'.repeat(2_100_000));
     return;
   }
-  const value = JSON.stringify({ items: [{ name: 'React', group: 'Languages' }] });
+  // A test may set the reply in the home folder; else a skills section.
+  const own = require('node:path').join(home, 'fake-reply.json');
+  const value = fs.existsSync(own) ? fs.readFileSync(own, 'utf8') : JSON.stringify({ items: [{ name: 'React', group: 'Languages' }] });
   if (args[0] === 'exec') fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], value);
   else console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: value }));
 });
@@ -495,6 +508,107 @@ describe('a run', () => {
     );
     expect(big).toEqual({ ok: false, reason: 'too-long' });
   });
+});
+
+describe('every AI feature, with Claude or Codex picked, runs the program through the route', () => {
+  const C = { bg: '#ffffff', fg: '#111111', muted: '#555555', accent: '#2d6a4f', accentFg: '#ffffff' };
+  const config = setProfile(demoConfig, { name: 'Sam Example' });
+  const skill = (id: string) => skills.find((s) => s.id === id)!;
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2d6a4f"/></svg>';
+  type Feature = { name: string; reply: unknown; run: (ask: Ask) => Promise<{ ok: boolean; message?: string }> };
+  const features: Feature[] = [
+    {
+      name: 'Fill from my CV',
+      reply: {
+        profile: { name: 'Sam Example' },
+        experience: [],
+        education: [],
+        certifications: [],
+        skills: [{ name: 'React', group: 'Frontend' }],
+        projects: []
+      },
+      run: (ask) => proposeCv({ config, text: 'Sam Example, React', ask })
+    },
+    {
+      name: 'Edit with AI',
+      reply: { items: [{ name: 'React', group: 'Languages' }] },
+      run: (ask) =>
+        propose({ config, scope: 'section', target: { sectionId: 'stack' }, instruction: 'Only React', ask })
+    },
+    {
+      name: 'the bio skill',
+      reply: { bio: ['I build web apps for small teams.'] },
+      run: (ask) => runSkill(skill('rewrite-bio'), config, ask)
+    },
+    {
+      name: 'the SEO skill',
+      reply: {
+        title: 'Sam Example - Developer',
+        description: 'Sam Example builds web apps for small teams, from the database to the page.'
+      },
+      run: (ask) => runSkill(skill('fix-seo'), config, ask)
+    },
+    // A reply naming a project that is not there: the skill's own refusal, after the run.
+    {
+      name: 'the projects skill',
+      reply: { items: [{ key: 'nope', description: 'A tool.' }] },
+      run: (ask) => runSkill(skill('tighten-projects'), config, ask)
+    },
+    { name: 'the site kit', reply: { svg, alt: 'A green square' }, run: (ask) => askSvg('favicon', config, C, ask) },
+    {
+      name: 'the AI score',
+      reply: { categories: { content: 80, seo: 70, accessibility: 90, design: 85 }, suggestions: [] },
+      run: (ask) => review(config, ask)
+    }
+  ];
+  const expected: Record<string, { ok: boolean; message?: RegExp }> = {
+    'the projects skill': { ok: false, message: /unknown project "nope"/ }
+  };
+
+  it('covers every skill that needs AI', () => {
+    expect(
+      skills
+        .filter((s) => s.needsAi)
+        .map((s) => s.id)
+        .sort()
+    ).toEqual(['fix-seo', 'rewrite-bio', 'tighten-projects']);
+  });
+
+  it.each(['claude', 'codex'].flatMap((provider) => features.map((f) => [provider, f.name, f] as const)))(
+    '%s: %s',
+    async (provider, name, f) => {
+      vi.stubEnv('ANTHROPIC_API_KEY', 'sk-ant-test-0123456789');
+      vi.stubEnv('OPENAI_API_KEY', 'sk-test-0123456789');
+      await writeSettings({ provider, providers: { [provider]: { connected: true } } });
+      writeFileSync(path.join(dir, 'home', 'fake-reply.json'), JSON.stringify(f.reply));
+      const sent: string[] = [];
+      const ask: Ask = async (req) => {
+        sent.push(req.system);
+        const res = await handleAi(
+          new Request('http://localhost:3301/api/ai', { method: 'POST', body: JSON.stringify({ provider, ...req }) })
+        );
+        const body = (await res.json()) as { result?: unknown; error?: string };
+        return res.ok ? { ok: true, value: body.result } : { ok: false, message: body.error ?? '' };
+      };
+      const r = await f.run(ask);
+      const want = expected[name] ?? { ok: true };
+      expect(r.ok, r.message).toBe(want.ok);
+      if (want.message) expect(r.message).toMatch(want.message);
+      // One run of the program per request, each with that request's prompt, as the person's program and login.
+      const runs = readFileSync(`${log}.all`, 'utf8')
+        .trim()
+        .split('\n')
+        .map((l) => JSON.parse(l) as { args: string[]; stdin: string; env: string[] });
+      expect(runs).toHaveLength(sent.length);
+      for (const [i, run] of runs.entries()) {
+        expect(run.stdin).toContain(sent[i]!);
+        expect(run.args[0]).toBe(provider === 'codex' ? 'exec' : '-p');
+        const names = run.env.map((n) => n.toUpperCase());
+        for (const key of ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY']) expect(names).not.toContain(key);
+      }
+    }
+  );
 });
 
 describe('Connect', () => {

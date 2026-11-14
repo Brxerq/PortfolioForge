@@ -26,7 +26,7 @@ In the builder you can also:
 - Make a favicon and a share image, and get company logos.
 - Export a ready-to-host folder or zip with `DEPLOY.md`, and a GitHub profile README with picture cards.
 
-AI is optional. Connect your own `claude` (Claude Code) or `codex` program with its own login, or an API key for Anthropic, OpenAI, Gemini or an OpenAI-compatible host. A key is saved in `.portfolioforge.local.json` in the repo root (gitignored), never in the browser or the site. Nothing goes to the AI until you press a button, and the line under the button says what goes where. Each AI change is shown first, and you accept or reject it. The built site never calls an AI. See `SECURITY.md` for how the programs are run.
+AI is optional. Connect your own `claude` (Claude Code) or `codex` (experimental) program with its own login, or an API key for Anthropic, OpenAI, Gemini or an OpenAI-compatible host. A key is saved in `.portfolioforge.local.json` in the repo root (gitignored), never in the browser or the site. Nothing goes to the AI until you press a button, and the line under the button says what goes where. Each AI change is shown first, and you accept or reject it. The built site never calls an AI. See `SECURITY.md` for how the programs are run.
 
 ## Edit with an AI agent
 

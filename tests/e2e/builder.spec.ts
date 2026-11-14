@@ -133,18 +133,18 @@ test('a part picked in the preview shows in the top bar with Edit and Design', a
   await showPane(page, isMobile, 'Preview');
   await preview(page).locator('#main .pf-btn').first().click();
   const bar = page.getByRole('group', { name: 'Selected: Hero · Buttons' });
-  await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(bar.getByRole('button', { name: 'Edit', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
   await bar.getByRole('button', { name: 'Design all buttons' }).click();
   await expect(bar.getByRole('button', { name: 'Design all buttons' })).toHaveAttribute('aria-pressed', 'true');
   // The Buttons options get focus, so they are in view.
   await expect(page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Classic' })).toBeFocused();
-  await bar.getByRole('button', { name: 'Edit' }).click();
+  await bar.getByRole('button', { name: 'Edit', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Hero' })).toBeAttached();
-  await bar.getByRole('button', { name: 'Ask AI' }).click();
-  await expect(page.getByRole('group', { name: 'Ask AI' })).toBeVisible();
-  await expect(bar.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'false');
-  // The bar and the open Ask AI form pass axe.
+  await bar.getByRole('button', { name: 'Edit with AI' }).click();
+  await expect(page.getByRole('group', { name: 'Edit with AI' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Edit', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  // The bar and the open Edit with AI form pass axe.
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   const withBar = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(withBar.violations).toEqual([]);
@@ -152,11 +152,11 @@ test('a part picked in the preview shows in the top bar with Edit and Design', a
   // Right-click: the same two actions in a menu, by keyboard too.
   await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
   const menu = page.getByRole('menu');
-  await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Edit', exact: true })).toBeFocused();
   const withMenu = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(withMenu.violations).toEqual([]);
   await page.keyboard.press('ArrowDown');
-  await expect(menu.getByRole('menuitem', { name: 'Ask AI' })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Edit with AI' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Design all tags' })).toBeFocused();
   await page.keyboard.press('Escape');
@@ -761,7 +761,7 @@ test('hero games stay still with reduced motion; the memory grid still plays', a
   await expect(preview(page).locator('.pf-game')).toHaveCount(0);
 });
 
-/** Opens "Ask AI" on the Stack (skills) section. */
+/** Opens "Edit with AI" on the Stack (skills) section. */
 async function askAiOnStack(page: Page, isMobile: boolean) {
   await open(page);
   await showPane(page, isMobile, 'Sections');
@@ -770,8 +770,8 @@ async function askAiOnStack(page: Page, isMobile: boolean) {
     .getByRole('button', { name: 'Stack', exact: true })
     .click();
   await expect(page.getByRole('heading', { level: 2, name: 'Stack' })).toBeVisible();
-  await page.getByRole('button', { name: 'Ask AI' }).click();
-  return page.getByRole('group', { name: 'Ask AI' });
+  await page.getByRole('button', { name: 'Edit with AI' }).click();
+  return page.getByRole('group', { name: 'Edit with AI' });
 }
 
 test('the wizard focuses each new step title, and the Editor after it closes', async ({ page, isMobile }) => {
@@ -825,7 +825,7 @@ test('with no AI connected, the wizard links to the AI helper step', async ({ pa
   await expect(heading).toBeFocused();
   if (isMobile)
     await expect(
-      page.getByRole('navigation', { name: 'Panels' }).getByRole('button', { name: 'Edit' })
+      page.getByRole('navigation', { name: 'Panels' }).getByRole('button', { name: 'Edit', exact: true })
     ).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -847,7 +847,7 @@ test('a pick in the rail moves focus to the Editor: its field for AI, its headin
   if (isMobile) await expect(page.getByRole('heading', { level: 2, name: 'Site' })).toBeFocused();
 });
 
-test('Ask AI on a section: send, see the changes, Accept, Undo', async ({ page, isMobile }) => {
+test('Edit with AI on a section: send, see the changes, Accept, Undo', async ({ page, isMobile }) => {
   // The builder's own route answers, with the fake provider: no key, no network.
   const sent: { headers?: Record<string, string>; body?: Record<string, unknown> } = {};
   page.on('request', (r) => {
@@ -876,8 +876,8 @@ test('Ask AI on a section: send, see the changes, Accept, Undo', async ({ page, 
   await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
   await showPane(page, isMobile, 'Edit');
   await ai.getByRole('button', { name: 'Accept' }).click();
-  // The form closes; focus goes back to its Ask AI button, not to the page.
-  await expect(page.getByRole('button', { name: 'Ask AI' })).toBeFocused();
+  // The form closes; focus goes back to its Edit with AI button, not to the page.
+  await expect(page.getByRole('button', { name: 'Edit with AI' })).toBeFocused();
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Forge welding').first()).toBeAttached();
   await expect(preview(page).getByText('Vitest')).toHaveCount(0);
@@ -888,7 +888,7 @@ test('Ask AI on a section: send, see the changes, Accept, Undo', async ({ page, 
   await expect(preview(page).getByText('Vitest').first()).toBeAttached();
 });
 
-test('Ask AI: a reply that does not fit is refused with its path, Reject writes nothing, Cancel stops a request', async ({
+test('Edit with AI: a reply that does not fit is refused with its path, Reject writes nothing, Cancel stops a request', async ({
   page,
   isMobile
 }) => {
@@ -985,7 +985,7 @@ test('an API key goes to the settings route once and is never kept in the browse
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`the Score step, the Export dialog and Ask AI pass axe, ${colorScheme}`, async ({ page, isMobile }) => {
+  test(`the Score step, the Export dialog and Edit with AI pass axe, ${colorScheme}`, async ({ page, isMobile }) => {
     test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
     await page.emulateMedia({ colorScheme });
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];

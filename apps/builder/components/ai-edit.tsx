@@ -50,7 +50,7 @@ function pageSummary(before: PortfolioConfig, after: PortfolioConfig): string {
 }
 
 /**
- * "Ask AI to change this": sends one scope's content (a section, the profile, the site settings, the look or the
+ * "Edit with AI": sends one scope's content (a section, the profile, the site settings, the look or the
  * list of sections) and the instruction, shows what would change, and applies it on Accept, so Undo takes it back.
  * `target.part` is the design part the person picked in the preview; it goes along as a hint.
  */
@@ -81,7 +81,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
     setProposal((await run((ask, signal) => propose({ config, scope, target, instruction, ask, signal }))) ?? null);
   };
   return (
-    <FieldGroup legend="Ask AI">
+    <FieldGroup legend="Edit with AI">
       {/* Open while there is nothing to send with; `key` re-reads that once the settings arrive. */}
       <details key={String(!!settings)} open={ready === false}>
         <summary>Provider and key</summary>
@@ -120,7 +120,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
             if (!accepted) return sendButton.current?.focus();
             setInstruction('');
             setApplied(true);
-            // With a box to close, its Ask AI button takes focus; without one, the emptied field.
+            // With a box to close, its Edit with AI button takes focus; without one, the emptied field.
             if (onClose) onClose();
             else sendButton.current?.closest('fieldset')?.querySelector('textarea')?.focus();
           }}
@@ -135,7 +135,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   );
 }
 
-/** The "Ask AI" button of a pane, and its form below it while open. The builder keeps which one is open. */
+/** The "Edit with AI" button of a pane, and its form below it while open. The builder keeps which one is open. */
 export function AskAi({
   scope,
   target,
@@ -170,7 +170,7 @@ export function AskAi({
           onClick={() => onOpen(!open)}
         >
           <Sparkles aria-hidden />
-          Ask AI
+          Edit with AI
         </button>
       </div>
       <div id={id} ref={box} className="pf-ai-edit">
