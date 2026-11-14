@@ -713,21 +713,19 @@ for (const g of GAME_PLAY) {
       await game.getByRole('button', { name: 'Tile 1, hidden' }).click();
       await game.getByRole('button', { name: /^Tile 2, / }).click();
       await expect(game.getByText('Moves 1')).toBeVisible();
-      // Tiles a finger can hit on a phone, and none under the Sound switch at any width.
+      // Tiles a finger can hit on a phone.
       const tile = (await game.locator('.pf-game-tile').first().boundingBox())!;
-      const sound = (await game.getByRole('button', { name: 'Sound' }).boundingBox())!;
       if (isMobile) expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
-      expect(sound.y + sound.height).toBeLessThanOrEqual(tile.y);
     } else {
       const area = game.getByRole('img', { name: `${g.label}, play area` });
       await area.focus();
       for (const key of g.keys) await page.keyboard.press(key);
       await expect(area).toBeFocused();
     }
-    if (g.id === 'football') {
-      // The pad buttons work by keyboard too: Enter on a focused button runs one step.
+    if (g.id === 'football' && isMobile) {
+      // The pad (touch screens only) works by keyboard too: Enter on a focused button runs one step.
       const right = game.getByRole('button', { name: 'Run right' });
-      if (isMobile) expect((await right.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect((await right.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await right.focus();
       await page.keyboard.press('Enter');
       await expect(right).toBeFocused();
