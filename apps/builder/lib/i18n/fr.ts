@@ -2,6 +2,24 @@
 import type { Messages } from './en';
 
 export const fr: Messages = {
+  translate: {
+    title: 'Traduire le site',
+    into: 'Traduire en',
+    other: 'Autre langue',
+    tag: 'Code de langue',
+    tagHint: 'Un code BCP 47, par exemple pt-BR ou ja.',
+    tagError: 'Utilisez un code comme es ou pt-BR.',
+    name: 'Traduire aussi mon nom',
+    button: 'Traduire',
+    sends:
+      'tout le texte de votre site ({texts} textes : profil, titre et description du site, textes alternatifs et chaque section) et la langue cible',
+    parts: 'le texte réparti en {parts} requêtes',
+    progress: 'Partie {at} sur {count}',
+    fixing: 'Partie {at} sur {count} : correction de la réponse…',
+    failed: 'La partie {at} sur {count} a échoué.',
+    noAi: "Aucune IA n'est connectée. Traduire ouvre l'étape de l'assistant IA.",
+    applied: 'Traduit. Annuler (Ctrl+Z) revient en arrière.'
+  },
   language: "Langue de l'éditeur",
   loading: 'Chargement…',
   none: 'Aucun',

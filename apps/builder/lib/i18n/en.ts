@@ -3,6 +3,24 @@
  * (`i18n.test.ts` checks it). `{name}` marks a value filled in where it is drawn, with `fill`.
  */
 export const en = {
+  translate: {
+    title: 'Translate the site',
+    into: 'Translate into',
+    other: 'Other language',
+    tag: 'Language tag',
+    tagHint: 'A BCP 47 tag, for example pt-BR or ja.',
+    tagError: 'Use a tag such as es or pt-BR.',
+    name: 'Translate my name too',
+    button: 'Translate',
+    sends:
+      'all the text of your site ({texts} texts: profile, site title and description, alt texts and every section) and the target language',
+    parts: 'the text split into {parts} requests',
+    progress: 'Part {at} of {count}',
+    fixing: 'Part {at} of {count}: fixing the reply…',
+    failed: 'Part {at} of {count} failed.',
+    noAi: 'No AI is connected. Translate opens the AI helper step.',
+    applied: 'Translated. Undo (Ctrl+Z) takes it back.'
+  },
   language: 'Builder language',
   loading: 'Loading…',
   none: 'None',

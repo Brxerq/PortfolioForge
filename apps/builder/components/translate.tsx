@@ -1,0 +1,142 @@
+'use client';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { CheckField, TextField } from '@portfolioforge/ui';
+import type { Proposal } from '../lib/ai/propose';
+import { chunks, isLanguage, translateSite } from '../lib/ai/translate';
+import { fill, LANGUAGES, useT } from '../lib/i18n';
+import { SendButton, useAiReady, useSend } from './ai-connect';
+import { ProposalView } from './proposal';
+import type { SlotProps } from './slots/types';
+
+const OTHER = 'other';
+
+/**
+ * The Translate step: pick a language, and every text of the site is translated by the connected AI, in parts,
+ * into one change to Accept or Reject. Accept also sets the site's language. Leaving the step cancels the run.
+ */
+export function Translate({ config, openAiHelper }: SlotProps) {
+  const t = useT().translate;
+  const id = useId();
+  const [pick, setPick] = useState<string>(() => LANGUAGES.find((l) => l.id !== config.site.language)!.id);
+  const [other, setOther] = useState('');
+  const [name, setName] = useState(false);
+  const [progress, setProgress] = useState<{ at: number; count: number; fixing: boolean } | null>(null);
+  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [applied, setApplied] = useState(false);
+  const send = useSend();
+  // With no AI connected, Translate leads to the AI helper step, where Connect is.
+  const noAi = useAiReady() === false;
+  const button = useRef<HTMLButtonElement>(null);
+  const shown = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (proposal) shown.current?.focus();
+  }, [proposal]);
+  const language = pick === OTHER ? other.trim() : pick;
+  const bad = pick === OTHER && !!language && !isLanguage(language);
+  const sent = useMemo(() => {
+    const list = chunks(config, name);
+    return { parts: list.length, texts: list.reduce((n, c) => n + Object.keys(c.texts).length, 0) };
+  }, [config, name]);
+
+  const run = async () => {
+    setProposal(null);
+    setApplied(false);
+    setProgress(null);
+    const p = await send.run((ask, signal) =>
+      translateSite({
+        config,
+        language,
+        name,
+        ask,
+        signal,
+        onProgress: (at, count) => setProgress({ at, count, fixing: false }),
+        onRetry: () => setProgress((p) => p && { ...p, fixing: true })
+      })
+    );
+    if (p) {
+      setProgress(null);
+      setProposal(p);
+    }
+  };
+
+  return (
+    <div className="pf-form">
+      <h2>{t.title}</h2>
+      <div className="pf-field">
+        <label htmlFor={`${id}-lang`}>{t.into}</label>
+        <select
+          id={`${id}-lang`}
+          className="pf-select"
+          value={pick}
+          disabled={send.busy}
+          onChange={(e) => setPick(e.target.value)}
+        >
+          {LANGUAGES.map((l) => (
+            <option key={l.id} value={l.id} lang={l.id}>
+              {l.name}
+            </option>
+          ))}
+          <option value={OTHER}>{t.other}</option>
+        </select>
+      </div>
+      {pick === OTHER && (
+        <TextField
+          label={t.tag}
+          hint={t.tagHint}
+          error={bad ? t.tagError : undefined}
+          maxLength={20}
+          value={other}
+          onChange={setOther}
+        />
+      )}
+      <CheckField label={t.name} checked={name} onChange={setName} />
+      {noAi ? (
+        <>
+          <div className="pf-actions">
+            <button type="button" className="pf-button" data-primary="" onClick={openAiHelper}>
+              {t.button}
+            </button>
+          </div>
+          <p className="pf-field-hint">{t.noAi}</p>
+        </>
+      ) : (
+        <SendButton
+          busy={send.busy}
+          disabled={!language || bad}
+          what={fill(t.sends, sent)}
+          also={sent.parts > 1 ? fill(t.parts, sent) : undefined}
+          note={
+            progress
+              ? fill(progress.fixing ? t.fixing : t.progress, { at: progress.at, count: progress.count })
+              : undefined
+          }
+          onClick={run}
+          onCancel={send.cancel}
+          sendRef={button}
+        >
+          {t.button}
+        </SendButton>
+      )}
+      {send.error && (
+        <p className="pf-field-error" role="alert">
+          {progress && progress.count > 1 ? `${fill(t.failed, { at: progress.at, count: progress.count })} ` : ''}
+          {send.error}
+        </p>
+      )}
+      {proposal && (
+        <ProposalView
+          proposal={proposal}
+          focusRef={shown}
+          onDone={(accepted) => {
+            setProposal(null);
+            setApplied(accepted);
+            button.current?.focus();
+          }}
+        />
+      )}
+      <p className={applied ? 'pf-field-hint' : 'pf-visually-hidden'} role="status">
+        {applied ? t.applied : ''}
+      </p>
+    </div>
+  );
+}

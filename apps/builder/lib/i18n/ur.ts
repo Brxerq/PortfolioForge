@@ -2,6 +2,24 @@
 import type { Messages } from './en';
 
 export const ur: Messages = {
+  translate: {
+    title: 'سائٹ کا ترجمہ کریں',
+    into: 'اس زبان میں ترجمہ',
+    other: 'کوئی اور زبان',
+    tag: 'زبان کا ٹیگ',
+    tagHint: 'BCP 47 ٹیگ، مثلاً pt-BR یا ja۔',
+    tagError: 'es یا pt-BR جیسا ٹیگ لکھیں۔',
+    name: 'میرے نام کا بھی ترجمہ کریں',
+    button: 'ترجمہ کریں',
+    sends:
+      'آپ کی سائٹ کا سارا متن ({texts} متن: پروفائل، سائٹ کا عنوان اور تفصیل، تصویروں کا متبادل متن اور ہر حصہ) اور مطلوبہ زبان',
+    parts: 'متن {parts} درخواستوں میں بٹا ہوا',
+    progress: 'حصہ {at} از {count}',
+    fixing: 'حصہ {at} از {count}: جواب درست ہو رہا ہے…',
+    failed: 'حصہ {at} از {count} ناکام ہوا۔',
+    noAi: 'کوئی AI جڑا نہیں۔ ترجمہ کریں AI مددگار کا مرحلہ کھولتا ہے۔',
+    applied: 'ترجمہ ہو گیا۔ Undo (Ctrl+Z) اسے واپس لیتا ہے۔'
+  },
   language: 'ایڈیٹر کی زبان',
   loading: 'لوڈ ہو رہا ہے…',
   none: 'کوئی نہیں',

@@ -2,6 +2,24 @@
 import type { Messages } from './en';
 
 export const es: Messages = {
+  translate: {
+    title: 'Traducir el sitio',
+    into: 'Traducir al',
+    other: 'Otro idioma',
+    tag: 'Etiqueta de idioma',
+    tagHint: 'Una etiqueta BCP 47, por ejemplo pt-BR o ja.',
+    tagError: 'Usa una etiqueta como es o pt-BR.',
+    name: 'Traducir también mi nombre',
+    button: 'Traducir',
+    sends:
+      'todo el texto de tu sitio ({texts} textos: perfil, título y descripción del sitio, textos alternativos y cada sección) y el idioma de destino',
+    parts: 'el texto dividido en {parts} solicitudes',
+    progress: 'Parte {at} de {count}',
+    fixing: 'Parte {at} de {count}: corrigiendo la respuesta…',
+    failed: 'La parte {at} de {count} falló.',
+    noAi: 'No hay ninguna IA conectada. Traducir abre el paso del asistente de IA.',
+    applied: 'Traducido. Deshacer (Ctrl+Z) lo revierte.'
+  },
   language: 'Idioma del editor',
   loading: 'Cargando…',
   none: 'Ninguno',

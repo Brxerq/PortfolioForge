@@ -2,6 +2,23 @@
 import type { Messages } from './en';
 
 export const ar: Messages = {
+  translate: {
+    title: 'ترجمة الموقع',
+    into: 'الترجمة إلى',
+    other: 'لغة أخرى',
+    tag: 'رمز اللغة',
+    tagHint: 'رمز BCP 47، مثل pt-BR أو ja.',
+    tagError: 'استخدم رمزًا مثل es أو pt-BR.',
+    name: 'ترجم اسمي أيضًا',
+    button: 'ترجمة',
+    sends: 'كل نصوص موقعك ({texts} نصًا: الملف الشخصي، عنوان الموقع ووصفه، النصوص البديلة وكل قسم) واللغة المطلوبة',
+    parts: 'النص مقسمًا إلى {parts} طلبات',
+    progress: 'الجزء {at} من {count}',
+    fixing: 'الجزء {at} من {count}: يجري إصلاح الرد…',
+    failed: 'فشل الجزء {at} من {count}.',
+    noAi: 'لا يوجد ذكاء اصطناعي متصل. زر الترجمة يفتح خطوة مساعد الذكاء الاصطناعي.',
+    applied: 'تمت الترجمة. التراجع (Ctrl+Z) يعيدها كما كانت.'
+  },
   language: 'لغة المحرر',
   loading: 'جارٍ التحميل…',
   none: 'لا شيء',
