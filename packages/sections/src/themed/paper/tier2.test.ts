@@ -44,10 +44,8 @@ describe('Paper Tier 2 layouts', () => {
 
   it.each(KINDS)('%s keeps the edit hooks', (kind) => expectEditHooks('paper', kind, 'classic'));
 
-  it('numbers a titled section and links the heading to it', () => {
-    const html = page('services', 'en');
-    expect(html).toMatch(/class="p2-num"[^>]*>01</);
-    expect(html).toContain('id="x-title"');
+  it('links the heading to its own section', () => {
+    expect(page('services', 'en')).toMatch(/id="x-title"[^>]*><a href="#x"/);
   });
 
   it.each(KINDS)('%s draws right to left in Arabic, with its own words', (kind) => {

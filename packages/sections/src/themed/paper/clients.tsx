@@ -1,7 +1,8 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ClientsContent } from '../../clients/schema';
 import { fill } from '../../fill';
-import { PaperHeading, words } from './tier2-kit';
+import { PaperHeading, PaperPanel, paperWords } from './kit';
+import { kindName } from './tier2-kit';
 
 // Equirectangular: one map unit per degree, 360 wide and 180 high, north up.
 const x = (lon: number) => lon + 180;
@@ -11,17 +12,17 @@ const PARALLELS = [-60, -30, 0, 30, 60];
 
 /**
  * An atlas plate: a flat hairline graticule with a numbered pin per place and a square for home, and a numbered
- * key beside it. shortcut: no coastlines; the land map (classic/earth.ts) is not exported from the kit yet.
+ * key in the margin column. shortcut: no coastlines; the land map (classic/earth.ts) is not exported from the kit.
  */
 export default function PaperClients({ content, ctx }: VariantProps<ClientsContent>) {
   const { home, places } = content;
-  const w = words(ctx);
+  const w = paperWords(ctx);
   return (
-    <div data-slot="panel" className="p2 p2-atlas">
-      <PaperHeading ctx={ctx} kind="clients" />
-      <div className="p2-atlas-grid">
-        <figure className="p2-atlas-plate">
-          {/* A map reads left to right, west to east, in every language. */}
+    <PaperPanel>
+      <PaperHeading ctx={ctx} title={kindName(ctx, 'clients')} />
+      <div className="pp-spread p2-atlas">
+        <figure className="pp-plate">
+          {/* A map reads west to east, left to right, in every language. */}
           <svg
             viewBox="0 0 360 180"
             direction="ltr"
@@ -53,25 +54,25 @@ export default function PaperClients({ content, ctx }: VariantProps<ClientsConte
               </g>
             ))}
           </svg>
-          <figcaption className="p2-label p2-caption">
-            <span className="p2-map-home-key" aria-hidden />
+          <figcaption className="pp-label">
+            <span className="p2-home-key" aria-hidden />
             {fill(w.clientsHome, { home: home.label })}
           </figcaption>
         </figure>
-        <ol className="p2-key" aria-label={ctx.strings.section.clientPlaces}>
+        <ol className="pp-margin p2-key" aria-label={ctx.strings.section.clientPlaces}>
           {places.map((p, i) => (
-            <li key={i} data-pf-item={i} className="p2-entry p2-key-entry">
-              <bdi dir="ltr" className="p2-key-n" aria-hidden>
+            <li key={i} data-pf-item={i} className="p2-key-entry">
+              <bdi dir="ltr" className="pp-num" aria-hidden>
                 {i + 1}
               </bdi>
               <div>
-                <h3 className="p2-sc">{p.name}</h3>
-                {p.description ? <p className="p2-label p2-note">{p.description}</p> : null}
+                <h3 className="pp-caps p2-key-name">{p.name}</h3>
+                {p.description ? <p className="pp-note">{p.description}</p> : null}
               </div>
             </li>
           ))}
         </ol>
       </div>
-    </div>
+    </PaperPanel>
   );
 }

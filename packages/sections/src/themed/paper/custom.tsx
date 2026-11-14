@@ -1,32 +1,28 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { rich } from '../../hero/rich';
 import type { CustomContent } from '../../custom/schema';
-import { outside, PaperHeading, titleOf } from './tier2-kit';
+import { PaperHeading, PaperPanel } from './kit';
+import { Arrow, kindName, outside } from './tier2-kit';
 
 /** An article: text in the column grid with a drop cap, the picture as a plate, buttons as underlined links. */
 export default function PaperCustom({ content, ctx }: VariantProps<CustomContent>) {
+  const title = ctx.title ?? kindName(ctx, 'custom');
   const paragraphs = content.text
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
   return (
-    <div data-slot="panel" className="p2">
-      <PaperHeading ctx={ctx} kind="custom" />
+    <PaperPanel>
+      <PaperHeading ctx={ctx} title={title} />
       <article className="p2-article">
         {content.image ? (
-          <figure className="p2-plate">
-            <Picture
-              image={content.image}
-              assets={ctx.assets}
-              basePath={ctx.basePath}
-              fallbackAlt={titleOf(ctx, 'custom')}
-              className="p2-plate-img"
-            />
+          <figure className="pp-plate p2-plate">
+            <Picture image={content.image} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt={title} />
           </figure>
         ) : null}
-        <div className="p2-cols p2-body">
+        <div className="pp-cols">
           {paragraphs.map((p, i) => (
-            <p key={i} className={i === 0 ? 'p2-dropcap' : undefined}>
+            <p key={i} className={i === 0 ? 'pp-drop' : undefined}>
               {rich(p)}
             </p>
           ))}
@@ -35,18 +31,15 @@ export default function PaperCustom({ content, ctx }: VariantProps<CustomContent
           <ul className="p2-links">
             {content.buttons.map((b, i) => (
               <li key={i}>
-                <a href={b.href} className="pf-btn p2-link-btn" {...outside(b.href)}>
+                <a href={b.href} className="pf-btn" {...outside(b.href)}>
                   {b.label}
-                  <span aria-hidden className="p2-arrow">
-                    {' '}
-                    →
-                  </span>
+                  <Arrow />
                 </a>
               </li>
             ))}
           </ul>
         ) : null}
       </article>
-    </div>
+    </PaperPanel>
   );
 }

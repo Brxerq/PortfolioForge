@@ -34,8 +34,8 @@ export function GalleryPlates({
     <>
       <ol className="p2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
-          <li key={index} data-pf-item={index} className="p2-entry" hidden={carousel && index !== at}>
-            <figure className="p2-plate">
+          <li key={index} data-pf-item={index} hidden={carousel && index !== at}>
+            <figure className="pp-plate">
               <button
                 type="button"
                 className="p2-plate-button"
@@ -45,8 +45,8 @@ export function GalleryPlates({
               >
                 {item.thumb}
               </button>
-              <figcaption className="p2-label p2-caption" aria-hidden>
-                <bdi dir="ltr" className="p2-figures">
+              <figcaption className="pp-label" aria-hidden>
+                <bdi dir="ltr" className="p2-plate-n">
                   {index + 1}
                 </bdi>
                 {item.caption ? <> {item.caption}</> : null}
@@ -57,19 +57,17 @@ export function GalleryPlates({
       </ol>
 
       {carousel && entries.length > 1 ? (
-        <div className="p2-carousel-bar p2-label">
-          <button type="button" className="p2-more" onClick={() => move(-1)}>
-            <span aria-hidden className="p2-arrow">
+        <div className="pp-label p2-carousel-bar">
+          <button type="button" className="p2-turn" onClick={() => move(-1)}>
+            <span aria-hidden className="pp-arrow p2-arrow">
               ←{' '}
             </span>
             {previous}
           </button>
-          <p aria-live="polite" className="p2-figures">
-            {fill(plate, { n: at + 1, count: entries.length })}
-          </p>
-          <button type="button" className="p2-more" onClick={() => move(1)}>
+          <p aria-live="polite">{fill(plate, { n: at + 1, count: entries.length })}</p>
+          <button type="button" className="p2-turn" onClick={() => move(1)}>
             {next}
-            <span aria-hidden className="p2-arrow">
+            <span aria-hidden className="pp-arrow p2-arrow">
               {' '}
               →
             </span>

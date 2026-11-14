@@ -2,7 +2,8 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { makeActivity, type Day } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
-import { outside, titleOf, words } from './tier2-kit';
+import { PaperPanel, paperWords } from './kit';
+import { kindName, outside } from './tier2-kit';
 
 /** A left-to-right isolate (LRI ... PDI) round an ISO date. */
 const isolate = (date: string) => String.fromCharCode(0x2066) + date + String.fromCharCode(0x2069);
@@ -20,14 +21,14 @@ function byMonth(days: Day[]) {
 /** An almanac: one small calendar per month, each day a dot in the heat ink of its count. */
 export default function PaperActivity({ content, ctx }: VariantProps<ActivityContent>) {
   const t = ctx.strings.section;
-  const label = titleOf(ctx, 'activity');
-  const names = words(ctx).activityMonths.split('|');
+  const label = ctx.title ?? kindName(ctx, 'activity');
+  const names = paperWords(ctx).activityMonths.split('|');
   const days = makeActivity(content.seed, content.end);
   const first = days[0]!;
   const last = days[days.length - 1]!;
   const total = days.reduce((sum, d) => sum + d.count, 0);
   return (
-    <div data-slot="panel" className="p2 p2-almanac">
+    <PaperPanel className="p2-almanac">
       <h2 id={ctx.headingId} className="sr-only">
         {label}
       </h2>
@@ -39,7 +40,7 @@ export default function PaperActivity({ content, ctx }: VariantProps<ActivityCon
             const lead = (new Date(`${month[0]!.date}T00:00:00Z`).getUTCDay() + 6) % 7;
             return (
               <div key={key} className="p2-month" aria-hidden>
-                <p className="p2-label">
+                <p className="pp-label">
                   {names[m - 1]}
                   {i === 0 || m === 1 ? (
                     <>
@@ -57,7 +58,7 @@ export default function PaperActivity({ content, ctx }: VariantProps<ActivityCon
             );
           })}
         </div>
-        <figcaption className="p2-label p2-caption">
+        <figcaption className="pp-label p2-caption">
           {fill(t.contributionsTotal, {
             count: total.toLocaleString('en-US'),
             // Isolated, so an ISO date keeps its order in a right-to-left sentence.
@@ -79,6 +80,6 @@ export default function PaperActivity({ content, ctx }: VariantProps<ActivityCon
           ) : null}
         </figcaption>
       </figure>
-    </div>
+    </PaperPanel>
   );
 }
