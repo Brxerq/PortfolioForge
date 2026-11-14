@@ -1,10 +1,12 @@
-import { lstat, mkdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { lstat, mkdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { MARKER } from './folder';
+import { checkFolder, MARKER, readMarker, type Marker, type Places } from './folder';
 
-// Writes an export into a folder `checkFolder` passed. The marker lists every file an export wrote; a
-// later export replaces those and deletes the ones it no longer writes. Nothing else in the folder is
-// touched, never a `.git` folder or anything in it, and never through a link or junction.
+// Writes an export into a folder `checkFolder` passed. The marker lists every file an export wrote, with the
+// sha256 of what it wrote. A later export replaces those and deletes the ones it no longer writes, but only
+// while each still holds what the export wrote: a file the person changed is kept. Nothing else in the folder
+// is touched, never a `.git` folder or anything in it, never through a link, junction or hard link.
 
 /** The folder "GitHub README" writes to, inside the export folder. Its files belong to that button. */
 export const README_DIR = 'github-profile';
@@ -23,26 +25,17 @@ export type Part = 'site' | 'readme';
 export const owns = (part: Part, p: string) =>
   (p === README_DIR || p.startsWith(`${README_DIR}/`)) === (part === 'readme');
 
-async function readMarker(dir: string): Promise<string[]> {
-  let text: string;
-  try {
-    text = await readFile(path.join(dir, MARKER), 'utf8');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
-    throw error;
-  }
-  let list: unknown;
-  try {
-    list = (JSON.parse(text) as { files?: unknown }).files;
-  } catch {
-    list = [];
-  }
-  // It is data from disk: only paths an export could have written count.
-  return Array.isArray(list) ? list.filter(safePath) : [];
-}
+export const sha256 = (data: Uint8Array | string) => createHash('sha256').update(data).digest('hex');
 
-export const markerText = (files: Iterable<string>) =>
-  JSON.stringify({ portfolioforge: 1, files: [...new Set(files)].sort() }, null, 2) + '\n';
+/** The marker's text for files (path to content) or a marker (path to hash). */
+export const markerText = (files: Record<string, Uint8Array | string> | Marker, hashed = false) => {
+  const list = Object.fromEntries(
+    Object.keys(files)
+      .sort()
+      .map((p) => [p, hashed ? (files[p] as string) : sha256(files[p]!)])
+  );
+  return JSON.stringify({ portfolioforge: 1, files: list }, null, 2) + '\n';
+};
 
 /** Refuses a path whose folders (or itself) are a link or not what they should be. */
 async function noLinks(dir: string, p: string) {
@@ -69,38 +62,101 @@ async function noLinks(dir: string, p: string) {
   }
 }
 
+/** Refuses when the folder or a folder above it is a link. */
+async function noLinkAbove(dir: string) {
+  for (let at = dir; ; at = path.dirname(at)) {
+    const info = await lstat(at).catch(() => null);
+    if (info?.isSymbolicLink())
+      throw new Error(`The export folder ${dir} changed while the site was built. Export again.`);
+    if (path.dirname(at) === at) return;
+  }
+}
+
+/** A new file beside the old one, then a rename: a hard link to the old file keeps the old content. */
+async function put(file: string, data: Uint8Array | string) {
+  const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
+  try {
+    await writeFile(tmp, data, { flag: 'wx' });
+    await rename(tmp, file);
+  } catch (error) {
+    await rm(tmp, { force: true });
+    throw error;
+  }
+}
+
+/** The sha256 of a file on disk, or null when it is not there. */
+const hashOf = (file: string) => readFile(file).then(sha256, () => null);
+
 /**
- * Writes `files` (path to bytes) into `dir` for `part`. The marker is written first with the old and new
- * files, so a run that stops half way still leaves a folder the next export accepts.
+ * Writes `files` (path to content) into the folder `dir` names, for `part`. The folder is checked again here,
+ * right before the first write, and must be the same real folder `expected` names (the one checked before the
+ * build). Returns the files it kept because the person changed them (or put them there), so it did not
+ * replace or delete them.
  */
-export async function writeExport(dir: string, files: Record<string, Uint8Array | string>, part: Part) {
+export async function writeExport(
+  dir: string,
+  files: Record<string, Uint8Array | string>,
+  part: Part,
+  places?: Places,
+  expected?: string
+): Promise<{ dir: string; kept: string[] }> {
   const names = Object.keys(files);
   const bad = names.find((p) => !safePath(p) || !owns(part, p));
   if (bad !== undefined) throw new Error(`An export may not write ${bad}.`);
-  await mkdir(dir, { recursive: true });
-  await noLinks(dir, MARKER);
-  const old = await readMarker(dir);
-  await writeFile(path.join(dir, MARKER), markerText([...old, ...names]));
+  const folder = await checkFolder(dir, places);
+  if (!folder.ok) throw new Error(folder.message.replace(/^Export cannot write to/, 'The export folder changed:'));
+  if (expected !== undefined && folder.dir !== expected)
+    throw new Error(`The export folder ${dir} changed while the site was built. Export again.`);
+  const root = folder.dir;
+  await noLinkAbove(root);
+  await mkdir(root, { recursive: true });
+  await noLinkAbove(root);
+  await noLinks(root, MARKER);
+  const old: Marker = Object.fromEntries(Object.entries((await readMarker(root)) ?? {}).filter(([p]) => safePath(p)));
+  const at = (p: string) => path.join(root, ...p.split('/'));
+  const kept: string[] = [];
+  const next: Marker = Object.fromEntries(Object.entries(old).filter(([p]) => !owns(part, p)));
+
+  // First the marker: the old files as they were, and the new ones. A run that stops leaves a folder the next
+  // export accepts, and a file it did not get to is at worst kept as if the person had changed it.
+  await put(
+    path.join(root, MARKER),
+    markerText({ ...Object.fromEntries(names.map((p) => [p, sha256(files[p]!)])), ...old }, true)
+  );
   for (const name of names) {
-    await noLinks(dir, name);
-    const file = path.join(dir, ...name.split('/'));
-    await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, files[name]!);
+    await noLinks(root, name);
+    const now = await hashOf(at(name));
+    // There already, and not as an export wrote it: the person's own file stays.
+    if (now !== null && now !== old[name]) {
+      kept.push(name);
+      if (old[name]) next[name] = old[name]!;
+      continue;
+    }
+    await mkdir(path.dirname(at(name)), { recursive: true });
+    await put(at(name), files[name]!);
+    next[name] = sha256(files[name]!);
   }
-  const keep = new Set(names);
-  const stale = old.filter((p) => owns(part, p) && !keep.has(p));
+  const stale = Object.keys(old).filter((p) => owns(part, p) && !(p in files));
   for (const name of stale) {
-    await noLinks(dir, name);
-    await rm(path.join(dir, ...name.split('/')), { force: true });
+    await noLinks(root, name);
+    const now = await hashOf(at(name));
+    if (now === null) continue;
+    if (now !== old[name]) {
+      kept.push(name);
+      next[name] = old[name]!;
+      continue;
+    }
+    await rm(at(name), { force: true });
     // Folders the stale file leaves empty go too; one that still holds anything stays.
     for (let sub = path.posix.dirname(name); sub !== '.'; sub = path.posix.dirname(sub))
       if (
-        !(await rmdir(path.join(dir, ...sub.split('/'))).then(
+        !(await rmdir(at(sub)).then(
           () => true,
           () => false
         ))
       )
         break;
   }
-  await writeFile(path.join(dir, MARKER), markerText([...old.filter((p) => !owns(part, p)), ...names]));
+  await put(path.join(root, MARKER), markerText(next, true));
+  return { dir: root, kept: kept.sort() };
 }

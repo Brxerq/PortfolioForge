@@ -15,7 +15,8 @@ export function sitePath(url: string | undefined): string {
 }
 
 // Deploys the files as they are: the folder is the built site, so there is no install and no build step.
-// upload-pages-artifact leaves out .git and .github.
+// upload-pages-artifact leaves out .git and .github. Each action is pinned to the commit of its release tag
+// (from each repo's tags on GitHub), so a moved tag cannot change what runs.
 const PAGES_WORKFLOW = `name: Deploy to GitHub Pages
 
 # DEPLOY.md says how to turn it on.
@@ -41,13 +42,13 @@ jobs:
       name: github-pages
       url: \${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: .
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 `;
 
 // github-profile/ is the "GitHub README" export: it goes in its own repo, not on this site.

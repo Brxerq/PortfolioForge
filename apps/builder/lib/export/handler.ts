@@ -18,12 +18,7 @@ export type What = 'site' | 'zip' | 'readme';
 const WHATS: What[] = ['site', 'zip', 'readme'];
 
 // One export at a time: two at once would race on the same folder and the same build folder.
-let queue: Promise<unknown> = Promise.resolve();
-const oneAtATime = <T>(run: () => Promise<T>): Promise<T> => {
-  const next = queue.then(run, run);
-  queue = next.catch(() => undefined);
-  return next;
-};
+let running = false;
 
 /** The saved site's config: an export always uses what "Save to site" wrote, never what the request says. */
 async function savedConfig(): Promise<{ config: PortfolioConfig } | { error: string }> {
@@ -41,7 +36,7 @@ async function savedConfig(): Promise<{ config: PortfolioConfig } | { error: str
   };
 }
 
-/** The site export's files: the build, then DEPLOY.md and the rest, then the marker (so a zip holds it too). */
+/** The site export's files: the build, then DEPLOY.md and the rest. */
 async function siteFiles(config: PortfolioConfig, build: Build, signal: AbortSignal) {
   const built = await build(basePathOf(config), signal);
   if (!built.ok) return { error: built.message };
@@ -74,40 +69,50 @@ export async function handleExport(req: Request, build: Build = realBuild, place
   if ('refused' in body) return body.refused;
   const what = (body.value as { what?: unknown } | null)?.what;
   if (!WHATS.includes(what as What)) return send({ error: 'Say what to export: site, zip or readme.' }, 400);
+  if (running) return send({ error: 'An export is already running.' }, 409);
+  running = true;
+  try {
+    return await run(what as What, dir, build, req.signal, places);
+  } finally {
+    running = false;
+  }
+}
 
-  return oneAtATime(async () => {
-    const saved = await savedConfig();
-    if ('error' in saved) return send({ error: saved.error }, 422);
-    const { config } = saved;
-    // A zip needs no folder; the other two check it before the build, and write only to its real path.
-    const folder = what === 'zip' ? null : await checkFolder(dir, places);
-    if (folder && !folder.ok) return send({ error: folder.message }, 409);
-    const target = folder?.ok ? folder.dir : '';
-    try {
-      if (what === 'readme') {
-        const files = Object.fromEntries(profileReadme(config).map((f) => [`${README_DIR}/${f.path}`, f.content]));
-        await writeExport(target, files, 'readme');
-        return send({ dir: path.join(target, README_DIR), files: Object.keys(files).length });
-      }
-      const made = await siteFiles(config, build, req.signal);
-      if ('error' in made) return send({ error: made.error }, 500);
-      if (what === 'zip') {
-        const zip = zipFiles({ ...made.files, [MARKER]: markerText(Object.keys(made.files)) });
-        return new Response(zip as Uint8Array<ArrayBuffer>, {
-          headers: {
-            'Content-Type': 'application/zip',
-            'Content-Disposition': 'attachment; filename="portfolio-site.zip"',
-            'Cache-Control': 'no-store'
-          }
-        });
-      }
-      // A Cancel that came as the build ended: nothing is written.
-      if (req.signal.aborted) return send({ error: 'The export was stopped.' }, 499);
-      await writeExport(target, made.files, 'site');
-      return send({ dir: target, files: Object.keys(made.files).length });
-    } catch (error) {
-      const message = error instanceof Error && error.message.startsWith('The export folder') ? error.message : '';
-      return send({ error: message || `The export folder ${target} could not be written.` }, 500);
+async function run(what: What, dir: string, build: Build, signal: AbortSignal, places?: Places) {
+  const saved = await savedConfig();
+  if ('error' in saved) return send({ error: saved.error }, 422);
+  const { config } = saved;
+  // A zip needs no folder. The other two check it before the build, and writeExport checks it again (the same
+  // real folder) right before it writes.
+  const folder = what === 'zip' ? null : await checkFolder(dir, places);
+  if (folder && !folder.ok) return send({ error: folder.message }, 409);
+  const target = folder?.ok ? folder.dir : '';
+  const stopped = () => send({ error: 'The export was stopped.' }, 499);
+  try {
+    if (what === 'readme') {
+      const files = Object.fromEntries(profileReadme(config).map((f) => [`${README_DIR}/${f.path}`, f.content]));
+      if (signal.aborted) return stopped();
+      const done = await writeExport(dir, files, 'readme', places, target);
+      return send({ dir: path.join(done.dir, README_DIR), files: Object.keys(files).length, kept: done.kept });
     }
-  });
+    const made = await siteFiles(config, build, signal);
+    if ('error' in made) return send({ error: made.error }, 500);
+    if (what === 'zip') {
+      const zip = zipFiles({ ...made.files, [MARKER]: markerText(made.files) });
+      return new Response(zip as Uint8Array<ArrayBuffer>, {
+        headers: {
+          'Content-Type': 'application/zip',
+          'Content-Disposition': 'attachment; filename="portfolio-site.zip"',
+          'Cache-Control': 'no-store'
+        }
+      });
+    }
+    // A Cancel that came as the build ended: nothing is written.
+    if (signal.aborted) return stopped();
+    const done = await writeExport(dir, made.files, 'site', places, target);
+    return send({ dir: done.dir, files: Object.keys(made.files).length, kept: done.kept });
+  } catch (error) {
+    const message = error instanceof Error && error.message.startsWith('The export folder') ? error.message : '';
+    return send({ error: message || `The export folder ${target} could not be written.` }, 500);
+  }
 }

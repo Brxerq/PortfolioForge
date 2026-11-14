@@ -1,5 +1,6 @@
 import {
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -20,11 +21,12 @@ import { serializeConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { setProfile } from '../history';
 import { repoRoot } from '../settings';
-import type { Build } from './build';
+import { realBuild, type Build } from './build';
 import { brokenLinks } from './check-build';
-import { checkFolder, MARKER, type Places } from './folder';
+import * as route from '../../app/api/export/route';
+import { checkFolder, mainCheckout, MARKER, type Places } from './folder';
 import { handleExport } from './handler';
-import { safePath, writeExport } from './write';
+import { markerText, safePath, sha256, writeExport } from './write';
 
 const KEY = 'sk-test-export-0123456789WXYZ';
 const URL_SUB = 'https://hassaan.github.io/folio';
@@ -124,11 +126,11 @@ beforeEach(() => {
   vi.stubEnv('PF_EXPORT_DIR', out);
   places = {
     platform: process.platform,
-    home: path.join(scratch, 'home'),
+    home: path.join(scratch, 'users', 'me'),
     repo: path.join(scratch, 'repo'),
     env: process.env
   };
-  mkdirSync(places.home);
+  mkdirSync(places.home, { recursive: true });
   mkdirSync(places.repo);
   save(withPictures(URL_SUB));
 });
@@ -147,9 +149,20 @@ describe('the export folder', () => {
     expect(await checkFolder(out, places)).toEqual({ ok: true, dir: out });
     mkdirSync(out);
     expect((await checkFolder(out, places)).ok).toBe(true);
-    writeFileSync(path.join(out, MARKER), '{}');
+    writeFileSync(path.join(out, MARKER), markerText({}));
     writeFileSync(path.join(out, 'index.html'), '');
     expect((await checkFolder(out, places)).ok).toBe(true);
+  });
+
+  it('refuses a marker that is not one an export wrote: wrong shape, or over 1 MB', async () => {
+    mkdirSync(out);
+    writeFileSync(path.join(out, 'index.html'), '');
+    for (const bad of ['{}', '{"portfolioforge":1,"files":["index.html"]}', 'not json']) {
+      writeFileSync(path.join(out, MARKER), bad);
+      expect(await refused(out)).toMatch(/not empty/);
+    }
+    writeFileSync(path.join(out, MARKER), markerText({}).replace('{', `{"pad":"${'x'.repeat(1_100_000)}",`));
+    expect(await refused(out)).toMatch(/not empty/);
   });
 
   it('refuses a folder that is not empty and has no marker, and a file', async () => {
@@ -168,6 +181,11 @@ describe('the export folder', () => {
     expect(await refused(path.join(repo, 'export'))).toBe('');
     expect(await refused(path.join(repo, 'export', 'site'))).toBe('');
     expect(await refused(home)).toMatch(/home folder/);
+    expect(await refused(path.join(home, 'site'))).toBe('');
+    expect(await refused(path.join(scratch, 'users', 'Public', 'site'))).toMatch(/beside your home/);
+    expect(await refused(path.join(scratch, 'users', 'other', 'site'))).toMatch(/beside your home/);
+    expect(await refused(path.join(scratch, 'x', '.git', 'site'))).toMatch(/\.git folder/);
+    expect(await refused(path.join(scratch, 'x', '.GIT'))).toMatch(/\.git folder/);
     expect(await refused(scratch)).toMatch(/home folder|repo/);
     expect(await refused(path.parse(scratch).root)).toMatch(/root/);
     expect(await refused('export')).toMatch(/full path/);
@@ -186,6 +204,16 @@ describe('the export folder', () => {
       expect(await refused(path.join(env.SystemRoot, 'Temp', 'site'), { env })).toMatch(/system folder/);
       expect(await refused('\\\\.\\C:\\x')).toMatch(/device path/);
       expect(await refused('\\\\?\\C:\\x')).toMatch(/device path/);
+      // Shares, admin shares and long UNC paths, even when they lead back to this computer.
+      for (const unc of [
+        '\\\\localhost\\c$\\Windows\\x',
+        '\\\\localhost\\d$\\Github\\x',
+        '\\\\127.0.0.1\\c$\\x',
+        '//localhost/c$/x',
+        '\\\\?\\UNC\\localhost\\c$\\x',
+        '\\\\server\\share\\site'
+      ])
+        expect(await refused(unc)).toMatch(/network path/);
     } else {
       expect(await refused('/etc/site', { platform: 'linux' })).toMatch(/system folder/);
       expect(await refused('/usr/local/site', { platform: 'linux' })).toMatch(/system folder/);
@@ -219,8 +247,10 @@ describe('POST /api/export', () => {
       'uploads/aaaaaaaaaaaaaaaa.png'
     ])
       expect(files).toContain(f);
-    const listed = (JSON.parse(readFileSync(path.join(out, MARKER), 'utf8')) as { files: string[] }).files;
-    expect([...listed, MARKER].sort()).toEqual(files);
+    const listed = (JSON.parse(readFileSync(path.join(out, MARKER), 'utf8')) as { files: Record<string, string> })
+      .files;
+    expect([...Object.keys(listed), MARKER].sort()).toEqual(files);
+    expect(listed['index.html']).toBe(sha256(readFileSync(path.join(out, 'index.html'))));
   });
 
   it('builds a sub-path site for the path of site.url, and its pictures, icon and share image load under it', async () => {
@@ -288,14 +318,25 @@ describe('POST /api/export', () => {
     writeFileSync(path.join(out, '.git', 'objects', 'ab'), 'x');
     writeFileSync(path.join(out, 'CNAME'), 'example.com\n');
     // The marker is data on disk: a tampered one must not reach .git or leave the folder.
-    const marker = JSON.parse(readFileSync(path.join(out, MARKER), 'utf8')) as { files: string[] };
-    marker.files.push('.git/HEAD', '.GIT/objects/ab', '../outside.txt', 'old/page.html');
+    const marker = JSON.parse(readFileSync(path.join(out, MARKER), 'utf8')) as { files: Record<string, string> };
+    Object.assign(marker.files, {
+      '.git/HEAD': sha256('ref: refs/heads/main\n'),
+      '.GIT/objects/ab': sha256('x'),
+      '../outside.txt': sha256('keep'),
+      'old/page.html': sha256('stale'),
+      // Listed, but the person changed it since: kept.
+      'notes.md': sha256('as exported')
+    });
     writeFileSync(path.join(out, MARKER), JSON.stringify(marker));
     writeFileSync(path.join(scratch, 'outside.txt'), 'keep');
     mkdirSync(path.join(out, 'old'));
     writeFileSync(path.join(out, 'old', 'page.html'), 'stale');
+    writeFileSync(path.join(out, 'notes.md'), 'my notes');
 
-    expect((await post('site', fakeBuild(config))).status).toBe(200);
+    const second = await post('site', fakeBuild(config));
+    expect(second.status).toBe(200);
+    expect(((await second.res.json()) as { kept: string[] }).kept).toEqual(['notes.md']);
+    expect(readFileSync(path.join(out, 'notes.md'), 'utf8')).toBe('my notes');
     expect(readFileSync(path.join(out, '.git', 'HEAD'), 'utf8')).toBe('ref: refs/heads/main\n');
     expect(existsSync(path.join(out, '.git', 'objects', 'ab'))).toBe(true);
     expect(existsSync(path.join(out, 'CNAME'))).toBe(true);
@@ -408,13 +449,15 @@ describe('writeExport for the GitHub README', () => {
         'github-profile/cards/header.svg': card('header'),
         'github-profile/cards/skills.svg': card('skills')
       },
-      'readme'
+      'readme',
+      places
     );
     writeFileSync(path.join(out, 'github-profile', 'cards', 'mine.svg'), card('mine'));
     await writeExport(
       out,
       { 'github-profile/README.md': '# Hassaan', 'github-profile/cards/header.svg': card('header') },
-      'readme'
+      'readme',
+      places
     );
     expect(tree(out)).toEqual([
       MARKER,
@@ -425,7 +468,7 @@ describe('writeExport for the GitHub README', () => {
   });
 
   it('may not write outside github-profile/', async () => {
-    await expect(writeExport(out, { 'index.html': '' }, 'readme')).rejects.toThrow(/may not write/);
+    await expect(writeExport(out, { 'index.html': '' }, 'readme', places)).rejects.toThrow(/may not write/);
   });
 });
 
@@ -439,4 +482,181 @@ it('a preconnect to the root is not a missing file', () => {
 it('the repo root this test runs in is refused as an export folder', async () => {
   const r = await checkFolder(repoRoot());
   expect(r.ok).toBe(false);
+});
+
+describe('the repo the builder runs from', () => {
+  /** A main checkout with a pnpm workspace, and a git worktree of it under `.claude/worktrees/w`. */
+  function worktree() {
+    const main = path.join(scratch, 'main');
+    const gitdir = path.join(main, '.git', 'worktrees', 'w');
+    const tree = path.join(main, '.claude', 'worktrees', 'w');
+    mkdirSync(gitdir, { recursive: true });
+    mkdirSync(tree, { recursive: true });
+    writeFileSync(path.join(gitdir, 'commondir'), '../..\n');
+    writeFileSync(path.join(tree, '.git'), `gitdir: ${gitdir.split(path.sep).join('/')}\n`);
+    writeFileSync(path.join(main, 'pnpm-workspace.yaml'), 'packages: []\n');
+    writeFileSync(path.join(tree, 'pnpm-workspace.yaml'), 'packages: []\n');
+    return { main, tree };
+  }
+
+  it('finds the main checkout of a worktree from the files git writes', async () => {
+    const { main, tree } = worktree();
+    expect(await mainCheckout(tree)).toBe(main);
+    expect(await mainCheckout(main)).toBe(main);
+  });
+
+  it('refuses the main checkout and anything in it, and allows only the worktree export/', async () => {
+    const { main, tree } = worktree();
+    const p = { ...places, repo: tree };
+    const refusedIn = async (dir: string) => {
+      const r = await checkFolder(dir, p);
+      return r.ok ? '' : r.message;
+    };
+    expect(await refusedIn(path.join(main, 'apps', 'x'))).toMatch(/inside the PortfolioForge repo/);
+    expect(await refusedIn(main)).toMatch(/repo, or holds it/);
+    expect(await refusedIn(path.join(main, '.git', 'x'))).toMatch(/\.git folder/);
+    expect(await refusedIn(path.join(main, 'export'))).toMatch(/inside the PortfolioForge repo/);
+    expect(await refusedIn(path.join(tree, 'apps'))).toMatch(/inside the PortfolioForge repo/);
+    expect(await refusedIn(path.join(tree, 'export'))).toBe('');
+    expect(await refusedIn(path.join(tree, 'export', 'site'))).toBe('');
+  });
+
+  it('refuses any folder in or under a pnpm workspace', async () => {
+    const other = path.join(scratch, 'other-project');
+    mkdirSync(path.join(other, 'apps'), { recursive: true });
+    writeFileSync(path.join(other, 'pnpm-workspace.yaml'), 'packages: []\n');
+    expect((await checkFolder(path.join(other, 'apps', 'x'), places)).ok).toBe(false);
+    expect((await checkFolder(other, places)).ok).toBe(false);
+  });
+});
+
+describe('links, hard links and a folder that changes during the build', () => {
+  it('refuses an export folder that is itself a junction into the repo', async () => {
+    symlinkSync(places.repo, out, 'junction');
+    const r = await post('site', fakeBuild(withPictures(URL_SUB)));
+    expect(await errorOf(r)).toMatch(/repo/);
+    expect(readdirSync(places.repo)).toEqual([]);
+  });
+
+  it('refuses when the folder gains a file during the build, and writes nothing', async () => {
+    const config = withPictures(URL_SUB);
+    const build: Build = async (b, s) => {
+      mkdirSync(out, { recursive: true });
+      writeFileSync(path.join(out, 'mine.txt'), 'mine');
+      return fakeBuild(config)(b, s);
+    };
+    const r = await post('site', build);
+    expect(await errorOf(r)).toMatch(/The export folder changed: .*not empty/);
+    expect(readdirSync(out)).toEqual(['mine.txt']);
+  });
+
+  it('refuses when the folder becomes a junction during the build, and writes nothing there', async () => {
+    const config = withPictures(URL_SUB);
+    const elsewhere = path.join(places.home, 'elsewhere');
+    mkdirSync(elsewhere);
+    const build: Build = async (b, s) => {
+      symlinkSync(elsewhere, out, 'junction');
+      return fakeBuild(config)(b, s);
+    };
+    const r = await post('site', build);
+    expect(await errorOf(r)).toMatch(/changed while the site was built/);
+    expect(readdirSync(elsewhere)).toEqual([]);
+  });
+
+  it('does not write through a hard link: the linked file keeps its content', async () => {
+    expect((await post('site', fakeBuild(withPictures(URL_SUB)))).status).toBe(200);
+    const outside = path.join(scratch, 'outside.md');
+    const readme = path.join(out, 'README.md');
+    writeFileSync(outside, readFileSync(readme));
+    rmSync(readme);
+    linkSync(outside, readme);
+    const before = readFileSync(outside, 'utf8');
+    const changed = withPictures(URL_SUB);
+    const next = { ...changed, site: { ...changed.site, description: 'Portfolio of Hassaan. Changed.' } };
+    save(next);
+    expect((await post('site', fakeBuild(next))).status).toBe(200);
+    expect(readFileSync(readme, 'utf8')).toContain('Changed.');
+    expect(readFileSync(outside, 'utf8')).toBe(before);
+  });
+
+  it('keeps a file the person changed instead of replacing it, and says so', async () => {
+    expect((await post('site', fakeBuild(withPictures(URL_SUB)))).status).toBe(200);
+    writeFileSync(path.join(out, '.gitignore'), 'my own rules\n');
+    const r = await post('site', fakeBuild(withPictures(URL_SUB)));
+    expect(((await r.res.json()) as { kept: string[] }).kept).toEqual(['.gitignore']);
+    expect(readFileSync(path.join(out, '.gitignore'), 'utf8')).toBe('my own rules\n');
+    // The next export still sees it as the person's.
+    const again = await post('site', fakeBuild(withPictures(URL_SUB)));
+    expect(((await again.res.json()) as { kept: string[] }).kept).toEqual(['.gitignore']);
+  });
+
+  it('a cloned marker cannot delete a file whose content it does not know', async () => {
+    mkdirSync(out);
+    writeFileSync(path.join(out, 'thesis.md'), 'years of work');
+    writeFileSync(path.join(out, MARKER), markerText({ 'thesis.md': sha256('something else') }, true));
+    const r = await post('site', fakeBuild(withPictures(URL_SUB)));
+    expect(((await r.res.json()) as { kept: string[] }).kept).toEqual(['thesis.md']);
+    expect(readFileSync(path.join(out, 'thesis.md'), 'utf8')).toBe('years of work');
+  });
+});
+
+describe('one export at a time, Cancel and the build', () => {
+  it('refuses a second export while one runs', async () => {
+    const config = withPictures(URL_SUB);
+    let started!: () => void;
+    const begun = new Promise<void>((r) => (started = r));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow: Build = async (b, s) => {
+      started();
+      await gate;
+      return fakeBuild(config)(b, s);
+    };
+    const first = post('site', slow);
+    await begun;
+    const second = await post('site', fakeBuild(config));
+    expect(second.status).toBe(409);
+    expect(await errorOf(second)).toBe('An export is already running.');
+    release();
+    expect((await first).status).toBe(200);
+    expect((await post('readme', fakeBuild(config))).status).toBe(200);
+  });
+
+  it('writes nothing for a request cancelled before the write, site or README', async () => {
+    for (const what of ['site', 'readme']) {
+      const ctl = new AbortController();
+      const req = new Request('http://localhost:4342/api/export', {
+        method: 'POST',
+        headers: { host: 'localhost:4342', origin: 'http://localhost:4342' },
+        body: JSON.stringify({ what }),
+        signal: ctl.signal
+      });
+      ctl.abort();
+      const res = await handleExport(req, fakeBuild(withPictures(URL_SUB)), places);
+      expect(res.status).toBe(499);
+      expect(existsSync(out)).toBe(false);
+    }
+  });
+
+  it('the real build is refused when apps/site has an .env file, which it would read', async () => {
+    writeFileSync(path.join(site, '.env.local'), 'NEXT_PUBLIC_X=1\n');
+    const r = await realBuild('', new AbortController().signal);
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.message).toMatch(/apps\/site\/\.env\.local exists/);
+  });
+});
+
+describe('the route', () => {
+  it('answers only the builder page on this computer', async () => {
+    const bad = (headers: Record<string, string>, method = 'POST') =>
+      new Request('http://localhost:4342/api/export', {
+        method,
+        headers,
+        body: method === 'POST' ? '{"what":"site"}' : undefined
+      });
+    expect((await route.GET(bad({ host: 'example.com' }, 'GET'))).status).toBe(403);
+    expect((await route.POST(bad({ host: 'localhost:4342', origin: 'http://evil.example' }))).status).toBe(403);
+    expect((await route.POST(bad({ host: 'localhost:4342' }))).status).toBe(403);
+    expect(existsSync(out)).toBe(false);
+  });
 });

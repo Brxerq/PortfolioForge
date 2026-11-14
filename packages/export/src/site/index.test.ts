@@ -36,8 +36,16 @@ describe('siteExtras', () => {
 
   it('the workflow deploys the files as they are: no install, no build', () => {
     const yml = file(demoConfig, '.github/workflows/pages.yml');
-    expect(yml).toContain('actions/upload-pages-artifact@v3');
-    expect(yml).toContain('actions/deploy-pages@v4');
+    const uses = [...yml.matchAll(/uses: (\S+)@(\S+)/g)].map((m) => [m[1], m[2]]);
+    expect(uses.map(([a]) => a)).toEqual([
+      'actions/checkout',
+      'actions/configure-pages',
+      'actions/upload-pages-artifact',
+      'actions/deploy-pages'
+    ]);
+    // Each pinned to a full commit, its tag in a comment.
+    for (const [, ref] of uses) expect(ref).toMatch(/^[a-f0-9]{40}$/);
+    expect(yml.match(/@[a-f0-9]{40} # v\d+\.\d+\.\d+\n/g)).toHaveLength(4);
     expect(yml).toMatch(/path: \.\n/);
     expect(yml).not.toMatch(/pnpm|npm |build/);
   });

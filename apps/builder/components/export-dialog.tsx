@@ -89,14 +89,16 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
         URL.revokeObjectURL(link.href);
         setNote({ ok: true, text: 'Zip downloaded. DEPLOY.md in it says how to put it online.' });
       } else {
-        const body = (await res.json()) as { dir?: string; error?: string };
+        const body = (await res.json()) as { dir?: string; error?: string; kept?: string[] };
+        // Files the person changed or put there are kept as they are, not replaced or deleted.
+        const kept = body.kept?.length ? ` Kept your own version of: ${body.kept.join(', ')}.` : '';
         if (!res.ok) setNote({ ok: false, text: body.error ?? FAIL });
         else if (what === 'readme')
           setNote({
             ok: true,
-            text: `GitHub README written to ${body.dir}. Upload it to a repo named after your GitHub user.`
+            text: `GitHub README written to ${body.dir}. Upload it to a repo named after your GitHub user.${kept}`
           });
-        else setNote({ ok: true, text: `Exported to ${body.dir}. DEPLOY.md in it says how to put it online.` });
+        else setNote({ ok: true, text: `Exported to ${body.dir}. DEPLOY.md in it says how to put it online.${kept}` });
       }
     } catch {
       setNote(abort.current.signal.aborted ? { ok: false, text: 'Export stopped.' } : { ok: false, text: FAIL });
