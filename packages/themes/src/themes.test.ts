@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { COLOR_TOKENS, CONTRAST_PAIRS, contrast, themes } from './index';
+import { COLOR_TOKENS, CONTRAST_PAIRS, contrast, themes, type TokenExempt } from './index';
 
 describe('contrast', () => {
   it('matches known WCAG values', () => {
@@ -50,27 +50,38 @@ describe('Classic own colours', () => {
 });
 
 // The token rule (docs/tokens.md) for every theme folder but Classic's, which holds the shared kit: no raw colour
-// and no px font size in a theme's styles or markup. Palettes (palettes.ts, theme.ts) are where colours live.
+// and no px font size in a theme's styles, markup or helpers.
+const ids = Object.keys(themes).filter((id) => id !== 'classic');
+// Each theme's own exceptions, with their reasons: `<theme>/exempt.ts` (a theme without one fails here).
+const exempts: Record<string, TokenExempt[]> = Object.fromEntries(
+  await Promise.all(
+    ids.map(async (id) => [id, ((await import(`./${id}/exempt.ts`)) as { exempt: TokenExempt[] }).exempt])
+  )
+);
 describe('theme folders use tokens only', () => {
-  // Each entry is a raw value allowed in one file, with its reason.
-  const EXEMPT: [file: string, value: string, reason: string][] = [
-    ['terminal/terminal.css', 'rgb(0 0 0 / 0.1)', 'scanline shade: black in every palette and mode'],
-    ['terminal/terminal.css', 'rgb(0 0 0 / 0.45)', 'tube vignette: black in every palette and mode'],
-    ['forge/forge.css', 'rgb(0 0 0 / 0.6)', 'stage vignette: black in every palette and mode']
-  ];
   const here = import.meta.dirname;
-  const files = Object.keys(themes)
-    .filter((id) => id !== 'classic')
-    .flatMap((id) =>
-      readdirSync(join(here, id), { recursive: true, encoding: 'utf8' })
-        .filter((f) => /\.(css|tsx)$/.test(f))
-        .map((f) => `${id}/${f.replace(/\\/g, '/')}`)
-    );
+  // Palettes, the theme's own definition and its exceptions are where raw colours live; tests may name any.
+  const skipped = /(^|\/)(palettes|theme|exempt)\.ts$|\.test\.tsx?$/;
+  const files = ids.flatMap((id) =>
+    readdirSync(join(here, id), { recursive: true, encoding: 'utf8' })
+      .map((f) => f.replace(/\\/g, '/'))
+      .filter((f) => /\.(css|tsx?)$/.test(f) && !skipped.test(f))
+      .map((f) => `${id}/${f}`)
+  );
+  it('gives every exempt value a reason and a file that exists', () => {
+    for (const [id, list] of Object.entries(exempts))
+      for (const e of list) {
+        expect(e.reason.trim(), e.value).not.toBe('');
+        expect(files, e.value).toContain(`${id}/${e.file}`);
+      }
+  });
   it.each(files)('%s', (file) => {
     let src = readFileSync(join(here, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [f, value] of EXEMPT) if (f === file) src = src.replaceAll(value, '');
+    const [id, ...rest] = file.split('/');
+    for (const e of exempts[id!] ?? []) if (e.file === rest.join('/')) src = src.replaceAll(e.value, '');
     expect(src).not.toMatch(/#[0-9a-f]{3,8}\b(?![\w-])/i);
     expect(src).not.toMatch(/\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/i);
     expect(src).not.toMatch(/font-size:\s*[\d.]+px/i);
+    expect(src).not.toMatch(/\btext-\[[\d.]+px\]/);
   });
 });

@@ -99,3 +99,9 @@ export type ShellProps = {
   themeOptions?: ThemeOptions;
   children: ReactNode;
 };
+
+/**
+ * A raw value one file of a theme folder may use, with its reason (`themes.test.ts` reads each theme's
+ * `<theme>/exempt.ts`). `file` is the path inside the theme folder, for example `terminal.css`.
+ */
+export type TokenExempt = { file: string; value: string; reason: string };

@@ -23,7 +23,7 @@ const OPTIONS = FORGE_PALETTES.map(paletteOption);
 const MENU_SKIN: Partial<CommandMenuSkin> = {
   trigger:
     'inline-flex h-9 items-center gap-2 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground',
-  kbd: 'ms-1 hidden rounded border border-line px-1 text-[10px] md:inline',
+  kbd: 'ms-1 hidden rounded border border-line px-1 text-[0.625rem] md:inline',
   panel:
     'relative mx-auto mt-16 w-[min(32rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-line bg-popover text-popover-foreground shadow-2xl',
   item: 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-[selected=true]:bg-muted data-[selected=true]:text-[var(--link-color)]'
