@@ -373,6 +373,7 @@ export const es: Messages = {
     marquee: 'Franja de habilidades en movimiento'
   },
   hints: {
+    prompt: 'Como guest@portfolio: minúsculas, números, . _ o - a cada lado de @',
     link: 'https://…, mailto:…, tel:… o #seccion',
     bio: 'Usa **negrita**, *cursiva* y [enlace](https://…).',
     timeZone: 'Como Europe/Madrid',

@@ -1,6 +1,15 @@
 import type { ShellStrings } from './shell-strings';
 import type { ComponentType, ReactNode } from 'react';
-import type { Chrome, Decor, Look, Profile, SectionKind, ThemeId, ThemeOptions } from '@portfolioforge/schema';
+import type {
+  Chrome,
+  Decor,
+  Look,
+  Profile,
+  SectionKind,
+  StylePart,
+  ThemeId,
+  ThemeOptions
+} from '@portfolioforge/schema';
 
 /** The colour half of the token contract (docs/tokens.md). Names are the CSS variables without `--`. */
 export const COLOR_TOKENS = [
@@ -51,6 +60,11 @@ export type Theme = {
   Divider?: ComponentType;
   /** Section kinds that sit against the section above, with no divider. */
   joined?: SectionKind[];
+  /**
+   * The look.style parts this theme draws, which the builder's Design step shows. Default: all of them. Its own
+   * choices (look.themeOptions) are the keys of THEME_OPTION_DEFAULTS[id] in the schema.
+   */
+  parts?: StylePart[];
 };
 
 /** What a theme's own page shell gets from the engine. Plain data and ready-made nodes only. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { demoConfig as base } from '@portfolioforge/demo-data';
 import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
-import { applyPreset, PRESETS, switchTheme } from './presets';
+import { applyPreset, PRESETS, setThemeOption, switchTheme } from './presets';
 
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
@@ -76,5 +76,23 @@ describe('theme picker', () => {
 
   it('every preset names its own theme', () => {
     for (const p of PRESETS) expect(themes[p.theme], p.id).toBeDefined();
+  });
+});
+
+describe("a theme's own choices (look.themeOptions)", () => {
+  it('sets one, keeps the others, and drops a default or an empty text with its empty block', () => {
+    const one = setThemeOption(base, 'terminal', 'cursor', 'bar');
+    expect(one.look.themeOptions).toEqual({ terminal: { cursor: 'bar' } });
+    const two = setThemeOption(one, 'paper', 'dropCap', false);
+    expect(two.look.themeOptions).toEqual({ terminal: { cursor: 'bar' }, paper: { dropCap: false } });
+    expect(parseConfig(two).ok).toBe(true);
+    expect(setThemeOption(two, 'paper', 'dropCap', true).look.themeOptions).toEqual({ terminal: { cursor: 'bar' } });
+    const back = setThemeOption(setThemeOption(one, 'terminal', 'prompt', ''), 'terminal', 'cursor', 'block');
+    expect(back.look).not.toHaveProperty('themeOptions');
+  });
+
+  it('a theme switch keeps every theme its choices', () => {
+    const c = setThemeOption(base, 'forge', 'sparks', 'none');
+    expect(switchTheme(c, themes.forge!).look.themeOptions).toEqual({ forge: { sparks: 'none' } });
   });
 });

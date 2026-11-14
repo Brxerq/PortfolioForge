@@ -372,6 +372,7 @@ export const fr: Messages = {
     marquee: 'Bandeau de compétences défilant'
   },
   hints: {
+    prompt: 'Comme guest@portfolio : minuscules, chiffres, . _ ou - de chaque côté de @',
     link: 'https://…, mailto:…, tel:… ou #section',
     bio: 'Utilisez **gras**, *italique* et [lien](https://…).',
     timeZone: 'Comme Europe/Paris',

@@ -370,6 +370,7 @@ export const ar: Messages = {
     marquee: 'شريط المهارات المتحرك'
   },
   hints: {
+    prompt: 'مثل guest@portfolio: حروف لاتينية صغيرة وأرقام و. _ أو - على جانبي @',
     link: 'https://…، mailto:…، tel:… أو #section',
     bio: 'استخدم **غامق** و*مائل* و[رابط](https://…).',
     timeZone: 'مثل Asia/Riyadh',

@@ -370,6 +370,7 @@ export const zhHans: Messages = {
     marquee: '滚动技能条'
   } as Record<string, string>,
   hints: {
+    prompt: '例如 guest@portfolio：@ 两侧可用小写字母、数字、. _ 或 -',
     link: 'https://…、mailto:…、tel:… 或 #版块',
     bio: '可使用 **粗体**、*斜体* 和 [链接](https://…)。',
     timeZone: '例如 Asia/Shanghai',

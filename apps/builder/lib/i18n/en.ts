@@ -377,6 +377,7 @@ export const en = {
   } as Record<string, string>,
   /** Input formats under form fields (lib/labels.ts `hintFor`). */
   hints: {
+    prompt: 'Like guest@portfolio: lowercase letters, numbers, . _ or - on each side of @',
     link: 'https://…, mailto:…, tel:… or #section',
     bio: 'Use **bold**, *italic* and [link](https://…).',
     timeZone: 'Like Europe/Berlin',

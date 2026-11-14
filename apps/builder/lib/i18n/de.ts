@@ -373,6 +373,7 @@ export const de: Messages = {
     marquee: 'Laufband der Fähigkeiten'
   },
   hints: {
+    prompt: 'Wie guest@portfolio: Kleinbuchstaben, Ziffern, . _ oder - auf beiden Seiten von @',
     link: 'https://…, mailto:…, tel:… oder #abschnitt',
     bio: 'Nutze **fett**, *kursiv* und [Link](https://…).',
     timeZone: 'Wie Europe/Berlin',

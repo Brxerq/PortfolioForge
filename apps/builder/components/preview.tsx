@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildTokenCss, htmlAttributes, Page, translateConfig } from '@portfolioforge/engine';
+import type { ThemeId } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
+import { getTheme } from '@portfolioforge/themes';
 import { partAt, targetsFor } from '../lib/highlight';
 import type { FromPreview, ToPreview } from '../lib/messages';
 
@@ -29,7 +31,8 @@ export function Preview() {
       if (target.closest('.pf-game, .pf-game-tabs')) return;
       const section = target.closest<HTMLElement>('.pf-section');
       const id = section?.id ?? '';
-      const part = partAt(target);
+      // Only the parts the page's theme draws.
+      const part = partAt(target, getTheme(document.documentElement.dataset.theme as ThemeId).parts);
       if (!id && !part) return;
       if (menu) e.preventDefault();
       // The list item under the pointer, if it is in this section (not one of a section nested inside it).

@@ -370,6 +370,7 @@ export const zhHant: Messages = {
     marquee: '滾動技能條'
   },
   hints: {
+    prompt: '例如 guest@portfolio：@ 兩側可用小寫字母、數字、. _ 或 -',
     link: 'https://…、mailto:…、tel:… 或 #section',
     bio: '可使用 **粗體**、*斜體* 和 [連結](https://…)。',
     timeZone: '例如 Asia/Taipei',

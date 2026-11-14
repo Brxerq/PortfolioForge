@@ -372,6 +372,7 @@ export const ur: Messages = {
     marquee: 'چلتی مہارتوں کی پٹی'
   },
   hints: {
+    prompt: 'جیسے guest@portfolio: @ کے دونوں طرف چھوٹے انگریزی حروف، اعداد، . _ یا -',
     link: 'https://…، mailto:…، tel:… یا #section',
     bio: '**بولڈ**، *ترچھا* اور [لنک](https://…) استعمال کریں۔',
     timeZone: 'جیسے Asia/Karachi',
