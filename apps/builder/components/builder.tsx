@@ -27,10 +27,11 @@ import { loadFromSite, saveToSite } from '../lib/site-api';
 import { useBuilder, type SaveState, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
+import type { ScopeId, Target } from '../lib/ai/scopes';
 import { focusAt, stepFor } from '../lib/score/go';
 import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
-import { AiEdit } from './ai-edit';
+import { AiEdit, AskAi } from './ai-edit';
 import { DesignForm, PART_LABELS } from './design-form';
 import { ModeSwitch } from './mode-switch';
 import { SchemaForm } from './schema-form';
@@ -44,11 +45,13 @@ type Selection =
   | { step: 'site' }
   | { step: 'design' }
   | { step: 'ai' }
+  /** Ask AI to add, remove or reorder sections. */
+  | { step: 'page' }
   | { step: 'section'; id: string }
   /** A step from `slots/rail-steps.ts`. */
   | { step: 'slot'; id: string };
-/** The section whose Ask AI box is open, and the design part it was opened from, if any. */
-type AiFor = { id: string; part?: PickPart };
+/** The Ask AI box that is open: its scope, and the section and design part it was opened for, if any. */
+type AiFor = { scope: ScopeId; target: Target };
 type Tab = 'steps' | 'preview' | 'edit';
 /** What was last clicked in the preview: a section (empty id: outside one) and the design part under the pointer. */
 type Picked = { id: string; part?: PickPart };
@@ -155,32 +158,43 @@ export function Builder() {
     (selection.step === 'design' ||
       (selection.step === 'section' && selection.id === picked?.id) ||
       (selection.step === 'profile' && !picked?.id));
+  // The picked section (with its layout and title). Outside a section (nav, footer, background) only design parts
+  // can be picked, so it is the design. The design part goes along as a hint.
+  const pickedAi: AiFor | null = !picked
+    ? null
+    : !picked.id
+      ? { scope: 'look', target: { part: picked.part, full: true } }
+      : pickedSection && registry[pickedSection.kind]
+        ? { scope: 'section', target: { sectionId: picked.id, part: picked.part, full: true } }
+        : null;
+  const aiOpen = (scope: ScopeId, sectionId?: string) => aiFor?.scope === scope && aiFor.target.sectionId === sectionId;
+  const pickedAiOpen = !!pickedAi && aiOpen(pickedAi.scope, pickedAi.target.sectionId);
+  const lookAiOpen = pickedAi?.scope === 'look' && pickedAiOpen;
   const actions: Action[] = picked
     ? [
         {
           label: 'Edit',
-          pressed: selection.step !== 'design' && aiFor?.id !== picked.id,
+          pressed: selection.step !== 'design' && !pickedAiOpen,
           run: () => {
             setAiFor(null);
             select(picked.id ? { step: 'section', id: picked.id } : { step: 'profile' });
           }
         },
-        ...(pickedSection && registry[pickedSection.kind]
+        ...(pickedAi
           ? [
               {
                 label: 'Ask AI',
-                pressed: selection.step === 'section' && aiFor?.id === picked.id,
+                pressed: pickedAiOpen && (selection.step === 'design') === (pickedAi.scope === 'look'),
                 run: () => {
-                  select({ step: 'section', id: picked.id });
-                  // The picked design part goes along, so the request can say what was pointed at.
-                  setAiFor({ id: picked.id, part: picked.part });
+                  select(picked.id ? { step: 'section', id: picked.id } : { step: 'design' });
+                  setAiFor(pickedAi);
                 }
               }
             ]
           : []),
         {
           label: picked.part ? DESIGN_LABEL[picked.part] : 'Design',
-          pressed: selection.step === 'design',
+          pressed: selection.step === 'design' && !lookAiOpen,
           run: () => {
             select({ step: 'design' });
             setJump(picked.part ?? null);
@@ -352,12 +366,32 @@ export function Builder() {
       </aside>
       <section className="pf-pane pf-inspector" aria-label="Editor">
         {selection.step === 'design' ? (
-          <DesignForm config={config} store={store} />
+          <>
+            <div className="pf-ai-design">
+              <AskAi
+                scope="look"
+                target={{ part: picked?.part, full: true }}
+                open={aiOpen('look')}
+                onOpen={(o) => setAiFor(o ? { scope: 'look', target: {} } : null)}
+              />
+            </div>
+            <DesignForm config={config} store={store} />
+          </>
         ) : selection.step === 'ai' ? (
           <AiHelper />
+        ) : selection.step === 'page' ? (
+          <div className="pf-form">
+            <h2>Sections</h2>
+            <AiEdit scope="page" />
+          </div>
         ) : selection.step === 'site' ? (
           <div className="pf-form">
             <h2>Site</h2>
+            <AskAi
+              scope="site"
+              open={aiOpen('site')}
+              onOpen={(o) => setAiFor(o ? { scope: 'site', target: {} } : null)}
+            />
             <SchemaForm
               schema={toJson(Site)}
               value={config.site}
@@ -373,6 +407,11 @@ export function Builder() {
         ) : selection.step === 'profile' ? (
           <div className="pf-form">
             <h2>Profile</h2>
+            <AskAi
+              scope="profile"
+              open={aiOpen('profile')}
+              onOpen={(o) => setAiFor(o ? { scope: 'profile', target: {} } : null)}
+            />
             <SchemaForm
               schema={toJson(Profile)}
               value={config.profile}
@@ -536,6 +575,15 @@ function Rail({
         })}
       </ol>
       <AddSection store={store} onAdded={(id) => onSelect({ step: 'section', id })} />
+      <button
+        type="button"
+        className="pf-button"
+        aria-current={selection.step === 'page' || undefined}
+        onClick={() => onSelect({ step: 'page' })}
+      >
+        <Sparkles aria-hidden />
+        Change the sections with AI
+      </button>
     </>
   );
 }
@@ -788,26 +836,19 @@ function SectionInspector({
   const Editor = editorFor(section.kind);
   const base = `sections[${index}]`;
   const label = sectionLabel(section);
+  const aiOpen = aiFor?.scope === 'section' && aiFor.target.sectionId === id;
   const errors = issuesUnder(issues, `${base}.content.`);
   const onContent = (content: unknown) => store.change(`content:${id}`, (c) => updateSection(c, id, { content }));
   return (
     <div className="pf-form">
       <h2>{label}</h2>
       {def && (
-        <div className="pf-actions">
-          <button
-            type="button"
-            className="pf-button"
-            aria-expanded={aiFor?.id === id}
-            onClick={() => setAiFor(aiFor?.id === id ? null : { id })}
-          >
-            <Sparkles aria-hidden />
-            Ask AI
-          </button>
-        </div>
-      )}
-      {def && aiFor?.id === id && (
-        <AiEdit scope="section" target={{ sectionId: id, part: aiFor.part }} onClose={() => setAiFor(null)} />
+        <AskAi
+          scope="section"
+          target={aiOpen ? aiFor!.target : { sectionId: id, full: true }}
+          open={aiOpen}
+          onOpen={(o) => setAiFor(o ? { scope: 'section', target: { sectionId: id, full: true } } : null)}
+        />
       )}
       <CheckField
         label="Show on page"

@@ -1,25 +1,55 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import type { PortfolioConfig } from '@portfolioforge/schema';
 import { FieldGroup, TextField } from '@portfolioforge/ui';
 import { useAiSettings } from '../lib/ai/client';
-import { propose, type Proposal } from '../lib/ai/propose';
+import { propose, rebase, type Proposal } from '../lib/ai/propose';
 import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
 import { INSTRUCTION_MAX } from '../lib/ai/types';
 import { useBuilder } from '../lib/store';
 import { AiConnect, SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
+import './ai-edit.css';
 
 /** What the consent line says is sent, by scope. */
-const WHAT: Record<ScopeId, string> = {
-  section: "this section's text",
-  profile: 'your profile',
-  site: 'your site settings',
-  look: 'your design settings'
+const what = (scope: ScopeId, full?: boolean) =>
+  ({
+    section: full ? "this section's text, its layout and its title" : "this section's text",
+    profile: 'your profile',
+    site: 'your site settings',
+    look: full
+      ? 'your design settings (look; frame, grid, rulers, texture, nodes, pointer and background; nav, footer, dock and separator)'
+      : 'your design settings',
+    page: 'the list of your sections (id, kind, shown or hidden)'
+  })[scope];
+
+const HINT: Record<ScopeId, string> = {
+  section: 'For example: make the descriptions shorter.',
+  profile: 'For example: make the headline shorter.',
+  site: 'For example: write a description from my bio.',
+  look: 'For example: rounder buttons and a darker mode.',
+  page: 'For example: put Projects before Experience.'
 };
 
+/** The section list's change in words: a reorder or a removal shows as many paths in the list of changes. */
+function pageSummary(before: PortfolioConfig, after: PortfolioConfig): string {
+  const ids = (c: PortfolioConfig) => c.sections.map((s) => s.id);
+  const [a, b] = [ids(before), ids(after)];
+  const added = b.filter((id) => !a.includes(id));
+  const removed = a.filter((id) => !b.includes(id));
+  return [
+    added.length && `Adds: ${added.join(', ')}.`,
+    removed.length && `Removes: ${removed.join(', ')}. Their content is deleted; Undo brings it back.`,
+    a.join() !== b.join() && `Order: ${b.join(', ')}.`
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 /**
- * "Ask AI to change this": sends one scope's content (a section, the profile, the site settings or the look)
- * and the instruction, shows what would change, and applies it on Accept, so Undo takes it back.
+ * "Ask AI to change this": sends one scope's content (a section, the profile, the site settings, the look or the
+ * list of sections) and the instruction, shows what would change, and applies it on Accept, so Undo takes it back.
  * `target.part` is the design part the person picked in the preview; it goes along as a hint.
  */
 export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target?: Target; onClose?: () => void }) {
@@ -29,6 +59,11 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const { busy, error, run, cancel } = useSend();
   const config = snap.history.config;
+  // Against the config as it is now, the same one the list of changes is shown against.
+  const summary = useMemo(() => {
+    const merged = proposal && scope === 'page' ? rebase(proposal, config) : null;
+    return merged?.ok ? pageSummary(config, merged.config) : '';
+  }, [proposal, config, scope]);
   if (!scopes[scope].schema(config, target)) return null;
   const ready = settings?.providers.find((p) => p.id === settings.provider)?.ready;
   const send = async () => {
@@ -44,7 +79,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       </details>
       <TextField
         label="What to change"
-        hint="For example: make the descriptions shorter."
+        hint={HINT[scope]}
         multiline
         maxLength={INSTRUCTION_MAX}
         value={instruction}
@@ -53,7 +88,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       <SendButton
         busy={busy}
         disabled={!instruction.trim()}
-        what={`${WHAT[scope]} and your instruction`}
+        what={`${what(scope, target.full)} and your instruction`}
         onClick={send}
         onCancel={cancel}
       >
@@ -64,6 +99,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
           {error}
         </p>
       )}
+      {summary && <p className="pf-field-hint">{summary}</p>}
       {proposal && (
         <ProposalView
           proposal={proposal}
@@ -76,5 +112,44 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
         />
       )}
     </FieldGroup>
+  );
+}
+
+/** The "Ask AI" button of a pane, and its form below it while open. The builder keeps which one is open. */
+export function AskAi({
+  scope,
+  target,
+  open,
+  onOpen
+}: {
+  scope: ScopeId;
+  target?: Target;
+  open: boolean;
+  onOpen: (open: boolean) => void;
+}) {
+  const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+  // On open, the instruction field gets focus, so typing can start at once.
+  useEffect(() => {
+    if (open) box.current?.querySelector<HTMLElement>('textarea')?.focus();
+  }, [open]);
+  return (
+    <>
+      <div className="pf-actions">
+        <button
+          type="button"
+          className="pf-button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => onOpen(!open)}
+        >
+          <Sparkles aria-hidden />
+          Ask AI
+        </button>
+      </div>
+      <div id={id} ref={box} className="pf-ai-edit">
+        {open && <AiEdit scope={scope} target={target} onClose={() => onOpen(false)} />}
+      </div>
+    </>
   );
 }

@@ -784,7 +784,9 @@ test('Ask AI on a section: send, see the changes, Accept, Undo', async ({ page, 
   const send = ai.getByRole('button', { name: 'Send' });
   // Nothing can be sent without an instruction, and the screen says what goes where.
   await expect(send).toBeDisabled();
-  await expect(ai.getByText(/This sends this section's text and your instruction to Fake provider/)).toBeVisible();
+  await expect(
+    ai.getByText(/This sends this section's text, its layout and its title and your instruction to Fake provider/)
+  ).toBeVisible();
   await ai
     .getByLabel('What to change')
     .fill(`Keep only forge welding\n${fakeSays({ reply: { items: [{ name: 'Forge welding', group: 'Craft' }] } })}`);
