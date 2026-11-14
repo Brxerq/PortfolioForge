@@ -33,6 +33,23 @@ it('two users of the hook and no one else: Ctrl+C kills both and the builder sti
   offBuild();
 });
 
+it('a second copy of the module (another route, a dev reload) shares the one listener', async () => {
+  vi.resetModules();
+  const copy = (await import('./exit-hook')).onBuilderExit;
+  expect(copy).not.toBe(onBuilderExit);
+  const a = vi.fn();
+  const b = vi.fn();
+  const offA = onBuilderExit(a);
+  const offB = copy(b);
+  expect(process.listenerCount('SIGINT')).toBe(1);
+  process.emit('SIGINT');
+  expect(a).toHaveBeenCalledOnce();
+  expect(b).toHaveBeenCalledOnce();
+  expect(kill).toHaveBeenCalledExactlyOnceWith(process.pid, 'SIGINT');
+  offA();
+  offB();
+});
+
 it('another listener (Next) ends the builder itself: the signal is not raised again', () => {
   const next = vi.fn();
   process.on('SIGTERM', next);
