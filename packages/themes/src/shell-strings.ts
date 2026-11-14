@@ -14,7 +14,10 @@ export const SHELL_EN = {
   day: 'Day',
   night: 'Night',
   colours: 'Colours',
+  themes: 'Themes',
   themesAndColours: 'Themes and colours',
+  /** The terminal dock's command for a palette. */
+  colorsUse: 'colors use {id}',
   openCommandMenu: 'Open command menu',
   closeCommandMenu: 'Close command menu',
   commandMenu: 'Command menu',

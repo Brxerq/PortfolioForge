@@ -45,4 +45,15 @@ describe('site strings', () => {
     expect(html).toContain('Saltar al contenido');
     expect(html).toContain('aria-label="Abrir menú de comandos"');
   });
+
+  it("names a section with no title of its own in the site's language, in its heading and the nav", () => {
+    const c = structuredClone(demoConfig);
+    c.site.language = 'es';
+    const projects = c.sections.find((s) => s.kind === 'projects')!;
+    delete projects.title;
+    const html = renderToStaticMarkup(createElement(Page, { config: c, registry }));
+    expect(html).toMatch(new RegExp(`id="${projects.id}-title"[^>]*>(<[^>]+>)*Proyectos`));
+    c.site.language = 'en';
+    expect(renderToStaticMarkup(createElement(Page, { config: c, registry }))).not.toContain('Proyectos');
+  });
 });

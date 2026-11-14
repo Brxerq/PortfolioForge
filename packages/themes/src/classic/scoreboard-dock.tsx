@@ -161,7 +161,7 @@ export function ScoreboardDock() {
     <nav ref={dockRef} className={styles.dock} aria-label={strings.themesAndColours}>
       <span className={styles.top} aria-hidden>
         <span className={styles.lamp} />
-        Themes
+        {strings.themes}
       </span>
       {THEMES.map((theme, index) => (
         <ThemeRow key={theme.title} index={index} current={index === 0} />
@@ -171,7 +171,7 @@ export function ScoreboardDock() {
       {active === 'custom' ? null : (
         <>
           <span className={styles.sub} aria-hidden>
-            Colours
+            {strings.colours}
           </span>
           <Flaps text={shownName} cells={NAME_CELLS} />
           <span className={styles.tiles} role="group" aria-label={strings.colours} onMouseLeave={() => setHover(null)}>

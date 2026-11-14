@@ -21,7 +21,7 @@ export const fr: Strings = {
     stats: 'Chiffres',
     certificates: 'Certificats',
     contact: 'Contact',
-    custom: 'Section libre',
+    custom: 'Plus',
     gallery: 'Galerie'
   },
   shell: {
@@ -35,7 +35,9 @@ export const fr: Strings = {
     day: 'Jour',
     night: 'Nuit',
     colours: 'Couleurs',
+    themes: 'Thèmes',
     themesAndColours: 'Thèmes et couleurs',
+    colorsUse: 'couleurs utiliser {id}',
     openCommandMenu: 'Ouvrir le menu de commandes',
     closeCommandMenu: 'Fermer le menu de commandes',
     commandMenu: 'Menu de commandes',

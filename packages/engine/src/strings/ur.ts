@@ -21,7 +21,7 @@ export const ur: Strings = {
     stats: 'اعداد',
     certificates: 'اسناد',
     contact: 'رابطہ',
-    custom: 'اپنا حصہ',
+    custom: 'مزید',
     gallery: 'گیلری'
   },
   shell: {
@@ -35,7 +35,9 @@ export const ur: Strings = {
     day: 'دن',
     night: 'رات',
     colours: 'رنگ',
+    themes: 'تھیمز',
     themesAndColours: 'تھیم اور رنگ',
+    colorsUse: 'رنگ لگائیں {id}',
     openCommandMenu: 'کمانڈ مینو کھولیں',
     closeCommandMenu: 'کمانڈ مینو بند کریں',
     commandMenu: 'کمانڈ مینو',

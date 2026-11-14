@@ -21,7 +21,7 @@ export const ar: Strings = {
     stats: 'بالأرقام',
     certificates: 'الشهادات',
     contact: 'تواصل',
-    custom: 'قسم مخصص',
+    custom: 'المزيد',
     gallery: 'معرض الصور'
   },
   shell: {
@@ -35,7 +35,9 @@ export const ar: Strings = {
     day: 'نهار',
     night: 'ليل',
     colours: 'الألوان',
+    themes: 'السمات',
     themesAndColours: 'السمات والألوان',
+    colorsUse: 'الألوان استخدم {id}',
     openCommandMenu: 'افتح قائمة الأوامر',
     closeCommandMenu: 'أغلق قائمة الأوامر',
     commandMenu: 'قائمة الأوامر',
