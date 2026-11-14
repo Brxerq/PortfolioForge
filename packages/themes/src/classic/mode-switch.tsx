@@ -1,4 +1,5 @@
 'use client';
+import { useStrings } from './strings';
 import type { MouseEvent } from 'react';
 import { setMode, useDark } from './mode';
 import { lensSwitch } from './lens-switch';
@@ -6,6 +7,7 @@ import { lensSwitch } from './lens-switch';
 export const ColorModeSwitcher = () => {
   // False on the server and during hydration, so the first render matches.
   const isDark = useDark();
+  const strings = useStrings();
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     const button = event.currentTarget.getBoundingClientRect();
@@ -18,7 +20,7 @@ export const ColorModeSwitcher = () => {
       type="button"
       onClick={handleClick}
       className="inline-flex cursor-pointer items-center text-xl"
-      aria-label="Toggle color mode"
+      aria-label={strings.toggleMode}
     >
       {isDark ? (
         '🌤'

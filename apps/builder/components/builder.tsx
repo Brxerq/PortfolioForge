@@ -35,6 +35,7 @@ import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
 import { AiEdit, AskAi } from './ai-edit';
 import { DesignForm, PART_LABELS } from './design-form';
+import { LanguageSwitch } from './language-switch';
 import { ModeSwitch } from './mode-switch';
 import { SchemaForm } from './schema-form';
 import { BAR_ACTIONS } from './slots/bar-actions';
@@ -311,6 +312,7 @@ export function Builder() {
             </button>
           </div>
           <ModeSwitch />
+          <LanguageSwitch />
           <button type="button" className="pf-button" title="Load from site" disabled={busy} onClick={loadSite}>
             <Download aria-hidden />
             <span className="pf-bar-label">Load from site</span>

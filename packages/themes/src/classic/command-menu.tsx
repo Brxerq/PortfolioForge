@@ -23,7 +23,7 @@ import type { Profile, SectionKind } from '@portfolioforge/schema';
 import { cn } from './cn';
 import { lensSwitch } from './lens-switch';
 import { setMode } from './mode';
-import { socialTitle } from './social-icons';
+import { socialLabel, useStrings } from './strings';
 
 const PAGE_LINKS = [{ title: 'Home', href: '#main', shortcut: 'GH', icon: HomeIcon, external: false }];
 
@@ -59,7 +59,7 @@ export type CommandMenuSkin = {
 const DEFAULT_SKIN: CommandMenuSkin = {
   trigger:
     'inline-flex size-8 items-center justify-center gap-2 rounded-full border border-line text-sm text-muted-foreground hover:bg-muted sm:h-8 sm:w-auto sm:px-2.5',
-  kbd: 'ml-1 hidden rounded border border-line px-1 font-mono text-[10px] md:inline',
+  kbd: 'ms-1 hidden rounded border border-line px-1 font-mono text-[10px] md:inline',
   backdrop: 'absolute inset-0 bg-black/40',
   panel:
     'relative mx-auto mt-16 w-[min(32rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-line bg-popover text-popover-foreground shadow-2xl',
@@ -85,6 +85,7 @@ export type CommandMenuProps = {
 const noopSubscribe = () => () => {};
 
 export function CommandMenu({ skin, sections, socials, showMode = true }: CommandMenuProps) {
+  const t = useStrings();
   const s = { ...DEFAULT_SKIN, ...skin };
   // The main site's menu sits in the sticky header, which is its own layer under the page's rails, so it
   // goes to <body> to cover them. A themed menu stays put: its colours come from variables on its page.
@@ -169,10 +170,10 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
           setOpen(true);
         }}
         className={s.trigger}
-        aria-label="Open command menu"
+        aria-label={t.openCommandMenu}
       >
         <SearchIcon className="size-3.5" />
-        <span className="hidden sm:inline">Search…</span>
+        <span className="hidden sm:inline">{t.search}</span>
         <kbd className={s.kbd}>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
 
@@ -182,19 +183,19 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
               <button
                 type="button"
                 className={s.backdrop}
-                aria-label="Close command menu"
+                aria-label={t.closeCommandMenu}
                 onClick={() => setOpen(false)}
               />
-              <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Command menu" className={s.panel}>
-                <Command label="Command menu" className="flex flex-col outline-none">
+              <div ref={panelRef} role="dialog" aria-modal="true" aria-label={t.commandMenu} className={s.panel}>
+                <Command label={t.commandMenu} className="flex flex-col outline-none">
                   <div className={s.inputRow}>
                     <SearchIcon className="size-4 opacity-50" />
-                    <Command.Input autoFocus placeholder="Search pages, sections, links…" className={s.input} />
+                    <Command.Input autoFocus placeholder={t.searchPlaceholder} className={s.input} />
                   </div>
                   <Command.List className={s.list}>
-                    <Command.Empty className={s.empty}>No results found.</Command.Empty>
+                    <Command.Empty className={s.empty}>{t.noResults}</Command.Empty>
 
-                    <Command.Group heading="Pages" className={s.group}>
+                    <Command.Group heading={t.pages} className={s.group}>
                       {PAGE_LINKS.map((link) => (
                         <CommandItem
                           className={s.item}
@@ -202,15 +203,15 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                           onSelect={() => go(link.href, link.external)}
                         >
                           <link.icon className={iconClass} />
-                          <span>{link.title}</span>
+                          <span>{t.home}</span>
                           {link.shortcut ? (
-                            <span className="ml-auto font-mono text-xs text-muted-foreground">{link.shortcut}</span>
+                            <span className="ms-auto font-mono text-xs text-muted-foreground">{link.shortcut}</span>
                           ) : null}
                         </CommandItem>
                       ))}
                     </Command.Group>
 
-                    <Command.Group heading="On this site" className={s.group}>
+                    <Command.Group heading={t.onThisSite} className={s.group}>
                       {sections.map((link) => {
                         const Icon = SECTION_ICONS[link.kind] ?? HashIcon;
                         return (
@@ -222,7 +223,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                       })}
                     </Command.Group>
 
-                    <Command.Group heading="Social" className={s.group}>
+                    <Command.Group heading={t.social} className={s.group}>
                       {socials.map((item) => (
                         <CommandItem
                           className={s.item}
@@ -230,13 +231,13 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                           onSelect={() => go(item.href, item.kind !== 'email')}
                         >
                           <span className={iconClass}>↗</span>
-                          <span>{socialTitle(item.kind)}</span>
+                          <span>{socialLabel(t, item.kind)}</span>
                         </CommandItem>
                       ))}
                     </Command.Group>
 
                     {showMode ? (
-                      <Command.Group heading="Mode" className={s.group}>
+                      <Command.Group heading={t.mode} className={s.group}>
                         <CommandItem
                           className={s.item}
                           onSelect={() => {
@@ -245,7 +246,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                           }}
                         >
                           <SunMediumIcon className={iconClass} />
-                          <span>Light</span>
+                          <span>{t.light}</span>
                         </CommandItem>
                         <CommandItem
                           className={s.item}
@@ -255,14 +256,14 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                           }}
                         >
                           <MoonStarIcon className={iconClass} />
-                          <span>Dark</span>
+                          <span>{t.dark}</span>
                         </CommandItem>
                       </Command.Group>
                     ) : null}
                   </Command.List>
                   <div className={s.footer}>
-                    <span>Navigate</span>
-                    <span>Enter to select</span>
+                    <span>{t.navigate}</span>
+                    <span>{t.enterToSelect}</span>
                   </div>
                 </Command>
               </div>

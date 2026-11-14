@@ -4,6 +4,9 @@ import { useActiveTheme, VisitorThemes } from './classic/theme-switch';
 import { getTheme } from './index';
 import type { ShellProps } from './types';
 
+// The engine reaches the client-side strings provider through this entry point.
+export { StringsProvider } from './classic/strings';
+
 type ShellChrome = Pick<ShellProps, 'rails' | 'footer' | 'dock'>;
 /** One theme a visitor can see: its id and the chrome its defaults turn on. */
 export type VisitorLook = { id: ThemeId } & ShellChrome;

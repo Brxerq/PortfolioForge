@@ -1,4 +1,5 @@
 'use client';
+import { useStrings } from './strings';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from 'lucide-react';
 
@@ -26,6 +27,7 @@ export function Lightbox({
   open: LightboxOpen | null;
   onClose: () => void;
 }) {
+  const strings = useStrings();
   const dialog = useRef<HTMLDialogElement>(null);
   const [at, setAt] = useState(0);
   const from = useRef<HTMLElement | null>(null);
@@ -57,8 +59,10 @@ export function Lightbox({
       }}
       onKeyDown={(event) => {
         if (!many) return;
-        if (event.key === 'ArrowLeft') move(-1);
-        if (event.key === 'ArrowRight') move(1);
+        // Right to left, the next picture is to the left.
+        const back = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+        if (event.key === back) move(-1);
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') move(1);
       }}
     >
       {shot ? (
@@ -69,15 +73,20 @@ export function Lightbox({
             </p>
             {many ? (
               <>
-                <button type="button" className={control} aria-label="Previous picture" onClick={() => move(-1)}>
-                  <ChevronLeftIcon className="size-4" />
+                <button type="button" className={control} aria-label={strings.previousPicture} onClick={() => move(-1)}>
+                  <ChevronLeftIcon className="size-4 rtl:-scale-x-100" />
                 </button>
-                <button type="button" className={control} aria-label="Next picture" onClick={() => move(1)}>
-                  <ChevronRightIcon className="size-4" />
+                <button type="button" className={control} aria-label={strings.nextPicture} onClick={() => move(1)}>
+                  <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
                 </button>
               </>
             ) : null}
-            <button type="button" className={control} aria-label="Close" onClick={() => dialog.current?.close()}>
+            <button
+              type="button"
+              className={control}
+              aria-label={strings.close}
+              onClick={() => dialog.current?.close()}
+            >
               <XIcon className="size-4" />
             </button>
           </div>

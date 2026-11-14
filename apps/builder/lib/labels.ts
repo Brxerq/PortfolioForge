@@ -1,30 +1,13 @@
+import { messagesNow } from './i18n';
 import type { Json } from './json-schema';
 
-/** Builder labels for config keys. A key with no entry is turned into words: "showEmail" becomes "Show email". */
-const LABELS: Record<string, string> = {
-  href: 'Link',
-  // The section's own "Layout" picker sits above; this one arranges the pictures.
-  layout: 'Arrangement',
-  at: 'Place',
-  lat: 'Latitude',
-  lon: 'Longitude',
-  ctas: 'Buttons',
-  flipHeadlines: 'Rotating headlines',
-  timeZone: 'Time zone',
-  url: 'Web address',
-  ogImage: 'Social image',
-  id: 'ID',
-  seed: 'Pattern',
-  home: 'Your base',
-  open: 'Open at first',
-  side: 'Part-time',
-  current: 'Still here',
-  kind: 'Type',
-  meta: 'Subtitle',
-  page: 'Web page'
-};
+/**
+ * Builder labels for config keys, in the builder's language (`lib/i18n`, `labels`). A key with no entry is turned
+ * into words: "showEmail" becomes "Show email". The section's own "Layout" picker sits above `layout`, so that one
+ * is "Arrangement": it arranges the pictures.
+ */
 export const labelFor = (key: string) =>
-  LABELS[key] ??
+  messagesNow().labels[key] ??
   key.charAt(0).toUpperCase() +
     key
       .slice(1)
@@ -40,17 +23,18 @@ export function pathLabel(path: string) {
 export const LINK_KEYS = new Set(['href', 'link', 'page']);
 // Input formats must be visible before the user gets them wrong.
 export function hintFor(key: string, s: Json): string | undefined {
-  if (LINK_KEYS.has(key)) return 'https://…, mailto:…, tel:… or #section';
-  if (key === 'bio') return 'Use **bold**, *italic* and [link](https://…).';
-  if (key === 'timeZone') return 'Like Europe/Berlin';
-  if (key === 'url') return 'Your site address, like https://example.com. The social image needs it.';
-  if (key === 'language' && s.pattern) return 'Like en or en-GB';
-  if (key === 'seed') return 'Any number. Each one gives a different made-up pattern.';
-  if (key === 'where') return 'Like Remote or On site';
+  const h = messagesNow().hints;
+  if (LINK_KEYS.has(key)) return h.link;
+  if (key === 'bio') return h.bio;
+  if (key === 'timeZone') return h.timeZone;
+  if (key === 'url') return h.url;
+  if (key === 'language' && s.pattern) return h.language;
+  if (key === 'seed') return h.seed;
+  if (key === 'where') return h.where;
   if (!s.pattern) return undefined;
-  if (s.pattern.includes('|\\d{4}-\\d{2})')) return 'Like 2026-01-31 or 2026-01';
-  if (s.pattern.includes('\\d{4}-\\d{2}-\\d{2}')) return 'Like 2026-01-31';
-  if (s.pattern.includes('\\d{4}')) return 'Like 03.2024 or 2024';
-  if (s.pattern.startsWith('^[a-z')) return 'Lowercase letters, numbers and dashes';
+  if (s.pattern.includes('|\\d{4}-\\d{2})')) return h.dateOrMonth;
+  if (s.pattern.includes('\\d{4}-\\d{2}-\\d{2}')) return h.date;
+  if (s.pattern.includes('\\d{4}')) return h.year;
+  if (s.pattern.startsWith('^[a-z')) return h.slug;
   return undefined;
 }

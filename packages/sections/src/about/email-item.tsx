@@ -18,7 +18,7 @@ export function EmailItem({ email }: { email: string }) {
 
   return (
     <IntroItem className="!gap-0">
-      <IntroItemIcon className="mr-4">
+      <IntroItemIcon className="me-4">
         <MailIcon />
       </IntroItemIcon>
       <IntroItemContent>
@@ -28,7 +28,7 @@ export function EmailItem({ email }: { email: string }) {
         type="button"
         onClick={copy}
         aria-label="Copy email address"
-        className="relative ml-2 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color] duration-150 hover:bg-accent-muted hover:text-foreground [&_svg]:size-3.5"
+        className="relative ms-2 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color] duration-150 hover:bg-accent-muted hover:text-foreground [&_svg]:size-3.5"
       >
         {/* the hit area is larger than the icon */}
         <span aria-hidden className="absolute -inset-2" />

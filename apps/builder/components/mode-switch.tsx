@@ -1,18 +1,20 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { useT } from '../lib/i18n';
 import { BUILDER_MODE_KEY } from '../lib/mode';
 
 type Mode = 'system' | 'light' | 'dark';
-const MODES: [Mode, string, typeof Sun][] = [
-  ['system', 'Builder colours: match device', Monitor],
-  ['light', 'Builder colours: light', Sun],
-  ['dark', 'Builder colours: dark', Moon]
+const MODES: [Mode, typeof Sun][] = [
+  ['system', Monitor],
+  ['light', Sun],
+  ['dark', Moon]
 ];
 
 /** Light or dark for the builder itself. The page's own mode lives in Design. */
 export function ModeSwitch() {
   const [mode, setMode] = useState<Mode>('system');
+  const t = useT().modes;
   useEffect(() => {
     const m = document.documentElement.getAttribute('data-mode');
     if (m === 'light' || m === 'dark') setMode(m);
@@ -30,14 +32,14 @@ export function ModeSwitch() {
     }
   };
   return (
-    <div className="pf-bar-group" role="group" aria-label="Builder colours">
-      {MODES.map(([m, label, Icon]) => (
+    <div className="pf-bar-group" role="group" aria-label={t.group}>
+      {MODES.map(([m, Icon]) => (
         <button
           key={m}
           type="button"
           className="pf-icon-button"
-          aria-label={label}
-          title={label}
+          aria-label={t[m]}
+          title={t[m]}
           aria-pressed={mode === m}
           onClick={() => pick(m)}
         >

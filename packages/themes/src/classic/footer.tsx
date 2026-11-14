@@ -1,8 +1,10 @@
 import type { Profile } from '@portfolioforge/schema';
-import { socialIcon, socialTitle } from './social-icons';
+import { socialIcon } from './social-icons';
+import { socialLabel, useStrings } from './strings';
 import { cn } from './cn';
 
 const Footer = ({ className, name, socials }: { className?: string; name: string; socials: Profile['socials'] }) => {
+  const strings = useStrings();
   return (
     <footer className={cn('max-w-[100vw] overflow-x-clip px-2', className)}>
       <div
@@ -23,7 +25,7 @@ const Footer = ({ className, name, socials }: { className?: string; name: string
                 href={sc.href}
                 target={sc.kind === 'email' ? undefined : '_blank'}
                 rel={sc.kind === 'email' ? undefined : 'noopener noreferrer'}
-                aria-label={socialTitle(sc.kind)}
+                aria-label={socialLabel(strings, sc.kind)}
                 className="inline-flex size-10 items-center justify-center rounded-full text-lg text-muted-foreground no-underline hover:bg-muted hover:text-foreground"
               >
                 {socialIcon(sc.kind)}

@@ -51,7 +51,7 @@ export default function Classic({ content, ctx }: VariantProps<SkillsContent>) {
 
       <div className="relative [--badge-height:1.75rem] [--col-left-width:12rem]">
         <div
-          className="pointer-events-none absolute inset-y-0 left-[var(--col-left-width)] -z-[1] hidden w-px border-r border-dashed border-line sm:block"
+          className="pointer-events-none absolute inset-y-0 start-[var(--col-left-width)] -z-[1] hidden w-px border-e border-dashed border-line sm:block"
           aria-hidden
         />
 
@@ -67,8 +67,8 @@ export default function Classic({ content, ctx }: VariantProps<SkillsContent>) {
               data-pf-item={content.items.findIndex((item) => item.group === category)}
               className="grid items-start gap-y-2 border-b border-line py-4 last:border-none sm:grid-cols-[var(--col-left-width)_1fr]"
             >
-              <div id={categoryId} className="pl-4 text-sm leading-[var(--badge-height)]">
-                <span className="mr-1.5 font-mono text-muted-foreground select-none" aria-hidden>
+              <div id={categoryId} className="ps-4 text-sm leading-[var(--badge-height)]">
+                <span className="me-1.5 font-mono text-muted-foreground select-none" aria-hidden>
                   {(index + 1).toString().padStart(2, '0')}
                 </span>
                 {category}

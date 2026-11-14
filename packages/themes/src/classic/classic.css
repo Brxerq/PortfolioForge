@@ -466,7 +466,7 @@ a.nav-link:hover {
   font-size: 1.125em;
   line-height: 1.75;
   overflow-wrap: break-word;
-  text-align: left;
+  text-align: start;
 }
 
 @media (min-width: 48rem) {
@@ -518,7 +518,7 @@ a.nav-link:hover {
 .article ul,
 .article ol {
   margin-block: 1.25em 0;
-  padding-left: 1.25em;
+  padding-inline-start: 1.25em;
 }
 
 .article a {
@@ -534,8 +534,8 @@ a.nav-link:hover {
 
 .article blockquote {
   margin-block: 1.25em 0;
-  border-left: 2px solid var(--border);
-  padding-left: 1em;
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 1em;
   color: var(--muted-foreground);
 }
 
@@ -876,8 +876,8 @@ a.nav-link:hover {
 [data-classic] .site-frame [data-slot='panel-header']::before {
   content: counter(section, decimal-leading-zero) / '';
   order: 1;
-  margin-left: auto;
-  padding-left: 1rem;
+  margin-inline-start: auto;
+  padding-inline-start: 1rem;
   font-family: 'Cascadia Code', ui-monospace, monospace;
   font-size: 0.75rem;
   letter-spacing: 0.04em;
@@ -1325,7 +1325,7 @@ html[data-title='highlight'] [data-classic] [data-slot='panel-title'] {
 @keyframes pf-enter-slide {
   from {
     opacity: 0;
-    transform: translateX(-1.5rem);
+    transform: translateX(calc(-1.5rem * var(--pf-x, 1)));
   }
 }
 @keyframes pf-enter-zoom {

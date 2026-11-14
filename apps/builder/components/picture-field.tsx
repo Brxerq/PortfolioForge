@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { BUILTIN_GROUPS, BUILTINS, builtinSvg } from '@portfolioforge/engine';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
+import { fill, messagesNow, useT } from '../lib/i18n';
 import { forUpload, type Limits } from '../lib/image';
 import { uploadImage } from '../lib/site-api';
 import { useBuilder } from '../lib/store';
@@ -24,15 +25,10 @@ async function getLogo(domain: string): Promise<{ ok: true; found: Found } | { o
     const body = (await res.json()) as Found & { error?: string };
     if (res.ok) return { ok: true, found: body };
     const none = [404, 422, 502].includes(res.status);
-    return {
-      ok: false,
-      message: `${body.error ?? 'No logo found'}.${none ? ' Pick a built-in picture instead.' : ''}`
-    };
+    const t = messagesNow().picture;
+    return { ok: false, message: `${body.error ?? t.noLogo}.${none ? t.pickBuiltin : ''}` };
   } catch {
-    return {
-      ok: false,
-      message: 'The builder could not look for a logo. Run it on your own computer with pnpm dev:builder.'
-    };
+    return { ok: false, message: messagesNow().picture.logoOffline };
   }
 }
 
@@ -42,8 +38,9 @@ async function getLogo(domain: string): Promise<{ ok: true; found: Found } | { o
  */
 export function uploadName(meta: { alt: string; decorative: boolean } | undefined, field: string, id: string) {
   if (meta?.alt.trim()) return meta.alt;
-  if (meta?.decorative) return field ? `${field} (decorative)` : `Decorative picture (${id.slice(0, 6)})`;
-  return `Picture with no description (${id.slice(0, 6)})`;
+  const t = messagesNow().picture;
+  if (meta?.decorative) return field ? fill(t.decorativeIn, { field }) : fill(t.decorative, { id: id.slice(0, 6) });
+  return fill(t.noDescription, { id: id.slice(0, 6) });
 }
 
 /** Choose a built-in picture, reuse an upload, or upload a new one. An upload needs alt text or "Decorative". */
@@ -68,6 +65,8 @@ export function PictureField({
   onChange: (v: unknown) => void;
 }) {
   const [snap, store] = useBuilder();
+  const all = useT();
+  const t = all.picture;
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [fresh, setFresh] = useState('');
@@ -113,7 +112,7 @@ export function PictureField({
       if (!words) setFresh(id);
       return true;
     } catch (e) {
-      setProblem(e instanceof Error ? e.message : 'The picture could not be added');
+      setProblem(e instanceof Error ? e.message : t.notAdded);
       return false;
     } finally {
       setBusy(false);
@@ -163,7 +162,7 @@ export function PictureField({
           value={current}
           onChange={(e) => onChange(e.target.value ? { asset: e.target.value } : undefined)}
         >
-          {(!required || uploadsOnly) && <option value="">None</option>}
+          {(!required || uploadsOnly) && <option value="">{all.none}</option>}
           {(uploadsOnly ? [] : BUILTIN_GROUPS).map((group) => (
             <optgroup key={group.label} label={group.label}>
               {group.ids.map((id) => (
@@ -175,14 +174,14 @@ export function PictureField({
           ))}
           {uploads.map((id) => (
             <option key={id} value={id}>
-              Upload: {uploadName(assets[id], id === current ? label : '', id)}
+              {fill(t.upload, { name: uploadName(assets[id], id === current ? label : '', id) })}
             </option>
           ))}
         </select>
       </label>
       <div className="pf-upload">
         <label className="pf-button" htmlFor={fileId} aria-disabled={busy}>
-          {busy ? 'Adding…' : 'Upload a picture'}
+          {busy ? t.adding : t.uploadPicture}
         </label>
         <input
           id={fileId}
@@ -197,7 +196,7 @@ export function PictureField({
         />
       </div>
       {logo && (
-        <div className="pf-logo" role="group" aria-label={`${label} from a website`}>
+        <div className="pf-logo" role="group" aria-label={fill(t.fromSite, { label })}>
           {/* Enter in the domain runs Get logo; a <form> cannot be used here, the editor may sit in one. */}
           <div
             className="pf-logo-domain"
@@ -207,12 +206,7 @@ export function PictureField({
               void look();
             }}
           >
-            <TextField
-              label="Domain"
-              hint="A domain, like example.com. Get logo connects only to that site."
-              value={domain}
-              onChange={setDomain}
-            />
+            <TextField label={t.domain} hint={t.domainHint} value={domain} onChange={setDomain} />
           </div>
           <button
             ref={getButton}
@@ -221,23 +215,18 @@ export function PictureField({
             disabled={looking || !domain.trim()}
             onClick={() => void look()}
           >
-            {looking ? 'Looking…' : 'Get logo'}
+            {looking ? t.looking : t.getLogo}
           </button>
           {found && (
             <div className="pf-picture-meta">
               <img
                 src={`data:${found.type};base64,${found.data}`}
-                alt="The logo found"
+                alt={t.logoFound}
                 width={64}
                 height={Math.max(1, Math.round((64 * found.height) / found.width))}
               />
-              <TextField
-                label="Logo alt text"
-                hint="Say what the logo shows. Needed before you can use it, unless it is decorative."
-                value={logoAlt}
-                onChange={setLogoAlt}
-              />
-              <CheckField label="Decorative logo" checked={logoDecorative} onChange={setLogoDecorative} />
+              <TextField label={t.logoAlt} hint={t.logoAltHint} value={logoAlt} onChange={setLogoAlt} />
+              <CheckField label={t.decorativeLogo} checked={logoDecorative} onChange={setLogoDecorative} />
               <div className="pf-logo-actions">
                 <button
                   type="button"
@@ -245,10 +234,10 @@ export function PictureField({
                   disabled={!logoReady || busy}
                   onClick={() => void acceptLogo()}
                 >
-                  {busy ? 'Adding…' : 'Use this logo'}
+                  {busy ? t.adding : t.useLogo}
                 </button>
                 <button type="button" className="pf-button" onClick={closeFound}>
-                  Discard
+                  {t.discard}
                 </button>
               </div>
             </div>
@@ -264,10 +253,10 @@ export function PictureField({
           <button
             type="button"
             className="pf-button"
-            aria-label={`Download SVG: ${words(builtin)}`}
+            aria-label={fill(all.design.downloadSvgOf, { name: words(builtin) })}
             onClick={() => downloadSvg(builtin, builtinSvg(builtin, colorsNow(snap.history.config), words(builtin)))}
           >
-            Download SVG
+            {all.design.downloadSvg}
           </button>
         </div>
       )}
@@ -287,15 +276,15 @@ export function PictureField({
           {/* A decorative picture is skipped by screen readers: it needs no words. */}
           {!meta.decorative && (
             <TextField
-              label="Alt text"
-              hint="Say what the picture shows."
+              label={t.alt}
+              hint={t.altHint}
               value={meta.alt}
               error={altError}
               onChange={(alt) => patch('alt', { alt })}
             />
           )}
           <CheckField
-            label="Decorative"
+            label={t.decorativeBox}
             checked={meta.decorative === true}
             onChange={(decorative) => patch('decorative', { decorative })}
           />

@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { themes, type Theme } from '@portfolioforge/themes';
+import { fill, useT } from '../lib/i18n';
 import type { FromPreview, ToPreview } from '../lib/messages';
 import { switchTheme } from '../lib/presets';
 import './theme-cards.css';
@@ -31,6 +32,7 @@ function cardConfig(config: PortfolioConfig, theme: Theme): PortfolioConfig {
 /** A small live page of the person's own content in another theme. It is a picture only: no focus, no clicks. */
 function Thumb({ config, theme }: { config: PortfolioConfig; theme: Theme }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const t = useT().themes;
   // Only what the card draws: an edit further down the page sends nothing.
   const json = JSON.stringify(cardConfig(config, theme));
   const latest = useRef(json);
@@ -73,7 +75,7 @@ function Thumb({ config, theme }: { config: PortfolioConfig; theme: Theme }) {
       <iframe
         ref={frame}
         src="/preview"
-        title={`${theme.label}: small preview`}
+        title={fill(t.smallPreview, { theme: theme.label })}
         tabIndex={-1}
         style={{ width: FRAME_WIDTH, height: FRAME_WIDTH * 0.75, transform: `scale(${scale})` }}
       />
@@ -89,6 +91,7 @@ const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -
  */
 export function ThemeCards({ config, onPick }: { config: PortfolioConfig; onPick: (theme: Theme) => void }) {
   const id = useId();
+  const m = useT().themes;
   const list = Object.values(themes);
   const checked = Math.max(
     0,
@@ -122,7 +125,7 @@ export function ThemeCards({ config, onPick }: { config: PortfolioConfig; onPick
   return (
     <div className="pf-field">
       <span id={id} className="pf-label">
-        Theme
+        {m.label}
       </span>
       <div
         ref={group}
@@ -151,7 +154,7 @@ export function ThemeCards({ config, onPick }: { config: PortfolioConfig; onPick
             onClick={() => onPick(t)}
           >
             {i === checked ? (
-              <span className="pf-theme-thumb pf-theme-current">Shown in the preview</span>
+              <span className="pf-theme-thumb pf-theme-current">{m.shown}</span>
             ) : seen ? (
               <Thumb config={config} theme={t} />
             ) : (

@@ -6,7 +6,7 @@
 
 .dock {
   position: fixed;
-  right: 24px;
+  inset-inline-end: 24px;
   bottom: 24px;
   /* Above the home page's guide rails (z-index 51), which can reach this corner. */
   z-index: 52;
@@ -50,7 +50,7 @@
 .lamp {
   width: 7px;
   height: 7px;
-  margin-right: 6px;
+  margin-inline-end: 6px;
   border-radius: 50%;
   background: var(--sb-lit);
   box-shadow: 0 0 8px var(--sb-lit);
@@ -152,7 +152,7 @@
 }
 
 .live {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;

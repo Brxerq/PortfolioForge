@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { focusEditorHeading } from '../lib/focus';
+import { fill, useT } from '../lib/i18n';
 import { WIZARD_STEPS } from './slots/wizard-steps';
 import type { SlotProps } from './slots/types';
 import './wizard.css';
@@ -13,6 +14,7 @@ import './wizard.css';
 export function Wizard(props: SlotProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [at, setAt] = useState(0);
+  const t = useT().wizard;
   useEffect(() => dialog.current?.showModal(), []);
   // Each new step's title takes focus, so it is read out and Back or Next going away loses nothing.
   // The first step keeps the dialog's own first focus.
@@ -41,12 +43,10 @@ export function Wizard(props: SlotProps) {
         }}
       >
         <h2 id="pf-wizard-title" ref={title} tabIndex={-1}>
-          {step.title}
+          {(t.steps as Record<string, string>)[step.id] ?? step.title}
         </h2>
         {WIZARD_STEPS.length > 1 && (
-          <p className="pf-field-hint">
-            Step {at + 1} of {WIZARD_STEPS.length}
-          </p>
+          <p className="pf-field-hint">{fill(t.step, { at: at + 1, count: WIZARD_STEPS.length })}</p>
         )}
         <step.Component
           key={step.id}
@@ -60,14 +60,14 @@ export function Wizard(props: SlotProps) {
         <div className="pf-actions">
           {at > 0 && (
             <button type="button" className="pf-button" onClick={() => setAt(at - 1)}>
-              Back
+              {t.back}
             </button>
           )}
           <button type="submit" className="pf-button" data-primary="">
-            {last ? 'Start' : 'Next'}
+            {last ? t.start : t.next}
           </button>
           <button type="button" className="pf-button" onClick={next}>
-            Skip
+            {t.skip}
           </button>
         </div>
       </form>

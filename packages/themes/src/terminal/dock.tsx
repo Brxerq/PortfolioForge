@@ -1,4 +1,5 @@
 'use client';
+import { useStrings } from '../classic/strings';
 import { apply, paletteOption, useActivePalette } from '../classic/palette-switch';
 
 /**
@@ -7,9 +8,10 @@ import { apply, paletteOption, useActivePalette } from '../classic/palette-switc
  */
 export function TerminalDock({ options }: { options: ReturnType<typeof paletteOption>[] }) {
   const active = useActivePalette();
+  const strings = useStrings();
   if (active === 'custom') return null;
   return (
-    <nav className="term-dock" aria-label="Colours">
+    <nav className="term-dock" aria-label={strings.colours}>
       <p className="term-dock-bar" aria-hidden>
         ~/colors
       </p>
@@ -19,7 +21,7 @@ export function TerminalDock({ options }: { options: ReturnType<typeof paletteOp
           return (
             <li key={o.id}>
               <button type="button" aria-pressed={on} onClick={() => apply(o.id)}>
-                <span aria-hidden>{on ? '▸' : ' '}</span> colors use {o.id}
+                <span aria-hidden>{on ? '▸' : ' '}</span> {strings.colorsUse.replace('{id}', o.id)}
               </button>
             </li>
           );

@@ -44,7 +44,7 @@ html[data-theme='terminal'] [data-terminal] .term-cursor {
   display: inline-block;
   width: 0.5em;
   height: 0.9em;
-  margin-left: 0.25em;
+  margin-inline-start: 0.25em;
   vertical-align: -0.1em;
   background: var(--link-color);
 }
@@ -110,7 +110,7 @@ html[data-theme='terminal'] .term-scroll::-webkit-scrollbar {
 /* The corner dock, on wide screens with a mouse. */
 html[data-theme='terminal'] .term-dock {
   position: fixed;
-  right: 1.5rem;
+  inset-inline-end: 1.5rem;
   bottom: 1.5rem;
   z-index: 52;
   display: none;
@@ -138,7 +138,7 @@ html[data-theme='terminal'] .term-dock button {
   display: block;
   width: 100%;
   padding: 0.2rem 0.5rem;
-  text-align: left;
+  text-align: start;
   color: var(--muted-foreground);
   white-space: pre;
 }
@@ -208,7 +208,7 @@ html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='hero'] h1::af
   display: inline-block;
   width: 0.55em;
   height: 0.85em;
-  margin-left: 0.15em;
+  margin-inline-start: 0.15em;
   vertical-align: -0.05em;
   background: var(--link-color);
 }
@@ -300,4 +300,9 @@ html[data-theme='terminal'] [data-terminal] .pf-section[data-kind='socials'] a.r
 html[data-theme='terminal'] [data-terminal] ::selection {
   background: color-mix(in oklab, var(--link-color) 30%, transparent);
   color: var(--foreground);
+}
+
+/* Right to left (site.language ur, ar): the prompts are commands, read left to right as typed ("$ cat …"). */
+html[data-theme='terminal'][dir='rtl'] [data-terminal] :is(.term-prompt, [data-slot='panel-title'], h1) {
+  unicode-bidi: plaintext;
 }
