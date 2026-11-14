@@ -1,14 +1,14 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { CertificatesContent } from '../../certificates/schema';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
-import { kindName, NewTab, outside } from './tier2-kit';
+import { NewTab, outside } from './tier2-kit';
 
 /** A ruled credentials table: name, issuer, date and a verify link. Logos are left out. Rows stack on a phone. */
 export default function PaperCertificates({ content, ctx }: VariantProps<CertificatesContent>) {
   const w = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title={kindName(ctx, 'certificates')} />
+      <PaperHeading ctx={ctx} kind="certificates" />
       {content.items.length ? (
         <div className="pp-label p2-ledger-head" aria-hidden>
           <span>{w.certsName}</span>

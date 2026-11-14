@@ -2,7 +2,6 @@ import type { VariantProps } from '@portfolioforge/engine';
 import type { ClientsContent } from '../../clients/schema';
 import { fill } from '../../fill';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
-import { kindName } from './tier2-kit';
 
 // Equirectangular: one map unit per degree, 360 wide and 180 high, north up.
 const x = (lon: number) => lon + 180;
@@ -19,7 +18,7 @@ export default function PaperClients({ content, ctx }: VariantProps<ClientsConte
   const w = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title={kindName(ctx, 'clients')} />
+      <PaperHeading ctx={ctx} kind="clients" />
       <div className="pp-spread p2-atlas">
         <figure className="pp-plate">
           {/* A map reads west to east, left to right, in every language. */}

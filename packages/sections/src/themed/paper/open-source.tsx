@@ -1,7 +1,7 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { OpenSourceContent } from '../../open-source/schema';
 import { PaperHeading, PaperPanel, paperWords, RunIn } from './kit';
-import { Arrow, kindName, NewTab, outside } from './tier2-kit';
+import { Arrow, NewTab, outside } from './tier2-kit';
 
 /** "owner/name" from a repository link. A link that is not a web address shows as it is. */
 const repoPath = (href: string) => (URL.canParse(href) ? new URL(href).pathname.replace(/^\/|\/$/g, '') : '') || href;
@@ -11,7 +11,7 @@ export default function PaperOpenSource({ content, ctx }: VariantProps<OpenSourc
   const w = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title={kindName(ctx, 'open-source')} />
+      <PaperHeading ctx={ctx} kind="open-source" />
       <ul className="p2-classifieds">
         {content.items.map((repo, i) => (
           <li key={i} data-pf-item={i} className="p2-ad">

@@ -13,7 +13,7 @@ export default function PaperCustom({ content, ctx }: VariantProps<CustomContent
     .filter(Boolean);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title={title} />
+      <PaperHeading ctx={ctx} kind="custom" />
       <article className="p2-article">
         {content.image ? (
           <figure className="pp-plate p2-plate">

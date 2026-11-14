@@ -1,14 +1,14 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ServicesContent } from '../../services/schema';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
-import { Arrow, kindName, NewTab, outside } from './tier2-kit';
+import { Arrow, NewTab, outside } from './tier2-kit';
 
 /** A price list: title in small caps, a dotted leader, the price on the end side; the description under it. */
 export default function PaperServices({ content, ctx }: VariantProps<ServicesContent>) {
   const w = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title={kindName(ctx, 'services')} />
+      <PaperHeading ctx={ctx} kind="services" />
       <ul className="p2-rates">
         {content.items.map((s, i) => (
           <li key={i} data-pf-item={i} className="p2-rate">

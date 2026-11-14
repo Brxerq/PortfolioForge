@@ -11,7 +11,7 @@ export default function PaperGallery({ content, ctx }: VariantProps<GalleryConte
   const w = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title={kindName(ctx, 'gallery')} />
+      <PaperHeading ctx={ctx} kind="gallery" />
       <GalleryPlates
         title={ctx.title ?? kindName(ctx, 'gallery')}
         layout={content.layout}

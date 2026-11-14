@@ -1,7 +1,7 @@
 import { Picture, type SectionContext, type VariantProps } from '@portfolioforge/engine';
 import type { WritingContent } from '../../writing/schema';
 import { PaperHeading, PaperPanel, RunIn } from './kit';
-import { kindName, NewTab, outside } from './tier2-kit';
+import { NewTab, outside } from './tier2-kit';
 
 type Post = WritingContent['items'][number];
 
@@ -30,7 +30,7 @@ export default function PaperWriting({ content, ctx }: VariantProps<WritingConte
     .sort((a, b) => b.post.date.localeCompare(a.post.date));
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} title={kindName(ctx, 'writing')} />
+      <PaperHeading ctx={ctx} kind="writing" />
       {lead ? (
         <article data-pf-item={lead.index} className="p2-lead">
           <h3 className="p2-lead-title">

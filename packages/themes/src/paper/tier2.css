@@ -265,8 +265,13 @@ html[data-theme='paper'] [data-paper] .p2-links {
 /* Activity: the almanac, one small calendar per month (3, 4 or 6 a row). */
 html[data-theme='paper'] [data-paper] .p2-months {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 0.75rem;
+}
+@media (min-width: 30rem) {
+  html[data-theme='paper'] [data-paper] .p2-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (min-width: 40rem) {
   html[data-theme='paper'] [data-paper] .p2-months {
@@ -280,6 +285,7 @@ html[data-theme='paper'] [data-paper] .p2-months {
 }
 html[data-theme='paper'] [data-paper] .p2-month {
   display: grid;
+  min-width: 0;
   gap: 0.25rem;
   align-content: start;
   padding-block-start: 0.25rem;
@@ -287,8 +293,9 @@ html[data-theme='paper'] [data-paper] .p2-month {
 }
 html[data-theme='paper'] [data-paper] .p2-dots {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
+  max-inline-size: 12rem;
 }
 html[data-theme='paper'] [data-paper] .p2-dots > :first-child {
   grid-column-start: calc(var(--lead) + 1);

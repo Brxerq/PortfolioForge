@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import { Page, visitorConfig } from '@portfolioforge/engine';
+import { Page, stringsFor, visitorConfig } from '@portfolioforge/engine';
 import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
@@ -51,6 +51,12 @@ describe('Paper Tier 2 layouts', () => {
   it.each(KINDS)('%s draws right to left in Arabic, with its own words', (kind) => {
     const html = page(kind, 'ar');
     expect(html).toContain('<section id="x"');
+    // The heading is the kind's Arabic name, and every item of the content is drawn.
+    expect(html).toMatch(new RegExp(`>${stringsFor('ar').sections[kind]}</(a|h2)>`));
+    const items = (demoContent(kind) as { items?: unknown[]; places?: unknown[] }).items;
+    const places = (demoContent(kind) as { places?: unknown[] }).places;
+    const count = kind === 'showcase' ? Math.min(3, items!.length) : (items ?? places ?? []).length;
+    expect(new Set(html.match(/data-pf-item="\d+"/g) ?? []).size).toBe(count);
     // Physical left and right never set the layout: the CSS uses logical properties.
     expect(html).not.toMatch(/class="[^"]*\b(ml|mr|pl|pr|left|right)-/);
   });
