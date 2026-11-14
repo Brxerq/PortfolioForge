@@ -16,7 +16,7 @@ Integration branch `run/all-in-one` (not pushed, not merged into `main`). Plan: 
 | 1    | Base                                   | `run/base`     | merged      | none            |
 | 2    | 1 Connect and models                   | `run/connect`  | working     | build           |
 | 2    | 2 Midnight                             | `run/midnight` | merged      | none            |
-| 2    | 3 Company logos                        | `run/logos`    | working     | build           |
+| 2    | 3 Company logos                        | `run/logos`    | merged      | none            |
 | 2    | 4 SEO kit                              | `run/seo-kit`  | merged      | none            |
 | 2    | 5 Score, local part                    | `run/score`    | merged      | none            |
 | 3    | 6 CV import and start flow             | `run/cv`       | not started | wait for Wave 2 |
@@ -73,7 +73,7 @@ check:demo-data skipped (no deny-list in the worktree); `pnpm format:check` fail
 - [x] Motion "None": a realtime game shows "Motion is off" but still shows the Sound button. Owner: base.
 - [ ] Preview iframe has no loading or failed state; empty section list has no empty state; Save disabled with
       issues does not point to the field (`components/builder.tsx:582`, `:380`, `:249`). Owner: polish.
-- [ ] Uploads without alt show the hash name in the picker (`components/picture-field.tsx:98`). Owner: logos.
+- [x] Uploads without alt show the hash name in the picker (`components/picture-field.tsx:98`). Owner: logos.
 - [x] Body read before the size check in three routes; `writeFile` outside the try leaves a `.tmp` file
       (`lib/site-files.ts:38`). Owner: base.
 - [x] Dead code: `components/profile-form.tsx` has no importer. Design form option lists copied from the schema
