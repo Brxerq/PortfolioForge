@@ -35,5 +35,10 @@ export async function showPane(page: Page, isMobile: boolean, name: 'Sections' |
 }
 
 /** A line for an AI instruction or CV text that tells the fake provider what to reply. */
-export const fakeSays = (rule: { reply?: unknown; wait?: number; error?: string; status?: number }) =>
-  `FAKE ${JSON.stringify(rule)}`;
+export const fakeSays = (rule: {
+  reply?: unknown;
+  section?: unknown;
+  wait?: number;
+  error?: string;
+  status?: number;
+}) => `FAKE ${JSON.stringify(rule)}`;

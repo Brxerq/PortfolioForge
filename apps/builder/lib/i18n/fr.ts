@@ -555,8 +555,10 @@ export const fr: Messages = {
     was: 'avant ',
     now: 'maintenant ',
     removed: 'supprimé',
+    replaceWith: 'Remplacer {from} par {to}',
+    addAfter: 'Ajouter {to} après {from}',
     nothing:
-      "L'IA n'a rien changé. Elle peut changer le texte, les choix et la mise en page de cette partie, mais pas créer une nouvelle mise en page ni un nouveau graphique.",
+      "L'IA n'a rien changé. Elle peut changer le texte, les choix et la mise en page de cette partie, ou mettre à sa place une section d'un autre type, mais pas créer un nouveau type de section, de mise en page ni de graphique.",
     acceptWrites: 'Accepter écrit {ticked} modifications sur {count} : celles cochées.',
     acceptWritesOne: 'Accepter écrit {ticked} modification sur {count} : celle cochée.',
     accept: 'Accepter',

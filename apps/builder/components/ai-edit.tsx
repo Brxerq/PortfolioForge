@@ -5,7 +5,16 @@ import type { PortfolioConfig } from '@portfolioforge/schema';
 import { FieldGroup, TextField } from '@portfolioforge/ui';
 import { useSeconds } from '../lib/ai/client';
 import { consent } from '../lib/ai/consent';
-import { CHANGED, propose, rebase, stillThere, withTicks, type Proposal } from '../lib/ai/propose';
+import {
+  CHANGED,
+  propose,
+  proposeSection,
+  rebase,
+  sectionValue,
+  stillThere,
+  withTicks,
+  type Proposal
+} from '../lib/ai/propose';
 import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
 import { INSTRUCTION_MAX } from '../lib/ai/types';
 import { fill, messagesNow, useT, type Messages } from '../lib/i18n';
@@ -33,9 +42,20 @@ function pageSummary(before: PortfolioConfig, after: PortfolioConfig, t: Message
 /**
  * "Edit with AI": sends one scope's content (a section, the profile, the site settings, the look or the
  * list of sections) and the instruction, shows what would change, and applies it on Accept, so Undo takes it back.
- * `target.part` is the design part the person picked in the preview; it goes along as a hint.
+ * `target.part` is the design part the person picked in the preview; it goes along as a hint. `onAdded` gets the id
+ * of a section an accepted proposal put in instead of this one or below it.
  */
-export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target?: Target; onClose?: () => void }) {
+export function AiEdit({
+  scope,
+  target = {},
+  onClose,
+  onAdded
+}: {
+  scope: ScopeId;
+  target?: Target;
+  onClose?: () => void;
+  onAdded?: (id: string) => void;
+}) {
   const t = useT().ai;
   const [snap] = useBuilder();
   const [instruction, setInstruction] = useState('');
@@ -96,12 +116,19 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
     const at = proposal.scope?.target ?? target;
     const ticked = stillThere(proposal, config) ? withTicks(proposal, config, skipped) : null;
     if (!ticked?.ok) return setError(ticked?.message ?? CHANGED);
-    const previous = scopes[scope].read(ticked.proposal.proposed, at);
+    // A section of another kind is revised as that kind: its own value goes back, not this section's.
+    const added = proposal.newSection;
+    const previous = added
+      ? sectionValue(ticked.proposal.proposed, added.id)
+      : scopes[scope].read(ticked.proposal.proposed, at);
     setRevising(true);
     setFixing(false);
     const onRetry = () => setFixing(true);
+    const followUp = { previous, feedback };
     const next = await run((ask, signal) =>
-      propose({ config, scope, target: at, instruction, followUp: { previous, feedback }, ask, signal, onRetry })
+      added
+        ? proposeSection({ config, ...added, instruction, followUp, ask, signal, onRetry })
+        : propose({ config, scope, target: at, instruction, followUp, ask, signal, onRetry })
     );
     setRevising(false);
     setFixing(false);
@@ -155,6 +182,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
             // With a box to close, its Edit with AI button takes focus; without one, the emptied field.
             if (onClose) onClose();
             else sendButton.current?.closest('fieldset')?.querySelector('textarea')?.focus();
+            if (proposal.newSection) onAdded?.(proposal.newSection.id);
           }}
         />
       )}
@@ -203,12 +231,14 @@ export function AskAi({
   scope,
   target,
   open,
-  onOpen
+  onOpen,
+  onAdded
 }: {
   scope: ScopeId;
   target?: Target;
   open: boolean;
   onOpen: (open: boolean) => void;
+  onAdded?: (id: string) => void;
 }) {
   const t = useT().ai;
   const id = useId();
@@ -242,6 +272,7 @@ export function AskAi({
           <AiEdit
             scope={scope}
             target={target}
+            onAdded={onAdded}
             onClose={() => {
               onOpen(false);
               setApplied(true);

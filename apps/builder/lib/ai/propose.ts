@@ -2,14 +2,15 @@ import type { z } from 'zod';
 import type { Issue, PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { check } from '../check';
+import { addSection, moveSection, removeSection, updateSection } from '../history';
 import { toJson } from '../json-schema';
 import { changeKey, changes, keep } from './diff';
 import { dropNulls } from './schema';
 import { scopes, type Scope, type ScopeId, type Target } from './scopes';
 import { fieldList, pictureChoices } from './fields';
-import { listKey } from './scopes/section';
+import { listKey, withLayout, type NewSection } from './scopes/section';
 import type { Skill } from './skills/types';
-import { fence, INSTRUCTION_MAX, RULES, type Ask } from './types';
+import { fence, INSTRUCTION_MAX, NEW_SECTION, RULES, type Ask } from './types';
 
 // The one path every AI change takes: ask, check the reply, show it as a proposal, and on Accept put it
 // into the config as it is then, in one step.
@@ -22,6 +23,11 @@ export type Proposal = {
   base: PortfolioConfig;
   proposed: PortfolioConfig;
   scope?: { id: ScopeId; target: Target };
+  /**
+   * A section of another kind, from one section's Edit with AI: `id` is the new section, `from` the section it
+   * replaces or goes below. It has no `scope`, so Accept merges the whole config and the old section's place is kept.
+   */
+  newSection?: NewSection & { id: string; from: string };
 };
 export type Proposed = { ok: true; proposal: Proposal } | { ok: false; message: string; cancelled?: boolean };
 
@@ -176,17 +182,10 @@ export async function propose(input: {
   const json = toJson(schema);
   const part = target.part ? `\n\nThe person clicked this part of it: ${target.part}.` : '';
   const choices = pictureChoices(json, config);
-  const follow = input.followUp
-    ? `
-
-Your last proposal:
-${fence('content', JSON.stringify(input.followUp.previous))}
-
-The person's feedback on it:
-${feedback}
-Return the whole value again: your last proposal with the feedback applied.`
-    : '';
-  return proposeValue({
+  const follow = followText(input.followUp);
+  // An ask for a section of another kind is not written: that section is filled in a second request.
+  let asked: NewSection | undefined;
+  const r = await proposeValue({
     config,
     schema,
     system: `You edit ${scope.label} of a person's portfolio page.
@@ -207,12 +206,152 @@ ${fence('content', JSON.stringify(scope.read(config, target)))}
 
 Instruction:
 ${instruction}${part}${follow}`,
-    apply: (c, value) => scope.write(c, target, value),
+    apply: (c, value) => {
+      const want = isObject(value) ? (value.newSection as NewSection | undefined) : undefined;
+      const kind = c.sections.find((s) => s.id === target.sectionId)?.kind;
+      // The same kind in its own place is an edit: only another kind, or a new section below, goes on.
+      asked = want && !(want.where === 'replace' && want.kind === kind) ? want : undefined;
+      return asked ? c : scope.write(c, target, value);
+    },
     ask: input.ask,
     signal: input.signal,
     onRetry: input.onRetry,
     scope: { id: input.scope, target }
   });
+  if (r.ok && asked)
+    return proposeSection({ ...input, ...asked, instruction, from: target.sectionId ?? '', followUp: undefined });
+  if (!r.ok || input.scope !== 'page') return r;
+  return fillNew(r.proposal, feedback ? `${instruction}\n\n${feedback}` : instruction, input);
+}
+
+const followText = (followUp?: { previous: unknown; feedback: string }) =>
+  followUp
+    ? `
+
+Your last proposal:
+${fence('content', JSON.stringify(followUp.previous ?? null))}
+
+The person's feedback on it:
+${followUp.feedback.trim()}
+Return the whole value again: your last proposal with the feedback applied.`
+    : '';
+
+type Asking = { ask: Ask; signal?: AbortSignal; onRetry?: () => void };
+
+/** A section as a new section's request has it: its content with its layout and title beside it. */
+export function sectionValue(config: PortfolioConfig, id: string): Record<string, unknown> | undefined {
+  const s = config.sections.find((x) => x.id === id);
+  return s && { ...(s.content as object), sectionLayout: s.variant, sectionTitle: s.title ?? '' };
+}
+
+/**
+ * Fills the section `id` of `config` (just put in, with its kind's sample content) from the instruction, checked
+ * with its kind's schema. `from` is the section it replaces or goes below, sent to read. The proposal is against
+ * `base`, the config without the new section.
+ */
+async function fill(
+  input: Asking & {
+    base: PortfolioConfig;
+    config: PortfolioConfig;
+    id: string;
+    from?: PortfolioConfig['sections'][number];
+    where?: NewSection['where'];
+    instruction: string;
+    followUp?: { previous: unknown; feedback: string };
+  }
+): Promise<Proposed> {
+  const { config, id, from, where } = input;
+  const s = config.sections.find((x) => x.id === id)!;
+  const def = registry[s.kind as keyof typeof registry]!;
+  const schema = withLayout(def);
+  const choices = pictureChoices(toJson(schema), config);
+  // Titles are the person's text, so the old section goes in fenced, like the value.
+  const near = from && { kind: from.kind, ...(from.title && { title: from.title }), content: from.content };
+  const place = !near
+    ? ''
+    : where === 'replace'
+      ? ' It takes the place of the section you get to read.'
+      : ' It goes below the section you get to read.';
+  const r = await proposeValue({
+    config,
+    schema,
+    system: `${NEW_SECTION} of a person's portfolio page: a ${def.kind} section (${def.label}).${place}
+${def.aiGuide ? `What ${def.label} is for: ${def.aiGuide}` : ''}
+You get its fields with their limits and allowed values, read-only context about the person and the page, its sample content as JSON and the person's instruction. Return the whole value of the new section.
+Fill it from the instruction${near ? ' and from the section you get to read, where they fit' : ''}. For anything they do not give, keep the sample text as it is: the person fills it in later. Never make up names, companies, numbers, dates or links. sectionTitle is a short title the instruction asks for (for example "Sponsors"), or empty for the default title.
+${RULES}`,
+    user: `${choices ? `${choices}\n\n` : ''}Context (read-only):
+${fence('content', JSON.stringify(context(config, 'section')))}
+${
+  near
+    ? `
+The section it ${where === 'replace' ? 'replaces' : 'goes below'} (read-only):
+${fence('content', JSON.stringify(near))}
+`
+    : ''
+}
+Sample content:
+${fence('content', JSON.stringify(sectionValue(config, id)))}
+
+Instruction:
+${input.instruction}${followText(input.followUp)}`,
+    apply: (c, value) => {
+      const { sectionLayout, sectionTitle, ...content } = value as Record<string, unknown> & {
+        sectionLayout?: string;
+        sectionTitle?: string;
+      };
+      return updateSection(c, id, { content, variant: sectionLayout ?? s.variant, title: sectionTitle || undefined });
+    },
+    ask: input.ask,
+    signal: input.signal,
+    onRetry: input.onRetry
+  });
+  return r.ok ? { ok: true, proposal: { base: input.base, proposed: r.proposal.proposed } } : r;
+}
+
+/**
+ * A section of another kind in the place of the section `from` (`where: 'replace'`, under a new id), or a new
+ * section below it (`'after'`), filled from the instruction with that kind's schema. With `followUp`, its last
+ * proposal and the person's feedback go along.
+ */
+export async function proposeSection(
+  input: Asking &
+    NewSection & {
+      config: PortfolioConfig;
+      from: string;
+      instruction: string;
+      followUp?: { previous: unknown; feedback: string };
+    }
+): Promise<Proposed> {
+  const { config, kind, where } = input;
+  const at = config.sections.findIndex((s) => s.id === input.from);
+  const def = registry[kind as keyof typeof registry];
+  if (at < 0 || !def) return fail('This part is no longer on the page.');
+  const old = config.sections[at]!;
+  const added = addSection(config, { kind: def.kind, variant: Object.keys(def.variants)[0]!, content: def.defaults });
+  let placed = moveSection(added.config, added.id, at + 1 - config.sections.length);
+  if (where === 'replace') placed = updateSection(removeSection(placed, old.id), added.id, { enabled: old.enabled });
+  const r = await fill({ ...input, base: config, config: placed, id: added.id, from: old });
+  return r.ok ? { ok: true, proposal: { ...r.proposal, newSection: { kind, where, id: added.id, from: old.id } } } : r;
+}
+
+/**
+ * The page's new sections, each filled from the instruction in its own request, so they start with the person's
+ * words where they gave some. Without a new section the proposal is as it was. With one it has no `scope`: the
+ * page scope writes sample content for a new section, so Accept merges the whole config instead.
+ */
+// shortcut: one request per new section, one after the other; send them together if many new sections are common.
+async function fillNew(p: Proposal, instruction: string, asking: Asking): Promise<Proposed> {
+  const old = new Set(p.base.sections.map((s) => s.id));
+  const fresh = p.proposed.sections.filter((s) => !old.has(s.id)).map((s) => s.id);
+  if (!fresh.length) return { ok: true, proposal: p };
+  let proposed = p.proposed;
+  for (const id of fresh) {
+    const r = await fill({ ...asking, base: p.base, config: proposed, id, instruction });
+    if (!r.ok) return r;
+    proposed = r.proposal.proposed;
+  }
+  return { ok: true, proposal: { base: p.base, proposed } };
 }
 
 /** Runs a skill and turns what it returns into a proposal. A skill may change its own scope only. */

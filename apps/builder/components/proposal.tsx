@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState, type RefObject } from 'react';
+import { registry } from '@portfolioforge/sections';
 import { changeKey, changes } from '../lib/ai/diff';
 import { accept, rebase, withTicks, type Proposal } from '../lib/ai/propose';
 import { fill, useLang, useT } from '../lib/i18n';
@@ -57,12 +58,41 @@ export function ProposalView({
     if (r.ok) onDone(true);
     else setFailed(r.message);
   };
+  // A section of another kind: what it replaces or follows, then its content in full, without ticks.
+  const added = proposal.newSection;
+  const fresh = added && merged.ok ? merged.config.sections.find((s) => s.id === added.id) : undefined;
+  const from = added && config.sections.find((s) => s.id === added.from);
+  const kindName = (kind: string) => registry[kind as keyof typeof registry]?.label ?? kind;
+  const content = useMemo(() => (fresh ? changes({}, fresh.content) : []), [fresh, lang]);
   return (
     <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label={t.proposed}>
       {!merged.ok ? (
         <p className="pf-field-error" role="alert">
           <Said text={merged.message} />
         </p>
+      ) : fresh && from ? (
+        <>
+          <p className="pf-ai-change-name">
+            {fill(added.where === 'replace' ? t.replaceWith : t.addAfter, {
+              from: from.title || kindName(from.kind),
+              to: fresh.title ? `${kindName(fresh.kind)}: ${fresh.title}` : kindName(fresh.kind)
+            })}
+          </p>
+          <ul className="pf-ai-changes" aria-label={t.changes} tabIndex={0}>
+            {content.map((c, i) => (
+              <li key={c.path}>
+                {c.group && c.group !== content[i - 1]?.group && <span className="pf-ai-change-group">{c.group}</span>}
+                <span className="pf-ai-change-name" title={c.path}>
+                  {hasLabel(c.path) ? pathLabel(c.path) : c.path}
+                </span>{' '}
+                <ins>
+                  <span className="pf-visually-hidden">{t.now}</span>
+                  {c.after}
+                </ins>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : list.length ? (
         // Focusable, so the keyboard can scroll a long list.
         <ul className="pf-ai-changes" aria-label={t.changes} tabIndex={0}>

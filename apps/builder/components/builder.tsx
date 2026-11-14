@@ -896,6 +896,7 @@ function SectionInspector({
           target={aiOpen ? aiFor!.target : { sectionId: id, full: true }}
           open={aiOpen}
           onOpen={(o) => setAiFor(o ? { scope: 'section', target: { sectionId: id, full: true } } : null)}
+          onAdded={onDuplicated}
         />
       )}
       <CheckField

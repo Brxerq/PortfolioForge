@@ -58,8 +58,8 @@ export const page: Scope = {
       })
       .describe(
         'The sections of the page, top to bottom. Reorder, remove, hide or add items. Keep the id and kind of every ' +
-          'section you keep. You may change the layout (variant) and title of a section. A new section needs a new id (lowercase letters, numbers and dashes) and a kind; it ' +
-          'starts with sample content that the person fills in later.'
+          'section you keep. You may change the layout (variant) and title of a section. A new section needs a new id (lowercase letters, numbers and dashes) and a kind; its ' +
+          'content is filled from the instruction in the next step, with sample text where the instruction gives none.'
       );
   },
   read: (config) => ({
@@ -89,8 +89,12 @@ export const page: Scope = {
     return { ...config, sections } as PortfolioConfig;
   },
   guide: () =>
-    'The layouts each kind has:\n' +
+    'You cannot make a new kind of section or layout: when no kind fits the request, pick the closest one, and ' +
+    'custom for free text. The kinds, what each is for, and the layouts each has:\n' +
     Object.values(registry)
-      .map((d) => `- ${d!.kind} (${d!.label}): ${Object.keys(d!.variants).join(', ')}`)
+      .map(
+        (d) =>
+          `- ${d!.kind} (${d!.label}): ${d!.aiGuide ? `${d!.aiGuide} ` : ''}Layouts: ${Object.keys(d!.variants).join(', ')}`
+      )
       .join('\n')
 };

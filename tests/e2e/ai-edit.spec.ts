@@ -231,3 +231,37 @@ test('Edit with AI on the profile and the site: Accept writes, the open form pas
   await ai.getByRole('button', { name: 'Send' }).click();
   await expect(ai.getByRole('alert')).toContainText('language');
 });
+
+test('Edit with AI on a section puts a section of another kind in its place: Accept, preview, one Undo', async ({
+  page,
+  isMobile
+}) => {
+  const activity = demoConfig.sections.find((s) => s.kind === 'activity')!;
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await rail(page).getByRole('button', { name: 'Activity', exact: true }).click();
+  await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Edit with AI' }).click();
+  const ai = form(page);
+  // Step 1 keeps this section and asks for a clients section; step 2 fills it.
+  const reply = { ...(activity.content as object), newSection: { kind: 'clients', where: 'replace' } };
+  const section = {
+    home: { label: 'Home', lat: 0, lon: 0 },
+    places: [{ name: 'Example Sponsor', lat: 51.5, lon: 0, description: '' }],
+    sectionTitle: 'Sponsors'
+  };
+  await ai.getByLabel('What to change').fill(`Make this a sponsors section\n${fakeSays({ reply, section })}`);
+  await ai.getByRole('button', { name: 'Send' }).click();
+  await expect(ai.getByText('Replace Activity with Clients: Sponsors')).toBeVisible();
+  await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('Example Sponsor');
+  await ai.getByRole('button', { name: 'Accept' }).click();
+  // The new section is the one in the editor now.
+  await expect(page.getByRole('region', { name: 'Editor' }).getByRole('heading', { name: 'Sponsors' })).toBeVisible();
+  await showPane(page, isMobile, 'Preview');
+  const frame = preview(page);
+  await expect(frame.locator('#clients-2').getByRole('heading', { name: 'Sponsors' })).toBeAttached();
+  await expect(frame.locator(`#${activity.id}`)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(frame.locator(`#${activity.id}`)).toBeAttached();
+  await expect(frame.locator('#clients-2')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+});

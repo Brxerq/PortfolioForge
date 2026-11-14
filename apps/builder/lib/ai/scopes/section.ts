@@ -53,6 +53,42 @@ function picked(config: Config, { sectionId, item, itemId, group: pinned }: Targ
 
 const withItem = (t: Target) => t.item !== undefined || t.itemId !== undefined;
 
+type Def = NonNullable<(typeof registry)[keyof typeof registry]>;
+const KINDS = Object.keys(registry) as [string, ...string[]];
+
+/** A kind's content with its layout (`sectionLayout`) and title (`sectionTitle`) beside the content fields. */
+export function withLayout(def: Def) {
+  // The layout and title ride beside the content fields, so the content must be an object.
+  if (!(def.schema instanceof z.ZodObject)) throw new Error(`The ${def.kind} schema is not an object.`);
+  return def.schema.extend({
+    sectionLayout: z
+      .enum(Object.keys(def.variants) as [string, ...string[]])
+      .optional()
+      .describe('The layout of the section'),
+    sectionTitle: SectionInstance.shape.title.describe('The section title; empty uses the default title')
+  });
+}
+
+/** Asks for a section of another kind instead of an edit: it is filled in a second request (`proposeSection`). */
+const NewSection = z
+  .strictObject({
+    kind: z.enum(KINDS).describe('The kind of the new section'),
+    where: z
+      .enum(['replace', 'after'])
+      .describe("replace: it takes this section's place; after: it goes below this section, which stays")
+  })
+  .optional()
+  .describe(
+    'Only when the instruction asks for another kind of section or for a new section. Then return the other fields as they are now: the new section is filled in the next step.'
+  );
+export type NewSection = NonNullable<z.infer<typeof NewSection>>;
+
+/** Every kind with what it is for, for the prompt. */
+export const kindList = () =>
+  Object.values(registry)
+    .map((d) => `- ${d!.kind} (${d!.label})${d!.aiGuide ? `: ${d!.aiGuide}` : ''}`)
+    .join('\n');
+
 /**
  * One section (`target.sectionId`), checked with that section kind's schema. With `target.full` the value also
  * holds `sectionLayout` (its variant) and `sectionTitle` (empty: the default title) beside the content fields,
@@ -74,15 +110,9 @@ export const section: Scope = {
       return ((def.schema as z.ZodObject).shape[p.key] as z.ZodArray<z.ZodType>).element;
     }
     if (!target.full) return def.schema;
-    // The layout and title ride beside the content fields, so the content must be an object.
-    if (!(def.schema instanceof z.ZodObject)) throw new Error(`The ${def.kind} schema is not an object.`);
     const shown = SHOWS[def.kind];
-    return def.schema.extend({
-      sectionLayout: z
-        .enum(Object.keys(def.variants) as [string, ...string[]])
-        .optional()
-        .describe('The layout of the section'),
-      sectionTitle: SectionInstance.shape.title.describe('The section title; empty uses the default title'),
+    return withLayout(def).extend({
+      newSection: NewSection,
       ...(shown && {
         profile: Profile.pick(
           Object.fromEntries(shown.map((k) => [k, true])) as Partial<Record<keyof Config['profile'], true>>
@@ -132,11 +162,13 @@ export const section: Scope = {
       return updateSection(config, sectionId ?? '', { content: { ...(p.s.content as Content), [p.key]: list } });
     }
     if (!full) return updateSection(config, sectionId ?? '', { content: value });
+    // `newSection` is an ask for a second request, not a value: it is never written.
     const { sectionLayout, sectionTitle, profile, ...content } = value as Content & {
       sectionLayout?: string;
       sectionTitle?: string;
       profile?: Partial<Config['profile']>;
     };
+    delete content.newSection;
     const old = find(config, sectionId);
     const next = updateSection(config, sectionId ?? '', {
       content,
@@ -164,7 +196,10 @@ export const section: Scope = {
         ? p.group !== undefined
           ? `You get only the skills of one group in ${name}. Change only these; the other groups stay as they are.`
           : `You get only item ${p.at + 1} of the list in ${name}. Change only this item; the other items stay as they are.`
-        : `This is ${name}.`
+        : `This is ${name}.`,
+      !p &&
+        target.full &&
+        `When the instruction asks for what this kind cannot show (another kind of section, a chart, a new section), set newSection to the closest kind below instead of changing this one. You cannot make a new kind of section or layout: pick the closest one, and custom for free text. Never make up data about the person to fit a kind. The kinds:\n${kindList()}`
     ]
       .filter(Boolean)
       .join('\n');
