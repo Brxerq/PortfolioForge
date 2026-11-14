@@ -235,12 +235,17 @@ html[data-theme='forge'] [data-forge] .stripe-divider::before {
     linear-gradient(90deg, transparent, var(--line) 15%, var(--line) 85%, transparent) center / 100% 1px no-repeat;
 }
 
-/* The nav scrolls sideways when it does not fit; no scroll bar. */
-html[data-theme='forge'] .forge-scroll {
-  scrollbar-width: none;
-}
-html[data-theme='forge'] .forge-scroll::-webkit-scrollbar {
-  display: none;
+/*
+ * The nav shows one row of whole links. A link that does not fit wraps to a second row, which the box hides; the
+ * command menu lists every section. The padding keeps the focus ring inside the box.
+ */
+html[data-theme='forge'] .forge-nav {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: 2rem;
+  padding: 0.5rem 0.25rem;
+  row-gap: 2rem;
+  overflow: hidden;
 }
 
 /* The colour dock: a row of hot-metal swatches in the corner, on wide screens with a mouse. */
