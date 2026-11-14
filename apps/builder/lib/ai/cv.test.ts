@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
-import { edit, setProfile, start, undo, type History } from '../history';
+import { edit, setProfile, start, undo, updateSection, type History } from '../history';
 import { applyCv, CvFill, cvParts, pickCv, proposeCv, type CvFound } from './cv';
 import { fake } from './providers/fake';
 import { accept, proposalFrom, rebase } from './propose';
@@ -229,18 +229,33 @@ describe('the whole CV fill', () => {
     expect(long.site.description).toMatch(/word…$/);
   });
 
-  it('an About line that linked to a replaced item keeps its label without the dead link', () => {
+  it('without About lines from the CV, the lines about the old jobs are made from the new ones', () => {
+    type Line = { icon: string; text: string; at?: { label: string; href?: string } };
     const about = (c: PortfolioConfig) =>
-      (c.sections.find((s) => s.kind === 'about')!.content as { items: { at?: { label: string; href?: string } }[] })
-        .items;
-    // The fill replaces the experience list with Acme Labs only: Initech Studio's anchor is gone.
-    const next = applyCv(demoConfig, { ...full, about: undefined });
-    expect(about(next).map((i) => i.at)).toEqual([
-      { label: 'Acme Labs', href: '#experience-acme-labs' },
-      { label: 'Initech Studio' },
-      { label: 'Example University', href: '#education' }
+      (c.sections.find((s) => s.kind === 'about')!.content as { items: Line[] }).items;
+    // The demo's lines name its jobs at Acme Labs and Initech Studio; the CV has one job, at Example Co.
+    const job = {
+      ...cv.experience[0]!,
+      company: 'Example Co',
+      positions: [{ ...cv.experience[0]!.positions[0]!, title: 'Engineer' }]
+    };
+    const next = applyCv(demoConfig, { ...full, about: undefined, experience: [job] });
+    expect(about(next)).toEqual([
+      { icon: 'code', text: 'Engineer', at: { label: 'Example Co', href: '#experience-example-co' } },
+      { icon: 'study', text: 'Computer Science', at: { label: 'Example University', href: '#education' } }
     ]);
+    expect(JSON.stringify(about(next))).not.toMatch(/Acme Labs|Initech Studio/);
     expect(check(next).issues).toEqual([]);
+    // A line that linked to another replaced item keeps its label without the dead link.
+    const linked = updateSection(demoConfig, 'about', {
+      content: {
+        ...(demoConfig.sections.find((s) => s.kind === 'about')!.content as object),
+        items: [{ icon: 'rocket', text: 'Made', at: { label: 'Pulse', href: '#projects-paper-trail' } }]
+      }
+    });
+    expect(about(applyCv(linked, { ...full, about: undefined }))).toEqual([
+      { icon: 'rocket', text: 'Made', at: { label: 'Pulse' } }
+    ]);
   });
 
   it('an edit made between Read and Accept is kept, and Accept twice adds no second Undo step', async () => {

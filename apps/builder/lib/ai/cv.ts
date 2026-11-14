@@ -164,6 +164,7 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
       ? updateSection(next, existing.id, { content })
       : addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }).config;
   }
+  if (!fill.about?.length && fill.experience.length) next = aboutFromJobs(config, next);
   next = unlinkGone(config, next);
   const old = config.profile.email;
   return email && old && email !== old ? relinkEmail(next, `mailto:${old}`, `mailto:${email}`) : next;
@@ -209,12 +210,46 @@ const anchors = (config: PortfolioConfig) =>
     ])
   );
 
+type About = { items: { icon: string; text: string; at?: { label: string; href?: string } }[] };
+type Jobs = { items: { id?: string; company: string; positions: { title: string }[] }[] };
+
+/**
+ * Without About lines from the CV, the lines that named an old job (linked to an experience item) are made from
+ * the new jobs in order: the line keeps its icon and gets the job's first title and its company. A line left
+ * without a job goes. Nothing is made up: the words come from the CV's experience.
+ */
+function aboutFromJobs(before: PortfolioConfig, after: PortfolioConfig): PortfolioConfig {
+  const was = before.sections.find((s) => s.kind === 'experience');
+  const now = after.sections.find((s) => s.kind === 'experience');
+  if (!was || !now) return after;
+  const jobs = [...((now.content as Jobs).items ?? [])];
+  let next = after;
+  for (const s of after.sections) {
+    const content = s.content as About;
+    if (s.kind !== 'about' || !content?.items?.some((i) => i.at?.href?.startsWith(`#${was.id}-`))) continue;
+    const items = content.items.flatMap((i) => {
+      if (!i.at?.href?.startsWith(`#${was.id}-`)) return [i];
+      const job = jobs.shift();
+      const title = job?.positions[0]?.title;
+      if (!job || !title) return [];
+      return [
+        {
+          icon: i.icon,
+          text: title.slice(0, 120),
+          at: { label: job.company.slice(0, 80), ...(job.id ? { href: `#${now.id}-${job.id}` } : {}) }
+        }
+      ];
+    });
+    next = updateSection(next, s.id, { content: { ...content, items } });
+  }
+  return next;
+}
+
 /** An About line that linked to an item the fill replaced keeps its label, without the dead link. */
 function unlinkGone(before: PortfolioConfig, after: PortfolioConfig): PortfolioConfig {
   const had = anchors(before);
   const has = anchors(after);
   const gone = (href?: string) => !!href?.startsWith('#') && had.has(href.slice(1)) && !has.has(href.slice(1));
-  type About = { items: { at?: { label: string; href?: string } }[] };
   let next = after;
   for (const s of after.sections) {
     const content = s.content as About;

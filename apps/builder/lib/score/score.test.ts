@@ -74,8 +74,13 @@ describe('each check', () => {
     expect(ids(demoConfig, 'demo-content')).toEqual([]);
     expect(ids(other, 'demo-content')).toEqual([
       // Heaviest first.
+      'demo-bio',
       'demo-socials',
       'demo-hero-links:hero',
+      'demo-names:about',
+      'demo-names:experience',
+      'demo-names:clients',
+      'demo-names:projects',
       'demo-testimonials:testimonials',
       'demo-site-title',
       'demo-site-description',
@@ -91,11 +96,14 @@ describe('each check', () => {
     const own: PortfolioConfig = {
       ...setProfile(other, {
         flipHeadlines: [demoConfig.profile.headline],
+        bio: ['I build web apps for small teams.'],
         socials: [{ kind: 'github', handle: 'sam', href: 'https://github.com/sam' }]
       }),
       site: { ...demoConfig.site, title: 'Sam Example - Developer', description: 'I build web apps.' },
       sections: demoConfig.sections.map((s) =>
-        ['testimonials', 'hero'].includes(s.kind) ? { ...s, enabled: false } : s
+        ['testimonials', 'hero', 'about', 'experience', 'clients', 'projects'].includes(s.kind)
+          ? { ...s, enabled: false }
+          : s
       )
     };
     expect(ids(own, 'demo-content')).toEqual([]);
@@ -112,7 +120,36 @@ describe('each check', () => {
       socials: [{ kind: 'github', handle: 'sam', href: 'https://github.com/sam' }]
     });
     // Linkedin, x and the website stay from the demo, and so do the testimonials. The hero's Email me follows the CV email.
-    expect(ids(next, 'demo-content')).toEqual(['demo-socials', 'demo-testimonials:testimonials']);
+    // The CV had no jobs or projects, so the sample ones stay and are listed, each at its first sample name.
+    expect(ids(next, 'demo-content')).toEqual([
+      'demo-socials',
+      'demo-names:about',
+      'demo-names:experience',
+      'demo-names:clients',
+      'demo-names:projects',
+      'demo-testimonials:testimonials'
+    ]);
+    expect(suggestions(next).find((s) => s.id === 'demo-names:about')).toMatchObject({
+      message: 'Replace the sample text: it names Acme Labs.',
+      path: `sections[${demoConfig.sections.findIndex((s) => s.id === 'about')}].content.items[0].at.label`
+    });
+    // With jobs from the CV, the About lines name them, not the sample jobs.
+    const job = {
+      company: 'Example Co',
+      current: true,
+      side: false,
+      positions: [{ title: 'Welder', start: '2024', highlights: [], skills: [] }]
+    };
+    const withJobs = applyCv(next, {
+      profile: {},
+      experience: [job],
+      education: [],
+      certifications: [],
+      skills: [],
+      projects: []
+    });
+    expect(ids(withJobs, 'demo-content')).not.toContain('demo-names:about');
+    expect(ids(withJobs, 'demo-content')).not.toContain('demo-names:experience');
   });
 
   it('bio: empty or short', () => {
