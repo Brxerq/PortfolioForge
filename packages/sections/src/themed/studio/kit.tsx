@@ -22,7 +22,15 @@ export function Board({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /** The section heading as a tile of its own: the person's title, linked to the section. */
-export function HeadTile({ ctx, fallback, children }: { ctx: SectionContext; fallback: string; children?: ReactNode }) {
+export function HeadTile({
+  ctx,
+  fallback,
+  children
+}: {
+  ctx: Pick<SectionContext, 'headingId' | 'title'>;
+  fallback: string;
+  children?: ReactNode;
+}) {
   const id = ctx.headingId.replace(/-title$/, '');
   return (
     <h2 id={ctx.headingId} data-tile="h" data-st-head="" data-slot="panel-title">
