@@ -18,6 +18,8 @@ export const en = {
     progress: 'Part {at} of {count}',
     fixing: 'Part {at} of {count}: fixing the reply…',
     failed: 'Part {at} of {count} failed.',
+    stillLong: 'The translation is still too long, after it was sent back to be shortened: {list}.',
+    atMost: '{place} (at most {max} characters)',
     noAi: 'No AI is connected. Translate opens the AI helper step.',
     applied: 'Translated. Undo (Ctrl+Z) takes it back.',
     kept: 'Names of companies, schools and issuers, and testimonial quotes, stay as written.',
@@ -191,7 +193,7 @@ export const en = {
   bar: {
     steps: { profile: 'Profile', site: 'Site', design: 'Design', ai: 'AI helper' },
     /** Rail steps and top-bar buttons from `components/slots`, by id. */
-    slots: { score: 'Score', export: 'Export' } as Record<string, string>,
+    slots: { score: 'Score', export: 'Export', translate: 'Translate' } as Record<string, string>,
     designAll: {
       button: 'Design all buttons',
       tag: 'Design all tags',
@@ -363,6 +365,7 @@ export const en = {
     removed: 'removed',
     nothing: 'The AI changed nothing.',
     acceptWrites: 'Accept writes {ticked} of {count} changes: the ticked ones.',
+    acceptWritesOne: 'Accept writes {ticked} of {count} change: the ticked one.',
     accept: 'Accept',
     reject: 'Reject',
     fromCv: 'Fill from my CV',
@@ -376,6 +379,7 @@ export const en = {
     cvText: 'CV text',
     cvTextHint: 'Plain text, up to {max} characters.',
     tooLong: '{over} characters too long.',
+    tooLongOne: '{over} character too long.',
     yourCv: 'your CV text',
     readCv: 'Read my CV',
     partsToFill: 'Parts to fill',
@@ -461,6 +465,7 @@ export const en = {
     testimonials: 'Replace or remove the sample testimonials.',
     heroLinks: 'Change the hero buttons that go to the sample links.',
     empty: '"{name}" is shown but empty. Fill it in or hide it.',
+    /** `{message}` is the validator's own text, which stays English: other languages say so and quote it. */
     problem: 'Fix: {message}.',
     project: 'Project {n}',
     projectDescription: 'Say what "{name}" is and what you did.',

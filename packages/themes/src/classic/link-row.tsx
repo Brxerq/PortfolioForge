@@ -2,7 +2,7 @@ import { ArrowUpRightIcon } from 'lucide-react';
 import { Tooltip } from './tooltip';
 import { IconTile } from './icon-tile';
 import { Tag } from './tag';
-import { SECTION_EN, type SectionStrings } from '../shell-strings';
+import { fill, SECTION_EN, type SectionStrings } from '../shell-strings';
 
 type Props = {
   icon: React.ReactNode;
@@ -45,7 +45,7 @@ export function LinkRow({ icon, title, meta, href, description, tags, page, t = 
                 href={page}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={t.openPageOf.replace('{title}', title)}
+                aria-label={fill(t.openPageOf, { title })}
               >
                 <ArrowUpRightIcon className="size-4" />
               </a>

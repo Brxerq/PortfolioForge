@@ -24,7 +24,9 @@ export type Aim = -2 | -1 | 0 | 1 | 2;
 export type Input = { swing: boolean; loft: boolean; aim: Aim };
 /** `play` is the ball in the field, before its result is known. `shot` shows the result. */
 export type Phase = 'wait' | 'runup' | 'flight' | 'play' | 'shot' | 'over';
-export type Result = { text: string; runs: number; out: boolean; legal: boolean; hit: boolean };
+/** What a ball gave, for the aria-live text in the site's language (game.tsx); `text` is the canvas banner. */
+export type ResultKind = 'dot' | 'run' | 'runs' | 'four' | 'six' | 'wide' | 'caught' | 'bowled';
+export type Result = { text: string; kind: ResultKind; runs: number; out: boolean; legal: boolean; hit: boolean };
 /** A plan for one ball, for the demo and the test robots: the timing error in seconds, the aim, the loft, and whether to swing at all. */
 export type Brain = { err: number; aim: Aim; loft: boolean; swing: boolean };
 /** A point on the ground in field units: the rope is the circle u² + v² = 1. */
@@ -354,9 +356,18 @@ function finish(s: State, result: Result) {
   s.timer = Math.max(MATCH.result, RUN.delay + s.trips * RUN.trip - s.playT + 0.4);
 }
 
+// The canvas banner stays Latin: the pixel font has Latin letters only. The aria-live text uses `kind`.
 const TEXT = ['Dot ball', '1 run', '2 runs', '3 runs', 'FOUR', '', 'SIX'];
-const scored = (runs: number): Result => ({ text: TEXT[runs]!, runs, out: false, legal: true, hit: true });
-const caught: Result = { text: 'OUT - caught', runs: 0, out: true, legal: true, hit: true };
+const KIND: ResultKind[] = ['dot', 'run', 'runs', 'runs', 'four', 'runs', 'six'];
+const scored = (runs: number): Result => ({
+  text: TEXT[runs]!,
+  kind: KIND[runs]!,
+  runs,
+  out: false,
+  legal: true,
+  hit: true
+});
+const caught: Result = { text: 'OUT - caught', kind: 'caught', runs: 0, out: true, legal: true, hit: true };
 
 /** The bat reaches the ball's line `err` seconds late (negative is early). Timing and the aim pick where it goes. */
 function decide(s: State, err: number) {
@@ -393,11 +404,11 @@ function decide(s: State, err: number) {
 
 /** The bat is beaten: the ball reaches the stumps. */
 function beaten(s: State) {
-  if (s.kind === 'wide') finish(s, { text: 'Wide +1', runs: 1, out: false, legal: false, hit: false });
+  if (s.kind === 'wide') finish(s, { text: 'Wide +1', kind: 'wide', runs: 1, out: false, legal: false, hit: false });
   else if (straight(s)) {
     s.bails = 0;
     Object.assign(s.ball, { vy: 0, vh: 0, h: Math.min(s.ball.h, PITCH.stumpH) });
-    finish(s, { text: 'OUT - bowled', runs: 0, out: true, legal: true, hit: false });
+    finish(s, { text: 'OUT - bowled', kind: 'bowled', runs: 0, out: true, legal: true, hit: false });
   } else finish(s, { ...scored(0), hit: false });
 }
 

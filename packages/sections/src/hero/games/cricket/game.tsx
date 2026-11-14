@@ -22,6 +22,8 @@ const left = (t: GameStrings, s: State) => {
 const need = (t: GameStrings, s: State) => fill(t.need, { n: Math.max(0, s.target - s.runs) });
 const ending = (t: GameStrings, s: State) =>
   won(s) ? t.youWin : s.wickets >= MATCH.wickets ? t.bowledOut : t.outOfBalls;
+/** The last ball's result in the site's language, for the aria-live text. */
+const resultText = (t: GameStrings, s: State) => fill(t.cricket[s.result!.kind], { n: s.result!.runs });
 const sentence = (t: GameStrings, s: State) =>
   fill(t.innings, { runs: s.runs, wickets: s.wickets, balls: ballsLeft(s), target: s.target });
 
@@ -108,13 +110,13 @@ export default function Cricket({ running, onScore, onOver, label, name, t }: Ga
           need: need(text, g)
         });
         latest.current.onScore(g.runs);
-        if (!g.over) setSaid(`${g.result!.text}. ${sentence(text, g)}`);
+        if (!g.over) setSaid(`${resultText(text, g)}. ${sentence(text, g)}`);
       }
       if (g.over) {
         // The match ends after the last result's pause, in a later tick: the board shows the ending.
         const text = latest.current.t;
         setBoard({ runs: g.runs, wickets: g.wickets, middle: ending(text, g), need: need(text, g) });
-        setSaid(`${g.result!.text}. ${text.matchEnd} ${ending(text, g)}. ${sentence(text, g)}`);
+        setSaid(`${resultText(text, g)}. ${text.matchEnd} ${ending(text, g)}. ${sentence(text, g)}`);
         latest.current.onOver(`${ending(text, g)}, ${g.runs}/${g.wickets}`);
         return;
       }

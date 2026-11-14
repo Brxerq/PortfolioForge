@@ -24,7 +24,11 @@ export function ClientsView({
 
   return (
     <Panel>
-      <PanelHeading id={id} title={title} sup={fill(t.places, { count: places.length })} />
+      <PanelHeading
+        id={id}
+        title={title}
+        sup={fill(places.length === 1 ? t.placesOne : t.places, { count: places.length })}
+      />
 
       <div className="grid sm:grid-cols-[16rem_1fr]">
         <figure className="flex flex-col items-center justify-center gap-3 border-b border-line p-6 sm:border-r sm:border-b-0">
@@ -33,7 +37,7 @@ export function ClientsView({
             width={GLOBE_SIZE}
             height={GLOBE_SIZE}
             role="img"
-            aria-label={fill(t.globe, { count: places.length, home: home.label })}
+            aria-label={fill(places.length === 1 ? t.globeOne : t.globe, { count: places.length, home: home.label })}
             className="aspect-square w-48 [image-rendering:pixelated]"
             data-globe
           />

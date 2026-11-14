@@ -5,7 +5,7 @@ import { applyCv, cvParts, pickCv, proposeCv, type CvFound, type CvPart } from '
 import { proposalFrom, type Proposal } from '../lib/ai/propose';
 import { CV_MAX } from '../lib/ai/types';
 import { CV_FILE_MAX } from '../lib/cv/limits';
-import { fill, messagesNow, useLang, useT } from '../lib/i18n';
+import { fill, messagesNow, useT } from '../lib/i18n';
 import { useBuilder } from '../lib/store';
 import { SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
@@ -33,7 +33,6 @@ async function readCvFile(file: File): Promise<{ text: string } | { error: strin
  * in, part by part, and applies the parts kept on Accept (one Undo step).
  */
 export function CvImport() {
-  const lang = useLang();
   const t = useT().ai;
   const [snap] = useBuilder();
   const [text, setText] = useState('');
@@ -102,8 +101,8 @@ export function CvImport() {
       </div>
       <TextField
         label={t.cvText}
-        hint={fill(t.cvTextHint, { max: CV_MAX.toLocaleString(lang) })}
-        error={over > 0 ? fill(t.tooLong, { over: over.toLocaleString(lang) }) : undefined}
+        hint={fill(t.cvTextHint, { max: CV_MAX.toLocaleString('en') })}
+        error={over > 0 ? fill(over === 1 ? t.tooLongOne : t.tooLong, { over: over.toLocaleString('en') }) : undefined}
         multiline
         value={text}
         onChange={setText}

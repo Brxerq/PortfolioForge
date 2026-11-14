@@ -2,7 +2,7 @@
 import { useMemo, useState, type RefObject } from 'react';
 import { changeKey, changes } from '../lib/ai/diff';
 import { accept, rebase, withTicks, type Proposal } from '../lib/ai/propose';
-import { fill, useT } from '../lib/i18n';
+import { fill, useLang, useT } from '../lib/i18n';
 import { pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import './proposal.css';
@@ -34,7 +34,9 @@ export function ProposalView({
   const [snap, store] = useBuilder();
   const config = snap.history.config;
   const merged = useMemo(() => rebase(proposal, config), [proposal, config]);
-  const list = useMemo(() => (merged.ok ? changes(config, merged.config) : []), [merged, config]);
+  // The change names (labels, "Item 2") are in the builder language: a switch redraws them.
+  const lang = useLang();
+  const list = useMemo(() => (merged.ok ? changes(config, merged.config) : []), [merged, config, lang]);
   // The unticked changes, by item and kind, for this proposal only: a new proposal starts with every one ticked.
   const [own, setOwn] = useState<{ for: Proposal; keys: ReadonlySet<string> }>({ for: proposal, keys: new Set() });
   const skipped = controlled ?? (own.for === proposal ? own.keys : new Set<string>());
@@ -98,7 +100,9 @@ export function ProposalView({
         <p className="pf-field-hint">{t.nothing}</p>
       )}
       {merged.ok && ticked < list.length && (
-        <p className="pf-field-hint">{fill(t.acceptWrites, { ticked, count: list.length })}</p>
+        <p className="pf-field-hint">
+          {fill(list.length === 1 ? t.acceptWritesOne : t.acceptWrites, { ticked, count: list.length })}
+        </p>
       )}
       {failed && (
         <p className="pf-field-error" role="alert">

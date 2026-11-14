@@ -403,4 +403,33 @@ describe('a jump to a field in another language', () => {
       expect(findField(editor([MESSAGES.en.section.title]).root, '@title', m)).toBeNull();
     });
   }
+
+  it("finds the hero's button by its number, and not a numbered group nested inside it", () => {
+    const m = MESSAGES.es;
+    const link = label(labelFor('href', m));
+    const group = (legend: string, labels: unknown[], children: unknown[] = []) => ({
+      tagName: 'FIELDSET',
+      classList: { contains: (c: string) => c === 'pf-group' },
+      children,
+      querySelector: (sel: string) =>
+        sel === ':scope > legend' ? { textContent: legend } : sel.startsWith('input') ? link.control : null,
+      querySelectorAll: () => labels
+    });
+    // "Tag 2" sits inside "Button 1": it must not count as the second button.
+    const box = { children: [group('Button 1', [link], [group('Tag 2', [])])] };
+    const root = {
+      querySelector: (sel: string) => (sel === "[data-pf-list='ctas']" ? box : null),
+      querySelectorAll: () => []
+    } as unknown as HTMLElement;
+    const g = globalThis as { CSS?: unknown };
+    const had = g.CSS;
+    g.CSS = { escape: (s: string) => s };
+    try {
+      const at = (path: string) => findField(root, stepFor(demoConfig, path)!.field, m);
+      expect(at('sections[0].content.ctas[0].href')).toBe(link.control);
+      expect(at('sections[0].content.ctas[1].href')).toBeNull();
+    } finally {
+      g.CSS = had;
+    }
+  });
 });

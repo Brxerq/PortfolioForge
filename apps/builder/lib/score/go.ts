@@ -41,9 +41,18 @@ const controlOf = (label: HTMLLabelElement | undefined) =>
 const legendOf = (f: HTMLFieldSetElement) => f.querySelector(':scope > legend')?.textContent?.trim();
 const groupIn = (scope: ParentNode, legend: string) =>
   [...scope.querySelectorAll<HTMLFieldSetElement>('fieldset.pf-group')].find((f) => legendOf(f) === legend);
-/** A group whose legend ends in the item's number ("Button 2"): the number reads the same in every language. */
-const numberedIn = (scope: ParentNode, n: number) =>
-  [...scope.querySelectorAll<HTMLFieldSetElement>('fieldset.pf-group')].find((f) => legendOf(f)?.endsWith(` ${n}`));
+/**
+ * Item `n` of the list `key` that an editor of its own draws as numbered groups ("Button 2") in a
+ * `data-pf-list` box: a group right inside that box whose legend ends in the number, which reads the same in
+ * every language. A numbered group nested deeper ("Tag 2" inside "Button 1") is not it.
+ */
+const numberedIn = (scope: ParentNode, key: string, n: number) =>
+  [...(scope.querySelector(`[data-pf-list='${key}']`)?.children ?? [])].find(
+    (f): f is HTMLFieldSetElement =>
+      f.tagName === 'FIELDSET' &&
+      f.classList.contains('pf-group') &&
+      !!legendOf(f as HTMLFieldSetElement)?.endsWith(` ${n}`)
+  );
 
 /**
  * The field at `field` inside the editor `root` (as `stepFor` gives it), found by its labels segment by segment,
@@ -71,7 +80,7 @@ export function findField(root: HTMLElement, field: string, m: Messages = messag
         continue;
       }
       // An editor of its own draws items as numbered groups ("Button 1" for the hero's buttons).
-      const group = numberedIn(scope, index + 1);
+      const group = numberedIn(scope, key, index + 1);
       if (group) {
         scope = group;
         target = group.querySelector<HTMLElement>('input, select, textarea');

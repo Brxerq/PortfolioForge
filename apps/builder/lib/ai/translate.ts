@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AssetMeta, isSafeHref, Profile, SectionInstance, Site, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { toJson } from '../json-schema';
+import { fill, messagesNow } from '../i18n';
 import { pathLabel } from '../labels';
 import { proposalFrom, proposeValue, type Proposed } from './propose';
 import { readTexts, textsJson } from './translate-texts';
@@ -295,12 +296,15 @@ ${fence('content', textsJson(Object.fromEntries(over.map((k) => [k, reply[k]!]))
       onRetry: input.onRetry
     });
     if (input.signal?.aborted) return { ok: false, message: 'Cancelled', cancelled: true };
+    const m = messagesNow().translate;
     if (!short.ok)
       return {
         ok: false,
-        message: `The translation is still too long, after it was sent back to be shortened: ${over
-          .map((k) => `${placeOf(config, long.at[k]![0]!.path)} (at most ${maxOf(long, k)} characters)`)
-          .join('; ')}.`
+        message: fill(m.stillLong, {
+          list: over
+            .map((k) => fill(m.atMost, { place: placeOf(config, long.at[k]![0]!.path), max: maxOf(long, k) }))
+            .join('; ')
+        })
       };
     acc = short.proposal.proposed;
   }

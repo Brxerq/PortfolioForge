@@ -1,15 +1,16 @@
 'use client';
 import { useId } from 'react';
-import type { EditorProps } from '@portfolioforge/engine';
+import { stringsFor, type EditorProps } from '@portfolioforge/engine';
 import { GAME_IDS, type GameId } from '@portfolioforge/schema';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
-import { GAME_EN } from '@portfolioforge/themes';
 import type { HeroContent } from './schema';
 
 const MAX_CTAS = 2;
 
 export default function HeroEditor({ value, onChange, errors }: EditorProps<HeroContent>) {
   const gameId = useId();
+  // Game names in the builder's language: the builder sets it on <html lang> and redraws its forms on a switch.
+  const games = stringsFor(typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en').game.games;
   const set = (patch: Partial<HeroContent>) => onChange({ ...value, ...patch });
   const setCta = (i: number, patch: Partial<HeroContent['ctas'][number]>) =>
     set({ ctas: value.ctas.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
@@ -21,33 +22,36 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
         checked={value.showAvailability}
         onChange={(showAvailability) => set({ showAvailability })}
       />
-      {value.ctas.map((cta, i) => (
-        <FieldGroup key={i} legend={`Button ${i + 1}`}>
-          <TextField
-            label="Label"
-            value={cta.label}
-            maxLength={40}
-            required
-            error={errors[`ctas[${i}].label`]}
-            onChange={(label) => setCta(i, { label })}
-          />
-          <TextField
-            label="Link"
-            value={cta.href}
-            hint="https://…, mailto:…, tel:… or #section"
-            required
-            error={errors[`ctas[${i}].href`]}
-            onChange={(href) => setCta(i, { href })}
-          />
-          <button
-            type="button"
-            className="pf-button"
-            onClick={() => set({ ctas: value.ctas.filter((_, j) => j !== i) })}
-          >
-            Remove button {i + 1}
-          </button>
-        </FieldGroup>
-      ))}
+      {/* The score's jump to a field finds a button by this list key and its number (apps/builder/lib/score/go.ts). */}
+      <div data-pf-list="ctas" style={{ display: 'contents' }}>
+        {value.ctas.map((cta, i) => (
+          <FieldGroup key={i} legend={`Button ${i + 1}`}>
+            <TextField
+              label="Label"
+              value={cta.label}
+              maxLength={40}
+              required
+              error={errors[`ctas[${i}].label`]}
+              onChange={(label) => setCta(i, { label })}
+            />
+            <TextField
+              label="Link"
+              value={cta.href}
+              hint="https://…, mailto:…, tel:… or #section"
+              required
+              error={errors[`ctas[${i}].href`]}
+              onChange={(href) => setCta(i, { href })}
+            />
+            <button
+              type="button"
+              className="pf-button"
+              onClick={() => set({ ctas: value.ctas.filter((_, j) => j !== i) })}
+            >
+              Remove button {i + 1}
+            </button>
+          </FieldGroup>
+        ))}
+      </div>
       <div className="pf-field">
         <label htmlFor={gameId}>Game</label>
         <select
@@ -64,7 +68,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           <option value="">None</option>
           {GAME_IDS.map((g) => (
             <option key={g} value={g}>
-              {GAME_EN.games[g].label}
+              {games[g].label}
             </option>
           ))}
         </select>
@@ -74,7 +78,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
         {GAME_IDS.map((g) => (
           <CheckField
             key={g}
-            label={GAME_EN.games[g].label}
+            label={games[g].label}
             checked={!!value.games?.includes(g)}
             onChange={(on) => {
               // None picked removes the key.

@@ -60,7 +60,9 @@ export const SECTION_EN = {
   source: 'Source:',
   newTab: ' (opens in a new tab)',
   places: '{count} places',
+  placesOne: '{count} place',
   globe: 'Dotted globe. A pin marks each of my {count} client places. {home} is amber.',
+  globeOne: 'Dotted globe. A pin marks my {count} client place. {home} is amber.',
   basedIn: 'Based in {home}. Pick a place to see the work there.',
   clientPlaces: 'Where my clients are',
   studyPeriod: 'Study period: ',
@@ -141,6 +143,17 @@ export const GAME_EN = {
   point: 'Point. {name} {score}, {other} {cpu}.',
   matchOver: 'Match over. {winner} wins, {score} to {cpu}.',
   matchEnd: 'Match over.',
+  /** What a cricket ball gave, said aloud (the canvas banner stays Latin). */
+  cricket: {
+    dot: 'Dot ball',
+    run: '{n} run',
+    runs: '{n} runs',
+    four: 'FOUR',
+    six: 'SIX',
+    wide: 'Wide +1',
+    caught: 'OUT - caught',
+    bowled: 'OUT - bowled'
+  },
   wins: '{winner} wins {score}–{cpu}',
   allPairs: 'All pairs in {n} moves',
   tile: 'Tile {n}, {what}',
@@ -198,3 +211,7 @@ export const GAME_EN = {
 
 export type SectionStrings = typeof SECTION_EN;
 export type GameStrings = typeof GAME_EN;
+
+/** Fills `{name}` marks in a site string: fill('Picture {n}', { n: 2 }). An unknown mark stays. */
+export const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));

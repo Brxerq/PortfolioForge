@@ -71,8 +71,10 @@ export const ur: Strings = {
     source: 'ماخذ:',
     newTab: ' (نئے ٹیب میں کھلتا ہے)',
     places: '{count} جگہیں',
+    placesOne: '{count} جگہ',
     globe:
       'نقطوں والا گلوب۔ ایک پن میرے کلائنٹس کی {count} جگہوں میں سے ہر ایک کو دکھاتی ہے۔ {home} کہربائی رنگ میں ہے۔',
+    globeOne: 'نقطوں والا گلوب۔ ایک پن میرے کلائنٹس کی {count} جگہ دکھاتی ہے۔ {home} کہربائی رنگ میں ہے۔',
     basedIn: '{home} میں مقیم۔ وہاں کا کام دیکھنے کے لیے کوئی جگہ چنیں۔',
     clientPlaces: 'میرے کلائنٹس کہاں ہیں',
     studyPeriod: 'تعلیم کی مدت: ',
@@ -148,6 +150,16 @@ export const ur: Strings = {
     point: 'پوائنٹ۔ {name} {score}، {other} {cpu}۔',
     matchOver: 'میچ ختم۔ {winner} جیت گئے، {score} سے {cpu}۔',
     matchEnd: 'میچ ختم۔',
+    cricket: {
+      dot: 'ڈاٹ بال',
+      run: '{n} رن',
+      runs: '{n} رنز',
+      four: 'چوکا',
+      six: 'چھکا',
+      wide: 'وائیڈ +1',
+      caught: 'آؤٹ - کیچ',
+      bowled: 'آؤٹ - بولڈ'
+    },
     wins: '{winner} جیت گئے {score}–{cpu}',
     allPairs: 'تمام جوڑے {n} چالوں میں',
     tile: 'ٹائل {n}، {what}',
