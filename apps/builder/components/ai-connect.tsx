@@ -113,7 +113,9 @@ export function AiConnect() {
   const apis = settings.providers.filter((p) => p.kind === 'key');
   const connected = isConnected(current);
   const dirty = !!key || (baseUrl !== null && baseUrl !== current.baseUrl);
+  // Buttons are off by aria-disabled while a save runs, so they keep focus; a press then does nothing.
   const save = async (patch: Parameters<typeof saveAiSettings>[0], done: string) => {
+    if (busy) return false;
     setBusy(true);
     const failed = await saveAiSettings(patch);
     setBusy(false);
@@ -143,7 +145,7 @@ export function AiConnect() {
               type="button"
               className="pf-button"
               aria-pressed={p.id === current.id}
-              disabled={busy}
+              aria-disabled={busy}
               onClick={() => choose(p.id)}
             >
               {p.label}
@@ -154,7 +156,7 @@ export function AiConnect() {
               type="button"
               className="pf-button"
               aria-pressed={current.kind === 'key'}
-              disabled={busy}
+              aria-disabled={busy}
               onClick={() => choose(current.kind === 'key' ? current.id : (apis.find((p) => p.hasKey) ?? apis[0]!).id)}
             >
               API key
@@ -246,9 +248,9 @@ export function AiConnect() {
           <button
             type="button"
             className="pf-button"
-            disabled={!dirty || busy}
+            aria-disabled={!dirty || busy}
             onClick={() =>
-              save({ provider: current.id, baseUrl: baseUrl ?? undefined, key: key || undefined }, 'Saved.')
+              dirty && save({ provider: current.id, baseUrl: baseUrl ?? undefined, key: key || undefined }, 'Saved.')
             }
           >
             Save
@@ -259,7 +261,7 @@ export function AiConnect() {
             type="button"
             className="pf-button"
             data-primary=""
-            disabled={busy}
+            aria-disabled={busy}
             onClick={async () => {
               // The Connect button goes away; focus moves to the line that says it is connected.
               if (await save({ provider: current.id, connect: true }, `${label} is connected.`))
@@ -273,13 +275,17 @@ export function AiConnect() {
           <button
             type="button"
             className="pf-button"
-            disabled={busy}
-            onClick={() =>
-              save(
-                { provider: current.id, disconnect: true },
-                current.kind === 'key' ? 'The key is removed.' : `${label} is disconnected.`
+            aria-disabled={busy}
+            onClick={async () => {
+              // Disconnect goes away; focus moves to the line that says it is not connected.
+              if (
+                await save(
+                  { provider: current.id, disconnect: true },
+                  current.kind === 'key' ? 'The key is removed.' : `${label} is disconnected.`
+                )
               )
-            }
+                stateLine.current?.focus();
+            }}
           >
             Disconnect
           </button>
@@ -389,6 +395,26 @@ function ModelPick({ provider, onSaved }: { provider: PublicProvider; onSaved: (
         </p>
       )}
     </div>
+  );
+}
+
+/** Whether the AI in use can take a request: undefined while the settings are read. */
+export function useAiReady() {
+  const { settings } = useAiSettings();
+  return settings?.providers.find((p) => p.id === settings.provider)?.ready;
+}
+
+/** In place of a send button when no AI is connected: Connect is in the AI helper step, so this goes there. */
+export function ConnectFirst({ onOpen }: { onOpen: () => void }) {
+  return (
+    <>
+      <div className="pf-actions">
+        <button type="button" className="pf-button" onClick={onOpen}>
+          Connect an AI
+        </button>
+      </div>
+      <p className="pf-field-hint">No AI is connected. This opens the AI helper step.</p>
+    </>
   );
 }
 

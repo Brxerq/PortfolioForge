@@ -148,6 +148,45 @@ test('a reply that does not fit is refused with the reason, and Cancel stops a r
   await expect(editor.getByText('Local checks only')).toBeVisible();
 });
 
+test('with no AI connected, Review and an AI Fix lead to the AI helper step', async ({ page, isMobile }) => {
+  const p = {
+    id: 'anthropic',
+    label: 'Anthropic',
+    kind: 'key',
+    fields: ['key'],
+    model: 'm',
+    ready: false,
+    message: 'Add your API key first.',
+    baseUrl: '',
+    keyLast4: '',
+    hasKey: false
+  };
+  // Registered last, so it answers before the connected settings from beforeEach.
+  await page.route('**/api/settings', (route) =>
+    route.fulfill({ json: { provider: p.id, model: 'm', baseUrl: '', keyLast4: '', exportDir: '', providers: [p] } })
+  );
+  await open(page);
+  // A bio of a few words: its suggestion's fix is an AI rewrite.
+  await showPane(page, isMobile, 'Edit');
+  const bioList = page.getByRole('group', { name: 'Bio' });
+  await bioList.locator('summary').nth(1).click();
+  await bioList.getByRole('button', { name: /^Remove/ }).click();
+  await bioList.locator('summary').first().click();
+  await bioList.getByLabel('Bio 1').fill('Hi, I am Hassaan.');
+  await showPane(page, isMobile, 'Sections');
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Score', exact: true })
+    .click();
+  const editor = page.getByRole('region', { name: 'Editor' });
+  await expect(editor.getByRole('button', { name: 'Review with AI' })).toHaveCount(0);
+  await editor.getByRole('button', { name: 'Fix', description: /^Say a bit more in your bio/ }).click();
+  await expect(editor.getByRole('button', { name: 'Rewrite my bio' })).toHaveCount(0);
+  await expect(editor.getByRole('button', { name: 'Connect an AI' })).toHaveCount(2);
+  await editor.getByRole('button', { name: 'Connect an AI' }).last().click();
+  await expect(editor.getByRole('heading', { level: 2, name: 'AI helper' })).toBeFocused();
+});
+
 test('a Fix without AI runs at once and says when there is nothing to do', async ({ page, isMobile }) => {
   await fakeReplies(page, [{ reply: reviewReply }]);
   const editor = await openScore(page, isMobile);

@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, type RefObject } from 'react';
-import { changes } from '../lib/ai/diff';
+import { configChanges } from '../lib/ai/diff';
 import { accept, rebase, type Proposal } from '../lib/ai/propose';
 import { pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
@@ -24,7 +24,7 @@ export function ProposalView({
   const [snap, store] = useBuilder();
   const config = snap.history.config;
   const merged = useMemo(() => rebase(proposal, config), [proposal, config]);
-  const list = useMemo(() => (merged.ok ? changes(config, merged.config) : []), [merged, config]);
+  const list = useMemo(() => (merged.ok ? configChanges(config, merged.config) : []), [merged, config]);
   const [failed, setFailed] = useState('');
   return (
     <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label="Proposed change">
@@ -44,10 +44,14 @@ export function ProposalView({
                   {c.before}
                 </del>
               ) : null}{' '}
-              <ins>
-                <span className="pf-visually-hidden">now </span>
-                {c.after}
-              </ins>
+              {c.after ? (
+                <ins>
+                  <span className="pf-visually-hidden">now </span>
+                  {c.after}
+                </ins>
+              ) : (
+                <em>removed</em>
+              )}
             </li>
           ))}
         </ul>

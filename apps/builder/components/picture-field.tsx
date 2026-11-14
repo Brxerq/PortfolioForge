@@ -36,6 +36,16 @@ async function getLogo(domain: string): Promise<{ ok: true; found: Found } | { o
   }
 }
 
+/**
+ * An upload's name in the list: its alt text; a decorative one by the field it is in ("Favicon (decorative)"),
+ * or as a decorative picture elsewhere; the id's start keeps two apart.
+ */
+export function uploadName(meta: { alt: string; decorative: boolean } | undefined, field: string, id: string) {
+  if (meta?.alt.trim()) return meta.alt;
+  if (meta?.decorative) return field ? `${field} (decorative)` : `Decorative picture (${id.slice(0, 6)})`;
+  return `Picture with no description (${id.slice(0, 6)})`;
+}
+
 /** Choose a built-in picture, reuse an upload, or upload a new one. An upload needs alt text or "Decorative". */
 export function PictureField({
   label,
@@ -165,7 +175,7 @@ export function PictureField({
           ))}
           {uploads.map((id) => (
             <option key={id} value={id}>
-              Upload: {assets[id]?.alt || `Picture with no description (${id.slice(0, 6)})`}
+              Upload: {uploadName(assets[id], id === current ? label : '', id)}
             </option>
           ))}
         </select>
@@ -274,13 +284,16 @@ export function PictureField({
             width={64}
             height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
           />
-          <TextField
-            label="Alt text"
-            hint="Say what the picture shows."
-            value={meta.alt}
-            error={altError}
-            onChange={(alt) => patch('alt', { alt })}
-          />
+          {/* A decorative picture is skipped by screen readers: it needs no words. */}
+          {!meta.decorative && (
+            <TextField
+              label="Alt text"
+              hint="Say what the picture shows."
+              value={meta.alt}
+              error={altError}
+              onChange={(alt) => patch('alt', { alt })}
+            />
+          )}
           <CheckField
             label="Decorative"
             checked={meta.decorative === true}

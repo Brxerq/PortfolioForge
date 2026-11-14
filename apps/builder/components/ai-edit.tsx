@@ -13,6 +13,8 @@ import { ProposalView } from './proposal';
 import './ai-edit.css';
 
 /** What the consent line says is sent, by scope. */
+const APPLIED = 'Applied. Undo (Ctrl+Z) takes it back.';
+
 const what = (scope: ScopeId, full?: boolean) =>
   ({
     section: full ? "this section's text, its layout and its title" : "this section's text",
@@ -57,6 +59,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const { settings } = useAiSettings();
   const [instruction, setInstruction] = useState('');
   const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [applied, setApplied] = useState(false);
   const { busy, error, run, cancel } = useSend();
   const sendButton = useRef<HTMLButtonElement>(null);
   const shown = useRef<HTMLDivElement>(null);
@@ -74,6 +77,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const ready = settings?.providers.find((p) => p.id === settings.provider)?.ready;
   const send = async () => {
     setProposal(null);
+    setApplied(false);
     setProposal((await run((ask, signal) => propose({ config, scope, target, instruction, ask, signal }))) ?? null);
   };
   return (
@@ -115,12 +119,18 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
             setProposal(null);
             if (!accepted) return sendButton.current?.focus();
             setInstruction('');
+            setApplied(true);
             // With a box to close, its Ask AI button takes focus; without one, the emptied field.
             if (onClose) onClose();
             else sendButton.current?.closest('fieldset')?.querySelector('textarea')?.focus();
           }}
         />
       )}
+      {/* aria-live, not role="status": the top bar's save line is the page's one status. */}
+      {/* Visually hidden while empty, so it takes no room but stays a live region. */}
+      <p className={applied && !onClose ? 'pf-field-hint' : 'pf-visually-hidden'} aria-live="polite">
+        {applied && !onClose ? APPLIED : ''}
+      </p>
     </FieldGroup>
   );
 }
@@ -140,9 +150,13 @@ export function AskAi({
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  // Set when Accept closes the form; cleared when it opens again.
+  const [applied, setApplied] = useState(false);
   // On open, the instruction field gets focus, so typing can start at once.
   useEffect(() => {
-    if (open) box.current?.querySelector<HTMLElement>('textarea')?.focus();
+    if (!open) return;
+    setApplied(false);
+    box.current?.querySelector<HTMLElement>('textarea')?.focus();
   }, [open]);
   return (
     <>
@@ -166,11 +180,15 @@ export function AskAi({
             target={target}
             onClose={() => {
               onOpen(false);
+              setApplied(true);
               button.current?.focus();
             }}
           />
         )}
       </div>
+      <p className={applied ? 'pf-field-hint' : 'pf-visually-hidden'} aria-live="polite">
+        {applied ? APPLIED : ''}
+      </p>
     </>
   );
 }

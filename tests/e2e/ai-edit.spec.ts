@@ -87,9 +87,14 @@ for (const colorScheme of ['light', 'dark'] as const)
     await expect(
       ai.getByText(`Removes: ${skills.id}. Their content is deleted; Undo brings it back.`, { exact: false })
     ).toBeVisible();
-    await expect(ai.getByRole('list', { name: 'Changes' })).toBeVisible();
+    // Sections are matched by id: the removed one is one line, and the order is one line, not a rename.
+    const list = ai.getByRole('list', { name: 'Changes' });
+    await expect(list.getByRole('listitem').filter({ hasText: `sections.${skills.id}` })).toHaveCount(1);
+    await expect(list.getByRole('listitem').filter({ hasText: `sections.${skills.id}` })).toContainText('removed');
+    await expect(list).not.toContainText('sections[');
     await axe(page);
     await ai.getByRole('button', { name: 'Accept' }).click();
+    await expect(ai.getByText('Applied. Undo (Ctrl+Z) takes it back.')).toBeVisible();
     await showPane(page, isMobile, 'Preview');
     await expect(preview(page).locator(`#${skills.id}`)).toHaveCount(0);
     await page.getByRole('button', { name: 'Undo' }).click();

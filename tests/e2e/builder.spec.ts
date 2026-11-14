@@ -793,6 +793,44 @@ test('the wizard focuses each new step title, and the Editor after it closes', a
   else await expect(page.getByRole('heading', { level: 2, name: 'Profile' })).toBeFocused();
 });
 
+test('a new headline in the wizard ends the demo rotating headlines', async ({ page }) => {
+  await page.goto('/');
+  // The demo's rotating headlines start with its headline.
+  await expect(preview(page).getByText('Full-stack developer', { exact: true }).first()).toBeAttached();
+  await page.getByRole('dialog').getByLabel('Headline').fill('Pipe welder');
+  await closeWizard(page);
+  await expect(preview(page).getByText('Pipe welder').first()).toBeAttached();
+  // With the rotating headlines left, the hero would still show the demo's lines and not the new one.
+  await expect(preview(page).getByText('Full-stack developer', { exact: true })).toHaveCount(0);
+});
+
+test('with no AI connected, the wizard links to the AI helper step', async ({ page, isMobile }) => {
+  const p = { id: 'anthropic', label: 'Anthropic', kind: 'key', fields: ['key'], model: 'm', ready: false };
+  await page.route('**/api/settings', (route) =>
+    route.fulfill({
+      json: {
+        provider: p.id,
+        model: 'm',
+        baseUrl: '',
+        keyLast4: '',
+        exportDir: '',
+        providers: [{ ...p, baseUrl: '', keyLast4: '', hasKey: false, message: 'Add your API key first.' }]
+      }
+    })
+  );
+  await page.goto('/');
+  const wizard = page.getByRole('dialog', { name: 'Start your portfolio' });
+  await wizard.getByRole('button', { name: 'AI helper step' }).click();
+  await expect(wizard).toBeHidden();
+  const heading = page.getByRole('heading', { level: 2, name: 'AI helper' });
+  await expect(heading).toBeVisible();
+  await expect(heading).toBeFocused();
+  if (isMobile)
+    await expect(
+      page.getByRole('navigation', { name: 'Panels' }).getByRole('button', { name: 'Edit' })
+    ).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('a pick in the rail moves focus to the Editor: its field for AI, its heading on a phone', async ({
   page,
   isMobile

@@ -426,6 +426,14 @@ describe('POST /api/export', () => {
     expect(body.dir).toBe(places.repo);
     expect(body.problem).toMatch(/repo/);
   });
+
+  it('GET says when PF_EXPORT_DIR chose the folder, and nothing more about it', async () => {
+    const read = async () =>
+      (await (await handleExport(request('GET'), undefined, places)).json()) as Record<string, unknown>;
+    expect(await read()).toMatchObject({ dir: out, fromEnv: true });
+    vi.stubEnv('PF_EXPORT_DIR', '');
+    expect(await read()).toMatchObject({ dir: path.join(scratch, 'unused'), fromEnv: false });
+  });
 });
 
 describe('safePath', () => {

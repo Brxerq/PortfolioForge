@@ -17,3 +17,27 @@ export function changes(before: unknown, after: unknown): Change[] {
     .filter((p) => a.get(p) !== b.get(p))
     .map((path) => ({ path, before: a.get(path) ?? '', after: b.get(path) ?? '' }));
 }
+
+type WithSections = { sections: { id: string; kind: string; title?: string }[] };
+
+/**
+ * The changes between two configs, with sections matched by `id`, not by place: a section taken out shows as
+ * one removal (`after` is empty), a new one as one addition, and a new order as one `sections` line.
+ */
+export function configChanges<C extends WithSections>(before: C, after: C): Change[] {
+  const out = changes({ ...before, sections: undefined }, { ...after, sections: undefined });
+  const [a, b] = [before.sections, after.sections];
+  const name = (s: WithSections['sections'][number]) => (s.title ? `${s.title} (${s.kind})` : s.kind);
+  const kept = (from: typeof a, other: typeof a) =>
+    from.filter((s) => other.some((o) => o.id === s.id)).map((s) => s.id);
+  if (kept(a, b).join() !== kept(b, a).join())
+    out.push({ path: 'sections', before: a.map((s) => s.id).join(', '), after: b.map((s) => s.id).join(', ') });
+  for (const s of a) {
+    const now = b.find((o) => o.id === s.id);
+    if (!now) out.push({ path: `sections.${s.id}`, before: name(s), after: '' });
+    else for (const c of changes(s, now)) out.push({ ...c, path: `sections.${s.id}.${c.path}` });
+  }
+  for (const s of b)
+    if (!a.some((o) => o.id === s.id)) out.push({ path: `sections.${s.id}`, before: '', after: name(s) });
+  return out;
+}

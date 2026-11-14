@@ -9,7 +9,7 @@ import type { Ask } from '../lib/ai/types';
 import { CATEGORIES, combine, localScore, type Category, type Found } from '../lib/score';
 import { stepFor } from '../lib/score/go';
 import { keepReview, keptReview, review } from '../lib/score/review';
-import { AiConnect, SendButton, useSend } from './ai-connect';
+import { AiConnect, ConnectFirst, SendButton, useAiReady, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
 import type { SlotProps } from './slots/types';
 import './score.css';
@@ -27,7 +27,7 @@ const noAsk: Ask = async () => ({ ok: false, message: 'This fix does not use AI.
 const fixable = (s: Found) => !!s.skill && skills.some((k) => k.id === s.skill);
 
 /** The Score step: the score, its categories, and what to do, each one a jump to its field and, where it can, a Fix. */
-export function Score({ config, go }: SlotProps) {
+export function Score({ config, go, openAiHelper }: SlotProps) {
   const id = useId();
   const local = useMemo(() => localScore(config), [config]);
   // Bumped when a review arrives: the review itself is kept in `review.ts`, so it outlives this step.
@@ -38,6 +38,8 @@ export function Score({ config, go }: SlotProps) {
   // A fix whose suggestion went (an Undo, a change elsewhere) closes.
   const open = fixing && score.suggestions.some((s) => s.id === fixing) ? fixing : null;
   const send = useSend();
+  // With no AI connected, Review and an AI fix lead to the AI helper step, where Connect is.
+  const noAi = useAiReady() === false;
   const total = useRef<HTMLParagraphElement>(null);
 
   const reviewNow = async () => {
@@ -73,19 +75,25 @@ export function Score({ config, go }: SlotProps) {
         ))}
       </dl>
       <h3>Review with AI</h3>
-      <details>
-        <summary>Provider and key</summary>
-        <AiConnect />
-      </details>
-      <SendButton
-        busy={send.busy}
-        disabled={!!ai}
-        what="your whole portfolio (its text and settings, not the pictures)"
-        onClick={reviewNow}
-        onCancel={send.cancel}
-      >
-        Review with AI
-      </SendButton>
+      {noAi ? (
+        <ConnectFirst onOpen={openAiHelper} />
+      ) : (
+        <>
+          <details>
+            <summary>Provider and key</summary>
+            <AiConnect />
+          </details>
+          <SendButton
+            busy={send.busy}
+            disabled={!!ai}
+            what="your whole portfolio (its text and settings, not the pictures)"
+            onClick={reviewNow}
+            onCancel={send.cancel}
+          >
+            Review with AI
+          </SendButton>
+        </>
+      )}
       {ai && <p className="pf-field-hint">The AI review is kept until your portfolio changes or the page reloads.</p>}
       {send.error && !open && (
         <p className="pf-field-error" role="alert">
@@ -130,6 +138,7 @@ export function Score({ config, go }: SlotProps) {
                   skill={s.skill!}
                   config={config}
                   send={send}
+                  connect={noAi ? openAiHelper : undefined}
                   onDone={(accepted) => {
                     setFixing(null);
                     // The suggestion is gone after a fix: the new score is where focus goes. After Reject, back to Fix.
@@ -153,11 +162,14 @@ function Fix({
   skill: skillId,
   config,
   send,
+  connect,
   onDone
 }: {
   skill: string;
   config: PortfolioConfig;
   send: ReturnType<typeof useSend>;
+  /** Set when no AI is connected: an AI fix shows the way to the AI helper instead of a send. */
+  connect?: () => void;
   onDone: (accepted: boolean) => void;
 }) {
   const [proposal, setProposal] = useState<Proposal | null>(null);
@@ -223,7 +235,8 @@ function Fix({
           </div>
         </>
       )}
-      {skill?.needsAi && !proposal && (
+      {skill?.needsAi && !proposal && connect && <ConnectFirst onOpen={connect} />}
+      {skill?.needsAi && !proposal && !connect && (
         <SendButton
           busy={send.busy}
           disabled={false}

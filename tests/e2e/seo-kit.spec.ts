@@ -80,6 +80,11 @@ test('site kit: warnings, a favicon and a share image from templates, no AI when
   await expect(page.getByText('Set as the site icon.')).toBeVisible();
   expect(sent[0]).toEqual({ width: 256, height: 256, ext: 'png' });
   await expect(page.getByLabel('Favicon')).toHaveValue('kit1');
+  // The site icon is decorative: it is named so, and no alt text is asked for.
+  await expect(page.getByLabel('Favicon').locator('option:checked')).toHaveText('Upload: Favicon (decorative)');
+  const icon = page.locator('.pf-picture').filter({ has: page.getByLabel('Favicon') });
+  await expect(icon.getByLabel('Alt text')).toHaveCount(0);
+  await expect(icon.getByRole('checkbox', { name: 'Decorative' })).toBeChecked();
   await expect(page.getByRole('button', { name: 'Use the hexagon site icon' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Use the circle site icon' })).toHaveAttribute('aria-pressed', 'false');
 

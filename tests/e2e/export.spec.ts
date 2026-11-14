@@ -23,7 +23,11 @@ const settings = (page: Page) => {
 };
 
 /** Answers the save without writing the shared site folder, and keeps the order of calls. */
-async function stubs(page: Page, folder: { problem?: string } = {}, post?: (what: string) => object) {
+async function stubs(
+  page: Page,
+  folder: { problem?: string; fromEnv?: boolean } = {},
+  post?: (what: string) => object
+) {
   const calls: string[] = [];
   await page.route('**/api/site', async (route) => {
     if (route.request().method() !== 'PUT') return route.fulfill({ status: 404, json: { error: 'none' } });
@@ -104,6 +108,27 @@ test('a refused folder shows why, and Export and GitHub README stay off', async 
   await expect(dialog.getByRole('button', { name: 'Download zip' })).toBeEnabled();
   const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(axe.violations).toEqual([]);
+});
+
+test('a folder set by PF_EXPORT_DIR is shown as such, with no field or Save folder', async ({ page }) => {
+  await stubs(page, { fromEnv: true });
+  const dialog = await openExport(page);
+  await expect(dialog.getByText(DIR)).toBeVisible();
+  await expect(dialog.getByText('Set by PF_EXPORT_DIR', { exact: false })).toBeVisible();
+  await expect(dialog.getByLabel('Export folder')).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Save folder' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeEnabled();
+});
+
+test('Save folder keeps focus after it saves', async ({ page }) => {
+  await stubs(page);
+  // The settings stub answers the save too.
+  const dialog = await openExport(page);
+  await dialog.getByLabel('Export folder').fill('D:\\elsewhere');
+  const save = dialog.getByRole('button', { name: 'Save folder' });
+  await save.click();
+  await expect(dialog.getByRole('status')).toHaveText('Folder saved.');
+  await expect(save).toBeFocused();
 });
 
 test('a typed folder is used only once saved', async ({ page }) => {

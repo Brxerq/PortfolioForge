@@ -3,7 +3,7 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
 import { edit, setProfile, start, undo, updateSection, type History } from '../history';
-import { changes } from './diff';
+import { changes, configChanges } from './diff';
 import { fake } from './providers/fake';
 import { accept, merge3, newIssues, propose, rebase, runSkill, type Proposal } from './propose';
 import { skills } from './skills';
@@ -322,5 +322,26 @@ describe('changes', () => {
       { path: 'items[1].group', before: '', after: 'Languages' }
     ]);
     expect(changes(demoConfig, demoConfig)).toEqual([]);
+  });
+
+  it('matches sections by id: a removal is one removal, not a rename of every later section', () => {
+    const [first, second, ...rest] = demoConfig.sections;
+    const removed = { ...demoConfig, sections: [first!, ...rest] };
+    expect(configChanges(demoConfig, removed)).toEqual([
+      {
+        path: `sections.${second!.id}`,
+        before: second!.title ? `${second!.title} (${second!.kind})` : second!.kind,
+        after: ''
+      }
+    ]);
+    // Put back at the end: one addition. From where it was, only a new order.
+    const moved = { ...demoConfig, sections: [first!, ...rest, second!] };
+    expect(configChanges(removed, moved).map((c) => c.path)).toEqual([`sections.${second!.id}`]);
+    expect(configChanges(demoConfig, moved).map((c) => c.path)).toEqual(['sections']);
+    const edited = updateSection(demoConfig, second!.id, { enabled: !second!.enabled });
+    expect(configChanges(demoConfig, edited)).toEqual([
+      { path: `sections.${second!.id}.enabled`, before: String(second!.enabled), after: String(!second!.enabled) }
+    ]);
+    expect(configChanges(demoConfig, demoConfig)).toEqual([]);
   });
 });

@@ -160,7 +160,11 @@ export function Builder() {
     focusAt(root, config, goal);
     setGoal(null);
   }, [goal, selection, config]);
-  const slot = { config, issues: snap.issues, store, go };
+  const openAiHelper = () => {
+    select({ step: 'ai' });
+    setFocusTo('heading');
+  };
+  const slot = { config, issues: snap.issues, store, go, openAiHelper };
   const pickedSection = picked?.id ? config.sections.find((s) => s.id === picked.id) : undefined;
   const pickedName =
     picked && (pickedSection || !picked.id)
