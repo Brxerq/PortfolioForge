@@ -80,6 +80,8 @@ test('site kit: warnings, a favicon and a share image from templates, no AI when
   await expect(page.getByText('Set as the site icon.')).toBeVisible();
   expect(sent[0]).toEqual({ width: 256, height: 256, ext: 'png' });
   await expect(page.getByLabel('Favicon')).toHaveValue('kit1');
+  await expect(page.getByRole('button', { name: 'Use the hexagon site icon' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Use the circle site icon' })).toHaveAttribute('aria-pressed', 'false');
 
   await page.getByRole('button', { name: 'Use the band share image' }).click();
   await expect(page.getByText('Set as the share image.')).toBeVisible();
@@ -109,7 +111,9 @@ test('site kit: Make with AI shows a cleaned design and saves it only on Accept'
   await expect(ai.getByRole('img', { name: 'The site icon from the AI' })).toBeVisible();
   await expect(ai.getByText('Removed from the design: on* attribute, script, image.')).toBeVisible();
   expect(asked).toContain('Hassaan');
-  expect(await page.evaluate(() => (window as { pwned?: number }).pwned)).toBeUndefined();
+  const cleaned = await ai.getByRole('img', { name: 'The site icon from the AI' }).getAttribute('data-svg');
+  expect(cleaned).toContain('<rect width="256" height="256" fill="#2d6a4f"/>');
+  expect(cleaned).not.toMatch(/script|onload|pwned|<image|example\.com/);
   expect(sent).toEqual([]);
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
 

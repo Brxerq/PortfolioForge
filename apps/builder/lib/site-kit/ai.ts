@@ -8,10 +8,11 @@ import { FAVICON_SIZE, SHARE, type Colors } from './templates';
 // through `propose`; the reply is checked here and the SVG rebuilt from an allow-list (svg.ts).
 
 export const SVG_MAX = 60_000;
-const Reply = z.strictObject({ svg: z.string().min(1).max(SVG_MAX) });
+export const ALT_MAX = 300;
+const Reply = z.strictObject({ svg: z.string().min(1).max(SVG_MAX), alt: z.string().max(ALT_MAX).optional() });
 const SCHEMA = {
   type: 'object',
-  properties: { svg: { type: 'string', maxLength: SVG_MAX } },
+  properties: { svg: { type: 'string', maxLength: SVG_MAX }, alt: { type: 'string', maxLength: ALT_MAX } },
   required: ['svg'],
   additionalProperties: false
 };
@@ -23,7 +24,7 @@ export const SIZE: Record<Kind, { width: number; height: number }> = {
 };
 
 const SYSTEM = `You design small pictures for a personal website as SVG. ${RULES}
-- Reply with JSON {"svg": "<svg ...>...</svg>"} only.
+- Reply with JSON {"svg": "<svg ...>...</svg>", "alt": "..."} only. alt says in plain words what the picture shows, in at most 300 characters.
 - Use only shapes, paths, text and gradients. No <script>, <style>, <image>, <foreignObject>, links or outside files.`;
 
 /** What is sent: the name, the headline (share image only) and the colours. Nothing else from the config. */
@@ -52,14 +53,22 @@ export async function askSvg(
   colors: Colors,
   ask: Ask,
   signal?: AbortSignal
-): Promise<({ ok: true } & Cleaned) | { ok: false; message: string; cancelled?: boolean }> {
+): Promise<({ ok: true; alt: string } & Cleaned) | { ok: false; message: string; cancelled?: boolean }> {
   const r = await ask(svgRequest(kind, config, colors), signal);
   if (!r.ok) return r;
   const reply = Reply.safeParse(r.value);
   if (!reply.success)
-    return { ok: false, message: `The reply was not a design: svg must be SVG text of at most ${SVG_MAX} characters.` };
+    return {
+      ok: false,
+      message: `The reply was not a design: svg must be SVG text of at most ${SVG_MAX} characters, alt at most ${ALT_MAX}.`
+    };
   const { width, height } = SIZE[kind];
   const cleaned = sanitizeSvg(reply.data.svg, width, height);
   if (!cleaned.svg) return { ok: false, message: 'The reply was not a design: it has no <svg> element.' };
-  return { ok: true, ...cleaned };
+  // Alt text is plain words on one line. Without it, the name and headline describe the picture.
+  const alt = (reply.data.alt ?? '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { ok: true, alt: alt || `${config.profile.name}: ${config.profile.headline}`.slice(0, ALT_MAX), ...cleaned };
 }

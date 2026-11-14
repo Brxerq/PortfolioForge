@@ -160,7 +160,18 @@ describe('askSvg', () => {
     expect(sent).toContain(demoConfig.profile.name);
     expect(sent).toContain(demoConfig.profile.headline);
     expect(sent).not.toContain(demoConfig.site.description);
-    expect(r).toMatchObject({ ok: true, removed: ['script'] });
+    expect(r).toMatchObject({
+      ok: true,
+      removed: ['script'],
+      alt: `${demoConfig.profile.name}: ${demoConfig.profile.headline}`
+    });
+  });
+  it('takes the alt text from the reply, as plain words', async () => {
+    const r = await askSvg('share', demoConfig, C, async () => ({
+      ok: true,
+      value: { svg: '<svg/>', alt: ' A <b>green</b>\n card ' }
+    }));
+    expect(r).toMatchObject({ ok: true, alt: 'A green card' });
   });
   it('refuses a reply that is not a design', async () => {
     const r = await askSvg('favicon', demoConfig, C, async () => ({ ok: true, value: { svg: 'x'.repeat(60_001) } }));

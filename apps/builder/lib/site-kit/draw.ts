@@ -72,23 +72,20 @@ export async function savePicture(
   field: 'favicon' | 'ogImage',
   blob: Blob,
   alt: string
-): Promise<string> {
+): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
   const sent = await uploadImage(blob);
-  if (!sent.ok) return sent.message;
+  if (!sent.ok) return sent;
   const { path, width, height, bytes } = sent.upload;
   const id = path.replace(/^uploads\//, '').replace(/\.\w+$/, '');
-  // A favicon has no words to read; a share image says what it is, so the config stays valid.
+  // Meta for the field being set: a favicon has no words to read, a share image says what it is. Words already
+  // written for the same file are kept, so it stays described wherever else it is used.
+  const old = config.assets[id];
   store.stage(
     id,
-    config.assets[id] ?? {
-      path,
-      width,
-      height,
-      bytes,
-      alt: field === 'favicon' ? '' : alt,
-      decorative: field === 'favicon'
-    }
+    field === 'favicon'
+      ? (old ?? { path, width, height, bytes, alt: '', decorative: true })
+      : { path, width, height, bytes, ...old, alt: old?.alt.trim() ? old.alt : alt, decorative: false }
   );
   store.change(`site-kit-${field}`, (c) => ({ ...c, site: { ...c.site, [field]: { asset: id } } }));
-  return '';
+  return { ok: true, id };
 }

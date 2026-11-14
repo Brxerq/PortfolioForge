@@ -22,7 +22,8 @@ import type { SlotProps } from './slots/types';
 import './site-kit.css';
 
 type Note = { ok: boolean; text: string } | null;
-type Save = (field: 'favicon' | 'ogImage', blob: Blob, alt: string) => Promise<boolean>;
+type Field = 'favicon' | 'ogImage';
+type Save = (field: Field, blob: Blob, alt: string, design: string) => Promise<boolean>;
 
 const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
@@ -49,25 +50,38 @@ export function SiteKit({ config, store }: SlotProps) {
   const id = useId();
   const [note, setNote] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
-  // The palette is read in the browser only (light or dark may follow the device).
+  // Which design made the picture each field holds now, by its upload.
+  const [picked, setPicked] = useState<Partial<Record<Field, { design: string; asset: string }>>>({});
+  // The palette is read in the browser only, and again when the device turns light or dark ("Follow the device").
   const [c, setC] = useState<ReturnType<typeof colors> | null>(null);
-  useEffect(() => setC(colors(config)), [config]);
+  useEffect(() => {
+    const read = () => setC(colors(config));
+    read();
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', read);
+    return () => media.removeEventListener('change', read);
+  }, [config]);
   const photo = photoSrc(config);
-  const save: Save = async (field, blob, alt) => {
+  const save: Save = async (field, blob, alt, design) => {
     setBusy(true);
     setNote(null);
-    const failed = await savePicture(store, config, field, blob, alt);
+    const r = await savePicture(store, config, field, blob, alt);
     setBusy(false);
+    if (r.ok) setPicked((p) => ({ ...p, [field]: { design, asset: r.id } }));
     setNote(
-      failed
-        ? { ok: false, text: failed }
-        : { ok: true, text: field === 'favicon' ? 'Set as the site icon.' : 'Set as the share image.' }
+      r.ok
+        ? { ok: true, text: field === 'favicon' ? 'Set as the site icon.' : 'Set as the share image.' }
+        : { ok: false, text: r.message }
     );
-    return !failed;
+    return r.ok;
   };
-  const draw = async (field: 'favicon' | 'ogImage', make: () => Promise<Blob>, alt: string) => {
+  const isPicked = (field: Field, design: string) =>
+    picked[field]?.design === design && picked[field]?.asset === config.site[field]?.asset;
+  const draw = async (field: Field, design: string, make: () => Promise<Blob>, alt: string) => {
+    // Busy before drawing, so a second press cannot start a second upload and Undo step.
+    setBusy(true);
     try {
-      await save(field, await make(), alt);
+      await save(field, await make(), alt, design);
     } catch (e) {
       setBusy(false);
       setNote({ ok: false, text: e instanceof Error ? e.message : 'The picture could not be drawn' });
@@ -99,7 +113,8 @@ export function SiteKit({ config, store }: SlotProps) {
                 className="pf-site-kit-pick"
                 disabled={busy}
                 aria-label={`Use the ${FAVICON_SHAPES[shape].label.toLowerCase()} site icon`}
-                onClick={() => draw('favicon', () => svgToImage(svg, FAVICON_SIZE, FAVICON_SIZE), '')}
+                aria-pressed={isPicked('favicon', shape)}
+                onClick={() => draw('favicon', shape, () => svgToImage(svg, FAVICON_SIZE, FAVICON_SIZE), '')}
               >
                 <img src={svgUrl(svg)} alt="" width={48} height={48} />
                 <span>{FAVICON_SHAPES[shape].label}</span>
@@ -121,9 +136,11 @@ export function SiteKit({ config, store }: SlotProps) {
                 className="pf-site-kit-pick"
                 disabled={busy}
                 aria-label={`Use the ${SHARE_TEMPLATES[t].label.toLowerCase()} share image`}
+                aria-pressed={isPicked('ogImage', t)}
                 onClick={() =>
                   draw(
                     'ogImage',
+                    t,
                     () =>
                       svgToImage(svg, SHARE.width, SHARE.height, {
                         type: 'image/jpeg',
@@ -202,7 +219,9 @@ function MakeWithAi({
   const { settings } = useAiSettings();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [made, setMade] = useState<{ url: string; blob: Blob; removed: string[] } | null>(null);
+  const [made, setMade] = useState<{ url: string; blob: Blob; removed: string[]; svg: string; alt: string } | null>(
+    null
+  );
   const running = useRef<AbortController | null>(null);
   useEffect(() => () => running.current?.abort(), []);
   useEffect(() => () => void (made && URL.revokeObjectURL(made.url)), [made]);
@@ -224,7 +243,7 @@ function MakeWithAi({
         return;
       }
       const blob = await svgToImage(r.svg, width, height, { type: kind === 'favicon' ? 'image/png' : 'image/jpeg' });
-      setMade({ url: URL.createObjectURL(blob), blob, removed: r.removed });
+      setMade({ url: URL.createObjectURL(blob), blob, removed: r.removed, svg: r.svg, alt: r.alt });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The design could not be drawn');
     } finally {
@@ -254,6 +273,7 @@ function MakeWithAi({
           <img
             src={made.url}
             alt={`The ${label} from the AI`}
+            data-svg={made.svg}
             width={kind === 'favicon' ? 96 : 240}
             height={kind === 'favicon' ? 96 : 126}
           />
@@ -267,8 +287,7 @@ function MakeWithAi({
               data-primary=""
               disabled={saving}
               onClick={async () => {
-                const alt = `${config.profile.name}: ${config.profile.headline}`.slice(0, 300);
-                if (await save(kind === 'favicon' ? 'favicon' : 'ogImage', made.blob, alt)) setMade(null);
+                if (await save(kind === 'favicon' ? 'favicon' : 'ogImage', made.blob, made.alt, 'ai')) setMade(null);
               }}
             >
               Accept
