@@ -120,11 +120,29 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
     skills: { items: fill.skills },
     projects: { items: withIds(fill.projects, 'title') }
   };
-  // Links merge by kind: a link the person has stays, and the CV adds only kinds they do not have yet.
-  const have = new Set(config.profile.socials.map((s) => s.kind));
-  const added = (fill.socials ?? []).filter((s) => !have.has(s.kind));
-  const socials = added.length ? { socials: [...config.profile.socials, ...added].slice(0, 20) } : {};
-  let next: PortfolioConfig = { ...config, profile: { ...config.profile, ...profileOf(fill), ...socials } };
+  // Links merge by kind: a kind the CV gives replaces the link of that kind (the diff shows it, the person can
+  // Reject), and the email link follows the CV's email. Other links stay.
+  const fromCv = new Map((fill.socials ?? []).map((s) => [s.kind, s]));
+  const email = fill.profile.email;
+  if (email) fromCv.set('email', { kind: 'email', handle: email.slice(0, 120), href: `mailto:${email}` });
+  const kept = config.profile.socials.map((s) => fromCv.get(s.kind) ?? s);
+  const added = [...fromCv.values()].filter((s) => !config.profile.socials.some((h) => h.kind === s.kind));
+  const relinked = added.length || kept.some((s, i) => s !== config.profile.socials[i]);
+  const socials = relinked ? { socials: [...kept, ...added].slice(0, 20) } : {};
+  const found = profileOf(fill);
+  const profile: PortfolioConfig['profile'] = { ...config.profile, ...found, ...socials };
+  // The rotating headlines were written for the old headline: none come from the CV, so none stay.
+  if (found.headline) delete profile.flipHeadlines;
+  // The site's title and description named the old person; the same shape as the demo, from the CV only.
+  const site =
+    found.name && found.headline
+      ? {
+          ...config.site,
+          title: `${found.name} - ${found.headline}`.slice(0, 120),
+          ...(found.bio ? { description: plainText(found.bio.join(' '), 300) } : {})
+        }
+      : config.site;
+  let next: PortfolioConfig = { ...config, profile, site };
   for (const kind of CV_KINDS) {
     // A list the CV has nothing for keeps what the section already has.
     const found = Object.entries(lists[kind]).filter(([, list]) => list.length);
@@ -134,6 +152,43 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
     next = existing
       ? updateSection(next, existing.id, { content })
       : addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }).config;
+  }
+  return unlinkGone(config, next);
+}
+
+/** Bio Markdown as plain text for the site description: link text kept, marks dropped, cut at a word. */
+function plainText(markdown: string, max: number): string {
+  const text = markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\*+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+/** The page anchors a config has: each section id, and `<section id>-<item id>` for each item with an id. */
+const anchors = (config: PortfolioConfig) =>
+  new Set(
+    config.sections.flatMap((s) => [
+      s.id,
+      ...((s.content as { items?: { id?: unknown }[] } | null)?.items ?? []).flatMap((item) =>
+        typeof item?.id === 'string' ? [`${s.id}-${item.id}`] : []
+      )
+    ])
+  );
+
+/** An About line that linked to an item the fill replaced keeps its label, without the dead link. */
+function unlinkGone(before: PortfolioConfig, after: PortfolioConfig): PortfolioConfig {
+  const had = anchors(before);
+  const has = anchors(after);
+  const gone = (href?: string) => !!href?.startsWith('#') && had.has(href.slice(1)) && !has.has(href.slice(1));
+  type About = { items: { at?: { label: string; href?: string } }[] };
+  let next = after;
+  for (const s of after.sections) {
+    const content = s.content as About;
+    if (s.kind !== 'about' || !content?.items?.some((i) => gone(i.at?.href))) continue;
+    const items = content.items.map((i) => (i.at && gone(i.at.href) ? { ...i, at: { label: i.at.label } } : i));
+    next = updateSection(next, s.id, { content: { ...content, items } });
   }
   return next;
 }
