@@ -131,6 +131,38 @@ test('Save folder keeps focus after it saves', async ({ page }) => {
   await expect(save).toBeFocused();
 });
 
+test('Enter in the folder field saves the folder and keeps the dialog open; Close closes it', async ({ page }) => {
+  await stubs(page);
+  const dialog = await openExport(page);
+  await dialog.getByLabel('Export folder').fill('D:\\elsewhere');
+  await dialog.getByLabel('Export folder').press('Enter');
+  await expect(dialog.getByRole('status')).toHaveText('Folder saved.');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('Cancel while the draft is saved stops the export before it starts', async ({ page }) => {
+  const calls = await stubs(page);
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  // Registered last, so it answers the save before the stub does.
+  await page.route('**/api/site', async (route) => {
+    if (route.request().method() !== 'PUT') return route.fallback();
+    await gate;
+    return route.fulfill({ json: { config: route.request().postDataJSON() } });
+  });
+  const dialog = await openExport(page);
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  release();
+  await expect(dialog.locator('.pf-export-note[role="alert"]')).toHaveText(
+    'Export stopped. The draft was saved to apps/site.'
+  );
+  expect(calls).toEqual([]);
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeVisible();
+});
+
 test('a typed folder is used only once saved', async ({ page }) => {
   await stubs(page);
   const dialog = await openExport(page);
@@ -152,7 +184,8 @@ test('the real route refuses a folder in the repo, and the site build while PF_S
     route.request().method() === 'PUT' ? route.continue() : route.fulfill({ status: 404, json: { error: 'none' } })
   );
   const dialog = await openExport(page);
-  const status = dialog.getByRole('alert');
+  // The export's own note: other alerts (the folder, the site) may show beside it.
+  const status = dialog.locator('.pf-export-note[role="alert"]');
   await dialog.getByRole('button', { name: 'Export', exact: true }).click();
   await expect(status).toContainText('it is inside the PortfolioForge repo');
   await expect(status).toHaveAttribute('data-ok', 'false');
