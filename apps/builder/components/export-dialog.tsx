@@ -73,14 +73,19 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
     if (busy) return;
     setBusy(what);
     setNote({ ok: true, text: 'Saving to apps/site…' });
-    const saved = await saveToSite(config);
-    if (!saved.ok) {
-      setBusy(null);
-      return setNote({ ok: false, text: saved.message });
-    }
-    store.saved(config, saved.config);
-    if (what !== 'readme') setNote({ ok: true, text: 'Building the site. This takes a minute or two…' });
+    // Made before the save, so Cancel during the save stops the export before it starts.
     abort.current = new AbortController();
+    const saved = await saveToSite(config);
+    if (saved.ok) store.saved(config, saved.config);
+    if (!saved.ok || abort.current.signal.aborted) {
+      abort.current = null;
+      setBusy(null);
+      return setNote({
+        ok: false,
+        text: saved.ok ? 'Export stopped. The draft was saved to apps/site.' : saved.message
+      });
+    }
+    if (what !== 'readme') setNote({ ok: true, text: 'Building the site. This takes a minute or two…' });
     try {
       const res = await fetch('/api/export', {
         method: 'POST',
@@ -126,7 +131,15 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
       // Escape does not close it while an export runs: Cancel stops it first.
       onCancel={(e) => busy && e.preventDefault()}
     >
-      <form method="dialog" className="pf-form" onSubmit={(e) => busy && e.preventDefault()}>
+      <form
+        method="dialog"
+        className="pf-form"
+        // Enter in the folder field saves the folder; only Close or Escape closes the dialog.
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!folder.fromEnv) void saveFolder();
+        }}
+      >
         <h2 id="pf-export-title">Export</h2>
         {folder.fromEnv ? (
           <div className="pf-field">
@@ -201,7 +214,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
               Cancel
             </button>
           ) : (
-            <button ref={last} type="submit" className="pf-button">
+            <button ref={last} type="button" className="pf-button" onClick={() => dialog.current?.close()}>
               Close
             </button>
           )}

@@ -28,6 +28,17 @@ import { checkFolder, mainCheckout, MARKER, type Places } from './folder';
 import { handleExport } from './handler';
 import { markerText, safePath, sha256, writeExport } from './write';
 
+// Files a test makes unreadable (EBUSY), as one another program holds open on Windows.
+const { unreadable } = vi.hoisted(() => ({ unreadable: new Set<string>() }));
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs/promises')>();
+  const readFile = ((file: unknown, ...rest: unknown[]) =>
+    typeof file === 'string' && unreadable.has(file)
+      ? Promise.reject(Object.assign(new Error('EBUSY: resource busy'), { code: 'EBUSY' }))
+      : (fs.readFile as (...a: unknown[]) => Promise<unknown>)(file, ...rest)) as typeof fs.readFile;
+  return { ...fs, default: { ...fs, readFile }, readFile };
+});
+
 const KEY = 'sk-test-export-0123456789WXYZ';
 const URL_SUB = 'https://hassaan.github.io/folio';
 let scratch = '';
@@ -135,6 +146,7 @@ beforeEach(() => {
   save(withPictures(URL_SUB));
 });
 afterEach(() => {
+  unreadable.clear();
   vi.unstubAllEnvs();
   rmSync(scratch, { recursive: true, force: true });
 });
@@ -647,6 +659,35 @@ describe('links, hard links and a folder that changes during the build', () => {
     for (const p of ['DEPLOY.md', '.gitignore', 'robots.txt'])
       expect(readFileSync(path.join(out, p), 'utf8')).not.toContain('\r');
     expect(readFileSync(path.join(out, '.nojekyll'), 'utf8')).toContain('my line\r\n');
+  });
+
+  it('keeps a file it cannot read: neither replaced nor deleted', async () => {
+    expect((await post('site', fakeBuild(withPictures(URL_SUB)))).status).toBe(200);
+    const readme = path.join(out, 'README.md');
+    const before = readFileSync(readme, 'utf8');
+    const marker = JSON.parse(readFileSync(path.join(out, MARKER), 'utf8')) as { files: Record<string, string> };
+    marker.files['old.txt'] = sha256('stale');
+    writeFileSync(path.join(out, MARKER), JSON.stringify(marker));
+    writeFileSync(path.join(out, 'old.txt'), 'stale');
+    unreadable.add(readme).add(path.join(out, 'old.txt'));
+    const changed = withPictures(URL_SUB);
+    const next = { ...changed, site: { ...changed.site, description: 'Portfolio of Hassaan. Changed.' } };
+    save(next);
+    const r = await post('site', fakeBuild(next));
+    expect(((await r.res.json()) as { kept: string[] }).kept).toEqual(['README.md', 'old.txt']);
+    expect(readFileSync(readme, 'utf8')).toBe(before);
+    expect(readFileSync(path.join(out, 'old.txt'), 'utf8')).toBe('stale');
+  });
+
+  it('keeps a binary file whose only change is a CR before LF', async () => {
+    expect((await post('site', fakeBuild(withPictures(URL_SUB)))).status).toBe(200);
+    const marker = JSON.parse(readFileSync(path.join(out, MARKER), 'utf8')) as { files: Record<string, string> };
+    marker.files['data.bin'] = sha256(new Uint8Array([0, 10, 1]));
+    writeFileSync(path.join(out, MARKER), JSON.stringify(marker));
+    writeFileSync(path.join(out, 'data.bin'), new Uint8Array([0, 13, 10, 1]));
+    const r = await post('site', fakeBuild(withPictures(URL_SUB)));
+    expect(((await r.res.json()) as { kept: string[] }).kept).toEqual(['data.bin']);
+    expect([...readFileSync(path.join(out, 'data.bin'))]).toEqual([0, 13, 10, 1]);
   });
 
   it('a cloned marker cannot delete a file whose content it does not know', async () => {
