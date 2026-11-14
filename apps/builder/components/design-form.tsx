@@ -12,8 +12,7 @@ import {
 import { getTheme, namePlateSvg, namePlateUnknown, PART_COLOR_TARGETS, themes } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
-import { en } from '../lib/i18n/en';
-import { fill, useT } from '../lib/i18n';
+import { fill, messagesNow, useT } from '../lib/i18n';
 import { applyPreset, PRESETS, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
 import { ThemeCards } from './theme-cards';
@@ -33,8 +32,11 @@ const gridSizes = (m: Design) => {
   );
 };
 
-/** In English, for the top bar (builder.tsx); the form itself names them in the builder's language. */
-export const PART_LABELS: Record<StylePart, string> = en.parts;
+/** For the top bar (builder.tsx): each name is read when used, so it follows the builder's language. */
+export const PART_LABELS = Object.defineProperties(
+  {},
+  Object.fromEntries(STYLE_PARTS.map((p) => [p, { enumerable: true, get: () => messagesNow().parts[p] }]))
+) as Record<StylePart, string>;
 const optionLabel = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
 /** The parts that can have their own colour (look.colors). */
 const isColorPart = (part: StylePart): part is keyof NonNullable<PortfolioConfig['look']['colors']> & StylePart =>

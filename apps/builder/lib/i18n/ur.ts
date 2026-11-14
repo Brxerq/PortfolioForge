@@ -97,6 +97,8 @@ export const ur: Messages = {
     remove: '{name} ہٹائیں',
     removeButton: 'ہٹائیں',
     add: '{list} میں شامل کریں',
+    addPart: '{label} شامل کریں',
+    removePart: '{label} ہٹائیں',
     needsFix: 'درستی درکار ہے'
   },
   picture: {

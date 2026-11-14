@@ -97,6 +97,8 @@ export const ar: Messages = {
     remove: 'احذف {name}',
     removeButton: 'حذف',
     add: 'أضف إلى {list}',
+    addPart: 'أضف {label}',
+    removePart: 'احذف {label}',
     needsFix: 'يحتاج إلى إصلاح'
   },
   picture: {

@@ -4,7 +4,7 @@ import { BUILTINS } from '@portfolioforge/engine';
 import { SOCIAL_KINDS, type SocialKind } from '@portfolioforge/schema';
 import { socialTitle } from '@portfolioforge/themes/classic';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
-import { fill, useT } from '../lib/i18n';
+import { fill, useLang, useT } from '../lib/i18n';
 import type { Limits } from '../lib/image';
 import type { Json } from '../lib/json-schema';
 import { hintFor, labelFor, LINK_KEYS } from '../lib/labels';
@@ -85,9 +85,16 @@ const PICTURE_LIMITS: Record<string, Limits> = {
 };
 const isPicture = (s: Json) => s.type === 'object' && Object.keys(s.properties ?? {}).join() === 'asset';
 
+/** A label inside a sentence starts small, except in German, where nouns keep their capital. */
+const useLower = () => {
+  const lang = useLang();
+  return (label: string) => (lang === 'de' ? label : label.toLocaleLowerCase(lang));
+};
+
 function Field({ name, schema: s, required, value, path, errors, onChange }: FieldProps) {
   // Redraws on a language switch; labelFor reads the same language.
-  useT();
+  const { form } = useT();
+  const lower = useLower();
   const label = labelFor(name);
   const error = errors[path];
   if (isPicture(s))
@@ -166,7 +173,7 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
       if (!required && value === undefined)
         return (
           <button type="button" className="pf-button pf-add" onClick={() => onChange(blank(s))}>
-            Add {label.toLowerCase()}
+            {fill(form.addPart, { label: lower(label) })}
           </button>
         );
       return (
@@ -180,7 +187,7 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
           />
           {!required && (
             <button type="button" className="pf-button" onClick={() => onChange(undefined)}>
-              Remove {label.toLowerCase()}
+              {fill(form.removePart, { label: lower(label) })}
             </button>
           )}
         </FieldGroup>
@@ -283,6 +290,7 @@ function ListField({
   onChange: (v: unknown[]) => void;
 }) {
   const t = useT().form;
+  const lower = useLower();
   const item = s.items!;
   const max = s.maxItems ?? Infinity;
   const min = s.minItems ?? 0;
@@ -384,7 +392,7 @@ function ListField({
       })}
       {value.length < max && (
         <button type="button" className="pf-button pf-add" onClick={() => onChange([...value, blank(item)])}>
-          {fill(t.add, { list: label.toLowerCase() })}
+          {fill(t.add, { list: lower(label) })}
         </button>
       )}
     </div>

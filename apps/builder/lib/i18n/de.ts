@@ -97,6 +97,8 @@ export const de: Messages = {
     remove: '{name} entfernen',
     removeButton: 'Entfernen',
     add: 'Zu {list} hinzufügen',
+    addPart: '{label} hinzufügen',
+    removePart: '{label} entfernen',
     needsFix: 'Muss korrigiert werden'
   },
   picture: {

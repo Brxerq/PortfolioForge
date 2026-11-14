@@ -99,6 +99,8 @@ export const en = {
     remove: 'Remove {name}',
     removeButton: 'Remove',
     add: 'Add to {list}',
+    addPart: 'Add {label}',
+    removePart: 'Remove {label}',
     needsFix: 'Needs a fix'
   },
   picture: {
