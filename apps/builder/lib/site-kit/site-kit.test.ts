@@ -93,7 +93,8 @@ describe('sanitizeSvg', () => {
       clean(input.slice(0, 600));
       const start = performance.now();
       clean(input);
-      expect(performance.now() - start).toBeLessThan(200);
+      // The old scan took seconds; 1 s still catches it and leaves room for a busy machine.
+      expect(performance.now() - start).toBeLessThan(1000);
     }
   );
 

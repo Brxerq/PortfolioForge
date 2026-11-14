@@ -412,6 +412,8 @@ describe('a run', () => {
       1500
     );
     expect(res.status).toBe(504);
+    // On a busy machine the limit can come before the fake program writes its process ids.
+    expect(await waitFor(() => existsSync(`${log}.pids`))).toBe(true);
     const pids = JSON.parse(readFileSync(`${log}.pids`, 'utf8')) as number[];
     expect(await waitFor(() => pids.every((p) => !alive(p)))).toBe(true);
   });

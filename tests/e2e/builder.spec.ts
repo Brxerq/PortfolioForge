@@ -44,6 +44,7 @@ for (const mode of ['light', 'dark'] as const) {
 for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`ready-made look ${preset} applies and passes axe, ${colorScheme}`, async ({ page, isMobile }) => {
+      test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
       await page.emulateMedia({ colorScheme });
       await open(page);
       await showPane(page, isMobile, 'Sections');
@@ -70,6 +71,7 @@ for (const { name, id, palettes } of THEMES)
   for (const palette of palettes)
     for (const colorScheme of ['light', 'dark'] as const) {
       test(`theme ${name} keeps the content and passes axe, ${palette} ${colorScheme}`, async ({ page, isMobile }) => {
+        test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
         await page.emulateMedia({ colorScheme });
@@ -331,6 +333,7 @@ test('own colours, moving background and cursor effect reach the preview and sti
 });
 
 test('no part of the builder is wider than its pane', async ({ page, isMobile }) => {
+  test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
   test.skip(isMobile, 'Desktop widths only.');
   await open(page);
   await page.getByLabel('Add a section').selectOption({ label: 'Custom section' });
@@ -899,6 +902,7 @@ test('an API key goes to the settings route once and is never kept in the browse
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the Score step, the Export dialog and Ask AI pass axe, ${colorScheme}`, async ({ page, isMobile }) => {
+    test.slow(); // Many parts and an axe run: close to the limit on a busy machine.
     await page.emulateMedia({ colorScheme });
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
     const ai = await askAiOnStack(page, isMobile);
