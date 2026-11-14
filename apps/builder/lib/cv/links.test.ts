@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { Profile } from '@portfolioforge/schema';
+import { cvLinks } from './links';
+
+describe('cvLinks', () => {
+  it('finds the email, the first profile page of each kind and the site the CV labels', () => {
+    const text = `Hassaan - hassaan@example.com
+https://www.linkedin.com/company/acme-labs | linkedin.com/in/example/ | https://github.com/example/pulse-board
+github.com/example
+Projects: https://pulse.example.com
+Website: https://example.com/hassaan.
+Reach me at office@example.com`;
+    expect(cvLinks(text)).toEqual([
+      { kind: 'email', handle: 'hassaan@example.com', href: 'mailto:hassaan@example.com' },
+      { kind: 'linkedin', handle: 'example', href: 'https://linkedin.com/in/example' },
+      { kind: 'github', handle: 'example', href: 'https://github.com/example' },
+      { kind: 'website', handle: 'example.com/hassaan', href: 'https://example.com/hassaan' }
+    ]);
+  });
+
+  it('an unlabelled site, an http link and a repo or company page are not the person own', () => {
+    expect(cvLinks('Built https://pulse.example.com at https://acme.example.com')).toEqual([]);
+    expect(cvLinks('Website: http://example.com\nhttp://github.com/example')).toEqual([]);
+    expect(cvLinks('https://gitlab.com/example/tool https://www.linkedin.com/company/acme-labs')).toEqual([]);
+  });
+
+  it('a word with a dot is not a link, and a link the profile does not take is left out', () => {
+    expect(cvLinks('Node.js, Vue.js and React.')).toEqual([]);
+    expect(cvLinks(`Website: https://example.com/${'x'.repeat(2100)}\nWebsite: https://example.com/ok`)).toEqual([
+      { kind: 'website', handle: 'example.com/ok', href: 'https://example.com/ok' }
+    ]);
+    expect(Profile.shape.socials.safeParse(cvLinks('github.com/example Site: https://example.com')).success).toBe(true);
+  });
+});
