@@ -23,7 +23,7 @@ async function getLogo(domain: string): Promise<{ ok: true; found: Found } | { o
     });
     const body = (await res.json()) as Found & { error?: string };
     if (res.ok) return { ok: true, found: body };
-    const none = res.status === 404 || res.status === 422;
+    const none = [404, 422, 502].includes(res.status);
     return {
       ok: false,
       message: `${body.error ?? 'No logo found'}.${none ? ' Pick a built-in picture instead.' : ''}`
@@ -43,7 +43,7 @@ export function PictureField({
   required,
   uploadsOnly = false,
   limits,
-  logo = label === 'Logo',
+  logo = false,
   onChange
 }: {
   label: string;
@@ -53,7 +53,7 @@ export function PictureField({
   uploadsOnly?: boolean;
   /** Size and format, for files other programs read: a tab icon is a small PNG, a share image a JPEG. */
   limits?: Limits;
-  /** Offer "Get logo": a company's own icon from its website. On by default for a field called "Logo". */
+  /** Offer "Get logo": a company's own icon from its website (logo fields of section items). */
   logo?: boolean;
   onChange: (v: unknown) => void;
 }) {
@@ -69,6 +69,7 @@ export function PictureField({
   const [logoDecorative, setLogoDecorative] = useState(false);
   const [logoNote, setLogoNote] = useState('');
   const [looking, setLooking] = useState(false);
+  const getButton = useRef<HTMLButtonElement>(null);
   const assets = snap.history.config.assets;
   const current = value?.asset ?? '';
   const meta = assets[current];
@@ -80,6 +81,11 @@ export function PictureField({
   useEffect(() => {
     if (fresh && fresh === current) box.current?.querySelector<HTMLInputElement>('.pf-picture-meta input')?.focus();
   }, [fresh, current]);
+
+  // A logo was found: its alt text comes next.
+  useEffect(() => {
+    if (found) box.current?.querySelector<HTMLInputElement>('.pf-logo .pf-picture-meta input')?.focus();
+  }, [found]);
 
   /** `words`: alt text already written for it (a logo is accepted only with them). */
   const upload = async (file: File | undefined, words?: { alt: string; decorative: boolean }) => {
@@ -121,7 +127,11 @@ export function PictureField({
     if (!found) return;
     const bytes = Uint8Array.from(atob(found.data), (c) => c.charCodeAt(0));
     const file = new File([bytes], `logo.${found.type.split('/')[1]}`, { type: found.type });
-    if (await upload(file, { alt: logoAlt.trim(), decorative: logoDecorative })) setFound(null);
+    if (await upload(file, { alt: logoAlt.trim(), decorative: logoDecorative })) closeFound();
+  };
+  const closeFound = () => {
+    setFound(null);
+    getButton.current?.focus();
   };
   const logoReady = logoAlt.trim() !== '' || logoDecorative;
 
@@ -178,20 +188,31 @@ export function PictureField({
       </div>
       {logo && (
         <div className="pf-logo" role="group" aria-label={`${label} from a website`}>
-          <TextField
-            label="Domain"
-            hint="A domain, like example.com. Get logo connects only to that site."
-            value={domain}
-            onChange={setDomain}
-          />
-          <button type="button" className="pf-button" disabled={looking || !domain.trim()} onClick={() => void look()}>
+          {/* Enter in the domain runs Get logo; a <form> cannot be used here, the editor may sit in one. */}
+          <div
+            className="pf-logo-domain"
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || looking || !domain.trim()) return;
+              e.preventDefault();
+              void look();
+            }}
+          >
+            <TextField
+              label="Domain"
+              hint="A domain, like example.com. Get logo connects only to that site."
+              value={domain}
+              onChange={setDomain}
+            />
+          </div>
+          <button
+            ref={getButton}
+            type="button"
+            className="pf-button"
+            disabled={looking || !domain.trim()}
+            onClick={() => void look()}
+          >
             {looking ? 'Looking…' : 'Get logo'}
           </button>
-          {logoNote && (
-            <p className="pf-field-error" role="alert">
-              {logoNote}
-            </p>
-          )}
           {found && (
             <div className="pf-picture-meta">
               <img
@@ -216,12 +237,16 @@ export function PictureField({
                 >
                   {busy ? 'Adding…' : 'Use this logo'}
                 </button>
-                <button type="button" className="pf-button" onClick={() => setFound(null)}>
+                <button type="button" className="pf-button" onClick={closeFound}>
                   Discard
                 </button>
               </div>
             </div>
           )}
+          {/* Always in the page, so screen readers announce what is written into it. */}
+          <p className="pf-field-error" role="alert">
+            {logoNote}
+          </p>
         </div>
       )}
       {builtin && (

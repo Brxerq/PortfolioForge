@@ -45,6 +45,13 @@ test('Get logo shows only on logo fields; not found says so; a logo is saved onl
   await showPane(page, isMobile, 'Edit');
   await expect(page.getByLabel('Upload a picture').first()).toBeAttached();
   await expect(page.getByRole('button', { name: 'Get logo' })).toHaveCount(0);
+  // The Site form has the site's own logo: no "Get logo" there either.
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('button', { name: 'Site', exact: true }).click();
+  await showPane(page, isMobile, 'Edit');
+  await expect(page.getByRole('heading', { level: 2, name: 'Site' })).toBeVisible();
+  await expect(page.locator('.pf-picture > label', { hasText: /^Logo/ })).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Get logo' })).toHaveCount(0);
 
   const job = await firstJob(page, isMobile);
   const get = job.getByRole('button', { name: 'Get logo' });
@@ -55,8 +62,10 @@ test('Get logo shows only on logo fields; not found says so; a logo is saved onl
   await get.click();
   await expect(job.getByRole('alert')).toHaveText('No logo found on example.com. Pick a built-in picture instead.');
 
-  await get.click();
+  // Enter in the domain runs Get logo too; the alt text field takes the focus.
+  await job.getByLabel('Domain').press('Enter');
   await expect(job.getByRole('img', { name: 'The logo found' })).toBeVisible();
+  await expect(job.getByLabel('Logo alt text')).toBeFocused();
   const use = job.getByRole('button', { name: 'Use this logo' });
   await expect(use).toBeDisabled();
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
@@ -66,6 +75,7 @@ test('Get logo shows only on logo fields; not found says so; a logo is saved onl
   await use.click();
   await expect.poll(() => uploads.length).toBe(1);
   await expect(job.getByRole('img', { name: 'The logo found' })).toHaveCount(0);
+  await expect(get).toBeFocused();
   const select = job.locator('.pf-picture select');
   await expect(select).toHaveValue(HASH);
   await expect(select.locator('option:checked')).toHaveText('Upload: Acme Labs logo');
