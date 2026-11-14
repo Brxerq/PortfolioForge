@@ -27,11 +27,16 @@ export function Preview() {
       const target = e.target as Element;
       // A tap in a hero game plays the game; on a phone a select would switch away to the form.
       if (target.closest('.pf-game')) return;
-      const id = target.closest<HTMLElement>('.pf-section')?.id ?? '';
+      const section = target.closest<HTMLElement>('.pf-section');
+      const id = section?.id ?? '';
       const part = partAt(target);
       if (!id && !part) return;
       if (menu) e.preventDefault();
-      post({ type: 'select', id, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined });
+      // The list item under the pointer, if it is in this section (not one of a section nested inside it).
+      const mark = target.closest<HTMLElement>('[data-pf-item]');
+      const index = mark && mark.closest('.pf-section') === section ? Number(mark.dataset.pfItem) : NaN;
+      const item = Number.isInteger(index) && index >= 0 ? index : undefined;
+      post({ type: 'select', id, item, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined });
     };
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element).closest('a')) e.preventDefault();

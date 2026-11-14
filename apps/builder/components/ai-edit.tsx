@@ -6,7 +6,9 @@ import { FieldGroup, TextField } from '@portfolioforge/ui';
 import { useAiSettings } from '../lib/ai/client';
 import { propose, rebase, type Proposal } from '../lib/ai/propose';
 import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
+import { profileShown } from '../lib/ai/scopes/section';
 import { INSTRUCTION_MAX } from '../lib/ai/types';
+import { pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import { AiConnect, SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
@@ -23,7 +25,7 @@ const what = (scope: ScopeId, full?: boolean) =>
     look: full
       ? 'your design settings (look; frame, grid, rulers, texture, nodes, pointer and background; nav, footer, dock and separator)'
       : 'your design settings',
-    page: 'the list of your sections (id, kind, shown or hidden)'
+    page: 'the list of your sections (id, kind, shown or hidden, layout, title)'
   })[scope];
 
 const HINT: Record<ScopeId, string> = {
@@ -59,6 +61,10 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
   const { settings } = useAiSettings();
   const [instruction, setInstruction] = useState('');
   const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [feedback, setFeedback] = useState('');
+  // Another item or section picked: the proposal was for the one before.
+  const picked = `${target.sectionId}:${target.item}`;
+  useEffect(() => setProposal(null), [picked]);
   const [applied, setApplied] = useState(false);
   const { busy, error, run, cancel } = useSend();
   const sendButton = useRef<HTMLButtonElement>(null);
@@ -74,11 +80,32 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
     return merged?.ok ? pageSummary(config, merged.config) : '';
   }, [proposal, config, scope]);
   if (!scopes[scope].schema(config, target)) return null;
+  const fields =
+    scope === 'section' && target.full && target.item === undefined ? profileShown(config, target.sectionId) : [];
+  // After "your instruction": what every request also reads (the profile's own request has the name, headline and bio).
+  const extra = [
+    fields.length && `your profile's ${fields.map((k) => pathLabel(k).toLowerCase()).join(', ')}`,
+    `${scope === 'profile' ? 'your theme and section titles' : 'your name, headline, bio, theme and section titles'} to read`
+  ].filter(Boolean);
+  const sent = `${scope === 'section' && target.item !== undefined ? 'this item of the section' : what(scope, target.full)} and your instruction, with ${extra.join(' and ')}`;
   const ready = settings?.providers.find((p) => p.id === settings.provider)?.ready;
   const send = async () => {
     setProposal(null);
     setApplied(false);
+    setFeedback('');
     setProposal((await run((ask, signal) => propose({ config, scope, target, instruction, ask, signal }))) ?? null);
+  };
+  // A follow-up on the proposal shown: it stays until the new one is there, and stays if that one fails.
+  const revise = async () => {
+    if (!proposal || busy || !feedback.trim()) return;
+    const previous = scopes[scope].read(proposal.proposed, proposal.scope?.target ?? target);
+    const next = await run((ask, signal) =>
+      propose({ config, scope, target, instruction, followUp: { previous, feedback }, ask, signal })
+    );
+    if (next) {
+      setFeedback('');
+      setProposal(next);
+    }
   };
   return (
     <FieldGroup legend="Ask AI">
@@ -98,7 +125,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       <SendButton
         busy={busy}
         disabled={!instruction.trim()}
-        what={`${what(scope, target.full)} and your instruction`}
+        what={sent}
         onClick={send}
         onCancel={cancel}
         sendRef={sendButton}
@@ -115,6 +142,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
         <ProposalView
           proposal={proposal}
           focusRef={shown}
+          busy={busy}
           onDone={(accepted) => {
             setProposal(null);
             if (!accepted) return sendButton.current?.focus();
@@ -125,6 +153,28 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
             else sendButton.current?.closest('fieldset')?.querySelector('textarea')?.focus();
           }}
         />
+      )}
+      {proposal && (
+        <>
+          <TextField
+            label="Change this proposal"
+            hint="For example: shorter, or more formal. Sends the same as Send, plus this proposal."
+            multiline
+            maxLength={INSTRUCTION_MAX}
+            value={feedback}
+            onChange={setFeedback}
+          />
+          <div className="pf-actions">
+            <button
+              type="button"
+              className="pf-button"
+              aria-disabled={busy || !feedback.trim()}
+              onClick={() => void revise()}
+            >
+              Revise
+            </button>
+          </div>
+        </>
       )}
       {/* aria-live, not role="status": the top bar's save line is the page's one status. */}
       {/* Visually hidden while empty, so it takes no room but stays a live region. */}

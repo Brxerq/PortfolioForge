@@ -483,6 +483,16 @@ export function SendButton({
   const { settings, error } = useAiSettings();
   const own = useRef<HTMLButtonElement>(null);
   const button = sendRef ?? own;
+  // Seconds since Send, while it waits: shown beside the button, not in the status line, which would read it out
+  // every second.
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    setSeconds(0);
+    if (!busy) return;
+    const start = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [busy]);
   if (!settings) return <p className="pf-field-hint">{error || 'Reading the settings…'}</p>;
   const { current, name } = providerName(settings);
   const off = busy || disabled || !current.ready;
@@ -512,6 +522,7 @@ export function SendButton({
             Cancel
           </button>
         )}
+        {busy && <span className="pf-field-hint">{seconds} s</span>}
       </div>
       <p className="pf-visually-hidden" role="status">
         {busy ? `Waiting for ${current.label}…` : ''}
