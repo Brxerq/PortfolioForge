@@ -34,7 +34,17 @@ describe('the site title follows the name', () => {
     expect(typed(demoConfig, '', 'Sam').site.title).toBe('Sam - Full-stack developer');
   });
 
-  it('keeps the title within 120 characters', () => {
-    expect(typed(titled(`Hassaan ${'x'.repeat(110)}`), 'y'.repeat(80)).site.title).toHaveLength(120);
+  it('changes the old name only as a whole word', () => {
+    const named = (name: string, title: string) => ({ ...titled(title), profile: { ...demoConfig.profile, name } });
+    expect(typed(named('Al', 'Alice Portfolio'), 'Bo').site.title).toBe('Alice Portfolio');
+    expect(typed(named('ed', 'Full-stack developer'), 'Jo').site.title).toBe('Full-stack developer');
+    expect(typed(named('Al', 'Alice and Al'), 'Bo').site.title).toBe('Alice and Bo');
+    expect(typed(named('Zoë', 'Zoëy and Zoë'), 'Bo').site.title).toBe('Zoëy and Bo');
+    expect(typed(named('A.B', 'AxB and A.B'), 'Bo').site.title).toBe('AxB and Bo');
+  });
+
+  it('a title that would pass 120 characters stays as it was, not cut', () => {
+    const long = titled(`Hassaan ${'x'.repeat(110)}`);
+    expect(typed(long, 'y'.repeat(80)).site).toBe(long.site);
   });
 });
