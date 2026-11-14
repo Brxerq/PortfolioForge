@@ -99,12 +99,15 @@ const isConnected = (p: PublicProvider) =>
 
 /**
  * The connection: Claude or Codex (the person's own program and login on this computer), or an API key.
- * Says which one is connected, with Connect or Save and Disconnect, and the model to use.
+ * Says which one is connected, with Connect or Save and Disconnect, and the model to use. Once connected it
+ * folds to that line, the model and "Change provider", which opens the rest again. `brief` is the one-row form
+ * beside a send button: Disconnect is behind "Change provider" there too.
  */
-export function AiConnect() {
+export function AiConnect({ brief = false }: { brief?: boolean }) {
   const t = useT().ai;
   const id = useId();
   const { settings, error } = useAiSettings();
+  const [changing, setChanging] = useState(false);
   const [baseUrl, setBaseUrl] = useState<string | null>(null);
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -123,6 +126,7 @@ export function AiConnect() {
   const programs = settings.providers.filter((p) => p.kind === 'cli');
   const apis = settings.providers.filter((p) => p.kind === 'key');
   const connected = isConnected(current);
+  const folded = connected && !changing;
   const dirty = !!key || (baseUrl !== null && baseUrl !== current.baseUrl);
   // Buttons are off by aria-disabled while a save runs, so they keep focus; a press then does nothing.
   const save = async (patch: Parameters<typeof saveAiSettings>[0], done: string) => {
@@ -136,6 +140,15 @@ export function AiConnect() {
     setKey('');
     return true;
   };
+  // A Save or Connect that worked folds the screen; focus moves to the line that says it is connected.
+  const saveAndFold = async (patch: Parameters<typeof saveAiSettings>[0], done: string) => {
+    if (!(await save(patch, done))) return;
+    setChanging(false);
+    stateLine.current?.focus();
+  };
+  const model = (
+    <ModelPick key={listKey(current)} provider={current} onSaved={() => setNote({ ok: true, text: t.modelSaved })} />
+  );
   const choose = (provider: string) => {
     // Before anything is cleared: a press while a save runs must not drop the typed key.
     if (busy || provider === current.id) return;
@@ -145,52 +158,57 @@ export function AiConnect() {
     void save({ provider }, '');
   };
   return (
-    <div className="pf-ai-settings">
-      <div className="pf-field">
-        <span id={`${id}-with`} className="pf-ai-label">
-          {t.connectWith}
-        </span>
-        <div className="pf-ai-choices" role="group" aria-labelledby={`${id}-with`}>
-          {programs.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className="pf-button"
-              aria-pressed={p.id === current.id}
-              aria-disabled={busy}
-              onClick={() => choose(p.id)}
-            >
-              {p.label}
-              {p.id === 'codex' && (
-                <>
-                  {' '}
-                  <span className="pf-ai-tag">{t.experimental}</span>
-                </>
-              )}
-            </button>
-          ))}
-          {apis.length > 0 && (
-            <button
-              type="button"
-              className="pf-button"
-              aria-pressed={current.kind === 'key'}
-              aria-disabled={busy}
-              onClick={() => choose(current.kind === 'key' ? current.id : (apis.find((p) => p.hasKey) ?? apis[0]!).id)}
-            >
-              {t.apiKey}
-            </button>
-          )}
+    <div className="pf-ai-settings" data-brief={brief && folded ? '' : undefined}>
+      {!folded && (
+        <div className="pf-field">
+          <span id={`${id}-with`} className="pf-ai-label">
+            {t.connectWith}
+          </span>
+          <div className="pf-ai-choices" role="group" aria-labelledby={`${id}-with`}>
+            {programs.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="pf-button"
+                aria-pressed={p.id === current.id}
+                aria-disabled={busy}
+                onClick={() => choose(p.id)}
+              >
+                {p.label}
+                {p.id === 'codex' && (
+                  <>
+                    {' '}
+                    <span className="pf-ai-tag">{t.experimental}</span>
+                  </>
+                )}
+              </button>
+            ))}
+            {apis.length > 0 && (
+              <button
+                type="button"
+                className="pf-button"
+                aria-pressed={current.kind === 'key'}
+                aria-disabled={busy}
+                onClick={() =>
+                  choose(current.kind === 'key' ? current.id : (apis.find((p) => p.hasKey) ?? apis[0]!).id)
+                }
+              >
+                {t.apiKey}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
       <p ref={stateLine} className="pf-ai-state" tabIndex={-1} data-connected={connected ? '' : undefined}>
         {fill(connected ? t.connected : t.notConnected, { name })}
       </p>
-      {current.kind === 'cli' && current.canConnect && (
+      {folded && model}
+      {!folded && current.kind === 'cli' && current.canConnect && (
         <p className="pf-field-hint">
           {fill(t.program, { label })} {current.id === 'codex' ? t.codexSandbox : fill(t.toolsOff, { label })}
         </p>
       )}
-      {current.kind === 'key' && apis.length > 1 && (
+      {!folded && current.kind === 'key' && apis.length > 1 && (
         <div className="pf-field">
           <label htmlFor={`${id}-provider`}>{t.provider}</label>
           <select
@@ -208,7 +226,7 @@ export function AiConnect() {
           </select>
         </div>
       )}
-      {current.fields.includes('baseUrl') && (
+      {!folded && current.fields.includes('baseUrl') && (
         <>
           {!!current.presets?.length && (
             <div className="pf-field">
@@ -239,7 +257,7 @@ export function AiConnect() {
           />
         </>
       )}
-      {current.fields.includes('key') && (
+      {!folded && current.fields.includes('key') && (
         <div className="pf-field">
           <label htmlFor={`${id}-key`}>{t.apiKey}</label>
           <input
@@ -260,13 +278,14 @@ export function AiConnect() {
         </div>
       )}
       <div className="pf-actions">
-        {current.kind === 'key' && (
+        {!folded && current.kind === 'key' && (
           <button
             type="button"
             className="pf-button"
             aria-disabled={!dirty || busy}
             onClick={() =>
-              dirty && save({ provider: current.id, baseUrl: baseUrl ?? undefined, key: key || undefined }, t.saved)
+              dirty &&
+              saveAndFold({ provider: current.id, baseUrl: baseUrl ?? undefined, key: key || undefined }, t.saved)
             }
           >
             {t.save}
@@ -278,16 +297,12 @@ export function AiConnect() {
             className="pf-button"
             data-primary=""
             aria-disabled={busy}
-            onClick={async () => {
-              // The Connect button goes away; focus moves to the line that says it is connected.
-              if (await save({ provider: current.id, connect: true }, fill(t.isConnected, { label })))
-                stateLine.current?.focus();
-            }}
+            onClick={() => saveAndFold({ provider: current.id, connect: true }, fill(t.isConnected, { label }))}
           >
             {busy ? t.checking : t.connect}
           </button>
         )}
-        {(current.kind === 'key' ? current.hasKey : current.canConnect && connected) && (
+        {!(brief && folded) && (current.kind === 'key' ? current.hasKey : current.canConnect && connected) && (
           <button
             type="button"
             className="pf-button"
@@ -306,6 +321,11 @@ export function AiConnect() {
             {t.disconnect}
           </button>
         )}
+        {connected && (
+          <button type="button" className="pf-button" aria-expanded={changing} onClick={() => setChanging(!changing)}>
+            {t.changeProvider}
+          </button>
+        )}
       </div>
       {note?.ok === false ? (
         <p className="pf-field-error" role="alert">
@@ -316,77 +336,86 @@ export function AiConnect() {
           {note?.text}
         </p>
       )}
-      <ModelPick key={current.id} provider={current} onSaved={() => setNote({ ok: true, text: t.modelSaved })} />
+      {!folded && connected && model}
     </div>
   );
 }
 
+/** Model lists fetched by a press, by provider and base URL: kept while the page is open, so a picker shown again reuses them. */
+const lists = new Map<string, string[]>();
+const listKey = (p: PublicProvider) => `${p.id} ${p.baseUrl}`;
+/** The select's choice that opens the field for a typed model id. Not a model id: those have no spaces. */
+const TYPE = ' type';
+
 /**
- * The model: picked from the provider's own list (fetched on a button press), or typed when the list cannot
- * be had. With none picked, a program uses its own default.
+ * The model: one select with the model in use, the provider's own list (fetched on a button press, never on
+ * its own: that would start the program or call the provider), and a choice to type an id. With none picked,
+ * a program uses its own default.
  */
 function ModelPick({ provider, onSaved }: { provider: PublicProvider; onSaved: () => void }) {
   const t = useT().ai;
   const id = useId();
-  const [list, setList] = useState<Awaited<ReturnType<typeof listModels>> | null>(null);
+  const [models, setModels] = useState(() => lists.get(listKey(provider)));
+  const [failed, setFailed] = useState('');
+  const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pick = async (model: string) => {
-    const failed = await saveAiSettings({ provider: provider.id, model });
-    setError(failed ?? '');
-    if (failed) return;
+    const refused = await saveAiSettings({ provider: provider.id, model });
+    setError(refused ?? '');
+    if (refused) return;
+    setTyping(false);
     setTyped(null);
     onSaved();
   };
   const fetchList = async () => {
     setBusy(true);
-    const r = await listModels(provider.id, list !== null);
+    const r = await listModels(provider.id, models !== undefined);
     setBusy(false);
-    setList(r);
+    setFailed(r.ok ? '' : r.message);
+    // The list cannot be had: the field for a typed id opens.
+    if (!r.ok) return setTyping(true);
+    lists.set(listKey(provider), r.models);
+    setModels(r.models);
     // An API needs a model: with none picked yet, the first in its list.
-    if (r.ok && !provider.model && provider.kind === 'key' && r.models[0]) await pick(r.models[0]);
+    if (!provider.model && provider.kind === 'key' && r.models[0]) await pick(r.models[0]);
   };
   const ownDefault = fill(t.ownDefault, { label: provider.label });
-  const shown = provider.model || (provider.kind === 'cli' ? ownDefault : t.nonePicked);
   return (
     <div className="pf-ai-model">
-      {list?.ok ? (
-        <div className="pf-field">
-          <label htmlFor={`${id}-model`}>{t.model}</label>
+      <div className="pf-field">
+        <label htmlFor={`${id}-model`}>{t.model}</label>
+        <div className="pf-ai-model-row">
           <select
             id={`${id}-model`}
             className="pf-select"
-            value={provider.model}
-            onChange={(e) => void pick(e.target.value)}
+            value={typing ? TYPE : provider.model}
+            onChange={(e) => (e.target.value === TYPE ? setTyping(true) : void pick(e.target.value))}
           >
             {provider.kind === 'cli' && <option value="">{ownDefault}</option>}
             {!provider.model && provider.kind === 'key' && <option value="">{t.pickModel}</option>}
-            {provider.model && !list.models.includes(provider.model) && (
+            {provider.model && !models?.includes(provider.model) && (
               <option value={provider.model}>{provider.model}</option>
             )}
-            {list.models.map((m) => (
+            {models?.map((m) => (
               <option key={m} value={m}>
                 {m}
               </option>
             ))}
+            <option value={TYPE}>{t.typeModel}</option>
           </select>
+          <button type="button" className="pf-button" disabled={busy} onClick={fetchList}>
+            {busy ? t.listing : models ? t.refresh : t.listModels}
+          </button>
         </div>
-      ) : (
-        <p className="pf-ai-label">{fill(t.modelShown, { model: shown })}</p>
-      )}
-      <div className="pf-actions">
-        <button type="button" className="pf-button" disabled={busy} onClick={fetchList}>
-          {busy ? t.listing : list ? t.refresh : t.listModels}
-        </button>
       </div>
-      {list && !list.ok && (
+      {failed && (
         <p className="pf-field-error" role="alert">
-          {fill(t.listFailed, { message: list.message })}
+          {fill(t.listFailed, { message: failed })}
         </p>
       )}
-      {/* A program's list holds aliases only, so it may always take a typed id. */}
-      {((list && !list.ok) || provider.kind === 'cli') && (
+      {typing && (
         <>
           <TextField
             label={t.modelId}

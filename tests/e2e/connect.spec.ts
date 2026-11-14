@@ -133,8 +133,22 @@ test('Codex connects by keyboard, shows it is connected, and Disconnect takes it
   // The Connect button is gone; focus is on the line that says so, not lost.
   await expect(ai.getByText('Connected: Codex')).toBeFocused();
   await expect(ai.getByRole('status')).toHaveText('Codex is connected.');
+  // Connected, the screen folds: the line, the model, Disconnect and "Change provider", which opens the rest.
+  const change = ai.getByRole('button', { name: 'Change provider' });
+  await expect(ai.getByRole('group', { name: 'Connect with' })).toHaveCount(0);
+  await expect(ai.getByText(/Uses the Codex program/)).toHaveCount(0);
+  await expect(ai.getByLabel('Model', { exact: true })).toHaveValue('');
   await axe(page);
+  await change.click();
+  await expect(change).toHaveAttribute('aria-expanded', 'true');
+  await expect(change).toBeFocused();
+  await expect(ai.getByRole('group', { name: 'Connect with' })).toBeVisible();
+  await expect(ai.getByText(/Uses the Codex program/)).toBeVisible();
+  await change.click();
+  await expect(ai.getByRole('group', { name: 'Connect with' })).toHaveCount(0);
   await ai.getByRole('button', { name: 'Disconnect' }).click();
+  await expect(ai.getByText('Not connected: Codex')).toBeFocused();
+  await expect(ai.getByRole('group', { name: 'Connect with' })).toBeVisible();
   await expect(ai.getByText('Not connected: Codex')).toBeVisible();
   expect(saves).toEqual([
     { provider: 'codex' },
@@ -151,16 +165,21 @@ test('the model list comes from the provider; with none picked, the first is use
   await expect(ai.getByLabel('Provider')).toHaveValue('anthropic');
   await ai.getByLabel('API key').fill('sk-test-0123456789abcdWXYZ');
   await ai.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(ai.getByText('Connected: Anthropic')).toBeVisible();
+  await expect(ai.getByText('Connected: Anthropic')).toBeFocused();
   // Nothing is fetched until the button is pressed.
   expect(asks).toEqual([]);
-  await expect(ai.getByText('Model: none picked')).toBeVisible();
-  await ai.getByRole('button', { name: 'List models' }).click();
   const model = ai.getByLabel('Model', { exact: true });
+  await expect(model).toHaveValue('');
+  await expect(model.locator('option')).toHaveText(['Pick a model', 'Type a model id…']);
+  await ai.getByRole('button', { name: 'List models' }).click();
   await expect(model).toHaveValue('model-new');
-  await expect(model.locator('option')).toHaveText(['model-new', 'model-old']);
+  await expect(model.locator('option')).toHaveText(['model-new', 'model-old', 'Type a model id…']);
   await model.selectOption('model-old');
   await expect(model).toHaveValue('model-old');
+  // The list is kept: the picker shown again (here with the rest opened) has it, and nothing is asked again.
+  await ai.getByRole('button', { name: 'Change provider' }).click();
+  await expect(model.locator('option')).toHaveText(['model-new', 'model-old', 'Type a model id…']);
+  expect(asks).toEqual([{ provider: 'anthropic' }]);
   await ai.getByRole('button', { name: 'Refresh' }).click();
   expect(asks).toEqual([{ provider: 'anthropic' }, { provider: 'anthropic', refresh: true }]);
   expect(saves.slice(-2)).toEqual([
@@ -193,7 +212,8 @@ test('a model list that fails shows why, and a field for a model id', async ({ p
   );
   await ai.getByLabel('Model id').fill('qwen3:8b');
   await ai.getByRole('button', { name: 'Use this model' }).click();
-  await expect(ai.getByText('Model: qwen3:8b')).toBeVisible();
+  await expect(ai.getByLabel('Model', { exact: true })).toHaveValue('qwen3:8b');
+  await expect(ai.getByLabel('Model id')).toHaveCount(0);
   expect(saves.at(-1)).toEqual({ provider: 'openai-compatible', model: 'qwen3:8b' });
   await axe(page);
 });
