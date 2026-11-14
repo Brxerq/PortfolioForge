@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { PortfolioConfig, type SectionInstance } from '@portfolioforge/schema';
 import { contrast, themes } from '@portfolioforge/themes';
-import { cardPalette, TEXT_ON } from './cards';
 import { profileReadme } from './index';
 
 /** Fails unless the text is one well-formed element tree (as in packages/engine/src/export-svg.test.ts). */
@@ -47,6 +46,28 @@ function checkSafe(svg: string) {
   expect(svg).not.toMatch(/url\(|@import/i);
   // The namespace is the only address in the file.
   expect(svg.replace('xmlns="http://www.w3.org/2000/svg"', '')).not.toMatch(/https?:/i);
+}
+
+/**
+ * Every text colour in the card with the colour of the shape it sits on: the card, or the chip drawn just
+ * before it. With a dark-mode style block, the same pairs again in its colours.
+ */
+function textOn(svg: string): [string, string, string][] {
+  const dark = Object.fromEntries([...svg.matchAll(/\.([a-z]+)\{fill:(#[0-9a-f]+)/gi)].map((m) => [m[1]!, m[2]!]));
+  const out: [string, string, string][] = [];
+  let back: [string, string] = ['', ''];
+  for (const [, tag, attrs] of svg.matchAll(/<(rect|text|tspan)\b([^>]*)>/g)) {
+    const cls = / class="([a-z]+)"/.exec(attrs!)?.[1];
+    const fill = / fill="([^"]+)"/.exec(attrs!)?.[1];
+    if (tag === 'rect') {
+      if (cls === 'card' || cls === 'chip') back = [cls, fill!];
+      continue;
+    }
+    if (!cls) continue;
+    out.push([fill!, back[1], `${cls} on ${back[0]}`]);
+    if (dark[cls]) out.push([dark[cls], dark[back[0]]!, `${cls} on ${back[0]} (dark)`]);
+  }
+  return out;
 }
 
 const section = (id: string, kind: SectionInstance['kind'], content: unknown): SectionInstance => ({
@@ -142,6 +163,34 @@ describe('profileReadme', () => {
     expect(readme).toContain('&lt;img src=x onerror=alert\\(1\\)&gt;');
   });
 
+  it('encodes link characters that would end a link early', () => {
+    const c = full();
+    c.profile.bio = ['See [a](https://example.com/a\\) and [b](https://example.com/b"c\'d[e]).'];
+    c.profile.socials = [{ kind: 'website', handle: 'site', href: 'https://example.com/x\\' }];
+    const readme = profileReadme(c)[0]!.content;
+    expect(readme).toContain('[a](https://example.com/a%5C)');
+    expect(readme).toContain('[b](https://example.com/b%22c%27d%5Be%5D)');
+    expect(readme).toContain('[site](https://example.com/x%5C)');
+  });
+
+  it('keeps bare addresses, mentions and issue numbers as plain text', () => {
+    const c = full();
+    const bare =
+      'see https://example.com/a, http://example.com/b, www.example.com, hassaan@example.com, @example and #123';
+    c.profile.name = `Hassaan ${bare}`;
+    c.profile.bio = [`Bio: ${bare}. Kept: [mine](https://example.com/mine).`];
+    (c.sections[2]!.content as { items: { title: string }[] }).items[0]!.title = `Shop ${bare}`;
+    const readme = profileReadme(c)[0]!.content;
+    // Outside the links the person wrote, nothing GitHub would turn into a link or a mention.
+    const plain = readme.replace(/\]\([^)\s]*\)/g, ']');
+    expect(plain).not.toMatch(/https?:\/\/|www\.|@[a-z0-9]|#\d/i);
+    expect(readme).toContain('[mine](https://example.com/mine)');
+    const lines = readme.split('\n');
+    expect(lines[0]).toContain('www\u2060.example.com');
+    expect(lines.find((l) => l.startsWith('Bio:'))).toContain('@\u2060example and \\#\u2060123');
+    expect(lines.find((l) => l.startsWith('- [Shop'))).toContain('https:\u2060//example.com/a');
+  });
+
   it('escapes a nasty name in the README and in every card', () => {
     const c = full();
     c.profile.name = 'Hassaan <script>&"\'\u0001\n# [x](javascript:1)';
@@ -218,15 +267,22 @@ describe('profileReadme', () => {
         const files = profileReadme({ ...c, look: { ...look, mode } }).slice(1);
         files.forEach((f) => checkSafe(f.content));
         expect(files[0]!.content.includes('prefers-color-scheme')).toBe(mode === 'system');
+        for (const f of files)
+          for (const [ink, back, what] of textOn(f.content))
+            expect(contrast(ink, back), `${look.theme} ${mode} ${f.path} ${what}`).toBeGreaterThanOrEqual(4.5);
       }
-      const palette = cardPalette({ ...c, look });
-      for (const tokens of [palette.light, palette.dark])
-        for (const [text, on] of Object.entries(TEXT_ON)) {
-          const ink = tokens[({ fg: 'fg', mu: 'fg-muted', ln: 'link' } as const)[text as keyof typeof TEXT_ON]];
-          for (const bg of on)
-            expect(contrast(ink, tokens[bg]), `${look.theme} ${text} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-        }
     }
+  });
+
+  it('the contrast check sees the backdrop each text is drawn on', () => {
+    const svg = profileReadme(full())[2]!.content;
+    expect(textOn(svg).some(([, , what]) => what.endsWith('on chip'))).toBe(true);
+    // Link-coloured text on a chip is not a pair the palettes promise; the check must catch it.
+    const bad = svg.replace(
+      /(<rect [^>]*class="chip"[^>]*\/><text [^>]*)class="fg" fill="[^"]*"/,
+      '$1class="ln" fill="#ffffff"'
+    );
+    expect(textOn(bad).some(([ink, back]) => contrast(ink, back) < 4.5)).toBe(true);
   });
 
   it('uses demo data only', () => {

@@ -14,20 +14,31 @@ function section(config: PortfolioConfig, kind: SectionKind) {
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
-/** Plain config text for Markdown: one line, every Markdown character escaped, no HTML. */
+/** Breaks a GitHub auto link without changing the text a reader sees. */
+const JOIN = '\u2060';
+
+/**
+ * Plain config text for Markdown: one line, every Markdown character escaped, no HTML. GitHub links bare
+ * addresses, `@handle` and `#123` by itself, after escapes are read, so a word joiner goes inside each one:
+ * the site shows them as plain text, and so does the README.
+ */
 export function md(s: string, trim = true): string {
   return clean(s, trim)
     .replace(/[\\`*_{}[\]()#+\-!|~]/g, '\\$&')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/^(\d+)\./, '$1\\.');
+    .replace(/^(\d+)\./, '$1\\.')
+    .replace(/:\/\//g, `:${JOIN}//`)
+    .replace(/(www)\./gi, `$1${JOIN}.`)
+    .replace(/@/g, `@${JOIN}`)
+    .replace(/#(?=\d)/g, `#${JOIN}`);
 }
 
-/** Only links a README should carry. Brackets and spaces are encoded so the link cannot end early. */
+/** Only links a README should carry. Characters that could end the link or the Markdown early are %-encoded. */
 function href(url: string): string | undefined {
   if (!/^(https:\/\/|mailto:)/.test(url) || !isSafeHref(url)) return undefined;
-  return url.replace(/[()<>]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  return url.replace(/[()<>\\[\]"'\s]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 }
 
 const TOKEN = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;

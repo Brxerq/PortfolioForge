@@ -22,8 +22,6 @@ const ROLES = {
   ac: ['accent']
 } as const satisfies Record<string, readonly (keyof ColorTokens)[]>;
 type Role = keyof typeof ROLES;
-/** The text roles and the backdrops they sit on, for the contrast test. */
-export const TEXT_ON = { fg: ['bg', 'surface'], mu: ['bg', 'surface'], ln: ['bg'] } as const;
 
 /** The palette a config names, or the theme's first one (as the site does). */
 export function cardPalette(config: PortfolioConfig): Palette {
