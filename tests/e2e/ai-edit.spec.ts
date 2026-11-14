@@ -146,8 +146,11 @@ test('a part picked outside any section opens Ask AI on the design, with that pa
 }) => {
   await open(page);
   await showPane(page, isMobile, 'Preview');
-  // The top bar's avatar or a button in the nav or footer: a design part that is in no section.
-  const part = preview(page).locator('.pf-avatar:not(#main *), .pf-btn:not(#main *)').filter({ visible: true }).first();
+  // The top nav's avatar ring or a button in the nav or footer: a design part that is in no section.
+  const part = preview(page)
+    .locator('.avatar-ring:not(#main *), .pf-btn:not(#main *)')
+    .filter({ visible: true })
+    .first();
   await part.click();
   await page
     .getByRole('group', { name: /^Selected: / })
@@ -155,7 +158,7 @@ test('a part picked outside any section opens Ask AI on the design, with that pa
     .click();
   await showPane(page, isMobile, 'Edit');
   const ai = form(page);
-  await expect(ai.getByText(/nav, footer, dock and separator and your instruction/)).toBeVisible();
+  await expect(ai.getByText(/nav, footer, dock and separator\) and your instruction/)).toBeVisible();
   const sent: { user?: string } = {};
   page.on('request', (r) => r.url().endsWith('/api/ai') && (sent.user = r.postDataJSON().user));
   await ai.getByLabel('What to change').fill(`Rounder\n${fakeSays({ error: 'stop here' })}`);
