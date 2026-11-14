@@ -93,7 +93,8 @@ export const ur: Messages = {
     rails: 'سائیڈ ریلیں',
     between: 'حصوں کے درمیان',
     footer: 'فُٹر',
-    separators: { hatch: 'دھاریاں', line: 'لائن', dotted: 'نقطے دار لائن', ruler: 'پیمانہ', none: 'صرف فاصلہ' }
+    separators: { hatch: 'دھاریاں', line: 'لائن', dotted: 'نقطے دار لائن', ruler: 'پیمانہ', none: 'صرف فاصلہ' },
+    themeDefault: 'تھیم کا طے شدہ'
   },
   parts: {
     avatar: 'تصویر کی شکل',
@@ -547,6 +548,7 @@ export const ur: Messages = {
     zip: 'زپ ڈاؤن لوڈ کریں',
     readmeButton: 'GitHub README',
     cancel: 'منسوخ کریں',
-    close: 'بند کریں'
+    close: 'بند کریں',
+    savesFirst: 'ہر بٹن پہلے مسودہ apps/site میں محفوظ کرتا ہے، سائٹ میں محفوظ کریں کی طرح۔'
   }
 };

@@ -110,6 +110,20 @@ test('a refused folder shows why, and Export and GitHub README stay off', async 
   expect(axe.violations).toEqual([]);
 });
 
+test('a folder refused when Export is pressed is not saved over: the draft stays unsaved', async ({ page }) => {
+  const problem = 'The export folder was removed.';
+  const calls = await stubs(page);
+  const dialog = await openExport(page);
+  await expect(dialog.getByText('Each button first saves the draft to apps/site')).toBeVisible();
+  // The folder changes after the dialog opened: the check right before the save sees it.
+  await page.route('**/api/export', (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: { dir: DIR, problem } }) : route.fallback()
+  );
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  await expect(dialog.locator('.pf-export-note[role="alert"]')).toHaveText(problem);
+  expect(calls).toEqual([]);
+});
+
 test('a folder set by PF_EXPORT_DIR is shown as such, with no field or Save folder', async ({ page }) => {
   await stubs(page, { fromEnv: true });
   const dialog = await openExport(page);
@@ -153,7 +167,10 @@ test('Cancel while the draft is saved stops the export before it starts', async 
     return route.fulfill({ json: { config: route.request().postDataJSON() } });
   });
   const dialog = await openExport(page);
+  const put = page.waitForRequest((r) => r.url().endsWith('/api/site') && r.method() === 'PUT');
   await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  // The folder is checked again before the save: Cancel once the save is on its way.
+  await put;
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   release();
   await expect(dialog.locator('.pf-export-note[role="alert"]')).toHaveText(

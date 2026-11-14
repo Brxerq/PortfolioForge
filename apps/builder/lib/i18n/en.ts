@@ -94,7 +94,8 @@ export const en = {
     rails: 'Side rails',
     between: 'Between sections',
     footer: 'Footer',
-    separators: { hatch: 'Stripes', line: 'Line', dotted: 'Dotted line', ruler: 'Ruler', none: 'Space only' }
+    separators: { hatch: 'Stripes', line: 'Line', dotted: 'Dotted line', ruler: 'Ruler', none: 'Space only' },
+    themeDefault: 'Theme default'
   },
   /** The design parts (look.style), also named in the top bar after a click in the preview. */
   parts: {
@@ -566,7 +567,8 @@ export const en = {
     zip: 'Download zip',
     readmeButton: 'GitHub README',
     cancel: 'Cancel',
-    close: 'Close'
+    close: 'Close',
+    savesFirst: 'Each button first saves the draft to apps/site, the same as Save to site.'
   }
 };
 

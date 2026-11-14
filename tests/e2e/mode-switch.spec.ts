@@ -97,6 +97,16 @@ test('mode switch Lens stays the glass circle in Classic', async ({ page, isMobi
   await switchBothWays(page, 'lens');
 });
 
+test('Theme default clears the effect and is the pressed choice when none is set', async ({ page, isMobile }) => {
+  const html = await pick(page, isMobile, 'Circle');
+  await showPane(page, isMobile, 'Edit');
+  const group = page.getByRole('group', { name: 'Light and dark switch' });
+  await group.getByRole('button', { name: 'Theme default' }).click();
+  await expect(html).not.toHaveAttribute('data-mode-switch', /./);
+  await expect(group.getByRole('button', { name: 'Theme default' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(group.getByRole('button', { name: 'Lens' })).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('with reduced motion the mode switch is instant', async ({ page, isMobile }) => {
   const html = await pick(page, isMobile, 'Diamond');
   await page.emulateMedia({ reducedMotion: 'reduce' });

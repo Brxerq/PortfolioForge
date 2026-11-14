@@ -93,7 +93,8 @@ export const es: Messages = {
     rails: 'Guías laterales',
     between: 'Entre secciones',
     footer: 'Pie de página',
-    separators: { hatch: 'Rayas', line: 'Línea', dotted: 'Línea de puntos', ruler: 'Regla', none: 'Solo espacio' }
+    separators: { hatch: 'Rayas', line: 'Línea', dotted: 'Línea de puntos', ruler: 'Regla', none: 'Solo espacio' },
+    themeDefault: 'Predeterminado del tema'
   },
   parts: {
     avatar: 'Forma del avatar',
@@ -551,6 +552,7 @@ export const es: Messages = {
     zip: 'Descargar zip',
     readmeButton: 'README de GitHub',
     cancel: 'Cancelar',
-    close: 'Cerrar'
+    close: 'Cerrar',
+    savesFirst: 'Cada botón guarda antes el borrador en apps/site, igual que Guardar en el sitio.'
   }
 };

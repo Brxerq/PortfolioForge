@@ -93,7 +93,8 @@ export const de: Messages = {
     rails: 'Seitenschienen',
     between: 'Zwischen Abschnitten',
     footer: 'Fußzeile',
-    separators: { hatch: 'Streifen', line: 'Linie', dotted: 'Punktlinie', ruler: 'Lineal', none: 'Nur Abstand' }
+    separators: { hatch: 'Streifen', line: 'Linie', dotted: 'Punktlinie', ruler: 'Lineal', none: 'Nur Abstand' },
+    themeDefault: 'Standard des Themes'
   },
   parts: {
     avatar: 'Avatar-Form',
@@ -550,6 +551,7 @@ export const de: Messages = {
     zip: 'Zip herunterladen',
     readmeButton: 'GitHub-README',
     cancel: 'Abbrechen',
-    close: 'Schließen'
+    close: 'Schließen',
+    savesFirst: 'Jede Schaltfläche speichert den Entwurf zuerst in apps/site, wie In die Website speichern.'
   }
 };
