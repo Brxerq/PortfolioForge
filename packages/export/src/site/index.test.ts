@@ -29,6 +29,12 @@ describe('siteExtras', () => {
     expect(deploy.indexOf('## GitHub Pages')).toBeLessThan(deploy.indexOf('## Netlify'));
   });
 
+  it('DEPLOY.md says which files go online: the Pages workflow leaves out only the files it names', () => {
+    const deploy = file(demoConfig, 'DEPLOY.md');
+    expect(deploy).toContain('any other file you put in this folder goes online too');
+    expect(deploy).toContain('serve the whole folder: every file in it goes online');
+  });
+
   it('DEPLOY.md names the repo the sub-path needs', () => {
     expect(file(withUrl('https://hassaan.github.io/folio'), 'DEPLOY.md')).toContain('the repo must be named `folio`');
     expect(file(withUrl('https://example.com'), 'DEPLOY.md')).toContain('the root of a host');
