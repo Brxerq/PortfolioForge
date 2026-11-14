@@ -69,7 +69,7 @@ Score each category from 0 to 100: content (is it clear what they do and what th
 Add up to 10 short suggestions, each with its category, a weight from 1 (small) to 5 (large) and, when it is about one field, its config path (like profile.bio or sections[2].content.items[0].description).
 Name a skill only when it does the suggestion: ${FIX_SKILLS.join(', ')}.
 ${RULES}`,
-      user: `JSON Schema of the reply:\n${JSON.stringify(json)}\n\nThe config:\n${fence('content', JSON.stringify(sendable(config)))}`,
+      user: `The config:\n${fence('content', JSON.stringify(sendable(config)))}`,
       schema: json
     },
     signal

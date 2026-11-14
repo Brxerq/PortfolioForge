@@ -86,7 +86,7 @@ pnpm test:e2e
 
 1. Run `pnpm new:section <kind>`. It writes `packages/sections/src/<kind>/` (`schema.ts`, `index.ts`, `variants/classic.tsx`), adds the import and the line in `packages/sections/src/index.ts`, adds the kind to `SECTION_KINDS` and raises the schema version (all the steps in the schema rule above), then runs `pnpm gen:schema`.
 2. Change `schema.ts` to the fields the section needs, with real limits (`.max()`). Defaults use demo data only.
-3. Change `variants/classic.tsx` to draw them. Use `Panel` and `PanelHeading` from `@portfolioforge/themes/classic`, Tailwind token classes (`text-muted-foreground`, `border-line`) and no raw colours.
+3. Change `variants/classic.tsx` to draw them. Mark each top-level list item with `data-pf-item="<index>"`: its index in the content's list, not its place on the page (a click on it picks that item for Edit with AI). Give the kind an `aiGuide` in `index.ts`: one or two sentences on what the section is for and what a good result looks like. Use `Panel` and `PanelHeading` from `@portfolioforge/themes/classic`, Tailwind token classes (`text-muted-foreground`, `border-line`) and no raw colours.
 4. If a field name reads badly in the builder form, add a label in `apps/builder/lib/labels.ts`. A field with a pattern needs a hint there.
 5. Add the kind to the "Section kinds" list in this file (`tests/unit/docs.test.ts` checks it).
 6. Run `pnpm gen:schema` again, then the checks above.
