@@ -401,3 +401,7 @@ html[data-theme='paper'] [data-paper] :is(.p2-lead, .p2-article) .pp-plate img {
   max-block-size: 24rem;
   object-fit: cover;
 }
+
+html[data-theme='paper'] [data-paper] .p2-map-land {
+  fill: color-mix(in oklab, var(--foreground) 14%, transparent);
+}

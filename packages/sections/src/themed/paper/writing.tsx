@@ -14,10 +14,16 @@ function Headline({ post, ctx }: { post: Post; ctx: SectionContext }) {
   );
 }
 
-const Dateline = ({ date }: { date: string }) => (
+/** "2026-03-14" or "2026-03" in the page's language. Calendar dates, so UTC: no time zone moves the day. */
+const Dateline = ({ date, language }: { date: string; language: string }) => (
   <p className="pp-label p2-figures">
-    <time dateTime={date} dir="ltr">
-      {date}
+    <time dateTime={date}>
+      {new Intl.DateTimeFormat(language, {
+        day: date.length > 7 ? 'numeric' : undefined,
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC'
+      }).format(new Date(`${date.length > 7 ? date : `${date}-01`}T00:00:00Z`))}
     </time>
   </p>
 );
@@ -36,7 +42,7 @@ export default function PaperWriting({ content, ctx }: VariantProps<WritingConte
           <h3 className="p2-lead-title">
             <Headline post={lead.post} ctx={ctx} />
           </h3>
-          <Dateline date={lead.post.date} />
+          <Dateline date={lead.post.date} language={ctx.language} />
           {lead.post.cover ? (
             <figure className="pp-plate">
               <Picture image={lead.post.cover} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" />
@@ -53,7 +59,7 @@ export default function PaperWriting({ content, ctx }: VariantProps<WritingConte
               <h3 className="pp-title">
                 <Headline post={post} ctx={ctx} />
               </h3>
-              <Dateline date={post.date} />
+              <Dateline date={post.date} language={ctx.language} />
               {post.summary ? <p className="p2-clamp">{post.summary}</p> : null}
               <RunIn items={post.tags} />
             </li>

@@ -2,11 +2,11 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { makeActivity, type Day } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
-import { PaperPanel, paperWords } from './kit';
+import { PaperPanel } from './kit';
 import { kindName, outside } from './tier2-kit';
 
-/** A left-to-right isolate (LRI ... PDI) round an ISO date. */
-const isolate = (date: string) => String.fromCharCode(0x2066) + date + String.fromCharCode(0x2069);
+// Calendar dates, so UTC on both sides: no time zone can move one to the day before.
+const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 /** The days grouped by calendar month, oldest first. A year of days can touch 13 months. */
 function byMonth(days: Day[]) {
@@ -22,7 +22,14 @@ function byMonth(days: Day[]) {
 export default function PaperActivity({ content, ctx }: VariantProps<ActivityContent>) {
   const t = ctx.strings.section;
   const label = ctx.title ?? kindName(ctx, 'activity');
-  const names = paperWords(ctx).activityMonths.split('|');
+  const month = new Intl.DateTimeFormat(ctx.language, { month: 'short', timeZone: 'UTC' });
+  const monthYear = new Intl.DateTimeFormat(ctx.language, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const date = new Intl.DateTimeFormat(ctx.language, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
   const days = makeActivity(content.seed, content.end);
   const first = days[0]!;
   const last = days[days.length - 1]!;
@@ -34,23 +41,15 @@ export default function PaperActivity({ content, ctx }: VariantProps<ActivityCon
       </h2>
       <figure>
         <div className="p2-months" role="img" aria-label={fill(t.graph, { label })}>
-          {byMonth(days).map(([key, month], i) => {
-            const [year, m] = key.split('-').map(Number) as [number, number];
+          {byMonth(days).map(([key, inMonth], i) => {
+            const start = utc(`${key}-01`);
             // Monday first: the weekday of the month's first drawn day sets the empty cells before it.
-            const lead = (new Date(`${month[0]!.date}T00:00:00Z`).getUTCDay() + 6) % 7;
+            const lead = (utc(inMonth[0]!.date).getUTCDay() + 6) % 7;
             return (
               <div key={key} className="p2-month" aria-hidden>
-                <p className="pp-label">
-                  {names[m - 1]}
-                  {i === 0 || m === 1 ? (
-                    <>
-                      {' '}
-                      <bdi className="p2-figures">{year}</bdi>
-                    </>
-                  ) : null}
-                </p>
+                <p className="pp-label">{(i === 0 || start.getUTCMonth() === 0 ? monthYear : month).format(start)}</p>
                 <span className="p2-dots" style={{ ['--lead' as string]: lead }}>
-                  {month.map((d) => (
+                  {inMonth.map((d) => (
                     <span key={d.date} data-level={d.level} />
                   ))}
                 </span>
@@ -60,10 +59,9 @@ export default function PaperActivity({ content, ctx }: VariantProps<ActivityCon
         </div>
         <figcaption className="pp-label p2-caption">
           {fill(t.contributionsTotal, {
-            count: total.toLocaleString('en-US'),
-            // Isolated, so an ISO date keeps its order in a right-to-left sentence.
-            from: isolate(first.date),
-            to: isolate(last.date)
+            count: new Intl.NumberFormat(ctx.language).format(total),
+            from: date.format(utc(first.date)),
+            to: date.format(utc(last.date))
           })}
           {content.source ? (
             <>

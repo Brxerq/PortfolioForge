@@ -1,4 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import { earthMask } from '@portfolioforge/themes/classic';
 import type { ClientsContent } from '../../clients/schema';
 import { fill } from '../../fill';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
@@ -9,9 +10,27 @@ const y = (lat: number) => 90 - lat;
 const MERIDIANS = [-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150];
 const PARALLELS = [-60, -30, 0, 30, 60];
 
+/** The land as one path: each 5-degree band of the shared mask, as runs of land from west to east. */
+const LAND_PATH = (() => {
+  const { data, width, height } = earthMask();
+  let d = '';
+  for (let top = 0; top < height; top += 5) {
+    let from = -1;
+    for (let lon = 0; lon <= width; lon++) {
+      const land = lon < width && data[(top * width + lon) * 4] === 255;
+      if (land && from < 0) from = lon;
+      if (!land && from >= 0) {
+        d += `M${from} ${top}h${lon - from}v5h${from - lon}z`;
+        from = -1;
+      }
+    }
+  }
+  return d;
+})();
+
 /**
- * An atlas plate: a flat hairline graticule with a numbered pin per place and a square for home, and a numbered
- * key in the margin column. shortcut: no coastlines; the land map (classic/earth.ts) is not exported from the kit.
+ * An atlas plate: the shared land map drawn flat in a hairline graticule, a numbered pin per place and a square for
+ * home, and a numbered key in the margin column.
  */
 export default function PaperClients({ content, ctx }: VariantProps<ClientsContent>) {
   const { home, places } = content;
@@ -30,6 +49,7 @@ export default function PaperClients({ content, ctx }: VariantProps<ClientsConte
             className="p2-map"
           >
             <rect x="0" y="0" width="360" height="180" className="p2-map-frame" />
+            <path d={LAND_PATH} className="p2-map-land" />
             {MERIDIANS.map((lon) => (
               <line key={`m${lon}`} x1={x(lon)} x2={x(lon)} y1="0" y2="180" className="p2-map-line" />
             ))}

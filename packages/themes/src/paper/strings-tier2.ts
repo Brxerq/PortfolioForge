@@ -5,8 +5,6 @@ import type { ThemeWords } from '../theme-words';
  * language below (the type and `theme-words.test.ts` check it).
  */
 const en = {
-  /** The almanac's month names, January first, split by `|`. */
-  activityMonths: 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec',
   /** The atlas plate, for a screen reader. */
   clientsMap: 'Flat map. A numbered pin marks each of my {count} client places. The square marks {home}.',
   clientsHome: 'Home: {home}',
@@ -26,7 +24,6 @@ const en = {
 export const tier2: ThemeWords<typeof en> = {
   en,
   ur: {
-    activityMonths: 'جنوری|فروری|مارچ|اپریل|مئی|جون|جولائی|اگست|ستمبر|اکتوبر|نومبر|دسمبر',
     clientsMap: 'سادہ نقشہ۔ ہر نمبر والی پن میرے {count} کلائنٹ مقامات میں سے ایک ہے۔ چوکور نشان {home} ہے۔',
     clientsHome: 'گھر: {home}',
     osSeeAlso: 'یہ بھی دیکھیں',
@@ -42,7 +39,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'اگلی تصویر'
   },
   ar: {
-    activityMonths: 'يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر',
     clientsMap: 'خريطة مسطحة. يشير دبوس مرقّم إلى كل مكان من أماكن عملائي الـ{count}. يشير المربع إلى {home}.',
     clientsHome: 'المقر: {home}',
     osSeeAlso: 'انظر أيضًا',
@@ -58,7 +54,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'اللوحة التالية'
   },
   es: {
-    activityMonths: 'ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic',
     clientsMap:
       'Mapa plano. Un alfiler numerado marca cada uno de mis {count} lugares de clientes. El cuadrado marca {home}.',
     clientsHome: 'Base: {home}',
@@ -75,7 +70,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Lámina siguiente'
   },
   fr: {
-    activityMonths: 'janv.|févr.|mars|avr.|mai|juin|juil.|août|sept.|oct.|nov.|déc.',
     clientsMap:
       'Carte plane. Une épingle numérotée marque chacun de mes {count} lieux de clients. Le carré marque {home}.',
     clientsHome: 'Base : {home}',
@@ -92,7 +86,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Planche suivante'
   },
   de: {
-    activityMonths: 'Jan.|Feb.|März|Apr.|Mai|Juni|Juli|Aug.|Sep.|Okt.|Nov.|Dez.',
     clientsMap:
       'Flache Karte. Eine nummerierte Nadel markiert jeden meiner {count} Kundenorte. Das Quadrat markiert {home}.',
     clientsHome: 'Sitz: {home}',
@@ -109,7 +102,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Nächste Tafel'
   },
   'zh-Hans': {
-    activityMonths: '1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月',
     clientsMap: '平面地图。每个带编号的图钉标出我的 {count} 个客户所在地之一。方块标出 {home}。',
     clientsHome: '所在地：{home}',
     osSeeAlso: '另见',
@@ -125,7 +117,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: '下一幅'
   },
   'zh-Hant': {
-    activityMonths: '1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月',
     clientsMap: '平面地圖。每個帶編號的圖釘標出我的 {count} 個客戶所在地之一。方塊標出 {home}。',
     clientsHome: '所在地：{home}',
     osSeeAlso: '另見',
