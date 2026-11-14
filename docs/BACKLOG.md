@@ -56,6 +56,17 @@ No test runs a real program with a prompt. Run this once, by hand, with your own
 Known side effects: Codex runs with `secret_auth_storage`, `system_proxy_fallback` and `enable_request_compression`
 disabled, like every other feature it reports as on.
 
+### Slow tests under load (Wave 4)
+
+With five workers on one machine, these ran out of time and then passed alone. Make them faster or give them
+more time:
+
+- e2e `builder.spec.ts`: "ready-made look Soft … dark", "theme Midnight … Cobalt light/dark", "no part of the
+  builder is wider than its pane" (27 s alone, 30 s limit), "the Score step, the Export dialog and Ask AI pass axe".
+- unit `apps/builder/lib/ai/cli.test.ts` "Codex: every feature it reports as on is turned off" (20 s limit),
+  "a Cancel through the route stops the program"; `lib/site-kit/site-kit.test.ts` "stays fast on a < with no >"
+  (200 ms limit, 215–301 ms under load).
+
 ### Problems found in Wave 0 (worst for the person first)
 
 Gate audit at `3d684d3`: lint, typecheck, test (1241), validate, build:site, build:builder, e2e (138) pass;
