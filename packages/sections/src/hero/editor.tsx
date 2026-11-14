@@ -69,8 +69,8 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           ))}
         </select>
       </div>
-      <FieldGroup legend="Tabs">
-        <p className="pf-field-hint">Pick 2 or more to show them as tabs over the field. The one above opens first.</p>
+      <FieldGroup legend="Games as tabs">
+        <p className="pf-field-hint">Pick 2 or more to show tabs. The Game above opens first.</p>
         {GAME_IDS.map((g) => (
           <CheckField
             key={g}

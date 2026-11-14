@@ -63,7 +63,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     help: 'Turn two tiles with Enter, Space or a tap. Find all eight pairs in as few moves as you can.',
     keys: [
       { caps: ['Tab'], label: 'Next tile' },
-      { caps: ['Enter'], label: 'Turn' }
+      { caps: ['Enter', 'Space'], label: 'Turn' }
     ],
     touch: 'Tap two tiles to turn them',
     venue: 'Memory / Solo',
@@ -124,19 +124,19 @@ export const GAMES: Record<GameId, GameEntry> = {
     rules: `${CRICKET.wickets} wickets`,
     realtime: true,
     score: 'Score',
-    board: { score: '0/0', middle: `${CRICKET.overs} overs`, other: 'Chase' },
+    board: { score: '0/0', middle: `${CRICKET.overs * CRICKET.perOver} balls`, other: OPPONENT_NAME },
     tall: true,
     load: () => import('./cricket/game')
   }
 };
 
 /**
- * The games a hero shows: `games` when it has 2 or more (as tabs), else `game` alone. The first one shown is
- * `game` when it is in the list. Null: no game.
+ * The games a hero shows: `games` when it has any (2 or more show as tabs), else `game` alone. The first one shown
+ * is `game` when it is in the list, else the first in `games`. Null: no game.
  */
 export function heroGames(content: { game?: GameId; games?: GameId[] }): { ids: GameId[]; first: GameId } | null {
-  const tabs = [...new Set(content.games ?? [])];
-  const ids = tabs.length >= 2 ? tabs : content.game ? [content.game] : [];
+  const ticked = [...new Set(content.games ?? [])];
+  const ids = ticked.length ? ticked : content.game ? [content.game] : [];
   if (!ids.length) return null;
   return { ids, first: content.game && ids.includes(content.game) ? content.game : ids[0]! };
 }

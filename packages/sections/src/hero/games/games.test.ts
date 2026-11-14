@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { GAME_IDS } from '@portfolioforge/schema';
+import { contrast, themes } from '@portfolioforge/themes';
 import { HeroGame, HeroGames } from './frame';
 import { GAMES, heroGames } from './registry';
 import { play, TUNES } from './sound';
@@ -56,9 +57,10 @@ describe('hero games', () => {
   it('shows `games` as tabs when it has 2 or more, else `game` alone', () => {
     expect(heroGames({})).toBeNull();
     expect(heroGames({ game: 'pairs' })).toEqual({ ids: ['pairs'], first: 'pairs' });
-    // One entry in `games` is no tabs: `game` alone, or nothing.
-    expect(heroGames({ games: ['cricket'] })).toBeNull();
-    expect(heroGames({ game: 'pairs', games: ['cricket'] })).toEqual({ ids: ['pairs'], first: 'pairs' });
+    expect(heroGames({ game: 'pairs', games: [] })).toEqual({ ids: ['pairs'], first: 'pairs' });
+    // One ticked game shows that game (no tabs), as the editor says.
+    expect(heroGames({ games: ['cricket'] })).toEqual({ ids: ['cricket'], first: 'cricket' });
+    expect(heroGames({ game: 'pairs', games: ['cricket'] })).toEqual({ ids: ['cricket'], first: 'cricket' });
     expect(heroGames({ games: ['football', 'cricket'] })).toEqual({ ids: ['football', 'cricket'], first: 'football' });
     // `game` opens first when it is one of the tabs; a game not in the list is not shown.
     expect(heroGames({ game: 'cricket', games: ['football', 'cricket'] })).toEqual({
@@ -67,7 +69,10 @@ describe('hero games', () => {
     });
     expect(heroGames({ game: 'pairs', games: ['football', 'cricket'] })?.first).toBe('football');
     // Twice the same game is one tab.
-    expect(heroGames({ game: 'pairs', games: ['football', 'football'] })).toEqual({ ids: ['pairs'], first: 'pairs' });
+    expect(heroGames({ game: 'pairs', games: ['football', 'football'] })).toEqual({
+      ids: ['football'],
+      first: 'football'
+    });
   });
 
   it('draws one pressed tab per game, and no tabs for one game', () => {
@@ -79,5 +84,21 @@ describe('hero games', () => {
     expect(tabs.match(/aria-pressed="false"/g)?.length).toBeGreaterThanOrEqual(2);
     const one = renderToStaticMarkup(createElement(HeroGames, { ids: ['pairs'], first: 'pairs', name: 'Hassaan' }));
     expect(one).not.toContain('pf-game-tab');
+  });
+
+  // Text in the game and the colours under it (games.css): each pair must pass AA on every Classic palette.
+  const TEXT = [
+    ['fg-muted', 'surface', 'bar text, how to play, scoreboard sides'],
+    ['fg', 'surface', 'venue, rules, result line'],
+    ['fg', 'surface-2', 'key caps, clock, picked tab'],
+    ['fg-muted', 'bg', 'tabs'],
+    ['accent-fg', 'accent', 'Play']
+  ] as const;
+  it.each(TEXT)('%s on %s (%s) passes 4.5:1 on every Classic palette, light and dark', (fg, bg) => {
+    for (const palette of themes.classic!.palettes)
+      for (const mode of ['light', 'dark'] as const) {
+        const t = palette[mode];
+        expect(contrast(t[fg], t[bg]), `${palette.id} ${mode}`).toBeGreaterThanOrEqual(4.5);
+      }
   });
 });
