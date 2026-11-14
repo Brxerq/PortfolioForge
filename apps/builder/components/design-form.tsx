@@ -246,13 +246,18 @@ export function DesignForm({ config, store }: Props) {
             <Chips
               part={part}
               label={partLabel[part]}
-              value={look.style?.[part] ?? STYLE_OPTIONS[part][0]}
-              options={STYLE_OPTIONS[part]}
+              // The mode switch unset is the theme's own (Terminal and Forge: instant), so it has its own chip.
+              value={look.style?.[part] ?? (part === 'modeSwitch' ? '' : STYLE_OPTIONS[part][0])}
+              options={part === 'modeSwitch' ? ['', ...STYLE_OPTIONS[part]] : STYLE_OPTIONS[part]}
+              names={{ '': m.themeDefault }}
               onChange={(v) =>
-                store.change(`style:${part}`, (c) => ({
-                  ...c,
-                  look: { ...c.look, style: { ...c.look.style, [part]: v } }
-                }))
+                store.change(`style:${part}`, (c) => {
+                  const look = { ...c.look, style: { ...c.look.style, [part]: v } };
+                  // "Theme default" removes the key, and an empty block with it.
+                  if (!v) delete look.style[part];
+                  if (!Object.keys(look.style).length) delete (look as Partial<typeof look>).style;
+                  return { ...c, look };
+                })
               }
             />
             {isColorPart(part) && colorShows(part, config) && (
@@ -374,12 +379,15 @@ function Chips({
   label,
   value,
   options,
+  names,
   onChange
 }: {
   part?: StylePart;
   label: string;
   value: string;
   options: readonly string[];
+  /** Labels for options that are not a schema value (the empty "unset" one). */
+  names?: Record<string, string>;
   onChange: (v: string) => void;
 }) {
   const id = useId();
@@ -391,7 +399,7 @@ function Chips({
       <div className="pf-chips">
         {options.map((o) => (
           <button key={o} type="button" className="pf-chip" aria-pressed={value === o} onClick={() => onChange(o)}>
-            {optionLabel(o)}
+            {names?.[o] ?? optionLabel(o)}
           </button>
         ))}
       </div>

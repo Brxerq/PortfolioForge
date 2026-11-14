@@ -9,6 +9,7 @@ import './export-dialog.css';
 
 type What = 'site' | 'zip' | 'readme';
 type Note = { ok: boolean; text: string } | null;
+type Folder = { dir: string; problem: string; fromEnv: boolean };
 
 const subPath = (url?: string) => {
   try {
@@ -25,7 +26,8 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
   useEffect(() => dialog.current?.showModal(), []);
   const { settings } = useAiSettings();
   const [dir, setDir] = useState<string | null>(null);
-  const [folder, setFolder] = useState({ dir: '', problem: '', fromEnv: false });
+  // null until the route answers: the dialog then shows the folder field or the PF_EXPORT_DIR folder, never both.
+  const [folder, setFolder] = useState<Folder | null>(null);
   const [busy, setBusy] = useState<What | 'folder' | null>(null);
   const [note, setNote] = useState<Note>(null);
   const abort = useRef<AbortController | null>(null);
@@ -35,18 +37,23 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
     if (busy && busy !== 'folder') last.current?.focus();
   }, [busy]);
 
-  const readFolder = useCallback(async () => {
+  const readFolder = useCallback(async (signal?: AbortSignal): Promise<Folder> => {
+    let next: Folder;
     try {
-      const body = (await (await fetch('/api/export', { cache: 'no-store' })).json()) as {
+      const body = (await (await fetch('/api/export', { cache: 'no-store', signal })).json()) as {
         dir?: string;
         problem?: string;
         error?: string;
         fromEnv?: boolean;
       };
-      setFolder({ dir: body.dir ?? '', problem: body.problem ?? body.error ?? '', fromEnv: body.fromEnv === true });
+      next = { dir: body.dir ?? '', problem: body.problem ?? body.error ?? '', fromEnv: body.fromEnv === true };
     } catch {
-      setFolder({ dir: '', problem: messagesNow().exporter.unreachable, fromEnv: false });
+      // Cancel stopped the read: the folder shown stays as it was.
+      if (signal?.aborted) return { dir: '', problem: '', fromEnv: false };
+      next = { dir: '', problem: messagesNow().exporter.unreachable, fromEnv: false };
     }
+    setFolder(next);
+    return next;
   }, []);
   useEffect(() => void readFolder(), [readFolder]);
   // The field starts with the saved folder once the settings are read.
@@ -68,13 +75,24 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
   // Export always uses the saved site, so the draft is saved first: the same as "Save to site".
   const siteReady = issues.length === 0 && store.get().site === 'ok';
   // A typed folder is used only once saved: until then Export would write to the old one.
-  const unsaved = !folder.fromEnv && dir !== null && settings !== null && dir.trim() !== settings.exportDir;
+  const unsaved =
+    folder !== null && !folder.fromEnv && dir !== null && settings !== null && dir.trim() !== settings.exportDir;
   const run = async (what: What) => {
     if (busy) return;
     setBusy(what);
     setNote({ ok: true, text: t.saving });
     // Made before the save, so Cancel during the save stops the export before it starts.
     abort.current = new AbortController();
+    // The folder is checked again first: a refused folder must not cost the person a save over apps/site.
+    if (what !== 'zip') {
+      const { problem } = await readFolder(abort.current.signal);
+      if (problem || abort.current.signal.aborted) {
+        const text = abort.current.signal.aborted ? t.stopped : problem;
+        abort.current = null;
+        setBusy(null);
+        return setNote({ ok: false, text });
+      }
+    }
     const saved = await saveToSite(config);
     if (saved.ok) store.saved(config, saved.config);
     if (!saved.ok || abort.current.signal.aborted) {
@@ -136,11 +154,11 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
         // Enter in the folder field saves the folder; only Close or Escape closes the dialog.
         onSubmit={(e) => {
           e.preventDefault();
-          if (!folder.fromEnv) void saveFolder();
+          if (folder && !folder.fromEnv) void saveFolder();
         }}
       >
         <h2 id="pf-export-title">{t.title}</h2>
-        {folder.fromEnv ? (
+        {folder === null ? null : folder.fromEnv ? (
           <div className="pf-field">
             <p>
               {t.folderIs} <code>{folder.dir}</code>
@@ -178,6 +196,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
             : t.root}
         </p>
         {unsaved && <p className="pf-field-hint">{t.pressSave}</p>}
+        <p className="pf-field-hint">{t.savesFirst}</p>
         {!siteReady && (
           <p className="pf-field-hint" role="alert">
             {issues.length ? t.fixFirst : t.notRead}
@@ -188,7 +207,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
             type="button"
             className="pf-button"
             data-primary
-            disabled={!siteReady || busy !== null || !!folder.problem || unsaved}
+            disabled={!siteReady || busy !== null || !folder || !!folder.problem || unsaved}
             onClick={() => run('site')}
           >
             {t.export}
@@ -199,7 +218,7 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
           <button
             type="button"
             className="pf-button"
-            disabled={!siteReady || busy !== null || !!folder.problem || unsaved}
+            disabled={!siteReady || busy !== null || !folder || !!folder.problem || unsaved}
             onClick={() => run('readme')}
           >
             {t.readmeButton}

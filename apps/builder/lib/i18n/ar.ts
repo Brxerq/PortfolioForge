@@ -92,7 +92,8 @@ export const ar: Messages = {
     rails: 'الحواف الجانبية',
     between: 'بين الأقسام',
     footer: 'التذييل',
-    separators: { hatch: 'خطوط مائلة', line: 'خط', dotted: 'خط منقط', ruler: 'مسطرة', none: 'مسافة فقط' }
+    separators: { hatch: 'خطوط مائلة', line: 'خط', dotted: 'خط منقط', ruler: 'مسطرة', none: 'مسافة فقط' },
+    themeDefault: 'الافتراضي للسمة'
   },
   parts: {
     avatar: 'شكل الصورة',
@@ -540,6 +541,7 @@ export const ar: Messages = {
     zip: 'تنزيل zip',
     readmeButton: 'README لـ GitHub',
     cancel: 'إلغاء',
-    close: 'إغلاق'
+    close: 'إغلاق',
+    savesFirst: 'كل زر يحفظ المسودة أولًا في apps/site، مثل حفظ في الموقع.'
   }
 };

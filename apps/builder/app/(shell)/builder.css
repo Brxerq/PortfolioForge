@@ -175,6 +175,23 @@ svg.lucide {
     flex-basis: 100%;
   }
 }
+/* At 1280px the bar holds one row in every builder language: smaller gaps and padding, the same text size. */
+@media (max-width: 80rem) {
+  .pf-bar {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+  .pf-brand {
+    inline-size: auto;
+  }
+  .pf-bar-end {
+    gap: var(--space-1);
+  }
+  .pf-bar :is(.pf-button, .pf-chip) {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+}
 .pf-menu {
   position: fixed;
   z-index: 50;
@@ -457,7 +474,15 @@ svg.lucide {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
+/* The rows fit the rail: the name shrinks (with an ellipsis), the icons and buttons keep their size. */
+.pf-section-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf-section-list li > :not(.pf-step) {
+  flex-shrink: 0;
+}
 .pf-section-list li {
+  min-inline-size: 0;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -766,11 +791,18 @@ svg.lucide {
     order: -1;
     flex-basis: 100%;
   }
-  /* Phone: the picked part gets its own last row, with readable buttons. */
+  /* Phone: the picked part gets its own last row, one row high: its buttons scroll sideways rather than wrap.
+     The padding keeps the focus ring inside the scroll box. */
   .pf-picked {
     order: 1;
     flex-basis: 100%;
-    flex-wrap: wrap;
+    overflow-x: auto;
+    padding: var(--space-1);
+    margin-inline: calc(-1 * var(--space-1));
+  }
+  .pf-picked-name {
+    min-inline-size: 4rem;
+    max-inline-size: 9rem;
   }
   .pf-bar-label {
     position: absolute;

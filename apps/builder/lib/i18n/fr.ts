@@ -93,7 +93,8 @@ export const fr: Messages = {
     rails: 'Rails latéraux',
     between: 'Entre les sections',
     footer: 'Pied de page',
-    separators: { hatch: 'Rayures', line: 'Ligne', dotted: 'Pointillés', ruler: 'Règle', none: 'Espace seul' }
+    separators: { hatch: 'Rayures', line: 'Ligne', dotted: 'Pointillés', ruler: 'Règle', none: 'Espace seul' },
+    themeDefault: 'Par défaut du thème'
   },
   parts: {
     avatar: "Forme de l'avatar",
@@ -555,6 +556,7 @@ export const fr: Messages = {
     zip: 'Télécharger le zip',
     readmeButton: 'README GitHub',
     cancel: 'Annuler',
-    close: 'Fermer'
+    close: 'Fermer',
+    savesFirst: 'Chaque bouton enregistre d’abord le brouillon dans apps/site, comme Enregistrer dans le site.'
   }
 };
