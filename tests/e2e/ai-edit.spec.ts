@@ -48,7 +48,7 @@ const ENTRIES: Record<string, (page: Page, isMobile: boolean) => Promise<void>> 
   },
   page: async (page, isMobile) => {
     await showPane(page, isMobile, 'Sections');
-    await rail(page).getByRole('button', { name: 'Ask AI to change the sections' }).click();
+    await rail(page).getByRole('button', { name: 'Change the sections with AI' }).click();
   }
 };
 const form = (page: Page) => page.getByRole('region', { name: 'Editor' }).getByRole('group', { name: 'Ask AI' });
@@ -171,7 +171,9 @@ test('Ask AI on the profile and the site: Accept writes, the open form passes ax
   await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('Interface tinkerer');
   await axe(page);
   await ai.getByRole('button', { name: 'Accept' }).click();
-  await expect(page.getByRole('region', { name: 'Editor' }).getByLabel('Headline')).toHaveValue('Interface tinkerer');
+  await expect(
+    page.getByRole('region', { name: 'Editor' }).getByRole('textbox', { name: 'Headline', exact: true })
+  ).toHaveValue('Interface tinkerer');
   await ENTRIES.site!(page, isMobile);
   ai = form(page);
   await ai

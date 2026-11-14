@@ -581,7 +581,7 @@ function Rail({
         onClick={() => onSelect({ step: 'page' })}
       >
         <Sparkles aria-hidden />
-        Ask AI to change the sections
+        Change the sections with AI
       </button>
     </>
   );
