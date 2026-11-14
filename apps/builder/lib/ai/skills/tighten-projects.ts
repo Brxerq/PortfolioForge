@@ -3,7 +3,7 @@ import type { PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { updateSection } from '../../history';
 import { fence, RULES } from '../types';
-import { askFor } from './ask-for';
+import { proposeValue } from '../propose';
 import type { Skill } from './types';
 
 type Project = { id: string; title: string; role: string; skills: string[]; description?: string };
@@ -29,7 +29,7 @@ export const tightenProjects: Skill = {
   scope: 'section',
   needsAi: true,
   sends: 'your project titles, roles, skills and descriptions',
-  run: (config, ask, signal) => {
+  run: async (config, ask, signal) => {
     const list = projectsOf(config);
     if (!list.length) throw new Error('There is no shown projects section to work on.');
     const sent = list.map(({ key, p }) => ({
@@ -39,7 +39,7 @@ export const tightenProjects: Skill = {
       skills: p.skills,
       description: p.description ?? ''
     }));
-    return askFor({
+    const r = await proposeValue({
       config,
       schema: Reply,
       system: `You tighten the project descriptions on a person's portfolio page.
@@ -64,5 +64,7 @@ ${RULES}`,
       ask,
       signal
     });
+    if (!r.ok) throw new Error(r.message);
+    return r.proposal.proposed;
   }
 };

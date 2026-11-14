@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { Profile } from '@portfolioforge/schema';
 import { fence, RULES } from '../types';
-import { askFor } from './ask-for';
+import { proposeValue } from '../propose';
 import type { Skill } from './types';
 
 const Reply = z.strictObject({ bio: Profile.shape.bio.min(1) });
@@ -13,11 +13,11 @@ export const rewriteBio: Skill = {
   scope: 'profile',
   needsAi: true,
   sends: 'your bio and headline',
-  run: (config, ask, signal) => {
+  run: async (config, ask, signal) => {
     const { bio, headline } = config.profile;
     // Nothing to rewrite: an AI would have to make the bio up.
     if (!bio.join('').trim()) throw new Error('Write a few words in your bio first. The AI rewrites what is there.');
-    return askFor({
+    const r = await proposeValue({
       config,
       schema: Reply,
       system: `You rewrite the bio on a person's portfolio page.
@@ -29,5 +29,7 @@ ${RULES}`,
       ask,
       signal
     });
+    if (!r.ok) throw new Error(r.message);
+    return r.proposal.proposed;
   }
 };

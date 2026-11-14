@@ -28,8 +28,7 @@ const NO_FIX = /^(project-link|site-url|seo-share-image|seo-favicon|bio-empty)(:
 /** For a skill that does not use AI: it never asks. */
 const noAsk: Ask = async () => ({ ok: false, message: 'This fix does not use AI.' });
 
-const fixable = (s: Found) =>
-  !!s.skill && !NO_FIX.test(s.id) && (s.skill === FILL_ALT_TEXT || skills.some((k) => k.id === s.skill));
+const fixable = (s: Found) => !!s.skill && !NO_FIX.test(s.id) && skills.some((k) => k.id === s.skill);
 
 /** The Score step: the score, its categories, and what to do, each one a jump to its field and, where it can, a Fix. */
 export function Score({ config, go }: SlotProps) {
@@ -172,7 +171,7 @@ function Fix({
 
   // A fix without AI runs on the Fix press itself (this panel opens with it): the diff shows at once.
   useEffect(() => {
-    if (!skill || skill.needsAi) return;
+    if (!skill || skill.needsAi || skill.id === FILL_ALT_TEXT) return;
     let live = true;
     void runSkill(skill, config, noAsk).then((r) => {
       if (!live) return;

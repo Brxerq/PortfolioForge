@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { fence, RULES } from '../types';
-import { askFor } from './ask-for';
+import { proposeValue } from '../propose';
 import type { Skill } from './types';
 
 // The lengths the `seo` score check asks for, and the schema's limits.
@@ -16,10 +16,10 @@ export const fixSeo: Skill = {
   scope: 'site',
   needsAi: true,
   sends: 'your name, headline, bio, site title and description',
-  run: (config, ask, signal) => {
+  run: async (config, ask, signal) => {
     const { name, headline, bio } = config.profile;
     const { title, description } = config.site;
-    return askFor({
+    const r = await proposeValue({
       config,
       schema: Reply,
       system: `You write the title and the description a search engine shows for a person's portfolio page.
@@ -30,5 +30,7 @@ ${RULES}`,
       ask,
       signal
     });
+    if (!r.ok) throw new Error(r.message);
+    return r.proposal.proposed;
   }
 };

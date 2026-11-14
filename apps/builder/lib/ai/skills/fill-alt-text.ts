@@ -1,12 +1,23 @@
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { pictureRefs } from '../../score/walk';
+import type { Skill } from './types';
 
 // shortcut: no provider in lib/ai/providers sends pictures (AskRequest is text only), and `assets` is outside
-// every scope, so this is not a `Skill` run by `runSkill`: it lists the pictures for the person to describe and
-// the Score screen proposes what they typed (`proposalFrom`). Upgrade when a provider takes images and a scope
-// may write `assets`.
+// every scope, so `runSkill` cannot run this skill. The Score screen lists the pictures for the person to describe
+// and proposes what they typed (`proposalFrom`). Upgrade when a provider takes images and a scope may write `assets`.
 
 export const FILL_ALT_TEXT = 'fill-alt-text';
+
+/** Listed so its id is known; the Score screen draws the list instead of running it. */
+export const fillAltText: Skill = {
+  id: FILL_ALT_TEXT,
+  label: 'Describe my pictures',
+  scope: 'profile',
+  needsAi: false,
+  run: async () => {
+    throw new Error('No AI can see your pictures here: say what each one shows in the list.');
+  }
+};
 
 /** Uploads that are used, not decorative and have no alt text, each with where it is first used. */
 export function missingAlt(
