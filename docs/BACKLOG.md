@@ -547,7 +547,7 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
       the changes before Apply. "Ask AI" is also in the top bar after a click in the preview, and in its right-click
       menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
       through axe yet.
-- [ ] AI helper, later: PDF and Word CVs, a chat with more than one turn, changes to the look.
+- [ ] AI helper, later: a chat with more than one turn. (PDF and Word CVs and changes to the look: done in the all-in-one run.)
 - [x] More than one theme on one site (schema v11 adds the optional `look.visitorThemes`, up to 3 built themes):
       a visitor theme switch. In Design, under Theme, "Visitors can also switch to" ticks the other themes. The page
       opens with `look.theme`; a button in each theme's top bar, next to the light and dark switch, goes to the next
@@ -567,11 +567,11 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
 Size: S small, M medium, L large.
 
 - [ ] Contact form only opens the visitor's mail app (`mailto:`); no way to send without one. (M)
-- [ ] No `sitemap.xml` or `robots.txt` in the built site. (S)
-- [ ] Canonical link and share tags need `site.url`; nothing warns when it is empty. (S)
+- [x] No `sitemap.xml` or `robots.txt` in the built site. (S)
+- [x] Canonical link and share tags need `site.url`; nothing warns when it is empty. (S)
 - [ ] No custom 404 page. (S)
 - [ ] No CV download and no print stylesheet. (M)
-- [ ] The first-run wizard asks only for name and headline. (M)
+- [x] The first-run wizard asks only for name and headline. (M)
 - [ ] The writing section has links only; no posts on the site itself. (L)
 - [ ] `paper` and `studio` theme ids are accepted but show Classic with no warning. (S)
 - [ ] "Not saved: fix the problems" does not point to the field with the problem. (S)
