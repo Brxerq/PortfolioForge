@@ -1,0 +1,53 @@
+// The pieces every Paper layout shares (both tiers). Their look is in packages/themes/src/paper/paper.css.
+import type { ComponentProps } from 'react';
+import type { SectionContext } from '@portfolioforge/engine';
+import { cn } from '@portfolioforge/themes/classic';
+import type { Words } from '@portfolioforge/themes/words/paper';
+
+/** The theme's own words, already in the page's language. */
+export const paperWords = (ctx: SectionContext) => ctx.words as Words;
+
+/** A section's block: `card` and the entrance key on its slot. */
+export function PaperPanel({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="panel" className={cn('pp-panel', className)} {...props} />;
+}
+
+/**
+ * A section heading: its number (01, 02 in page order, a CSS counter so it matches the contents row) above the
+ * person's title in the serif. The title links to its own section.
+ */
+export function PaperHeading({ ctx, title }: { ctx: SectionContext; title: string }) {
+  return (
+    <header className="pp-head">
+      <h2 id={ctx.headingId} data-slot="panel-title">
+        <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>{ctx.title ?? title}</a>
+      </h2>
+    </header>
+  );
+}
+
+/** Tags run in with commas (look.style.tag 'mono'), or chips for the other options. */
+export function RunIn({ items, className }: { items: string[]; className?: string }) {
+  if (!items.length) return null;
+  return (
+    <ul className={cn('pp-runin', className)}>
+      {items.map((item) => (
+        <li key={item}>
+          <span data-slot="tag">{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A period as a dateline, `2022 – now`, in tabular figures, always left to right. */
+export function Dates({ start, end, present }: { start?: string; end?: string; present: string }) {
+  if (!start && !end) return null;
+  return (
+    <bdi dir="ltr" className="pp-dates">
+      {start}
+      {start ? ' – ' : ''}
+      {end ?? present}
+    </bdi>
+  );
+}
