@@ -50,7 +50,7 @@ standardFontDataUrl API parameter is provided.`
 
 ### Author's answers
 
-Asked on 2026-11-14 (one message, 11 items). Waiting for the answer. Items: 1 `look.style.modeSwitch`; 2 no new
+Asked on 2026-11-14 (one message, 11 items). The author answered "Yes to all" on 2026-11-14. Items: 1 `look.style.modeSwitch`; 2 no new
 language config field (use `site.language`); 3 interface languages; 4 builder language key `pf-builder-lang`;
 5 no new route; 6 preview item pick (`FromPreview.select.item`, `data-pf-item`); 7 hero `games` tabs; 8 game
 registry `keys` and `touch`; 9 fixed bar text per game; 10 per-kind `aiGuide`; 11 FYI Anthropic effort `medium`.

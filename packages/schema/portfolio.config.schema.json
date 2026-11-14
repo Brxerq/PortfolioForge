@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 11
+      "const": 12
     },
     "profile": {
       "type": "object",
@@ -973,6 +973,19 @@
                         "volleyball",
                         "cricket"
                       ]
+                    },
+                    "games": {
+                      "maxItems": 4,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "pairs",
+                          "football",
+                          "volleyball",
+                          "cricket"
+                        ]
+                      }
                     }
                   },
                   "required": [
