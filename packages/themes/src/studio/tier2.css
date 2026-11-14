@@ -1,2 +1,670 @@
 /* Studio's Tier 2 rules, imported by studio.css. Every rule is scoped to html[data-theme='studio'], so nothing reaches another
-   theme. Tokens only (docs/tokens.md). */
+   theme. Tokens only (docs/tokens.md). The Tier 2 layouts (packages/sections/src/themed/studio/) draw each section as
+   one board of tiles (.sb-board) whose heading is itself a tile; the tile colours come from Tier 1's palettes. */
+
+/* The board: 2 columns on a phone, 6 on a tablet, 12 on a desktop, rows of 8rem that grow with their content. */
+html[data-theme='studio'] .sb-board {
+  --sb-gap: 1rem;
+  --sb-pad: 1.75rem;
+  --sb-r: var(--radius-lg);
+  --sb-line: calc(var(--border-width) * 3);
+  --sb-dir: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(8rem, auto);
+  grid-auto-flow: dense;
+  gap: var(--sb-gap);
+}
+html[data-theme='studio'][dir='rtl'] .sb-board {
+  --sb-dir: -1;
+}
+html[data-theme='studio'][data-density='compact'] .sb-board {
+  --sb-gap: 0.75rem;
+  --sb-pad: 1.25rem;
+}
+html[data-theme='studio'][data-density='airy'] .sb-board {
+  --sb-gap: 1.5rem;
+  --sb-pad: 2.5rem;
+}
+html[data-theme='studio'][data-radius='soft'] .sb-board {
+  --sb-r: var(--radius-md);
+}
+html[data-theme='studio'][data-radius='pill'] .sb-board {
+  --sb-r: 2.5rem;
+}
+/* The board is the section's panel (the entrance and Edit with AI find it), but the tiles carry the card look. */
+html[data-theme='studio'][data-card] [data-classic] .sb-board[data-slot='panel'] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* A list's items are tiles of the board itself. */
+html[data-theme='studio'] .sb-board .sb-items {
+  display: contents;
+}
+html[data-theme='studio'] .sb-board .sb-items > li:not(.sb-tile) {
+  display: flex;
+  flex-direction: column;
+}
+html[data-theme='studio'] .sb-board .sb-items > li:not(.sb-tile) > .sb-tile {
+  flex: 1;
+}
+
+/* Tile sizes (columns x rows of the 12-column board). On a phone a small tile is half the row, the rest the whole. */
+html[data-theme='studio'] .sb-board :is(.sb-m, .sb-w, .sb-t, .sb-l, .sb-head) {
+  grid-column: span 2;
+}
+html[data-theme='studio'] .sb-board .sb-f {
+  grid-column: 1 / -1;
+}
+@media (min-width: 40rem) {
+  html[data-theme='studio'] .sb-board {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] .sb-board :is(.sb-s, .sb-sq, .sb-m, .sb-t, .sb-head) {
+    grid-column: span 3;
+  }
+  html[data-theme='studio'] .sb-board :is(.sb-w, .sb-l) {
+    grid-column: span 6;
+  }
+  html[data-theme='studio'] .sb-board :is(.sb-m, .sb-w) {
+    grid-row: span 2;
+  }
+  html[data-theme='studio'] .sb-board :is(.sb-t, .sb-l) {
+    grid-row: span 3;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .sb-board {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* A tile: a thick ink outline, the corner from look.radius, a surface or one of the palette's tile colours. */
+html[data-theme='studio'] .sb-board .sb-tile {
+  --sb-t: var(--surface);
+  --sb-tf: var(--fg);
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: var(--sb-pad);
+  border: var(--sb-line) solid var(--fg);
+  border-radius: var(--sb-r);
+  background: var(--sb-t);
+  color: var(--sb-tf);
+  text-align: start;
+}
+/* Before Tier 1's tile colours load, odd tiles fall back to the accent and even ones to the raised surface. */
+html[data-theme='studio'] .sb-board [data-tone='1'] {
+  --sb-t: var(--studio-tile-1, var(--accent));
+  --sb-tf: var(--studio-tile-1-fg, var(--accent-fg));
+}
+html[data-theme='studio'] .sb-board [data-tone='2'] {
+  --sb-t: var(--studio-tile-2, var(--surface-2));
+  --sb-tf: var(--studio-tile-2-fg, var(--fg));
+}
+html[data-theme='studio'] .sb-board [data-tone='3'] {
+  --sb-t: var(--studio-tile-3, var(--accent));
+  --sb-tf: var(--studio-tile-3-fg, var(--accent-fg));
+}
+html[data-theme='studio'] .sb-board [data-tone='4'] {
+  --sb-t: var(--studio-tile-4, var(--surface-2));
+  --sb-tf: var(--studio-tile-4-fg, var(--fg));
+}
+html[data-theme='studio'] .sb-board [data-tone='5'] {
+  --sb-t: var(--studio-tile-5, var(--accent));
+  --sb-tf: var(--studio-tile-5-fg, var(--accent-fg));
+}
+html[data-theme='studio'] .sb-board [data-tone='6'] {
+  --sb-t: var(--studio-tile-6, var(--surface-2));
+  --sb-tf: var(--studio-tile-6-fg, var(--fg));
+}
+html[data-theme='studio'] .sb-board .sb-tile a {
+  color: inherit;
+}
+/* look.style.card is the tile's shadow: a hard offset (to the end side), a soft blur, or none. */
+html[data-theme='studio'][data-card='shadow'] .sb-board .sb-tile {
+  box-shadow: calc(0.375rem * var(--sb-dir)) 0.375rem 0 var(--fg);
+}
+html[data-theme='studio'].dark[data-card='shadow'] .sb-board .sb-tile {
+  box-shadow: calc(0.375rem * var(--sb-dir)) 0.375rem 0 var(--accent);
+}
+html[data-theme='studio'][data-card='glass'] .sb-board .sb-tile {
+  box-shadow: 0 1rem 2rem -1rem color-mix(in srgb, var(--fg) 45%, transparent);
+}
+html[data-theme='studio'][data-card='lines'] .sb-board .sb-tile {
+  border-width: var(--border-width);
+}
+html[data-theme='studio'][data-card='plain'] .sb-board .sb-tile {
+  border-color: transparent;
+}
+
+/* Keyboard focus: inside a tile in the tile's own text colour; on a tile that is itself the control, in ink. */
+html[data-theme='studio'] .sb-board :focus-visible {
+  outline: 3px solid var(--sb-tf, var(--fg));
+  outline-offset: 2px;
+}
+html[data-theme='studio'] .sb-board .sb-tile:focus-visible,
+html[data-theme='studio'] .sb-board .sb-tile:has(.sb-stretch:focus-visible) {
+  outline: 3px solid var(--fg);
+  outline-offset: 4px;
+}
+html[data-theme='studio'] .sb-board .sb-stretch:focus-visible {
+  outline: none;
+}
+/* The whole tile is the link; other controls in it sit above. */
+html[data-theme='studio'] .sb-board .sb-stretch {
+  text-decoration: none;
+}
+html[data-theme='studio'] .sb-board .sb-stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+html[data-theme='studio'] .sb-board .sb-round {
+  position: relative;
+  z-index: 1;
+}
+
+/* The heading tile. look.style.title: "classic" the solid tile, "bar" a full band, the rest text on the board. */
+html[data-theme='studio'] .sb-board .sb-head {
+  display: flex;
+  align-items: flex-end;
+}
+html[data-theme='studio'] .sb-board .sb-head [data-slot='panel-title'] {
+  font-family: var(--font-heading);
+  font-size: var(--step-4);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .sb-board .sb-head a {
+  font-weight: inherit;
+  text-decoration-line: none;
+}
+html[data-theme='studio'] .sb-board .sb-count {
+  font-size: var(--step-0);
+  vertical-align: super;
+}
+html[data-theme='studio'][data-title='bar'] .sb-board .sb-head {
+  grid-column: 1 / -1;
+}
+html[data-theme='studio']:is([data-title='plain'], [data-title='underline'], [data-title='highlight'])
+  .sb-board
+  .sb-head {
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+}
+
+/* Shared tile text. */
+html[data-theme='studio'] .sb-board .sb-tile-title {
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .sb-board .sb-big {
+  font-size: var(--step-3);
+}
+html[data-theme='studio'] .sb-board .sb-meta {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .sb-board .sb-clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+html[data-theme='studio'] .sb-board .sb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block-start: auto;
+}
+html[data-theme='studio'] .sb-board .sb-num {
+  font-family: var(--font-heading);
+  font-size: var(--step-3);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme='studio'] .sb-board .sb-tabular {
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme='studio'][dir='rtl'] .sb-board .sb-flip {
+  transform: scaleX(-1);
+}
+
+/* Stickers (look.style.tag): a die-cut pill by default; solid, outline, mono and plain. */
+html[data-theme='studio'] .sb-board .sb-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3em 0.8em;
+  border: calc(var(--border-width) * 2) solid var(--fg);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+html[data-theme='studio'] .sb-board .sb-sticker svg {
+  width: 1em;
+  height: 1em;
+}
+html[data-theme='studio'][data-tag='solid'] .sb-board .sb-sticker {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+html[data-theme='studio'][data-tag='outline'] .sb-board .sb-sticker {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+html[data-theme='studio'][data-tag='mono'] .sb-board .sb-sticker {
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  text-transform: none;
+}
+html[data-theme='studio'][data-tag='plain'] .sb-board .sb-sticker {
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  color: inherit;
+}
+
+/* Buttons: always a pill here. The colours are look.style.button's; "classic" gets the ink outline. */
+html[data-theme='studio'] .sb-board .pf-btn:is(.sb-btn, .sb-round) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration-line: none;
+}
+html[data-theme='studio'] .sb-board .pf-btn.sb-btn {
+  align-self: flex-start;
+  padding: 0.55em 1.2em;
+}
+html[data-theme='studio'] .sb-board .pf-btn.sb-round {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  flex: none;
+}
+html[data-theme='studio'][data-button='classic'] .sb-board .pf-btn:is(.sb-btn, .sb-round) {
+  border: calc(var(--border-width) * 2) solid var(--fg);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+/* Activity: chunky cells, a week per column. */
+html[data-theme='studio'] .sb-board .sb-heat-scroll {
+  overflow-x: auto;
+  padding-block-end: 0.25rem;
+}
+html[data-theme='studio'] .sb-board .sb-heat {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0.75rem, 1fr);
+  gap: 0.25rem;
+}
+html[data-theme='studio'] .sb-board :is(.sb-heat, .sb-heat-legend) > span {
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: var(--heat-0);
+  box-shadow: inset 0 0 0 var(--border-width) color-mix(in srgb, var(--fg) 18%, transparent);
+}
+html[data-theme='studio'] .sb-board [data-level='1'] {
+  background: var(--heat-1);
+}
+html[data-theme='studio'] .sb-board [data-level='2'] {
+  background: var(--heat-2);
+}
+html[data-theme='studio'] .sb-board [data-level='3'] {
+  background: var(--heat-3);
+}
+html[data-theme='studio'] .sb-board [data-level='4'] {
+  background: var(--heat-4);
+}
+html[data-theme='studio'] .sb-board .sb-heat-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+  font-size: var(--step--1);
+}
+html[data-theme='studio'] .sb-board .sb-heat-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+html[data-theme='studio'] .sb-board .sb-heat-legend > span {
+  inline-size: 1rem;
+}
+html[data-theme='studio'] .sb-board .sb-heat-source a {
+  text-decoration-line: underline;
+}
+
+/* Testimonials: a speech bubble with its tail on the start side, who said it as a sticker under the tail. */
+html[data-theme='studio'] .sb-board .sb-quote {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 0;
+}
+html[data-theme='studio'] .sb-board .sb-bubble {
+  flex: 1;
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+html[data-theme='studio'] .sb-board .sb-bubble::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 2rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: var(--sb-line) solid var(--fg);
+  border-block-start: 0;
+  border-inline-start: 0;
+  background: inherit;
+  transform: translateY(-55%) rotate(calc(45deg * var(--sb-dir)));
+}
+html[data-theme='studio'] .sb-board .sb-quote .sb-sticker {
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: flex-start;
+  margin-inline-start: 1rem;
+  border-radius: 1rem;
+}
+html[data-theme='studio'] .sb-board .sb-quote-co {
+  font-weight: 400;
+  text-transform: none;
+}
+
+/* Clients: the map tile, a count tile and a small tile per place; the picked place turns ink. */
+html[data-theme='studio'] .sb-board .sb-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+  font-size: var(--step--1);
+}
+html[data-theme='studio'] .sb-board .sb-globe {
+  inline-size: min(100%, 14rem);
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+html[data-theme='studio'] .sb-board .sb-fact {
+  display: flex;
+  align-items: flex-end;
+  font-family: var(--font-heading);
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1;
+}
+html[data-theme='studio'] .sb-board .sb-place {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  inline-size: 100%;
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+}
+html[data-theme='studio'] .sb-board .sb-place[aria-pressed='true'] {
+  --sb-t: var(--fg);
+  --sb-tf: var(--bg);
+}
+
+/* Open source, showcase, writing, services, certificates: the tile's own arrangement. */
+html[data-theme='studio'] .sb-board :is(.sb-repo, .sb-demo, .sb-service, .sb-text) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+html[data-theme='studio'] .sb-board .sb-corner {
+  position: absolute;
+  inset-block-start: -0.9rem;
+  inset-inline-end: 1rem;
+  rotate: calc(6deg * var(--sb-dir));
+}
+html[data-theme='studio'] .sb-board .sb-more {
+  font-family: var(--font-heading);
+  font-size: var(--step-2);
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-theme='studio'] .sb-board .sb-post {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+html[data-theme='studio'] .sb-board .sb-post-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+html[data-theme='studio'] .sb-board .sb-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border: var(--sb-line) solid currentColor;
+  border-radius: calc(var(--sb-r) / 2);
+  font-family: var(--font-heading);
+  font-size: var(--step--1);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  rotate: calc(-4deg * var(--sb-dir));
+}
+html[data-theme='studio'] .sb-board .sb-stamp-big {
+  font-size: var(--step-4);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+/* The cover sits on its own plate, not under the text, so the text keeps its contrast. */
+html[data-theme='studio'] .sb-board .sb-post-cover {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 9rem;
+  object-fit: cover;
+  border: var(--sb-line) solid currentColor;
+  border-radius: calc(var(--sb-r) / 2);
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .sb-board .sb-post:has(.sb-post-cover) {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 13rem);
+  }
+  html[data-theme='studio'] .sb-board .sb-post-cover {
+    grid-column: auto;
+    block-size: 100%;
+  }
+}
+html[data-theme='studio'] .sb-board .sb-service-icon {
+  inline-size: clamp(3.5rem, 6vw, 5.5rem);
+  block-size: clamp(3.5rem, 6vw, 5.5rem);
+  stroke-width: 2.25;
+}
+html[data-theme='studio'] .sb-board .sb-price {
+  position: absolute;
+  inset-block-start: 1.25rem;
+  inset-inline-end: 1.25rem;
+  font-size: var(--step-1);
+  rotate: calc(6deg * var(--sb-dir));
+}
+html[data-theme='studio'] .sb-board .sb-service .sb-btn {
+  margin-block-start: auto;
+}
+html[data-theme='studio'] .sb-board .sb-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+html[data-theme='studio'] .sb-board .sb-badge-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  overflow: hidden;
+  border: var(--sb-line) solid var(--fg);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+}
+html[data-theme='studio'] .sb-board .sb-badge-logo > * {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+html[data-theme='studio'] .sb-board .sb-badge-logo > .lucide {
+  inline-size: 55%;
+  block-size: 55%;
+}
+html[data-theme='studio'] .sb-board .sb-badge[data-tilt='a'] {
+  rotate: calc(-2.5deg * var(--sb-dir));
+}
+html[data-theme='studio'] .sb-board .sb-badge[data-tilt='b'] {
+  rotate: calc(2deg * var(--sb-dir));
+}
+
+/* Custom: the text tile and the picture tile. */
+html[data-theme='studio'] .sb-board .sb-text {
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+html[data-theme='studio'] .sb-board :is(.sb-pic, .sb-shot) {
+  padding: 0;
+  overflow: hidden;
+}
+html[data-theme='studio'] .sb-board .sb-pic > *,
+html[data-theme='studio'] .sb-board .sb-thumb {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Gallery: picture tiles (square, or sized by the picture), or one carousel tile. The caption is a sticker. */
+html[data-theme='studio'] .sb-board .sb-sq {
+  aspect-ratio: 1;
+}
+html[data-theme='studio'] .sb-board .sb-shot-btn {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: zoom-in;
+}
+html[data-theme='studio'] .sb-board .sb-caption {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-start: 0.75rem;
+  display: block;
+  max-inline-size: calc(100% - 1.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html[data-theme='studio'] .sb-board .sb-carousel {
+  display: grid;
+  gap: 1rem;
+}
+html[data-theme='studio'] .sb-board .sb-strip {
+  display: flex;
+  gap: var(--sb-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+html[data-theme='studio'] .sb-board .sb-slide {
+  position: relative;
+  flex: 0 0 100%;
+  block-size: clamp(14rem, 45vw, 32rem);
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: var(--sb-line) solid var(--fg);
+  border-radius: calc(var(--sb-r) * 0.75);
+}
+html[data-theme='studio'] .sb-board .sb-carousel-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+html[data-theme='studio'] .sb-board .sb-carousel .pf-btn.sb-round {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+
+/* Motion: the list tiles pop in after their heading, 60 ms apart; badges and stamps straighten on hover. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='studio']:not([data-motion='none']):not([data-entrance='none']) .sb-board .sb-items[data-wait] > li {
+    opacity: 0;
+  }
+  html[data-theme='studio']:not([data-motion='none']):not([data-entrance='none']) .sb-board .sb-items[data-seen] > li {
+    animation: sb-pop 320ms var(--ease-out) both;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .sb-board .sb-items > li:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .sb-board .sb-items > li:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .sb-board .sb-items > li:nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .sb-board :is(.sb-badge, .sb-stamp) {
+    transition: rotate var(--dur-base) var(--ease-out);
+  }
+  html[data-theme='studio']:not([data-motion='none']) .sb-board :is(.sb-badge:hover, .sb-post:hover .sb-stamp) {
+    rotate: 0deg;
+  }
+}
+@keyframes sb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Latin type is set tight and in capitals; Arabic, Urdu and Chinese keep their own spacing and case. */
+html[data-theme='studio']:is([lang|='ar'], [lang|='ur'], [lang|='zh'])
+  .sb-board
+  :is([data-slot='panel-title'], .sb-tile-title, .sb-sticker, .sb-stamp, .sb-stamp-big, .sb-bubble) {
+  letter-spacing: 0;
+  text-transform: none;
+}
