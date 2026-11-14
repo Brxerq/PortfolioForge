@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { themes, type Theme } from '@portfolioforge/themes';
 import type { FromPreview, ToPreview } from '../lib/messages';
@@ -7,18 +7,19 @@ import { switchTheme } from '../lib/presets';
 import './theme-cards.css';
 
 /** How long the cards wait after an edit before they draw again: typing stays cheap. */
-const SEND_DELAY_MS = 300;
+const SEND_DELAY_MS = 800;
 /** The width the card's page lays out at (px): wide enough for the hero's own layout, small enough to stay cheap. */
 const FRAME_WIDTH = 640;
 
 /**
- * The page a card draws: the person's own hero and the next section, in that theme, without motion.
- * The current theme keeps the person's own look; another one starts from its defaults, as picking it would.
+ * The page a card draws: the person's own hero and the next shown section, in that theme as picking it would set
+ * it, without motion.
  */
 function cardConfig(config: PortfolioConfig, theme: Theme): PortfolioConfig {
-  const c = theme.id === config.look.theme ? config : switchTheme(config, theme);
-  const hero = c.sections.findIndex((s) => s.kind === 'hero');
-  const sections = hero < 0 ? c.sections.slice(0, 1) : c.sections.slice(hero, hero + 2);
+  const c = switchTheme(config, theme);
+  const shown = c.sections.filter((s) => s.enabled);
+  const hero = shown.findIndex((s) => s.kind === 'hero');
+  const sections = hero < 0 ? shown.slice(0, 1) : shown.slice(hero, hero + 2);
   return {
     ...c,
     sections,
@@ -27,23 +28,30 @@ function cardConfig(config: PortfolioConfig, theme: Theme): PortfolioConfig {
   };
 }
 
-/** A small live page of the person's own content in one theme. It is a picture only: no focus, no clicks. */
+/** A small live page of the person's own content in another theme. It is a picture only: no focus, no clicks. */
 function Thumb({ config, theme }: { config: PortfolioConfig; theme: Theme }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const latest = useRef(config);
-  latest.current = config;
+  // Only what the card draws: an edit further down the page sends nothing.
+  const json = JSON.stringify(cardConfig(config, theme));
+  const latest = useRef(json);
+  latest.current = json;
+  const sent = useRef('');
   const send = () => {
-    const msg: ToPreview = { type: 'config', config: cardConfig(latest.current, theme), selected: null, changed: null };
+    if (sent.current === latest.current) return;
+    sent.current = latest.current;
+    const msg: ToPreview = { type: 'config', config: JSON.parse(latest.current), selected: null, changed: null };
     frame.current?.contentWindow?.postMessage(msg, location.origin);
   };
 
   useEffect(() => {
     const timer = setTimeout(send, SEND_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [config]);
+  }, [json]);
   useEffect(() => {
     const onMessage = (e: MessageEvent<FromPreview>) => {
-      if (e.origin === location.origin && e.source === frame.current?.contentWindow && e.data?.type === 'ready') send();
+      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow || e.data?.type !== 'ready') return;
+      sent.current = '';
+      send();
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -67,37 +75,92 @@ function Thumb({ config, theme }: { config: PortfolioConfig; theme: Theme }) {
         src="/preview"
         title={`${theme.label}: small preview`}
         tabIndex={-1}
-        loading="lazy"
         style={{ width: FRAME_WIDTH, height: FRAME_WIDTH * 0.75, transform: `scale(${scale})` }}
       />
     </span>
   );
 }
 
+const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
 /**
- * The theme choice as cards, each a small live page of the person's own content in that theme.
- * Native radios: arrow keys move and pick, as in any radio group.
+ * The theme choice as cards. Each other theme shows a small live page of the person's own content.
+ * A radio group with roving focus: arrow keys only move between the cards; a click, Space or Enter picks one.
  */
 export function ThemeCards({ config, onPick }: { config: PortfolioConfig; onPick: (theme: Theme) => void }) {
   const id = useId();
+  const list = Object.values(themes);
+  const checked = Math.max(
+    0,
+    list.findIndex((t) => t.id === config.look.theme)
+  );
+  const [active, setActive] = useState(checked);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Thumbnails load only once the cards are on screen (a hidden pane never intersects).
+  const group = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = group.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setSeen(true));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    const step = STEP[e.key];
+    let next = step === undefined ? -1 : (active + step + list.length) % list.length;
+    if (e.key === 'Home') next = 0;
+    if (e.key === 'End') next = list.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActive(next);
+    buttons.current[next]?.focus();
+  };
+
   return (
     <div className="pf-field">
       <span id={id} className="pf-label">
         Theme
       </span>
-      <div className="pf-theme-cards" role="radiogroup" aria-labelledby={id}>
-        {Object.values(themes).map((t) => (
-          <label key={t.id} className="pf-theme-card">
-            <input
-              type="radio"
-              name={id}
-              value={t.id}
-              checked={config.look.theme === t.id}
-              onChange={() => onPick(t)}
-            />
-            <Thumb config={config} theme={t} />
-            <span className="pf-theme-name">{t.label}</span>
-          </label>
+      <div
+        ref={group}
+        className="pf-theme-cards"
+        role="radiogroup"
+        aria-labelledby={id}
+        onKeyDown={onKeyDown}
+        onBlur={(e) => {
+          // Leaving the group: the next Tab in lands on the picked theme again.
+          if (!e.currentTarget.contains(e.relatedTarget)) setActive(checked);
+        }}
+      >
+        {list.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              buttons.current[i] = el;
+            }}
+            type="button"
+            role="radio"
+            className="pf-theme-card"
+            aria-checked={i === checked}
+            aria-labelledby={`${id}-${t.id}`}
+            tabIndex={i === active ? 0 : -1}
+            onFocus={() => setActive(i)}
+            onClick={() => onPick(t)}
+          >
+            {i === checked ? (
+              <span className="pf-theme-thumb pf-theme-current">Shown in the preview</span>
+            ) : seen ? (
+              <Thumb config={config} theme={t} />
+            ) : (
+              <span className="pf-theme-thumb" />
+            )}
+            <span id={`${id}-${t.id}`} className="pf-theme-name">
+              {t.label}
+            </span>
+          </button>
         ))}
       </div>
     </div>

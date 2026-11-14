@@ -7,6 +7,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+// The thumbnails are aria-hidden and inert; the main preview is audited in builder.spec.ts.
+const axe = (page: Page) => new AxeBuilder({ page }).withTags(AXE_TAGS).exclude('.pf-theme-thumb iframe').analyze();
 const card = (page: Page, label: string) => page.frameLocator(`iframe[title="${label}: small preview"]`);
 
 async function openDesign(page: Page, isMobile: boolean) {
@@ -15,7 +17,7 @@ async function openDesign(page: Page, isMobile: boolean) {
   await showPane(page, isMobile, 'Edit');
 }
 
-test('theme cards show the person’s own page, move by arrow keys, and Midnight keeps the name', async ({
+test('theme cards show the person’s own page; arrows only move, Enter picks Midnight and keeps the name', async ({
   page,
   isMobile
 }) => {
@@ -27,14 +29,14 @@ test('theme cards show the person’s own page, move by arrow keys, and Midnight
   await openDesign(page, isMobile);
 
   const group = page.getByRole('radiogroup', { name: 'Theme' });
-  const radios = group.getByRole('radio');
-  await expect(radios).toHaveCount(3);
-  await expect(group.getByRole('radio', { name: 'Classic', exact: true })).toBeChecked();
-  await expect(group.getByRole('radio', { name: 'Midnight', exact: true })).toBeAttached();
+  const radio = (name: string) => group.getByRole('radio', { name, exact: true });
+  await expect(group.getByRole('radio')).toHaveCount(3);
+  await expect(radio('Classic')).toBeChecked();
+  await expect(radio('Midnight')).not.toBeChecked();
   await expect(group.getByRole('radio', { name: 'Forge' })).toHaveCount(0);
-  // Each card draws the person's own name, in its own theme.
+  // The other themes' cards draw the person's own name in their theme; the current one is the preview itself.
+  await expect(page.locator('iframe[title="Classic: small preview"]')).toHaveCount(0);
   for (const [label, id] of [
-    ['Classic', 'classic'],
     ['Terminal', 'terminal'],
     ['Midnight', 'forge']
   ] as const) {
@@ -42,28 +44,52 @@ test('theme cards show the person’s own page, move by arrow keys, and Midnight
     await expect(card(page, label).locator('html')).toHaveAttribute('data-theme', id);
   }
 
-  // Arrow keys move between the cards and pick the one they land on.
+  // Arrow keys move between the cards without picking; leaving the group changes nothing.
   const html = preview(page).locator('html');
-  await group.getByRole('radio', { name: 'Classic', exact: true }).focus();
+  const palette = await html.getAttribute('data-palette');
+  await radio('Classic').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(group.getByRole('radio', { name: 'Terminal', exact: true })).toBeFocused();
-  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await expect(radio('Terminal')).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  const midnight = group.getByRole('radio', { name: 'Midnight', exact: true });
-  await expect(midnight).toBeFocused();
-  await expect(midnight).toBeChecked();
-  await expect(html).toHaveAttribute('data-theme', 'forge');
+  await expect(radio('Midnight')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(radio('Classic')).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(html).toHaveAttribute('data-theme', 'terminal');
-
-  // A click picks Midnight too; the content stays.
-  await midnight.click();
+  await expect(radio('Midnight')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(radio('Classic')).toBeChecked();
+  await expect(html).toHaveAttribute('data-theme', 'classic');
+  await expect(html).toHaveAttribute('data-palette', palette ?? '');
+  // Shift+Tab back in lands on the picked theme; Enter on Midnight picks it.
+  await page.keyboard.press('Shift+Tab');
+  await expect(radio('Classic')).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(radio('Midnight')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(radio('Midnight')).toBeChecked();
   await expect(html).toHaveAttribute('data-theme', 'forge');
+  await expect(card(page, 'Classic').locator('html')).toHaveAttribute('data-theme', 'classic');
+
   await expect(page.getByLabel('Midnight theme')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Visitors can also switch to' })).toContainText('Classic theme');
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan Test' })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('one Undo steps back from a theme picked by keyboard', async ({ page, isMobile }) => {
+  await open(page);
+  await openDesign(page, isMobile);
+  const group = page.getByRole('radiogroup', { name: 'Theme' });
+  await group.getByRole('radio', { name: 'Classic', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Space');
+  const html = preview(page).locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'forge');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'classic');
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
 
 for (const mode of ['light', 'dark'] as const) {
@@ -76,7 +102,6 @@ for (const mode of ['light', 'dark'] as const) {
     // The builder names the theme Midnight, here and in the visitor list.
     await expect(page.getByLabel('Midnight theme')).toBeAttached();
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-    const result = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-    expect(result.violations).toEqual([]);
+    expect((await axe(page)).violations).toEqual([]);
   });
 }
