@@ -9,6 +9,7 @@ import type { Limits } from '../lib/image';
 import type { Json } from '../lib/json-schema';
 import { hintFor, labelFor, LINK_KEYS } from '../lib/labels';
 import { PictureField } from './picture-field';
+import { Hint } from './said';
 
 /** A starting value that has every required field. */
 export function blank(s: Json, key = ''): unknown {
@@ -83,6 +84,9 @@ const PICTURE_LIMITS: Record<string, Limits> = {
   favicon: { maxSide: 256, type: 'image/png' },
   ogImage: { maxSide: 1600, type: 'image/jpeg' }
 };
+// Links (also mailto:, tel: and #anchors), web addresses, emails and language tags read left to right everywhere.
+const ltrField = (name: string, s: Json) =>
+  LINK_KEYS.has(name) || name === 'url' || name === 'email' || (name === 'language' && !!s.pattern);
 const isPicture = (s: Json) => s.type === 'object' && Object.keys(s.properties ?? {}).join() === 'asset';
 
 /** A label inside a sentence starts small, except in German, where nouns keep their capital. */
@@ -135,20 +139,23 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
           onChange={(t) => onChange(t === '' ? (required ? (s.minimum ?? 0) : undefined) : Number(t))}
         />
       );
-    case 'string':
+    case 'string': {
+      const hint = hintFor(name, s);
       return (
         <TextField
           label={label}
           required={required}
           multiline={(s.maxLength ?? 0) >= 300 && !LINK_KEYS.has(name)}
           maxLength={s.maxLength}
-          hint={hintFor(name, s)}
+          dir={ltrField(name, s) ? 'ltr' : undefined}
+          hint={hint && name !== 'bio' ? <Hint text={hint} /> : hint}
           value={typeof value === 'string' ? value : ''}
           error={error}
           // An empty optional field means "not set".
           onChange={(t) => onChange(!required && t === '' ? undefined : t)}
         />
       );
+    }
     case 'array':
       if (s.items?.type === 'string' && (s.items.maxLength ?? 0) < 200)
         return (

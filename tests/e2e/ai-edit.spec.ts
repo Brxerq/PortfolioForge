@@ -193,7 +193,10 @@ for (const colorScheme of ['light', 'dark'] as const)
     await expect(ai.getByRole('alert')).toContainText('chrome.nav');
     await box.fill(`No footer\n${fakeSays({ reply: { look, decor, chrome: { ...chrome, footer: 'none' } } })}`);
     await send.click();
-    await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('chrome.footer');
+    // A change shows its label in words; the config path is only its title.
+    const changes = ai.getByRole('list', { name: 'Changes' });
+    await expect(changes.getByTitle('chrome.footer')).toHaveText('Footer');
+    await expect(changes).not.toContainText('chrome.footer');
     await axe(page);
     await ai.getByRole('button', { name: 'Accept' }).click();
     await showPane(page, isMobile, 'Preview');

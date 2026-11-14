@@ -7,6 +7,7 @@ import { fill, messagesNow, useT } from '../lib/i18n';
 import { forUpload, type Limits } from '../lib/image';
 import { uploadImage } from '../lib/site-api';
 import { useBuilder } from '../lib/store';
+import { Hint } from './said';
 import './picture-field.css';
 
 const words = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -206,7 +207,13 @@ export function PictureField({
               void look();
             }}
           >
-            <TextField label={t.domain} hint={t.domainHint} value={domain} onChange={setDomain} />
+            <TextField
+              label={t.domain}
+              dir="ltr"
+              hint={<Hint text={t.domainHint} />}
+              value={domain}
+              onChange={setDomain}
+            />
           </div>
           <button
             ref={getButton}

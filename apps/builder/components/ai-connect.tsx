@@ -14,6 +14,7 @@ import type { Proposal, Proposed } from '../lib/ai/propose';
 import { fill, messagesNow, useT } from '../lib/i18n';
 import type { Ask } from '../lib/ai/types';
 import type { PublicProvider, PublicSettings } from '../lib/settings';
+import { Hint } from './said';
 import './ai-connect.css';
 
 const FILE = '.portfolioforge.local.json';
@@ -230,7 +231,8 @@ export function AiConnect() {
           )}
           <TextField
             label={t.baseUrl}
-            hint={t.baseUrlHint}
+            dir="ltr"
+            hint={<Hint text={t.baseUrlHint} />}
             value={baseUrl ?? current.baseUrl}
             maxLength={300}
             onChange={setBaseUrl}

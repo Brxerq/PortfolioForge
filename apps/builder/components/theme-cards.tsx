@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { dirFor } from '@portfolioforge/engine';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { themes, type Theme } from '@portfolioforge/themes';
-import { fill, useT } from '../lib/i18n';
+import { fill, useLang, useT } from '../lib/i18n';
 import type { FromPreview, ToPreview } from '../lib/messages';
 import { switchTheme } from '../lib/presets';
 import './theme-cards.css';
@@ -92,6 +93,8 @@ const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -
 export function ThemeCards({ config, onPick }: { config: PortfolioConfig; onPick: (theme: Theme) => void }) {
   const id = useId();
   const m = useT().themes;
+  // Right to left, the cards are drawn from the right: ArrowLeft moves on.
+  const flip = dirFor(useLang()) === 'rtl' ? -1 : 1;
   const list = Object.values(themes);
   const checked = Math.max(
     0,
@@ -112,7 +115,7 @@ export function ThemeCards({ config, onPick }: { config: PortfolioConfig; onPick
   }, [seen]);
 
   const onKeyDown = (e: KeyboardEvent) => {
-    const step = STEP[e.key];
+    const step = e.key === 'ArrowLeft' || e.key === 'ArrowRight' ? STEP[e.key]! * flip : STEP[e.key];
     let next = step === undefined ? -1 : (active + step + list.length) % list.length;
     if (e.key === 'Home') next = 0;
     if (e.key === 'End') next = list.length - 1;

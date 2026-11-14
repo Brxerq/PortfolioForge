@@ -77,6 +77,20 @@ export const useT = () => MESSAGES[useLang()];
 /** The text now, outside a component (form labels); a component calling it also calls `useT`. */
 export const messagesNow = () => MESSAGES[get()];
 
+const leaves = (o: object): string[] =>
+  Object.values(o).flatMap((v) => (typeof v === 'object' ? leaves(v as object) : [String(v)]));
+
+/**
+ * True when `text` is one of the builder's own messages (its words before the first `{mark}`), not an English
+ * message from a check, the server or a provider (components/said.tsx marks those lang="en").
+ */
+export function ownText(m: Messages, text: string) {
+  return leaves(m).some((v) => {
+    const head = v.split('{')[0]!;
+    return v === text || (head.length >= 6 && text.startsWith(head));
+  });
+}
+
 /** Fills `{name}` marks: fill('Step {at}', { at: 2 }). */
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));

@@ -12,6 +12,7 @@ import { fill, messagesNow, useT, type Messages } from '../lib/i18n';
 import { useBuilder } from '../lib/store';
 import { AiConnect, SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
+import { Said } from './said';
 import './ai-edit.css';
 
 /** The section list's change in words: a reorder or a removal shows as many paths in the list of changes. */
@@ -140,7 +141,7 @@ export function AiEdit({ scope, target = {}, onClose }: { scope: ScopeId; target
       </SendButton>
       {error && (
         <p className="pf-field-error" role="alert">
-          {error}
+          <Said text={error} />
         </p>
       )}
       {summary && <p className="pf-field-hint">{summary}</p>}

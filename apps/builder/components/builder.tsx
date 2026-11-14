@@ -17,7 +17,7 @@ import {
   Globe,
   type LucideIcon
 } from 'lucide-react';
-import type { EditorProps } from '@portfolioforge/engine';
+import { dirFor, type EditorProps } from '@portfolioforge/engine';
 import { Profile, Site, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { CheckField, TextField } from '@portfolioforge/ui';
@@ -42,7 +42,7 @@ import { BAR_ACTIONS } from './slots/bar-actions';
 import { RAIL_STEPS } from './slots/rail-steps';
 import { SITE_KIT } from './slots/site-kit';
 import { Wizard } from './wizard';
-import { fill, messagesNow, useT, type Messages } from '../lib/i18n';
+import { fill, messagesNow, useLang, useT, type Messages } from '../lib/i18n';
 
 type Selection =
   | { step: 'profile' }
@@ -80,6 +80,8 @@ const sectionLabel = (s: PortfolioConfig['sections'][number]) => s.title || regi
 
 export function Builder() {
   const t = useT();
+  // Undo and Redo point the way the text runs.
+  const mirror = dirFor(useLang()) === 'rtl' ? { transform: 'scaleX(-1)' } : undefined;
   const [snap, store] = useBuilder();
   const [selection, setSelection] = useState<Selection>({ step: 'profile' });
   // The last name that was not empty, so the site title follows a name that was cleared and typed again.
@@ -248,7 +250,11 @@ export function Builder() {
 
   return (
     <div className="pf-builder" data-tab={tab}>
-      <header className="pf-bar">
+      {/* Named by its heading, so it is told apart from the site's own header in the preview. */}
+      <header className="pf-bar" aria-labelledby="pf-heading">
+        <h1 id="pf-heading" className="pf-visually-hidden">
+          {t.bar.heading}
+        </h1>
         <span className="pf-brand">PortfolioForge</span>
         {pickedShows && (
           <div className="pf-picked" role="group" aria-label={fill(t.bar.selected, { name: pickedName })}>
@@ -284,7 +290,7 @@ export function Builder() {
               aria-keyshortcuts="Control+Z"
               onClick={() => (store.undo(), setAnnounce(t.bar.undone))}
             >
-              <Undo2 aria-hidden />
+              <Undo2 aria-hidden style={mirror} />
             </button>
             <button
               type="button"
@@ -295,7 +301,7 @@ export function Builder() {
               aria-keyshortcuts="Control+Shift+Z"
               onClick={() => (store.redo(), setAnnounce(t.bar.redone))}
             >
-              <Redo2 aria-hidden />
+              <Redo2 aria-hidden style={mirror} />
             </button>
           </div>
           <ModeSwitch />

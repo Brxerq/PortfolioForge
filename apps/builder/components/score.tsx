@@ -9,9 +9,11 @@ import type { Ask } from '../lib/ai/types';
 import { fill, messagesNow, useLang, useT } from '../lib/i18n';
 import { CATEGORIES, combine, localScore, type Found } from '../lib/score';
 import { stepFor } from '../lib/score/go';
+import type { Suggestion } from '../lib/score/types';
 import { keepReview, keptReview, review } from '../lib/score/review';
 import { AiConnect, ConnectFirst, SendButton, useAiReady, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
+import { Said } from './said';
 import type { SlotProps } from './slots/types';
 import './score.css';
 
@@ -88,7 +90,7 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
       {ai && <p className="pf-field-hint">{t.kept}</p>}
       {send.error && !open && (
         <p className="pf-field-error" role="alert">
-          {send.error}
+          <Said text={send.error} />
         </p>
       )}
       <h3>{t.suggestions}</h3>
@@ -99,11 +101,11 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
               <div className="pf-score-row">
                 {s.path && stepFor(config, s.path) ? (
                   <button id={`${id}-${i}`} type="button" className="pf-score-item" onClick={() => go(s.path!)}>
-                    {s.message}
+                    <Message s={s} />
                   </button>
                 ) : (
                   <span id={`${id}-${i}`} className="pf-score-item">
-                    {s.message}
+                    <Message s={s} />
                   </span>
                 )}
                 {fixable(s) && (
@@ -145,6 +147,22 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
         <p>{t.passes}</p>
       )}
     </div>
+  );
+}
+
+/** A suggestion's text. A `problems` one quotes the validator's English detail: that part is marked as English. */
+function Message({ s }: { s: Suggestion }) {
+  const t = useT().score;
+  // lib/score/checks/problems.ts: the id is `problem:{path}:{message}`, the message the validator's own.
+  const prefix = `problem:${s.path}:`;
+  if (!s.id.startsWith(prefix)) return <>{s.message}</>;
+  const [head, tail] = t.problem.split('{message}');
+  return (
+    <>
+      {head}
+      <Said text={s.id.slice(prefix.length)} />
+      {tail}
+    </>
   );
 }
 
@@ -245,7 +263,7 @@ function Fix({
       )}
       {(error || send.error) && (
         <p className="pf-field-error" role="alert">
-          {error || send.error}
+          <Said text={error || send.error} />
         </p>
       )}
       {proposal && <ProposalView proposal={proposal} onDone={onDone} focusRef={shown} />}

@@ -6,6 +6,7 @@ import { chunks, isLanguage, translateSite } from '../lib/ai/translate';
 import { fill, LANGUAGES, useT } from '../lib/i18n';
 import { SendButton, useAiReady, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
+import { Hint, Said } from './said';
 import type { SlotProps } from './slots/types';
 
 const OTHER = 'other';
@@ -82,7 +83,8 @@ export function Translate({ config, openAiHelper }: SlotProps) {
       {pick === OTHER && (
         <TextField
           label={t.tag}
-          hint={t.tagHint}
+          dir="ltr"
+          hint={<Hint text={t.tagHint} />}
           error={bad ? t.tagError : undefined}
           maxLength={20}
           value={other}
@@ -122,7 +124,7 @@ export function Translate({ config, openAiHelper }: SlotProps) {
       {send.error && (
         <p className="pf-field-error" role="alert">
           {progress && progress.count > 1 ? `${fill(t.failed, { at: progress.at, count: progress.count })} ` : ''}
-          {send.error}
+          <Said text={send.error} />
         </p>
       )}
       {proposal && (

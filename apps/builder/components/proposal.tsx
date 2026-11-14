@@ -3,8 +3,9 @@ import { useMemo, useState, type RefObject } from 'react';
 import { changeKey, changes } from '../lib/ai/diff';
 import { accept, rebase, withTicks, type Proposal } from '../lib/ai/propose';
 import { fill, useLang, useT } from '../lib/i18n';
-import { pathLabel } from '../lib/labels';
+import { hasLabel, pathLabel } from '../lib/labels';
 import { useBuilder } from '../lib/store';
+import { Said } from './said';
 import './proposal.css';
 
 /**
@@ -60,7 +61,7 @@ export function ProposalView({
     <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label={t.proposed}>
       {!merged.ok ? (
         <p className="pf-field-error" role="alert">
-          {merged.message}
+          <Said text={merged.message} />
         </p>
       ) : list.length ? (
         // Focusable, so the keyboard can scroll a long list.
@@ -75,8 +76,14 @@ export function ProposalView({
                   onChange={(e) => toggle(changeKey(c), e.target.checked)}
                 />
                 <span>
-                  <span className="pf-ai-change-name">{c.kind === 'order' ? t.orderChange : pathLabel(c.path)}</span>{' '}
-                  <code>{c.path}</code>{' '}
+                  {/* The label in words; the config path only where there is none (a list item's id). */}
+                  {c.kind === 'order' || hasLabel(c.path) ? (
+                    <span className="pf-ai-change-name" title={c.path}>
+                      {c.kind === 'order' ? t.orderChange : pathLabel(c.path)}
+                    </span>
+                  ) : (
+                    <code>{c.path}</code>
+                  )}{' '}
                   {c.before ? (
                     <del>
                       <span className="pf-visually-hidden">{t.was}</span>
@@ -106,7 +113,7 @@ export function ProposalView({
       )}
       {failed && (
         <p className="pf-field-error" role="alert">
-          {failed}
+          <Said text={failed} />
         </p>
       )}
       <div className="pf-actions">
