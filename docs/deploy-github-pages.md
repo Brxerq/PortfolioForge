@@ -11,6 +11,8 @@ GitHub Pages hosts your portfolio for free. You do not need a domain. The workfl
 5. Push a change to `main`. Or open **Actions**, pick **Deploy to GitHub Pages** and click **Run workflow**.
 6. Wait for the run to turn green. It takes a few minutes.
 
+Or use the builder: press **Export** (`pnpm dev:builder`). The folder it writes is a ready repo with no build step, and `DEPLOY.md` in it lists the steps.
+
 ## Where your site is
 
 The address is on the run's page, and in **Settings**, **Pages**.
