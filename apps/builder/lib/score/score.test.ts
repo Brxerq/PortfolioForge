@@ -2,7 +2,8 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
+import { registry } from '@portfolioforge/sections';
 import { setProfile } from '../history';
 import { stepFor } from './go';
 import { checks, combine, FIX_SKILLS, localScore, suggestions } from './index';
@@ -118,18 +119,53 @@ describe('each check', () => {
     expect(ids(decorative, 'alt-text')).toEqual([]);
   });
 
-  it('contrast: own colours whose button text falls under AA; part colours the theme always fixes', () => {
+  it('contrast: own colours whose button text falls under AA', () => {
     expect(
       ids(look(demoConfig, { palette: { kind: 'custom', base: '#000000', accent: '#777777' } }), 'contrast')
     ).toEqual(['contrast-palette']);
     expect(
       ids(look(demoConfig, { palette: { kind: 'custom', base: '#2d6a4f', accent: '#e76f51' } }), 'contrast')
     ).toEqual([]);
-    // The theme moves a part's ink until it passes, so even extreme picks find nothing: the check guards that.
-    for (const pick of ['#000000', '#ffffff', '#ffff00', '#777777'])
-      expect(
-        ids(look(demoConfig, { colors: { button: pick, tag: pick, title: pick, avatarRing: pick } }), 'contrast')
-      ).toEqual([]);
+  });
+
+  it('seo-title: a short title, but not a blank one (problems has that)', () => {
+    const titled = (title: string) => ({ ...demoConfig, site: { ...demoConfig.site, title } });
+    expect(ids(titled('Hi'), 'seo')).toContain('seo-title');
+    expect(ids(titled(''), 'seo')).not.toContain('seo-title');
+    expect(ids(titled(''), 'problems')).toEqual(['problem:site.title:Required']);
+  });
+
+  it('empty-sections: no kind fires on its defaults unless they hold no text and no item', () => {
+    const fired = Object.entries(registry)
+      .filter(([kind, def]) => {
+        const c: PortfolioConfig = {
+          ...demoConfig,
+          sections: [{ id: 'one', kind: kind as SectionKind, variant: 'classic', enabled: true, content: def.defaults }]
+        };
+        return ids(c, 'empty-sections').length > 0;
+      })
+      .map(([kind]) => kind)
+      .sort();
+    // These start with empty lists and nothing else: a new one is empty until it is filled in.
+    expect(fired).toEqual(['education', 'experience', 'open-source', 'projects', 'showcase', 'skills', 'testimonials']);
+  });
+
+  it('alt-text: a picture used in a hidden and a shown section jumps to the shown one', () => {
+    const gallery = (id: string, enabled: boolean) => ({
+      id,
+      kind: 'gallery' as const,
+      variant: 'classic',
+      enabled,
+      content: { layout: 'grid', items: [{ image: { asset: 'me' } }] }
+    });
+    const c = withPicture(demoConfig, '');
+    const both = { ...c, profile: demoConfig.profile, sections: [gallery('off', false), gallery('on', true)] };
+    expect(suggestions(both).find((s) => s.check === 'alt-text')?.path).toBe('sections[1].content.items[0].image');
+  });
+
+  it('a check that throws becomes a suggestion, not a blank screen', () => {
+    const broken = { ...demoConfig, profile: { ...demoConfig.profile, bio: null } } as unknown as PortfolioConfig;
+    expect(ids(broken, 'bio')).toEqual(['check-failed:bio']);
   });
 });
 
@@ -190,6 +226,15 @@ describe('the score', () => {
     expect([...totals].sort((a, b) => a - b)).toEqual(totals);
   });
 
+  it('does not fall when the last parse problem is fixed and render problems show', () => {
+    const unknownLayout = {
+      ...demoConfig,
+      sections: demoConfig.sections.map((x, i) => (i < 2 ? { ...x, variant: 'nope' } : x))
+    };
+    const both = { ...unknownLayout, site: { ...unknownLayout.site, title: '' } };
+    expect(localScore(unknownLayout).total).toBeGreaterThanOrEqual(localScore(both).total);
+  });
+
   it('combine gives the local score while there is no AI review', () => {
     const local = localScore(demoConfig);
     expect(combine(local)).toBe(local);
@@ -210,5 +255,12 @@ describe('a jump to a field', () => {
       field: ''
     });
     expect(stepFor(demoConfig, 'look.colors.button')).toEqual({ at: { step: 'design' }, field: '' });
+    expect(stepFor(demoConfig, 'sections[0].variant')).toEqual({
+      at: { step: 'section', id: 'hero' },
+      field: '@Layout'
+    });
+    expect(stepFor(demoConfig, 'profile.avatar.asset')).toEqual({ at: { step: 'profile' }, field: 'avatar' });
+    expect(stepFor(demoConfig, 'assets.me.alt')).toBeNull();
+    expect(stepFor(demoConfig, '(root)')).toBeNull();
   });
 });

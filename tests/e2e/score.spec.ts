@@ -53,18 +53,39 @@ test('the score goes up when a suggestion is fixed', async ({ page, isMobile }) 
   expect(Number(await editor.locator('.pf-score-number').textContent())).toBeGreaterThan(before);
 });
 
-// shortcut: needs `go` in SlotProps and builder.tsx (lead patch in the Score report); drop fixme once it is in.
-test.fixme('a suggestion click opens its field', async ({ page, isMobile }) => {
-  const editor = await openScore(page, isMobile);
-  await editor.getByRole('button', { name: 'Add the web address the site will live at.' }).press('Enter');
-  await expect(editor.getByRole('heading', { name: 'Site' })).toBeVisible();
-  await expect(editor.getByLabel('Web address')).toBeFocused();
-  // A field inside a list item: the item opens.
+const scoreStep = async (page: Page, isMobile: boolean) => {
   await showPane(page, isMobile, 'Sections');
   await page
     .getByRole('complementary', { name: 'Sections' })
     .getByRole('button', { name: 'Score', exact: true })
     .click();
+};
+
+test('a suggestion click opens its field', async ({ page, isMobile }) => {
+  const editor = await openScore(page, isMobile);
+  await editor.getByRole('button', { name: 'Add the web address the site will live at.' }).press('Enter');
+  await expect(editor.getByRole('heading', { name: 'Site' })).toBeVisible();
+  await expect(editor.getByLabel('Web address')).toBeFocused();
+  // A field inside a list item: the item opens.
+  await scoreStep(page, isMobile);
   await editor.getByRole('button', { name: /^Add a link to / }).click();
-  await expect(editor.getByLabel('Link', { exact: true })).toBeFocused();
+  const focused = editor.locator('details.pf-item[open] input:focus');
+  await expect(focused).toHaveCount(1);
+  await expect(focused).toHaveAccessibleName(/^Link/);
+});
+
+test('a problem in the hero, which has its own editor, opens its field', async ({ page, isMobile }) => {
+  const editor = await openScore(page, isMobile);
+  await showPane(page, isMobile, 'Sections');
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Hero', exact: true })
+    .click();
+  await editor.getByRole('group', { name: 'Button 1' }).getByLabel('Link').fill('nope');
+  await scoreStep(page, isMobile);
+  await editor
+    .getByRole('button', { name: /^Fix: / })
+    .first()
+    .click();
+  await expect(editor.getByRole('group', { name: 'Button 1' }).getByLabel('Link')).toBeFocused();
 });
