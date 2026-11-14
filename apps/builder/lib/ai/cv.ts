@@ -123,8 +123,9 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
     projects: { items: withIds(fill.projects, 'title') }
   };
   // Links merge by kind: a kind the CV gives replaces the link of that kind (the diff shows it, the person can
-  // Reject), and the email link follows the CV's email. Other links stay.
-  const fromCv = new Map((fill.socials ?? []).map((s) => [s.kind, s]));
+  // Reject), and the email link follows the CV's email. Other links stay. An email found only in the text can be
+  // a reference's or an employer's, so it never becomes the email link.
+  const fromCv = new Map((fill.socials ?? []).filter((s) => s.kind !== 'email').map((s) => [s.kind, s]));
   const email = fill.profile.email;
   if (email) fromCv.set('email', { kind: 'email', handle: email.slice(0, 120), href: `mailto:${email}` });
   const kept = config.profile.socials.map((s) => fromCv.get(s.kind) ?? s);
@@ -136,13 +137,14 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
   // The rotating headlines were written for the old headline: none come from the CV, so none stay.
   if (found.headline) delete profile.flipHeadlines;
   // The site's title and description named the old person; the same shape as the demo, from the CV only.
+  // Without a bio, a description that names the old person gets the title: no other text is made up.
+  const title = `${found.name} - ${found.headline}`.slice(0, 120);
+  const oldName = config.profile.name.trim().toLowerCase();
+  const named = !!oldName && config.site.description.toLowerCase().includes(oldName);
+  const description = found.bio ? plainText(found.bio.join(' '), 300) : named ? title : undefined;
   const site =
     found.name && found.headline
-      ? {
-          ...config.site,
-          title: `${found.name} - ${found.headline}`.slice(0, 120),
-          ...(found.bio ? { description: plainText(found.bio.join(' '), 300) } : {})
-        }
+      ? { ...config.site, title, ...(description !== undefined ? { description } : {}) }
       : config.site;
   let next: PortfolioConfig = { ...config, profile, site };
   for (const kind of CV_KINDS) {

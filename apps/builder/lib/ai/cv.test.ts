@@ -151,6 +151,21 @@ describe('the whole CV fill', () => {
     expect(next.profile.bio).toEqual(demoConfig.profile.bio);
   });
 
+  it('a link of a kind the CV does not give is kept as it is; an email found only in the text is not taken', () => {
+    const github = { kind: 'github' as const, handle: 'other', href: 'https://github.com/other' };
+    const reference = { kind: 'email' as const, handle: 'boss@example.com', href: 'mailto:boss@example.com' };
+    const next = applyCv(demoConfig, { ...full, profile: { name: 'Hassaan' }, socials: [github, reference] });
+    for (const [i, link] of demoConfig.profile.socials.entries())
+      if (link.kind === 'github') expect(next.profile.socials[i]).toEqual(github);
+      else expect(next.profile.socials[i]).toBe(link);
+    expect(next.profile.socials).toHaveLength(demoConfig.profile.socials.length);
+    // Without any demo email link, the text's email is not added either.
+    const noEmail = setProfile(demoConfig, { socials: demoConfig.profile.socials.filter((l) => l.kind !== 'email') });
+    expect(applyCv(noEmail, { ...full, profile: { name: 'Hassaan' }, socials: [reference] }).profile.socials).toBe(
+      noEmail.profile.socials
+    );
+  });
+
   it('links merge by kind: a kind the CV gives replaces the old link, and the email link follows the CV email', () => {
     const github = { kind: 'github' as const, handle: 'other', href: 'https://github.com/other' };
     const fill = { ...full, profile: { ...full.profile, email: 'other@example.com' }, socials: [github, ...socials] };
@@ -184,10 +199,12 @@ describe('the whole CV fill', () => {
       description: 'I weld pipes at Acme Labs.'
     });
     expect(check(next).issues).toEqual([]);
-    // Without a bio the description stays; without a headline, the title and the rotating headlines stay.
-    expect(
-      applyCv(demoConfig, { ...fill, profile: { name: 'Hassaan', headline: 'Pipe welder' } }).site.description
-    ).toBe(demoConfig.site.description);
+    // Without a bio, a description that names the old person gets the title; one that does not stays.
+    const noBio = { ...fill, profile: { name: 'Hassaan', headline: 'Pipe welder' } };
+    expect(applyCv(demoConfig, noBio).site.description).toBe('Hassaan - Pipe welder');
+    const own = { ...demoConfig, site: { ...demoConfig.site, description: 'Web apps, start to finish.' } };
+    expect(applyCv(own, noBio).site.description).toBe('Web apps, start to finish.');
+    // Without a headline, the title and the rotating headlines stay.
     const named = applyCv(demoConfig, { ...fill, profile: { name: 'Hassaan' } });
     expect(named.site).toBe(demoConfig.site);
     expect(named.profile.flipHeadlines).toEqual(demoConfig.profile.flipHeadlines);
