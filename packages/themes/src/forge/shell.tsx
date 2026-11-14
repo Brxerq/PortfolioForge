@@ -44,7 +44,8 @@ function ModeToggle() {
         );
       }}
       data-mode-toggle
-      aria-label={dark ? s.toLight : s.toDark}
+      // The name starts with the visible word (WCAG 2.5.3), then says where a press goes.
+      aria-label={dark ? `${s.day}: ${s.toLight}` : `${s.night}: ${s.toDark}`}
       className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground"
     >
       {dark ? s.day : s.night}
