@@ -555,6 +555,8 @@ export const es: Messages = {
     was: 'antes ',
     now: 'ahora ',
     removed: 'quitado',
+    replaceWith: 'Cambiar {from} por {to}',
+    addAfter: 'Añadir {to} después de {from}',
     nothing:
       'La IA no cambió nada. Puede cambiar el texto, las opciones y el diseño de esta parte, pero no puede crear un nuevo tipo de diseño ni de gráfico.',
     acceptWrites: 'Aceptar escribe {ticked} de {count} cambios: los marcados.',

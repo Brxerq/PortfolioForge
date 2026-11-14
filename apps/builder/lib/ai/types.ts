@@ -15,6 +15,9 @@ export type AskResult =
  */
 export type Ask = (request: AskRequest, signal?: AbortSignal) => Promise<AskResult>;
 
+/** How the request that fills a new section starts; the fake provider answers it with its `section` reply. */
+export const NEW_SECTION = 'You fill a new section';
+
 export const CV_MAX = 30_000;
 export const INSTRUCTION_MAX = 2000;
 

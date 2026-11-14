@@ -555,6 +555,8 @@ export const de: Messages = {
     was: 'vorher ',
     now: 'jetzt ',
     removed: 'entfernt',
+    replaceWith: '{from} durch {to} ersetzen',
+    addAfter: '{to} nach {from} hinzufügen',
     nothing:
       'Die KI hat nichts geändert. Sie kann Text, Auswahl und Layout dieses Teils ändern, aber kein neues Layout und kein neues Diagramm erstellen.',
     acceptWrites: 'Annehmen schreibt {ticked} von {count} Änderungen: die angehakten.',

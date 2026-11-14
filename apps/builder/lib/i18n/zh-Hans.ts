@@ -546,6 +546,8 @@ export const zhHans: Messages = {
     was: '原为 ',
     now: '现为 ',
     removed: '已删除',
+    replaceWith: '将 {from} 替换为 {to}',
+    addAfter: '在 {from} 之后添加 {to}',
     nothing: 'AI 没有做任何更改。它可以更改这部分的文字、选项和布局，但不能创建新的布局或图表。',
     acceptWrites: '“接受”将写入 {count} 项更改中已勾选的 {ticked} 项。',
     acceptWritesOne: '“接受”将写入 {count} 项更改中已勾选的 {ticked} 项。',

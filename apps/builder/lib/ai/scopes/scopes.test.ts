@@ -172,8 +172,18 @@ describe('the page scope', () => {
     expect(p.proposed.sections.find((s) => s.id === hero.id)!.enabled).toBe(false);
   });
 
-  it('adds a new section with its first layout and sample content; Accept writes the same one section', async () => {
-    const p: Proposal = await run([...items, { id: 'stats-2', kind: 'stats', enabled: true }]);
+  it('adds a new section with its first layout, filled in its own request; Accept writes the same one section', async () => {
+    // The fill request gets the kind's sample content and here keeps it as it is.
+    const sample = { ...(registry.stats!.defaults as object), sectionTitle: '' };
+    const sections = [...items, { id: 'stats-2', kind: 'stats', enabled: true }];
+    const r = await propose({
+      config: demoConfig,
+      scope: 'page',
+      instruction: `Add stats\nFAKE ${JSON.stringify({ reply: { sections }, section: sample })}`,
+      ask
+    });
+    if (!r.ok) throw new Error(r.message);
+    const p: Proposal = r.proposal;
     const added = p.proposed.sections.at(-1)!;
     expect(added).toMatchObject({ id: 'stats-2', kind: 'stats', variant: 'classic', enabled: true });
     const s = store(demoConfig);

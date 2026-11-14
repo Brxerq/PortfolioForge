@@ -565,6 +565,8 @@ export const en = {
     was: 'was ',
     now: 'now ',
     removed: 'removed',
+    replaceWith: 'Replace {from} with {to}',
+    addAfter: 'Add {to} after {from}',
     nothing:
       "The AI changed nothing. It can change this part's text, choices and layout, but it cannot make a new kind of layout or chart.",
     acceptWrites: 'Accept writes {ticked} of {count} changes: the ticked ones.',

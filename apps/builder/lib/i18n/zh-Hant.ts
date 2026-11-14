@@ -546,6 +546,8 @@ export const zhHant: Messages = {
     was: '原為 ',
     now: '改為 ',
     removed: '已移除',
+    replaceWith: '將 {from} 替換為 {to}',
+    addAfter: '在 {from} 之後新增 {to}',
     nothing: 'AI 沒有做任何變更。它可以變更這部分的文字、選項和版面，但不能建立新的版面或圖表。',
     acceptWrites: '「接受」會寫入 {count} 項變更中已勾選的 {ticked} 項。',
     acceptWritesOne: '「接受」會寫入 {count} 項變更中已勾選的 {ticked} 項。',
