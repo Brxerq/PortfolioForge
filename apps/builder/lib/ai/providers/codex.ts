@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { checkCli, CLI, cliFailure, findCommand, localBin, runCli } from '../cli';
+import { checkCli, CLI, cliFailure, type Command, findCommand, localBin, runCli } from '../cli';
 import { outputSchema } from '../schema';
 import type { AskRequest } from '../types';
 import { jsonReply } from './http';
@@ -10,16 +10,59 @@ import type { Provider } from './types';
 // read-only sandbox by default), https://learn.chatgpt.com/docs/developer-commands?surface=cli
 // (`--output-schema <file>`, `--skip-git-repo-check`, `--ephemeral`, `login status` exits 0 when signed in,
 // `debug models` prints the model catalog as JSON), and `codex exec --help` of version 0.163
-// (`--ignore-user-config`: the person's config, MCP servers included, is not loaded; the login still is).
-// Codex has no switch that turns its shell tool off: the read-only sandbox and an empty working folder are
-// what keep it from changing anything.
+// (`--ignore-user-config`: the person's config, MCP servers included, is not loaded; the login still is;
+// `--disable <FEATURE>`; `-c key=value` config overrides).
+// The AI gets no tools: every feature `codex features list` reports as on (the shell, apps, plugins, hooks,
+// browser and computer use, and more) is turned off with `--disable`, fail closed: when the list cannot be
+// read, nothing runs. Config keys from https://learn.chatgpt.com/docs/config-file/config-reference:
+// `web_search = "disabled"` removes the web search tool, `project_doc_max_bytes` caps what is read from
+// AGENTS.md, `skills.bundled.enabled = false` drops the bundled skills. The read-only sandbox and the empty
+// working folder stay as extra layers.
 
 const LABEL = 'Codex';
 const PROGRAM = 'codex';
 const find = () => findCommand(PROGRAM, { extra: localBin() });
 
+const FEATURE_LINE = /^([a-z][a-z0-9_]*)\s+\S.*?\s+(true|false)\s*$/;
+
+/** The features `codex features list` reports as on (`name  stage  true`), or null when a line is not that. */
+export function enabledFeatures(stdout: string): string[] | null {
+  const lines = stdout.split(/\r?\n/).filter((l) => l.trim());
+  const on: string[] = [];
+  for (const line of lines) {
+    const m = FEATURE_LINE.exec(line);
+    if (!m) return null;
+    if (m[2] === 'true') on.push(m[1]!);
+  }
+  return lines.length ? on : null;
+}
+
+export const FEATURES_UNKNOWN = `${LABEL} did not say which of its tools are on, so it was not run. Update Codex, then try again.`;
+
+/** The features to turn off, per Codex program and version, for as long as the builder runs. */
+const featureCache = new Map<string, string[]>();
+export const clearFeatureCache = () => featureCache.clear();
+
+async function featuresOn(cmd: Command, signal: AbortSignal): Promise<string[] | null> {
+  const version = await runCli(cmd, { args: () => ['--version'], signal, maxBytes: 10_000 });
+  if (!version.ok || version.code !== 0) return null;
+  const key = `${cmd.file}\0${cmd.prefix.join('\0')}\0${version.stdout.trim()}`;
+  const cached = featureCache.get(key);
+  if (cached) return cached;
+  // An empty CODEX_HOME: the defaults, as `exec --ignore-user-config` sees them, and no login files read.
+  const r = await runCli(cmd, {
+    args: () => ['features', 'list'],
+    env: ({ cwd }) => ({ CODEX_HOME: cwd }),
+    signal,
+    maxBytes: 200_000
+  });
+  const on = r.ok && r.code === 0 ? enabledFeatures(r.stdout) : null;
+  if (on) featureCache.set(key, on);
+  return on;
+}
+
 /** Our arguments. `dir` holds the schema and the reply file; `cwd` is the empty working folder. */
-export function codexArgs(model: string, { dir, cwd }: { dir: string; cwd: string }): string[] {
+export function codexArgs(model: string, { dir, cwd }: { dir: string; cwd: string }, disable: string[]): string[] {
   return [
     'exec',
     '--sandbox',
@@ -27,6 +70,13 @@ export function codexArgs(model: string, { dir, cwd }: { dir: string; cwd: strin
     '--ephemeral',
     '--skip-git-repo-check',
     '--ignore-user-config',
+    ...disable.flatMap((name) => ['--disable', name]),
+    '-c',
+    'web_search="disabled"',
+    '-c',
+    'project_doc_max_bytes=0',
+    '-c',
+    'skills.bundled.enabled=false',
     '--color',
     'never',
     '-C',
@@ -79,15 +129,22 @@ export const codex: Provider = {
   async ask(req, s, signal) {
     const cmd = find();
     if (!cmd) return { ok: false, status: 502, message: CLI.notInstalled(LABEL, PROGRAM) };
+    const disable = await featuresOn(cmd, signal);
+    if (!disable)
+      return {
+        ok: false,
+        status: signal.aborted ? 499 : 502,
+        message: signal.aborted ? CLI.stopped(LABEL) : FEATURES_UNKNOWN
+      };
     const r = await runCli(cmd, {
-      args: (paths) => codexArgs(s.model, paths),
+      args: (paths) => codexArgs(s.model, paths, disable),
       stdin: codexStdin(req),
       signal,
       // Strict form, as OpenAI's structured output takes it; the caller drops the nulls.
       files: { 'schema.json': JSON.stringify(outputSchema(req.schema, true)) },
       read: ['reply.txt']
     });
-    if (!r.ok || r.code !== 0) return cliFailure(r, LABEL, PROGRAM, r.ok ? r.stdout : '');
+    if (!r.ok || r.code !== 0) return cliFailure(r, LABEL, PROGRAM);
     const text = r.files['reply.txt']?.trim() || r.stdout.trim();
     return text ? jsonReply({ ok: true, text }) : { ok: false, status: 502, message: 'The AI reply was empty.' };
   }

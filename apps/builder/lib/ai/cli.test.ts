@@ -3,9 +3,16 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeSettings, handleSettings, readSettings } from '../settings';
-import { findCommand, runCli, shimCommand, spawnPlan } from './cli';
-import { claude, claudeArgs, helpAliases } from './providers/claude';
-import { catalogSlugs, codex, codexArgs } from './providers/codex';
+import { childEnv, findCommand, runCli, shimCommand, spawnPlan, untrustedDir } from './cli';
+import { BUILT_IN_TOOLS, claude, claudeArgs, helpAliases } from './providers/claude';
+import {
+  catalogSlugs,
+  clearFeatureCache,
+  codex,
+  codexArgs,
+  enabledFeatures,
+  FEATURES_UNKNOWN
+} from './providers/codex';
 import { clearModelCache, handleAi, handleModels } from './server';
 
 // The Claude and Codex providers against a fake CLI script: never the real programs, never a real login.
@@ -13,36 +20,51 @@ import { clearModelCache, handleAi, handleModels } from './server';
 
 const WIN = process.platform === 'win32';
 
-/** What the fake program does: it answers by its arguments and the PF_FAKE_CLI_MODE it is given. */
+/** What the fake program does: it answers by its arguments and the mode `setMode` gave it. */
 const FAKE_CLI = String.raw`
 const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const args = process.argv.slice(2);
-const log = process.env.PF_FAKE_CLI_LOG;
-const mode = process.env.PF_FAKE_CLI_MODE || 'ok';
+// Its orders come from a file in the home folder: the builder passes on only a few environment variables.
+const home = process.env.USERPROFILE || process.env.HOME;
+const { log, mode } = JSON.parse(fs.readFileSync(require('node:path').join(home, 'fake-cli.json'), 'utf8'));
 let stdin = '';
 process.stdin.on('data', (c) => (stdin += c));
 process.stdin.on('end', () => {
   if (args[0] === '--version') return console.log('9.9.9 (fake)');
+  if (args[0] === 'features') {
+    fs.writeFileSync(log + '.features', JSON.stringify({ codexHome: process.env.CODEX_HOME, files: fs.readdirSync(process.env.CODEX_HOME) }));
+    if (mode === 'features-bad') return console.log('Features:\n  shell_tool is on');
+    return console.log('shell_tool  stable  true\nagent_board  under development  false\nunified_exec  stable  true\napps  stable  true\n');
+  }
   if (args[1] === 'status') {
     console.log('{"loggedIn":' + (mode !== 'signed-out') + ',"email":"hassaan@example.com"}');
     process.exit(mode === 'signed-out' ? 1 : 0);
   }
   if (args[0] === '--help') return console.log("  --model <model>  Provide an alias (e.g. 'fable', 'opus', or 'sonnet')\n  --name <n>  x");
   if (args[0] === 'debug') return console.log(JSON.stringify({ models: [{ slug: 'gpt-a', visibility: 'list' }, { slug: 'gpt-hidden', visibility: 'hide' }] }));
-  fs.writeFileSync(log, JSON.stringify({ args, cwd: process.cwd(), files: fs.readdirSync(process.cwd()), stdin }));
+  fs.writeFileSync(log, JSON.stringify({ args, cwd: process.cwd(), files: fs.readdirSync(process.cwd()), stdin, env: Object.keys(process.env) }));
   if (mode === 'hang') {
     const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
     fs.writeFileSync(log + '.pids', JSON.stringify([process.pid, child.pid]));
     return setInterval(() => {}, 1000);
   }
   if (mode === 'signed-out') {
-    console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: true, result: 'Not logged in. Please run /login' }));
+    console.error('Not logged in as hassaan@example.com. Please run /login');
     process.exit(1);
   }
   if (mode === 'limit') {
     console.error('Error: usage limit reached for hassaan@example.com');
     process.exit(1);
+  }
+  if (mode === 'stdout-says') {
+    // The model's own words: they could say anything, so they decide nothing.
+    console.log(JSON.stringify({ type: 'result', subtype: 'error', is_error: true, result: 'Not logged in. Usage limit reached.' }));
+    process.exit(1);
+  }
+  if (mode === 'big-reply') {
+    fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], 'x'.repeat(2_100_000));
+    return;
   }
   const value = JSON.stringify({ items: [{ name: 'React', group: 'Languages' }] });
   if (args[0] === 'exec') fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], value);
@@ -72,6 +94,8 @@ endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\${en
 
 let dir = '';
 let log = '';
+/** What the fake program does next. */
+const setMode = (mode: string) => writeFileSync(path.join(dir, 'home', 'fake-cli.json'), JSON.stringify({ log, mode }));
 /** Puts a fake `name` program in a scratch bin folder: a `.cmd` shim on Windows, a script elsewhere. */
 function install(name: string) {
   const bin = path.join(dir, 'bin');
@@ -93,10 +117,11 @@ beforeEach(() => {
   install('codex');
   vi.stubEnv('USERPROFILE', path.join(dir, 'home'));
   vi.stubEnv('HOME', path.join(dir, 'home'));
-  vi.stubEnv('PF_FAKE_CLI_LOG', log);
-  vi.stubEnv('PF_FAKE_CLI_MODE', 'ok');
+  mkdirSync(path.join(dir, 'home'));
+  setMode('ok');
   vi.stubEnv('PF_SETTINGS_FILE', path.join(dir, 'settings.json'));
   clearModelCache();
+  clearFeatureCache();
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -107,7 +132,15 @@ const request = { system: 'You edit one section.', user: 'Instruction:\nAdd Reac
 const settings = { key: '', model: '', baseUrl: '', connected: true };
 const never = new AbortController().signal;
 const ran = () =>
-  JSON.parse(readFileSync(log, 'utf8')) as { args: string[]; cwd: string; files: string[]; stdin: string };
+  JSON.parse(readFileSync(log, 'utf8')) as {
+    args: string[];
+    cwd: string;
+    files: string[];
+    stdin: string;
+    env: string[];
+  };
+/** Each value that follows `flag`. */
+const after = (args: string[], flag: string) => args.flatMap((a, i) => (a === flag ? [args[i + 1]] : []));
 const alive = (pid: number) => {
   try {
     process.kill(pid, 0);
@@ -162,6 +195,44 @@ describe('finding the program without a shell', () => {
     expect(findCommand('not-a-program')).toBeNull();
   });
 
+  it('never runs a program from inside the repo or a node_modules folder', () => {
+    const bin = path.join(dir, 'bin');
+    expect(findCommand('claude', { env: { PATH: bin } })).not.toBeNull();
+    // A repo that holds the bin folder.
+    expect(findCommand('claude', { env: { PATH: bin }, root: dir })).toBeNull();
+    // node_modules/.bin, which pnpm puts on PATH for its scripts.
+    const dotBin = path.join(dir, 'bin', 'node_modules', '.bin');
+    mkdirSync(dotBin);
+    for (const f of ['claude', 'claude.cmd', 'claude.exe'])
+      writeFileSync(path.join(dotBin, f), readFileSync(path.join(bin, WIN ? 'claude.cmd' : 'claude')));
+    expect(findCommand('claude', { env: { PATH: dotBin }, extra: [dotBin] })).toBeNull();
+    expect(untrustedDir(path.join(dir, 'a', 'NODE_MODULES', 'x'), path.join(dir, 'repo'))).toBe(true);
+    expect(untrustedDir(path.join(dir, 'repo-two'), path.join(dir, 'repo'))).toBe(false);
+  });
+
+  it('passes on only a few environment variables: no keys, no CLAUDECODE', () => {
+    const env = childEnv(
+      {
+        PATH: '/bin',
+        HOME: '/home/hassaan',
+        CODEX_HOME: '/home/hassaan/.codex',
+        ANTHROPIC_API_KEY: 'sk-ant-test',
+        OPENAI_API_KEY: 'sk-test',
+        OPENAI_BASE_URL: 'https://example.com',
+        CLAUDECODE: '1',
+        CLAUDE_CODE_ENTRYPOINT: 'cli',
+        NODE_OPTIONS: '--require ./x.js'
+      },
+      'linux'
+    );
+    expect(env).toEqual({ PATH: '/bin', HOME: '/home/hassaan', CODEX_HOME: '/home/hassaan/.codex' });
+    expect(Object.keys(childEnv({ Path: 'C:\\bin', SystemRoot: 'C:\\Windows', PATHEXT: '.EXE' }, 'win32'))).toEqual([
+      'Path',
+      'SystemRoot',
+      'PATHEXT'
+    ]);
+  });
+
   it('starts it with no shell, the arguments as a list', () => {
     const plan = spawnPlan({ file: process.execPath, prefix: ['cli.js'] }, ['-p', 'a b; rm -rf /', ''], dir);
     expect(plan.file).toBe(process.execPath);
@@ -193,10 +264,17 @@ describe('a run', () => {
     // The variadic --tools list ends at a flag.
     expect(args[args.indexOf('--tools') + 2]).toMatch(/^--/);
     expect(after('--permission-mode')).toBe('dontAsk');
-    expect(after('--max-turns')).toBe('1');
+    expect(after('--setting-sources')).toBe('project');
+    // The second guard: every built-in tool by name, and the list ends at a flag.
+    const start = args.indexOf('--disallowedTools') + 1;
+    expect(args.slice(start, start + BUILT_IN_TOOLS.length)).toEqual(BUILT_IN_TOOLS);
+    expect(args[start + BUILT_IN_TOOLS.length]).toMatch(/^--/);
+    for (const tool of ['Bash', 'PowerShell', 'Read', 'Edit', 'Write', 'WebFetch', 'WebSearch', 'Agent', 'Task'])
+      expect(BUILT_IN_TOOLS).toContain(tool);
     for (const flag of ['--no-session-persistence', '--safe-mode', '--strict-mcp-config', '--model=sonnet'])
       expect(args).toContain(flag);
     expect(args).not.toContain('--bare');
+    expect(args).not.toContain('--max-turns');
     expect(claudeArgs('')).not.toContainEqual(expect.stringMatching(/^--model/));
   });
 
@@ -205,9 +283,14 @@ describe('a run', () => {
     expect(r).toEqual({ ok: true, value: { items: [{ name: 'React', group: 'Languages' }] } });
     const { args, cwd, files, stdin } = ran();
     const root = path.dirname(cwd);
-    expect(args).toEqual(codexArgs('gpt-a', { dir: root, cwd }));
+    expect(args).toEqual(codexArgs('gpt-a', { dir: root, cwd }, ['shell_tool', 'unified_exec', 'apps']));
     expect(args.slice(0, 3)).toEqual(['exec', '--sandbox', 'read-only']);
     for (const flag of ['--ephemeral', '--skip-git-repo-check', '--ignore-user-config']) expect(args).toContain(flag);
+    expect(after(args, '-c')).toEqual([
+      'web_search="disabled"',
+      'project_doc_max_bytes=0',
+      'skills.bundled.enabled=false'
+    ]);
     expect(args.at(-1)).toBe('-');
     expect(args[args.indexOf('-C') + 1]).toBe(cwd);
     expect(args[args.indexOf('--output-schema') + 1]).toBe(path.join(root, 'schema.json'));
@@ -216,8 +299,60 @@ describe('a run', () => {
     expect(existsSync(root)).toBe(false);
   });
 
+  it('Codex: every feature it reports as on is turned off, the list read once per version', async () => {
+    await codex.ask(request, settings, never);
+    expect(after(ran().args, '--disable')).toEqual(['shell_tool', 'unified_exec', 'apps']);
+    // The list is read with an empty CODEX_HOME: no login files, no config.
+    const features = JSON.parse(readFileSync(`${log}.features`, 'utf8')) as { codexHome: string; files: string[] };
+    expect(features.files).toEqual([]);
+    expect(features.codexHome).not.toBe(path.join(dir, 'home', '.codex'));
+    rmSync(`${log}.features`);
+    await codex.ask(request, settings, never);
+    expect(existsSync(`${log}.features`)).toBe(false);
+    expect(enabledFeatures('apps  stable  true\nmemories  under development  false')).toEqual(['apps']);
+    expect(enabledFeatures('')).toBeNull();
+    expect(enabledFeatures('apps  stable  true\n--rm  stable  true')).toBeNull();
+  });
+
+  it('Codex: a feature list that cannot be read means no run', async () => {
+    setMode('features-bad');
+    expect(await codex.ask(request, settings, never)).toEqual({ ok: false, status: 502, message: FEATURES_UNKNOWN });
+    expect(existsSync(log)).toBe(false);
+  });
+
+  it('the program gets only a few environment variables', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'sk-ant-test-0123456789');
+    vi.stubEnv('OPENAI_API_KEY', 'sk-test-0123456789');
+    vi.stubEnv('CLAUDECODE', '1');
+    await claude.ask(request, settings, never);
+    const names = ran().env.map((n) => n.toUpperCase());
+    expect(names).toContain('PATH');
+    for (const name of ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'CLAUDECODE', 'PF_SETTINGS_FILE'])
+      expect(names).not.toContain(name);
+  });
+
+  it('a reply file over the limit is refused unread', async () => {
+    setMode('big-reply');
+    expect(await codex.ask(request, settings, never)).toMatchObject({
+      ok: false,
+      message: /more output than expected/
+    });
+  });
+
+  it('a Cancel while the run is being set up still stops it', async () => {
+    setMode('hang');
+    const control = new AbortController();
+    const waiting = runCli(findCommand('claude')!, { args: () => ['run'], signal: control.signal });
+    control.abort();
+    expect(await waiting).toEqual({ ok: false, reason: 'stopped' });
+    if (existsSync(`${log}.pids`)) {
+      const pids = JSON.parse(readFileSync(`${log}.pids`, 'utf8')) as number[];
+      expect(await waitFor(() => pids.every((p) => !alive(p)))).toBe(true);
+    }
+  });
+
   it('Cancel kills the program and what it started', async () => {
-    vi.stubEnv('PF_FAKE_CLI_MODE', 'hang');
+    setMode('hang');
     const control = new AbortController();
     const waiting = claude.ask(request, settings, control.signal);
     expect(await waitFor(() => existsSync(`${log}.pids`))).toBe(true);
@@ -228,7 +363,7 @@ describe('a run', () => {
   });
 
   it('the time limit kills it too, and the route says so', async () => {
-    vi.stubEnv('PF_FAKE_CLI_MODE', 'hang');
+    setMode('hang');
     await writeSettings({ provider: 'claude', providers: { claude: { connected: true } } });
     const res = await handleAi(
       new Request('http://localhost:3301/api/ai', {
@@ -255,7 +390,7 @@ describe('a run', () => {
   });
 
   it('a Cancel through the route stops the program', async () => {
-    vi.stubEnv('PF_FAKE_CLI_MODE', 'hang');
+    setMode('hang');
     await writeSettings({ provider: 'codex', providers: { codex: { connected: true } } });
     const control = new AbortController();
     const waiting = handleAi(
@@ -276,12 +411,21 @@ describe('a run', () => {
     ['signed-out', 401, /not signed in/],
     ['limit', 429, /usage limit/]
   ])('%s: our own words, not the program output', async (mode, status, message) => {
-    vi.stubEnv('PF_FAKE_CLI_MODE', mode);
+    setMode(mode);
     for (const p of [claude, codex]) {
       const r = await p.ask(request, settings, never);
       expect(r).toMatchObject({ ok: false, status, message: expect.stringMatching(message) });
       expect(JSON.stringify(r)).not.toContain('example.com');
     }
+  });
+
+  it('what the model writes on stdout is not read as a sign-in or limit message', async () => {
+    setMode('stdout-says');
+    expect(await claude.ask(request, settings, never)).toMatchObject({
+      ok: false,
+      status: 502,
+      message: /stopped with an error \(exit 1\)/
+    });
   });
 
   it('not installed says so', async () => {
@@ -333,7 +477,7 @@ describe('Connect', () => {
   });
 
   it('not signed in, or not installed: the reason, and nothing saved', async () => {
-    vi.stubEnv('PF_FAKE_CLI_MODE', 'signed-out');
+    setMode('signed-out');
     let res = await put({ provider: 'codex', connect: true });
     expect(res.status).toBe(400);
     expect((await res.json()).error).toMatch(/Codex is not signed in. Run codex in a terminal/);

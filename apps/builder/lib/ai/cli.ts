@@ -1,8 +1,9 @@
 import { spawn, type SpawnOptions } from 'node:child_process';
 import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import { repoRoot } from '../settings';
 
 // Runs the person's own installed AI program (Claude Code, Codex) with their own login. Server only.
 // Never through a shell: the program is found on PATH here, arguments go as a list and the prompt on stdin.
@@ -43,15 +44,29 @@ export function shimCommand(shim: string, nodeFile = process.execPath): Command 
 }
 
 /**
+ * A PATH folder a project could have put a program in: inside the repo (`root`), or a `node_modules`
+ * folder (pnpm puts `node_modules/.bin` on PATH for its scripts). A program there is not the person's own.
+ */
+export function untrustedDir(dir: string, root: string, platform = process.platform): boolean {
+  const norm = (p: string) => (platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p));
+  const rel = path.relative(norm(root), norm(dir));
+  const inside = rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  return inside || dir.split(/[\\/]/).some((part) => part.toLowerCase() === 'node_modules');
+}
+
+/**
  * Finds `name` the way a shell would, without one: each PATH folder, then `extra` folders. On Windows a
- * real `.exe` anywhere wins over a `.cmd` shim. Never the current folder. Null when it is not installed.
+ * real `.exe` anywhere wins over a `.cmd` shim. Never the current folder, the repo or a `node_modules`
+ * folder. Null when it is not installed.
  */
 export function findCommand(
   name: string,
-  { env = process.env as Env, platform = process.platform, extra = [] as string[] } = {}
+  { env = process.env as Env, platform = process.platform, extra = [] as string[], root = repoRoot() } = {}
 ): Command | null {
   const pathVar = env.PATH ?? env.Path ?? '';
-  const dirs = [...pathVar.split(platform === 'win32' ? ';' : ':'), ...extra].filter((d) => d && path.isAbsolute(d));
+  const dirs = [...pathVar.split(platform === 'win32' ? ';' : ':'), ...extra].filter(
+    (d) => d && path.isAbsolute(d) && !untrustedDir(d, root, platform)
+  );
   if (platform !== 'win32') {
     for (const dir of dirs) {
       const file = path.join(dir, name);
@@ -96,14 +111,76 @@ export type CliRun = {
   files?: Record<string, string>;
   /** Files to read back from the temp folder after the program ends. */
   read?: string[];
-  /** The most stdout or stderr kept; past it the run is stopped. */
+  /** The most stdout, stderr or read-back file kept, in bytes; past it the run is stopped. */
   maxBytes?: number;
+  /** Variables set for this run on top of the few `childEnv` passes on. */
+  env?: (paths: { dir: string; cwd: string }) => Record<string, string>;
+};
+
+// What the program may see of the builder's environment: where it is, where the person's home and login
+// live, and where temp files go. Not the builder's keys (ANTHROPIC_API_KEY, OPENAI_*), not CLAUDECODE*.
+const ENV_KEEP = new Set([
+  'PATH',
+  'HOME',
+  'USERPROFILE',
+  'APPDATA',
+  'LOCALAPPDATA',
+  'SYSTEMROOT',
+  'WINDIR',
+  'PATHEXT',
+  'TEMP',
+  'TMP',
+  'TMPDIR',
+  'CODEX_HOME',
+  'CLAUDE_CONFIG_DIR'
+]);
+
+/** The environment the program gets: only the names in ENV_KEEP. */
+export function childEnv(env: Env = process.env, platform = process.platform): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, value] of Object.entries(env))
+    if (value !== undefined && ENV_KEEP.has(platform === 'win32' ? name.toUpperCase() : name)) out[name] = value;
+  return out;
+}
+
+/**
+ * Where a run's temp folder goes: a folder only this user can open. On Windows the temp folder is the
+ * user's own; elsewhere `/tmp` is shared, so the user's cache folder, mode 0700.
+ */
+async function runsDir(platform = process.platform): Promise<string> {
+  if (platform === 'win32') return tmpdir();
+  const xdg = process.env.XDG_CACHE_HOME;
+  const dir = path.join(xdg && path.isAbsolute(xdg) ? xdg : path.join(homedir(), '.cache'), 'portfolioforge');
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  await chmod(dir, 0o700);
+  return dir;
+}
+
+// Elsewhere than Windows, a program still running when the builder exits is killed with its group.
+const running = new Set<number>();
+let exitHook = false;
+const watch = (pid: number) => {
+  if (process.platform === 'win32') return;
+  running.add(pid);
+  if (exitHook) return;
+  exitHook = true;
+  process.once('exit', () => {
+    for (const p of running) killTree(p);
+  });
 };
 
 /** How the program is started. Kept apart so a test can check it: no shell, a list of arguments. */
-export function spawnPlan(cmd: Command, args: string[], cwd: string, platform = process.platform) {
+export function spawnPlan(
+  cmd: Command,
+  args: string[],
+  cwd: string,
+  platform = process.platform,
+  env: Record<string, string> = childEnv(process.env, platform)
+) {
   const options: SpawnOptions = {
     cwd,
+    // Only these: not the builder's own NODE_ENV either.
+    env: env as NodeJS.ProcessEnv,
     shell: false,
     windowsHide: true,
     stdio: ['pipe', 'pipe', 'pipe'],
@@ -140,48 +217,76 @@ export function killTree(pid: number, platform = process.platform) {
 /** One run of the program. A Cancel or the time limit (`signal`) kills it. The temp folder is always deleted. */
 export async function runCli(cmd: Command, run: CliRun): Promise<CliResult> {
   if (run.signal.aborted) return { ok: false, reason: 'stopped' };
-  const dir = await mkdtemp(path.join(tmpdir(), 'pf-ai-'));
+  const max = run.maxBytes ?? 2_000_000;
+  const dir = await mkdtemp(path.join(await runsDir(), 'pf-ai-'));
   const cwd = path.join(dir, 'work');
   try {
     await mkdir(cwd);
     for (const [name, text] of Object.entries(run.files ?? {})) await writeFile(path.join(dir, name), text);
     const result = await new Promise<CliResult>((done) => {
-      const plan = spawnPlan(cmd, run.args({ dir, cwd }), cwd);
-      const max = run.maxBytes ?? 2_000_000;
-      const out = { stdout: '', stderr: '' };
+      const env = { ...childEnv(), ...run.env?.({ dir, cwd }) };
+      const plan = spawnPlan(cmd, run.args({ dir, cwd }), cwd, process.platform, env);
+      const chunks = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
+      const size = { stdout: 0, stderr: 0 };
       let ended = null as { ok: false; reason: 'stopped' | 'too-long' } | null;
+      let grace: ReturnType<typeof setTimeout> | undefined;
       let child: ReturnType<typeof spawn>;
       try {
         child = spawn(plan.file, plan.args, plan.options);
       } catch {
         return done({ ok: false, reason: 'not-started' });
       }
+      if (child.pid) watch(child.pid);
+      const finish = (r: CliResult) => {
+        clearTimeout(grace);
+        run.signal.removeEventListener('abort', onAbort);
+        if (child.pid) running.delete(child.pid);
+        done(r);
+      };
       const stop = (reason: 'stopped' | 'too-long') => {
         if (ended) return;
         ended = { ok: false, reason };
         if (child.pid) killTree(child.pid);
+        child.kill('SIGKILL');
+        // A program that does not end after the kill does not hold the request.
+        grace = setTimeout(() => finish(ended!), 2000);
       };
       const onAbort = () => stop('stopped');
       run.signal.addEventListener('abort', onAbort, { once: true });
+      // An abort between the first check and the listener has no event left to fire.
+      if (run.signal.aborted) stop('stopped');
       for (const stream of ['stdout', 'stderr'] as const)
         child[stream]?.on('data', (chunk: Buffer) => {
-          out[stream] += chunk.toString('utf8');
-          if (out[stream].length > max) stop('too-long');
+          if (ended) return;
+          size[stream] += chunk.length;
+          if (size[stream] > max) return stop('too-long');
+          chunks[stream].push(chunk);
         });
       child.stdin?.on('error', () => undefined);
       child.stdin?.end(run.stdin ?? '');
-      child.on('error', () => {
-        run.signal.removeEventListener('abort', onAbort);
-        done(ended ?? { ok: false, reason: 'not-started' });
-      });
-      child.on('close', (code) => {
-        run.signal.removeEventListener('abort', onAbort);
-        done(ended ?? { ok: true, code, ...out, files: {} });
-      });
+      child.on('error', () => finish(ended ?? { ok: false, reason: 'not-started' }));
+      child.on('close', (code) =>
+        finish(
+          ended ?? {
+            ok: true,
+            code,
+            stdout: Buffer.concat(chunks.stdout).toString('utf8'),
+            stderr: Buffer.concat(chunks.stderr).toString('utf8'),
+            files: {}
+          }
+        )
+      );
     });
     if (result.ok)
-      for (const name of run.read ?? [])
-        result.files[name] = await readFile(path.join(dir, name), 'utf8').catch(() => '');
+      for (const name of run.read ?? []) {
+        const file = path.join(dir, name);
+        const bytes = await stat(file).then(
+          (s) => s.size,
+          () => -1
+        );
+        if (bytes > max) return { ok: false, reason: 'too-long' };
+        result.files[name] = bytes < 0 ? '' : await readFile(file, 'utf8').catch(() => '');
+      }
     return result;
   } finally {
     // Windows may hold the folder a moment after the program ends.
@@ -206,12 +311,14 @@ export const CLI = {
 const SIGN_IN = /not (logged|signed) in|\/login|log ?in again|sign ?in|unauthori[sz]ed|authenticat/i;
 const LIMIT = /rate.?limit|usage limit|quota|too many requests|limit reached/i;
 
-/** Our message for a run that did not give a reply. */
+/**
+ * Our message for a run that did not give a reply. Read from the exit code and stderr only: stdout carries
+ * the model's own words, which the prompt could steer.
+ */
 export function cliFailure(
   r: CliResult,
   label: string,
-  program: string,
-  text = ''
+  program: string
 ): { ok: false; status: number; message: string } {
   if (!r.ok)
     return r.reason === 'not-started'
@@ -219,9 +326,9 @@ export function cliFailure(
       : r.reason === 'too-long'
         ? { ok: false, status: 502, message: CLI.tooLong(label) }
         : { ok: false, status: 502, message: CLI.stopped(label) };
-  const said = `${text}\n${r.stderr}`;
-  if (LIMIT.test(said)) return { ok: false, status: 429, message: CLI.rateLimit(label) };
-  if (SIGN_IN.test(said)) return { ok: false, status: 401, message: CLI.notSignedIn(label, program) };
+  if (r.code !== 0 && LIMIT.test(r.stderr)) return { ok: false, status: 429, message: CLI.rateLimit(label) };
+  if (r.code !== 0 && SIGN_IN.test(r.stderr))
+    return { ok: false, status: 401, message: CLI.notSignedIn(label, program) };
   return { ok: false, status: 502, message: CLI.failed(label, program, r.code) };
 }
 
