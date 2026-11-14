@@ -17,7 +17,7 @@ pushed, not merged into `main`). Plan: the maintainer's local `NEXT_RUN_PROMPT.m
 | 1    | B Hero game like the author's     | `run/next-b`   | merged      | none                         |
 | 1    | A Edit with AI that works well    | `run/next-a`   | merged      | none                         |
 | 1    | D1 Interface text per language    | `run/next-d1`  | merged      | none                         |
-| 2    | C Light and dark switch effects   | `run/next-c`   | not started | lead makes the schema change |
+| 2    | C Light and dark switch effects   | `run/next-c`   | working     | worker in worktree next-c    |
 | 2    | D2 Translate content with AI      | `run/next-d2`  | working     | worker in worktree next-d2   |
 | 2    | D1b Rest of the interface text    | `run/next-d1b` | working     | worker in worktree next-d1b  |
 | 3    | Polish and proof                  | none yet       | not started | needs Wave 2                 |
