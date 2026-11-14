@@ -24,7 +24,7 @@ In the builder you can also:
 - Start from your name and headline, or from your CV (PDF, Word, `.txt` or `.md`), then pick a theme.
 - See a score with suggestions, and fix them.
 - Make a favicon and a share image, and get company logos.
-- Use the builder in English, Urdu, Arabic, Spanish, French or German, and set the site's own language (right to left for Arabic and Urdu).
+- Use the builder in English, Urdu, Arabic, Spanish, French, German, Simplified Chinese or Traditional Chinese, and set the site's own language (right to left for Arabic and Urdu).
 - With an AI: Edit with AI on any part or one list item, and Translate the whole site into one language.
 - Pick a light and dark switch effect, and add up to 4 games to the hero as tabs.
 - Export a ready-to-host folder or zip with `DEPLOY.md`, and a GitHub profile README with picture cards.

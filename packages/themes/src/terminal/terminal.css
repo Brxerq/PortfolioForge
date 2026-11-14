@@ -6,11 +6,11 @@
 
 /* Mono type everywhere, a little smaller, as on a terminal. */
 html[data-theme='terminal'] {
-  --font-inter: 'JetBrains Mono', ui-monospace, monospace;
+  --font-inter: 'JetBrains Mono', ui-monospace, var(--font-cjk, monospace), monospace;
   --header-height: 3rem;
 }
 html[data-theme='terminal'][data-fonts='cascadia'] {
-  --font-inter: 'Cascadia Code', ui-monospace, monospace;
+  --font-inter: 'Cascadia Code', ui-monospace, var(--font-cjk, monospace), monospace;
 }
 html[data-theme='terminal'] [data-terminal] {
   font-family: var(--font-inter);

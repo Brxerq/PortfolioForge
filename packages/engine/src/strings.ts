@@ -5,6 +5,8 @@ import { de } from './strings/de';
 import { es } from './strings/es';
 import { fr } from './strings/fr';
 import { ur } from './strings/ur';
+import { zhHans } from './strings/zh-Hans';
+import { zhHant } from './strings/zh-Hant';
 
 /**
  * Every fixed string the generated site shows. Add a language: a file in `./strings` with the same shape as `en`,
@@ -46,10 +48,23 @@ const en = {
 };
 
 export type Strings = typeof en;
-export const STRINGS: Record<string, Strings> = { en, ur, ar, es, fr, de };
+export const STRINGS: Record<string, Strings> = { en, ur, ar, es, fr, de, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
 
-/** `en-GB` falls back to `en`, and anything unknown to English. */
-export const stringsFor = (language: string): Strings => STRINGS[language] ?? STRINGS[language.split('-')[0]!] ?? en;
+/**
+ * The key a tag's text is kept under: its primary subtag (`es-MX` is `es`), but Chinese goes by script. `zh`, `zh-CN`,
+ * `zh-SG`, `zh-MY` and `zh-Hans-*` are `zh-Hans`; `zh-TW`, `zh-HK`, `zh-MO` and `zh-Hant-*` are `zh-Hant`. A script
+ * subtag beats the region. The builder's BUILDER_LANG_SCRIPT has a copy; `i18n.test.ts` checks they agree.
+ */
+export function langKey(tag: string): string {
+  const [primary = '', ...rest] = tag.toLowerCase().split('-');
+  if (primary !== 'zh') return primary;
+  if (rest.includes('hant')) return 'zh-Hant';
+  if (rest.includes('hans')) return 'zh-Hans';
+  return rest.some((s) => s === 'tw' || s === 'hk' || s === 'mo') ? 'zh-Hant' : 'zh-Hans';
+}
+
+/** `en-GB` falls back to `en`, `zh-TW` to `zh-Hant`, and anything unknown to English. */
+export const stringsFor = (language: string): Strings => STRINGS[language] ?? STRINGS[langKey(language)] ?? en;
 
 // Primary subtags of languages written right to left.
 const RTL = new Set(['ar', 'arc', 'ckb', 'dv', 'fa', 'he', 'ks', 'ps', 'sd', 'ug', 'ur', 'yi']);

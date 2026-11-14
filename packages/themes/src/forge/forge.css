@@ -21,12 +21,12 @@
 }
 
 html[data-theme='forge'] {
-  --font-inter: 'Geist', system-ui, sans-serif;
-  --font-pixel: 'Geist Pixel Square', ui-monospace, monospace;
+  --font-inter: 'Geist', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --font-pixel: 'Geist Pixel Square', ui-monospace, var(--font-cjk, monospace), monospace;
   --header-height: 3.5rem;
 }
 html[data-theme='forge'][data-fonts='inter'] {
-  --font-inter: 'Inter', system-ui, sans-serif;
+  --font-inter: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
 }
 html[data-theme='forge'] [data-forge] {
   font-family: var(--font-inter);
