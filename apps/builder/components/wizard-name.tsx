@@ -2,6 +2,7 @@
 import { TextField } from '@portfolioforge/ui';
 import { useAiSettings } from '../lib/ai/client';
 import { setProfile } from '../lib/history';
+import { withProfile } from '../lib/site-title';
 import { CvImport } from './cv-import';
 import type { SlotProps } from './slots/types';
 
@@ -16,7 +17,7 @@ export function WizardName({ config, store, openAiHelper }: SlotProps) {
         value={config.profile.name}
         required
         maxLength={80}
-        onChange={(name) => store.change('profile.name', (c) => setProfile(c, { name }))}
+        onChange={(name) => store.change('profile.name', (c) => withProfile(c, { ...c.profile, name }))}
       />
       <TextField
         label="Headline"
