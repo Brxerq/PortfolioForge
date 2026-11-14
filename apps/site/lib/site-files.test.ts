@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
+import raw from '../portfolio.config.json';
+import { files, manifest, sitemap } from './site-files';
+
+const parsed = parseConfig(raw);
+if (!parsed.ok) throw new Error('The demo config does not load');
+const demo = parsed.config;
+const icon = (path: string): PortfolioConfig => ({
+  ...demo,
+  site: { ...demo.site, favicon: { asset: 'icon' } },
+  assets: { ...demo.assets, icon: { path, width: 256, height: 256, alt: '', decorative: true, bytes: 10 } }
+});
+
+describe('site files', () => {
+  it('writes the sitemap only with a site address', () => {
+    expect(files({ ...demo, site: { ...demo.site, url: undefined } })).toEqual(['site.webmanifest']);
+    expect(files({ ...demo, site: { ...demo.site, url: 'https://example.com/' } })).toContain('sitemap.xml');
+  });
+
+  it('copies the home-screen icon only from a PNG favicon', () => {
+    expect(files(icon('uploads/icon.png'), () => true)).toContain('apple-touch-icon.png');
+    expect(files(icon('uploads/icon.webp'), () => true)).not.toContain('apple-touch-icon.png');
+    // A config that names a PNG whose file is missing still builds, without the copy.
+    expect(files(icon('uploads/icon.png'), () => false)).not.toContain('apple-touch-icon.png');
+  });
+
+  it('lists the site address once, without a double slash', () => {
+    const xml = sitemap({ ...demo, site: { ...demo.site, url: 'https://example.com/repo/' } });
+    expect(xml).toContain('<loc>https://example.com/repo/</loc>');
+  });
+
+  it('keeps manifest addresses relative, so a sub-path needs nothing', () => {
+    const m = manifest(icon('uploads/icon.png'), () => true);
+    expect(m.start_url).toBe('.');
+    expect(m.icons).toEqual([{ src: 'uploads/icon.png', sizes: '256x256', type: 'image/png' }]);
+    expect(m.theme_color).toMatch(/^#[0-9a-f]{6}$/i);
+    const dark = manifest({ ...demo, look: { ...demo.look, mode: 'dark' } });
+    expect(dark.theme_color).not.toBe(manifest({ ...demo, look: { ...demo.look, mode: 'light' } }).theme_color);
+  });
+});
