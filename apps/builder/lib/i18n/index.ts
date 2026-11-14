@@ -14,7 +14,7 @@ export type { Messages };
 
 export { BUILDER_LANG_KEY };
 
-/** Each shipped language under its own name, as the switch lists it. */
+/** Each shipped language under its own name, as the switch lists it; `code` is the phone bar's short mark (else the id). */
 export const LANGUAGES = [
   { id: 'en', name: 'English' },
   { id: 'ur', name: 'اردو' },
@@ -22,8 +22,8 @@ export const LANGUAGES = [
   { id: 'es', name: 'Español' },
   { id: 'fr', name: 'Français' },
   { id: 'de', name: 'Deutsch' },
-  { id: 'zh-Hans', name: '简体中文' },
-  { id: 'zh-Hant', name: '繁體中文' }
+  { id: 'zh-Hans', name: '简体中文', code: '简' },
+  { id: 'zh-Hant', name: '繁體中文', code: '繁' }
 ] as const;
 export type Lang = (typeof LANGUAGES)[number]['id'];
 export const MESSAGES: Record<Lang, Messages> = { en, ur, ar, es, fr, de, 'zh-Hans': zhHans, 'zh-Hant': zhHant };

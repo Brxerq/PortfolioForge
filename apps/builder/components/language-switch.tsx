@@ -8,10 +8,11 @@ import { LANGUAGES, setLang, useLang, useT, type Lang } from '../lib/i18n';
 export function LanguageSwitch() {
   const lang = useLang();
   const t = useT();
+  const picked = LANGUAGES.find((l) => l.id === lang);
   return (
     <span className="pf-lang">
-      <span className="pf-lang-code" aria-hidden>
-        {lang.toUpperCase()}
+      <span className="pf-lang-code" aria-hidden lang={lang}>
+        {picked && 'code' in picked ? picked.code : lang.toUpperCase()}
       </span>
       <select
         className="pf-select"
