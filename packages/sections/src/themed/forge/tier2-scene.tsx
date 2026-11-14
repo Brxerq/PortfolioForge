@@ -8,13 +8,13 @@ import { cn } from '@portfolioforge/themes/classic';
  * entrance key on it) with no box of its own. `data-fg` names the layout for tier2.css.
  */
 export function Scene({ layout, className, ...props }: ComponentProps<'div'> & { layout: string }) {
-  return <div data-slot="panel" data-fg={layout} className={cn('fg-scene', className)} {...props} />;
+  return <div data-slot="panel" data-fg={layout} className={cn('forge-scene', className)} {...props} />;
 }
 
 /** The scene's heading: the person's own section title, labelling the section (`id` is `ctx.headingId`). */
 export function SceneTitle({ id, title }: { id: string; title: string }) {
   return (
-    <h2 id={id} data-slot="panel-title" className="fg-title">
+    <h2 id={id} data-slot="panel-title" className="forge-heading">
       {title}
     </h2>
   );

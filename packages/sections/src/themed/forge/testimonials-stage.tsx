@@ -30,7 +30,7 @@ export function QuoteStage({
             <blockquote>{q.quote}</blockquote>
             <figcaption>
               <span className="fg-item-title">{q.name}</span>
-              {q.company ? <span className="fg-label">{q.company}</span> : null}
+              {q.company ? <span className="forge-label">{q.company}</span> : null}
             </figcaption>
           </figure>
         ))}

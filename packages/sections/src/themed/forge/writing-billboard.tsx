@@ -39,7 +39,7 @@ export function Billboard({ id, title, posts, newTab }: { id: string; title: str
                     {external ? <span className="sr-only">{newTab}</span> : null}
                   </a>
                 </h3>
-                <p className="fg-label">
+                <p className="forge-label">
                   <time dateTime={post.date}>{post.date}</time>
                 </p>
                 {post.summary ? <p className="fg-body">{post.summary}</p> : null}

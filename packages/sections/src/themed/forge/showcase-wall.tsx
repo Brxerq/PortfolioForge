@@ -24,7 +24,7 @@ export function ShowcaseWall({
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((item, index) => (
           <li key={item.href} data-pf-item={index} className="fg-hung">
-            <p className="fg-label">
+            <p className="forge-label">
               <span aria-hidden className="fg-kind-icon">
                 {item.kind === 'model' ? <BoxesIcon /> : <SparklesIcon />}
               </span>
@@ -36,7 +36,7 @@ export function ShowcaseWall({
                 <span className="sr-only">{newTab}</span>
               </a>
             </h3>
-            {item.meta ? <p className="fg-label fg-dim">{item.meta}</p> : null}
+            {item.meta ? <p className="fg-meta">{item.meta}</p> : null}
             <p className="fg-body">{item.description}</p>
             {item.tags.length ? (
               <ul className="fg-tags">

@@ -31,7 +31,7 @@ export default function ForgeCertificates({ content, ctx }: VariantProps<Certifi
                     cert.name
                   )}
                 </h3>
-                <p className="fg-label">
+                <p className="forge-label">
                   {cert.issuer}
                   {cert.date ? (
                     <>

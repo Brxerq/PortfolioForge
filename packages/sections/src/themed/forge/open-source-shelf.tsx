@@ -42,7 +42,7 @@ export function Shelf({ id, title, items, t }: OpenSourceContent & { id: string;
       {repo ? (
         <div className="fg-readout">
           <p className="fg-item-title">{repo.name}</p>
-          <p className="fg-label fg-dim">{repoPath(repo.href)}</p>
+          <p className="fg-meta">{repoPath(repo.href)}</p>
           {repo.description ? <p className="fg-body">{repo.description}</p> : null}
           {repo.page ? (
             <a
