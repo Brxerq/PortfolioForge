@@ -1,3 +1,4 @@
+import { fill, messagesNow } from '../../i18n';
 import { demoCompanies, demoConfig, demoProfile } from '@portfolioforge/demo-data';
 import type { Check, Suggestion } from '../types';
 import { record, visibleSections } from '../walk';
@@ -40,7 +41,9 @@ function sampleIn(value: unknown, path: string): { path: string; names: string[]
   return null;
 }
 const sample = (hit: { names: string[] }) =>
-  hit.names.length ? `Replace the sample text: it names ${hit.names.join(', ')}.` : 'Replace the sample text.';
+  hit.names.length
+    ? fill(messagesNow().score.sampleNames, { names: hit.names.join(', ') })
+    : messagesNow().score.sample;
 
 /** Text from the demo person that is still on the page of someone else, as after "Fill from my CV". Listed, not deleted. */
 export const demoContent: Check = {
@@ -68,27 +71,27 @@ export const demoContent: Check = {
     }
     if (demoPerson) return out;
     if (!has(site.title, profile.name))
-      out.push({ id: 'demo-site-title', message: 'Put your name in the site title.', weight: 2, path: 'site.title' });
+      out.push({ id: 'demo-site-title', message: messagesNow().score.siteTitle, weight: 2, path: 'site.title' });
     // A description without the name is often the person's own (the CV fill writes it from the bio): only the
     // demo person's name marks it as left over.
     if (has(site.description, demoProfile.name) && !has(site.description, profile.name))
       out.push({
         id: 'demo-site-description',
-        message: 'Write your own site description: it names the sample person.',
+        message: messagesNow().score.siteDescription,
         weight: 2,
         path: 'site.description'
       });
     if (profile.flipHeadlines?.some((h) => demoFlips.has(h) && h !== profile.headline))
       out.push({
         id: 'demo-flip-headlines',
-        message: 'Replace or remove the sample rotating headlines.',
+        message: messagesNow().score.flips,
         weight: 2,
         path: 'profile.flipHeadlines'
       });
     if (profile.socials.some((s) => demoLinks.has(s.href)))
       out.push({
         id: 'demo-socials',
-        message: 'Replace or remove the sample links.',
+        message: messagesNow().score.socials,
         weight: 3,
         path: 'profile.socials'
       });
@@ -102,7 +105,7 @@ export const demoContent: Check = {
       )
         out.push({
           id: `demo-testimonials:${s.id}`,
-          message: 'Replace or remove the sample testimonials.',
+          message: messagesNow().score.testimonials,
           weight: 3,
           path: `sections[${i}].content.items`
         });
@@ -111,7 +114,7 @@ export const demoContent: Check = {
       if (s.kind === 'hero' && Array.isArray(ctas) && ctas.some((c) => demoLinks.has(record(c)?.href as string)))
         out.push({
           id: `demo-hero-links:${s.id}`,
-          message: 'Change the hero buttons that go to the sample links.',
+          message: messagesNow().score.heroLinks,
           weight: 3,
           path: `sections[${i}].content.ctas`
         });

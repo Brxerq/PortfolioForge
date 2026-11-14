@@ -6,8 +6,8 @@ import type { Json } from './json-schema';
  * into words: "showEmail" becomes "Show email". The section's own "Layout" picker sits above `layout`, so that one
  * is "Arrangement": it arranges the pictures.
  */
-export const labelFor = (key: string) =>
-  messagesNow().labels[key] ??
+export const labelFor = (key: string, m = messagesNow()) =>
+  m.labels[key] ??
   key.charAt(0).toUpperCase() +
     key
       .slice(1)

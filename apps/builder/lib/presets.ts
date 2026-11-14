@@ -1,5 +1,6 @@
 import type { PortfolioConfig, ThemeId } from '@portfolioforge/schema';
 import type { Theme } from '@portfolioforge/themes';
+import { messagesNow } from './i18n';
 
 type Look = PortfolioConfig['look'];
 type Grid = PortfolioConfig['decor']['grid'];
@@ -121,6 +122,12 @@ export const PRESETS: Preset[] = [
     chrome: { separator: 'dotted' }
   }
 ];
+
+// Each name is read when used, so it follows the builder's language (`lib/i18n`, `presets`).
+for (const p of PRESETS) {
+  const own = p.label;
+  Object.defineProperty(p, 'label', { enumerable: true, get: () => messagesNow().presets[p.id] ?? own });
+}
 
 /**
  * Every part a preset owns starts from the Original look, so nothing from the last preset or a hand edit stays.

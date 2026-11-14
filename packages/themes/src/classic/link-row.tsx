@@ -2,6 +2,7 @@ import { ArrowUpRightIcon } from 'lucide-react';
 import { Tooltip } from './tooltip';
 import { IconTile } from './icon-tile';
 import { Tag } from './tag';
+import { fill, SECTION_EN, type SectionStrings } from '../shell-strings';
 
 type Props = {
   icon: React.ReactNode;
@@ -12,10 +13,12 @@ type Props = {
   tags: string[];
   /** A web page for the work. It gets the arrow button. */
   page?: string;
+  /** The section text in the site's language (`ctx.strings.section`); English without it. */
+  t?: SectionStrings;
 };
 
 /** One open row in the project-list style: icon tile, dashed rule, title, details, tags. */
-export function LinkRow({ icon, title, meta, href, description, tags, page }: Props) {
+export function LinkRow({ icon, title, meta, href, description, tags, page, t = SECTION_EN }: Props) {
   return (
     <div className="group/row flex transition-[background-color] duration-150 ease-out hover:bg-accent-muted">
       <IconTile className="mx-4 mt-4">{icon}</IconTile>
@@ -30,19 +33,19 @@ export function LinkRow({ icon, title, meta, href, description, tags, page }: Pr
                 className="text-foreground no-underline hover:underline"
               >
                 {title}
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only">{t.newTab}</span>
               </a>
             </h3>
             <p className="font-mono text-xs text-muted-foreground">{meta}</p>
           </div>
           {page ? (
-            <Tooltip label="Open page">
+            <Tooltip label={t.openPage}>
               <a
                 className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_oklab,currentColor_35%,transparent)] text-muted-foreground no-underline hover:text-foreground"
                 href={page}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Open the ${title} page (opens in a new tab)`}
+                aria-label={fill(t.openPageOf, { title })}
               >
                 <ArrowUpRightIcon className="size-4" />
               </a>

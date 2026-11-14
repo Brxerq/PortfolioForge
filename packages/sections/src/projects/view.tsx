@@ -13,6 +13,8 @@ import {
   Tooltip,
   type LightboxOpen
 } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
+import { fill } from '../fill';
 import type { ProjectItemData } from './schema';
 
 const MAX = 5;
@@ -65,7 +67,17 @@ function hold(row: Element, change: () => void, reveal: boolean) {
   step();
 }
 
-export function ProjectsView({ id, title, entries }: { id: string; title: string; entries: Entry[] }) {
+export function ProjectsView({
+  id,
+  title,
+  entries,
+  t
+}: {
+  id: string;
+  title: string;
+  entries: Entry[];
+  t: SectionStrings;
+}) {
   const [more, setMore] = useState(false);
   /** The row the visitor opened. With none, the first row is open. */
   const [active, setActive] = useState<string | null>(null);
@@ -102,6 +114,7 @@ export function ProjectsView({ id, title, entries }: { id: string; title: string
       {group.map(({ project, index, logo, cover, gallery }) => (
         <li key={project.id} data-pf-item={index} className="border-b border-line last:border-b-0">
           <ProjectItem
+            t={t}
             project={project}
             logo={logo}
             cover={cover}
@@ -146,7 +159,7 @@ export function ProjectsView({ id, title, entries }: { id: string; title: string
 
       {forClients.length > 0 ? (
         <div className="screen-line-top">
-          <h3 className="px-4 pt-4 pb-1 text-sm font-semibold">Websites for clients</h3>
+          <h3 className="px-4 pt-4 pb-1 text-sm font-semibold">{t.forClients}</h3>
           {list(forClients)}
         </div>
       ) : null}
@@ -163,8 +176,10 @@ function ProjectItem({
   open,
   onMouse,
   onOpen,
-  onPress
+  onPress,
+  t
 }: {
+  t: SectionStrings;
   project: ProjectItemData;
   logo: ReactNode;
   cover: ReactNode;
@@ -232,13 +247,13 @@ function ProjectItem({
             </div>
 
             {project.link ? (
-              <Tooltip label="Open site">
+              <Tooltip label={t.openSite}>
                 <a
                   className="relative z-[1] flex size-8 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_oklab,currentColor_35%,transparent)] text-muted-foreground no-underline hover:text-foreground"
                   href={project.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Open ${project.title} (opens in a new tab)`}
+                  aria-label={fill(t.openProject, { title: project.title })}
                 >
                   <ArrowUpRightIcon className="size-4" />
                 </a>
@@ -255,7 +270,7 @@ function ProjectItem({
         <div className="min-h-0 overflow-hidden">
           <div className="space-y-4 border-t border-line p-4">
             {project.description ? <p className="text-sm text-muted-foreground">{project.description}</p> : null}
-            {gallery.length > 0 ? <Gallery title={project.title} shots={gallery} /> : null}
+            {gallery.length > 0 ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
             {project.skills.length > 0 ? (
               <ul className="flex flex-wrap gap-1.5">
                 {project.skills.map((skill) => (
@@ -273,7 +288,7 @@ function ProjectItem({
 }
 
 /** Small pictures in a row. A click opens one large in the shared lightbox. */
-function Gallery({ title, shots }: { title: string; shots: Shot[] }) {
+function Gallery({ title, shots, t }: { title: string; shots: Shot[]; t: SectionStrings }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
   return (
     // One box: the dialog must not take the spacing between the blocks of the row text.
@@ -284,7 +299,7 @@ function Gallery({ title, shots }: { title: string; shots: Shot[] }) {
             <button
               type="button"
               className="size-16 overflow-hidden rounded-md border border-line"
-              aria-label={`Open picture ${i + 1} of ${shots.length} of ${title}`}
+              aria-label={fill(t.openShot, { n: i + 1, count: shots.length, title })}
               aria-haspopup="dialog"
               onClick={(event) => setOpen({ index: i, from: event.currentTarget })}
             >
@@ -293,7 +308,7 @@ function Gallery({ title, shots }: { title: string; shots: Shot[] }) {
           </li>
         ))}
       </ul>
-      <Lightbox label={`Pictures of ${title}`} shots={shots} open={open} onClose={() => setOpen(null)} />
+      <Lightbox label={fill(t.picturesOf, { title })} shots={shots} open={open} onClose={() => setOpen(null)} />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { messagesNow } from '../../i18n';
 import type { Check } from '../types';
 import { pictureRefs } from '../walk';
 
@@ -18,7 +19,7 @@ export const altText: Check = {
       return [
         {
           id: `alt-text:${asset}`,
-          message: 'Describe this picture (alt text), or mark it decorative.',
+          message: messagesNow().score.altText,
           weight: 3,
           path,
           skill: 'fill-alt-text' as const

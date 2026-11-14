@@ -1,4 +1,5 @@
 import type { PortfolioConfig } from '@portfolioforge/schema';
+import { fill, messagesNow } from '../i18n';
 import { altText } from './checks/alt-text';
 import { bio } from './checks/bio';
 import { contact } from './checks/contact';
@@ -40,7 +41,9 @@ export const suggestions = (config: PortfolioConfig): Found[] =>
         return c.run(config).map(found);
       } catch (e) {
         if (process.env.NODE_ENV !== 'production') console.warn(`Score check "${c.id}" failed`, e);
-        return [found({ id: `check-failed:${c.id}`, message: `A check could not run: ${c.id}.`, weight: 1 })];
+        return [
+          found({ id: `check-failed:${c.id}`, message: fill(messagesNow().score.failed, { id: c.id }), weight: 1 })
+        ];
       }
     })
     .sort((a, b) => b.weight - a.weight);

@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
-import { applyCv, CV_PARTS, cvParts, pickCv, proposeCv, type CvFound, type CvPart } from '../lib/ai/cv';
+import { applyCv, cvParts, pickCv, proposeCv, type CvFound, type CvPart } from '../lib/ai/cv';
 import { proposalFrom, type Proposal } from '../lib/ai/propose';
 import { CV_MAX } from '../lib/ai/types';
 import { CV_FILE_MAX } from '../lib/cv/limits';
+import { fill, messagesNow, useT } from '../lib/i18n';
 import { useBuilder } from '../lib/store';
 import { SendButton, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
@@ -14,19 +15,16 @@ import { ProposalView } from './proposal';
  * builder's own `/api/cv` route. Nothing goes to an AI here.
  */
 async function readCvFile(file: File): Promise<{ text: string } | { error: string }> {
-  const paste = 'Paste the text instead.';
-  if (file.size > CV_FILE_MAX) return { error: `This file is over 10 MB. ${paste}` };
+  const t = messagesNow().ai;
+  if (file.size > CV_FILE_MAX) return { error: t.cvTooBig };
   try {
     if (/\.(txt|md)$/i.test(file.name)) return { text: await file.text() };
-    if (!/\.(pdf|docx)$/i.test(file.name))
-      return { error: `Pick a PDF, Word (.docx), .txt or .md file. Or ${paste.toLowerCase()}` };
+    if (!/\.(pdf|docx)$/i.test(file.name)) return { error: t.cvPick };
     const res = await fetch('/api/cv', { method: 'POST', body: file });
     const body = (await res.json()) as { text?: string; error?: string };
-    return typeof body.text === 'string'
-      ? { text: body.text }
-      : { error: body.error ?? `This file could not be read. ${paste}` };
+    return typeof body.text === 'string' ? { text: body.text } : { error: body.error ?? t.cvUnreadable };
   } catch {
-    return { error: `This file could not be read. ${paste}` };
+    return { error: t.cvUnreadable };
   }
 }
 
@@ -35,6 +33,7 @@ async function readCvFile(file: File): Promise<{ text: string } | { error: strin
  * in, part by part, and applies the parts kept on Accept (one Undo step).
  */
 export function CvImport() {
+  const t = useT().ai;
   const [snap] = useBuilder();
   const [text, setText] = useState('');
   const [reading, setReading] = useState(false);
@@ -73,9 +72,9 @@ export function CvImport() {
     setProposal(r.ok ? r.proposal : null);
   };
   return (
-    <FieldGroup legend="Fill from my CV">
+    <FieldGroup legend={t.fromCv}>
       <div className="pf-field">
-        <label htmlFor={fileId}>CV file</label>
+        <label htmlFor={fileId}>{t.cvFile}</label>
         <input
           id={fileId}
           type="file"
@@ -97,15 +96,13 @@ export function CvImport() {
           }}
         />
         <p id={`${fileId}-hint`} className="pf-field-hint" role="status">
-          {reading
-            ? 'Reading the file…'
-            : 'PDF, Word (.docx), .txt or .md, up to 10 MB. It is read on this computer; check and cut the text below before you send it.'}
+          {reading ? t.readingFile : t.cvFileHint}
         </p>
       </div>
       <TextField
-        label="CV text"
-        hint={`Plain text, up to ${CV_MAX.toLocaleString('en')} characters.`}
-        error={over > 0 ? `${over.toLocaleString('en')} characters too long.` : undefined}
+        label={t.cvText}
+        hint={fill(t.cvTextHint, { max: CV_MAX.toLocaleString('en') })}
+        error={over > 0 ? fill(over === 1 ? t.tooLongOne : t.tooLong, { over: over.toLocaleString('en') }) : undefined}
         multiline
         value={text}
         onChange={setText}
@@ -113,12 +110,12 @@ export function CvImport() {
       <SendButton
         busy={busy}
         disabled={!text.trim() || over > 0}
-        what="your CV text"
+        what={t.yourCv}
         onClick={send}
         onCancel={cancel}
         sendRef={sendButton}
       >
-        Read my CV
+        {t.readCv}
       </SendButton>
       {error && (
         <p className="pf-field-error" role="alert">
@@ -126,11 +123,11 @@ export function CvImport() {
         </p>
       )}
       {found && (proposal || error) && (
-        <FieldGroup legend="Parts to fill">
+        <FieldGroup legend={t.partsToFill}>
           {cvParts(found.fill).map((part) => (
             <CheckField
               key={part}
-              label={CV_PARTS[part]}
+              label={t.cvParts[part]}
               checked={found.parts.includes(part)}
               onChange={(on) => keep(part, on)}
             />
@@ -151,7 +148,7 @@ export function CvImport() {
         />
       )}
       <p className={applied ? 'pf-field-hint' : 'pf-visually-hidden'} role="status">
-        {applied ? 'Applied. Undo (Ctrl+Z) takes it back.' : ''}
+        {applied ? t.applied : ''}
       </p>
     </FieldGroup>
   );

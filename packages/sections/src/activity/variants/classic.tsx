@@ -11,7 +11,12 @@ export default function Classic({ content, ctx }: VariantProps<ActivityContent>)
       <h2 id={ctx.headingId} className="sr-only">
         {label}
       </h2>
-      <ActivityGraph days={makeActivity(content.seed, content.end)} label={label} source={content.source} />
+      <ActivityGraph
+        days={makeActivity(content.seed, content.end)}
+        label={label}
+        source={content.source}
+        t={ctx.strings.section}
+      />
     </Panel>
   );
 }

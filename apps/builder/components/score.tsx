@@ -6,7 +6,8 @@ import { proposalFrom, runSkill, type Proposal } from '../lib/ai/propose';
 import { skills } from '../lib/ai/skills';
 import { FILL_ALT_TEXT, missingAlt, pictureName, withAlt } from '../lib/ai/skills/fill-alt-text';
 import type { Ask } from '../lib/ai/types';
-import { CATEGORIES, combine, localScore, type Category, type Found } from '../lib/score';
+import { fill, messagesNow, useLang, useT } from '../lib/i18n';
+import { CATEGORIES, combine, localScore, type Found } from '../lib/score';
 import { stepFor } from '../lib/score/go';
 import { keepReview, keptReview, review } from '../lib/score/review';
 import { AiConnect, ConnectFirst, SendButton, useAiReady, useSend } from './ai-connect';
@@ -14,22 +15,19 @@ import { ProposalView } from './proposal';
 import type { SlotProps } from './slots/types';
 import './score.css';
 
-const CATEGORY_LABELS: Record<Category, string> = {
-  content: 'Content',
-  seo: 'SEO',
-  accessibility: 'Accessibility',
-  design: 'Design'
-};
-
 /** For a skill that does not use AI: it never asks. */
-const noAsk: Ask = async () => ({ ok: false, message: 'This fix does not use AI.' });
+const noAsk: Ask = async () => ({ ok: false, message: messagesNow().score.noAiFix });
 
 const fixable = (s: Found) => !!s.skill && skills.some((k) => k.id === s.skill);
 
 /** The Score step: the score, its categories, and what to do, each one a jump to its field and, where it can, a Fix. */
 export function Score({ config, go, openAiHelper }: SlotProps) {
+  const m = useT();
+  const t = m.score;
+  // The checks write their suggestions in the builder's language: a switch reruns them.
+  const lang = useLang();
   const id = useId();
-  const local = useMemo(() => localScore(config), [config]);
+  const local = useMemo(() => localScore(config), [config, lang]);
   // Bumped when a review arrives: the review itself is kept in `review.ts`, so it outlives this step.
   const [reviewed, setReviewed] = useState(0);
   const ai = useMemo(() => keptReview(config), [config, reviewed]);
@@ -56,51 +54,44 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
 
   return (
     <div className="pf-form pf-score">
-      <h2>Score</h2>
+      <h2>{t.title}</h2>
       <p className="pf-score-total" role="status" ref={total} tabIndex={-1}>
-        <span className="pf-score-number">{score.total}</span> of 100
+        <span className="pf-score-number">{score.total}</span>
+        {t.ofHundred}
       </p>
-      <p className="pf-field-hint">
-        {score.parts ? `Local checks ${score.parts.local}, AI review ${score.parts.ai}` : 'Local checks only'}
-      </p>
+      <p className="pf-field-hint">{score.parts ? fill(t.parts, score.parts) : t.localOnly}</p>
       <dl className="pf-score-categories">
         {CATEGORIES.map((c) => (
           <div key={c}>
-            <dt>{CATEGORY_LABELS[c]}</dt>
+            <dt>{t.categories[c]}</dt>
             <dd>
               {score.categories[c]}
-              <span className="pf-visually-hidden"> of 100</span>
+              <span className="pf-visually-hidden">{t.ofHundred}</span>
             </dd>
           </div>
         ))}
       </dl>
-      <h3>Review with AI</h3>
+      <h3>{t.review}</h3>
       {noAi ? (
         <ConnectFirst onOpen={openAiHelper} />
       ) : (
         <>
           <details>
-            <summary>Provider and key</summary>
+            <summary>{m.ai.providerAndKey}</summary>
             <AiConnect />
           </details>
-          <SendButton
-            busy={send.busy}
-            disabled={!!ai}
-            what="your whole portfolio (its text and settings, not the pictures)"
-            onClick={reviewNow}
-            onCancel={send.cancel}
-          >
-            Review with AI
+          <SendButton busy={send.busy} disabled={!!ai} what={t.whole} onClick={reviewNow} onCancel={send.cancel}>
+            {t.review}
           </SendButton>
         </>
       )}
-      {ai && <p className="pf-field-hint">The AI review is kept until your portfolio changes or the page reloads.</p>}
+      {ai && <p className="pf-field-hint">{t.kept}</p>}
       {send.error && !open && (
         <p className="pf-field-error" role="alert">
           {send.error}
         </p>
       )}
-      <h3>Suggestions</h3>
+      <h3>{t.suggestions}</h3>
       {score.suggestions.length ? (
         <ul className="pf-score-list">
           {score.suggestions.map((s, i) => (
@@ -128,7 +119,7 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
                       setFixing(open === s.id ? null : s.id);
                     }}
                   >
-                    Fix
+                    {t.fix}
                   </button>
                 )}
               </div>
@@ -151,7 +142,7 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
           ))}
         </ul>
       ) : (
-        <p>Your portfolio passes every local check.</p>
+        <p>{t.passes}</p>
       )}
     </div>
   );
@@ -172,6 +163,7 @@ function Fix({
   connect?: () => void;
   onDone: (accepted: boolean) => void;
 }) {
+  const t = useT().score;
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [error, setError] = useState('');
   const [texts, setTexts] = useState<Record<string, string>>({});
@@ -200,7 +192,7 @@ function Fix({
     <div className="pf-score-fix">
       {skillId === FILL_ALT_TEXT && !proposal && (
         <>
-          <p className="pf-field-hint">No AI can see your pictures here: say what each one shows.</p>
+          <p className="pf-field-hint">{t.noAiSees}</p>
           {pictures.map(({ asset, path, meta }) => (
             <div key={asset} className="pf-picture-meta">
               <img
@@ -210,8 +202,8 @@ function Fix({
                 height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
               />
               <TextField
-                label={`Alt text: ${pictureName(config, path)}`}
-                hint="Say what the picture shows. 300 letters at most."
+                label={fill(t.altFor, { name: pictureName(config, path) })}
+                hint={t.altHint}
                 maxLength={300}
                 value={texts[asset] ?? ''}
                 onChange={(alt) => setTexts((t) => ({ ...t, [asset]: alt }))}
@@ -230,7 +222,7 @@ function Fix({
                 else setError(r.message);
               }}
             >
-              Show the change
+              {t.showChange}
             </button>
           </div>
         </>
@@ -240,7 +232,7 @@ function Fix({
         <SendButton
           busy={send.busy}
           disabled={false}
-          what={skill.sends ?? 'this part of your portfolio'}
+          what={skill.sends ? (t.sends[skill.id] ?? skill.sends) : t.thisPart}
           onClick={async () => {
             setError('');
             const p = await send.run((ask, signal) => runSkill(skill, config, ask, signal));
@@ -248,7 +240,7 @@ function Fix({
           }}
           onCancel={send.cancel}
         >
-          {skill.label}
+          {t.skills[skill.id] ?? skill.label}
         </SendButton>
       )}
       {(error || send.error) && (

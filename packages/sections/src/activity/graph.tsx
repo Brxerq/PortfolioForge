@@ -9,6 +9,8 @@ import {
   ContributionGraphTotalCount,
   UiTooltip
 } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
+import { fill } from '../fill';
 import type { Day } from './data';
 
 const { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } = UiTooltip;
@@ -16,11 +18,13 @@ const { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } = UiTooltip;
 export function ActivityGraph({
   days,
   label,
-  source
+  source,
+  t
 }: {
   days: Day[];
   label: string;
   source?: { label: string; href?: string };
+  t: SectionStrings;
 }) {
   const first = days[0];
   // The newest day in the data: it gets the amber "now" edge.
@@ -36,10 +40,13 @@ export function ActivityGraph({
           blockSize={12}
           blockMargin={2}
           blockRadius={0}
-          aria-label={`${label} graph`}
+          aria-label={fill(t.graph, { label })}
+          labels={{ legend: { less: t.less, more: t.more } }}
         >
+          {/* Left to right on purpose, also in a right-to-left language: weeks run oldest to newest like a timeline
+              axis, and the month names stay where they start. The caption and legend under it follow the page. */}
           <ContributionGraphCalendar
-            className="px-4 [&_[data-slot=month-labels]]:text-muted-foreground"
+            className="px-4 [direction:ltr] [&_[data-slot=month-labels]]:text-muted-foreground"
             aria-hidden
             data-heat
           >
@@ -59,8 +66,10 @@ export function ActivityGraph({
                 />
                 <TooltipContent className="font-sans">
                   <p>
-                    {activity.count} contribution{activity.count > 1 ? 's' : null} on{' '}
-                    {format(parseISO(activity.date), 'd MMM yyyy')}
+                    {fill(activity.count > 1 ? t.contributions : t.contribution, {
+                      count: activity.count,
+                      date: format(parseISO(activity.date), 'd MMM yyyy')
+                    })}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -71,12 +80,15 @@ export function ActivityGraph({
             <ContributionGraphTotalCount>
               {({ totalCount }) => (
                 <figcaption className="text-pretty tabular-nums">
-                  {totalCount.toLocaleString('en-US')} contributions, {format(parseISO(first.date), 'd MMM yyyy')} –{' '}
-                  {format(parseISO(today.date), 'd MMM yyyy')}.
+                  {fill(t.contributionsTotal, {
+                    count: totalCount.toLocaleString('en-US'),
+                    from: format(parseISO(first.date), 'd MMM yyyy'),
+                    to: format(parseISO(today.date), 'd MMM yyyy')
+                  })}
                   {source ? (
                     <>
                       {' '}
-                      Source:{' '}
+                      {t.source}{' '}
                       {source.href ? (
                         <a
                           href={source.href}

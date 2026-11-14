@@ -1,3 +1,4 @@
+import { fill, messagesNow } from '../../i18n';
 import type { Check } from '../types';
 
 /** Under this many letters a bio says too little to read as one. */
@@ -13,7 +14,7 @@ export const bio: Check = {
       return [
         {
           id: 'bio-empty',
-          message: 'Add a short bio to your profile.',
+          message: messagesNow().score.bioEmpty,
           weight: 3,
           path: 'profile.bio'
         }
@@ -22,7 +23,7 @@ export const bio: Check = {
       return [
         {
           id: 'bio-short',
-          message: `Say a bit more in your bio: two or three sentences (${SHORT} letters or more).`,
+          message: fill(messagesNow().score.bioShort, { min: SHORT }),
           weight: 2,
           path: 'profile.bio',
           skill: 'rewrite-bio'

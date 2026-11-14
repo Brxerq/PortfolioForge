@@ -93,7 +93,7 @@ export default function Classic({ content, ctx }: VariantProps<AboutContent>) {
               {item.at ? (
                 <>
                   {' '}
-                  <span aria-label="at">@</span>
+                  <span aria-label={ctx.strings.section.at}>@</span>
                   <IntroItemLink className="ms-0.5" href={item.at.href}>
                     {item.at.label}
                   </IntroItemLink>
@@ -112,7 +112,7 @@ export default function Classic({ content, ctx }: VariantProps<AboutContent>) {
           </IntroItem>
         ) : null}
 
-        {content.showEmail && profile.email ? <EmailItem email={profile.email} /> : null}
+        {content.showEmail && profile.email ? <EmailItem email={profile.email} t={ctx.strings.section} /> : null}
 
         {content.showAvailability && profile.availability ? (
           <IntroItem>

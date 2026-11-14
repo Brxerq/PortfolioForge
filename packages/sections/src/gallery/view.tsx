@@ -1,6 +1,8 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 import { cn, Lightbox, Panel, PanelHeading, type LightboxOpen } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
+import { fill } from '../fill';
 import type { GalleryContent } from './schema';
 
 /** A picture already drawn twice: small for the list and large for the open view. */
@@ -21,12 +23,14 @@ export function GalleryView({
   id,
   title,
   layout,
-  entries
+  entries,
+  t
 }: {
   id: string;
   title: string;
   layout: GalleryContent['layout'];
   entries: Entry[];
+  t: SectionStrings;
 }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
 
@@ -40,7 +44,7 @@ export function GalleryView({
             <button
               type="button"
               className="block w-full overflow-hidden rounded-lg border border-line transition-opacity duration-150 hover:opacity-80"
-              aria-label={`Open picture ${index + 1} of ${entries.length}${item.caption ? `: ${item.caption}` : ''}`}
+              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
               aria-haspopup="dialog"
               onClick={(event) => setOpen({ index, from: event.currentTarget })}
             >

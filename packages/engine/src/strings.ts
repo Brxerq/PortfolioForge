@@ -1,5 +1,5 @@
 import type { SectionKind } from '@portfolioforge/schema';
-import { SHELL_EN } from '@portfolioforge/themes';
+import { GAME_EN, SECTION_EN, SHELL_EN } from '@portfolioforge/themes';
 import { ar } from './strings/ar';
 import { de } from './strings/de';
 import { es } from './strings/es';
@@ -38,7 +38,11 @@ const en = {
     gallery: 'Gallery'
   } as Partial<Record<SectionKind, string>>,
   /** What the theme's shell draws: nav, switches, command menu, dock. */
-  shell: SHELL_EN
+  shell: SHELL_EN,
+  /** What the sections draw besides the content: screen reader names, small labels. */
+  section: SECTION_EN,
+  /** The hero games' text. */
+  game: GAME_EN
 };
 
 export type Strings = typeof en;

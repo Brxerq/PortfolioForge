@@ -29,7 +29,7 @@ export default function Classic({ content, ctx }: VariantProps<WritingContent>) 
                       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
                       {post.title}
-                      {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                      {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                     </a>
                   </h3>
                   <p className="font-mono text-xs text-muted-foreground tabular-nums">

@@ -2,9 +2,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { GAME_IDS } from '@portfolioforge/schema';
-import { contrast, themes } from '@portfolioforge/themes';
+import { contrast, GAME_EN as t, themes } from '@portfolioforge/themes';
 import { HeroGame, HeroGames } from './frame';
-import { GAMES, heroGames } from './registry';
+import { GAMES, gameText, heroGames } from './registry';
 import { play, TUNES } from './sound';
 
 describe('hero games', () => {
@@ -18,27 +18,27 @@ describe('hero games', () => {
   });
 
   it.each([...GAME_IDS])('%s: the page draws a still frame with a name and instructions, and no game yet', (id) => {
-    const html = renderToStaticMarkup(createElement(HeroGame, { id, name: 'Hassaan' }));
+    const html = renderToStaticMarkup(createElement(HeroGame, { id, name: 'Hassaan', t }));
     expect(html).toContain('role="group"');
-    expect(html).toContain(GAMES[id].label);
+    expect(html).toContain(gameText(t, id).label);
     // The person's name is on the scoreboard.
     expect(html).toContain('<span class="pf-game-name">Hassaan</span>');
     expect(html).toContain('pf-game-poster');
     expect(html).not.toContain('<canvas');
     // The server does not know the motion setting: the help shows, and a game that moves has no Play yet.
-    expect(html).toContain(GAMES[id].help);
+    expect(html).toContain(gameText(t, id).help);
     expect(html).not.toContain('Motion is off');
     expect(html.includes('>Play<')).toBe(!GAMES[id].realtime);
   });
   it('has a Sound switch, on by default, and plays nothing where the browser has no audio', () => {
-    const html = renderToStaticMarkup(createElement(HeroGame, { id: 'pairs', name: 'Hassaan' }));
+    const html = renderToStaticMarkup(createElement(HeroGame, { id: 'pairs', name: 'Hassaan', t }));
     expect(html).toMatch(/aria-pressed="true"[^>]*>Sound</);
     expect(() => play('point')).not.toThrow();
     for (const notes of Object.values(TUNES)) for (const hz of notes) expect(hz).toBeGreaterThan(0);
   });
 
   it.each([...GAME_IDS])('%s: has key caps, a touch hint and the texts of the bar', (id) => {
-    const g = GAMES[id];
+    const g = gameText(t, id);
     expect(g.keys.length).toBeGreaterThan(0);
     for (const k of g.keys) {
       expect(k.caps.length).toBeGreaterThan(0);
@@ -47,7 +47,7 @@ describe('hero games', () => {
     expect(g.touch).not.toBe('');
     expect(g.venue).not.toBe('');
     expect(g.rules).not.toBe('');
-    const html = renderToStaticMarkup(createElement(HeroGame, { id, name: 'Hassaan' }));
+    const html = renderToStaticMarkup(createElement(HeroGame, { id, name: 'Hassaan', t }));
     for (const k of g.keys) for (const c of k.caps) expect(html).toContain(`<kbd>${c}</kbd>`);
     expect(html).toContain(g.touch.replace(/'/g, '&#x27;'));
     // The scoreboard shows before Play: three cells.
@@ -77,12 +77,12 @@ describe('hero games', () => {
 
   it('draws one pressed tab per game, and no tabs for one game', () => {
     const tabs = renderToStaticMarkup(
-      createElement(HeroGames, { ids: ['football', 'volleyball', 'cricket'], first: 'volleyball', name: 'Hassaan' })
+      createElement(HeroGames, { ids: ['football', 'volleyball', 'cricket'], first: 'volleyball', name: 'Hassaan', t })
     );
     expect(tabs.match(/class="pf-game-tab"/g)).toHaveLength(3);
     expect(tabs).toMatch(/aria-pressed="true">Volleyball</);
     expect(tabs.match(/aria-pressed="false"/g)?.length).toBeGreaterThanOrEqual(2);
-    const one = renderToStaticMarkup(createElement(HeroGames, { ids: ['pairs'], first: 'pairs', name: 'Hassaan' }));
+    const one = renderToStaticMarkup(createElement(HeroGames, { ids: ['pairs'], first: 'pairs', name: 'Hassaan', t }));
     expect(one).not.toContain('pf-game-tab');
   });
 

@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react';
 import type { GameId } from '@portfolioforge/schema';
+import type { GameStrings } from '@portfolioforge/themes';
+import { fill } from '../../fill';
 import { MATCH as CRICKET } from './cricket/config';
 import { MATCH as FOOTBALL, OPPONENT_NAME } from './football/config';
 import { MATCH as VOLLEYBALL } from './volleyball/config';
@@ -16,25 +18,19 @@ export type GameProps = {
   label: string;
   /** The person's name (profile.name). It can change while the game runs: draw the latest value. */
   name: string;
+  /** The game text in the site's language (site strings `game`). */
+  t: GameStrings;
 };
 
 /** The scoreboard over the field: [name, score] [middle] [other score, other side]. */
 export type BoardText = { score?: string; middle: string; otherScore?: string; other?: string };
 
 export type GameEntry = {
-  label: string;
-  /** The name on its tab, when the hero shows 2 or more games. */
-  tab: string;
-  /** How to play: keys and touch, in words. Read out by screen readers. */
-  help: string;
-  /** The keys as key caps in the bar under the field, on a mouse or trackpad. */
-  keys: { caps: string[]; label: string }[];
-  /** One short line in the bar instead of the key caps, on a touch screen. */
-  touch: string;
-  /** The left of the bar: the place and the mode, for example "Pixel Arena / 1v1". Hidden on a narrow game. */
-  venue: string;
-  /** The right of the bar: the fixed rules of a match, for example "Normal · 1:00". */
-  rules: string;
+  /**
+   * The keys as key caps in the bar under the field, on a mouse or trackpad: one list per name in the game's
+   * `keys` text (site strings `game.games.<id>`).
+   */
+  keys: string[][];
   /** Moves by itself in real time. Such a game stays still with reduced motion or look.motion "none". */
   realtime: boolean;
   /** For the score: "Score" counts up; "Moves" counts down to a best (fewer is better). */
@@ -43,7 +39,9 @@ export type GameEntry = {
    * The game draws its own scoreboard while it plays (two sides, a clock); this is the board before Play.
    * Without it the frame draws the board: the name and the score.
    */
-  board?: BoardText;
+  board?: (t: GameStrings) => BoardText;
+  /** The values for the marks in the game's `venue` and `rules` text, for example `{time}`. */
+  marks?: Record<string, string | number>;
   /** Plays on a field half as tall as it is wide (2:1) instead of the wide strip, like a pitch popped out. */
   tall?: boolean;
   load: () => Promise<{ default: ComponentType<GameProps> }>;
@@ -53,82 +51,78 @@ export type GameEntry = {
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
- * The hero games (hero content `game`). Each module is loaded only when the visitor presses Play.
+ * The hero games (hero content `game`). Each module is loaded only when the visitor presses Play. Their text
+ * (name, tab, how to play, the bar) is in the site strings, `game.games.<id>`, in each language.
  * Every id in GAME_IDS (packages/schema) has one entry; `games.test.ts` checks it.
  */
 export const GAMES: Record<GameId, GameEntry> = {
   pairs: {
-    label: 'Pixel pairs',
-    tab: 'Pairs',
-    help: 'Turn two tiles with Enter, Space or a tap. Find all eight pairs in as few moves as you can.',
-    keys: [
-      { caps: ['Tab'], label: 'Next tile' },
-      { caps: ['Enter', 'Space'], label: 'Turn' }
-    ],
-    touch: 'Tap two tiles to turn them',
-    venue: 'Memory / Solo',
-    rules: '8 pairs',
+    keys: [['Tab'], ['Enter', 'Space']],
     realtime: false,
     score: 'Moves',
     load: () => import('./pairs')
   },
   football: {
-    label: 'Pixel football',
-    tab: 'Football',
-    help: 'Run with the arrow keys or A and D, jump with Up or W, kick with Space, chip with Down or S. On a phone, use the buttons. Score more goals than the computer before the clock runs out.',
-    keys: [
-      { caps: ['A', 'D'], label: 'Move' },
-      { caps: ['W'], label: 'Jump' },
-      { caps: ['Space'], label: 'Kick' },
-      { caps: ['S'], label: 'Chip' }
-    ],
-    touch: 'Hold ◀ ▶ to run, tap Jump, Chip or Kick',
-    venue: 'Pixel Arena / 1v1',
-    rules: `Normal · ${clock(FOOTBALL.duration)}`,
+    keys: [['A', 'D'], ['W'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
-    board: { score: '0', middle: clock(FOOTBALL.duration), otherScore: '0', other: OPPONENT_NAME },
+    board: () => ({ score: '0', middle: clock(FOOTBALL.duration), otherScore: '0', other: OPPONENT_NAME }),
+    marks: { time: clock(FOOTBALL.duration) },
     tall: true,
     load: () => import('./football/game')
   },
   volleyball: {
-    label: 'Beach volleyball',
-    tab: 'Volleyball',
-    help: 'Run with the arrow keys or A and D, jump with Up or W, hit with Space (in a jump near the net it is a spike), set with Down or S, and dive with Down or S while running. On a phone, use the buttons. The first to 7 points wins.',
-    keys: [
-      { caps: ['A', 'D'], label: 'Move' },
-      { caps: ['W'], label: 'Jump' },
-      { caps: ['Space'], label: 'Hit' },
-      { caps: ['S'], label: 'Set' }
-    ],
-    touch: 'Hold ◀ ▶ to run, tap Jump, Dive, Set or Hit',
-    venue: 'Pixel Beach / 1v1',
-    rules: `First to ${VOLLEYBALL.target}`,
+    keys: [['A', 'D'], ['W'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
-    board: { score: '0', middle: `First to ${VOLLEYBALL.target}`, otherScore: '0', other: OPPONENT_NAME },
+    board: (t) => ({
+      score: '0',
+      middle: fill(t.firstTo, { n: VOLLEYBALL.target }),
+      otherScore: '0',
+      other: OPPONENT_NAME
+    }),
+    marks: { n: VOLLEYBALL.target },
     tall: true,
     load: () => import('./volleyball/game')
   },
   cricket: {
-    label: 'Pixel cricket',
-    tab: 'Cricket',
-    help: 'Aim with A, W and D or the arrow keys (two together aim between), swing with Space as the ball reaches you, and hold S, Shift or Down while you swing to loft it. On a phone, use the buttons. Score the target before you lose 3 wickets or run out of balls.',
-    keys: [
-      { caps: ['A', 'W', 'D'], label: 'Aim' },
-      { caps: ['Space'], label: 'Swing' },
-      { caps: ['S'], label: 'Loft' }
-    ],
-    touch: 'Tap ◀ ▶ to aim, tap Swing or Loft',
-    venue: `${OPPONENT_NAME} bowls / ${CRICKET.overs} overs`,
-    rules: `${CRICKET.wickets} wickets`,
+    keys: [['A', 'W', 'D'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
-    board: { score: '0/0', middle: `${CRICKET.overs * CRICKET.perOver} balls`, other: OPPONENT_NAME },
+    board: (t) => ({
+      score: '0/0',
+      middle: fill(t.balls, { n: CRICKET.overs * CRICKET.perOver }),
+      other: OPPONENT_NAME
+    }),
+    marks: { opponent: OPPONENT_NAME, overs: CRICKET.overs, wickets: CRICKET.wickets },
     tall: true,
     load: () => import('./cricket/game')
   }
 };
+
+/** A game's text in the site's language, with its marks filled in. */
+export function gameText(t: GameStrings, id: GameId) {
+  const game = GAMES[id];
+  const own = t.games[id];
+  const marks = game.marks ?? {};
+  return {
+    label: own.label,
+    /** The name on its tab, when the hero shows 2 or more games. */
+    tab: own.tab,
+    /** How to play: keys and touch, in words. Read out by screen readers. */
+    help: own.help,
+    keys: game.keys.map((caps, i) => ({ caps, label: own.keys[i] ?? '' })),
+    /** One short line in the bar instead of the key caps, on a touch screen. */
+    touch: own.touch,
+    /** The left of the bar: the place and the mode, for example "Pixel Arena / 1v1". Hidden on a narrow game. */
+    venue: fill(own.venue, marks),
+    /** The right of the bar: the fixed rules of a match, for example "Normal · 1:00". */
+    rules: fill(own.rules, marks),
+    /** The word before the score. */
+    score: game.score === 'Moves' ? t.moves : t.score,
+    board: game.board?.(t)
+  };
+}
 
 /**
  * The games a hero shows: `games` when it has any (2 or more show as tabs), else `game` alone. The first one shown

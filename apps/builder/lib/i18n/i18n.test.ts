@@ -25,6 +25,20 @@ describe('builder messages', () => {
       expect(Object.values(m.labels).every((v) => typeof v === 'string' && v.length > 0)).toBe(true);
   });
 
+  it('keeps the visible text of a button inside its accessible name (label in name), in every language', () => {
+    for (const [lang, m] of Object.entries(MESSAGES))
+      for (const [name, shown] of [
+        [m.form.moveUp, m.form.up],
+        [m.form.moveDown, m.form.down],
+        [m.form.remove, m.form.removeButton],
+        [m.design.downloadSvgOf, m.design.downloadSvg]
+      ] as const)
+        expect([lang, fill(name, { name: 'x' }).toLowerCase()]).toEqual([
+          lang,
+          expect.stringContaining(shown.toLowerCase())
+        ]);
+  });
+
   it('picks the saved language, else the browser one if shipped, else English', () => {
     expect(pickLang('ar', ['es-ES'])).toBe('ar');
     expect(pickLang('xx', ['es-MX', 'en'])).toBe('es');

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Board } from '../board';
+import { fill } from '../../../fill';
 import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
 import { ART } from './art';
@@ -28,14 +29,14 @@ type Images = Record<keyof typeof ART, HTMLImageElement>;
  * Beach volleyball, one on one against the computer. A ball that lands on your side is a point for the other
  * player; the first to the target wins. Drawn at 240 by 120 pixels and scaled up. The score is the person's points.
  */
-export default function Volleyball({ running, onScore, onOver, label, name }: GameProps) {
+export default function Volleyball({ running, onScore, onOver, label, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const s = useRef(newMatch());
   const input = useRef({ held: new Set<Action>(), jump: false, dive: false, hit: 0, set: false });
   const [board, setBoard] = useState({ score: 0, cpu: 0 });
   const [said, setSaid] = useState('');
-  const latest = useRef({ onScore, onOver, name });
-  latest.current = { onScore, onOver, name };
+  const latest = useRef({ onScore, onOver, name, t });
+  latest.current = { onScore, onOver, name, t };
 
   useEffect(() => {
     const cv = canvas.current!;
@@ -101,13 +102,15 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
       if (g.score !== before.score || g.cpu !== before.cpu) {
         setBoard({ score: g.score, cpu: g.cpu });
         latest.current.onScore(g.score);
-        setSaid(`Point. ${latest.current.name} ${g.score}, ${OPPONENT_NAME} ${g.cpu}.`);
+        setSaid(
+          fill(latest.current.t.point, { name: latest.current.name, score: g.score, other: OPPONENT_NAME, cpu: g.cpu })
+        );
       }
       if (g.over) {
         const won = g.score > g.cpu;
         const winner = won ? latest.current.name : OPPONENT_NAME;
-        setSaid(`Match over. ${winner} wins, ${g.score} to ${g.cpu}.`);
-        latest.current.onOver(`${winner} wins ${g.score}–${g.cpu}`);
+        setSaid(fill(latest.current.t.matchOver, { winner, score: g.score, cpu: g.cpu }));
+        latest.current.onOver(fill(latest.current.t.wins, { winner, score: g.score, cpu: g.cpu }));
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -177,31 +180,32 @@ export default function Volleyball({ running, onScore, onOver, label, name }: Ga
       <Board
         name={name}
         score={String(board.score)}
-        middle={`First to ${MATCH.target}`}
+        middle={fill(t.firstTo, { n: MATCH.target })}
         otherScore={String(board.cpu)}
         other={OPPONENT_NAME}
+        timeLeft={t.timeLeft}
       />
       <div className="pf-game-pad">
         <span>
-          <button type="button" className="pf-button" aria-label="Run left" disabled={!running} {...hold('left')}>
+          <button type="button" className="pf-button" aria-label={t.runLeft} disabled={!running} {...hold('left')}>
             ◀
           </button>
-          <button type="button" className="pf-button" aria-label="Run right" disabled={!running} {...hold('right')}>
+          <button type="button" className="pf-button" aria-label={t.runRight} disabled={!running} {...hold('right')}>
             ▶
           </button>
         </span>
         <span>
           <button type="button" className="pf-button" disabled={!running} {...tap('jump')}>
-            Jump
+            {t.jump}
           </button>
           <button type="button" className="pf-button" disabled={!running} {...tap('dive')}>
-            Dive
+            {t.dive}
           </button>
           <button type="button" className="pf-button" disabled={!running} {...tap('set')}>
-            Set
+            {t.set}
           </button>
           <button type="button" className="pf-button" disabled={!running} {...tap('hit')}>
-            Hit
+            {t.hit}
           </button>
         </span>
       </div>

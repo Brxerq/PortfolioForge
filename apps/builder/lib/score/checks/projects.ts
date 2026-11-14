@@ -1,3 +1,4 @@
+import { fill, messagesNow } from '../../i18n';
 import type { Check, Suggestion } from '../types';
 import { blank, record, visibleSections } from '../walk';
 
@@ -15,12 +16,12 @@ export const projects: Check = {
           const item = record(raw);
           if (!item) return [];
           const at = `sections[${i}].content.items[${j}]`;
-          const name = blank(item.title) ? `Project ${j + 1}` : String(item.title);
+          const name = blank(item.title) ? fill(messagesNow().score.project, { n: j + 1 }) : String(item.title);
           const out: Suggestion[] = [];
           if (blank(item.description))
             out.push({
               id: `project-description:${s.id}:${j}`,
-              message: `Say what "${name}" is and what you did.`,
+              message: fill(messagesNow().score.projectDescription, { name }),
               weight: 2,
               path: `${at}.description`,
               skill: 'tighten-projects'
@@ -28,7 +29,7 @@ export const projects: Check = {
           if (blank(item.link))
             out.push({
               id: `project-link:${s.id}:${j}`,
-              message: `Add a link to "${name}".`,
+              message: fill(messagesNow().score.projectLink, { name }),
               weight: 1,
               path: `${at}.link`
             });

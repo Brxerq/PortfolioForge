@@ -11,6 +11,7 @@ import {
   useSeconds
 } from '../lib/ai/client';
 import type { Proposal, Proposed } from '../lib/ai/propose';
+import { fill, messagesNow, useT } from '../lib/i18n';
 import type { Ask } from '../lib/ai/types';
 import type { PublicProvider, PublicSettings } from '../lib/settings';
 import './ai-connect.css';
@@ -34,6 +35,7 @@ function providerName(settings: PublicSettings) {
  * into the settings file or deleted. Shown at the top of the builder, so it is seen without opening the AI helper.
  */
 export function OldKey() {
+  const t = useT().ai;
   const { settings } = useAiSettings();
   const [old, setOld] = useState<ReturnType<typeof oldStoredKey>>(null);
   const [error, setError] = useState('');
@@ -45,10 +47,9 @@ export function OldKey() {
     setOld(null);
   };
   return (
-    <div className="pf-ai-old-key" role="group" aria-label="API key from an older version">
+    <div className="pf-ai-old-key" role="group" aria-label={t.oldKeyGroup}>
       <p>
-        This browser holds an API key from an older version{known ? ` (${known.label})` : ''}. Keys are now kept in{' '}
-        <code>{FILE}</code> on this computer, not in the browser.
+        {fill(t.oldKey, { provider: known ? ` (${known.label})` : '' })} <code>{FILE}</code> {t.oldKeyWhere}
       </p>
       <div className="pf-actions">
         {known && (
@@ -62,11 +63,11 @@ export function OldKey() {
               else done();
             }}
           >
-            Move the key
+            {t.moveKey}
           </button>
         )}
         <button type="button" className="pf-button" onClick={done}>
-          Delete it from this browser
+          {t.deleteKey}
         </button>
       </div>
       {error && (
@@ -100,6 +101,7 @@ const isConnected = (p: PublicProvider) =>
  * Says which one is connected, with Connect or Save and Disconnect, and the model to use.
  */
 export function AiConnect() {
+  const t = useT().ai;
   const id = useId();
   const { settings, error } = useAiSettings();
   const [baseUrl, setBaseUrl] = useState<string | null>(null);
@@ -113,7 +115,7 @@ export function AiConnect() {
         {error}
       </p>
     ) : (
-      <p className="pf-field-hint">Reading the settings…</p>
+      <p className="pf-field-hint">{t.readingSettings}</p>
     );
   const { current, name } = providerName(settings);
   const { label } = current;
@@ -145,7 +147,7 @@ export function AiConnect() {
     <div className="pf-ai-settings">
       <div className="pf-field">
         <span id={`${id}-with`} className="pf-ai-label">
-          Connect with
+          {t.connectWith}
         </span>
         <div className="pf-ai-choices" role="group" aria-labelledby={`${id}-with`}>
           {programs.map((p) => (
@@ -161,7 +163,7 @@ export function AiConnect() {
               {p.id === 'codex' && (
                 <>
                   {' '}
-                  <span className="pf-ai-tag">Experimental</span>
+                  <span className="pf-ai-tag">{t.experimental}</span>
                 </>
               )}
             </button>
@@ -174,26 +176,22 @@ export function AiConnect() {
               aria-disabled={busy}
               onClick={() => choose(current.kind === 'key' ? current.id : (apis.find((p) => p.hasKey) ?? apis[0]!).id)}
             >
-              API key
+              {t.apiKey}
             </button>
           )}
         </div>
       </div>
       <p ref={stateLine} className="pf-ai-state" tabIndex={-1} data-connected={connected ? '' : undefined}>
-        {connected ? `Connected: ${name}` : `Not connected: ${name}`}
+        {fill(connected ? t.connected : t.notConnected, { name })}
       </p>
       {current.kind === 'cli' && current.canConnect && (
         <p className="pf-field-hint">
-          Uses the {label} program on this computer, with its own sign-in, in a new empty folder. Connect checks only
-          that {label} is signed in: it cannot tell a subscription from an API key set up in {label}.{' '}
-          {current.id === 'codex'
-            ? 'Codex runs in its read-only sandbox, so it cannot change files. Its shell tool and add-ons are turned off.'
-            : `${label} runs with every tool turned off.`}
+          {fill(t.program, { label })} {current.id === 'codex' ? t.codexSandbox : fill(t.toolsOff, { label })}
         </p>
       )}
       {current.kind === 'key' && apis.length > 1 && (
         <div className="pf-field">
-          <label htmlFor={`${id}-provider`}>Provider</label>
+          <label htmlFor={`${id}-provider`}>{t.provider}</label>
           <select
             id={`${id}-provider`}
             className="pf-select"
@@ -213,7 +211,7 @@ export function AiConnect() {
         <>
           {!!current.presets?.length && (
             <div className="pf-field">
-              <label htmlFor={`${id}-preset`}>Host</label>
+              <label htmlFor={`${id}-preset`}>{t.host}</label>
               <select
                 id={`${id}-preset`}
                 className="pf-select"
@@ -221,7 +219,7 @@ export function AiConnect() {
                 disabled={busy}
                 onChange={(e) => setBaseUrl(e.target.value)}
               >
-                <option value="">Other (type the base URL)</option>
+                <option value="">{t.otherHost}</option>
                 {current.presets.map((p) => (
                   <option key={p.baseUrl} value={p.baseUrl}>
                     {p.label}
@@ -231,8 +229,8 @@ export function AiConnect() {
             </div>
           )}
           <TextField
-            label="Base URL"
-            hint="An https:// address, or http://localhost or http://127.0.0.1 for a model on this computer. Requests and your key go to this host only."
+            label={t.baseUrl}
+            hint={t.baseUrlHint}
             value={baseUrl ?? current.baseUrl}
             maxLength={300}
             onChange={setBaseUrl}
@@ -241,7 +239,7 @@ export function AiConnect() {
       )}
       {current.fields.includes('key') && (
         <div className="pf-field">
-          <label htmlFor={`${id}-key`}>API key</label>
+          <label htmlFor={`${id}-key`}>{t.apiKey}</label>
           <input
             id={`${id}-key`}
             type="password"
@@ -253,9 +251,9 @@ export function AiConnect() {
           />
           <p id={`${id}-key-hint`} className="pf-field-hint">
             {current.hasKey
-              ? `A key${current.keyLast4 ? ` ending in ${current.keyLast4}` : ''} is saved. Type a new one to replace it.`
-              : `Your own ${label} API key${current.fields.includes('baseUrl') ? ' (none for a model on this computer)' : ''}.`}{' '}
-            Save writes it to {FILE} on this computer. It is never in your portfolio, the site or this browser.
+              ? fill(t.keySaved, { ending: current.keyLast4 ? fill(t.endingIn, { last4: current.keyLast4 }) : '' })
+              : fill(t.ownKey, { label, local: current.fields.includes('baseUrl') ? t.noKeyLocal : '' })}{' '}
+            {fill(t.keyWhere, { file: FILE })}
           </p>
         </div>
       )}
@@ -266,10 +264,10 @@ export function AiConnect() {
             className="pf-button"
             aria-disabled={!dirty || busy}
             onClick={() =>
-              dirty && save({ provider: current.id, baseUrl: baseUrl ?? undefined, key: key || undefined }, 'Saved.')
+              dirty && save({ provider: current.id, baseUrl: baseUrl ?? undefined, key: key || undefined }, t.saved)
             }
           >
-            Save
+            {t.save}
           </button>
         )}
         {current.canConnect && !connected && (
@@ -280,11 +278,11 @@ export function AiConnect() {
             aria-disabled={busy}
             onClick={async () => {
               // The Connect button goes away; focus moves to the line that says it is connected.
-              if (await save({ provider: current.id, connect: true }, `${label} is connected.`))
+              if (await save({ provider: current.id, connect: true }, fill(t.isConnected, { label })))
                 stateLine.current?.focus();
             }}
           >
-            {busy ? 'Checking…' : 'Connect'}
+            {busy ? t.checking : t.connect}
           </button>
         )}
         {(current.kind === 'key' ? current.hasKey : current.canConnect && connected) && (
@@ -297,13 +295,13 @@ export function AiConnect() {
               if (
                 await save(
                   { provider: current.id, disconnect: true },
-                  current.kind === 'key' ? 'The key is removed.' : `${label} is disconnected.`
+                  current.kind === 'key' ? t.keyRemoved : fill(t.isDisconnected, { label })
                 )
               )
                 stateLine.current?.focus();
             }}
           >
-            Disconnect
+            {t.disconnect}
           </button>
         )}
       </div>
@@ -316,7 +314,7 @@ export function AiConnect() {
           {note?.text}
         </p>
       )}
-      <ModelPick key={current.id} provider={current} onSaved={() => setNote({ ok: true, text: 'Model saved.' })} />
+      <ModelPick key={current.id} provider={current} onSaved={() => setNote({ ok: true, text: t.modelSaved })} />
     </div>
   );
 }
@@ -326,6 +324,7 @@ export function AiConnect() {
  * be had. With none picked, a program uses its own default.
  */
 function ModelPick({ provider, onSaved }: { provider: PublicProvider; onSaved: () => void }) {
+  const t = useT().ai;
   const id = useId();
   const [list, setList] = useState<Awaited<ReturnType<typeof listModels>> | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
@@ -346,20 +345,21 @@ function ModelPick({ provider, onSaved }: { provider: PublicProvider; onSaved: (
     // An API needs a model: with none picked yet, the first in its list.
     if (r.ok && !provider.model && provider.kind === 'key' && r.models[0]) await pick(r.models[0]);
   };
-  const shown = provider.model || (provider.kind === 'cli' ? `${provider.label}'s own default` : 'none picked');
+  const ownDefault = fill(t.ownDefault, { label: provider.label });
+  const shown = provider.model || (provider.kind === 'cli' ? ownDefault : t.nonePicked);
   return (
     <div className="pf-ai-model">
       {list?.ok ? (
         <div className="pf-field">
-          <label htmlFor={`${id}-model`}>Model</label>
+          <label htmlFor={`${id}-model`}>{t.model}</label>
           <select
             id={`${id}-model`}
             className="pf-select"
             value={provider.model}
             onChange={(e) => void pick(e.target.value)}
           >
-            {provider.kind === 'cli' && <option value="">{provider.label}&apos;s own default</option>}
-            {!provider.model && provider.kind === 'key' && <option value="">Pick a model</option>}
+            {provider.kind === 'cli' && <option value="">{ownDefault}</option>}
+            {!provider.model && provider.kind === 'key' && <option value="">{t.pickModel}</option>}
             {provider.model && !list.models.includes(provider.model) && (
               <option value={provider.model}>{provider.model}</option>
             )}
@@ -371,24 +371,24 @@ function ModelPick({ provider, onSaved }: { provider: PublicProvider; onSaved: (
           </select>
         </div>
       ) : (
-        <p className="pf-ai-label">Model: {shown}</p>
+        <p className="pf-ai-label">{fill(t.modelShown, { model: shown })}</p>
       )}
       <div className="pf-actions">
         <button type="button" className="pf-button" disabled={busy} onClick={fetchList}>
-          {busy ? 'Listing…' : list ? 'Refresh' : 'List models'}
+          {busy ? t.listing : list ? t.refresh : t.listModels}
         </button>
       </div>
       {list && !list.ok && (
         <p className="pf-field-error" role="alert">
-          The model list could not be read. {list.message}
+          {fill(t.listFailed, { message: list.message })}
         </p>
       )}
       {/* A program's list holds aliases only, so it may always take a typed id. */}
       {((list && !list.ok) || provider.kind === 'cli') && (
         <>
           <TextField
-            label="Model id"
-            hint={`A model id ${provider.label} takes, as its own docs name it.`}
+            label={t.modelId}
+            hint={fill(t.modelIdHint, { label: provider.label })}
             value={typed ?? provider.model}
             maxLength={120}
             onChange={setTyped}
@@ -400,7 +400,7 @@ function ModelPick({ provider, onSaved }: { provider: PublicProvider; onSaved: (
               disabled={typed === null || typed === provider.model}
               onClick={() => void pick(typed ?? '')}
             >
-              Use this model
+              {t.useModel}
             </button>
           </div>
         </>
@@ -422,14 +422,15 @@ export function useAiReady() {
 
 /** In place of a send button when no AI is connected: Connect is in the AI helper step, so this goes there. */
 export function ConnectFirst({ onOpen }: { onOpen: () => void }) {
+  const t = useT().ai;
   return (
     <>
       <div className="pf-actions">
         <button type="button" className="pf-button" onClick={onOpen}>
-          Connect an AI
+          {t.connectAi}
         </button>
       </div>
-      <p className="pf-field-hint">No AI is connected. This opens the AI helper step.</p>
+      <p className="pf-field-hint">{t.noAi}</p>
     </>
   );
 }
@@ -461,7 +462,7 @@ export function useSend() {
       r = await work(askServer(settings), control.signal);
     } catch (e) {
       // A throw must not leave the request marked as running: every later send would be refused.
-      r = { ok: false, message: e instanceof Error ? e.message : 'The request failed.' };
+      r = { ok: false, message: e instanceof Error ? e.message : messagesNow().ai.requestFailed };
     } finally {
       running.current = null;
       setBusy(false);
@@ -501,12 +502,13 @@ export function SendButton({
   sendRef?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
 }) {
+  const t = useT().ai;
   const { settings, error } = useAiSettings();
   const own = useRef<HTMLButtonElement>(null);
   const button = sendRef ?? own;
   // Shown beside the button, not in the status line, which would read it out every second.
   const seconds = useSeconds(busy, note);
-  if (!settings) return <p className="pf-field-hint">{error || 'Reading the settings…'}</p>;
+  if (!settings) return <p className="pf-field-hint">{error || t.readingSettings}</p>;
   const { current, name } = providerName(settings);
   const off = busy || disabled || !current.ready;
   return (
@@ -520,7 +522,7 @@ export function SendButton({
           aria-disabled={off}
           onClick={() => !off && onClick()}
         >
-          {busy ? `Waiting for ${current.label}…` : children}
+          {busy ? fill(t.waiting, { label: current.label }) : children}
         </button>
         {busy && (
           <button
@@ -532,18 +534,22 @@ export function SendButton({
               button.current?.focus();
             }}
           >
-            Cancel
+            {t.cancel}
           </button>
         )}
-        {busy && <span className="pf-field-hint">{note ? `${note} ${seconds} s` : `${seconds} s`}</span>}
+        {busy && (
+          <span className="pf-field-hint">
+            {note ? `${note} ${fill(t.seconds, { n: seconds })}` : fill(t.seconds, { n: seconds })}
+          </span>
+        )}
       </div>
       <p className="pf-visually-hidden" role="status">
-        {busy ? `Waiting for ${current.label}…` : ''}
+        {busy ? fill(t.waiting, { label: current.label }) : ''}
       </p>
       <p className="pf-field-hint">
         {current.ready
-          ? `This sends ${what} to ${name}${also ? `, with ${also}` : ''}. Nothing is sent until you press the button.`
-          : (current.message ?? 'Add your API key first.')}
+          ? fill(t.sends, { what, name, also: also ? fill(t.sendsWith, { also }) : '' })
+          : (current.message ?? t.addKey)}
       </p>
     </>
   );

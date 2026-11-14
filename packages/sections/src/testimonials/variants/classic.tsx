@@ -4,6 +4,11 @@ import { TestimonialsView } from '../view';
 
 export default function Classic({ content, ctx }: VariantProps<TestimonialsContent>) {
   return (
-    <TestimonialsView id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? 'Testimonials'} {...content} />
+    <TestimonialsView
+      id={ctx.headingId.replace(/-title$/, '')}
+      title={ctx.title ?? 'Testimonials'}
+      t={ctx.strings.section}
+      {...content}
+    />
   );
 }
