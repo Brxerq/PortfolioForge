@@ -238,6 +238,9 @@ importers:
       '@portfolioforge/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@portfolioforge/export':
+        specifier: workspace:*
+        version: link:../../packages/export
       '@portfolioforge/schema':
         specifier: workspace:*
         version: link:../../packages/schema
@@ -378,6 +381,12 @@ importers:
 
   packages/export:
     dependencies:
+      '@portfolioforge/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@portfolioforge/themes':
+        specifier: workspace:*
+        version: link:../themes
       fflate:
         specifier: 0.8.3
         version: 0.8.3

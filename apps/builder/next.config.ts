@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     '@portfolioforge/decor',
     '@portfolioforge/demo-data',
     '@portfolioforge/engine',
+    '@portfolioforge/export',
     '@portfolioforge/schema',
     '@portfolioforge/sections',
     '@portfolioforge/themes',

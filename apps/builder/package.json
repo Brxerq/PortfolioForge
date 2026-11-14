@@ -24,7 +24,8 @@
     "pdfjs-dist": "5.4.624",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@portfolioforge/export": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
