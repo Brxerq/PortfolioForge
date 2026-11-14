@@ -83,6 +83,16 @@ Each theme's own choices (`look.themeOptions`, schema v15) add one attribute eac
 
 `look.visitorThemes` (schema v11) lets a visitor switch to other built themes. Then `<html>` also carries `data-visitor-looks`: a JSON map from theme id to that theme's attributes (enums and palette ids only), the page's own theme first. The token CSS gains, for each other theme, its shape and contract colours under `:root[data-theme='<id>']` (its defaults and first palette) and its palettes' rules. The switch (`packages/themes/src/classic/theme-switch.tsx`) sets the attributes of the picked theme, and `VisitorShell` (`packages/themes/src/visitor-shell.tsx`) draws that theme's shell around the same sections. The pick is saved as `pf-theme`. Own colours stay on the page's own theme; `look.colors` part colours are checked against the palettes of every offered theme. A page without the list has none of this.
 
+## Hooks a layout must keep
+
+A theme's own section layout (`packages/sections/src/themed/<theme>/<kind>.tsx`) draws the kind its own way, but the builder and the style parts read these hooks, so it keeps every one the kind's Classic variant has for the same content. `expectEditHooks(theme, kind, variant)` in `packages/sections/src/themed/testing.ts` checks them against Classic; `themed.test.ts` runs it for every mapped layout.
+
+- The section stays inside the shell root that carries `data-classic`: every `look.style` rule and own part colour keys on it. Do not render outside it (no portals to `body`).
+- `data-pf-item="<index>"` on each top-level list item, the item's index in the content list (not its place on the page): a click on it opens Edit with AI on that item.
+- `data-slot="panel"` on the section's block (`card`; the shells' entrance reveals `[data-slot="panel"] > *`), `data-slot="panel-title"` on the heading (`title`; use `PanelHeading`), `data-slot="tag"` on each tag (`tag`; use `Tag`). A theme that leaves a part out of `Theme.parts` need not keep its slot.
+- `.pf-btn` on buttons and links drawn as buttons (`button`, `buttonHover`), `.pf-avatar` on the person's picture (`avatar`, `avatarRing`).
+- The heading carries `id={ctx.headingId}`: the `<section>` is labelled by it.
+
 ## The only two inline blocks
 
 The generated page has exactly two inline blocks in `<head>`, both made by `packages/engine/src/tokens.ts`:
