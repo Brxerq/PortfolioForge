@@ -49,6 +49,8 @@ Contrast rules (checked for every curated and custom palette):
 | `--section-gap`                             | Space between sections, set by `look.density`    |
 | `--border-width`                            | Line thickness                                   |
 
+`--pf-x` is the page's x-direction: `1`, and `-1` under `html[dir='rtl']` (`packages/engine/src/page.css`, loaded by every theme). Multiply a slant or a sideways offset by it so it mirrors on a right-to-left page, for example `transform: translateX(calc(var(--pf-x) * 1.5rem))` or `skewX(calc(var(--pf-x) * -8deg))`. Logical properties (`inset-inline-start`, `margin-inline`) mirror by themselves and need no `--pf-x`.
+
 ## Motion
 
 | Token                                    | Use                  |
@@ -92,6 +94,8 @@ A theme's own section layout (`packages/sections/src/themed/<theme>/<kind>.tsx`)
 - `data-slot="panel"` on the section's block (`card`; the shells' entrance reveals `[data-slot="panel"] > *`), `data-slot="panel-title"` on the heading (`title`; use `PanelHeading`), `data-slot="tag"` on each tag (`tag`; use `Tag`). A theme that leaves a part out of `Theme.parts` need not keep its slot.
 - `.pf-btn` on buttons and links drawn as buttons (`button`, `buttonHover`), `.pf-avatar` on the person's picture (`avatar`, `avatarRing`).
 - The heading carries `id={ctx.headingId}`: the `<section>` is labelled by it.
+
+A layout also reads `ctx.language`, the BCP 47 tag the page draws in (a translation page's own, such as `ar` on `/ar/`), and `ctx.dir` (`ltr` or `rtl`). Format dates and numbers with `Intl` and `ctx.language`, for example `new Intl.DateTimeFormat(ctx.language, { month: 'short', year: 'numeric' })`, not a fixed locale.
 
 ## The only two inline blocks
 

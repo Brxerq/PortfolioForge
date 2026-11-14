@@ -5,7 +5,7 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { parseConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
-import { Page, renderIssues, texts, translateConfig, untranslated } from './index';
+import { Page, renderIssues, texts, translateConfig, untranslated, type VariantProps } from './index';
 
 const withTexts = (dict: Record<string, string>, language = 'ar'): PortfolioConfig => ({
   ...structuredClone(demoConfig),
@@ -130,6 +130,27 @@ describe('Page in a language', () => {
     expect(page).toContain('href="/repo/"');
     expect(page).toContain('href="/repo/ar/"');
     expect(page).toMatch(/hrefLang="ar"[^>]*aria-current="page"|aria-current="page"[^>]*hrefLang="ar"/);
+  });
+
+  it("gives each layout the page's own language and direction in ctx", () => {
+    const seen: string[] = [];
+    const about = registry.about!;
+    const spy = {
+      ...registry,
+      about: {
+        ...about,
+        variants: {
+          classic: {
+            label: 'Spy',
+            Component: ({ ctx }: VariantProps<unknown>) => (seen.push(`${ctx.language} ${ctx.dir}`), null)
+          }
+        }
+      }
+    };
+    const config = { ...withTexts({}, 'ar'), sections: demoConfig.sections.filter((s) => s.kind === 'about') };
+    renderToStaticMarkup(createElement(Page, { config, registry: spy }));
+    renderToStaticMarkup(createElement(Page, { config, registry: spy, language: 'ar' }));
+    expect(seen).toEqual([`${demoConfig.site.language} ltr`, 'ar rtl']);
   });
 
   it('draws no switch for a site in one language', () => {

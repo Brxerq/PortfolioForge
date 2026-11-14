@@ -11,6 +11,10 @@ export type SectionContext = {
   strings: Strings;
   /** The page theme's own fixed words (`packages/themes/src/<theme>/strings.ts`) in the site's language. */
   words: Record<string, string>;
+  /** The BCP 47 tag the page draws in (a translation page's own), for `Intl` dates and numbers. */
+  language: string;
+  /** `rtl` for a right-to-left `language`, else `ltr`. */
+  dir: 'ltr' | 'rtl';
   /** The id the variant puts on its heading; the section is labelled by it. */
   headingId: string;
   /** The user's heading for this section, if they renamed it. */
