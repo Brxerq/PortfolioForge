@@ -56,6 +56,18 @@ language config field (use `site.language`); 3 interface languages; 4 builder la
 5 no new route; 6 preview item pick (`FromPreview.select.item`, `data-pf-item`); 7 hero `games` tabs; 8 game
 registry `keys` and `touch`; 9 fixed bar text per game; 10 per-kind `aiGuide`; 11 FYI Anthropic effort `medium`.
 
+### Added without asking (the author should say yes, or the lead reverts them)
+
+Workers added these code-level APIs in Wave 3. None is a config, schema, route or env var change.
+
+- `GameProps.helpId?` in `packages/sections/src/hero/games/registry.ts`: a moving game's canvas is
+  `role="application"`, described by the help text.
+- `TextField` in `packages/ui` takes `dir` and a React node as `hint`.
+- The site string `toggleMode` is replaced by `toDark` and `toLight` (`packages/themes/src/shell-strings.ts`, engine
+  strings): the mode button is named after where it goes.
+- `editor` is removed from the hero section definition: the hero form is now the builder's own
+  (`apps/builder/components/hero-editor.tsx`).
+
 ### CLI commands run on the author's installed programs
 
 All on 2026-11-14 about 11:49 +05:00, by worker E, to measure the Codex check's cost. Each with `CODEX_HOME` set to a
@@ -95,9 +107,6 @@ Result: 4 checks per ask cost about 0.5 s against the 120 s limit, so no cache w
 - The hero form moved from `packages/sections/src/hero/editor.tsx` to the builder (`apps/builder/components/hero-editor.tsx`),
   so its text follows the builder language. No exported API changed.
 - Theme names (Classic, Terminal, Midnight) stay as names in every language.
-- Small additive props, no config change: `GameProps.helpId?` (a moving game's canvas is `role="application"`
-  described by the help text), and `TextField` in `packages/ui` takes `dir` and a node `hint`. The site string
-  `toggleMode` is replaced by `toDark` and `toLight`: the mode button is named after where it goes.
 - Export with `PF_SITE_DIR` set (only scratch and test setups): the draft is still saved before the build refuses.
   Fixing it needs a new field in the GET reply of `/api/export`; not added without asking. The dialog now says that
   each button saves the draft first, and a refused export folder is checked before the save.
