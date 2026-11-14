@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
-import type { Look, PortfolioConfig, Profile, SectionKind, SectionStyle } from '@portfolioforge/schema';
+import type { Look, PortfolioConfig, Profile, SectionKind, SectionStyle, ThemeId } from '@portfolioforge/schema';
 import type { Strings } from './strings';
 
 /** What a variant can read besides its own content. */
@@ -24,6 +24,9 @@ export type VariantProps<C> = { content: C; style: SectionStyle | undefined; tok
  */
 export type EditorProps<C> = { value: C; onChange: (v: C) => void; errors: Record<string, string> };
 
+/** One way to draw a kind: its name in the builder's Layout list and its component. */
+export type Layout<C = unknown> = { label: string; Component: ComponentType<VariantProps<C>> };
+
 export type SectionDef<S extends z.ZodType = z.ZodType> = {
   kind: SectionKind;
   label: string;
@@ -32,7 +35,12 @@ export type SectionDef<S extends z.ZodType = z.ZodType> = {
   schema: S;
   defaults: z.infer<S>;
   /** The first variant is the default. */
-  variants: Record<string, { label: string; Component: ComponentType<VariantProps<z.infer<S>>> }>;
+  variants: Record<string, Layout<z.infer<S>>>;
+  /**
+   * A theme's own layouts for this kind, by variant id (each id one of `variants`). Filled from
+   * packages/sections/src/themed/<theme>/ by the registry; read them with `resolveLayout` and `layoutsFor`.
+   */
+  themed?: Partial<Record<ThemeId, Record<string, Layout<z.infer<S>>>>>;
   /** Builder-only form, loaded lazily so it never reaches the generated site. */
   editor?: () => Promise<{ default: ComponentType<EditorProps<z.infer<S>>> }>;
 };
@@ -41,3 +49,30 @@ export const defineSection = <S extends z.ZodType>(def: SectionDef<S>) => def;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each entry has its own content type
 export type SectionRegistry = Partial<Record<SectionKind, SectionDef<any>>>;
+
+/** A theme's own layouts: kind, then variant id (one of the kind's own `variants`), then the layout. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- each kind has its own content type
+export type ThemedLayouts = Partial<Record<SectionKind, Record<string, Layout<any>>>>;
+
+/** The layouts a theme offers for a kind: the theme's own map when it has one, else the kind's own variants. */
+export function layoutsFor<S extends z.ZodType>(
+  def: SectionDef<S>,
+  theme: ThemeId
+): Record<string, Layout<z.infer<S>>> {
+  const own = def.themed?.[theme];
+  return own && Object.keys(own).length ? own : def.variants;
+}
+
+/**
+ * The one layout a section draws in a theme. The theme's layout for the variant; else the theme's first layout
+ * for the kind (a variant it does not offer); else the kind's own variant (a theme with no map, such as Classic).
+ * Every place that draws a section goes through this.
+ */
+export function resolveLayout<S extends z.ZodType>(
+  def: SectionDef<S>,
+  theme: ThemeId,
+  variant: string
+): Layout<z.infer<S>> | undefined {
+  const offered = layoutsFor(def, theme);
+  return offered[variant] ?? (offered === def.variants ? undefined : Object.values(offered)[0]);
+}

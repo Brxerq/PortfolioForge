@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SectionInstance, type PortfolioConfig } from '@portfolioforge/schema';
+import { layoutsFor } from '@portfolioforge/engine';
 import { registry } from '@portfolioforge/sections';
 import type { Scope } from './types';
 
@@ -38,10 +39,10 @@ export const page: Scope = {
           .superRefine((items, ctx) => {
             const seen = new Set<string>();
             items.forEach(({ id, kind, variant }, i) => {
-              if (variant && kinds.includes(kind) && !(variant in defOf(kind).variants))
+              if (variant && kinds.includes(kind) && !(variant in layoutsFor(defOf(kind), config.look.theme)))
                 ctx.addIssue({
                   code: 'custom',
-                  message: `A ${kind} section has the layouts ${Object.keys(defOf(kind).variants).join(', ')}`,
+                  message: `A ${kind} section has the layouts ${Object.keys(layoutsFor(defOf(kind), config.look.theme)).join(', ')}`,
                   path: [i, 'variant']
                 });
               if (seen.has(id)) ctx.addIssue({ code: 'custom', message: 'Duplicate section id', path: [i, 'id'] });
@@ -88,13 +89,13 @@ export const page: Scope = {
     });
     return { ...config, sections } as PortfolioConfig;
   },
-  guide: () =>
+  guide: (config) =>
     'You cannot make a new kind of section or layout: when no kind fits the request, pick the closest one, and ' +
     'custom for free text. The kinds, what each is for, and the layouts each has:\n' +
     Object.values(registry)
       .map(
         (d) =>
-          `- ${d!.kind} (${d!.label}): ${d!.aiGuide ? `${d!.aiGuide} ` : ''}Layouts: ${Object.keys(d!.variants).join(', ')}`
+          `- ${d!.kind} (${d!.label}): ${d!.aiGuide ? `${d!.aiGuide} ` : ''}Layouts: ${Object.keys(layoutsFor(d!, config.look.theme)).join(', ')}`
       )
       .join('\n')
 };

@@ -263,7 +263,7 @@ async function fill(
   const { config, id, from, where } = input;
   const s = config.sections.find((x) => x.id === id)!;
   const def = registry[s.kind as keyof typeof registry]!;
-  const schema = withLayout(def);
+  const schema = withLayout(def, config.look.theme);
   const choices = pictureChoices(toJson(schema), config);
   // Titles are the person's text, so the old section goes in fenced, like the value.
   const near = from && { kind: from.kind, ...(from.title && { title: from.title }), content: from.content };

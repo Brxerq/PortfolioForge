@@ -17,7 +17,7 @@ import {
   Globe,
   type LucideIcon
 } from 'lucide-react';
-import { dirFor, type EditorProps } from '@portfolioforge/engine';
+import { dirFor, layoutsFor, type EditorProps } from '@portfolioforge/engine';
 import { Profile, Site, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { CheckField, TextField } from '@portfolioforge/ui';
@@ -913,7 +913,7 @@ function SectionInspector({
             value={section.variant}
             onChange={(e) => store.change(`variant:${id}`, (c) => updateSection(c, id, { variant: e.target.value }))}
           >
-            {Object.entries(def.variants).map(([v, { label }]) => (
+            {Object.entries(layoutsFor(def, config.look.theme)).map(([v, { label }]) => (
               <option key={v} value={v}>
                 {label}
               </option>

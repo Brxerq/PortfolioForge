@@ -6,12 +6,19 @@ import { getTheme, themes } from '@portfolioforge/themes';
 import { LanguagesProvider, StringsProvider, VisitorShell } from '@portfolioforge/themes/visitor-shell';
 import { BUILTINS } from './builtins';
 import { Picture } from './picture';
-import type { SectionDef, SectionRegistry } from './section';
+import { resolveLayout, type Layout, type SectionDef, type SectionRegistry } from './section';
 import { stringsFor } from './strings';
 import { visitorConfig, visitorThemes } from './tokens';
 import { translateConfig } from './translations';
 
-export type PreparedSection = { instance: SectionInstance; def: SectionDef; variant: string; content: unknown };
+export type PreparedSection = {
+  instance: SectionInstance;
+  def: SectionDef;
+  variant: string;
+  /** What draws it in the config's theme (`resolveLayout`). */
+  layout: Layout;
+  content: unknown;
+};
 
 /** Checks each enabled section against its kind's schema. Returns parsed content or issues with paths. */
 export function prepareSections(config: PortfolioConfig, registry: SectionRegistry) {
@@ -38,7 +45,8 @@ export function prepareSections(config: PortfolioConfig, registry: SectionRegist
         }))
       );
     if (!knownVariant) return;
-    sections.push({ instance, def, variant: instance.variant, content: parsed.data });
+    const layout = resolveLayout(def, config.look.theme, instance.variant)!;
+    sections.push({ instance, def, variant: instance.variant, layout, content: parsed.data });
   });
   return { sections, issues };
 }
@@ -177,30 +185,24 @@ function languageLinks(config: PortfolioConfig, current: string, basePath = '') 
   }));
 }
 
-function Body({
-  config,
-  registry,
-  basePath
-}: {
-  config: PortfolioConfig;
-  registry: SectionRegistry;
-  basePath: string;
-}) {
-  const { sections } = prepareSections(config, registry);
+/** The sections of a config, with the separators between them, drawn for the config's own theme. */
+function drawSections(
+  config: PortfolioConfig,
+  sections: PreparedSection[],
+  basePath: string,
+  titleOf: (p: PreparedSection) => string
+) {
   const strings = stringsFor(config.site.language);
   const theme = getTheme(config.look.theme);
   const { Shell, Divider } = theme;
-  // A section with no title of its own is named in the site's language; English when that has no name for it.
-  const titleOf = ({ instance, def }: PreparedSection) =>
-    instance.title ?? strings.sections[instance.kind] ?? def.label;
   // A theme's own divider stands in for the hatch separator; its joined kinds sit against the section above.
   const separator: ReactNode =
     Divider && config.chrome.separator === 'hatch' ? <Divider /> : <Separator kind={config.chrome.separator} />;
   const body = (
     <>
       {sections.map((prepared, i) => {
-        const { instance, def, variant, content } = prepared;
-        const { Component } = def.variants[variant]!;
+        const { instance, variant, layout, content } = prepared;
+        const { Component } = layout;
         const headingId = `${instance.id}-title`;
         return (
           <Fragment key={instance.id}>
@@ -234,6 +236,26 @@ function Body({
       })}
     </>
   );
+  return { body, separator };
+}
+
+function Body({
+  config,
+  registry,
+  basePath
+}: {
+  config: PortfolioConfig;
+  registry: SectionRegistry;
+  basePath: string;
+}) {
+  const { sections } = prepareSections(config, registry);
+  const strings = stringsFor(config.site.language);
+  const theme = getTheme(config.look.theme);
+  const { Shell } = theme;
+  // A section with no title of its own is named in the site's language; English when that has no name for it.
+  const titleOf = ({ instance, def }: PreparedSection) =>
+    instance.title ?? strings.sections[instance.kind] ?? def.label;
+  const { body } = drawSections(config, sections, basePath, titleOf);
   // A theme with its own shell draws the skip link, <main>, the frame and the chrome itself.
   if (Shell) {
     const { profile } = config;
@@ -264,17 +286,27 @@ function Body({
       footer: c.chrome.footer !== 'none',
       dock: c.chrome.dock !== 'none'
     });
-    const inside = (
-      <>
-        <GridLayer grid={config.decor.grid} />
-        {body}
-        {sections.length > 0 && separator}
-      </>
-    );
+    // The page inside the shell for one theme: its layouts, divider, joined kinds and grid.
+    const inside = (c: PortfolioConfig, prepared: PreparedSection[]) => {
+      const drawn = drawSections(c, prepared, basePath, titleOf);
+      return (
+        <>
+          <GridLayer grid={c.decor.grid} />
+          {drawn.body}
+          {prepared.length > 0 && drawn.separator}
+        </>
+      );
+    };
     const extras = visitorThemes(config);
-    // shortcut: the sections, separators and joined kinds are drawn once, for the page's own theme. Every built
-    // theme shares them; a theme with its own divider or joined kinds needs them drawn per theme.
-    if (extras.length)
+    // Each theme a visitor may switch to gets its own section tree; the shell mounts only the active one, so ids
+    // stay unique. The server draws the page's own.
+    if (extras.length) {
+      const bodies = Object.fromEntries(
+        extras.map((t) => {
+          const c = visitorConfig(config, t);
+          return [t.id, inside(c, prepareSections(c, registry).sections)];
+        })
+      );
       return (
         <VisitorShell
           {...shared}
@@ -282,13 +314,15 @@ function Body({
             { id: theme.id, ...chrome(config) },
             ...extras.map((t) => ({ id: t.id, ...chrome(visitorConfig(config, t)) }))
           ]}
+          bodies={bodies}
         >
-          {inside}
+          {inside(config, sections)}
         </VisitorShell>
       );
+    }
     return (
       <Shell {...shared} {...chrome(config)}>
-        {inside}
+        {inside(config, sections)}
       </Shell>
     );
   }
