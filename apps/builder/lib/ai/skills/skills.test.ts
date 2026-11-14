@@ -168,6 +168,29 @@ describe('the facts guard: a reply may reword, not add facts', () => {
     );
   });
 
+  it('refuses digits in any script and links without a scheme', async () => {
+    await refused('rewrite-bio', demoConfig, { bio: longBio('For １０ years.') }, /profile\.bio: "10"/);
+    await refused('rewrite-bio', demoConfig, { bio: longBio('For ١٠ years.') }, /profile\.bio: "10"/);
+    await refused('rewrite-bio', demoConfig, { bio: longBio('For ¹⁰ years.') }, /profile\.bio: "10"/);
+    await refused('rewrite-bio', demoConfig, { bio: longBio('See www.example.org.') }, /"www\.example\.org"/);
+    await refused('rewrite-bio', demoConfig, { bio: longBio('See example.org/x.') }, /"example\.org\/x"/);
+    await refused('rewrite-bio', demoConfig, { bio: longBio('See hxxps://example.org.') }, /"example\.org"/);
+  });
+
+  it('a kept link passes whatever the case of its host; its path keeps its case', async () => {
+    const mixed = setProfile(demoConfig, {
+      bio: ['I build web apps and tools with Node.js, e.g. this one. See https://Example.COM/Blog for more.']
+    });
+    const kept = { bio: ['I build tools and web apps with Node.js, e.g. this one. More at https://example.com/Blog.'] };
+    expect((await proposal('rewrite-bio', mixed, answers(kept))).proposed.profile.bio).toEqual(kept.bio);
+    await refused(
+      'rewrite-bio',
+      mixed,
+      { bio: ['I build tools and web apps with Node.js, e.g. this one. More at https://example.com/blog.'] },
+      /"https:\/\/example\.com\/blog"/
+    );
+  });
+
   it('refuses a reply that drops a link the bio had', async () => {
     await refused(
       'rewrite-bio',

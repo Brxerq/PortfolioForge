@@ -23,9 +23,28 @@ export type Skill = {
 
 // The facts guard lives here because every other file in this folder must be a skill (schema.test.ts).
 
-/** Links (https, mailto, tel), email addresses and digit runs: the facts a reply must not make up. */
-const FACT = /(?:https?:\/\/|mailto:|tel:)[^\s)\]"'<>]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\d+/gi;
-const factsIn = (text: string) => (text.match(FACT) ?? []).map((f) => f.replace(/[.,;:!?]+$/, '').toLowerCase());
+/**
+ * Links (https, mailto, tel), email addresses, bare domains (`www.example.org`, `example.org/x`) and digit runs in
+ * any script: the facts a reply must not make up. A word like `Node.js` counts as a domain, so it passes only when
+ * the text sent had it too.
+ */
+const FACT =
+  /(?:https?:\/\/|mailto:|tel:)[^\s)\]"'<>]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:www\.)?[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}[^\s)\]"'<>]*|\p{Nd}+/giu;
+/** The value 0-9 of a decimal digit: Unicode puts each script's digits 0 to 9 in a row. */
+function digitValue(d: string) {
+  const cp = d.codePointAt(0)!;
+  let n = 0;
+  while (/\p{Nd}/u.test(String.fromCodePoint(cp - n - 1))) n++;
+  return String(n % 10);
+}
+/** NFKC first, so fullwidth and superscript forms are caught; then digits by value, and only scheme and host lowercased. */
+const factsIn = (text: string) =>
+  (text.normalize('NFKC').match(FACT) ?? []).map((f) =>
+    f
+      .replace(/[.,;:!?]+$/, '')
+      .replace(/\p{Nd}/gu, digitValue)
+      .replace(/^(?:[a-z][\w+.-]*:\/\/)?[^/?#]*/i, (host) => host.toLowerCase())
+  );
 const LINK = /^(https?:|mailto:|tel:)/;
 
 /**
@@ -33,6 +52,7 @@ const LINK = /^(https?:|mailto:|tel:)/;
  * field), or, with `keepLinks`, drops a link `sent` has. The prompt asks for no new facts; this makes sure.
  */
 export function guardFacts(field: string, sent: string, reply: string, keepLinks = false) {
+  // shortcut: facts are a set, so a number moved to another place ("10 years, 5 clients") is not caught; pair each number with its words if that is ever needed.
   const had = new Set(factsIn(sent));
   const got = new Set(factsIn(reply));
   const added = [...got].find((f) => !had.has(f));
