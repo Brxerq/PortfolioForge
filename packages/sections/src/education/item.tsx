@@ -9,12 +9,12 @@ export function EducationItem({ item, logo }: { item: EducationItemData; logo: R
   const { start, end } = item;
   const isOngoing = !end;
   /** Lines the text up under the name: tile width plus the 12px gap. */
-  const indent = logo ? 'pl-[60px]' : 'pl-9';
+  const indent = logo ? 'ps-[60px]' : 'ps-9';
 
   return (
-    <div className="group/education-item relative before:absolute before:left-3 before:h-full before:w-px before:bg-border">
+    <div className="group/education-item relative before:absolute before:start-3 before:h-full before:w-px before:bg-border">
       <div
-        className="pointer-events-none absolute bottom-0 left-3 hidden size-4 bg-background group-last/education-item:flex"
+        className="pointer-events-none absolute bottom-0 start-3 hidden size-4 bg-background group-last/education-item:flex"
         aria-hidden
       >
         <span className="size-full -translate-y-2 rounded-bl-sm border-b border-l border-line" />

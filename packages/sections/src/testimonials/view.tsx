@@ -41,7 +41,7 @@ export function TestimonialsView({ id, title, items }: TestimonialsContent & { i
           {items.map((t, i) => (
             <li
               key={t.name}
-              className="shrink-0 border-r border-line last:border-r-0 sm:border-r-0 sm:border-b sm:last:border-b-0"
+              className="shrink-0 border-e border-line last:border-e-0 sm:border-e-0 sm:border-b sm:last:border-b-0"
             >
               <button
                 type="button"
@@ -57,7 +57,7 @@ export function TestimonialsView({ id, title, items }: TestimonialsContent & { i
                 className={cn(
                   'relative flex h-full w-full flex-col justify-center gap-0.5 px-4 py-2.5 text-left text-sm transition-[background-color] duration-150 hover:bg-accent-muted',
                   // The picked row carries the accent edge: on top on a phone, on the left from sm.
-                  'before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:origin-left before:scale-x-0 before:bg-[var(--link-color)] before:transition-transform before:duration-200 before:ease-out sm:before:inset-x-auto sm:before:inset-y-0 sm:before:left-0 sm:before:h-auto sm:before:w-0.5 sm:before:origin-top sm:before:scale-x-100 sm:before:scale-y-0 motion-reduce:before:transition-none',
+                  'before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:origin-left rtl:before:origin-right before:scale-x-0 before:bg-[var(--link-color)] before:transition-transform before:duration-200 before:ease-out sm:before:inset-x-auto sm:before:inset-y-0 sm:before:start-0 sm:before:h-auto sm:before:w-0.5 sm:before:origin-top sm:before:scale-x-100 sm:before:scale-y-0 motion-reduce:before:transition-none',
                   active === i && 'bg-muted before:scale-x-100 sm:before:scale-y-100'
                 )}
               >

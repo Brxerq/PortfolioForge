@@ -94,7 +94,7 @@ export default function Classic({ content, ctx }: VariantProps<AboutContent>) {
                 <>
                   {' '}
                   <span aria-label="at">@</span>
-                  <IntroItemLink className="ml-0.5" href={item.at.href}>
+                  <IntroItemLink className="ms-0.5" href={item.at.href}>
                     {item.at.label}
                   </IntroItemLink>
                 </>

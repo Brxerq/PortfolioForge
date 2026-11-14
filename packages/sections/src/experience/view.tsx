@@ -55,7 +55,7 @@ function ExperienceItem({
           {logo ? <IconTile>{logo}</IconTile> : <span className="flex size-2 rounded-full bg-muted-foreground/40" />}
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 pr-1">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 pe-1">
           <h3 className="text-lg leading-6 font-semibold">
             {experience.href ? (
               <a
@@ -80,7 +80,7 @@ function ExperienceItem({
         </div>
       </div>
 
-      <div className="relative space-y-4 before:absolute before:left-3 before:h-full before:w-px before:bg-border">
+      <div className="relative space-y-4 before:absolute before:start-3 before:h-full before:w-px before:bg-border">
         {experience.positions.map((position, index) => (
           <ExperiencePositionItem key={index} position={position} />
         ))}
@@ -96,7 +96,7 @@ function ExperiencePositionItem({ position }: { position: Position }) {
 
   return (
     <div className="group/experience-position relative">
-      <div className="pointer-events-none absolute bottom-0 left-3 hidden size-4 bg-background group-last/experience-position:flex">
+      <div className="pointer-events-none absolute bottom-0 start-3 hidden size-4 bg-background group-last/experience-position:flex">
         <span className="size-full -translate-y-2 rounded-bl-sm border-b border-l border-line" />
       </div>
 
@@ -107,7 +107,7 @@ function ExperiencePositionItem({ position }: { position: Position }) {
         <h4 className="flex-1 font-medium text-balance">{position.title}</h4>
       </div>
 
-      <dl className="flex items-center gap-2 pl-9 text-sm text-muted-foreground">
+      <dl className="flex items-center gap-2 ps-9 text-sm text-muted-foreground">
         <div>
           <dt className="sr-only">Employment Period</dt>
           <dd className="flex items-center gap-0.5 tabular-nums">
@@ -134,11 +134,11 @@ function ExperiencePositionItem({ position }: { position: Position }) {
       </dl>
 
       {position.where || position.description || position.highlights.length ? (
-        <div className="space-y-2 pt-3 pl-9 text-sm text-muted-foreground">
+        <div className="space-y-2 pt-3 ps-9 text-sm text-muted-foreground">
           {position.where ? <p className="font-mono text-xs">{position.where}</p> : null}
           {position.description ? <p className="text-pretty">{position.description}</p> : null}
           {position.highlights.length ? (
-            <ul className="list-[square] space-y-1 pl-4 marker:text-[var(--node)]">
+            <ul className="list-[square] space-y-1 ps-4 marker:text-[var(--node)]">
               {position.highlights.map((item) => (
                 <li key={item} className="text-pretty">
                   {item}
@@ -150,7 +150,7 @@ function ExperiencePositionItem({ position }: { position: Position }) {
       ) : null}
 
       {position.skills.length ? (
-        <ul className="flex flex-wrap gap-1.5 pt-3 pl-9">
+        <ul className="flex flex-wrap gap-1.5 pt-3 ps-9">
           {position.skills.map((skill) => (
             <li key={skill} className="flex">
               <Tag>{skill}</Tag>
