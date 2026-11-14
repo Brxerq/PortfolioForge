@@ -44,7 +44,12 @@ describe('paper.css', () => {
       expect(css).toContain(`html[data-theme='paper']${rule}`);
   });
   it('keeps small caps, tracking and drop caps off for Arabic script and Chinese', () => {
-    for (const block of css.split('}').filter((b) => /font-variant-caps|initial-letter|hyphens/.test(b)))
+    for (const block of css
+      .replace(/\s+/g, ' ')
+      .replace(/\( /g, '(')
+      .replace(/ \)/g, ')')
+      .split('}')
+      .filter((b) => /font-variant-caps|initial-letter|hyphens/.test(b)))
       expect(block).toContain(":not([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])");
   });
   it('uses palette variables only', () => {
