@@ -43,8 +43,16 @@ choices: one optional block `look.themeOptions` (terminal `prompt`, `cursor`; fo
 
 ### Author answers
 
-Waiting. Asked: optional `variant` and theme layouts; `look.themeOptions`; four new OFL fonts (new `@fontsource`
-packages); names Paper, Studio, Midnight.
+Answered 2026-11-15, all yes:
+
+1. Layouts: read `variant` per theme. No schema change; `variant` stays required. A theme with its own map draws its
+   layout for the section's variant id (`classic` in Terminal is Terminal's standard layout); Classic is unchanged.
+   Old Terminal and Midnight configs get the new look by themselves. The visitor switch draws one section tree per
+   offered theme (bigger HTML, and a returning visitor sees the first theme's layout until the page loads).
+2. Own choices: add the optional block `look.themeOptions` (one schema version raise), with the keys listed above.
+3. Fonts: add Newsreader, Source Serif 4 (Paper), Bricolage Grotesque, Archivo (Studio) as new `@fontsource`
+   packages, self-hosted, each in `docs/assets.md`. No IBM Plex Mono.
+4. Names: Paper (`paper`), Studio (`studio`), Midnight (`forge`). No new route, env var or builder setting.
 
 ### Workstreams
 
