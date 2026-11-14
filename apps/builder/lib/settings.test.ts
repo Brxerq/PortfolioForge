@@ -15,6 +15,7 @@ import {
   writeSettings
 } from './settings';
 import { anthropic } from './ai/providers/anthropic';
+import { openaiCompatible } from './ai/providers/openai-compatible';
 
 const KEY = 'sk-test-0123456789abcdWXYZ';
 let dir = '';
@@ -124,10 +125,30 @@ describe('saving', () => {
     expect(ok('https://openrouter.ai/api/v1')).toBe(true);
     expect(ok('http://localhost:11434/v1')).toBe(true);
     expect(ok('http://127.0.0.1:1234/v1')).toBe(true);
+    expect(ok('HTTP://LOCALHOST:11434/v1')).toBe(true);
+    expect(ok('http://[::1]:1234/v1')).toBe(true);
     expect(ok('http://example.com/v1')).toBe(false);
     expect(ok('http://localhost.example.com/v1')).toBe(false);
+    expect(ok('http://localhost@example.com/v1')).toBe(false);
     expect(ok('https://user:pass@example.com/v1')).toBe(false);
     expect(ok('ftp://example.com')).toBe(false);
+  });
+
+  it('a new host drops the saved key unless a new key comes with it; the same host keeps it', () => {
+    const compatible = { provider: 'openai-compatible' };
+    const first = saved({ ...compatible, baseUrl: 'https://openrouter.ai/api/v1', key: KEY });
+    const sameHost = saved({ ...compatible, baseUrl: 'https://openrouter.ai/api/v2' }, first);
+    expect(sameHost.providers['openai-compatible']?.key).toBe(KEY);
+    const moved = saved({ ...compatible, baseUrl: 'https://api.groq.com/openai/v1' }, first);
+    expect(moved.providers['openai-compatible']).toEqual({ baseUrl: 'https://api.groq.com/openai/v1' });
+    expect(providerSettings(moved, openaiCompatible).key).toBe('');
+    const cleared = saved({ ...compatible, baseUrl: '' }, first);
+    expect(cleared.providers['openai-compatible']?.key).toBeUndefined();
+    const withKey = saved(
+      { ...compatible, baseUrl: 'https://api.groq.com/openai/v1', key: 'other-key-0123456789' },
+      first
+    );
+    expect(withKey.providers['openai-compatible']?.key).toBe('other-key-0123456789');
   });
 
   it('Connect is for a program with a check; Disconnect removes its connection', () => {

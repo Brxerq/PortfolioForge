@@ -3,6 +3,7 @@ import {
   baseUrlOk,
   EMPTY,
   fetchJson,
+  isLocalHttp,
   jsonPrompt,
   jsonReply,
   KEY_OK,
@@ -31,7 +32,6 @@ const PRESETS = [
 ];
 
 const base = (url: string) => url.replace(/\/+$/, '');
-const isLocal = (url: string) => /^http:\/\//.test(url);
 /** A model server on this computer may take no key; then no Authorization header is sent. */
 const headers = (key: string): Record<string, string> => ({
   'Content-Type': 'application/json',
@@ -74,7 +74,8 @@ export const openaiCompatible: Provider = {
   presets: PRESETS,
   status(s) {
     if (!baseUrlOk(s.baseUrl)) return { ready: false, message: BAD_URL };
-    if (s.key ? !KEY_OK.test(s.key) : !isLocal(s.baseUrl)) return { ready: false, message: 'Add your API key first.' };
+    if (s.key ? !KEY_OK.test(s.key) : !isLocalHttp(s.baseUrl))
+      return { ready: false, message: 'Add your API key first.' };
     return s.model ? { ready: true } : { ready: false, message: PICK_MODEL };
   },
   async listModels(s, signal) {

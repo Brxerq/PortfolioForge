@@ -170,6 +170,14 @@ const Patch = z.strictObject({
 });
 export type SettingsPatch = z.infer<typeof Patch>;
 
+const originOf = (url: string | undefined) => {
+  try {
+    return url ? new URL(url).origin : '';
+  } catch {
+    return '';
+  }
+};
+
 /** The settings after a save, or why the save is refused. */
 export function applyPatch(
   s: Settings,
@@ -187,7 +195,11 @@ export function applyPatch(
     if (patch[field] && !p.fields.includes(field)) return { ok: false, message: `${p.label} takes no ${field}` };
   const own = { ...s.providers[p.id] };
   if (patch.model !== undefined) own.model = patch.model || undefined;
-  if (patch.baseUrl !== undefined) own.baseUrl = patch.baseUrl || undefined;
+  if (patch.baseUrl !== undefined) {
+    // A key saved for one host never goes to another: a new host needs the key again.
+    if (!patch.key && originOf(patch.baseUrl) !== originOf(own.baseUrl)) own.key = undefined;
+    own.baseUrl = patch.baseUrl || undefined;
+  }
   if (patch.key) own.key = patch.key;
   if (patch.connect) {
     if (!p.check) return { ok: false, message: `${p.label} takes no Connect` };

@@ -6,21 +6,31 @@ import type { ModelList } from './types';
 type Fail = { ok: false; status: number; message: string };
 const fail = (status: number, message: string): Fail => ({ ok: false, status, message });
 
-/** A model server on this computer, reached over plain http. */
-const LOCAL_HTTP = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?(\/\S*)?$/;
+/** This computer, as `URL` writes the host name. */
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-/** A base URL the key may go to: `https://`, or `http://localhost` / `http://127.0.0.1` for a model on this computer. */
-export function baseUrlOk(url: string): boolean {
-  if (LOCAL_HTTP.test(url)) return true;
+const parse = (url: string) => {
   try {
-    const u = new URL(url);
-    return u.protocol === 'https:' && !!u.hostname && !u.username && !u.password && url.length <= 300;
+    return new URL(url);
   } catch {
-    return false;
+    return null;
   }
+};
+
+/** A model server on this computer, reached over plain http. */
+export const isLocalHttp = (url: string) => {
+  const u = parse(url);
+  return u?.protocol === 'http:' && LOCAL_HOSTS.has(u.hostname);
+};
+
+/** A base URL the key may go to: `https://`, or `http://localhost` / `127.0.0.1` / `[::1]` for a model on this computer. */
+export function baseUrlOk(url: string): boolean {
+  const u = parse(url);
+  if (!u || url.length > 300 || /\s/.test(url) || u.username || u.password || !u.hostname) return false;
+  return u.protocol === 'https:' || isLocalHttp(url);
 }
 
-const isLocal = (url: string) => /^(localhost|127\.0\.0\.1)$/.test(new URL(url).hostname);
+const isLocal = (url: string) => LOCAL_HOSTS.has(parse(url)?.hostname ?? '');
 
 /** Why a request is refused, in our own words: a provider's error text is not passed on. */
 function statusMessage(status: number, what: 'ask' | 'list') {
@@ -52,7 +62,7 @@ export async function fetchJson(
     res = await fetch(url, { ...init, cache: 'no-store', redirect: 'manual', signal });
   } catch {
     if (signal.aborted) return fail(499, 'Stopped.');
-    const host = new URL(url).host;
+    const host = parse(url)?.host || 'the provider';
     return fail(
       502,
       isLocal(url)
