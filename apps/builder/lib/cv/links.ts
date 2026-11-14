@@ -1,4 +1,4 @@
-import type { Profile, SocialKind } from '@portfolioforge/schema';
+import { Profile, type SocialKind } from '@portfolioforge/schema';
 
 // The links a CV gives, found in its text on this computer. Read here and not by the AI, so no link on the
 // page can be one the AI made up.
@@ -32,10 +32,15 @@ const EMAIL = /[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
 // A link with or without its scheme. Without one, only a known host counts: "Node.js" is not a link.
 const URL_LIKE = /\b(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/[^\s<>"'()[\],;]*)?/gi;
 
-/** The links in a CV's text, in the order they come, without repeats: at most 20, as the profile allows. */
+/**
+ * The person's own links in a CV's text: the first email and the first link of each kind (so a project or
+ * employer address further down is not taken for the person's site), each one the profile accepts.
+ */
 export function cvLinks(text: string): Social[] {
   const out = new Map<string, Social>();
-  const add = (s: Social) => out.size < 20 && !out.has(s.href) && out.set(s.href, s);
+  const add = (s: Social) => {
+    if (!out.has(s.kind) && Profile.shape.socials.element.safeParse(s).success) out.set(s.kind, s);
+  };
   for (const [email] of text.matchAll(EMAIL)) add({ kind: 'email', handle: email, href: `mailto:${email}` });
   for (const m of text.replace(EMAIL, ' ').matchAll(URL_LIKE)) {
     const host = m[2]!.toLowerCase();
@@ -44,7 +49,6 @@ export function cvLinks(text: string): Social[] {
     if (!kind && !m[1]) continue;
     // The profile takes https links only; a CV that wrote http:// gets the same address over https.
     const href = `https://${host}${path}`;
-    if (href.length > 2048) continue;
     const handle = kind ? (path.split('/').filter((p) => p && p !== 'in')[0] ?? host) : `${host}${path}`;
     add({ kind: kind ?? 'website', handle: handle.slice(0, 120), href });
   }

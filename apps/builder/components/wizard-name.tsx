@@ -28,7 +28,7 @@ export function WizardName({ config, store }: SlotProps) {
       {ai?.ready ? (
         <CvImport />
       ) : (
-        <p className="pf-field-hint">To fill the page from your CV, connect an AI in the AI helper step.</p>
+        ai && <p className="pf-field-hint">To fill the page from your CV, connect an AI in the AI helper step.</p>
       )}
     </>
   );

@@ -24,31 +24,48 @@ test.beforeEach(async ({ page }) => {
   await noSavedSite(page);
 });
 
+/** The wizard's first step, with "Fill from my CV" (the fake provider is connected). */
+async function wizardCv(page: Page) {
+  await page.goto('/');
+  const wizard = page.getByRole('dialog', { name: 'Start your portfolio' });
+  const cv = wizard.getByRole('group', { name: 'Fill from my CV' });
+  await expect(cv).toBeVisible();
+  return { wizard, cv, box: cv.getByLabel('CV text') };
+}
+
+/** Picks a file and waits for the builder's own route to answer, however long the first PDF read takes. */
+async function pick(page: Page, cv: ReturnType<Page['locator']>, name: string) {
+  const answered = page.waitForResponse((r) => r.url().endsWith('/api/cv'), { timeout: 20_000 });
+  await cv.getByLabel('CV file').setInputFiles(path.join(FIXTURES, name));
+  await answered;
+}
+
+test('wizard: PDF and Word files are read on this computer; a scan says to paste the text', async ({ page }) => {
+  test.setTimeout(60_000);
+  let asked = 0;
+  page.on('request', (r) => void (r.url().endsWith('/api/ai') && asked++));
+  const { wizard, cv, box } = await wizardCv(page);
+  await expect(wizard.getByText('What you type here stays on this computer.')).toBeVisible();
+  await expect(cv.getByText(/This sends your CV text to Fake provider.*\. Nothing is sent until/)).toBeVisible();
+  await pick(page, cv, 'cv.pdf');
+  await expect(box).toHaveValue(/^Hassaan\nFull-stack developer\nhassaan@example\.com/);
+  await pick(page, cv, 'cv.docx');
+  await expect(box).toHaveValue(/Tools:\tReact & TypeScript$/);
+  await pick(page, cv, 'cv-scan.pdf');
+  await expect(cv.getByRole('alert')).toContainText('no text in it');
+  await expect(cv.getByRole('alert')).toContainText('Paste the text instead.');
+  // Nothing went to the AI: only "Read my CV" sends.
+  expect(asked).toBe(0);
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`wizard: read a CV file, keep some parts, Accept, then pick a theme; passes axe, ${colorScheme}`, async ({
-    page
+  test(`wizard: send the CV text, keep some parts, Accept, then pick a theme; passes axe, ${colorScheme}`, async ({
+    page,
+    isMobile
   }) => {
+    test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme });
-    await page.goto('/');
-    const wizard = page.getByRole('dialog', { name: 'Start your portfolio' });
-    const cv = wizard.getByRole('group', { name: 'Fill from my CV' });
-    const box = cv.getByLabel('CV text');
-    await expect(wizard.getByText('What you type here stays on this computer.')).toBeVisible();
-    await expect(cv.getByText(/This sends your CV text to Fake provider.*\. Nothing is sent until/)).toBeVisible();
-
-    // Files are read on this computer, and nothing goes to the AI until "Read my CV".
-    let asked = 0;
-    page.on('request', (r) => void (r.url().endsWith('/api/ai') && asked++));
-    await cv.getByLabel('CV file').setInputFiles(path.join(FIXTURES, 'cv.pdf'));
-    await expect(box).toHaveValue(/^Hassaan\nFull-stack developer\nhassaan@example\.com/);
-    await cv.getByLabel('CV file').setInputFiles(path.join(FIXTURES, 'cv.docx'));
-    await expect(box).toHaveValue(/Tools:\tReact & TypeScript$/);
-    await cv.getByLabel('CV file').setInputFiles(path.join(FIXTURES, 'cv-scan.pdf'));
-    await expect(cv.getByRole('alert')).toContainText('no text in it');
-    await expect(cv.getByRole('alert')).toContainText('Paste the text instead.');
-    expect(asked).toBe(0);
-
-    // The person checks and cuts the text, then sends it.
+    const { wizard, cv, box } = await wizardCv(page);
     await box.fill(`Hassaan, pipe welder at Acme Labs, https://example.com/welding\n${fakeSays({ reply: fill })}`);
     await cv.getByRole('button', { name: 'Read my CV' }).click();
     const changes = cv.getByRole('list', { name: 'Changes' });
@@ -57,8 +74,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(changes).toContainText('Welding since 2019');
     // The links come from the CV text itself, not from the AI.
     await expect(changes).toContainText('https://example.com/welding');
-    expect(asked).toBe(1);
     expect(await axe(page)).toEqual([]);
+    // Long paths and links in the diff stay inside the dialog, on a phone too.
+    if (isMobile) expect(await wizard.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0);
 
     // A part taken out leaves the diff; what is listed is what Accept writes.
     const parts = cv.getByRole('group', { name: 'Parts to fill' });
@@ -85,7 +103,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(preview(page).getByText('Forge welding')).toHaveCount(0);
   });
 }
-
 test('wizard without AI asks name and headline only, and passes axe', async ({ page }) => {
   const provider = {
     id: 'anthropic',

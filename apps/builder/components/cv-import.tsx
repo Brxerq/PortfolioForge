@@ -73,21 +73,24 @@ export function CvImport() {
           type="file"
           accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
           aria-describedby={`${fileId}-hint`}
-          disabled={reading}
+          aria-busy={reading}
           onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
+            const input = e.target;
+            const file = input.files?.[0];
+            if (!file || reading) return;
             setError('');
             setReading(true);
             const r = await readCvFile(file);
             setReading(false);
+            // The same file picked again is read again.
+            input.value = '';
             if ('text' in r) setText(r.text);
             else setError(r.error);
           }}
         />
         <p id={`${fileId}-hint`} className="pf-field-hint" role="status">
           {reading
-            ? 'Reading the fileâ€¦'
+            ? 'Reading the fileÃ¢â‚¬Â¦'
             : 'PDF, Word (.docx), .txt or .md, up to 10 MB. It is read on this computer; check and cut the text below before you send it.'}
         </p>
       </div>

@@ -3,24 +3,23 @@ import { Profile } from '@portfolioforge/schema';
 import { cvLinks } from './links';
 
 describe('cvLinks', () => {
-  it('finds the links and the email a CV gives, in order, without repeats', () => {
+  it('finds the email and the first link of each kind, in order', () => {
     const text = `Hassaan - hassaan@example.com
-github.com/example | https://www.linkedin.com/in/hassaan-example/ | https://example.com/blog.
-Again: https://github.com/example and http://portfolio.example.com`;
+github.com/example | https://www.linkedin.com/in/example | https://example.com/hassaan.
+Projects: https://github.com/example/pulse-board, https://pulse.example.com and http://acme.example.com
+Reach me at office@example.com`;
     expect(cvLinks(text)).toEqual([
       { kind: 'email', handle: 'hassaan@example.com', href: 'mailto:hassaan@example.com' },
       { kind: 'github', handle: 'example', href: 'https://github.com/example' },
-      { kind: 'linkedin', handle: 'hassaan-example', href: 'https://www.linkedin.com/in/hassaan-example' },
-      { kind: 'website', handle: 'example.com/blog', href: 'https://example.com/blog' },
-      { kind: 'website', handle: 'portfolio.example.com', href: 'https://portfolio.example.com' }
+      { kind: 'linkedin', handle: 'example', href: 'https://www.linkedin.com/in/example' },
+      { kind: 'website', handle: 'example.com/hassaan', href: 'https://example.com/hassaan' }
     ]);
   });
 
-  it('a word with a dot is not a link, and what it finds fits the profile', () => {
+  it('a word with a dot is not a link, and a link the profile does not take is left out', () => {
     expect(cvLinks('Node.js, Vue.js and React.')).toEqual([]);
-    const many = Array.from({ length: 30 }, (_, i) => `https://example.com/${i}`).join(' ');
-    const socials = cvLinks(`${many} https://example.com/${'x'.repeat(2100)}`);
-    expect(socials).toHaveLength(20);
-    expect(Profile.shape.socials.safeParse(socials).success).toBe(true);
+    const socials = cvLinks(`https://example.com/${'x'.repeat(2100)} https://example.com/ok`);
+    expect(socials).toEqual([{ kind: 'website', handle: 'example.com/ok', href: 'https://example.com/ok' }]);
+    expect(Profile.shape.socials.safeParse(cvLinks('github.com/example https://example.com')).success).toBe(true);
   });
 });
