@@ -1,4 +1,13 @@
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -269,10 +278,12 @@ describe('a run', () => {
     expect(args[args.indexOf('--tools') + 2]).toMatch(/^--/);
     expect(after('--permission-mode')).toBe('dontAsk');
     expect(after('--setting-sources')).toBe('project');
-    // The second guard: every built-in tool by name, and the list ends at a flag.
+    // The second guard: every built-in tool by name and every MCP tool, and the list ends at a flag.
     const start = args.indexOf('--disallowedTools') + 1;
-    expect(args.slice(start, start + BUILT_IN_TOOLS.length)).toEqual(BUILT_IN_TOOLS);
-    expect(args[start + BUILT_IN_TOOLS.length]).toMatch(/^--/);
+    expect(args.slice(start, start + BUILT_IN_TOOLS.length + 1)).toEqual([...BUILT_IN_TOOLS, 'mcp__*']);
+    expect(args[start + BUILT_IN_TOOLS.length + 1]).toMatch(/^--/);
+    // No CLAUDE.md, AGENTS.md or rules from the folders above.
+    expect(JSON.parse(after('--settings')!)).toEqual({ claudeMdExcludes: ['**'] });
     for (const tool of ['Bash', 'PowerShell', 'Read', 'Edit', 'Write', 'WebFetch', 'WebSearch', 'Agent', 'Task'])
       expect(BUILT_IN_TOOLS).toContain(tool);
     for (const flag of ['--no-session-persistence', '--safe-mode', '--strict-mcp-config', '--model=sonnet'])
@@ -289,7 +300,8 @@ describe('a run', () => {
     const root = path.dirname(cwd);
     expect(args).toEqual(codexArgs('gpt-a', { dir: root, cwd }, ['shell_tool', 'unified_exec', 'apps', 'item_ids']));
     expect(args.slice(0, 3)).toEqual(['exec', '--sandbox', 'read-only']);
-    for (const flag of ['--ephemeral', '--skip-git-repo-check', '--ignore-user-config']) expect(args).toContain(flag);
+    for (const flag of ['--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules'])
+      expect(args).toContain(flag);
     expect(after(args, '-c')).toEqual([
       'web_search="disabled"',
       'project_doc_max_bytes=0',
@@ -313,6 +325,12 @@ describe('a run', () => {
     rmSync(`${log}.features`);
     await codex.ask(request, settings, never);
     expect(existsSync(`${log}.features`)).toBe(false);
+    // The same version, but the program's files changed: the list is read again.
+    const cmd = findCommand('codex')!;
+    const later = new Date(Date.now() + 60_000);
+    for (const f of [cmd.file, ...cmd.prefix]) if (f !== process.execPath) utimesSync(f, later, later);
+    await codex.ask(request, settings, never);
+    expect(existsSync(`${log}.features`)).toBe(true);
     expect(enabledFeatures('apps  stable  true\nmemories  under development  false')).toEqual(['apps']);
     expect(enabledFeatures('guardianv2.thread_context  removed  true')).toEqual(['guardianv2.thread_context']);
     expect(enabledFeatures('')).toBeNull();
@@ -328,11 +346,16 @@ describe('a run', () => {
     }
   );
 
-  it('Codex: after --disable only removed features and unified_exec may stay on', () => {
-    const list = 'apps  stable  false\nitem_ids  removed  true\nunified_exec  stable  true\nhooks  under development  ';
+  it('Codex: after --disable only removed features and unified_exec may stay on, and shell_tool must be off', () => {
+    const rest = 'apps  stable  false\nitem_ids  removed  true\nunified_exec  stable  true\nhooks  under development  ';
+    const list = `shell_tool  stable  false\n${rest}`;
     expect(stillOn(`${list}false`)).toEqual([]);
     expect(stillOn(`${list}true`)).toEqual(['hooks']);
     expect(stillOn('nonsense')).toBeNull();
+    // shell_tool gone from the list, moved to removed, or still on: we no longer know, so no run.
+    expect(stillOn(`${rest}false`)).toBeNull();
+    expect(stillOn(`shell_tool  removed  false\n${rest}false`)).toBeNull();
+    expect(stillOn(`shell_tool  stable  true\n${rest}false`)).toBeNull();
   });
 
   it('the program gets only a few environment variables', async () => {
@@ -342,6 +365,7 @@ describe('a run', () => {
     await claude.ask(request, settings, never);
     const names = ran().env.map((n) => n.toUpperCase());
     expect(names).toContain('PATH');
+    expect(names).toContain('CLAUDE_CODE_DISABLE_CLAUDE_MDS');
     for (const name of ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'CLAUDECODE', 'PF_SETTINGS_FILE'])
       expect(names).not.toContain(name);
   });

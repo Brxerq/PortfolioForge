@@ -164,9 +164,21 @@ const watch = (pid: number) => {
   running.add(pid);
   if (exitHook) return;
   exitHook = true;
-  process.once('exit', () => {
+  const killAll = () => {
     for (const p of running) killTree(p);
-  });
+  };
+  process.once('exit', killAll);
+  // Ctrl+C or a stop: the groups go first. When no one else (Next) handles the signal, it is raised again
+  // so the builder still ends as it would have.
+  for (const sig of ['SIGINT', 'SIGTERM'] as const) {
+    const onSignal = () => {
+      killAll();
+      if (process.listenerCount(sig) > 1) return;
+      process.removeListener(sig, onSignal);
+      process.kill(process.pid, sig);
+    };
+    process.on(sig, onSignal);
+  }
 };
 
 /** How the program is started. Kept apart so a test can check it: no shell, a list of arguments. */
