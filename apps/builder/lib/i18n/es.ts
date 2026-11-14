@@ -13,6 +13,8 @@ export const es: Messages = {
     button: 'Traducir',
     sends:
       'todo el texto de tu sitio ({texts} textos: perfil, título y descripción del sitio, textos alternativos y cada sección) y el idioma de destino',
+    sendsNew:
+      'los textos de tu sitio que aún no tienen traducción en este idioma ({texts} textos) y el idioma de destino',
     parts: 'el texto dividido en {parts} solicitudes',
     progress: 'Parte {at} de {count}',
     fixing: 'Parte {at} de {count}: corrigiendo la respuesta…',
@@ -23,7 +25,34 @@ export const es: Messages = {
     applied: 'Traducido. Deshacer (Ctrl+Z) lo revierte.',
     kept: 'Los nombres de empresas, centros y emisores, y las citas de testimonios, quedan como están.',
     review:
-      'Tu nombre también puede aparecer en el titular, la biografía y los textos alternativos, y se envía ahí. De la respuesta solo se comprueban enlaces, números y marcas, no la redacción: lee el cambio antes de aceptar.'
+      'Tu nombre también puede aparecer en el titular, la biografía y los textos alternativos, y se envía ahí. De la respuesta solo se comprueban enlaces, números y marcas, no la redacción: lee el cambio antes de aceptar.',
+    mode: 'Qué hacer con la traducción',
+    replace: 'Reemplazar el texto del sitio',
+    addLanguage: 'Añadir como idioma',
+    addHint:
+      'Conserva tu texto y añade una página en /{tag}/ con un selector de idioma. Solo se envían los textos que aún no tienen traducción.',
+    isMain: 'Este es el idioma principal del sitio. Elige otro, o reemplaza el texto del sitio.',
+    upToDate: 'Todos los textos ya tienen traducción en este idioma.',
+    added: 'Idioma añadido. Deshacer (Ctrl+Z) lo revierte.'
+  },
+  languages: {
+    title: 'Idiomas',
+    none: 'Solo el idioma principal. Añade uno aquí o con Traducir.',
+    main: '{name} (principal)',
+    missing: '{count} textos sin traducir',
+    complete: 'Todos los textos están traducidos',
+    preview: 'Vista previa',
+    edit: 'Editar textos',
+    close: 'Cerrar',
+    remove: 'Quitar',
+    removeAsk: '¿Quitar {name} y sus {count} traducciones?',
+    cancel: 'Cancelar',
+    add: 'Añadir idioma',
+    exists: 'El sitio ya tiene este idioma.',
+    full: 'El sitio tiene 7 idiomas extra, el máximo.',
+    onlyMissing: 'Mostrar solo los textos sin traducción',
+    emptyHint: 'Déjalo vacío para mostrar el texto principal.',
+    textsOf: 'Textos en {name}'
   },
   language: 'Idioma del editor',
   loading: 'Cargando…',
@@ -313,6 +342,8 @@ export const es: Messages = {
     theme: 'Tema',
     title: 'Título',
     tools: 'Herramientas',
+    texts: 'Textos',
+    translations: 'Idiomas',
     travel: 'Viajes',
     unit: 'Unidad',
     variant: 'Variante',

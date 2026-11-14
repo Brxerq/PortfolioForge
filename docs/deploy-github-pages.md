@@ -40,4 +40,6 @@ A site at `https://<user>.github.io/<repo>/` lives under a sub-path, so every fi
 
 To build for a sub-path yourself, set the variable to the repo name, for example `PAGES_BASE_PATH=my-repo pnpm build:site`. Without it, the site builds for the root, as before.
 
+A site with `translations` has one page per language: the main language at the root, each other language in its own folder (`/<repo>/ar/` for example). Each page links to the others for search engines, and the sitemap lists every page. Nothing extra is needed to host them.
+
 Search engines read `robots.txt` only at the root of a host. Under a sub-path the file is still written, but it has no effect; the sitemap still works when you submit its address yourself.

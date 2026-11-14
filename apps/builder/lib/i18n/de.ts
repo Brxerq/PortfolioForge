@@ -13,6 +13,8 @@ export const de: Messages = {
     button: 'Übersetzen',
     sends:
       'den gesamten Text Ihrer Website ({texts} Texte: Profil, Titel und Beschreibung der Website, Alternativtexte und jeder Abschnitt) und die Zielsprache',
+    sendsNew:
+      'die Texte deiner Website, die in dieser Sprache noch keine Übersetzung haben ({texts} Texte), und die Zielsprache',
     parts: 'den Text in {parts} Anfragen aufgeteilt',
     progress: 'Teil {at} von {count}',
     fixing: 'Teil {at} von {count}: Antwort wird korrigiert…',
@@ -23,7 +25,34 @@ export const de: Messages = {
     applied: 'Übersetzt. Rückgängig (Strg+Z) nimmt es zurück.',
     kept: 'Namen von Firmen, Schulen und Ausstellern sowie Zitate aus Empfehlungen bleiben, wie sie sind.',
     review:
-      'Ihr Name kann auch in Überschrift, Bio und Alternativtexten stehen und wird dort gesendet. Geprüft werden nur Links, Zahlen und Zeichen der Antwort, nicht der Wortlaut: Lesen Sie die Änderung vor dem Annehmen.'
+      'Ihr Name kann auch in Überschrift, Bio und Alternativtexten stehen und wird dort gesendet. Geprüft werden nur Links, Zahlen und Zeichen der Antwort, nicht der Wortlaut: Lesen Sie die Änderung vor dem Annehmen.',
+    mode: 'Was mit der Übersetzung geschieht',
+    replace: 'Text der Website ersetzen',
+    addLanguage: 'Als Sprache hinzufügen',
+    addHint:
+      'Dein Text bleibt, und unter /{tag}/ kommt eine Seite mit Sprachwahl dazu. Nur Texte ohne Übersetzung werden gesendet.',
+    isMain: 'Das ist die Hauptsprache der Website. Wähle eine andere oder ersetze den Text der Website.',
+    upToDate: 'Jeder Text hat in dieser Sprache schon eine Übersetzung.',
+    added: 'Sprache hinzugefügt. Rückgängig (Strg+Z) nimmt sie zurück.'
+  },
+  languages: {
+    title: 'Sprachen',
+    none: 'Nur die Hauptsprache. Füge hier oder mit Übersetzen eine hinzu.',
+    main: '{name} (Hauptsprache)',
+    missing: '{count} Texte noch nicht übersetzt',
+    complete: 'Alle Texte sind übersetzt',
+    preview: 'Vorschau',
+    edit: 'Texte bearbeiten',
+    close: 'Schließen',
+    remove: 'Entfernen',
+    removeAsk: '{name} und die {count} Übersetzungen entfernen?',
+    cancel: 'Abbrechen',
+    add: 'Sprache hinzufügen',
+    exists: 'Die Website hat diese Sprache schon.',
+    full: 'Die Website hat 7 weitere Sprachen, das Maximum.',
+    onlyMissing: 'Nur Texte ohne Übersetzung zeigen',
+    emptyHint: 'Leer lassen, um den Haupttext zu zeigen.',
+    textsOf: 'Texte auf {name}'
   },
   language: 'Sprache des Editors',
   loading: 'Wird geladen…',
@@ -313,6 +342,8 @@ export const de: Messages = {
     theme: 'Theme',
     title: 'Titel',
     tools: 'Werkzeuge',
+    texts: 'Texte',
+    translations: 'Sprachen',
     travel: 'Reisen',
     unit: 'Einheit',
     variant: 'Variante',

@@ -1,14 +1,15 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type { ImageRef, Issue, PortfolioConfig, SectionInstance } from '@portfolioforge/schema';
-import { explain, toIssues } from '@portfolioforge/schema';
+import { explain, PortfolioConfig as ConfigSchema, toIssues } from '@portfolioforge/schema';
 import { DecorLayers, GridLayer, Separator } from '@portfolioforge/decor';
 import { getTheme, themes } from '@portfolioforge/themes';
-import { StringsProvider, VisitorShell } from '@portfolioforge/themes/visitor-shell';
+import { LanguagesProvider, StringsProvider, VisitorShell } from '@portfolioforge/themes/visitor-shell';
 import { BUILTINS } from './builtins';
 import { Picture } from './picture';
 import type { SectionDef, SectionRegistry } from './section';
 import { stringsFor } from './strings';
 import { visitorConfig, visitorThemes } from './tokens';
+import { translateConfig } from './translations';
 
 export type PreparedSection = { instance: SectionInstance; def: SectionDef; variant: string; content: unknown };
 
@@ -95,7 +96,24 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
         });
     })
   );
-  return [...issues, ...prepareSections(config, registry).issues];
+  return [...issues, ...prepareSections(config, registry).issues, ...translationIssues(config, registry)];
+}
+
+/**
+ * Each language's page must be as valid as the main one: its texts are applied and the result is checked by the
+ * same schemas, so the limits, the plain-text rules and the link rules hold in every language.
+ */
+function translationIssues(config: PortfolioConfig, registry: SectionRegistry): Issue[] {
+  return (config.translations ?? []).flatMap((t, i) => {
+    // The list itself is checked on the main config; on a language's page it names that page's own language.
+    const page = { ...translateConfig(config, t.language, registry), translations: undefined };
+    const parsed = ConfigSchema.safeParse(page, { error: explain });
+    const found = parsed.success ? prepareSections(page, registry).issues : toIssues(parsed.error);
+    return found.map((x) => ({
+      path: `translations[${i}].texts`,
+      message: `${t.language}, at ${x.path}: ${x.message}`
+    }));
+  });
 }
 
 /** Calls `visit` for every `{ asset: id }` in a value, with the path to its `asset` key. */
@@ -116,16 +134,58 @@ export class ConfigError extends Error {
 
 /** The whole page body for a config. Throws ConfigError so a build never ships a broken page. */
 export function Page({
-  config,
+  config: main,
   registry,
-  basePath = ''
+  basePath = '',
+  language
 }: {
   config: PortfolioConfig;
   registry: SectionRegistry;
   basePath?: string;
+  /** Which language's page to draw (a tag of `translations`); the main language when left out. */
+  language?: string;
 }) {
-  const issues = renderIssues(config, registry);
+  const issues = renderIssues(main, registry);
   if (issues.length) throw new ConfigError(issues);
+  const config = translateConfig(main, language ?? main.site.language, registry);
+  const languages = languageLinks(main, config.site.language, basePath);
+  return (
+    <LanguagesProvider value={languages}>
+      <Body config={config} registry={registry} basePath={basePath} />
+    </LanguagesProvider>
+  );
+}
+
+/** The name of a language in that language (العربية, 简体中文), or the tag where the platform has no name. */
+function nativeName(tag: string) {
+  try {
+    return new Intl.DisplayNames([tag], { type: 'language' }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
+}
+
+/** The visitor's language links: the main language at the site root, each other at /<tag>/. None for one language. */
+function languageLinks(config: PortfolioConfig, current: string, basePath = '') {
+  const tags = (config.translations ?? []).map((t) => t.language);
+  if (!tags.length) return [];
+  return [config.site.language, ...tags].map((tag) => ({
+    tag,
+    name: nativeName(tag),
+    href: tag === config.site.language ? `${basePath}/` : `${basePath}/${tag}/`,
+    current: tag === current
+  }));
+}
+
+function Body({
+  config,
+  registry,
+  basePath
+}: {
+  config: PortfolioConfig;
+  registry: SectionRegistry;
+  basePath: string;
+}) {
   const { sections } = prepareSections(config, registry);
   const strings = stringsFor(config.site.language);
   const theme = getTheme(config.look.theme);

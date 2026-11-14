@@ -61,7 +61,7 @@ test('a site in Urdu is right to left, has its nav in Urdu and passes axe', asyn
   await closeWizard(page);
   await showPane(page, isMobile, 'Sections');
   await page.getByRole('button', { name: 'Site', exact: true }).click();
-  await page.getByLabel(/^Language/).fill('ur');
+  await page.getByRole('textbox', { name: /^Language/ }).fill('ur');
   await showPane(page, isMobile, 'Preview');
   const site = preview(page);
   await expect(site.locator('html')).toHaveAttribute('lang', 'ur');
@@ -75,6 +75,6 @@ test('a site in Urdu is right to left, has its nav in Urdu and passes axe', asyn
 
   // Back to English: dir goes back too.
   await showPane(page, isMobile, 'Edit');
-  await page.getByLabel(/^Language/).fill('en');
+  await page.getByRole('textbox', { name: /^Language/ }).fill('en');
   await expect(site.locator('html')).toHaveAttribute('dir', 'ltr');
 });

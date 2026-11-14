@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 13
+      "const": 14
     },
     "profile": {
       "type": "object",
@@ -2440,6 +2440,37 @@
           "alt",
           "decorative",
           "bytes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "translations": {
+      "maxItems": 7,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$"
+          },
+          "texts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": [
+          "language",
+          "texts"
         ],
         "additionalProperties": false
       }

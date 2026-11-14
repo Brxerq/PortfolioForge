@@ -12,6 +12,7 @@ import { PointerFx } from '../classic/pointer-fx';
 import { StripeSeparator } from '../classic/separator';
 import { socialIcon } from '../classic/social-icons';
 import { ThemeSwitch } from '../classic/theme-switch';
+import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
 import { TERMINAL_PALETTES } from './palettes';
 import { TerminalDock } from './dock';
@@ -126,6 +127,7 @@ export function TerminalShell({ name, socials, sections, rails, footer, dock, st
                 />
                 <ModeToggle />
                 <ThemeSwitch className="h-8 border border-line px-2 text-xs lowercase text-muted-foreground hover:text-foreground" />
+                <LanguageSwitch className="h-8 border border-line px-2 text-xs text-muted-foreground hover:text-foreground" />
               </div>
             </div>
           </header>

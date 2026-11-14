@@ -52,6 +52,7 @@ export const zhHans: Strings = {
     navigate: '导航',
     enterToSelect: '按 Enter 选择',
     switchTheme: '{theme}：切换到此主题',
+    language: '语言',
     previousPicture: '上一张图片',
     nextPicture: '下一张图片',
     close: '关闭',

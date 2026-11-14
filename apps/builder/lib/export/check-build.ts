@@ -17,9 +17,15 @@ export function basePathOf(config: PortfolioConfig): string {
   }
 }
 
-/** The files a build must hold for this config: the page and every search and share file. */
-export const seoFiles = (config: PortfolioConfig) => [
+/** Each page of the build: the main language's, then one per translation. */
+const pages = (config: PortfolioConfig) => [
   'index.html',
+  ...(config.translations ?? []).map((t) => `${t.language}/index.html`)
+];
+
+/** The files a build must hold for this config: each page and every search and share file. */
+export const seoFiles = (config: PortfolioConfig) => [
+  ...pages(config),
   'robots.txt',
   'site.webmanifest',
   ...(siteUrl(config) ? ['sitemap.xml'] : [])
@@ -64,7 +70,9 @@ export function buildProblem(files: Record<string, Uint8Array>, config: Portfoli
   const names = new Set(Object.keys(files));
   const missing = seoFiles(config).filter((f) => !names.has(f));
   if (missing.length) return `The build has no ${missing.join(', ')}. Run pnpm build:site in a terminal to see why.`;
-  const broken = brokenLinks(new TextDecoder().decode(files['index.html']), names, config);
+  const broken = [
+    ...new Set(pages(config).flatMap((p) => brokenLinks(new TextDecoder().decode(files[p]), names, config)))
+  ];
   if (broken.length) return `The built page links to files the build does not have: ${broken.slice(0, 5).join(', ')}.`;
   return null;
 }

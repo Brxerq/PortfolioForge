@@ -40,8 +40,12 @@ const TYPES: Record<string, string> = {
 
 const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export const sitemap = (config: PortfolioConfig) =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${xml(siteUrl(config))}/</loc></url>\n</urlset>\n`;
+/** One address per language: the main one at the site address, each translation at /<tag>/. */
+export const sitemap = (config: PortfolioConfig) => {
+  const pages = ['', ...(config.translations ?? []).map((t) => `${t.language}/`)];
+  const urls = pages.map((p) => `  <url><loc>${xml(siteUrl(config))}/${p}</loc></url>\n`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;
+};
 
 /** Relative addresses: a browser reads them against the manifest's own address, so a sub-path needs nothing. */
 export function manifest(config: PortfolioConfig, exists = inPublic) {

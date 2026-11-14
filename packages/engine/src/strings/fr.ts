@@ -52,6 +52,7 @@ export const fr: Strings = {
     navigate: 'Naviguer',
     enterToSelect: 'Entrée pour choisir',
     switchTheme: '{theme} : passer à ce thème',
+    language: 'Langue',
     previousPicture: 'Image précédente',
     nextPicture: 'Image suivante',
     close: 'Fermer',

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { AssetMeta, isSafeHref, Profile, SectionInstance, Site, type PortfolioConfig } from '@portfolioforge/schema';
+import { texts as engineTexts, type TextEntry } from '@portfolioforge/engine';
+import { Site, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
-import { toJson } from '../json-schema';
 import { fill, messagesNow } from '../i18n';
 import { pathLabel } from '../labels';
 import { proposalFrom, proposeValue, type Proposed } from './propose';
@@ -14,118 +14,32 @@ export { readTexts };
 // Only the texts are sent, each under a short key; ids, links, dates, pictures and choices never leave, so a
 // reply cannot change them. A reply with a key that was not asked for, or a text whose links differ, is refused.
 
-/** The JSON Schema keys the walk reads. */
-type S = {
-  type?: string | string[];
-  properties?: Record<string, S>;
-  additionalProperties?: S | boolean;
-  items?: S;
-  anyOf?: S[];
-  oneOf?: S[];
-  enum?: unknown[];
-  const?: unknown;
-  pattern?: string;
-  format?: string;
-  maxLength?: number;
-};
-
 /** One text of the config: where it is, what it says, and its field's limit. */
-export type Entry = { path: (string | number)[]; text: string; max?: number };
+export type Entry = TextEntry;
 /** One request: its texts by key, and every place each key is written back to. */
 export type Chunk = { part: string; texts: Record<string, string>; at: Record<string, Entry[]> };
 
-/**
- * Fields that are plain text in the JSON Schema but are not words to translate: their checks are refinements
- * the JSON Schema cannot show (links, dates, time zones), or they name a thing (a handle, a code language).
- */
-const FIXED = new Set([
-  'id',
-  'kind',
-  'variant',
-  'href',
-  'url',
-  'link',
-  'asset',
-  'email',
-  'handle',
-  'timeZone',
-  'date',
-  'start',
-  'end',
-  'path',
-  'placeholder',
-  'language',
-  // Names stay as written, and a testimonial is a client's own words.
-  'company',
-  'school',
-  'issuer',
-  'quote'
-]);
 /** Text and section content are split into requests of about this many characters, so no reply is too long. */
 export const BUDGET = 4000;
-
-const branch = (s: S, value: unknown): S | undefined => {
-  const alt = s.anyOf ?? s.oneOf;
-  if (!alt) return s;
-  const type = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
-  return alt.find((a) => a.type === type || (type === 'object' && a.properties) || (type === 'string' && a.enum));
-};
-
-/** Whether a string at `key` with schema `s` is words to translate. */
-const isText = (s: S, key: string, v: string) =>
-  !s.enum &&
-  s.const === undefined &&
-  !s.pattern &&
-  !s.format &&
-  !FIXED.has(key) &&
-  /\p{L}/u.test(v) &&
-  !isSafeHref(v.trim()) &&
-  !v.startsWith('builtin:');
-
-function walk(value: unknown, s: S | undefined, path: Entry['path'], key: string, out: Entry[]) {
-  s = s && branch(s, value);
-  if (!s) return;
-  if (typeof value === 'string') {
-    if (isText(s, key, value)) out.push({ path, text: value, max: s.maxLength });
-  } else if (Array.isArray(value)) {
-    if (s.items) value.forEach((v, i) => walk(v, s.items, [...path, i], key, out));
-  } else if (value && typeof value === 'object')
-    for (const [k, v] of Object.entries(value)) {
-      const sub =
-        s.properties?.[k] ?? (typeof s.additionalProperties === 'object' ? s.additionalProperties : undefined);
-      walk(v, sub, [...path, k], s.properties?.[k] ? k : key, out);
-    }
-}
-
-const Head = z.strictObject({ profile: Profile, site: Site, assets: z.record(z.string(), AssetMeta) });
 
 /**
  * Every text of the config, by part: the profile, site settings and alt texts first, then each section (its
  * title and content). The name stays as written unless `name` is set.
  */
-export function texts(config: PortfolioConfig, name = false): { part: string; entries: Entry[] }[] {
-  const head: Entry[] = [];
-  const { profile, site, assets } = config;
-  walk({ profile, site, assets }, toJson(Head) as S, [], '', head);
-  const parts = [{ part: 'profile', entries: name ? head : head.filter((e) => e.path.join('.') !== 'profile.name') }];
-  config.sections.forEach((sec, i) => {
-    const def = registry[sec.kind as keyof typeof registry];
-    const entries: Entry[] = [];
-    const schema = z.strictObject({ title: SectionInstance.shape.title, content: def?.schema ?? z.never() });
-    walk({ title: sec.title, content: sec.content }, toJson(schema) as S, ['sections', i], '', entries);
-    if (entries.length) parts.push({ part: sec.id, entries });
-  });
-  return parts;
-}
+export const texts = (config: PortfolioConfig, name = false) => engineTexts(config, registry, name);
 
-/** The requests: each part split where it passes `BUDGET`. The same text twice in a request is sent once. */
-export function chunks(config: PortfolioConfig, name = false): Chunk[] {
+/**
+ * The requests: each part split where it passes `BUDGET`. The same text twice in a request is sent once. A text
+ * that `skip` names is left out (one that already has its translation).
+ */
+export function chunks(config: PortfolioConfig, name = false, skip?: (text: string) => boolean): Chunk[] {
   const out: Chunk[] = [];
   for (const { part, entries } of texts(config, name)) {
     let chunk: Chunk | undefined;
     let size = 0;
     const keyOf = new Map<string, string>();
     for (const e of entries) {
+      if (skip?.(e.text)) continue;
       let key = chunk && keyOf.get(e.text);
       if (!chunk || (!key && size + e.text.length > BUDGET && size > 0)) {
         out.push((chunk = { part, texts: {}, at: {} }));
@@ -240,10 +154,21 @@ export async function translateSite(input: {
   signal?: AbortSignal;
   onProgress?: (at: number, count: number) => void;
   onRetry?: () => void;
+  /** Add the translation as one more language of the site (`translations`) instead of replacing the text. */
+  into?: boolean;
 }): Promise<Proposed> {
   const { config, language } = input;
   if (!isLanguage(language)) return { ok: false, message: `"${language}" is not a language tag such as es or pt-BR.` };
-  const list = chunks(config, input.name);
+  const m = messagesNow();
+  const existing = config.translations?.find((t) => t.language === language);
+  if (input.into && language === config.site.language) return { ok: false, message: m.translate.isMain };
+  // Replacing the text with a language the site already has as a translation would leave two of it.
+  if (!input.into && existing) return { ok: false, message: m.languages.exists };
+  if (input.into && !existing && (config.translations?.length ?? 0) >= MAX_LANGUAGES)
+    return { ok: false, message: m.languages.full };
+  // As a language, only the texts with no translation yet are sent; the rest keep what they have.
+  const have = (text: string) => !!existing && Object.hasOwn(existing.texts, text);
+  const list = chunks(config, input.name, input.into ? have : undefined);
   const system = `You translate the text of a person's portfolio page into ${languageName(language)} (${language}).
 You get a JSON object of texts by key. Return the same keys, every one and no other, each with its text translated.
 Keep the names of people, companies, schools, products and technologies as they are written.
@@ -296,17 +221,51 @@ ${fence('content', textsJson(Object.fromEntries(over.map((k) => [k, reply[k]!]))
       onRetry: input.onRetry
     });
     if (input.signal?.aborted) return { ok: false, message: 'Cancelled', cancelled: true };
-    const m = messagesNow().translate;
+    const tm = m.translate;
     if (!short.ok)
       return {
         ok: false,
-        message: fill(m.stillLong, {
+        message: fill(tm.stillLong, {
           list: over
-            .map((k) => fill(m.atMost, { place: placeOf(config, long.at[k]![0]!.path), max: maxOf(long, k) }))
+            .map((k) => fill(tm.atMost, { place: placeOf(config, long.at[k]![0]!.path), max: maxOf(long, k) }))
             .join('; ')
         })
       };
     acc = short.proposal.proposed;
   }
-  return proposalFrom(config, { ...acc, site: { ...acc.site, language } });
+  if (!input.into) return proposalFrom(config, { ...acc, site: { ...acc.site, language } });
+  const sent = list.flatMap((c) => Object.values(c.at).flat());
+  const proposed = withLanguage(config, language, { ...existing?.texts, ...readBack(acc, sent) });
+  if (JSON.stringify(proposed) === JSON.stringify(config)) return { ok: false, message: m.translate.upToDate };
+  return proposalFrom(config, proposed);
+}
+
+/** The most extra languages a site has (`translations` in the schema). */
+export const MAX_LANGUAGES = 7;
+
+/** Each sent text's translation, read from where it was written in `translated`. */
+function readBack(translated: PortfolioConfig, sent: Entry[]): Record<string, string> {
+  const out: [string, string][] = [];
+  for (const { path, text } of sent) {
+    let node: unknown = translated;
+    for (const p of path) node = (node as Record<string | number, unknown>)[p];
+    if (typeof node === 'string') out.push([text, node]);
+  }
+  // fromEntries defines own keys, so a text such as "__proto__" stays a plain key.
+  return Object.fromEntries(out);
+}
+
+/**
+ * The config with `language`'s texts set to `dict`, added at the end when it is new. Texts whose source is no
+ * longer on the page (it was edited or removed) and empty translations are dropped.
+ */
+export function withLanguage(config: PortfolioConfig, language: string, dict: Record<string, string>): PortfolioConfig {
+  const live = new Set(texts(config, true).flatMap((p) => p.entries.map((e) => e.text)));
+  const kept = Object.fromEntries(Object.entries(dict).filter(([k, v]) => live.has(k) && v.trim() !== ''));
+  const list = config.translations ?? [];
+  const entry = { language, texts: kept };
+  const next = list.some((t) => t.language === language)
+    ? list.map((t) => (t.language === language ? entry : t))
+    : [...list, entry];
+  return { ...config, translations: next };
 }
