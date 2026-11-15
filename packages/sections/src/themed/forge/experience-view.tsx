@@ -15,14 +15,28 @@ export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t:
   const main = entries.filter((e) => !e.item.side);
   const side = entries.filter((e) => e.item.side);
   const rail = (group: Entry[]) => (
-    <ol className="forge-rail forge-col">
-      {group.map(({ item, index, logo }) => (
-        <li key={item.id} id={`${id}-${item.id}`} data-pf-item={index} className="forge-job">
-          <span className="forge-node" data-current={item.current || undefined}>
-            {logo}
-          </span>
-          <div className="forge-plinth forge-slab">
-            <h3 className="forge-company">
+    <ol className="forge-rows">
+      {group.map(({ item, index, logo }) => {
+        const first = item.positions[0];
+        const last = item.positions[item.positions.length - 1];
+        return (
+          <li
+            key={item.id}
+            id={`${id}-${item.id}`}
+            data-pf-item={index}
+            data-current={item.current || undefined}
+            className="forge-row forge-job"
+          >
+            {/* The whole span at the company, newest end first; each role has its own dates below. */}
+            <p className="forge-label forge-when">
+              <span className="rail-nodes" aria-hidden />
+              <span>
+                <span className="sr-only">{t.employmentPeriod}: </span>
+                <bdi>{last?.start}</bdi> – <bdi>{first?.end ?? t.present}</bdi>
+              </span>
+            </p>
+            <h3 className="forge-title forge-company">
+              {logo ? <span className="forge-logo">{logo}</span> : null}
               {item.href ? (
                 <a href={item.href} target="_blank" rel="noopener noreferrer">
                   <bdi>{item.company}</bdi>
@@ -33,40 +47,52 @@ export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t:
               )}
               {item.current ? <span className="sr-only"> ({t.current})</span> : null}
             </h3>
-            {item.positions.map((p, i) => {
-              const duration = formatDuration(p.start, p.end, undefined, t);
-              return (
-                <div key={i} className="forge-position">
-                  <h4>{p.title}</h4>
-                  <p className="forge-label">
-                    <span className="sr-only">{t.employmentPeriod}: </span>
-                    <bdi>{p.start}</bdi> – <bdi>{p.end ?? t.present}</bdi>
-                    {/* A job still going counts up to today, so the built page can be a month behind. */}
-                    {duration ? <span suppressHydrationWarning> · {duration}</span> : null}
-                    {p.where ? (
-                      <>
-                        {' '}
-                        · <bdi>{p.where}</bdi>
-                      </>
+            <div className="forge-positions">
+              {item.positions.map((p, i) => {
+                const duration = formatDuration(p.start, p.end, undefined, t);
+                return (
+                  <div key={i} className="forge-position">
+                    <h4 dir="auto">{p.title}</h4>
+                    {/* One role: its dates are the row's, at the start. More: each role says its own. */}
+                    <p className="forge-label">
+                      {item.positions.length > 1 ? (
+                        <>
+                          <span className="sr-only">{t.employmentPeriod}: </span>
+                          <bdi>{p.start}</bdi> – <bdi>{p.end ?? t.present}</bdi>
+                          {' · '}
+                        </>
+                      ) : null}
+                      {/* A job still going counts up to today, so the built page can be a month behind. */}
+                      {duration ? <span suppressHydrationWarning>{duration}</span> : null}
+                      {p.where ? (
+                        <>
+                          {duration ? ' · ' : null}
+                          <bdi>{p.where}</bdi>
+                        </>
+                      ) : null}
+                    </p>
+                    {p.description ? (
+                      <p className="forge-body" dir="auto">
+                        {p.description}
+                      </p>
                     ) : null}
-                  </p>
-                  {p.description ? <p dir="auto">{p.description}</p> : null}
-                  {p.highlights.length ? (
-                    <ul className="forge-highlights">
-                      {p.highlights.map((h) => (
-                        <li key={h} dir="auto">
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  <Tags items={p.skills} />
-                </div>
-              );
-            })}
-          </div>
-        </li>
-      ))}
+                    {p.highlights.length ? (
+                      <ul className="forge-highlights">
+                        {p.highlights.map((h) => (
+                          <li key={h} dir="auto">
+                            {h}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    <Tags items={p.skills} />
+                  </div>
+                );
+              })}
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
   return (

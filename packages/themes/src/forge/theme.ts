@@ -4,7 +4,7 @@ import type { Theme } from '../types';
 import { FORGE_PALETTES } from './palettes';
 import { ForgeShell, SeamDivider } from './shell';
 
-/** A dark stage lit from above: full-bleed scenes, pixel headings, hot-metal colours, sparks and a floating dock. */
+/** A dark room with one light: the name as a lit pixel sign across the top, calm sections on a 12-column grid after it. */
 export const forge: Theme = {
   // People see "Midnight"; the id stays `forge`, so saved configs keep loading.
   id: 'forge',

@@ -4,7 +4,7 @@ import type { GalleryContent } from '../../gallery/schema';
 import { GalleryStage } from './gallery-stage';
 import { titleOf } from './tier2-scene';
 
-/** `grid`: pictures hung on a wall, each under a small cone. `masonry`: columns under one wide cone. `carousel`: a focus strip. */
+/** `grid`: a grid of square-cornered pictures. `masonry`: columns of pictures at their own heights. `carousel`: one large at a time. */
 export default function ForgeGallery({ content, ctx }: VariantProps<GalleryContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath };
   return (

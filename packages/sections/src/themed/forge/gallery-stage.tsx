@@ -107,7 +107,7 @@ export function GalleryStage({
             <ChevronLeftIcon aria-hidden className="rtl:rotate-180" />
           </button>
           <span className="forge-label tabular-nums" dir="ltr" aria-hidden>
-            {String(on + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')}
+            {on + 1} / {entries.length}
           </span>
           <button
             type="button"

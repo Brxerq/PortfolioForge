@@ -33,34 +33,36 @@ const ICONS: Record<(typeof SERVICE_ICONS)[number], ReactNode> = {
   idea: <LightbulbIcon />
 };
 
-/** A row of equal plinths (up to four a row): a glowing icon on top, the title, what the client gets, a lit price. */
+/** Each service a row: its mark and title, what the client gets, and the price at the end. */
 export default function ForgeServices({ content, ctx }: VariantProps<ServicesContent>) {
   return (
     <Scene layout="services">
       <SceneTitle id={ctx.headingId} title={titleOf(ctx, 'services')} />
-      <ul className="fg-plinths">
+      <ul className="fg-services">
         {content.items.map((service, index) => {
           const external = service.link?.startsWith('https://');
           return (
-            <li key={index} data-pf-item={index} className="fg-plinth forge-plinth">
-              <span className="fg-lamp-icon" aria-hidden>
-                {service.icon ? ICONS[service.icon] : <BriefcaseBusinessIcon />}
-              </span>
-              <h3 className="fg-item-title">
+            <li key={index} data-pf-item={index}>
+              <h3 className="forge-title">
+                <span className="fg-mark" aria-hidden>
+                  {service.icon ? ICONS[service.icon] : <BriefcaseBusinessIcon />}
+                </span>
                 {service.link ? (
                   <a href={service.link} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                    {service.title}
+                    <bdi>{service.title}</bdi>
                     {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                   </a>
                 ) : (
-                  service.title
+                  <bdi>{service.title}</bdi>
                 )}
               </h3>
-              <p className="fg-body">{service.description}</p>
+              <p className="forge-body" dir="auto">
+                {service.description}
+              </p>
               {service.price ? (
                 <p className="fg-price">
                   <span className="sr-only">{ctx.strings.section.price}</span>
-                  {service.price}
+                  <bdi>{service.price}</bdi>
                 </p>
               ) : null}
             </li>

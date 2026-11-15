@@ -4,7 +4,7 @@ import ForgeAbout from './about';
 import ForgeContact from './contact';
 import ForgeEducation from './education';
 import ForgeExperience from './experience';
-import ForgeHero, { ForgeEditorialHero, ForgeSplitHero } from './hero';
+import ForgeHero, { ForgeEditorialHero, ForgeSplitHero, ForgeStageHero } from './hero';
 import ForgeProjects from './projects';
 import ForgeSkills from './skills';
 import ForgeSocials from './socials';
@@ -17,21 +17,21 @@ import { tier2, tier2Exempt } from './tier2';
  */
 export const forge: ThemedLayouts = {
   ...tier2,
-  // One stage, three arrangements of it (data-stage); classic is the centred one.
+  // One room, four arrangements of it (data-stage): the name as a sign as wide as the room in each.
   hero: {
-    centered: { label: 'Centre stage', Component: ForgeHero },
-    split: { label: 'Split stage', Component: ForgeSplitHero },
-    editorial: { label: 'Marquee name', Component: ForgeEditorialHero },
-    classic: { label: 'Stage', Component: ForgeHero }
+    centered: { label: 'Centred sign', Component: ForgeHero },
+    split: { label: 'Sign on the floor', Component: ForgeSplitHero },
+    editorial: { label: 'Cut sign', Component: ForgeEditorialHero },
+    classic: { label: 'Sign', Component: ForgeStageHero }
   },
-  about: { classic: { label: 'Lit bio', Component: ForgeAbout } },
-  socials: { classic: { label: 'Plinth', Component: ForgeSocials } },
-  experience: { classic: { label: 'Forged rail', Component: ForgeExperience } },
-  projects: { classic: { label: 'Showcase strip', Component: ForgeProjects } },
-  skills: { classic: { label: 'Embers', Component: ForgeSkills } },
-  education: { classic: { label: 'Stair', Component: ForgeEducation } },
-  contact: { classic: { label: 'Lit door', Component: ForgeContact } },
-  stats: { classic: { label: 'Numerals', Component: ForgeStats } }
+  about: { classic: { label: 'Statement', Component: ForgeAbout } },
+  socials: { classic: { label: 'Links', Component: ForgeSocials } },
+  experience: { classic: { label: 'Rows', Component: ForgeExperience } },
+  projects: { classic: { label: 'Large work', Component: ForgeProjects } },
+  skills: { classic: { label: 'Word lines', Component: ForgeSkills } },
+  education: { classic: { label: 'Rows', Component: ForgeEducation } },
+  contact: { classic: { label: 'Large email', Component: ForgeContact } },
+  stats: { classic: { label: 'Pixel numbers', Component: ForgeStats } }
 };
 
 /** Kinds this theme leaves to the kind's own variant, each with its reason (`themed.test.ts` reads it). */

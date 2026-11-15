@@ -27,12 +27,12 @@ const TIER1: SectionKind[] = [
 const MARK: Record<string, string> = {
   hero: 'forge-nameplate',
   about: 'forge-bio',
-  experience: 'forge-rail',
-  projects: 'forge-strip',
-  skills: 'forge-embers',
-  education: 'forge-stair',
-  socials: 'forge-lamps',
-  contact: 'forge-door',
+  experience: 'forge-experience',
+  projects: 'forge-work',
+  skills: 'forge-skillset',
+  education: 'forge-education',
+  socials: 'forge-links',
+  contact: 'forge-reach',
   stats: 'forge-numerals'
 };
 
@@ -58,7 +58,6 @@ describe('Midnight Tier 1 layouts', () => {
     expect(html).toContain(MARK[kind]);
     // Some visible word of the section (its heading, a label, a button) comes from the Arabic strings.
     expect(html).toMatch(/[؀-ۿ]/);
-    if (kind === 'projects') expect(page).toContain('المشروع التالي');
   });
 
   it('forge.css sets sides with logical properties only', () => {

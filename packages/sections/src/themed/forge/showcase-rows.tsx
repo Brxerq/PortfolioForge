@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { BoxesIcon, SparklesIcon } from 'lucide-react';
 import { ShowMore, Tag } from '@portfolioforge/themes/classic';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { Scene, SceneTitle } from './tier2-scene';
@@ -8,7 +7,8 @@ import { Scene, SceneTitle } from './tier2-scene';
 // As many as the kind's own layout shows before "Show more", so the first view marks the same items.
 const MAX = 3;
 
-export function ShowcaseWall({
+/** Each demo a row: its kind and details at the start, the name, what it does and its tags beside them. */
+export function ShowcaseRows({
   id,
   title,
   items,
@@ -20,26 +20,32 @@ export function ShowcaseWall({
   return (
     <Scene layout="showcase">
       <SceneTitle id={id} title={title} />
-      <ul className="fg-wall">
+      <ul className="forge-rows">
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((item, index) => (
-          <li key={index} data-pf-item={index} className="fg-hung">
-            <p className="forge-label">
-              <span aria-hidden className="fg-kind-icon">
-                {item.kind === 'model' ? <BoxesIcon /> : <SparklesIcon />}
+          <li key={index} data-pf-item={index} className="forge-row">
+            <p className="forge-label forge-when">
+              <span>
+                {kinds[item.kind]}
+                {item.meta ? (
+                  <>
+                    <br />
+                    <bdi>{item.meta}</bdi>
+                  </>
+                ) : null}
               </span>
-              {kinds[item.kind]}
             </p>
-            <h3 className="fg-item-title">
+            <h3 className="forge-title">
               <a href={item.href} target="_blank" rel="noopener noreferrer">
-                {item.name}
+                <bdi>{item.name}</bdi>
                 <span className="sr-only">{newTab}</span>
               </a>
             </h3>
-            {item.meta ? <p className="fg-meta">{item.meta}</p> : null}
-            <p className="fg-body">{item.description}</p>
+            <p className="forge-body" dir="auto">
+              {item.description}
+            </p>
             {item.tags.length ? (
-              <ul className="fg-tags">
+              <ul className="forge-tags">
                 {item.tags.map((tag) => (
                   <li key={tag}>
                     <Tag>{tag}</Tag>

@@ -71,15 +71,16 @@ const ICONS: Record<AboutContent['items'][number]['icon'], ReactNode> = {
   star: <StarIcon />
 };
 
-/** One scene, no heading: the bio as large centred text, its first paragraph lit; the lines as glyphs on a rule. */
+/**
+ * No visible heading: the bio as a statement over the first eight columns (its first paragraph large), the person's
+ * lines (with their icons) beside it in the last four.
+ */
 export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>) {
   const { profile, strings } = ctx;
-  const glyph = (key: string, icon: ReactNode, text: ReactNode, index?: number) => (
-    <li key={key} className="forge-glyph" data-pf-item={index}>
-      <span className="forge-glyph-icon" aria-hidden>
-        {icon}
-      </span>
-      <span>{text}</span>
+  const fact = (key: string, icon: ReactNode, text: ReactNode, index?: number) => (
+    <li key={key} data-pf-item={index}>
+      <span aria-hidden>{icon}</span>
+      <span dir="auto">{text}</span>
     </li>
   );
   return (
@@ -88,15 +89,17 @@ export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>)
         {ctx.title}
       </h2>
       {profile.bio.length ? (
-        <div className="forge-bio forge-narrow">
+        <div className="forge-bio">
           {profile.bio.map((paragraph, i) => (
-            <p key={i}>{rich(paragraph, 'font-semibold')}</p>
+            <p key={i} dir="auto">
+              {rich(paragraph, 'font-semibold')}
+            </p>
           ))}
         </div>
       ) : null}
-      <ul className="forge-glyphs forge-col">
+      <ul className="forge-facts">
         {content.items.map((item, index) =>
-          glyph(
+          fact(
             `i${index}`,
             ICONS[item.icon],
             <>
@@ -107,10 +110,11 @@ export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>)
                   <span aria-label={strings.section.at}>@</span>{' '}
                   {item.at.href ? (
                     <a href={item.at.href} target="_blank" rel="noopener noreferrer">
-                      {item.at.label}
+                      <bdi>{item.at.label}</bdi>
+                      <span className="sr-only">{strings.section.newTab}</span>
                     </a>
                   ) : (
-                    item.at.label
+                    <bdi>{item.at.label}</bdi>
                   )}
                 </>
               ) : null}
@@ -118,15 +122,14 @@ export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>)
             index
           )
         )}
-        {content.showLocation && profile.location ? glyph('location', <MapPinIcon />, profile.location) : null}
+        {content.showLocation && profile.location ? fact('location', <MapPinIcon />, profile.location) : null}
         {content.showEmail && profile.email
-          ? glyph('email', <MailIcon />, <a href={`mailto:${profile.email}`}>{profile.email}</a>)
+          ? fact('email', <MailIcon />, <a href={`mailto:${profile.email}`}>{profile.email}</a>)
           : null}
         {content.showAvailability && profile.availability
-          ? glyph('availability', <RadioIcon />, profile.availability)
+          ? fact('availability', <RadioIcon />, profile.availability)
           : null}
       </ul>
-      <hr className="forge-rule forge-col" />
     </div>
   );
 }

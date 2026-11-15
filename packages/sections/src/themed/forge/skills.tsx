@@ -6,42 +6,39 @@ import { Heading } from './parts';
 type Item = SkillsContent['items'][number];
 
 /**
- * Embers: each skill a glowing coal with its name as a plain label beside it, laid along a dark floor line per
- * group. The coal's glow (5 steps) and size (3 steps) come from how often the experience and projects name it;
- * the most used first, then page order.
+ * Each group one line of words: the group's name at the start, its skills beside it, the ones the experience and
+ * projects name most first and in full ink, the rest a step softer.
  */
 export default function ForgeSkills({ content, ctx }: VariantProps<SkillsContent>) {
   const uses = skillUses(ctx.sections);
   const used = (item: Item) => uses.get(item.name.toLowerCase()) ?? 0;
-  const top = Math.max(1, ...content.items.map(used));
   const groups = new Map<string, Item[]>();
   for (const item of content.items) groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
 
   return (
-    <div className="forge-scene" data-slot="panel">
+    <div className="forge-scene forge-skills" data-slot="panel">
       <Heading ctx={ctx} />
-      <div className="forge-embers forge-col">
+      <dl className="forge-skillset">
         {[...groups].map(([group, items]) => (
-          <div key={group} className="forge-floor" data-pf-item={content.items.findIndex((i) => i.group === group)}>
-            <h3 className="forge-label">{group}</h3>
-            <ul className="forge-coals">
-              {/* A stable sort: equal counts keep page order. */}
-              {[...items]
-                .sort((a, b) => used(b) - used(a))
-                .map((item, i) => {
-                  const n = used(item);
-                  const heat = n ? Math.max(1, Math.round((n / top) * 4)) : 0;
-                  return (
-                    <li key={i} className="forge-coal" data-heat={heat} data-size={heat > 3 ? 2 : heat > 1 ? 1 : 0}>
-                      <span className="forge-dot" aria-hidden />
+          <div key={group} data-pf-item={content.items.findIndex((i) => i.group === group)}>
+            <dt className="forge-label" dir="auto">
+              {group}
+            </dt>
+            <dd>
+              <ul className="forge-words">
+                {/* A stable sort: equal counts keep page order. */}
+                {[...items]
+                  .sort((a, b) => used(b) - used(a))
+                  .map((item, i) => (
+                    <li key={i} data-used={used(item) ? '' : undefined}>
                       <span data-slot="tag">{item.name}</span>
                     </li>
-                  );
-                })}
-            </ul>
+                  ))}
+              </ul>
+            </dd>
           </div>
         ))}
-      </div>
+      </dl>
     </div>
   );
 }

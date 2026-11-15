@@ -3,7 +3,7 @@ import type { TestimonialsContent } from '../../testimonials/schema';
 import { QuoteStage } from './testimonials-stage';
 import { titleOf } from './tier2-scene';
 
-/** One quote on stage at a time, centred, the name and company under a short rule; a row of lamps picks the quote. */
+/** One quote at a time as a statement, the name and company under it; a row of pixels picks the quote. */
 export default function ForgeTestimonials({ content, ctx }: VariantProps<TestimonialsContent>) {
   return (
     <QuoteStage

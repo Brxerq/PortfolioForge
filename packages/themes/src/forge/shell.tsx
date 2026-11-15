@@ -139,9 +139,10 @@ function useCurrent(ids: string[]) {
 }
 
 /**
- * The Midnight page: a dark stage with no top bar. Each section is a full-bleed scene lit from above (forge.css);
- * a floating dock holds the sections and the controls. `chrome.nav` places the dock: `floating` bottom centre,
- * `rail` on the start edge, `top` and `pill` top centre. A phone always has it at the bottom.
+ * The Midnight page: a dark room with one light, over the name on the first screen (forge.css). One bar holds the
+ * name, the sections and the controls; `chrome.nav` places it: `top` and `pill` a plain bar across the top with the
+ * section names, `floating` an icon dock at the bottom centre, `rail` an icon dock on the start edge. A phone always
+ * has the sections at the bottom.
  */
 export function ForgeShell({ name, socials, sections, footer, dock, chrome, strings, words, children }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -170,10 +171,14 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
           >
             {strings.skipToContent}
           </a>
+          {/* The room's one light, over the first screen (look.themeOptions.forge.spotlight; look.style.background). */}
           <div className="forge-stage" aria-hidden />
           {/* Fixed on screen; first in the page after the skip link, so a keyboard reaches it before the content. */}
           {dock ? (
             <div className="forge-dock" data-more={titled.length > MAX + 1 ? '' : undefined}>
+              <a href="#main" className="forge-mark">
+                <bdi>{name}</bdi>
+              </a>
               <nav aria-label={strings.sections} className="forge-nav">
                 {titled.map((s) => (
                   <a
@@ -185,6 +190,9 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
                     aria-current={current === s.id ? 'location' : undefined}
                   >
                     {ICONS[s.kind] ?? <HashIcon />}
+                    <span className="forge-nav-label" aria-hidden>
+                      {s.title}
+                    </span>
                   </a>
                 ))}
               </nav>
@@ -220,8 +228,12 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
           </main>
           {footer ? (
             <footer className="forge-footer">
-              <p className="forge-footer-name" aria-hidden>
-                {name}
+              <p
+                className="forge-footer-name"
+                aria-hidden
+                style={{ ['--forge-foot-len' as string]: Math.max(4, [...name].length) }}
+              >
+                <bdi>{name}</bdi>
               </p>
               {/* A static page built last year shows the build's year until it hydrates. */}
               <p suppressHydrationWarning>
@@ -237,18 +249,7 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
   );
 }
 
-/**
- * The rule between two scenes: a glowing line that throws sparks (forge.css; `look.themeOptions.forge.sparks`). Its two
- * ends are the grid nodes (look.style.nodes; the shared .rail-nodes rules draw each shape). The nodes come last, so
- * the sparks' nth-child rules still count sparks only.
- */
+/** The gap between two sections: space only. Sections are told apart by space and their headings, not by rules. */
 export function SeamDivider() {
-  return (
-    <div className="forge-seam" aria-hidden>
-      {Array.from({ length: 10 }, (_, i) => (
-        <span key={i} className="forge-spark" style={{ ['--i' as string]: i }} />
-      ))}
-      <span className="rail-nodes" />
-    </div>
-  );
+  return <div className="forge-seam" aria-hidden />;
 }

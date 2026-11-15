@@ -7,24 +7,48 @@ import { latin } from './latin';
 const external = (href: string) => href.startsWith('https:');
 
 /**
- * Midnight's hero, for all four hero variants: a full-viewport scene under the strongest cone. The game first, as an
- * arcade cabinet (a lit marquee, a bezel round the strip, the bar as its control deck, on a plinth); then the avatar
- * in a ring of light, the name as an oversized nameplate (look.themeOptions.forge.nameplate), the headline, an
- * "on air" lamp with the availability, a lit plinth button and a ghost link.
+ * Where each spark sits over the name in a still frame: across (% of the width), up (em of the name) and size (px of
+ * a pixel step). The first 6 are `some`; all 14 are `many`. forge.css drifts them up with motion.
+ */
+const SPARKS: [number, number, number][] = [
+  [8, 0.18, 2],
+  [27, 0.42, 1],
+  [44, 0.12, 2],
+  [63, 0.36, 1],
+  [79, 0.2, 2],
+  [93, 0.5, 1],
+  [3, 0.55, 1],
+  [17, 0.3, 1],
+  [36, 0.62, 1],
+  [52, 0.48, 2],
+  [57, 0.08, 1],
+  [71, 0.6, 1],
+  [86, 0.1, 1],
+  [98, 0.28, 2]
+];
+
+/**
+ * Midnight's hero, for all four hero variants: the name as a sign as wide as the room, under its one light
+ * (look.themeOptions.forge.nameplate, spotlight, sparks). The headline, the availability and the buttons sit in
+ * the corners around it; the game, when there is one, comes first over the full width.
  */
 export default function ForgeHero(props: HeroProps) {
   return <Stage {...props} layout="centered" />;
 }
-/** The name at the start side, the avatar, the lamp and the buttons in the end column (forge.css, data-stage). */
+/** The sign across the top of the room; the picture, headline and buttons in the bottom corners. */
+export function ForgeStageHero(props: HeroProps) {
+  return <Stage {...props} layout="stage" />;
+}
+/** The name at the bottom of the room; the picture large at the end, the headline and buttons at the start. */
 export function ForgeSplitHero(props: HeroProps) {
   return <Stage {...props} layout="split" />;
 }
-/** An oversized name over the column's start edge; the avatar, headline and buttons in a row under a lit rule. */
+/** The name on one line, cut by the end edge; the headline and buttons above it. */
 export function ForgeEditorialHero(props: HeroProps) {
   return <Stage {...props} layout="editorial" />;
 }
 
-function Stage({ content, ctx, layout }: HeroProps & { layout: 'centered' | 'split' | 'editorial' }) {
+function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'centered' | 'split' | 'editorial' }) {
   const { profile, assets, basePath, headingId, strings } = ctx;
   const avatar = content.showAvatar ? profile.avatar : undefined;
   const games = heroGames(content);
@@ -34,18 +58,51 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'centered' | 'spl
   const [first, second] = content.ctas;
 
   return (
-    <div className="forge-scene forge-hero" data-slot="panel" data-stage={layout}>
+    <div className="forge-scene forge-hero" data-slot="panel" data-stage={layout} data-pic={avatar ? '' : undefined}>
       {games ? (
-        <div className="forge-cabinet forge-col">
-          {games.ids.length < 2 ? (
-            <p className="forge-marquee" aria-hidden>
-              {strings.game.games[games.first].label}
-            </p>
-          ) : null}
+        <div className="forge-game">
           <Game content={content} ctx={ctx} />
         </div>
       ) : null}
-      <div className="forge-hero-body forge-col">
+      <div
+        className="forge-room"
+        // The longest word's letters: forge.css sizes the name so that word fills the width on one line.
+        style={{ ['--len' as string]: Math.max(3, ...profile.name.split(/\s+/).map((word) => [...word].length)) }}
+      >
+        <h1 id={headingId} className="forge-nameplate" data-script={pixel ? undefined : 'other'}>
+          {pixel ? (
+            <>
+              <span className="sr-only">{profile.name}</span>
+              {/* The letters switch on one by one (motion); the real name above is what is read out. */}
+              <span className="forge-letters" aria-hidden>
+                {profile.name.split(/(\s+)/).map((word, w) =>
+                  /^\s+$/.test(word) ? (
+                    ' '
+                  ) : (
+                    <span key={w} className="forge-word">
+                      {[...word].map((ch, i) => (
+                        <span key={i} style={{ ['--i' as string]: w * 4 + i }}>
+                          {ch}
+                        </span>
+                      ))}
+                    </span>
+                  )
+                )}
+              </span>
+            </>
+          ) : (
+            <bdi>{profile.name}</bdi>
+          )}
+          <span className="forge-sparks" aria-hidden>
+            {SPARKS.map(([x, y, s], i) => (
+              <span
+                key={i}
+                className="forge-spark"
+                style={{ ['--x' as string]: x, ['--y' as string]: y, ['--s' as string]: s, ['--i' as string]: i }}
+              />
+            ))}
+          </span>
+        </h1>
         {avatar ? (
           <div className="pf-avatar forge-avatar">
             <Picture
@@ -58,40 +115,21 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'centered' | 'spl
             />
           </div>
         ) : null}
-        <h1
-          id={headingId}
-          className="forge-nameplate"
-          data-script={pixel ? undefined : 'other'}
-          // The longest word's letters: forge.css keeps it on one line.
-          style={{ ['--len' as string]: Math.max(6, ...profile.name.split(/\s+/).map((word) => [...word].length)) }}
-        >
-          {pixel ? (
-            <>
-              <span className="sr-only">{profile.name}</span>
-              {/* The letters light one by one (lively motion); the real name above is what is read out. */}
-              <span className="forge-letters" aria-hidden>
-                {[...profile.name].map((ch, i) => (
-                  <span key={i} style={{ ['--i' as string]: i }}>
-                    {ch}
-                  </span>
-                ))}
-              </span>
-            </>
-          ) : (
-            profile.name
-          )}
-        </h1>
-        {lines.length > 1 ? (
-          <FlipSentences className="forge-headline">{lines}</FlipSentences>
-        ) : lines.length ? (
-          <p className="forge-headline">{lines[0]}</p>
-        ) : null}
-        {content.showAvailability && profile.availability ? (
-          <p className="forge-onair">
-            <span className="forge-lamp" aria-hidden />
-            {profile.availability}
-          </p>
-        ) : null}
+        <div className="forge-intro">
+          {lines.length > 1 ? (
+            <FlipSentences className="forge-headline">{lines}</FlipSentences>
+          ) : lines.length ? (
+            <p className="forge-headline" dir="auto">
+              {lines[0]}
+            </p>
+          ) : null}
+          {content.showAvailability && profile.availability ? (
+            <p className="forge-onair" dir="auto">
+              <span className="forge-lamp" aria-hidden />
+              {profile.availability}
+            </p>
+          ) : null}
+        </div>
         {first ? (
           <div className="forge-ctas">
             <a
