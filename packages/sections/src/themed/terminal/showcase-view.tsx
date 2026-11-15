@@ -15,7 +15,7 @@ const slug = (name: string) =>
 
 /**
  * `curl -sI` per item: a status line that is the item's link, its fields as response headers, a blank line, then the
- * description as the body. One column. The rest sit behind a `| more` button.
+ * description as the body. One column. The rest sit behind a "more" button.
  */
 export function ShowcaseResponses({
   items,
@@ -85,10 +85,7 @@ export function ShowcaseResponses({
       </ul>
       {items.length > MAX ? (
         <button type="button" className="pf-btn term2-more" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          <bdi dir="ltr" aria-hidden>
-            $ ls | more{' '}
-          </bdi>
-          <span>{open ? less : more}</span>
+          {open ? less : more}
         </button>
       ) : null}
     </>

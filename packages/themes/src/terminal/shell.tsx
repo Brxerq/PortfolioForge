@@ -169,7 +169,7 @@ function Dock({
   const dark = useDark();
   const s = useStrings();
   return (
-    <nav className="term-dock" aria-label={s.sections}>
+    <div className="term-dock">
       <span className="term-dock-bar" aria-hidden>
         <bdi dir="ltr">~/{prompt}</bdi>
         <bdi dir="ltr">tty0</bdi>
@@ -207,7 +207,7 @@ function Dock({
         <b>$</b>
         <span className="term-cursor" />
       </span>
-    </nav>
+    </div>
   );
 }
 

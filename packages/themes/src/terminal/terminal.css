@@ -10,15 +10,15 @@
 html[data-theme='terminal'] {
   --font-inter: 'JetBrains Mono', ui-monospace, 'Noto Sans Mono', var(--font-cjk, monospace), monospace;
   --header-height: 3.75rem;
-  /* The type: meta and headings, body, small tags, the name. */
-  --t-xs: 0.75rem;
-  --t-sm: 0.84375rem;
-  --t-md: 0.984375rem;
-  --t-name: clamp(1.5rem, 1.15rem + 1.1vw, 2.125rem);
+  /* The type: small tags, meta and headings, body, the name (the root is 18px on a desktop, classic.css). */
+  --t-xs: 0.6875rem;
+  --t-sm: 0.75rem;
+  --t-md: 0.875rem;
+  --t-name: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
   /* Space between two sections, by look.density. */
   --term-gap: 3rem;
-  /* The column, from look.width (40, 48 or 64rem): 52.5, 63 and 84rem with its padding. */
-  --term-width: calc(var(--content-width, 48rem) * 1.3125);
+  /* The column, from look.width (40, 48 or 64rem): about 46.7, 56 and 74.7rem with its padding. */
+  --term-width: calc(var(--content-width, 48rem) * 7 / 6);
   --term-pad: 1.5rem;
   --term-glow: none;
   --term-glow-fg: none;
@@ -55,13 +55,13 @@ html[data-theme='terminal'] [data-terminal] ::selection {
   background: color-mix(in oklab, var(--link-color) 30%, transparent);
   color: var(--foreground);
 }
-html[data-theme='terminal'] [data-terminal] :focus-visible {
+html[data-theme='terminal'] [data-terminal] :focus-visible:not([tabindex='-1']) {
   outline: 2px solid var(--link-color);
   outline-offset: 2px;
 }
 
 /* The screen: a soft dark edge and a faint light from the top, behind everything. Paper (light) stays flat. */
-html[data-theme='terminal'].dark [data-terminal] {
+html[data-theme='terminal'][data-background='wash'].dark [data-terminal] {
   background-image:
     radial-gradient(125% 95% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.5)),
     radial-gradient(110% 70% at 50% 0, color-mix(in oklab, var(--link-color) 7%, var(--background)), transparent 62%);
@@ -788,6 +788,11 @@ html[data-theme='terminal'] [data-terminal] .term-avatar {
     width: 17.5rem;
   }
 }
+/* spin (the default ring): a thin square frame a little off the print, as a screen's bezel. */
+html[data-theme='terminal'][data-avatar-ring='spin'] [data-terminal] .term-avatar {
+  outline: var(--border-width) solid color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+  outline-offset: 0.5rem;
+}
 /* The avatar clips its layers, not its box: look.style.avatarRing draws around the box. */
 html[data-theme='terminal'] [data-terminal] .term-avatar > * {
   overflow: hidden;
@@ -1315,13 +1320,18 @@ html[data-theme='terminal'] [data-terminal] [data-slot='panel-title'] {
   background: none;
   text-decoration: none;
 }
+/* plain: the whole command in the text colour, no accent sign. */
+html[data-theme='terminal'][data-title='plain'] [data-terminal] .term-cmd {
+  color: var(--foreground);
+}
 html[data-theme='terminal'][data-title='plain'] [data-terminal] .term-cmd b {
   color: inherit;
   text-shadow: none;
 }
-html[data-theme='terminal'][data-title='underline'] [data-terminal] .term-head {
-  padding-bottom: 0.5rem;
-  border-bottom: var(--border-width) dashed var(--border);
+/* underline: a dashed rule under the command. */
+html[data-theme='terminal'][data-title='underline'] [data-terminal] .term-cmd {
+  padding-bottom: 0.25rem;
+  border-bottom: var(--border-width) dashed var(--muted-foreground);
 }
 html[data-theme='terminal'][data-title='bar'] [data-terminal] .term-cmd {
   padding-inline: 1ch;
@@ -1332,7 +1342,11 @@ html[data-theme='terminal'][data-title='bar'] [data-terminal] .term-cmd b {
   color: inherit;
   text-shadow: none;
 }
-/* highlight: the command word stands out in the accent. */
+/* highlight: the command bold, its word in an accent block. */
+html[data-theme='terminal'][data-title='highlight'] [data-terminal] .term-cmd {
+  color: var(--foreground);
+  font-weight: 700;
+}
 html[data-theme='terminal'][data-title='highlight'] [data-terminal] .term-cmd-word {
   padding-inline: 0.5ch;
   background: var(--accent);
@@ -1354,7 +1368,6 @@ html[data-theme='terminal'] [data-terminal] [data-slot='tag'] {
   font-size: var(--t-xs);
   font-weight: 400;
   line-height: 1.6;
-  transition: border-color var(--dur-fast) var(--ease-out);
 }
 @media (hover: hover) {
   html[data-theme='terminal'] [data-terminal] [data-slot='tag']:hover {
@@ -1495,10 +1508,7 @@ html[data-theme='terminal'][data-button='brutal'] [data-terminal] .pf-btn {
   }
 }
 
-/* The background: flat keeps the screen plain; wash is the light from the top above. */
-html[data-theme='terminal'][data-background='flat'] [data-terminal] {
-  background-image: none;
-}
+/* The background: wash (the default) is the screen's edge and top light above; the others are Classic's. */
 /* With a moving background (look.style.canvas) the column stays readable over it. */
 html[data-theme='terminal']:is(
     [data-canvas='particles'],
