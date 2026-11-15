@@ -193,7 +193,7 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
           />
         ) : (
           <div className="pf-game-poster" data-art={game.poster ? '' : undefined} aria-hidden="true">
-            {game.poster && <game.poster />}
+            {game.poster && <game.poster name={name} />}
           </div>
         )}
         {!ownBoard && (

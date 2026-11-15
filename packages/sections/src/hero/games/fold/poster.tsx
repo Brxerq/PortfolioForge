@@ -64,7 +64,7 @@ function Plane({ x, y, s, hatch }: { x: number; y: number; s: number; hatch: str
   );
 }
 
-function Scene({ s, id, className }: { s: Shape; id: string; className: string }) {
+function Scene({ s, id, size }: { s: Shape; id: string; size: 'wide' | 'narrow' }) {
   const [vw, vh] = s.view;
   const k = s.k;
   const hatch = `${id}h`;
@@ -83,7 +83,7 @@ function Scene({ s, id, className }: { s: Shape; id: string; className: string }
   const [bx, by] = s.blot;
   const [cx, cy] = s.clip;
   return (
-    <svg className={className} viewBox={`0 0 ${vw} ${vh}`} preserveAspectRatio="xMidYMid meet">
+    <svg data-size={size} viewBox={`0 0 ${vw} ${vh}`} preserveAspectRatio="xMidYMid meet">
       <defs>
         <pattern id={hatch} width="1.3" height="1.3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="0.35" height="1.3" fill="var(--fg)" />
@@ -153,18 +153,13 @@ function Scene({ s, id, className }: { s: Shape; id: string; className: string }
   );
 }
 
-/** The two shapes swap at the width where the game's field turns 4:3 (33em, as in games.css). */
-const SWAP = `.pf-fold-poster svg{position:absolute;inset:0;width:100%;height:100%}
-.pf-fold-poster .pf-poster-narrow{display:none}
-@container (max-width: 33em){.pf-fold-poster .pf-poster-wide{display:none}.pf-fold-poster .pf-poster-narrow{display:block}}`;
-
-export default function FoldPoster() {
+/** The Paper plane before Play, drawn without loading the game: for the wide strip and a phone (games.css swaps them). */
+export function FoldPoster() {
   const id = `pf-fold-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
-    <div className="pf-game-poster pf-fold-poster" aria-hidden="true" style={{ background: 'var(--bg)' }}>
-      <style>{SWAP}</style>
-      <Scene s={WIDE_SHAPE} id={`${id}w`} className="pf-poster-wide" />
-      <Scene s={NARROW_SHAPE} id={`${id}n`} className="pf-poster-narrow" />
-    </div>
+    <>
+      <Scene s={WIDE_SHAPE} id={`${id}w`} size="wide" />
+      <Scene s={NARROW_SHAPE} id={`${id}n`} size="narrow" />
+    </>
   );
 }

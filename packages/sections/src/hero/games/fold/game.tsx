@@ -156,7 +156,7 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
   const s = t.games.fold;
 
   return (
-    <div className="pf-game-play" data-pad-below="">
+    <div className="pf-game-play" data-pad-below="always">
       <canvas
         ref={canvas}
         className="pf-game-canvas"
@@ -169,7 +169,7 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
       />
       <div className="pf-game-pad">
         <span />
-        <span data-column="">
+        <span>
           <button type="button" className="pf-button" {...hold('pad-up', -1)}>
             {s.up}
           </button>

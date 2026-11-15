@@ -1,5 +1,6 @@
 import { font, type Ink, type View } from '../canvas';
 import { drawParticles, type Particle } from '../pixels';
+import { TONES, glyphOf, tileOf } from './config';
 import { ACROSS, ALONG, block, brokenCount, sizes, type Breaker } from './rules';
 
 /**
@@ -8,15 +9,14 @@ import { ACROSS, ALONG, block, brokenCount, sizes, type Breaker } from './rules'
  */
 export type Layout = { upright: boolean; ox: number; oy: number; len: number; wide: number; u: number };
 
-/** `below`: units kept free under a sideways field, for touch buttons over the bottom of the strip. */
-export function layout({ w, h, top }: View, below = 0): Layout {
+export function layout({ w, h, top }: View): Layout {
   // A 4:3 field (a phone, or a narrow game up to 400 units wide) stands upright.
   if (h / w > 0.5) {
     const oy = top + 4;
     return { upright: true, ox: 8, oy, len: h - oy - 8, wide: w - 16, u: Math.min(2.2, Math.max(1, h / 116)) };
   }
   const oy = Math.max(top, 6);
-  return { upright: false, ox: 8, oy, len: w - 16, wide: h - oy - 6 - below, u: 1 };
+  return { upright: false, ox: 8, oy, len: w - 16, wide: h - oy - 6, u: 1 };
 }
 
 /** A point of the field (along, across) on the canvas. */
@@ -33,15 +33,6 @@ export const point = at;
 /** A block's flat fill and the colour of the shapes printed on it. */
 export type Tile = { fill: string; on: string };
 
-// Outside Studio: three clear tones of the page, the accent, the text colour and the muted text colour.
-const FALLBACK = [
-  ['--accent', '--accent-fg'],
-  ['--fg', '--bg'],
-  ['--fg-muted', '--bg'],
-  ['--accent', '--accent-fg'],
-  ['--fg', '--bg'],
-  ['--fg-muted', '--bg']
-];
 const cache = new WeakMap<Ink, Tile[]>();
 
 /**
@@ -58,17 +49,11 @@ export function tiles(canvas: HTMLCanvasElement, ink: Ink): Tile[] {
     probe.style.color = v;
     return getComputedStyle(probe).color;
   };
-  const list = FALLBACK.map(([fill, on], i) => ({
-    fill: read(`var(--studio-tile-${i + 1}, var(${fill}))`),
-    on: read(`var(--studio-tile-${i + 1}-fg, var(${on}))`)
-  }));
+  const list = TONES.map(([fill, on]) => ({ fill: read(fill), on: read(on) }));
   probe.remove();
   cache.set(ink, list);
   return list;
 }
-
-/** The tile of block (i, j): a diagonal poster pattern, so neighbours differ. */
-export const tileOf = (i: number, j: number) => (i * 2 + j * 3 + ((i * j) % 2)) % 6;
 
 /** Effects that are not rules: particles, a block popping, "+10", the shake and flash. */
 export type Fx = {
@@ -239,7 +224,7 @@ export function paint(
       ctx.fillRect(x, y + bh - 0.7, bw, 0.7);
       ctx.fillStyle = tile.on;
       const m = Math.min(bw, bh);
-      switch ((i * 3 + j * 5) % 7) {
+      switch (glyphOf(i, j)) {
         case 0: // a dot
           ctx.beginPath();
           ctx.arc(x + bw / 2, y + bh / 2, m * 0.22, 0, Math.PI * 2);

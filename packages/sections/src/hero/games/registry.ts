@@ -7,7 +7,9 @@ import { MATCH as FOOTBALL, OPPONENT_NAME } from './football/config';
 import { MATCH as VOLLEYBALL } from './volleyball/config';
 import { ANVIL } from './anvil/rules';
 import { BREAKER } from './blocks/config';
+import { BlocksPoster } from './blocks/poster';
 import { PLANE } from './fold/config';
+import { FoldPoster } from './fold/poster';
 import { RUN } from './runner/config';
 import { RunnerPoster } from './runner/poster';
 import { SNAKE } from './snake/config';
@@ -65,9 +67,9 @@ export type GameEntry = {
   phone?: string;
   /**
    * The picture before Play: a small still of the game (an inline SVG in the page's colours), drawn without loading
-   * the game. Without one the field shows a plain grid of dots.
+   * the game. It gets the person's name (profile.name). Without one the field shows a plain grid of dots.
    */
-  poster?: ComponentType;
+  poster?: ComponentType<{ name: string }>;
   load: () => Promise<{ default: ComponentType<GameProps> }>;
 };
 
@@ -143,6 +145,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     realtime: true,
     score: 'Score',
     marks: { lives: PLANE.lives },
+    poster: FoldPoster,
     load: () => import('./fold/game')
   },
   blocks: {
@@ -153,6 +156,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     realtime: true,
     score: 'Score',
     marks: { balls: BREAKER.balls, blocks: BREAKER.blocks },
+    poster: BlocksPoster,
     load: () => import('./blocks/game')
   },
   anvil: {

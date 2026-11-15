@@ -5,8 +5,8 @@ import { H, SCALE, useCanvasGame, W, type View } from '../canvas';
 import { useGameKeys } from '../keys';
 import { burst, shake, shakeOffset, stepParticles, stepShake, type Shake } from '../pixels';
 import type { GameProps } from '../registry';
-import { BREAKER } from './config';
-import { FLASH, layout, newFx, paint, point, tileOf, tiles, type Fx, type Tile } from './draw';
+import { BREAKER, tileOf } from './config';
+import { FLASH, layout, newFx, paint, point, tiles, type Fx, type Tile } from './draw';
 import { block, brokenCount, refit, serve, sizes, start, step, type Breaker } from './rules';
 
 // Up, W, Left and A move one way; Down, S, Right and D the other: the same keys play sideways and upright.
@@ -40,10 +40,9 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
 
   /** The round's state, laid out on the current view: made on the first paint, refitted when the field changes shape. */
   const get = (view: View) => {
-    // On a touch screen the buttons sit over the bottom of the strip: the field keeps above them (about 3.5rem).
+    // On a touch screen the buttons sit under the field (data-pad-below="always"), so the wall keeps its full height.
     const cv = canvas.current;
-    const touch = typeof matchMedia !== 'undefined' && matchMedia('(any-pointer: coarse)').matches;
-    const l = layout(view, touch && cv?.clientWidth ? (56 * view.w) / cv.clientWidth : 0);
+    const l = layout(view);
     // Sideways, the wall starts past the middle and half the result's width (about 130 CSS px), at any strip width.
     const clear = !l.upright && cv?.clientWidth ? view.w / 2 - l.ox + (130 * view.w) / cv.clientWidth : 0;
     const field = { len: l.len, wide: l.wide, clear };
@@ -180,7 +179,7 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
   const s = t.games.blocks;
 
   return (
-    <div className="pf-game-play" data-pad-below="">
+    <div className="pf-game-play" data-pad-below="always">
       <canvas
         ref={canvas}
         className="pf-game-canvas"
@@ -192,8 +191,7 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
         aria-describedby={helpId}
       />
       <div className="pf-game-pad">
-        {/* Upright, the moves sit left and Serve right, under the field. Sideways, all three sit right, over the
-            wall's corner, so no button hides the paddle. */}
+        {/* Under the field: upright, the moves sit left and Serve right; sideways, all three sit right. */}
         <span data-wide="" />
         <span data-narrow="">
           <button type="button" className="pf-button" aria-label={s.left} {...hold('pad-left', -1)}>

@@ -1,19 +1,11 @@
 /**
  * Poster breaker before Play: the scene of the game. The paddle and ball, a faint "48", a circle and a band on the
  * open half; the colour wall of glyph blocks, four of them gone so the start of the name shows through. Sideways on
- * the strip, upright (wall on top) on a phone, so Play never covers the wall. Theme colours only; Studio's tile
- * colours where the theme has them.
+ * the strip, upright (wall on top) on a phone, so Play never covers the wall. The wall has the game's own fills
+ * and printed shapes (config.ts): Studio's tile colours where the theme has them, else the page's tokens.
  */
 import { useId } from 'react';
-
-const TONES = [
-  ['var(--studio-tile-1, var(--accent))', 'var(--studio-tile-1-fg, var(--accent-fg))'],
-  ['var(--studio-tile-2, var(--fg))', 'var(--studio-tile-2-fg, var(--bg))'],
-  ['var(--studio-tile-3, var(--fg-muted))', 'var(--studio-tile-3-fg, var(--bg))'],
-  ['var(--studio-tile-4, var(--accent))', 'var(--studio-tile-4-fg, var(--accent-fg))'],
-  ['var(--studio-tile-5, var(--fg))', 'var(--studio-tile-5-fg, var(--bg))'],
-  ['var(--studio-tile-6, var(--fg-muted))', 'var(--studio-tile-6-fg, var(--bg))']
-] as const;
+import { TONES, glyphOf, tileOf } from './config';
 
 /** The wall is 6 blocks deep (from the paddle) and 8 wide; `gone` are the broken blocks as [deep, wide]. */
 const DEEP = 6;
@@ -21,25 +13,26 @@ const WIDE = 8;
 
 type Box = { x: number; y: number; w: number; h: number };
 
-/** The shape printed on a block, like the game's: a dot, a bar, three bars, a quarter circle or none. */
+/** The shape printed on a block, as the game draws it (`glyphOf`): a dot, a bar, a quarter circle, three stripes. */
 function Glyph({ kind, b, color }: { kind: number; b: Box; color: string }) {
-  const cx = b.x + b.w / 2;
-  const cy = b.y + b.h / 2;
   const m = Math.min(b.w, b.h);
-  if (kind === 0) return <circle cx={cx} cy={cy} r={m * 0.16} fill={color} />;
-  if (kind === 1)
-    return <rect x={cx - b.w * 0.25} y={cy - m * 0.06} width={b.w * 0.5} height={m * 0.12} fill={color} />;
+  if (kind === 0) return <circle cx={b.x + b.w / 2} cy={b.y + b.h / 2} r={m * 0.22} fill={color} />;
   if (kind === 2)
+    return <rect x={b.x + b.w * 0.25} y={b.y + b.h / 2 - m * 0.08} width={b.w * 0.5} height={m * 0.16} fill={color} />;
+  if (kind === 4)
+    return (
+      <path
+        d={`M${b.x} ${b.y + b.h} v${-m * 0.62} a${m * 0.62} ${m * 0.62} 0 0 1 ${m * 0.62} ${m * 0.62} Z`}
+        fill={color}
+      />
+    );
+  if (kind === 5)
     return (
       <g fill={color}>
-        {[-1, 0, 1].map((i) => (
-          <rect key={i} x={cx + i * m * 0.22 - m * 0.05} y={cy - m * 0.2} width={m * 0.1} height={m * 0.4} />
+        {[0, 1, 2].map((q) => (
+          <rect key={q} x={b.x + b.w * (0.2 + q * 0.25)} y={b.y + b.h * 0.25} width={b.w * 0.08} height={b.h * 0.5} />
         ))}
       </g>
-    );
-  if (kind === 3)
-    return (
-      <path d={`M${b.x} ${b.y + b.h} v${-m * 0.5} a${m * 0.5} ${m * 0.5} 0 0 1 ${m * 0.5} ${m * 0.5} Z`} fill={color} />
     );
   return null;
 }
@@ -96,7 +89,9 @@ const NARROW_SHAPE: Shape = {
     [2, 0],
     [2, 1],
     [3, 0],
-    [3, 1]
+    [3, 1],
+    [4, 0],
+    [4, 1]
   ],
   paddle: { x: 26, y: 200, w: 60, h: 10 },
   face: { x: 26, y: 197, w: 60, h: 3 },
@@ -113,7 +108,7 @@ const NARROW_SHAPE: Shape = {
   band: 'M0 200 L300 110 L300 140 L0 230 Z'
 };
 
-function Scene({ s, name, clip, className }: { s: Shape; name: string; clip: string; className: string }) {
+function Scene({ s, name, clip, size }: { s: Shape; name: string; clip: string; size: 'wide' | 'narrow' }) {
   const [vw, vh] = s.view;
   const upright = s === NARROW_SHAPE;
   const grid = [];
@@ -125,17 +120,19 @@ function Scene({ s, name, clip, className }: { s: Shape; name: string; clip: str
     for (let w = 0; w < WIDE; w++) {
       if (gone(d, w)) continue;
       const b = s.wall(d, w);
-      const [fill, on] = TONES[(d * 7 + w * 13 + d * w) % TONES.length]!;
+      const [fill, on] = TONES[tileOf(d, w)]!;
       blocks.push(
         <g key={`${d}-${w}`}>
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={fill} stroke="var(--bg)" strokeWidth="0.8" />
-          <Glyph kind={(d * 11 + w * 5 + d * w * 3) % 6} b={b} color={on} />
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={fill} />
+          {/* A thin seam in the page colour, inside the block, as in the game. */}
+          <path d={`M${b.x + b.w - 0.7} ${b.y}h0.7v${b.h}h${-b.w}v-0.7h${b.w - 0.7}Z`} fill="var(--surface)" />
+          <Glyph kind={glyphOf(d, w)} b={b} color={on} />
         </g>
       );
     }
   const c = s.card;
   return (
-    <svg className={className} viewBox={`0 0 ${vw} ${vh}`} preserveAspectRatio="xMidYMid meet">
+    <svg data-size={size} viewBox={`0 0 ${vw} ${vh}`} preserveAspectRatio="xMidYMid meet">
       <defs>
         <clipPath id={clip}>
           {s.gone.map(([d, w]) => {
@@ -225,18 +222,13 @@ function Scene({ s, name, clip, className }: { s: Shape; name: string; clip: str
   );
 }
 
-/** The two shapes swap at the width where the game turns upright (33em, as in games.css). */
-const SWAP = `.pf-blocks-poster svg{position:absolute;inset:0;width:100%;height:100%}
-.pf-blocks-poster .pf-poster-narrow{display:none}
-@container (max-width: 33em){.pf-blocks-poster .pf-poster-wide{display:none}.pf-blocks-poster .pf-poster-narrow{display:block}}`;
-
-export default function BlocksPoster({ name = 'Hassaan' }: { name?: string }) {
+/** Poster breaker before Play, drawn without loading the game: for the wide strip and a phone (games.css swaps them). */
+export function BlocksPoster({ name }: { name: string }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
-    <div className="pf-game-poster pf-blocks-poster" aria-hidden="true" style={{ background: 'var(--bg)' }}>
-      <style>{SWAP}</style>
-      <Scene s={WIDE_SHAPE} name={name} clip={`pf-blocks-${id}w`} className="pf-poster-wide" />
-      <Scene s={NARROW_SHAPE} name={name} clip={`pf-blocks-${id}n`} className="pf-poster-narrow" />
-    </div>
+    <>
+      <Scene s={WIDE_SHAPE} name={name} clip={`pf-blocks-${id}w`} size="wide" />
+      <Scene s={NARROW_SHAPE} name={name} clip={`pf-blocks-${id}n`} size="narrow" />
+    </>
   );
 }
