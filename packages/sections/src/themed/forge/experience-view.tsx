@@ -25,10 +25,11 @@ export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t:
             <h3 className="forge-company">
               {item.href ? (
                 <a href={item.href} target="_blank" rel="noopener noreferrer">
-                  {item.company}
+                  <bdi>{item.company}</bdi>
+                  <span className="sr-only">{t.newTab}</span>
                 </a>
               ) : (
-                item.company
+                <bdi>{item.company}</bdi>
               )}
               {item.current ? <span className="sr-only"> ({t.current})</span> : null}
             </h3>
@@ -42,13 +43,20 @@ export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t:
                     <bdi>{p.start}</bdi> – <bdi>{p.end ?? t.present}</bdi>
                     {/* A job still going counts up to today, so the built page can be a month behind. */}
                     {duration ? <span suppressHydrationWarning> · {duration}</span> : null}
-                    {p.where ? <> · {p.where}</> : null}
+                    {p.where ? (
+                      <>
+                        {' '}
+                        · <bdi>{p.where}</bdi>
+                      </>
+                    ) : null}
                   </p>
-                  {p.description ? <p>{p.description}</p> : null}
+                  {p.description ? <p dir="auto">{p.description}</p> : null}
                   {p.highlights.length ? (
                     <ul className="forge-highlights">
                       {p.highlights.map((h) => (
-                        <li key={h}>{h}</li>
+                        <li key={h} dir="auto">
+                          {h}
+                        </li>
                       ))}
                     </ul>
                   ) : null}

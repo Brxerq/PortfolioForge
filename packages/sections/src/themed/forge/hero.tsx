@@ -100,6 +100,7 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'centered' | 'spl
               {...(external(first.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
               {first.label}
+              {external(first.href) ? <span className="sr-only">{strings.section.newTab}</span> : null}
             </a>
             {second ? (
               <a
@@ -108,6 +109,7 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'centered' | 'spl
                 {...(external(second.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 {second.label}
+                {external(second.href) ? <span className="sr-only">{strings.section.newTab}</span> : null}
               </a>
             ) : null}
           </div>

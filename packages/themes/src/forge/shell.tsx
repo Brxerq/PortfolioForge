@@ -171,20 +171,7 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
             {strings.skipToContent}
           </a>
           <div className="forge-stage" aria-hidden />
-          <main id="main" tabIndex={-1} className="forge-main">
-            <div ref={root}>{children}</div>
-          </main>
-          {footer ? (
-            <footer className="forge-footer">
-              <p className="forge-footer-name" aria-hidden>
-                {name}
-              </p>
-              {/* A static page built last year shows the build's year until it hydrates. */}
-              <p suppressHydrationWarning>
-                © {new Date().getFullYear()} {name}
-              </p>
-            </footer>
-          ) : null}
+          {/* Fixed on screen; first in the page after the skip link, so a keyboard reaches it before the content. */}
           {dock ? (
             <div className="forge-dock" data-more={titled.length > MAX + 1 ? '' : undefined}>
               <nav aria-label={strings.sections} className="forge-nav">
@@ -228,6 +215,20 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
               {menu}
             </div>
           )}
+          <main id="main" tabIndex={-1} className="forge-main">
+            <div ref={root}>{children}</div>
+          </main>
+          {footer ? (
+            <footer className="forge-footer">
+              <p className="forge-footer-name" aria-hidden>
+                {name}
+              </p>
+              {/* A static page built last year shows the build's year until it hydrates. */}
+              <p suppressHydrationWarning>
+                © {new Date().getFullYear()} {name}
+              </p>
+            </footer>
+          ) : null}
           <CanvasFx />
           <PointerFx />
         </div>
@@ -236,13 +237,18 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
   );
 }
 
-/** The rule between two scenes: a glowing line that throws sparks (forge.css; `look.themeOptions.forge.sparks`). */
+/**
+ * The rule between two scenes: a glowing line that throws sparks (forge.css; `look.themeOptions.forge.sparks`). Its two
+ * ends are the grid nodes (look.style.nodes; the shared .rail-nodes rules draw each shape). The nodes come last, so
+ * the sparks' nth-child rules still count sparks only.
+ */
 export function SeamDivider() {
   return (
     <div className="forge-seam" aria-hidden>
       {Array.from({ length: 10 }, (_, i) => (
         <span key={i} className="forge-spark" style={{ ['--i' as string]: i }} />
       ))}
+      <span className="rail-nodes" />
     </div>
   );
 }
