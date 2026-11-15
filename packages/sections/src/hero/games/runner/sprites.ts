@@ -26,48 +26,49 @@ const OUCH = { 3: '.ffffffffffff.', 4: '.ffffffeeeeef.' };
 const pose = (body: string[], rows: Record<number, string> = {}): PixelMap =>
   [...HEAD, ...body].map((row, y) => rows[y] ?? row);
 
-/** The other foot forward: legs (rows 13 and down) and arms (beside the body) change colour, near for far. */
+/** The other foot forward: legs (body rows 4 and down) and arms (beside the body) change colour, near for far. */
 const swap = (body: string[]) =>
   body.map((row, y) =>
     [...row]
-      .map((ch, x) => (y >= 4 || ((y === 1 || y === 2) && (x < 4 || x > 9)) ? ({ f: 'm', m: 'f' }[ch] ?? ch) : ch))
+      .map((ch, x) => (y >= 4 || (y >= 1 && y <= 3 && (x < 3 || x > 10)) ? ({ f: 'm', m: 'f' }[ch] ?? ch) : ch))
       .join('')
   );
 
 // Half a stride: contact, down, passing. The other half is the same with the legs and arms the other way round.
+// The body is 8 across; arms swing out beside it; shoes are in the accent colour.
 const STRIDE = [
   [
-    '....ffffff....',
-    '...fffffffm...',
-    '..f.mfffff.m..',
-    '....mfffff....',
-    '.....mmff.....',
+    '...ffffffff...',
+    '..ffffffffffm.',
+    '.f.mfffffff..m',
+    'f..mfffffff...',
     '....mm..ff....',
     '...mm....ff...',
     '..mm......ff..',
-    '.mm.......fff.'
+    '.mm........ff.',
+    'aa.........aaa'
   ],
   [
-    '....ffffff....',
-    '...fffffff....',
-    '....mffffffm..',
-    '....mfffff....',
+    '...ffffffff...',
+    '..fffffffffm..',
+    '..fmfffffff.m.',
+    '...mfffffff...',
+    '....mmfff.....',
+    '...mm..ff.....',
+    'ammm....ff....',
+    'a.......ff....',
+    '........aaa...'
+  ],
+  [
+    '...ffffffff...',
+    '...ffffffff...',
+    '..fmfffffffm..',
+    '..fmfffffffm..',
     '.....mfff.....',
     '....mm.ff.....',
-    '..mmm...ff....',
-    '..m.....ff....',
-    '........fff...'
-  ],
-  [
-    '....ffffff....',
-    '....fffffff...',
-    '....mffffff...',
-    '....mfffff....',
-    '.....mfff.....',
-    '...mmm.ff.....',
-    '..mm...ff.....',
+    '..aam..ff.....',
     '.......ff.....',
-    '.......fff....'
+    '.......aaa....'
   ]
 ];
 export const RUN_FRAMES: PixelMap[] = [...STRIDE, ...STRIDE.map(swap)].map((body) => pose(body));
@@ -75,81 +76,99 @@ export const RUN_FRAMES: PixelMap[] = [...STRIDE, ...STRIDE.map(swap)].map((body
 export const RUN_BOB = [0, 1, 0, 0, 1, 0];
 
 /** Arms thrown up beside the head. */
-const UP = { 8: '.maaaaaaaaaf..' };
+const UP = { 8: 'm.aaaaaaaaa..f' };
 export const JUMP_FRAMES: PixelMap[] = [
   // Up: knees tucked, arms thrown up.
   pose(
     [
-      '..m.ffffff.f..',
+      '.m.ffffffff.f.',
+      '...ffffffff...',
       '...mfffffff...',
-      '....mfffff....',
-      '....mfffff....',
+      '...mfffffff...',
       '....mmffff....',
-      '...mm...fff...',
-      '....mm.ff.....',
-      '.....m........',
+      '...mm...ffa...',
+      '...am..ff.a...',
+      '.......aa.....',
       '..............'
     ],
     UP
   ),
   // Down: legs reaching for the floor, arms out for balance.
   pose([
-    '....ffffff....',
-    '.mmmfffffffff.',
-    '....mfffff....',
-    '....mfffff....',
-    '.....mmff.....',
-    '.....m..ff....',
-    '....mm...ff...',
-    '....m.....f...',
-    '..........ff..'
+    '...ffffffff...',
+    'mmmfffffffffff',
+    '...mfffffff...',
+    '...mfffffff...',
+    '....mm..ff....',
+    '...mm....ff...',
+    '..mm.....ff...',
+    '.aa.......ff..',
+    '..........aaa.'
   ])
 ];
 
 const STILL = [
-  '....ffffff....',
-  '...mfffffff...',
-  '...mmffffff...',
-  '....mfffff.f..',
-  '.....mm.ff....',
-  '.....mm.ff....',
-  '.....mm.ff....',
-  '.....mm.ff....',
-  '....mmm.fff...'
+  '...ffffffff...',
+  '..fffffffffm..',
+  '..fmfffffffm..',
+  '..fmfffffffm..',
+  '....mm..ff....',
+  '....mm..ff....',
+  '....mm..ff....',
+  '....mm..ff....',
+  '...aaa..aaa...'
 ];
 export const IDLE_FRAMES: PixelMap[] = [pose(STILL), pose(STILL, BLINK)];
 
 export const HIT_FRAME: PixelMap = pose(
   [
-    '..m.ffffff.f..',
+    '.m.ffffffff.f.',
+    '...ffffffff...',
     '...mfffffff...',
-    '....mfffff....',
-    '....mfffff....',
-    '....mm..ff....',
-    '...mm....ff...',
-    '..mm......ff..',
-    '..m........f..',
+    '...mfffffff...',
+    '...mm...ff....',
+    '..mm.....ff...',
+    '.mm.......ff..',
+    'aa.........aa.',
     '..............'
   ],
   { ...OUCH, ...UP }
 );
 
 /** Feet first along the floor, leaning back on one hand: 20 by 12 cells. */
-const slide = (legs: string, heel: string): PixelMap => [
+const slide = (arm: string, legs: string, heel: string): PixelMap => [
   ...HEAD.map((row) => `${row}......`),
-  '....ffffffff........',
+  arm,
   legs,
   heel
 ];
 export const SLIDE_FRAMES: PixelMap[] = [
-  slide('...mmfffffffffffff..', '..m..mmmmmmmmmmmmmff'),
-  slide('...mmffffffffffffff.', '..m..mmmmmmmmmmmmm.f')
+  slide('...ffffffffff.......', '..mmffffffffffffff.a', '.m...mmmmmmmmmmmmaaa'),
+  slide('...fffffffffff......', '..mmfffffffffffffffa', '.m...mmmmmmmmmmmmmaa')
 ];
 
-/** A pixel bug, crawling left: shell, stripes, an eye, legs. Two steps. */
+/** A pixel bug, crawling left: feelers, a big white eye, a striped shell and six legs, two steps. */
 export const BUG_FRAMES: PixelMap[] = [
-  ['d..........', '.d..ddddd..', '.ddddmdmddd', 'eddmdddmddd', '.ddddddddd.', 'd..d...d..d'],
-  ['.d.........', 'd...ddddd..', '.dddmdmdddd', 'edddmdddmdd', '.ddddddddd.', '.d...d...d.']
+  [
+    'm...........',
+    '.m..dddddd..',
+    '..dddmddmdd.',
+    '.ffddmddmddd',
+    '.fedddddddd.',
+    '..ddddddddd.',
+    '..m.m..m.m..',
+    '.m..m.m...m.'
+  ],
+  [
+    '.m..........',
+    'm...dddddd..',
+    '..dddmddmdd.',
+    '.ffddmddmddd',
+    '.fedddddddd.',
+    '..ddddddddd.',
+    '...m.m..m.m.',
+    '..m..m..m..m'
+  ]
 ];
 
 /** An error post: a sign with a cross on a pole, its lamp blinking. Two frames. */

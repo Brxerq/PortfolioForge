@@ -9,7 +9,9 @@ import { ANVIL } from './anvil/rules';
 import { BREAKER } from './blocks/config';
 import { PLANE } from './fold/config';
 import { RUN } from './runner/config';
+import { RunnerPoster } from './runner/poster';
 import { SNAKE } from './snake/config';
+import { SnakePoster } from './snake/poster';
 
 /** What the frame gives a game. The frame owns the score, the pause and the high score. */
 export type GameProps = {
@@ -61,6 +63,11 @@ export type GameEntry = {
    * The game then draws to the canvas's own size (canvas.ts `View`) and keeps its play below the scoreboard.
    */
   phone?: string;
+  /**
+   * The picture before Play: a small still of the game (an inline SVG in the page's colours), drawn without loading
+   * the game. Without one the field shows a plain grid of dots.
+   */
+  poster?: ComponentType;
   load: () => Promise<{ default: ComponentType<GameProps> }>;
 };
 
@@ -126,6 +133,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     realtime: true,
     score: 'Score',
     marks: { lives: RUN.lives },
+    poster: RunnerPoster,
     load: () => import('./runner/game')
   },
   fold: {
@@ -164,6 +172,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     score: 'Score',
     board: () => ({ score: '0', middle: clock(SNAKE.time) }),
     marks: { time: clock(SNAKE.time) },
+    poster: SnakePoster,
     load: () => import('./snake/game')
   }
 };

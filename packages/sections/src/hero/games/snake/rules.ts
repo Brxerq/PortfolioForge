@@ -24,7 +24,7 @@ export type Snake = {
   dir: Dir;
   /** Turns asked for, done one per move. */
   turns: Dir[];
-  bug: Cell;
+  bugs: Cell[];
   eaten: number;
   /** Cells still to grow. */
   grow: number;
@@ -34,53 +34,70 @@ export type Snake = {
   every: number;
   /** Moves since each bug was eaten: a bulge runs down the body. */
   meals: number[];
+  /** Where the last bug was eaten. */
+  eatenAt: Cell | null;
   bit: boolean;
   over: boolean;
   /** What happened in the last step, for the effects and the live text. */
-  happened: ('move' | 'eat' | 'bite')[];
+  happened: ('move' | 'eat' | 'bite' | 'time')[];
 };
 
 const same = (a: Cell, b: Cell) => a.x === b.x && a.y === b.y;
+const taken = (s: Snake, c: Cell) => s.body.some((b) => same(b, c)) || s.bugs.some((b) => same(b, c));
 
-/** A free cell for the next bug, not on the snake and not right in front of its head. */
+/** The pose at the start, head first, as steps from the head: an S lying on its side, the head going right. */
+export const S_POSE = [
+  [0, 0],
+  [-1, 0],
+  [-2, 0],
+  [-2, 1],
+  [-2, 2],
+  [-3, 2],
+  [-4, 2],
+  [-4, 1]
+] as const;
+
+/** A free cell for the next bug: not on the snake or another bug, and not right in front of its head. */
 export function placeBug(s: Snake, rnd: () => number): Cell {
   const head = s.body[0]!;
   for (let i = 0; i < 200; i++) {
     const c = { x: Math.floor(rnd() * s.cols), y: Math.floor(rnd() * s.rows) };
     const near = Math.abs(c.x - head.x) + Math.abs(c.y - head.y) < 3;
-    if (!near && !s.body.some((b) => same(b, c))) return c;
+    if (!near && !taken(s, c)) return c;
   }
   // A crowded grid: the first free cell.
-  for (let y = 0; y < s.rows; y++)
-    for (let x = 0; x < s.cols; x++) if (!s.body.some((b) => same(b, { x, y }))) return { x, y };
+  for (let y = 0; y < s.rows; y++) for (let x = 0; x < s.cols; x++) if (!taken(s, { x, y })) return { x, y };
   return { x: 0, y: 0 };
 }
 
-export function start(cols = 50, rows = 10, rnd: () => number = Math.random): Snake {
-  const y = Math.floor(rows / 2);
-  const x = Math.min(cols - 1, Math.max(FEEL.length, Math.floor(cols / 5)));
-  const body = Array.from({ length: FEEL.length }, (_, i) => ({ x: x - i, y }));
+export function start(cols = 49, rows = 10, rnd: () => number = Math.random): Snake {
+  const y = Math.max(0, Math.floor(rows / 2) - 2);
+  const x = Math.min(cols - 1, Math.max(5, Math.floor(cols / 5)));
+  const wrap = (c: Cell) => ({ x: (c.x + cols) % cols, y: (c.y + rows) % rows });
+  const body = S_POSE.slice(0, FEEL.length).map(([dx, dy]) => wrap({ x: x + dx, y: y + dy }));
   const s: Snake = {
     cols,
     rows,
     body,
-    was: { x: x - FEEL.length, y },
+    was: wrap({ x: x - 4, y: y }),
     dir: 0,
     turns: [],
-    bug: { x: 0, y: 0 },
+    bugs: [],
     eaten: 0,
     grow: 0,
     t: 0,
     wait: FEEL.every,
     every: FEEL.every,
     meals: [],
+    eatenAt: null,
     bit: false,
     over: false,
     happened: []
   };
-  // The first bug sits on the snake's row, a little way ahead, so the first meal is easy to see.
-  s.bug = { x: Math.min(cols - 1, x + Math.max(5, Math.floor(cols / 4))), y };
-  if (s.body.some((b) => same(b, s.bug))) s.bug = placeBug(s, rnd);
+  // The first bug sits on the head's row, a little way ahead, so the first meal is easy to see.
+  const ahead = wrap({ x: x + 5, y });
+  if (!taken(s, ahead)) s.bugs.push(ahead);
+  while (s.bugs.length < FEEL.bugs) s.bugs.push(placeBug(s, rnd));
   return s;
 }
 
@@ -116,12 +133,15 @@ function move(s: Snake, rnd: () => number) {
   else s.body.pop();
   s.meals = s.meals.map((m) => m + 1).filter((m) => m < s.body.length);
   s.happened.push('move');
-  if (same(next, s.bug)) {
+  const meal = s.bugs.findIndex((b) => same(b, next));
+  if (meal >= 0) {
     s.eaten++;
     s.grow++;
     s.meals.push(0);
     s.every = Math.max(FEEL.fastest, s.every - FEEL.faster);
-    s.bug = placeBug(s, rnd);
+    s.bugs.splice(meal, 1);
+    s.bugs.push(placeBug(s, rnd));
+    s.eatenAt = next;
     s.happened.push('eat');
   }
 }
@@ -133,6 +153,7 @@ export function step(s: Snake, dt: number, rnd: () => number = Math.random): boo
   s.t += dt;
   if (s.t >= SNAKE.time) {
     s.over = true;
+    s.happened.push('time');
     return false;
   }
   s.wait -= dt;

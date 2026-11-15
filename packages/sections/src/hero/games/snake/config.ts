@@ -3,8 +3,9 @@ export const SNAKE = { time: 75 } as const;
 
 /** How the snake moves. */
 export const FEEL = {
-  /** Length at the start. */
-  length: 4,
+  /** Length at the start (posed in an S), and bugs on the field at once. */
+  length: 8,
+  bugs: 3,
   /** Seconds per cell at first, the least it gets to, and how much faster each bug makes it. */
   every: 0.14,
   fastest: 0.075,

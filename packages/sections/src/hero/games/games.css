@@ -115,6 +115,17 @@
   background: radial-gradient(circle, var(--border) 0 1.5px, transparent 2px) 0 0 / 1rem 1rem;
 }
 
+/* A game's own still picture before Play, in place of the dots. */
+.pf-game-poster[data-art] {
+  background: none;
+}
+
+.pf-game-poster svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* The scoreboard over the top middle of the field: [name score] [clock] [score other]. */
 .pf-game-board {
   position: absolute;

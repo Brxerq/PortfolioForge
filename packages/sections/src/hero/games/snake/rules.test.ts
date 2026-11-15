@@ -30,16 +30,32 @@ describe('snake', () => {
       ] as const) {
         const s = start(cols, rows);
         // Food everywhere: the snake grows as fast as it can.
-        expect(run(s, 3, (i) => (each(s, i), (s.bug = { ...s.body[0]! }), (s.bug.x = (s.bug.x + 1) % cols)))).toBe(
+        expect(run(s, 3, (i) => (each(s, i), (s.bugs = [{ x: (s.body[0]!.x + 1) % cols, y: s.body[0]!.y }])))).toBe(
           true
         );
       }
   });
 
-  it('starts 4 long, moves one cell at a time and wraps at the edges', () => {
+  it('starts 8 long in an S with 3 bugs off the snake, the first ahead of the head', () => {
+    for (const [cols, rows] of [
+      [49, 10],
+      [24, 15]
+    ] as const) {
+      const s = start(cols, rows);
+      expect(s.body).toHaveLength(FEEL.length);
+      expect(new Set(s.body.map((b) => `${b.x},${b.y}`)).size).toBe(FEEL.length);
+      expect(new Set(s.body.map((b) => b.y)).size).toBe(3);
+      expect(s.bugs).toHaveLength(FEEL.bugs);
+      for (const b of s.bugs) expect(s.body).not.toContainEqual(b);
+      expect(s.bugs[0]!.y).toBe(s.body[0]!.y);
+      expect(s.bugs[0]!.x).toBeGreaterThan(s.body[0]!.x);
+    }
+  });
+
+  it('moves one cell at a time and wraps at the edges', () => {
     const s = start(10, 6);
     expect(s.body).toHaveLength(FEEL.length);
-    s.bug = { x: 0, y: 0 };
+    s.bugs = [];
     const head = { ...s.body[0]! };
     let moves = 0;
     while (moves < 10) {
@@ -53,12 +69,13 @@ describe('snake', () => {
   it('eats a bug, grows by one and scores it', () => {
     const s = start(20, 6);
     const head = s.body[0]!;
-    s.bug = { x: head.x + 1, y: head.y };
+    s.bugs = [{ x: head.x + 1, y: head.y }];
     run(s, FEEL.every);
     expect(s.eaten).toBe(1);
     run(s, FEEL.every);
     expect(s.body).toHaveLength(FEEL.length + 1);
-    expect(s.bug).not.toEqual({ x: head.x + 1, y: head.y });
+    expect(s.bugs).toHaveLength(1);
+    expect(s.bugs).not.toContainEqual({ x: head.x + 1, y: head.y });
   });
 
   it('never turns back on itself, even with two keys in one move', () => {
@@ -88,7 +105,7 @@ describe('snake', () => {
         { x: 6, y: 0 }
       ];
       s.dir = 0;
-      s.bug = { x: 0, y: 0 };
+      s.bugs = [];
       s.wait = STEP / 2;
       s.t = t;
       return s;
@@ -109,7 +126,7 @@ describe('snake', () => {
       { x: 6, y: 2 }
     ];
     s.dir = 0;
-    s.bug = { x: 0, y: 0 };
+    s.bugs = [];
     s.wait = STEP / 2;
     expect(step(s, STEP)).toBe(true);
   });

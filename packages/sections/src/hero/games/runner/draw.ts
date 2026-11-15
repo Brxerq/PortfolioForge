@@ -34,7 +34,8 @@ const HEART = ['.dd.dd.', 'ddddddd', 'ddddddd', '.ddddd.', '..ddd..', '...d...']
 /** Where the field is drawn: the floor line, Dot's place, and the zoom of the world (more on a tall phone field). */
 export function layout({ w, h, top }: View) {
   const k = Math.max(1, Math.min(1.8, (h - top) / 96));
-  const dotX = Math.max(40, w * 0.15);
+  // On a phone Dot stays near the left edge, clear of Play and the result line in the middle.
+  const dotX = w < 400 ? 30 : Math.max(40, w * 0.15);
   // On a tall field the floor sits higher, with a deeper deck under it.
   return { k, floor: h - (k > 1.2 ? 22 : 13) * k, dotX, ahead: (w - dotX) / k + 24 };
 }
@@ -86,7 +87,9 @@ export function react(f: Fx, r: Run, ink: Ink | null, dt: number) {
       shake(f.shake, 2, 0.2);
     } else if (h.kind === 'byte') {
       burst(f.bits, h.x, -h.y, ink.accent, { n: 8, speed: 50, life: 0.4 });
-      f.pops.push({ x: h.x, y: -h.y - 8, text: `+${FEEL.byte}`, life: 0.7 });
+      // Pop-ups close together stack upwards instead of on top of each other.
+      const near = f.pops.filter((p) => Math.abs(p.x - h.x) < 30).map((p) => p.y - 11);
+      f.pops.push({ x: h.x, y: Math.min(-h.y - 8, ...near), text: `+${FEEL.byte}`, life: 0.7 });
     }
   }
   // A small puff at each footfall.
@@ -99,23 +102,28 @@ export function react(f: Fx, r: Run, ink: Ink | null, dt: number) {
 
 const runFrame = (r: Run) => Math.floor(r.dist / (FEEL.speed / 12)) % 6;
 
-// Each sprite with its glow is drawn once to a small canvas per page colours and zoom, then copied.
+// Each sprite with its glow is drawn once to a small canvas per page colours, zoom and dot size, then copied.
 let cacheInk: Ink | null = null;
 let cacheRes = 0;
-const cache = new Map<PixelMap, HTMLCanvasElement>();
-function sprite(ctx: CanvasRenderingContext2D, ink: Ink, map: PixelMap, x: number, y: number, flip = false) {
-  const res = ctx.getTransform().a;
+const cache = new Map<PixelMap, Map<number, HTMLCanvasElement>>();
+/** Draws a pixel map as glowing round dots, `px` units each, with its top left at (x, y). */
+export function sprite(ctx: CanvasRenderingContext2D, ink: Ink, map: PixelMap, x: number, y: number, px = PX) {
+  // The scale, also when turned (the snake's head): a turned transform has a near 0.
+  const m = ctx.getTransform();
+  const res = Math.hypot(m.a, m.b);
   if (cacheInk !== ink || cacheRes !== res) {
     cache.clear();
     cacheInk = ink;
     cacheRes = res;
   }
   // On a dark page the dots glow like a tube; on paper a glow only blurs them.
-  const glow = ink.dark ? 2.2 : 0;
+  const glow = ink.dark ? px * 1.5 : 0;
   const pad = glow * 2 + 1;
-  const w = (map[0]?.length ?? 0) * PX;
-  const h = map.length * PX;
-  let c = cache.get(map);
+  const w = (map[0]?.length ?? 0) * px;
+  const h = map.length * px;
+  let sized = cache.get(map);
+  if (!sized) cache.set(map, (sized = new Map()));
+  let c = sized.get(px);
   if (!c && typeof document !== 'undefined') {
     c = document.createElement('canvas');
     c.width = Math.ceil((w + pad * 2) * res);
@@ -124,18 +132,11 @@ function sprite(ctx: CanvasRenderingContext2D, ink: Ink, map: PixelMap, x: numbe
     if (cc) {
       cc.scale(res, res);
       const colours = { f: ink.fg, m: ink.muted, a: ink.accent, e: ink.bg, d: ink.danger };
-      drawPixels(cc, map, colours, pad, pad, { size: PX, round: true, glow });
+      drawPixels(cc, map, colours, pad, pad, { size: px, round: true, glow });
     }
-    cache.set(map, c);
+    sized.set(px, c);
   }
-  if (!c) return;
-  ctx.save();
-  if (flip) {
-    ctx.translate(x + w, y);
-    ctx.scale(-1, 1);
-    ctx.drawImage(c, -pad, -pad, w + pad * 2, h + pad * 2);
-  } else ctx.drawImage(c, x - pad, y - pad, w + pad * 2, h + pad * 2);
-  ctx.restore();
+  if (c) ctx.drawImage(c, x - pad, y - pad, w + pad * 2, h + pad * 2);
 }
 
 /** A number from 0 to 1 for an index, the same every frame: the skyline and the poles do not flicker. */
@@ -147,7 +148,33 @@ const hash = (i: number) => {
 /** The three layers behind the floor: far towers (0.2x), mid poles and cables (0.5x), the floor itself (1x). */
 function backdrop(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, w: number, floor: number, k: number) {
   const d = r.dist * k;
-  // Far: a row of towers with lit windows, faint.
+  ctx.save();
+  // The sky: a dot-matrix moon, high on the right, and slow clouds of dots (0.1x).
+  const mx = w * 0.82;
+  const my = floor - 82 * k;
+  ctx.globalAlpha = ink.dark ? 0.12 : 0.18;
+  ctx.fillStyle = ink.fg;
+  ctx.beginPath();
+  ctx.arc(mx, my, 16 * k, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = ink.dark ? 0.75 : 0.55;
+  for (let y = -10; y <= 10; y += 2.5)
+    for (let x = -10; x <= 10; x += 2.5)
+      if (x * x + y * y <= 100 && (x + 4) * (x + 4) + (y - 2) * (y - 2) > 30)
+        ctx.fillRect(mx + x * k, my + y * k, 1.4 * k, 1.4 * k);
+  const cloudShift = d * 0.1;
+  const cw = 150 * k;
+  ctx.globalAlpha = ink.dark ? 0.22 : 0.3;
+  ctx.fillStyle = ink.muted;
+  for (let i = Math.floor(cloudShift / cw) - 1; i * cw - cloudShift < w + cw; i++) {
+    const cx = i * cw - cloudShift + hash(i + 90) * 60 * k;
+    const cy = floor - (60 + hash(i + 91) * 26) * k;
+    for (let y = 0; y < 3; y++)
+      for (let x = -4 + y * 1.5; x < 5 - y * 1.5 + hash(i + y) * 3; x++)
+        ctx.fillRect(cx + x * 3 * k, cy - y * 3 * k, 1.6 * k, 1.6 * k);
+  }
+  ctx.restore();
+  // Far: a row of towers with lit windows, faint; a few windows lit in the accent colour.
   const far = d * 0.2;
   const tw = 30 * k;
   ctx.save();
@@ -162,7 +189,17 @@ function backdrop(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, w: number, fl
     ctx.fillStyle = ink.muted;
     for (let wy = floor - th + 4 * k; wy < floor - 4 * k; wy += 5 * k)
       for (let wx = x + 3 * k; wx < x + bw - 2 * k; wx += 4 * k)
-        if (hash(i * 31 + wx * 0.37 + wy * 0.11) > 0.62) ctx.fillRect(wx, wy, 1.2 * k, 1.2 * k);
+        if (hash(i * 31 + wx * 0.37 + wy * 0.11) > 0.62) {
+          const lit = hash(i * 7 + wx * 0.21 + wy * 0.43) > 0.86;
+          ctx.fillStyle = lit ? ink.accent : ink.muted;
+          ctx.globalAlpha = lit ? (ink.dark ? 0.8 : 0.9) : ink.dark ? 0.35 : 0.45;
+          ctx.fillRect(wx, wy, 1.4 * k, 1.4 * k);
+        }
+    // A roof edge and an antenna on the taller towers, so they read as buildings, not boxes.
+    ctx.globalAlpha = ink.dark ? 0.6 : 0.7;
+    ctx.fillStyle = ink.border;
+    ctx.fillRect(x - 1 * k, floor - th - 1.5 * k, bw + 2 * k, 1.5 * k);
+    if (th > 38 * k) ctx.fillRect(x + bw / 2, floor - th - 9 * k, 1 * k, 8 * k);
   }
   // Mid: poles carrying a sagging cable, with a lamp on each.
   const mid = d * 0.5;
@@ -310,11 +347,12 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, vi
   ctx.translate(dotX, floor);
   ctx.scale(k, k);
   for (const th of r.things) thing(ctx, ink, th, r.t);
-  // Before Play: a bug and a row of bytes wait ahead, so the picture says what to do.
+  // Before the first step: a byte, a bug and a drone wait ahead, right of Play, so the picture says what to do.
   if (still && r.t === 0) {
-    thing(ctx, ink, { kind: 'bug', x: 120, y: 0, t: 0, hit: false }, 0);
-    for (let i = 0; i < 3; i++)
-      thing(ctx, ink, { kind: 'byte', x: 104 + i * 16, y: 34 - Math.abs(i - 1) * 6, t: i * 0.1, hit: false }, 0);
+    const end = (w - dotX) / k;
+    thing(ctx, ink, { kind: 'byte', x: end - 108, y: 34, t: 0, hit: false }, 0);
+    thing(ctx, ink, { kind: 'bug', x: end - 76, y: 0, t: 0, hit: false }, 0);
+    thing(ctx, ink, { kind: 'drone', x: end - 30, y: THINGS.drone.y, t: 0, hit: false }, 0);
   }
   dot(ctx, ink, r, f, still);
   drawParticles(ctx, f.bits, 1.6);
@@ -329,7 +367,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, vi
   ctx.restore();
   ctx.restore();
   // A hit flashes the field in the danger colour.
-  if (r.hurt > 0 && !still) {
+  if (r.hurt > 0) {
     ctx.save();
     ctx.globalAlpha = 0.16 * (r.hurt / FEEL.hurt);
     ctx.fillStyle = ink.danger;

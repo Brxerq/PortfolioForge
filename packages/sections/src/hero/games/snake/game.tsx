@@ -46,9 +46,8 @@ export default function Snake({ running, onScore, onOver, label, helpId, name, t
     },
     (dt) => {
       const g = s.current;
-      const bug = g.bug;
       const on = step(g, dt);
-      react(f.current, g, ink.current, dt, g.happened.includes('eat') ? bug : null);
+      react(f.current, g, ink.current, dt);
       const { onScore, onOver, name, t } = latest.current;
       const time = timeLeft(g);
       setBoard((b) => (b.score === g.eaten && b.time === time ? b : { score: g.eaten, time }));

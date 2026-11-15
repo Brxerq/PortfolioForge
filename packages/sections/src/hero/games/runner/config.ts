@@ -17,9 +17,9 @@ export const FEEL = {
   calm: 2.2,
   /** Seconds without harm after a hit, and of the hit pose. */
   safe: 1.3,
-  hurt: 0.35,
+  hurt: 0.45,
   /** Drones fly from this second on. */
-  drones: 10,
+  drones: 6,
   /** Points for a byte. */
   byte: 10
 } as const;
@@ -29,7 +29,7 @@ export const DOT = { w: 12, h: 25, slideW: 20, slideH: 15 } as const;
 
 /** The hazards and the byte: size in units, and the height of the bottom above the floor. */
 export const THINGS = {
-  bug: { w: 15, h: 8, y: 0 },
+  bug: { w: 16, h: 10, y: 0 },
   post: { w: 11, h: 23, y: 0 },
   drone: { w: 21, h: 9, y: 19 },
   byte: { w: 9, h: 9, y: 0 }

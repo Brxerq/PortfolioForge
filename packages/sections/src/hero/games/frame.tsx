@@ -192,7 +192,9 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
             t={t}
           />
         ) : (
-          <div className="pf-game-poster" aria-hidden="true" />
+          <div className="pf-game-poster" data-art={game.poster ? '' : undefined} aria-hidden="true">
+            {game.poster && <game.poster />}
+          </div>
         )}
         {!ownBoard && (
           <Board name={name} timeLeft={t.timeLeft} {...(text.board ?? { middle: `${text.score} ${score}` })} />
