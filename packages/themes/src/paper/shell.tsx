@@ -162,7 +162,9 @@ export function PaperShell({
                 </div>
               </div>
               <h1 className="pp-name">{name}</h1>
-              <div className="pp-rule-thick" aria-hidden />
+              <div className="pp-rule-thick" aria-hidden>
+                <span className="rail-nodes" />
+              </div>
               {titled.length ? contents(strings.sections, sheet) : null}
             </header>
             <main id="main" tabIndex={-1} className="pp-main outline-none">
@@ -172,7 +174,9 @@ export function PaperShell({
             </main>
             {footer ? (
               <footer className="pp-colophon">
-                <div className="pp-rule-thick" aria-hidden />
+                <div className="pp-rule-thick" aria-hidden>
+                  <span className="rail-nodes" />
+                </div>
                 {titled.length ? contents(strings.onThisSite) : null}
                 <div className="pp-colophon-row">
                   <p className="pp-label">

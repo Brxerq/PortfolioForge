@@ -212,9 +212,17 @@ html[data-theme='paper'] [data-paper] .pp-name {
   overflow-wrap: anywhere;
 }
 html[data-theme='paper'] [data-paper] .pp-rule-thick {
+  position: relative;
   height: 0.375rem;
   border-block-start: 0.1875rem solid var(--foreground);
   border-block-end: var(--border-width) solid var(--foreground);
+}
+/* look.style.nodes: a terminal at each end of the thick rules, as on a printer's rule. Classic's rules draw each
+   option (square, dot, ring, plus, none); here the top and bottom corners meet in one mark at each end. */
+html[data-theme='paper'] [data-paper] .pp-rule-thick .rail-nodes {
+  inset-block: -0.5px;
+  inset-inline: -4px;
+  z-index: 1;
 }
 html[data-theme='paper'] [data-paper] .pp-nav ol {
   display: flex;
@@ -580,6 +588,10 @@ html[data-theme='paper'][data-button='solid'] [data-paper] .pf-btn {
 html[data-theme='paper'][data-button-hover='sheen'] [data-paper] .pf-btn:hover {
   text-decoration-line: underline;
   text-decoration-thickness: 0.125em;
+}
+/* On the link-style button the thicker underline turns to ink, so sheen differs from none. */
+html[data-theme='paper'][data-button='classic'][data-button-hover='sheen'] [data-paper] .pf-btn:hover {
+  text-decoration-color: var(--foreground);
 }
 html[data-theme='paper'][dir='rtl'] [data-paper] .pp-arrow {
   display: inline-block;
