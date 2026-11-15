@@ -209,9 +209,14 @@ html[data-theme='studio'] .st-board .sb-place {
   gap: 0.5rem;
   block-size: 100%;
   inline-size: 100%;
-  font: 700 var(--step-1) / 1.1 var(--st-display);
+  font: 700 var(--step-0) / 1.1 var(--st-display);
   text-align: start;
   cursor: pointer;
+}
+@media (min-width: 40rem) {
+  html[data-theme='studio'] .st-board .sb-place {
+    font-size: var(--step-1);
+  }
 }
 html[data-theme='studio'] .st-board .sb-place .sb-num {
   font-size: var(--step-3);
@@ -459,4 +464,9 @@ html[data-theme='studio'] .st-board .sb-carousel .sb-round {
     opacity: 0;
     transform: scale(0.96);
   }
+}
+
+/* The heading tile keeps its own height beside a tall list tile. */
+html[data-theme='studio'] .st-board:has(> .sb-items) > [data-st-head] {
+  align-self: start;
 }
