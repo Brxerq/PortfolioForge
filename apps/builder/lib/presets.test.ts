@@ -59,6 +59,18 @@ describe('theme picker', () => {
     expect(back.sections).toBe(c.sections);
   });
 
+  it("keeps the person's part picks and fills only the others with the new theme's defaults", () => {
+    const paper = themes.paper!;
+    const picked = switchTheme({ ...base, look: { ...base.look, style: { card: 'glass', avatar: 'blob' } } }, paper);
+    expect(picked.look.style).toMatchObject({ card: 'glass', avatar: 'blob', avatarRing: 'none' });
+    const fresh = switchTheme({ ...base, look: { ...base.look, style: {} } }, paper);
+    expect(fresh.look.style).toEqual(paper.defaults.look.style);
+    // Paper's own defaults are not the person's picks, so they stay behind on the way back.
+    const back = switchTheme({ ...fresh, look: { ...fresh.look, style: { ...fresh.look.style, card: 'glass' } } }, classic);
+    expect(back.look.style).toEqual({ card: 'glass' });
+    expect(parseConfig(back).ok).toBe(true);
+  });
+
   it('keeps own colours on a theme that can draw them', () => {
     const own = { kind: 'custom' as const, base: '#2d6a4f', accent: '#e76f51' };
     const out = switchTheme({ ...base, look: { ...base.look, palette: own } }, terminal);
