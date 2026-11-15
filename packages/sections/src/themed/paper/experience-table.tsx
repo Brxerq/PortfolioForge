@@ -58,8 +58,9 @@ export function CvTable({ id, entries, t }: { id: string; entries: Entry[]; t: S
                   {position.highlights.length ? (
                     <ul className="pp-list">
                       {position.highlights.map((h) => (
-                        <li key={h} dir="auto">
-                          {h}
+                        // The item takes the page's direction (marker at its start); the text keeps its own.
+                        <li key={h}>
+                          <bdi>{h}</bdi>
                         </li>
                       ))}
                     </ul>

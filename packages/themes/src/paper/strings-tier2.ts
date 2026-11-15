@@ -6,7 +6,6 @@ import type { ThemeWords } from '../theme-words';
  */
 const en = {
   /** The atlas plate, for a screen reader. */
-  clientsHome: 'Home: {home}',
   osSeeAlso: 'see also',
   showcaseModel: 'Model',
   showcaseApp: 'Demo app',
@@ -23,7 +22,6 @@ const en = {
 export const tier2: ThemeWords<typeof en> = {
   en,
   ur: {
-    clientsHome: 'گھر: {home}',
     osSeeAlso: 'یہ بھی دیکھیں',
     showcaseModel: 'ماڈل',
     showcaseApp: 'ڈیمو ایپ',
@@ -37,7 +35,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'اگلی تصویر'
   },
   ar: {
-    clientsHome: 'المقر: {home}',
     osSeeAlso: 'انظر أيضًا',
     showcaseModel: 'نموذج',
     showcaseApp: 'تطبيق تجريبي',
@@ -51,7 +48,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'اللوحة التالية'
   },
   es: {
-    clientsHome: 'Base: {home}',
     osSeeAlso: 'véase también',
     showcaseModel: 'Modelo',
     showcaseApp: 'App de demostración',
@@ -65,7 +61,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Lámina siguiente'
   },
   fr: {
-    clientsHome: 'Base : {home}',
     osSeeAlso: 'voir aussi',
     showcaseModel: 'Modèle',
     showcaseApp: 'Appli de démo',
@@ -79,7 +74,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Planche suivante'
   },
   de: {
-    clientsHome: 'Sitz: {home}',
     osSeeAlso: 'siehe auch',
     showcaseModel: 'Modell',
     showcaseApp: 'Demo-App',
@@ -93,7 +87,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Nächste Tafel'
   },
   'zh-Hans': {
-    clientsHome: '所在地：{home}',
     osSeeAlso: '另见',
     showcaseModel: '模型',
     showcaseApp: '演示应用',
@@ -107,7 +100,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: '下一幅'
   },
   'zh-Hant': {
-    clientsHome: '所在地：{home}',
     osSeeAlso: '另見',
     showcaseModel: '模型',
     showcaseApp: '示範應用',

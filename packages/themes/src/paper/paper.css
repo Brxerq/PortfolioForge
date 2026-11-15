@@ -1416,7 +1416,7 @@ html[data-theme='paper'] [data-paper] .p2-exhibit:first-child {
     grid-column: 2;
   }
   /* The lead description is the standfirst: across both columns, under its title. */
-  html[data-theme='paper'] [data-paper] .p2-exhibit:first-child > p[dir='auto'] {
+  html[data-theme='paper'] [data-paper] .p2-exhibit:first-child > :is(p[dir='auto'], .pp-runin) {
     grid-column: 1 / -1;
   }
 }
@@ -1543,14 +1543,19 @@ html[data-theme='paper'] [data-paper] .pp-factbox > div > dd {
 html[data-theme='paper'] [data-paper] .pp-factbox > div > dt {
   font-size: var(--step-0);
 }
-html[data-theme='paper'] [data-paper] .pp-factbox > div:first-child {
-  display: flex;
-  flex-direction: column-reverse;
-  margin-block-end: 1rem;
+/* Figure, a space, its label: each pair kept on one line, the figure first in either direction. */
+html[data-theme='paper'] [data-paper] .pp-factbox > div {
+  display: inline-flex;
+  gap: 0.35em;
+  flex-direction: row;
+  align-items: baseline;
+  white-space: nowrap;
+  /* A size container would collapse an inline pair to nothing. */
+  container-type: normal;
 }
-html[data-theme='paper'] [data-paper] .pp-factbox > div:first-child > dd {
-  font-size: var(--step-5);
-  line-height: 1;
+html[data-theme='paper'] [data-paper] .pp-factbox > div > dd {
+  order: -1;
+  margin-inline-end: 0;
 }
 
 /* r5. Testimonials: the first quote large, the others short run-in quotes in two columns below. */
@@ -1578,5 +1583,5 @@ html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='cent
   content: none;
 }
 html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) blockquote p::before {
-  content: 'C';
+  content: '\201C';
 }
