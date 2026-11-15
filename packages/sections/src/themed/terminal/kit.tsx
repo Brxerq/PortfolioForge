@@ -17,13 +17,15 @@ export function Screen({ className, ...props }: ComponentProps<'div'>) {
  * not the content. `cmd` is the command word (look.style.title highlight marks it). `--n`, its length, paces the
  * typing on first view (the shell's useTyping, terminal.css).
  */
-export function Command({ cmd, args }: { cmd: string; args?: string }) {
+export function Command({ cmd, args, title }: { cmd: string; args?: string; title?: boolean }) {
   return (
     <bdi
       dir="ltr"
       className="term-cmd"
       aria-hidden
       style={{ '--n': 2 + cmd.length + (args ? args.length + 1 : 0) } as CSSProperties}
+      // A section's own command line is its title part (look.style.title): Terminal draws the title options on it.
+      data-slot={title ? 'panel-title' : undefined}
     >
       <b>$</b> <span className="term-cmd-word">{cmd}</span>
       {args ? ` ${args}` : ''}
@@ -40,8 +42,8 @@ export function Head({ ctx, cmd, args, quiet }: { ctx: SectionContext; cmd: stri
   const title = ctx.title ?? '';
   const id = ctx.headingId.replace(/-title$/, '');
   return (
-    <h2 id={ctx.headingId} data-slot="panel-title" className="term-head">
-      <Command cmd={cmd} args={args} />
+    <h2 id={ctx.headingId} className="term-head">
+      <Command cmd={cmd} args={args} title />
       {quiet ? (
         <span className="sr-only">{title}</span>
       ) : (

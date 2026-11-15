@@ -265,11 +265,11 @@ html[data-theme='terminal'] [data-gutter] .term-screen {
 html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen {
   background-position: calc(100% - 4.5ch) 0;
 }
-html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > * {
+html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel']:not(.term-block) > * {
   position: relative;
   counter-increment: term-line;
 }
-html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::before {
+html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel']:not(.term-block) > *::before {
   content: counter(term-line) / '';
   position: absolute;
   inset-inline-start: -6ch;
@@ -282,7 +282,11 @@ html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::
   text-shadow: none;
 }
 /* A left-to-right line (a command) on a right-to-left page: its own start is the far side, so the number goes at its end. */
-html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen [data-slot='panel'] > [dir='ltr']::before {
+html[data-theme='terminal'][dir='rtl']
+  [data-gutter]
+  .term-screen
+  [data-slot='panel']:not(.term-block)
+  > [dir='ltr']::before {
   inset-inline: auto -6ch;
   text-align: start;
 }
@@ -297,11 +301,15 @@ html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen [data-slot='pa
   html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen {
     background-position: calc(100% - 3.5ch) 0;
   }
-  html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel'] > *::before {
+  html[data-theme='terminal'] [data-gutter] .term-screen [data-slot='panel']:not(.term-block) > *::before {
     inset-inline-start: -4.5ch;
     width: 3ch;
   }
-  html[data-theme='terminal'][dir='rtl'] [data-gutter] .term-screen [data-slot='panel'] > [dir='ltr']::before {
+  html[data-theme='terminal'][dir='rtl']
+    [data-gutter]
+    .term-screen
+    [data-slot='panel']:not(.term-block)
+    > [dir='ltr']::before {
     inset-inline: auto -4.5ch;
   }
 }
@@ -545,6 +553,15 @@ html[data-theme='terminal'][data-nodes='plus'] [data-terminal] .term-node::befor
 }
 html[data-theme='terminal'][data-nodes='none'] [data-terminal] .term-node::before {
   content: none;
+}
+/* The node lines carry Classic's .rail-nodes (the part's hook): none of its rail drawing reaches them. */
+html[data-theme='terminal'] [data-terminal] .term-node.rail-nodes {
+  display: block;
+  position: static;
+  inset: auto;
+  z-index: auto;
+  pointer-events: auto;
+  background: none;
 }
 /* A table (ls -l, top): grid columns in characters, never spaces. */
 html[data-theme='terminal'] [data-terminal] .term-table {
@@ -1073,6 +1090,16 @@ html[data-theme='terminal'] [data-terminal] [data-slot='panel'] {
   box-shadow: none;
   backdrop-filter: none;
 }
+/* A block is a card part too (data-slot="panel"): Classic's margin, corners, shadow and blur never reach it. */
+html[data-theme='terminal'] body [data-terminal] .term-block[data-slot='panel'] {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-theme='terminal'].dark[data-card='shadow'] [data-terminal] .term-block[data-slot='panel'] {
+  background: none;
+}
 html[data-theme='terminal'][data-card='lines'] [data-terminal] .term-block {
   padding-inline-start: 1.5ch;
   border-inline-start: var(--border-width) solid var(--line);
@@ -1119,6 +1146,10 @@ html[data-theme='terminal'][data-title='bar'] [data-terminal] .term-cmd {
 }
 html[data-theme='terminal'][data-title='bar'] [data-terminal] .term-cmd b {
   color: inherit;
+}
+/* highlight: the rest of the line steps back, so the command word stands out in the accent. */
+html[data-theme='terminal'][data-title='highlight'] [data-terminal] .term-cmd {
+  color: var(--muted-foreground);
 }
 html[data-theme='terminal'][data-title='highlight'] [data-terminal] .term-cmd-word {
   padding-inline: 0.5ch;
@@ -1248,13 +1279,7 @@ html[data-theme='terminal'][data-button='brutal'] [data-terminal] .pf-btn {
   }
 }
 
-/* Entrance: zoom and blur are not drawn in a terminal (blur is no transform or opacity): both fade. */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme='terminal']:is([data-entrance='zoom'], [data-entrance='blur']) [data-classic] [data-seen] {
-    animation-name: classic-reveal;
-    animation-duration: 240ms;
-  }
-}
+/* Entrance: every option is Classic's own (classic.css): a line zooms or comes out of a blur as it plays in. */
 
 /* The background outside the window: wash is the hero's light; inside the window stays flat. */
 html[data-theme='terminal'][data-background='wash'] [data-terminal] {

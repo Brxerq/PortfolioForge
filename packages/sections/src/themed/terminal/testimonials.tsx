@@ -8,7 +8,7 @@ export default function TerminalTestimonials({ content, ctx }: VariantProps<Test
     <Output ctx={ctx} command="cat reviews/*.txt">
       <ul className="term2-list" aria-label={ctx.strings.section.whoSaidIt}>
         {content.items.map((item, index) => (
-          <li key={index} data-pf-item={index} className="term-block">
+          <li key={index} data-pf-item={index} data-slot="panel" className="term-block">
             <figure>
               <figcaption className="term-dim">
                 <Key>{wordsOf(ctx).t2From}</Key>{' '}

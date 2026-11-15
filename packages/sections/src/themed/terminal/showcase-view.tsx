@@ -31,7 +31,7 @@ export function ShowcaseResponses({
       <ul className="term2-list">
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((item, index) => (
-          <li key={index} data-pf-item={index} className="term-block">
+          <li key={index} data-pf-item={index} data-slot="panel" className="term-block">
             <p className="term-dim" aria-hidden>
               <bdi dir="ltr">$ curl -sI showcase/{slug(item.name)}</bdi>
             </p>

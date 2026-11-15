@@ -193,7 +193,8 @@ export function TerminalShell({
   useSyncDark();
   const dark = useDark();
   const key = sections.map((s) => s.id).join(' ');
-  useReveal(root, '[data-slot="panel"] > *', key);
+  // A line block inside the output (.term-block, the card part) plays in with its output, not again on its own.
+  useReveal(root, '[data-slot="panel"]:not(.term-block) > *', key);
   useReveal(root, '[data-heat]', key, 0.3);
   useTyping(root, key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));

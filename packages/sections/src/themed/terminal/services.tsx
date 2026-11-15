@@ -23,7 +23,7 @@ export default function TerminalServices({ content, ctx }: VariantProps<Services
         </p>
         <ul className="term2-list">
           {content.items.map((service, index) => (
-            <li key={index} data-pf-item={index} className="term-block term2-man-entry">
+            <li key={index} data-pf-item={index} data-slot="panel" className="term-block term2-man-entry">
               <h3 className="term2-name">{service.title}</h3>
               <p className="term2-man-body">{service.description}</p>
               {service.price ? (

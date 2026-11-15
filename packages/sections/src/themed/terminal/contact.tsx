@@ -24,7 +24,7 @@ export default function TerminalContact({ content, ctx }: VariantProps<ContactCo
         </p>
       ) : null}
       {content.showForm && email ? (
-        <div className="term-compose term-block">
+        <div data-slot="panel" className="term-compose term-block">
           <ContactForm email={email} t={ctx.strings.section} />
         </div>
       ) : null}

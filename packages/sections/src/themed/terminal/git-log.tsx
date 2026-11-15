@@ -28,7 +28,7 @@ export function GitLog({
   language: string;
 }) {
   const row = (item: ExperienceItemData, index: number) => (
-    <li key={item.id} id={`${id}-${item.id}`} data-pf-item={index} className="term-branch term-block">
+    <li key={item.id} id={`${id}-${item.id}`} data-pf-item={index} data-slot="panel" className="term-branch term-block">
       <h3 className="term-branch-label">
         <span className="term-graph" aria-hidden>
           *

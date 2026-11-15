@@ -39,7 +39,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
               <span aria-hidden>/</span>
             </strong>
           </summary>
-          <div className="term-readme term-block">
+          <div data-slot="panel" className="term-readme term-block">
             <p className="term-cmd" aria-hidden>
               <bdi dir="ltr">
                 <b>$</b> <span className="term-cmd-word">cat</span> projects/{p.id}/README.md

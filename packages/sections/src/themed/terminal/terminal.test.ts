@@ -53,7 +53,9 @@ describe('Terminal Tier 1 layouts', () => {
   it('draws a section as a command, then the title', () => {
     const { section } = renderSection('terminal', 'experience', 'classic');
     expect(section).toContain('class="term-cmd" aria-hidden="true"');
-    expect(section).toMatch(/id="x-title" data-slot="panel-title"/);
+    expect(section).toContain('<h2 id="x-title"');
+    // The title part (look.style.title) is the command line, where Terminal draws the title options.
+    expect(section).toMatch(/class="term-cmd"[^>]*data-slot="panel-title"/);
   });
 
   // Right to left: the page mirrors (dir="rtl"), the commands stay left to right in a bdi, and the CSS uses logical

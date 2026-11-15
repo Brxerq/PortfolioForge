@@ -17,7 +17,7 @@ export default function TerminalStats({ content, ctx }: VariantProps<StatsConten
     <Screen>
       <Head ctx={ctx} cmd="top" args="-b -n1" />
       <p className="term-dim">{fill(wordsOf(ctx).tasks, { n: content.items.length })}</p>
-      <dl className="term-out term-top term-block">
+      <dl data-slot="panel" className="term-out term-top term-block">
         {content.items.map((stat, index) => {
           const on = barCells(stat.number, values, CELLS);
           return (
