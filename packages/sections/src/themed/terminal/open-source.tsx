@@ -26,7 +26,7 @@ export default function TerminalOpenSource({ content, ctx }: VariantProps<OpenSo
               <div className="min-w-0">
                 <h3 className="term2-name">
                   <a href={repo.href} {...external(repo.href)}>
-                    {repo.name}
+                    <bdi>{repo.name}</bdi>
                     {repo.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
                   </a>
                 </h3>

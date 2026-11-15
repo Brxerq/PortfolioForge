@@ -24,8 +24,12 @@ export default function TerminalServices({ content, ctx }: VariantProps<Services
         <ul className="term2-list">
           {content.items.map((service, index) => (
             <li key={index} data-pf-item={index} data-slot="panel" className="term-block term2-man-entry">
-              <h3 className="term2-name">{service.title}</h3>
-              <p className="term2-man-body">{service.description}</p>
+              <h3 className="term2-name">
+                <bdi>{service.title}</bdi>
+              </h3>
+              <p className="term2-man-body" dir="auto">
+                {service.description}
+              </p>
               {service.price ? (
                 <p className="term2-man-body">
                   <Key>{w.t2Price}</Key> {service.price}
@@ -35,7 +39,7 @@ export default function TerminalServices({ content, ctx }: VariantProps<Services
                 <p className="term2-man-body">
                   <Key>{w.t2SeeAlso}</Key>{' '}
                   <a href={service.link} {...external(service.link)}>
-                    {service.title}
+                    <bdi>{service.title}</bdi>
                     <span aria-hidden>(7)</span>
                     {service.link.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
                   </a>

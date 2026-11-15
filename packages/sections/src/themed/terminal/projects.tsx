@@ -35,7 +35,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
               {p.skills.length}
             </bdi>
             <strong className="term-proj-title">
-              {p.title}
+              <bdi>{p.title}</bdi>
               <span aria-hidden>/</span>
             </strong>
           </summary>
@@ -52,7 +52,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
                 <span className="term-ink-b" aria-hidden />
               </div>
             ) : null}
-            {p.description ? <p>{p.description}</p> : null}
+            {p.description ? <p dir="auto">{p.description}</p> : null}
             {shots.length ? (
               <Thumbs
                 label={fill(t.picturesOf, { title: p.title })}

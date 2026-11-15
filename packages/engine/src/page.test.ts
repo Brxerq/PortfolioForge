@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement, Fragment, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -341,5 +342,13 @@ describe('what a shell and a layout can read', () => {
         .map((s) => s.kind)
         .join(',')}`
     );
+  });
+});
+
+describe('page.css', () => {
+  it('shows a block waiting below the fold at once with look.motion none (no animation plays it in)', () => {
+    const css = readFileSync(new URL('./page.css', import.meta.url), 'utf8');
+    // Two attribute selectors and the root beat a theme's own `[data-classic] [data-wait] { opacity: 0 }`.
+    expect(css).toMatch(/html\[data-motion='none'\] \[data-wait\] \{\s*opacity: 1;\s*\}/);
   });
 });

@@ -25,7 +25,11 @@ export default function TerminalWriting({ content, ctx }: VariantProps<WritingCo
                   ) : null}
                 </a>
               </h3>
-              {post.summary ? <p className="term-dim">{post.summary}</p> : null}
+              {post.summary ? (
+                <p className="term-dim" dir="auto">
+                  {post.summary}
+                </p>
+              ) : null}
               {post.tags.length ? (
                 <ul className="term-tags">
                   {post.tags.map((tag) => (

@@ -22,7 +22,9 @@ export default function TerminalStats({ content, ctx }: VariantProps<StatsConten
           const on = barCells(stat.number, values, CELLS);
           return (
             <div key={index} data-pf-item={index} className="term-top-row">
-              <dt>{stat.label}</dt>
+              <dt>
+                <bdi>{stat.label}</bdi>
+              </dt>
               <dd className="term-top-num">
                 <bdi dir="ltr">
                   <CountUp value={stat.number} suffix={stat.suffix} />
