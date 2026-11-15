@@ -180,6 +180,7 @@ export const zhHant: Messages = {
     decorativeBox: '裝飾用'
   },
   labels: {
+    scene: '場景',
     href: '連結',
     label: '標籤文字',
     layout: '排列方式',
@@ -455,6 +456,8 @@ export const zhHant: Messages = {
     undoBack: '按復原即可找回。'
   },
   hero: {
+    scene: '場景',
+    sceneHint: '靜態圖片會取代遊戲。選擇「無」即可重新顯示遊戲。',
     showAvatar: '顯示照片',
     showAvailability: '顯示接案狀態',
     button: '按鈕 {n}',

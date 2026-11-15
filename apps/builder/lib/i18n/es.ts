@@ -183,6 +183,7 @@ export const es: Messages = {
     decorativeBox: 'Decorativa'
   },
   labels: {
+    scene: 'Escena',
     href: 'Enlace',
     label: 'Texto',
     layout: 'Disposición',
@@ -462,6 +463,8 @@ export const es: Messages = {
     undoBack: 'Deshacer la recupera.'
   },
   hero: {
+    scene: 'Escena',
+    sceneHint: 'Una imagen fija sustituye a los juegos. Elige Ninguno para volver a mostrarlos.',
     showAvatar: 'Mostrar foto',
     showAvailability: 'Mostrar disponibilidad',
     button: 'Botón {n}',

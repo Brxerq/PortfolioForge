@@ -180,6 +180,7 @@ export const zhHans: Messages = {
     decorativeBox: '装饰性'
   },
   labels: {
+    scene: '场景',
     href: '链接',
     label: '标签文字',
     layout: '排列',
@@ -455,6 +456,8 @@ export const zhHans: Messages = {
     undoBack: '撤销可恢复。'
   },
   hero: {
+    scene: '场景',
+    sceneHint: '静态图片会替代游戏。选择“无”即可重新显示游戏。',
     showAvatar: '显示照片',
     showAvailability: '显示可接工作状态',
     button: '按钮 {n}',

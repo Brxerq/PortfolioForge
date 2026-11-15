@@ -1,6 +1,6 @@
 import { Picture } from '@portfolioforge/engine';
 import { heroGames } from '../../hero/games/registry';
-import { Game, type HeroProps } from '../../hero/parts';
+import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { rich } from '../../hero/rich';
 import { dropCap } from './kit';
 
@@ -18,9 +18,9 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
   const bio = ctx.sections.some((s) => s.kind === 'about') ? [] : profile.bio;
   return (
     <div className="pp-cover-page">
-      {heroGames(content) ? (
+      {content.scene || heroGames(content) ? (
         <div className="pp-puzzle">
-          <Game content={content} ctx={ctx} />
+          <HeroMedia content={content} ctx={ctx} />
         </div>
       ) : null}
       <div className="pp-cover" data-cover={cover} data-portrait={avatar ? '' : undefined}>

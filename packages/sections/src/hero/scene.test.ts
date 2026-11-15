@@ -1,0 +1,48 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { demoConfig } from '@portfolioforge/demo-data';
+import { Page, renderIssues } from '@portfolioforge/engine';
+import { THEME_IDS } from '@portfolioforge/schema';
+import { themes } from '@portfolioforge/themes';
+import { registry } from '../index';
+import { heroDefaults, heroSchema } from './schema';
+
+describe('hero scenes', () => {
+  it('accepts an optional picture and rejects malformed references', () => {
+    expect(heroSchema.safeParse(heroDefaults).success).toBe(true);
+    expect(heroSchema.safeParse({ ...heroDefaults, scene: { asset: 'builtin:pixel-scene-alpine-lake' } }).success).toBe(
+      true
+    );
+    expect(heroSchema.safeParse({ ...heroDefaults, scene: { asset: 'https://example.com/picture' } }).success).toBe(
+      false
+    );
+  });
+
+  it.each(THEME_IDS)('%s: scenes replace games in every hero layout; removing them restores games', (theme) => {
+    const config = structuredClone(demoConfig);
+    config.look = { ...config.look, ...themes[theme]!.defaults, theme, palette: themes[theme]!.palettes[0]!.id };
+    const section = config.sections.find((s) => s.kind === 'hero')!;
+    config.sections = [section];
+    for (const variant of Object.keys(registry.hero!.variants)) {
+      section.variant = variant;
+      section.content = { ...heroDefaults, game: 'pairs', scene: { asset: 'builtin:pixel-scene-alpine-lake' } };
+      expect(renderIssues(config, registry)).toEqual([]);
+      const html = renderToStaticMarkup(createElement(Page, { config, registry }));
+      expect(html).toContain('class="pf-hero-scene"');
+      expect(html).toContain('data:image/webp;base64,');
+      expect(html).not.toContain('class="pf-game-wrap"');
+      section.content = { ...heroDefaults, game: 'pairs' };
+      const restored = renderToStaticMarkup(createElement(Page, { config, registry }));
+      expect(restored).not.toContain('pf-hero-scene');
+      expect(restored).toContain('pf-game-wrap');
+    }
+  });
+
+  it('validates the chosen picture through the existing asset checks', () => {
+    const config = structuredClone(demoConfig);
+    const section = config.sections.find((s) => s.kind === 'hero')!;
+    section.content = { ...heroDefaults, scene: { asset: 'builtin:missing-scene' } };
+    expect(renderIssues(config, registry).some((issue) => issue.path.endsWith('.scene.asset'))).toBe(true);
+  });
+});

@@ -5,6 +5,7 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import { namePlateSvg, namePlateUnknown, themes, type ColorTokens } from '@portfolioforge/themes';
 import { BUILTINS } from './builtins';
 import { builtinSvg } from './export-svg';
+import { PIXEL_SCENES } from './pixel-scenes';
 import { resolvePalette } from './tokens';
 
 /** Fails unless the text is one well-formed element tree: every tag closed, in order, attributes quoted. */
@@ -96,6 +97,10 @@ describe('built-in pictures as SVG files', () => {
 
   it('refuses a picture it does not know', () => {
     expect(() => builtinSvg('nope', light, 'x')).toThrow('nope');
+  });
+
+  it.each(Object.entries(PIXEL_SCENES))('%s embeds its artwork in the downloaded SVG', (id, data) => {
+    expect(builtinSvg(id, light, 'Landscape')).toContain(`<image href="${data}"`);
   });
 });
 

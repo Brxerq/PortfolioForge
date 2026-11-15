@@ -22,6 +22,30 @@ async function pick(page: Page, isMobile: boolean, game: string, tabs: string[])
 const size = (l: Locator) =>
   l.evaluate((el: HTMLElement) => ({ width: el.offsetWidth, height: el.offsetHeight, top: el.offsetTop }));
 
+test('hero scenes replace games, fill the banner and restore the saved game', async ({ page, isMobile }) => {
+  await open(page);
+  const hero = await pick(page, isMobile, 'pairs', []);
+  for (const id of ['alpine-lake', 'forest-waterfall', 'desert-sunset', 'rainy-city']) {
+    await hero.click();
+    await page.getByRole('combobox', { name: 'Scene', exact: true }).selectOption(`builtin:pixel-scene-${id}`);
+    await showPane(page, isMobile, 'Preview');
+    const banner = hero.locator('.pf-hero-scene');
+    await expect(banner).toBeVisible();
+    await expect(banner.locator('image')).toHaveAttribute('href', /^data:image\/webp;base64,/);
+    await expect(hero.locator('.pf-game-wrap')).toHaveCount(0);
+    const box = await size(banner);
+    expect(Math.abs(box.width / box.height - 3)).toBeLessThan(0.05);
+  }
+  await page.screenshot({ path: `test-results/pixel-scene-${isMobile ? 'phone' : 'desktop'}.png` });
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(result.violations).toEqual([]);
+  await hero.click();
+  await page.getByRole('combobox', { name: 'Scene', exact: true }).selectOption('');
+  await showPane(page, isMobile, 'Preview');
+  await expect(hero.locator('.pf-hero-scene')).toHaveCount(0);
+  await expect(hero.getByRole('group', { name: 'Pixel pairs', exact: true })).toBeVisible();
+});
+
 test('hero game tabs switch games; key caps on a mouse, touch buttons on a touch screen', async ({
   page,
   isMobile

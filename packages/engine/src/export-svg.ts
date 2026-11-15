@@ -14,7 +14,9 @@ function shapes(node: ReactNode, tokens: ColorTokens): string {
   const text = Object.entries(attrs)
     .map(([k, v]) => ` ${k}="${String(v)}"`)
     .join('');
-  return `<${node.type}${text} fill="${tokenHex(style?.fill ?? '', tokens)}"/>`;
+  return node.type === 'image'
+    ? `<image${text}/>`
+    : `<${node.type}${text} fill="${tokenHex(style?.fill ?? '', tokens)}"/>`;
 }
 
 /**

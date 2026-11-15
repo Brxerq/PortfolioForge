@@ -182,6 +182,7 @@ export const ur: Messages = {
     decorativeBox: 'آرائشی'
   },
   labels: {
+    scene: 'منظر',
     href: 'لنک',
     label: 'لیبل',
     layout: 'ترتیب',
@@ -461,6 +462,8 @@ export const ur: Messages = {
     undoBack: 'واپس لیں اسے لوٹا دیتا ہے۔'
   },
   hero: {
+    scene: 'منظر',
+    sceneHint: 'ساکن تصویر کھیلوں کی جگہ دکھائی جاتی ہے۔ کھیل واپس دکھانے کے لیے کوئی نہیں منتخب کریں۔',
     showAvatar: 'تصویر دکھائیں',
     showAvailability: 'دستیابی دکھائیں',
     button: 'بٹن {n}',

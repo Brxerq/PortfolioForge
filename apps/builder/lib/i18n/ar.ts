@@ -180,6 +180,7 @@ export const ar: Messages = {
     decorativeBox: 'زخرفية'
   },
   labels: {
+    scene: 'المشهد',
     href: 'الرابط',
     label: 'التسمية',
     layout: 'الترتيب',
@@ -457,6 +458,8 @@ export const ar: Messages = {
     undoBack: 'التراجع يعيده.'
   },
   hero: {
+    scene: 'المشهد',
+    sceneHint: 'تحل صورة ثابتة محل الألعاب. اختر بلا لإظهار ألعابك مجددًا.',
     showAvatar: 'إظهار الصورة',
     showAvailability: 'إظهار التوفر',
     button: 'الزر {n}',

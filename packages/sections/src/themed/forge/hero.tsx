@@ -2,7 +2,7 @@ import { Picture } from '@portfolioforge/engine';
 import { FlipSentences, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import { rich } from '../../hero/rich';
 import { heroGames } from '../../hero/games/registry';
-import { Game, type HeroProps } from '../../hero/parts';
+import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { latin } from './latin';
 
 const external = (href: string) => href.startsWith('https:');
@@ -66,9 +66,9 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
 
   return (
     <div className="forge-scene forge-hero" data-slot="panel" data-stage={layout} data-pic={avatar ? '' : undefined}>
-      {games ? (
+      {content.scene || games ? (
         <div className="forge-game">
-          <Game content={content} ctx={ctx} />
+          <HeroMedia content={content} ctx={ctx} />
         </div>
       ) : null}
       <div

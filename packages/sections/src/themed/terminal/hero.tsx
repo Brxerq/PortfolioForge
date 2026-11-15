@@ -3,7 +3,7 @@ import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/c
 import type { SocialKind } from '@portfolioforge/schema';
 import { rich } from '../../hero/rich';
 import { heroGames } from '../../hero/games/registry';
-import { Game, type HeroProps } from '../../hero/parts';
+import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { Command, Key, Screen, wordsOf } from './kit';
 import { Retype } from './retype';
 
@@ -70,11 +70,11 @@ function Hero({ content, ctx, tokens, arrange }: HeroProps & { arrange: Arrange 
 
   return (
     <Screen className="term-hero" data-arrange={arrange}>
-      {games ? (
+      {content.scene || games ? (
         <div className="term-play">
-          <Command cmd="./play" args={games.first} />
+          <Command cmd={content.scene ? './view' : './play'} args={content.scene ? undefined : games?.first} />
           <div className="term-pane">
-            <Game content={content} ctx={ctx} />
+            <HeroMedia content={content} ctx={ctx} />
           </div>
         </div>
       ) : null}

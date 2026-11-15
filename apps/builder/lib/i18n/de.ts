@@ -183,6 +183,7 @@ export const de: Messages = {
     decorativeBox: 'Dekorativ'
   },
   labels: {
+    scene: 'Szene',
     href: 'Link',
     label: 'Beschriftung',
     layout: 'Anordnung',
@@ -462,6 +463,8 @@ export const de: Messages = {
     undoBack: 'Rückgängig holt ihn zurück.'
   },
   hero: {
+    scene: 'Szene',
+    sceneHint: 'Ein Standbild ersetzt die Spiele. Wähle Keins, um die Spiele wieder anzuzeigen.',
     showAvatar: 'Foto zeigen',
     showAvailability: 'Verfügbarkeit zeigen',
     button: 'Schaltfläche {n}',

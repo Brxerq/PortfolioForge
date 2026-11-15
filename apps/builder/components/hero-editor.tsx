@@ -10,6 +10,7 @@ import { toJson } from '../lib/json-schema';
 import { labelFor } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import { Hint } from './said';
+import { PictureField } from './picture-field';
 // Type only: the sections package exports its registry, whose schemas are typed `any`, not the hero's schema.
 import type { HeroContent } from '../../../packages/sections/src/hero/schema';
 
@@ -78,6 +79,17 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           </FieldGroup>
         ))}
       </div>
+      <PictureField
+        label={t.scene}
+        value={value.scene}
+        required={false}
+        onChange={(scene) => {
+          const next = { ...value, scene: scene as HeroContent['scene'] };
+          if (!scene) delete next.scene;
+          onChange(next);
+        }}
+      />
+      <p className="pf-field-hint">{t.sceneHint}</p>
       <div className="pf-field">
         <label htmlFor={gameId}>{t.game}</label>
         <select

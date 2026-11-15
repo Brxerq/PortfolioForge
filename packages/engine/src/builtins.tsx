@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import { PIXEL_BACKGROUNDS, PIXEL_COVERS, PIXEL_ICONS, PIXEL_PORTRAITS } from './pixel-pack';
+import { PIXEL_SCENES } from './pixel-scenes';
 
 /*
  * Built-in pictures, drawn in-repo so a new site has an image at once. Like a photo, the person keeps
@@ -212,12 +213,29 @@ const COVERS: Record<string, Builtin> = {
 const pixels = (set: Record<string, string[]>, slice = false) =>
   Object.fromEntries(Object.entries(set).map(([id, rows]) => [id, pixelArt(rows, slice)]));
 
+// Embedded pictures travel with every static export, including sites hosted under a sub-path.
+const scenes = Object.fromEntries(
+  Object.entries(PIXEL_SCENES).map(([id, href]) => [
+    id,
+    drawing(
+      1440,
+      480,
+      <>
+        <rect width="1440" height="480" style={fill('surface')} />
+        <image href={href} width="1440" height="480" preserveAspectRatio="xMidYMid slice" />
+      </>,
+      true
+    )
+  ])
+);
+
 /** The picture picker shows the built-ins in these groups. `pixel-dev` stays first: a new picture field starts with it. */
 const GROUPS: { label: string; items: Record<string, Builtin> }[] = [
   { label: 'Portraits', items: { 'pixel-dev': pixelArt(DEV), ...pixels(PIXEL_PORTRAITS) } },
   { label: 'Covers', items: { ...COVERS, ...pixels(PIXEL_COVERS, true) } },
   { label: 'Marks and icons', items: { ...MARKS, ...pixels(PIXEL_ICONS) } },
-  { label: 'Backgrounds', items: pixels(PIXEL_BACKGROUNDS, true) }
+  { label: 'Backgrounds', items: pixels(PIXEL_BACKGROUNDS, true) },
+  { label: 'Pixel scenes', items: scenes }
 ];
 
 export const BUILTIN_GROUPS = GROUPS.map((g) => ({ label: g.label, ids: Object.keys(g.items) }));

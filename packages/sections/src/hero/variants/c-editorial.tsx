@@ -1,10 +1,10 @@
-import { Avatar, Ctas, Game, Status, type HeroProps } from '../parts';
+import { Avatar, Ctas, HeroMedia, Status, type HeroProps } from '../parts';
 
 export default function Editorial(props: HeroProps) {
   const { profile, headingId } = props.ctx;
   return (
     <div className="pf-hero-editorial">
-      <Game {...props} />
+      <HeroMedia {...props} />
       <h1 id={headingId} className="pf-hero-editorial-name">
         {profile.name}
       </h1>

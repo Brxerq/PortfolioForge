@@ -54,8 +54,14 @@ export function Ctas({ content, asLinks }: HeroProps & { asLinks?: boolean }) {
   );
 }
 
-/** The hero game the owner picked (content.game), or several as tabs (content.games): first in the hero, full width. */
-export function Game({ content, ctx }: Pick<HeroProps, 'content' | 'ctx'>) {
+/** A still scene or the saved games: first in the hero, full width. */
+export function HeroMedia({ content, ctx }: Pick<HeroProps, 'content' | 'ctx'>) {
+  if (content.scene)
+    return (
+      <div className="pf-hero-scene">
+        <Picture image={content.scene} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" eager />
+      </div>
+    );
   const pick = heroGames(content);
   // The key starts again when the owner changes the list, so the tab shown is the one they put first.
   return pick ? (

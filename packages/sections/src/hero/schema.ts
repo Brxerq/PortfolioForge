@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GAME_IDS, Href } from '@portfolioforge/schema';
+import { GAME_IDS, Href, ImageRef } from '@portfolioforge/schema';
 
 /** Name, headline, avatar and availability come from the profile; the hero adds the buttons. */
 export const heroSchema = z.strictObject({
@@ -9,7 +9,9 @@ export const heroSchema = z.strictObject({
   /** A small game under the hero (schema version 4). Absent: no game. */
   game: z.enum(GAME_IDS).optional(),
   /** More games, shown as tabs above the field when there are 2 or more (schema version 12). */
-  games: z.array(z.enum(GAME_IDS)).max(4).optional()
+  games: z.array(z.enum(GAME_IDS)).max(4).optional(),
+  /** A still banner in place of the games. Removing it restores the saved game choices. */
+  scene: ImageRef.optional()
 });
 
 export type HeroContent = z.infer<typeof heroSchema>;

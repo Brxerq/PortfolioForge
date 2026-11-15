@@ -1,10 +1,10 @@
-import { Avatar, Ctas, Game, Status, type HeroProps } from '../parts';
+import { Avatar, Ctas, HeroMedia, Status, type HeroProps } from '../parts';
 
 export default function Split(props: HeroProps) {
   const { profile, headingId } = props.ctx;
   return (
     <div className="pf-hero-split">
-      <Game {...props} />
+      <HeroMedia {...props} />
       <div className="pf-hero-split-text">
         <Status {...props} />
         <h1 id={headingId} className="pf-hero-split-name">

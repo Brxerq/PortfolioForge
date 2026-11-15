@@ -182,6 +182,7 @@ export const fr: Messages = {
     decorativeBox: 'Décorative'
   },
   labels: {
+    scene: 'Scène',
     href: 'Lien',
     label: 'Libellé',
     layout: 'Disposition',
@@ -461,6 +462,8 @@ export const fr: Messages = {
     undoBack: 'Annuler la rétablit.'
   },
   hero: {
+    scene: 'Scène',
+    sceneHint: 'Une image fixe remplace les jeux. Choisissez Aucun pour les afficher à nouveau.',
     showAvatar: 'Afficher la photo',
     showAvailability: 'Afficher la disponibilité',
     button: 'Bouton {n}',

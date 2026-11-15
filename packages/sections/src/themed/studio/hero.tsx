@@ -3,7 +3,7 @@ import { ArrowUpRightIcon } from 'lucide-react';
 import { Picture } from '@portfolioforge/engine';
 import { socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import { heroGames } from '../../hero/games/registry';
-import { Game, type HeroProps } from '../../hero/parts';
+import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { Headline } from './headline';
 import { Board, away, fitChars } from './kit';
 
@@ -13,11 +13,12 @@ function parts({ content, ctx }: HeroProps) {
   const avatar = content.showAvatar ? profile.avatar : undefined;
   const lines = profile.flipHeadlines?.length ? profile.flipHeadlines : [profile.headline];
   return {
-    game: heroGames(content) ? (
-      <div className="st-game">
-        <Game content={content} ctx={ctx} />
-      </div>
-    ) : null,
+    game:
+      content.scene || heroGames(content) ? (
+        <div className="st-game">
+          <HeroMedia content={content} ctx={ctx} />
+        </div>
+      ) : null,
     name: (
       <h1 id={headingId} className="st-name" style={{ '--st-chars': fitChars(profile.name) } as CSSProperties}>
         <bdi>{profile.name}</bdi>

@@ -1,7 +1,7 @@
 import { Picture } from '@portfolioforge/engine';
 import { AvatarFx, cn, FlipSentences, LocalTime } from '@portfolioforge/themes/classic';
 import { heroGames } from '../games/registry';
-import { Game, type HeroProps } from '../parts';
+import { HeroMedia, type HeroProps } from '../parts';
 import { rich } from '../rich';
 
 /**
@@ -18,9 +18,9 @@ export default function Classic({ content, ctx }: HeroProps) {
   return (
     <div className="screen-line-bottom grid grid-cols-[auto_1fr] overflow-y-clip border-x border-line screen-line-bottom-border after:z-[1]">
       {/* The game comes first, over the whole width. */}
-      {heroGames(content) && (
+      {(content.scene || heroGames(content)) && (
         <div className="col-span-2 p-2 sm:p-4">
-          <Game content={content} ctx={ctx} />
+          <HeroMedia content={content} ctx={ctx} />
         </div>
       )}
 
