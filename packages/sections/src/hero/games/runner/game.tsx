@@ -39,22 +39,26 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, { w, h, top }: V
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'start';
   // Behind the run: the terminal's log of the commands typed so far, and the one being typed, with a cursor.
-  const size = Math.max(9, Math.min(12, (g - 52 - top) / 4));
+  const size = Math.max(8, Math.min(12, (g - 52 - top) / 4));
+  const lead = size * 1.2;
+  // The prompt sits just over the run, and the log rises from it to the scoreboard.
+  const y = g - 40;
+  const room = Math.max(1, Math.floor((y - top - size) / lead) + 1);
   // The session opens with the person's login, so the log is never empty.
   const login = name.trim().toLowerCase().replace(/\s+/g, '') || 'guest';
   const lines = ['$ whoami', login, ...r.log.flatMap((c) => [`$ ${c}`, OUTPUT[c] ?? ''])].filter(Boolean);
-  const room = Math.max(1, Math.floor((g - 48 - top) / (size * 1.3)));
   const shown = lines.slice(-(room - 1));
-  // Rows the session has not filled yet show an older log, dim, that scrolls up as the runner goes.
+  // Rows the session has not filled yet show an older log, dimmer, that scrolls up as the runner goes.
   const older = Math.floor(r.dist / 120);
   const filler = Array.from({ length: room - 1 - shown.length }, (_, i) => LOG[(older + i) % LOG.length]!);
+  const row = (i: number) => y - (room - 1 - i) * lead;
   font(ctx, ink.mono, size);
-  ctx.fillStyle = ink.border;
-  filler.forEach((line, i) => ctx.fillText(line, 12, top + size + i * size * 1.3));
   ctx.fillStyle = ink.muted;
-  shown.forEach((line, i) => ctx.fillText(line, 12, top + size + (filler.length + i) * size * 1.3));
+  ctx.globalAlpha = 0.55;
+  filler.forEach((line, i) => ctx.fillText(line, 12, row(i)));
+  ctx.globalAlpha = 1;
+  shown.forEach((line, i) => ctx.fillText(line, 12, row(filler.length + i)));
   const cmd = command(r);
-  const y = top + size + (room - 1) * size * 1.3;
   ctx.fillStyle = ink.fg;
   ctx.fillText(`$ ${cmd.slice(0, r.typed)}`, 12, y);
   const typed = ctx.measureText(`$ ${cmd.slice(0, r.typed)}`).width;

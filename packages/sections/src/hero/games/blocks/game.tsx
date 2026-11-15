@@ -17,17 +17,25 @@ const KEYS: Record<string, 'left' | 'right' | 'drop'> = {
   KeyS: 'drop'
 };
 
-/** A flat slab. Each colour has its own mark too (none, a dot, a bar), so slabs differ by more than colour. */
-function slab(ctx: CanvasRenderingContext2D, ink: Ink, colour: number, x: number, y: number, size: number) {
+/** A flat slab, `span` wide and `size` tall. Each colour has its own mark too (none, a dot, a bar), so slabs differ by more than colour. */
+function slab(
+  ctx: CanvasRenderingContext2D,
+  ink: Ink,
+  colour: number,
+  x: number,
+  y: number,
+  span: number,
+  size: number
+) {
   const fills = [ink.accent, ink.fg, ink.muted];
   ctx.fillStyle = fills[colour]!;
-  ctx.fillRect(x + 0.5, y + 0.5, size - 1, size - 1);
+  ctx.fillRect(x + 0.5, y + 0.5, span - 1, size - 1);
   ctx.fillStyle = ink.bg;
   if (colour === 1) {
     ctx.beginPath();
-    ctx.arc(x + size / 2, y + size / 2, size * 0.16, 0, Math.PI * 2);
+    ctx.arc(x + span / 2, y + size / 2, size * 0.16, 0, Math.PI * 2);
     ctx.fill();
-  } else if (colour === 2) ctx.fillRect(x + size * 0.2, y + size * 0.44, size * 0.6, size * 0.12);
+  } else if (colour === 2) ctx.fillRect(x + span / 2 - size * 0.3, y + size * 0.44, size * 0.6, size * 0.12);
 }
 
 /**
@@ -38,13 +46,15 @@ function slab(ctx: CanvasRenderingContext2D, ink: Ink, colour: number, x: number
 function layout({ w, h, top }: View) {
   const bottom = h - 6;
   if (w < W) {
-    const cell = Math.min((h - top - 6) / (BLOCKS.rows * 2 + 1.5), (w - 24) / BLOCKS.cols);
-    const x = (w - cell * BLOCKS.cols) / 2;
-    return { cell, bottom, target: { x, bottom: bottom - (BLOCKS.rows + 1.5) * cell }, own: x };
+    // Stacked, the posters take most of the field's width; their slabs are then wider than tall.
+    const cell = (h - top - 6) / (BLOCKS.rows * 2 + 1.5);
+    const span = Math.max(cell, (w * 0.85) / BLOCKS.cols);
+    const x = (w - span * BLOCKS.cols) / 2;
+    return { cell, span, bottom, target: { x, bottom: bottom - (BLOCKS.rows + 1.5) * cell }, own: x };
   }
   const cell = Math.min((h - top - 6) / (BLOCKS.rows + 1), (w - 24) / (BLOCKS.cols * 2 + 1));
   const x = (w - cell * (BLOCKS.cols * 2 + 1)) / 2;
-  return { cell, bottom, target: { x, bottom }, own: x + cell * (BLOCKS.cols + 1) };
+  return { cell, span: cell, bottom, target: { x, bottom }, own: x + cell * (BLOCKS.cols + 1) };
 }
 
 function poster(
@@ -52,11 +62,12 @@ function poster(
   ink: Ink,
   b: Blocks,
   x: number,
+  span: number,
   cell: number,
   bottom: number,
   full: boolean
 ) {
-  const width = BLOCKS.cols * cell;
+  const width = BLOCKS.cols * span;
   const height = BLOCKS.rows * cell;
   ctx.fillStyle = ink.surface;
   ctx.fillRect(x, bottom - height, width, height);
@@ -69,8 +80,8 @@ function poster(
   ctx.lineWidth = 0.5;
   ctx.beginPath();
   for (let c = 1; c < BLOCKS.cols; c++) {
-    ctx.moveTo(x + c * cell, bottom - height);
-    ctx.lineTo(x + c * cell, bottom);
+    ctx.moveTo(x + c * span, bottom - height);
+    ctx.lineTo(x + c * span, bottom);
   }
   for (let r = 1; r < BLOCKS.rows; r++) {
     ctx.moveTo(x, bottom - r * cell);
@@ -79,15 +90,15 @@ function poster(
   ctx.stroke();
   for (let c = 0; c < BLOCKS.cols; c++)
     for (let r = 0; r < (full ? BLOCKS.rows : b.filled[c]!); r++)
-      slab(ctx, ink, b.target[c]![r]!, x + c * cell, bottom - (r + 1) * cell, cell);
+      slab(ctx, ink, b.target[c]![r]!, x + c * span, bottom - (r + 1) * cell, span, cell);
 }
 
 function paint(ctx: CanvasRenderingContext2D, ink: Ink, b: Blocks, view: View) {
-  const { cell, bottom, target, own } = layout(view);
+  const { cell, span, bottom, target, own } = layout(view);
   ctx.fillStyle = ink.bg;
   ctx.fillRect(0, 0, view.w, view.h);
-  poster(ctx, ink, b, target.x, cell, target.bottom, true);
-  poster(ctx, ink, b, own, cell, bottom, false);
+  poster(ctx, ink, b, target.x, span, cell, target.bottom, true);
+  poster(ctx, ink, b, own, span, cell, bottom, false);
   const rows = BLOCKS.rows;
   // The hanging slab over its column, or on its way down.
   const top = bottom - (rows + 1) * cell;
@@ -97,7 +108,7 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, b: Blocks, view: View) {
     const land = bottom - (Math.min(b.filled[f.col]!, rows - 1) + 1) * cell;
     y = top + (land - top) * (1 - f.left / BLOCKS.fall);
   }
-  if (!b.over) slab(ctx, ink, b.colour, own + (f?.col ?? b.col) * cell, y, cell);
+  if (!b.over) slab(ctx, ink, b.colour, own + (f?.col ?? b.col) * span, y, span, cell);
 }
 
 /**

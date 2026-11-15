@@ -16,14 +16,12 @@ const KEYS: Record<string, Move> = {
   Space: 'push'
 };
 
-/** Where the lines sit: under the scoreboard, filling the field; a cell is as wide as a character of the type. */
+/** Where the lines sit: under the scoreboard, from the field's left edge (the prompt) to its right edge. */
 function layout({ w, h, top }: View) {
   const row = (h - top - 8) / PACK.rows;
-  // Cells stay close to the width of a character, so a word reads as one word and not spaced letters.
-  const cell = Math.min((w - 40) / PACK.cols, row * 0.75);
+  const cell = (w - 32) / (PACK.cols + 1);
   const size = Math.min(cell / 0.62, row * 0.85);
-  const x = (w - PACK.cols * cell) / 2 + 10;
-  return { cell, row, size, x, y: h - 4 - PACK.rows * row };
+  return { cell, row, size, x: 16 + cell, y: h - 4 - PACK.rows * row };
 }
 
 function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Pack, view: View) {
@@ -59,7 +57,8 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Pack, view: View) {
     const { word, col, row: r } = p.piece;
     ctx.fillStyle = ink.accent;
     ctx.fillRect(x0 + col * cell, y0 + r * row + row * 0.08, word.length * cell, row * 0.84);
-    ctx.fillStyle = ink.accentFg;
+    // Dark letters on the accent in both modes: the page's light text on a bright accent is hard to read.
+    ctx.fillStyle = ink.dark ? ink.bg : ink.accentFg;
     font(ctx, ink.mono, size, 700);
     [...word].forEach((ch, i) => ctx.fillText(ch, ...at(col + i, r)));
   }

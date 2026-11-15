@@ -56,6 +56,7 @@ describe('themed games: a round lasts more than 3 seconds', () => {
     const p = stack.start();
     for (const m of ['up', 'down'] as const) stack.move(p, m);
     expect(run(3.2, () => stack.step(p, STEP))).toBe(true);
+    expect(p.lines.filter((l) => l.length)).toHaveLength(2);
     for (let i = 0; i < 2; i++) stack.move(p, 'push');
     expect(p.over).toBe(false);
   });
@@ -84,9 +85,9 @@ describe('themed games: a round lasts more than 3 seconds', () => {
     expect(stack.end(p.lines[3]!)).toBe(3);
     expect(stack.fits(p, { word: 'site', col: 2, row: 3 })).toBe(false);
     expect(stack.fits(p, { word: 'site', col: 3, row: 3 })).toBe(true);
-    const full = ['ssh', 'ssh', 'ssh', 'ssh', 'ssh'];
+    const full = Array<string>(Math.ceil(stack.PACK.cols / 4)).fill('ssh');
     for (let r = 0; r < stack.PACK.rows; r++) p.lines[r] = [...full];
-    p.piece = { word: 'ls', col: 18, row: 0 };
+    p.piece = { word: 'ls', col: stack.PACK.cols - 2, row: 0 };
     expect(stack.fits(p, p.piece)).toBe(false);
     stack.move(p, 'push');
     expect(p.over).toBe(true);

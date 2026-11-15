@@ -5,7 +5,7 @@
  * when a new word has room on no line.
  */
 export const PACK = {
-  cols: 20,
+  cols: 28,
   rows: 6,
   /** Seconds per one-cell slide, at first and at the fastest. */
   slide: 0.4,
@@ -81,8 +81,12 @@ function spawn(p: Pack, random: () => number) {
 }
 
 export function start(random = Math.random): Pack {
+  // Two lines start with a first word, so a command to finish shows from the first frame.
+  const first = Math.floor(random() * FIRST.length);
   const p: Pack = {
-    lines: Array.from({ length: PACK.rows }, () => []),
+    lines: Array.from({ length: PACK.rows }, (_, r) =>
+      r === 1 ? [FIRST[first]!] : r === 4 ? [FIRST[(first + 3) % FIRST.length]!] : []
+    ),
     piece: { word: '', col: 0, row: 0 },
     wait: PACK.slide,
     cleared: 0,

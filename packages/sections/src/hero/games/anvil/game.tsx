@@ -38,7 +38,8 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
   ctx.fillRect(0, 0, w, h);
   // The forge's glow around the anvil: warm on a dark page, softer on a light one.
   glow(ctx, ink, mark, bar.y, Math.min(w, h) * 0.75, ink.dark ? 0.3 : 0.16);
-  // The name plate: forged letters glow in the accent, the lit one is in the text colour and underlined.
+  // The name plate: forged letters glow in the accent, the lit one is in the text colour and underlined, the rest are
+  // outlines.
   const n = f.letters.length;
   const size = Math.min(30, (w - 40) / n, (bar.y - top) * 0.55);
   const rtl = f.letters.some((l) => RTL.test(l));
@@ -49,7 +50,14 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
   f.letters.forEach((letter, i) => {
     const slot = rtl ? n - 1 - i : i;
     const x = w / 2 + (slot - (n - 1) / 2) * size;
-    ctx.fillStyle = i < f.done ? ink.accent : i === f.done ? ink.fg : ink.muted;
+    if (i > f.done || (f.over && i === f.done)) {
+      // A letter not forged yet is cold metal: only its outline.
+      ctx.strokeStyle = ink.muted;
+      ctx.lineWidth = 1;
+      ctx.strokeText(letter, x, row);
+      return;
+    }
+    ctx.fillStyle = i < f.done ? ink.accent : ink.fg;
     // A forged letter glows like hot metal.
     ctx.shadowColor = ink.accent;
     ctx.shadowBlur = i < f.done ? size * 0.6 : 0;
