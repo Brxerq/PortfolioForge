@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
-import { themeOptionValues, type Look } from '@portfolioforge/schema';
+import { themeOptionValues, type Look, type SectionKind } from '@portfolioforge/schema';
 
 /**
  * Studio's board kit (studio.css draws it). A band is `Board` (the section's panel: its tiles pop in one by one);
@@ -21,12 +21,15 @@ export function Board({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="panel" className={className ? `st-board ${className}` : 'st-board'} {...props} />;
 }
 
+/** The section's heading: the person's own, else the kind's name in the site's language. */
+export const titleOf = (ctx: SectionContext, kind: SectionKind) => ctx.title ?? ctx.strings.sections[kind] ?? '';
+
 /** The section heading as a tile of its own: the person's title, linked to the section. */
-export function HeadTile({ ctx, fallback, children }: { ctx: SectionContext; fallback: string; children?: ReactNode }) {
+export function HeadTile({ ctx, children }: { ctx: { headingId: string; title: string }; children?: ReactNode }) {
   const id = ctx.headingId.replace(/-title$/, '');
   return (
     <h2 id={ctx.headingId} data-tile="h" data-st-head="" data-slot="panel-title">
-      <a href={`#${id}`}>{ctx.title ?? fallback}</a>
+      <a href={`#${id}`}>{ctx.title}</a>
       {children}
     </h2>
   );
@@ -44,3 +47,18 @@ export const shortYear = (text: string) => {
   const year = /\d{4}/.exec(text)?.[0];
   return year ? `'${year.slice(2)}` : text;
 };
+
+/**
+ * A date of the content (`03.2024` or `2024`) in the page language, through `Intl`; any other text as it is.
+ */
+export function period(text: string, language: string) {
+  const m = /^(?:(\d{2})\.)?(\d{4})$/.exec(text.trim());
+  if (!m) return text;
+  const date = new Date(Date.UTC(Number(m[2]), m[1] ? Number(m[1]) - 1 : 0, 1));
+  const parts: Intl.DateTimeFormatOptions = m[1] ? { month: 'short', year: 'numeric' } : { year: 'numeric' };
+  try {
+    return new Intl.DateTimeFormat(language, { ...parts, timeZone: 'UTC' }).format(date);
+  } catch {
+    return text; // An unknown language tag.
+  }
+}
