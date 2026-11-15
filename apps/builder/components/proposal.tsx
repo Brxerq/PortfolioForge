@@ -83,7 +83,7 @@ export function ProposalView({
               <li key={c.path}>
                 {c.group && c.group !== content[i - 1]?.group && <span className="pf-ai-change-group">{c.group}</span>}
                 <span className="pf-ai-change-name" title={c.path}>
-                  {hasLabel(c.path) ? pathLabel(c.path) : c.path}
+                  {hasLabel(c.path, c.at) ? pathLabel(c.path) : c.path}
                 </span>{' '}
                 <ins>
                   <span className="pf-visually-hidden">{t.now}</span>
@@ -107,7 +107,7 @@ export function ProposalView({
                 />
                 <span>
                   {/* The label in words; the config path only where there is none (a list item's id). */}
-                  {c.kind === 'order' || hasLabel(c.path) ? (
+                  {c.kind === 'order' || hasLabel(c.path, c.at) ? (
                     <span className="pf-ai-change-name" title={c.path}>
                       {c.kind === 'order' ? t.orderChange : pathLabel(c.path)}
                     </span>

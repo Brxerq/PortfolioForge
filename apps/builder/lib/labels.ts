@@ -21,8 +21,12 @@ export function pathLabel(path: string) {
 }
 const LAST_KEY = /([^.[\]]+)(?:\[(\d+)\])?$/;
 
-/** True when a path ends in a config key with a name, not in a list item's id ("items.paper-trail"). */
-export const hasLabel = (path: string) => Object.hasOwn(messagesNow().labels, LAST_KEY.exec(path)?.[1] ?? '');
+/**
+ * True when a path ends in a config key with a name, not in a list item's id ("items.paper-trail"). `at`, the
+ * change's steps, tells an id from a key of the same name (the section "stack" and the game "stack").
+ */
+export const hasLabel = (path: string, at?: readonly unknown[]) =>
+  typeof at?.at(-1) !== 'object' && Object.hasOwn(messagesNow().labels, LAST_KEY.exec(path)?.[1] ?? '');
 
 export const LINK_KEYS = new Set(['href', 'link', 'page']);
 // Input formats must be visible before the user gets them wrong.

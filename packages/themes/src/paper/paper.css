@@ -243,16 +243,17 @@ html[data-theme='paper'] [data-paper] .pp-rule-thick {
 html[data-theme='paper']:not([data-opt-rule='medium'], [data-opt-rule='heavy']) [data-paper] .pp-rule-thick {
   background: none;
 }
-html[data-theme='paper']:not([data-opt-rule='medium'], [data-opt-rule='heavy'])
-  [data-paper]
-  .pp-rule-thick
-  .rail-nodes {
-  display: none;
-}
 /* look.style.nodes: a mark at each end of the rule, as Classic's rails draw them. */
 html[data-theme='paper'] [data-paper] .pp-rule-thick .rail-nodes {
   inset: 0;
   z-index: 1;
+}
+/* No rule to sit on under hair: the marks stand alone at its ends, 7 px tall at the default border width, so look.style.nodes still shows. */
+html[data-theme='paper']:not([data-opt-rule='medium'], [data-opt-rule='heavy'])
+  [data-paper]
+  .pp-rule-thick
+  .rail-nodes {
+  inset-block: calc(var(--border-width) * -3);
 }
 /* The contents: a sheet under the top line, opened by the Contents word. */
 html[data-theme='paper'] [data-paper] .pp-nav ul {
