@@ -2,7 +2,7 @@
 // The experience log of experience.tsx, in the browser part: formatDuration lives in the kind's client view.
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ExperienceContent, ExperienceItemData } from '../../experience/schema';
-import { formatDuration } from '../../experience/view';
+import { formatDuration, useNow } from '../../experience/view';
 import { ext } from './kit';
 import { More } from './more';
 import { period } from './text';
@@ -29,6 +29,7 @@ export function ExperienceLog({
   /** The page's language, `ctx.language`, for the dates. */
   language: string;
 }) {
+  const now = useNow();
   const row = (item: ExperienceItemData, index: number) => {
     const company = item.href ? (
       <a href={item.href} {...ext(item.href)}>
@@ -41,7 +42,7 @@ export function ExperienceLog({
       <li key={item.id} id={`${id}-${item.id}`} data-pf-item={index} data-slot="panel" className="term-co term-block">
         <ol className="term-steps">
           {item.positions.map((p, i) => {
-            const duration = formatDuration(p.start, p.end, undefined, t);
+            const duration = formatDuration(p.start, p.end, now, t);
             return (
               <li key={i} className="term-step">
                 <span className="term-dot rail-nodes" aria-hidden />
@@ -57,7 +58,7 @@ export function ExperienceLog({
                     <bdi suppressHydrationWarning>{period(p.start, language)}</bdi>
                     <span aria-hidden> – </span>
                     <bdi suppressHydrationWarning>{p.end ? period(p.end, language) : t.present}</bdi>
-                    {duration ? <span suppressHydrationWarning> · {duration}</span> : null}
+                    {duration ? <span> · {duration}</span> : null}
                     {p.where ? (
                       <>
                         {' · '}

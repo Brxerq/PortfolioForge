@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { isSafeHref } from '@portfolioforge/schema';
-
-const TOKEN = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+import { isSafeHref, RICH_TOKEN } from '@portfolioforge/schema';
 
 /**
  * A bio paragraph in the safe Markdown subset: **bold**, *italic* and [link](https://...).
@@ -10,7 +8,7 @@ const TOKEN = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
 export function rich(text: string, strongClass?: string): ReactNode[] {
   const out: ReactNode[] = [];
   let at = 0;
-  for (const m of text.matchAll(TOKEN)) {
+  for (const m of text.matchAll(RICH_TOKEN)) {
     if (m.index > at) out.push(text.slice(at, m.index));
     if (m[1])
       out.push(

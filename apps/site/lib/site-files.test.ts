@@ -30,6 +30,17 @@ describe('site files', () => {
     expect(xml).toContain('<loc>https://example.com/repo/</loc>');
   });
 
+  it('leaves a query and a # part out of the addresses', () => {
+    const xml = sitemap({
+      ...demo,
+      site: { ...demo.site, url: 'https://example.com/repo/?x=1#top' },
+      translations: [{ language: 'ar', texts: {} }]
+    });
+    expect(xml).toContain('<loc>https://example.com/repo/</loc>');
+    expect(xml).toContain('<loc>https://example.com/repo/ar/</loc>');
+    expect(xml).not.toMatch(/x=1|#top/);
+  });
+
   it('lists one address per language', () => {
     const xml = sitemap({
       ...demo,

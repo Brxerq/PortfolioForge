@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { profileReadme, siteExtras, zipFiles } from '@portfolioforge/export';
 import type { PortfolioConfig } from '@portfolioforge/schema';
-import { readJson } from '../body';
+import { readJson, send } from '../body';
 import { check } from '../check';
 import { exportDir, readSettings } from '../settings';
 import { configFile, readText } from '../site-files';
@@ -10,7 +10,6 @@ import { basePathOf, buildProblem } from './check-build';
 import { checkFolder, MARKER, type Places } from './folder';
 import { markerText, owns, README_DIR, safePath, writeExport } from './write';
 
-const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const MAX_BYTES = 1_000;
 
 /** What a press asks for: the site into the folder, the same files as a zip, or the GitHub profile README. */

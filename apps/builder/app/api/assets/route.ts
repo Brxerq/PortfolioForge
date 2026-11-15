@@ -1,12 +1,10 @@
 import path from 'node:path';
-import { readBody } from '../../../lib/body';
+import { readBody, send } from '../../../lib/body';
 import { MAX_BYTES, inspectImage, stripGifMeta } from '../../../lib/image-bytes';
 import { refuse } from '../../../lib/guard';
 import { hashName, uploadsDir, writeAtomic } from '../../../lib/site-files';
 
 export const dynamic = 'force-dynamic';
-
-const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /**
  * Takes the bytes of one image. The type comes from the bytes, the name from their hash,

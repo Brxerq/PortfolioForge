@@ -1,4 +1,4 @@
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 import type { ExportFile } from '../types';
 
 /** The sub-path a site address lives under, as the build wants it: '' for the root, else '/name'. */
@@ -75,7 +75,7 @@ Thumbs.db
 `;
 
 function where(config: PortfolioConfig): string {
-  const url = (config.site.url ?? '').replace(/\/+$/, '');
+  const url = siteAddress(config.site.url);
   const sub = sitePath(url);
   if (!url)
     return 'This build has no site address, so it is made for the root of a host: a repo named `<user>.github.io`, or your own domain. To host it under a repo name, set the address in the builder (Site, Web address) and export again.';
@@ -140,8 +140,8 @@ Upload every file in this folder to the folder your host serves, keeping the fol
 }
 
 function readme(config: PortfolioConfig): string {
-  const url = (config.site.url ?? '').replace(/\/+$/, '');
-  return `# ${config.profile.name}
+  const url = siteAddress(config.site.url);
+  return `#${config.profile.name}
 
 ${config.site.description}
 ${url ? `\n${url}\n` : ''}

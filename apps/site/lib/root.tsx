@@ -12,7 +12,7 @@ import '@portfolioforge/themes/studio.css';
 import '@portfolioforge/themes/classic-fonts';
 import '@portfolioforge/themes/paper-fonts';
 import '@portfolioforge/themes/studio-fonts';
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 import { basePath } from './base-path';
 import { files } from './site-files';
 import { registry } from '@portfolioforge/sections';
@@ -48,7 +48,7 @@ export function metadataFor(main: PortfolioConfig, language = main.site.language
     title: site.title,
     description: site.description,
     ...(site.url && {
-      metadataBase: new URL(site.url),
+      metadataBase: new URL(siteAddress(site.url)),
       alternates: { canonical: pathOf(main, site.language), ...(languages && { languages }) }
     }),
     // Next adds the base path to its own files only. The share image gets it from the site address instead.

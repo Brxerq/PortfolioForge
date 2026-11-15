@@ -1,4 +1,4 @@
-import { isSafeHref, type PortfolioConfig, type SectionKind } from '@portfolioforge/schema';
+import { isSafeHref, RICH_TOKEN, type PortfolioConfig, type SectionKind } from '@portfolioforge/schema';
 import type { ExportFile } from '../types';
 import { clean, headerCard, projectsCard, skillsCard, statsCard } from './cards';
 
@@ -41,13 +41,11 @@ function href(url: string): string | undefined {
   return url.replace(/[()<>\\[\]"'\s]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 }
 
-const TOKEN = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
-
 /** A bio paragraph in the site's grammar (hero/rich.tsx): **bold**, *italic*, [link](https://...). The rest is text. */
 function bio(text: string): string {
   let out = '';
   let at = 0;
-  for (const m of text.matchAll(TOKEN)) {
+  for (const m of text.matchAll(RICH_TOKEN)) {
     out += md(text.slice(at, m.index), false);
     const link = m[4] ? href(m[4]) : undefined;
     if (m[1]) out += `**${md(m[1])}**`;

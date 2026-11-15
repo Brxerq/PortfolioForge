@@ -34,7 +34,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI
     },
     {
-      command: `pnpm --filter @portfolioforge/builder exec next start --port ${BUILDER_PORT}`,
+      command: `pnpm --filter @portfolioforge/builder exec next start --hostname 127.0.0.1 --port ${BUILDER_PORT}`,
       url: BUILDER,
       // Saves, settings and exports in tests go to scratch files, never to the real apps/site or settings file.
       // AI requests go to the fake provider: no key, no network.

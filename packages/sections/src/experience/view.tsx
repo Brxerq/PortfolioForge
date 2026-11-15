@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { differenceInMonths, parse } from 'date-fns';
 import { BriefcaseBusinessIcon, InfinityIcon } from 'lucide-react';
 import { IconTile, Panel, PanelHeading, ShowMore, Tag, VerticalDivider } from '@portfolioforge/themes/classic';
@@ -108,7 +108,7 @@ function ExperienceItem({
 function ExperiencePositionItem({ position, t }: { position: Position; t: SectionStrings }) {
   const { start, end } = position;
   const isOngoing = !end;
-  const duration = formatDuration(start, end, undefined, t);
+  const duration = formatDuration(start, end, useNow(), t);
 
   return (
     <div className="group/experience-position relative">
@@ -179,10 +179,24 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
 }
 
 /** `units` gives the year and month marks (site strings `section.years`, `section.months`); English by default. */
+const noChange = () => () => {};
+let clientNow: Date | undefined;
+/**
+ * Today in the browser, and null in the static HTML and while it hydrates: a job still going is counted up to
+ * the day the visitor reads it, not the day the site was built, and the HTML matches the first render.
+ */
+export const useNow = () =>
+  useSyncExternalStore(
+    noChange,
+    () => (clientNow ??= new Date()),
+    () => null
+  );
+
 export function formatDuration(
   start: string,
   end?: string,
-  now = new Date(),
+  /** null: today is not known yet, so a job still going shows no length. */
+  now: Date | null = new Date(),
   units: { years: string; months: string } = { years: '{n}y', months: '{n}m' }
 ): string {
   const y = (n: number) => fill(units.years, { n });
@@ -196,12 +210,14 @@ export function formatDuration(
   }
 
   if (!startHasMonth && end && !endHasMonth) {
-    const years = parseInt(end, 10) - parseInt(start, 10);
+    // Both years count in full, as a year-only start counts from January: 2020 to 2021 is 2 years.
+    const years = parseInt(end, 10) - parseInt(start, 10) + 1;
     return years > 0 ? y(years) : '';
   }
 
   const startDate = parsePeriodDate(start, 'first');
-  const endDate = end ? parsePeriodDate(end, 'last') : now;
+  if (!end && !now) return '';
+  const endDate = end ? parsePeriodDate(end, 'last') : now!;
   const totalMonths = differenceInMonths(endDate, startDate) + 1;
   if (totalMonths <= 0) {
     return '';

@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { resolvePalette } from '@portfolioforge/engine';
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 
 /** The site address with no slash at the end, or '' without one. */
-export const siteUrl = (config: PortfolioConfig) => (config.site.url ?? '').replace(/\/+$/, '');
+export const siteUrl = (config: PortfolioConfig) => siteAddress(config.site.url);
 
 /** The favicon upload, when it is a file (a built-in picture has none). */
 export const faviconFile = (config: PortfolioConfig) => {

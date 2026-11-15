@@ -1,11 +1,11 @@
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 
 // Checks a built site before it is exported: the files search engines and link previews read are there, and
 // every local address in the page (pictures, icons, the share image, scripts) points at a file of the build
 // under the base path. A sub-path build with a wrong base path fails here, not after it is online.
 
 /** The site address with no slash at the end, or ''. */
-const siteUrl = (config: PortfolioConfig) => (config.site.url ?? '').replace(/\/+$/, '');
+const siteUrl = (config: PortfolioConfig) => siteAddress(config.site.url);
 
 /** The sub-path of the site address, as `PAGES_BASE_PATH` takes it: '' or '/name'. */
 export function basePathOf(config: PortfolioConfig): string {

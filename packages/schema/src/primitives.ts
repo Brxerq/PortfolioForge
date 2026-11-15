@@ -46,3 +46,23 @@ export function isRealDate(value: string): boolean {
   const date = new Date(Date.UTC(y, m - 1, d));
   return date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
+
+/**
+ * The site address as every page link is built on: no query, no `#` part and no slash at the end, or ''.
+ * `https://u.github.io/repo/?x=1#top` gives `https://u.github.io/repo`.
+ */
+export function siteAddress(url: string | undefined): string {
+  if (!url) return '';
+  try {
+    const u = new URL(url);
+    return `${u.origin}${u.pathname}`.replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * The bio grammar, for every place that reads it (the site, the GitHub README): `**bold**` (group 1),
+ * `*italic*` (group 2) and `[words](link)` (groups 3 and 4). Everything else is plain text.
+ */
+export const RICH_TOKEN = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;

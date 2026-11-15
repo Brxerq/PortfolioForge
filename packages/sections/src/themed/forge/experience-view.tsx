@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { ShowMore } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ExperienceItemData } from '../../experience/schema';
-import { formatDuration } from '../../experience/view';
+import { formatDuration, useNow } from '../../experience/view';
 import { Tags } from './parts';
 import type { Words } from '@portfolioforge/themes/words/forge';
 
@@ -25,6 +25,7 @@ export function ForgeRail({
   words: Words;
 }) {
   const [open, setOpen] = useState(false);
+  const now = useNow();
   const main = entries.filter((e) => !e.item.side);
   const side = entries.filter((e) => e.item.side);
   const rail = (group: Entry[], extra = Infinity) => (
@@ -64,7 +65,7 @@ export function ForgeRail({
             </h3>
             <div className="forge-positions">
               {item.positions.map((p, i) => {
-                const duration = formatDuration(p.start, p.end, undefined, t);
+                const duration = formatDuration(p.start, p.end, now, t);
                 return (
                   <div key={i} className="forge-position">
                     <h4 dir="auto">{p.title}</h4>
@@ -78,7 +79,7 @@ export function ForgeRail({
                         </>
                       ) : null}
                       {/* A job still going counts up to today, so the built page can be a month behind. */}
-                      {duration ? <span suppressHydrationWarning>{duration}</span> : null}
+                      {duration ? <span>{duration}</span> : null}
                       {p.where ? (
                         <>
                           {duration ? ' · ' : null}

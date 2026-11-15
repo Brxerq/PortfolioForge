@@ -1,11 +1,9 @@
-import { readBody } from '../../../lib/body';
+import { readBody, send } from '../../../lib/body';
 import { CV_FILE_MAX } from '../../../lib/cv/limits';
 import { fileText } from '../../../lib/cv/read';
 import { refuse } from '../../../lib/guard';
 
 export const dynamic = 'force-dynamic';
-
-const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /**
  * Takes the bytes of a PDF or .docx CV and answers its text. It runs on this computer, writes nothing and

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readJson } from '../body';
+import { readJson, send } from '../body';
 import type { Json } from '../json-schema';
 import { MODEL_OK, providerSettings, readSettings } from '../settings';
 import { providerById, type ProviderSettings } from './providers';
@@ -9,8 +9,6 @@ import { providerById, type ProviderSettings } from './providers';
 
 export const TIMEOUT_MS = 120_000;
 const MAX_BYTES = 400_000;
-
-const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /**
  * The body of POST /api/ai, after the local-only guard: `{ provider, model?, system, user, schema }`.

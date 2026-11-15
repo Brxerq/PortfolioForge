@@ -1,15 +1,13 @@
 import { access, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { serializeConfig } from '@portfolioforge/schema';
-import { readJson } from '../../../lib/body';
+import { readJson, send } from '../../../lib/body';
 import { check, pruneAssets } from '../../../lib/check';
 import { refuse } from '../../../lib/guard';
 import { configFile, NAME, readText, siteDir, uploadsDir, writeAtomic } from '../../../lib/site-files';
 
 export const dynamic = 'force-dynamic';
 const MAX_BYTES = 2_000_000;
-
-const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /** Reads the site's config so the builder can pick up where the last save stopped. */
 export async function GET(req: Request) {

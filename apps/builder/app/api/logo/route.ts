@@ -1,10 +1,9 @@
-import { readJson } from '../../../lib/body';
+import { readJson, send } from '../../../lib/body';
 import { refuse } from '../../../lib/guard';
 import { findLogo } from '../../../lib/logo';
 
 export const dynamic = 'force-dynamic';
 
-const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const TYPES = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' } as const;
 
 /**

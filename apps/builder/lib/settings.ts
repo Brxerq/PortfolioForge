@@ -3,7 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { providers, type Provider, type ProviderSettings } from './ai/providers';
 import { baseUrlOk, KEY_OK } from './ai/providers/http';
-import { readJson } from './body';
+import { readJson, send } from './body';
 import { readText, writeAtomic } from './site-files';
 
 // The builder's local settings and the person's AI keys: one gitignored file in the repo root. Server only.
@@ -222,7 +222,6 @@ export function applyPatch(
 
 const MAX_BYTES = 10_000;
 const CHECK_MS = 30_000;
-const send = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /** GET and PUT /api/settings, after the local-only guard. Every reply is `PublicSettings` or `{ error }`. */
 export async function handleSettings(req: Request): Promise<Response> {
