@@ -72,7 +72,7 @@ const ICONS: Record<AboutContent['items'][number]['icon'], ReactNode> = {
 };
 
 /**
- * No visible heading: the bio in two tones, the person's lines under it in mono. The status and the email are left out
+ * No visible heading: the bio in two tones (in the hero instead, as its lead, when the page has one), the person's lines under it in mono. The status and the email are left out
  * when the hero and the socials already show them.
  */
 export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>) {
@@ -93,7 +93,7 @@ export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>)
       <h2 id={ctx.headingId} className="sr-only">
         {ctx.title}
       </h2>
-      {profile.bio.length ? (
+      {profile.bio.length && !hero ? (
         <div className="forge-bio">
           {profile.bio.map((paragraph, i) => (
             <p key={i} dir="auto">

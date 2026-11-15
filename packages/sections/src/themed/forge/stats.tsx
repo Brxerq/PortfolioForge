@@ -21,9 +21,12 @@ export default function ForgeStats({ content, tokens, ctx }: VariantProps<StatsC
             </dt>
             <dd className="forge-num">
               {tokens.motion === 'lively' ? (
-                <CountUp value={stat.number} suffix={stat.suffix} />
+                <bdi dir="ltr">
+                  <CountUp value={stat.number} suffix={stat.suffix} />
+                </bdi>
               ) : (
-                `${countAt(stat.number, 1)}${stat.suffix ?? ''}`
+                // The number and its sign read left to right in any page: "40+", not "+40".
+                <bdi dir="ltr">{`${countAt(stat.number, 1)}${stat.suffix ?? ''}`}</bdi>
               )}
             </dd>
           </div>

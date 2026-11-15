@@ -26,7 +26,8 @@ const TIER1: SectionKind[] = [
 /** A class only Midnight's layout of each kind draws. */
 const MARK: Record<string, string> = {
   hero: 'forge-nameplate',
-  about: 'forge-bio',
+  // The bio is the hero's lead when the page has a hero; About keeps the person's lines.
+  about: 'forge-facts',
   experience: 'forge-experience',
   projects: 'forge-work',
   skills: 'forge-skillset',

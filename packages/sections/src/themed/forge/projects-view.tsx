@@ -19,36 +19,39 @@ export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings 
   const clients = entries.filter((e) => e.project.client);
   const list = (group: Entry[]) => (
     <ul className="forge-work">
-      {group.map(({ project, index, cover, gallery }) => (
-        <li key={project.id} data-pf-item={index} className="forge-proj">
-          {/* No picture: the project is a text row, not an empty frame. */}
-          {cover ? <div className="forge-proj-cover">{cover}</div> : null}
-          <div className="forge-proj-text">
-            <div className="forge-proj-head">
-              <h3 dir="auto">{project.title}</h3>
-              {project.link ? (
-                <a
-                  className="forge-ghost"
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={fill(t.openProject, { title: project.title })}
-                >
-                  {t.openSite} <ArrowUpRightIcon aria-hidden className="inline size-4 rtl:-scale-x-100" />
-                </a>
+      {/* The cards with a picture first, so a text-only card never leaves a hole beside a tall one. */}
+      {[...group]
+        .sort((a, b) => Number(!a.cover) - Number(!b.cover))
+        .map(({ project, index, cover, gallery }) => (
+          <li key={project.id} data-pf-item={index} className="forge-proj">
+            {/* No picture: the project is a text row, not an empty frame. */}
+            {cover ? <div className="forge-proj-cover">{cover}</div> : null}
+            <div className="forge-proj-text">
+              <div className="forge-proj-head">
+                <h3 dir="auto">{project.title}</h3>
+                {project.link ? (
+                  <a
+                    className="forge-ghost"
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={fill(t.openProject, { title: project.title })}
+                  >
+                    {t.openSite} <ArrowUpRightIcon aria-hidden className="inline size-4 rtl:-scale-x-100" />
+                  </a>
+                ) : null}
+              </div>
+              {project.role ? <p className="forge-label">{project.role}</p> : null}
+              {project.description ? (
+                <p className="forge-body" dir="auto">
+                  {project.description}
+                </p>
               ) : null}
+              {gallery.length ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
+              <Tags items={project.skills} />
             </div>
-            {project.role ? <p className="forge-label">{project.role}</p> : null}
-            {project.description ? (
-              <p className="forge-body" dir="auto">
-                {project.description}
-              </p>
-            ) : null}
-            {gallery.length ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
-            <Tags items={project.skills} />
-          </div>
-        </li>
-      ))}
+          </li>
+        ))}
     </ul>
   );
   return (

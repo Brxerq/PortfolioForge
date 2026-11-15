@@ -5,6 +5,7 @@ import type { SectionStrings } from '@portfolioforge/themes';
 import type { ExperienceItemData } from '../../experience/schema';
 import { formatDuration } from '../../experience/view';
 import { Tags } from './parts';
+import type { Words } from '@portfolioforge/themes/words/forge';
 
 /** As Classic: the first 3 main roles, the rest behind "Show more", side work apart under "Part-time". */
 const MAX = 3;
@@ -12,7 +13,17 @@ const MAX = 3;
 const STOPS = 12;
 type Entry = { item: ExperienceItemData; index: number; logo: ReactNode };
 
-export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t: SectionStrings }) {
+export function ForgeRail({
+  id,
+  entries,
+  t,
+  words
+}: {
+  id: string;
+  entries: Entry[];
+  t: SectionStrings;
+  words: Words;
+}) {
   const [open, setOpen] = useState(false);
   const main = entries.filter((e) => !e.item.side);
   const side = entries.filter((e) => e.item.side);
@@ -115,7 +126,10 @@ export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t:
               <label key={item.id} className="forge-stop" data-current={item.current || undefined}>
                 <input type="radio" name={`${id}-stop`} defaultChecked={n === 0} className="sr-only" />
                 <span className="forge-knob" aria-hidden />
-                {logo ? <span className="forge-logo">{logo}</span> : null}
+                {/* A company without a logo gets its first letter on the tile, so every stop has one. */}
+                <span className="forge-logo" data-letter={logo ? undefined : ''}>
+                  {logo ?? <span aria-hidden>{[...item.company][0]}</span>}
+                </span>
                 <span className="forge-stop-name">
                   <bdi>{item.company}</bdi>
                 </span>
@@ -127,10 +141,22 @@ export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t:
           })}
         </div>
       ) : null}
-      <div className="forge-rail" data-open={open ? '' : undefined} data-stops={stops.length > 1 ? '' : undefined}>
+      <div
+        className="forge-rail"
+        data-open={open ? '' : undefined}
+        data-stops={stops.length > 1 && !open ? '' : undefined}
+      >
         {rail(main, MAX)}
       </div>
       {main.length > MAX ? <ShowMore className="forge-showmore" open={open} onToggle={() => setOpen(!open)} /> : null}
+      {/* With the track: a quiet link that shows every role as the list (forge.css hides "Show more" then). */}
+      {stops.length > 1 && main.length > 1 ? (
+        <p className="forge-all">
+          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? words.viewFewer : words.viewAll} <span aria-hidden>»</span>
+          </button>
+        </p>
+      ) : null}
       {side.length ? (
         <>
           <h3 className="forge-label forge-sub">{t.partTime}</h3>

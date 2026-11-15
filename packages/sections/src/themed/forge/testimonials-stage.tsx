@@ -33,7 +33,7 @@ export function QuoteStage({
             aria-hidden={active !== i}
             inert={active !== i}
           >
-            <blockquote>{q.quote}</blockquote>
+            <blockquote dir="auto">{q.quote}</blockquote>
             <figcaption>
               <span className="fg-item-title">{q.name}</span>
               {q.company ? <span className="forge-label">{q.company}</span> : null}

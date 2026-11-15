@@ -703,6 +703,7 @@ html[data-theme='forge'] :is([data-dock-at='floating'], [data-dock-at='rail']) .
   }
   html[data-theme='forge'] .forge-dock:not([data-min]),
   html[data-theme='forge'] [data-dock-at] .forge-dock:not([data-min]) {
+    border-radius: 0;
     inset-inline: 0.5rem;
     top: auto;
     bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -802,7 +803,7 @@ html[data-theme='forge'] [data-forge] .forge-room {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'status' 'name' 'head' 'ctas';
+  grid-template-areas: 'status' 'name' 'head' 'lead' 'ctas';
   align-items: center;
   gap: 0 1.5rem;
   padding-block: clamp(3rem, 9vh, 6rem) 1.5rem;
@@ -810,7 +811,7 @@ html[data-theme='forge'] [data-forge] .forge-room {
 }
 html[data-theme='forge'] [data-forge] [data-pic] .forge-room {
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: 'pic status' 'pic name' 'head head' 'ctas ctas';
+  grid-template-areas: 'pic status' 'pic name' 'head head' 'lead lead' 'ctas ctas';
 }
 html[data-theme='forge'] [data-forge] .forge-room > * {
   min-width: 0;
@@ -896,9 +897,10 @@ html[data-theme='forge'] .forge-onair {
 }
 html[data-theme='forge'] [data-forge] .forge-headline {
   grid-area: head;
-  margin: 1.75rem 0 0;
+  margin: 0.5rem 0 0;
   max-width: 44ch;
-  font-size: clamp(1.125rem, 1rem + 0.55vw, 1.375rem);
+  font-family: var(--forge-mono);
+  font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.6;
   color: var(--forge-soft);
@@ -910,6 +912,13 @@ html[data-theme='forge'] [data-forge] .forge-headline > p {
   letter-spacing: inherit;
   color: inherit;
 }
+html[data-theme='forge'] [data-forge] .forge-lead {
+  grid-area: lead;
+  margin-block-start: 1.75rem;
+}
+html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-lead > p {
+  margin-inline: auto;
+}
 html[data-theme='forge'] [data-forge] .forge-ctas {
   display: flex;
   flex-wrap: wrap;
@@ -917,6 +926,13 @@ html[data-theme='forge'] [data-forge] .forge-ctas {
   gap: 0.75rem;
   grid-area: ctas;
   margin-block-start: 2rem;
+}
+/* The socials ride in the buttons' row: one row, and the socials section is not drawn again under it. */
+html[data-theme='forge'] [data-forge] .forge-ctas > .forge-links {
+  display: contents;
+}
+html[data-theme='forge'] [data-forge] .forge-main:has(.forge-hero .forge-ctas > .forge-links) [data-kind='socials'] {
+  display: none;
 }
 html[data-theme='forge'] [data-forge] .forge-avatar {
   grid-area: pic;
@@ -936,7 +952,7 @@ html[data-theme='forge'][data-avatar='circle'] [data-forge] .forge-avatar {
 html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-room,
 html[data-theme='forge'] [data-forge] [data-stage='centered'][data-pic] .forge-room {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'pic' 'status' 'name' 'head' 'ctas';
+  grid-template-areas: 'pic' 'status' 'name' 'head' 'lead' 'ctas';
   justify-items: center;
   text-align: center;
 }
@@ -953,8 +969,8 @@ html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-ctas {
 /* split: the words at the start, the picture large at the end. */
 html[data-theme='forge'] [data-forge] [data-stage='split'][data-pic] .forge-room {
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto auto 1fr;
-  grid-template-areas: 'status pic' 'name pic' 'head pic' 'ctas pic';
+  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-areas: 'status pic' 'name pic' 'head pic' 'lead pic' 'ctas pic';
   column-gap: clamp(1.5rem, 5vw, 4rem);
 }
 html[data-theme='forge'] [data-forge] [data-stage='split'] .forge-avatar {
@@ -967,7 +983,7 @@ html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-room,
 html[data-theme='forge'] [data-forge] [data-stage='editorial'][data-pic] .forge-room {
   --forge-name: min(calc(100cqi / (var(--len) * 0.66)), 7.5rem);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'pic' 'status' 'name' 'head' 'ctas';
+  grid-template-areas: 'pic' 'status' 'name' 'head' 'lead' 'ctas';
 }
 html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-avatar {
   width: 3.5rem;
@@ -994,6 +1010,10 @@ html[data-theme='forge'][dir='rtl'] [data-forge] :is(p, h3, h4, .forge-highlight
   width: fit-content;
   justify-self: start;
 }
+/* Its lines too take the page's side (Chrome's own name for match-parent): an English line under an Arabic title. */
+html[data-theme='forge'][dir='rtl'] [data-forge] :is(p, h3, h4, li, blockquote)[dir='auto'] {
+  text-align: -webkit-match-parent;
+}
 html[data-theme='forge'][dir='rtl'] [data-forge] [data-stage='centered'] :is(p, h3, h4, .forge-onair)[dir='auto'] {
   justify-self: center;
 }
@@ -1009,7 +1029,7 @@ html[data-theme='forge'][dir='rtl'] [data-forge] [data-stage='centered'] :is(p, 
   html[data-theme='forge'] [data-forge] [data-stage='split'][data-pic] .forge-room {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    grid-template-areas: 'pic' 'status' 'name' 'head' 'ctas';
+    grid-template-areas: 'pic' 'status' 'name' 'head' 'lead' 'ctas';
   }
   html[data-theme='forge'] [data-forge] [data-stage='split'] .forge-avatar {
     width: 7rem;
@@ -1093,24 +1113,6 @@ html[data-theme='forge'] .forge-links-row {
   align-items: center;
   gap: 1rem 2rem;
 }
-/* The visitor's palette switch: its own line under the links, at their start. */
-html[data-theme='forge'] .forge-links-row {
-  flex-wrap: nowrap;
-  align-items: flex-start;
-}
-html[data-theme='forge'] .forge-links-row > .forge-lamps {
-  flex: none;
-  margin-inline-start: auto;
-}
-@media (max-width: 47.99em) {
-  html[data-theme='forge'] .forge-links-row {
-    flex-wrap: wrap;
-  }
-  html[data-theme='forge'] .forge-links-row > .forge-lamps {
-    margin-inline-start: 0;
-  }
-}
-
 /*
  * Lists of entries (experience, education and the Tier 2 lists): each entry its name and, at the line's end, its
  * dates in mono; the text under them.
@@ -1393,7 +1395,7 @@ html[data-theme='forge'] .forge-clients-head {
 /* Skills: each group a mono name, its skills as raised chips; the most used in ink, the rest soft. */
 html[data-theme='forge'] .forge-skillset {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 1rem;
   margin: 0;
 }
@@ -1407,8 +1409,15 @@ html[data-theme='forge'] .forge-skillset > div {
   background:
     linear-gradient(var(--forge-bk), var(--forge-bk)) 0 0 / 0.5rem 1.5px no-repeat,
     linear-gradient(var(--forge-bk), var(--forge-bk)) 0 0 / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 0 / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 0 / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 100% / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 100% / 1.5px 0.5rem no-repeat,
     linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 100% / 0.5rem 1.5px no-repeat,
     linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 100% / 1.5px 0.5rem no-repeat;
+}
+html[data-theme='forge'] .forge-skillset > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 html[data-theme='forge'] .forge-skillset dt {
   padding-block-end: 0.625rem;
@@ -1538,23 +1547,34 @@ html[data-theme='forge'] [data-forge] .forge-showmore {
 
 /* Activity: the graph across the full column. */
 html[data-theme='forge'] [data-forge] [data-fg='activity'] {
-  --heat-1: color-mix(in oklab, var(--muted-foreground) 28%, var(--background));
-  --heat-2: color-mix(in oklab, var(--muted-foreground) 62%, var(--background));
-  --heat-3: var(--colors-accent-500);
-  --heat-4: var(--colors-accent-200);
+  --heat-1: color-mix(in oklab, var(--muted-foreground) 22%, var(--muted));
+  --heat-2: color-mix(in oklab, var(--muted-foreground) 55%, var(--muted));
+  --heat-3: var(--colors-accent-600);
+  --heat-4: var(--colors-accent-400);
 }
 html[data-theme='forge']:not(.dark) [data-forge] [data-fg='activity'] {
-  --heat-3: var(--colors-accent-500);
-  --heat-4: var(--colors-accent-700);
+  --heat-1: color-mix(in oklab, var(--muted-foreground) 20%, var(--muted));
+  --heat-2: color-mix(in oklab, var(--muted-foreground) 45%, var(--muted));
+  --heat-3: var(--colors-accent-300);
+  --heat-4: var(--colors-accent-500);
 }
-@media (min-width: 48em) {
-  html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div {
-    width: 100%;
-  }
-  html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div > div > svg {
-    width: 100%;
-    height: auto;
-  }
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph rect {
+  rx: 2px;
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph :is(text, figcaption) {
+  font-family: var(--forge-mono);
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div {
+  width: 100%;
+  overflow: visible;
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div > div {
+  width: 100%;
+  overflow: visible;
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div > div > svg {
+  width: 100%;
+  height: auto;
 }
 
 /* Motion: the nameplate switches on letter by letter; sparks drift up; the hero's parts rise in. */
@@ -1792,5 +1812,93 @@ html[data-theme='forge'] .forge-track {
   }
   html[data-theme='forge'] .forge-experience:has(.forge-rail[data-stops]) > .forge-showmore {
     display: none;
+  }
+}
+
+/* The track's stops, round 4: every stop a tile, the picked one lit. */
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-stop > .forge-logo {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    vertical-align: 0;
+    font-family: var(--forge-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--forge-soft);
+  }
+  html[data-theme='forge'] .forge-stop:not(:has(input:checked)) > .forge-logo {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) {
+    color: var(--foreground);
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) .forge-knob {
+    border-color: var(--forge-glow);
+    background: var(--forge-glow);
+    box-shadow: 0 0 0.75rem color-mix(in oklab, var(--forge-glow) 60%, transparent);
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) .forge-knob::before {
+    inset-inline-end: auto;
+    inset-inline-start: 100%;
+    width: 14rem;
+    background: linear-gradient(to right, var(--forge-glow), transparent);
+  }
+  html[data-theme='forge'][dir='rtl'] .forge-stop:has(input:checked) .forge-knob::before {
+    background: linear-gradient(to left, var(--forge-glow), transparent);
+  }
+  html[data-theme='forge']
+    [data-forge]
+    .forge-experience
+    .forge-rail[data-stops]
+    :is(.forge-when, .forge-company):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  html[data-theme='forge'] .forge-experience:has(.forge-rail[data-open]) .forge-track {
+    display: none;
+  }
+}
+html[data-theme='forge'] .forge-all {
+  display: none;
+}
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-all {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+  }
+  html[data-theme='forge'] .forge-all > button {
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    font-family: var(--forge-mono);
+    font-size: 0.875rem;
+    color: var(--forge-soft);
+    cursor: pointer;
+  }
+  html[data-theme='forge'] .forge-all > button:hover {
+    color: var(--foreground);
+  }
+  html[data-theme='forge'] .forge-experience:has(.forge-track) > .forge-showmore {
+    display: none;
+  }
+}
+
+/* Writing: a card without a picture beside one with a picture would leave a hole; then the cards stack. */
+@media (min-width: 48em) {
+  html[data-theme='forge'] [data-fg='writing'] .forge-rows:has(> li:not(:has(.fg-cover))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-stop:has(input:checked) :is(.forge-stop-name, .forge-label) {
+    color: var(--foreground);
   }
 }

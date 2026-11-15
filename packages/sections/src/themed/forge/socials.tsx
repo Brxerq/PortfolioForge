@@ -1,9 +1,9 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
+import { socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialsContent } from '../../socials/schema';
 
-/** The links as one row of raised chips, each its mark and the service's name; the palette switch at the row's end. */
-export default function ForgeSocials({ content, tokens, ctx }: VariantProps<SocialsContent>) {
+/** The links as one row of raised chips, each its mark and the service's name (the palette switch is in the top bar). */
+export default function ForgeSocials({ ctx }: VariantProps<SocialsContent>) {
   return (
     <div className="forge-scene forge-socials" data-slot="panel">
       <h2 id={ctx.headingId} className="sr-only">
@@ -30,10 +30,6 @@ export default function ForgeSocials({ content, tokens, ctx }: VariantProps<Soci
             </li>
           ))}
         </ul>
-        {/* Own colours have no switch: a visitor's pick could not come back to them. */}
-        {content.showPalette && typeof tokens.palette === 'string' ? (
-          <PaletteSwitch className="forge-lamps" framed={false} />
-        ) : null}
       </div>
     </div>
   );

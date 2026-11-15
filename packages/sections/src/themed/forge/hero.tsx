@@ -1,5 +1,6 @@
 import { Picture } from '@portfolioforge/engine';
-import { FlipSentences } from '@portfolioforge/themes/classic';
+import { FlipSentences, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
+import { rich } from '../../hero/rich';
 import { heroGames } from '../../hero/games/registry';
 import { Game, type HeroProps } from '../../hero/parts';
 import { latin } from './latin';
@@ -56,6 +57,8 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
   // Pixel letters are latin only, and splitting other scripts into letters breaks their shapes.
   const pixel = latin(profile.name);
   const [first, second] = content.ctas;
+  // The socials ride in the buttons' row; forge.css hides the socials section then, so the chips show once.
+  const socials = ctx.sections.some((x) => x.kind === 'socials') ? profile.socials : [];
 
   return (
     <div className="forge-scene forge-hero" data-slot="panel" data-stage={layout} data-pic={avatar ? '' : undefined}>
@@ -128,16 +131,27 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
             {lines[0]}
           </p>
         ) : null}
-        {first ? (
+        {profile.bio.length ? (
+          <div className="forge-bio forge-lead">
+            {profile.bio.map((paragraph, i) => (
+              <p key={i} dir="auto">
+                {rich(paragraph, 'font-semibold')}
+              </p>
+            ))}
+          </div>
+        ) : null}
+        {first || socials.length ? (
           <div className="forge-ctas">
-            <a
-              href={first.href}
-              className="pf-btn forge-btn"
-              {...(external(first.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            >
-              {first.label}
-              {external(first.href) ? <span className="sr-only">{strings.section.newTab}</span> : null}
-            </a>
+            {first ? (
+              <a
+                href={first.href}
+                className="pf-btn forge-btn"
+                {...(external(first.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {first.label}
+                {external(first.href) ? <span className="sr-only">{strings.section.newTab}</span> : null}
+              </a>
+            ) : null}
             {second ? (
               <a
                 href={second.href}
@@ -147,6 +161,28 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
                 {second.label}
                 {external(second.href) ? <span className="sr-only">{strings.section.newTab}</span> : null}
               </a>
+            ) : null}
+            {socials.length ? (
+              <ul className="forge-links">
+                {socials.map((item, i) => (
+                  <li key={item.href + i}>
+                    <a
+                      href={item.href}
+                      target={item.kind === 'email' ? undefined : '_blank'}
+                      rel={item.kind === 'email' ? undefined : 'noopener noreferrer'}
+                    >
+                      {socialIcon(item.kind)}
+                      <span>
+                        {socialTitle(item.kind)}
+                        <span className="sr-only">
+                          : <bdi>{item.handle}</bdi>
+                        </span>
+                      </span>
+                      {item.kind === 'email' ? null : <span className="sr-only">{strings.section.newTab}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             ) : null}
           </div>
         ) : null}

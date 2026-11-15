@@ -17,7 +17,10 @@ const en = {
   /** The projects strip itself, which takes the arrow keys. */
   projectStrip: 'Projects: use the left and right arrow keys',
   /** The button in the contact door that opens the form. */
-  writeMessage: 'Write a message'
+  writeMessage: 'Write a message',
+  /** Under the experience track: shows every role as a list, and back. */
+  viewAll: 'View all',
+  viewFewer: 'Fewer'
 };
 
 export type Words = typeof en;
@@ -31,7 +34,9 @@ export const words: ThemeWords<Words> = {
     nextProject: 'اگلا پروجیکٹ',
     showProject: 'پروجیکٹ {n} از {count} دکھائیں',
     projectStrip: 'پروجیکٹ: دائیں اور بائیں تیر والی کلیدیں استعمال کریں',
-    writeMessage: 'پیغام لکھیں'
+    writeMessage: 'پیغام لکھیں',
+    viewAll: 'سب دیکھیں',
+    viewFewer: 'کم دکھائیں'
   },
   ar: {
     ...tier2.ar,
@@ -40,7 +45,9 @@ export const words: ThemeWords<Words> = {
     nextProject: 'المشروع التالي',
     showProject: 'عرض المشروع {n} من {count}',
     projectStrip: 'المشاريع: استخدم مفتاحي السهم الأيمن والأيسر',
-    writeMessage: 'اكتب رسالة'
+    writeMessage: 'اكتب رسالة',
+    viewAll: 'عرض الكل',
+    viewFewer: 'عرض أقل'
   },
   es: {
     ...tier2.es,
@@ -49,7 +56,9 @@ export const words: ThemeWords<Words> = {
     nextProject: 'Proyecto siguiente',
     showProject: 'Ver el proyecto {n} de {count}',
     projectStrip: 'Proyectos: usa las flechas izquierda y derecha',
-    writeMessage: 'Escribir un mensaje'
+    writeMessage: 'Escribir un mensaje',
+    viewAll: 'Ver todo',
+    viewFewer: 'Ver menos'
   },
   fr: {
     ...tier2.fr,
@@ -58,7 +67,9 @@ export const words: ThemeWords<Words> = {
     nextProject: 'Projet suivant',
     showProject: 'Voir le projet {n} sur {count}',
     projectStrip: 'Projets : utilisez les flèches gauche et droite',
-    writeMessage: 'Écrire un message'
+    writeMessage: 'Écrire un message',
+    viewAll: 'Tout voir',
+    viewFewer: 'Voir moins'
   },
   de: {
     ...tier2.de,
@@ -67,7 +78,9 @@ export const words: ThemeWords<Words> = {
     nextProject: 'Nächstes Projekt',
     showProject: 'Projekt {n} von {count} zeigen',
     projectStrip: 'Projekte: mit den Pfeiltasten links und rechts blättern',
-    writeMessage: 'Nachricht schreiben'
+    writeMessage: 'Nachricht schreiben',
+    viewAll: 'Alle ansehen',
+    viewFewer: 'Weniger'
   },
   'zh-Hans': {
     ...tier2['zh-Hans'],
@@ -76,7 +89,9 @@ export const words: ThemeWords<Words> = {
     nextProject: '下一个项目',
     showProject: '显示第 {n} 个项目，共 {count} 个',
     projectStrip: '项目：使用左右方向键',
-    writeMessage: '写留言'
+    writeMessage: '写留言',
+    viewAll: '查看全部',
+    viewFewer: '收起'
   },
   'zh-Hant': {
     ...tier2['zh-Hant'],
@@ -85,6 +100,8 @@ export const words: ThemeWords<Words> = {
     nextProject: '下一個專案',
     showProject: '顯示第 {n} 個專案，共 {count} 個',
     projectStrip: '專案：使用左右方向鍵',
-    writeMessage: '寫留言'
+    writeMessage: '寫留言',
+    viewAll: '查看全部',
+    viewFewer: '收起'
   }
 };
