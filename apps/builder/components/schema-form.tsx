@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BUILTINS } from '@portfolioforge/engine';
 import { SOCIAL_KINDS, type SocialKind } from '@portfolioforge/schema';
 import { socialTitle } from '@portfolioforge/themes/classic';
@@ -318,6 +318,11 @@ function ListField({
     // A choice like "github" shows as the select shows it.
     return item.properties?.[key]?.enum ? optionText(text) : text.slice(0, 60);
   };
+  // Short texts (bullet points, paragraphs) show as boxes to type in at once; other items open to edit.
+  const plain = !isPicture(item) && item.type !== 'object';
+  // A list inside an item (a job's positions) starts open, so its fields are in sight once the item opens.
+  const nested = path.includes(']');
+  const [added, setAdded] = useState(-1);
   return (
     <div className="pf-list" role="group" aria-label={label}>
       <p className="pf-list-label">
@@ -331,8 +336,54 @@ function ListField({
         const at = `${path}[${i}]`;
         const broken = Object.keys(errors).some((k) => k === at || k.startsWith(`${at}.`) || k.startsWith(`${at}[`));
         const name = titleOf(v, i);
+        const actions = (
+          <div className="pf-actions">
+            <button
+              type="button"
+              className="pf-button"
+              disabled={i === 0}
+              onClick={() => move(i, -1)}
+              aria-label={fill(t.moveUp, { name })}
+            >
+              {t.up}
+            </button>
+            <button
+              type="button"
+              className="pf-button"
+              disabled={i === value.length - 1}
+              onClick={() => move(i, 1)}
+              aria-label={fill(t.moveDown, { name })}
+            >
+              {t.down}
+            </button>
+            <button
+              type="button"
+              className="pf-button"
+              disabled={value.length <= min}
+              onClick={() => onChange(value.filter((_, j) => j !== i))}
+              aria-label={fill(t.remove, { name })}
+            >
+              {t.removeButton}
+            </button>
+          </div>
+        );
+        if (plain)
+          return (
+            <div key={i} className="pf-item pf-item-plain" data-invalid={broken || undefined}>
+              <TextField
+                label={`${label} ${i + 1}`}
+                multiline
+                maxLength={item.maxLength}
+                hint={hintFor(path.split('.').pop() ?? '', item)}
+                value={String(v ?? '')}
+                error={errors[at]}
+                onChange={(t) => set(i, t)}
+              />
+              {actions}
+            </div>
+          );
         return (
-          <details key={i} className="pf-item" data-invalid={broken || undefined} open={broken || undefined}>
+          <Item key={i} open={broken || nested || i === added} broken={broken}>
             <summary>
               <span className="pf-item-title">{name}</span>
               {broken && <span className="pf-item-error">{t.needsFix}</span>}
@@ -345,7 +396,7 @@ function ListField({
                   required
                   onChange={(x) => set(i, x)}
                 />
-              ) : item.type === 'object' ? (
+              ) : (
                 <SchemaForm
                   schema={item}
                   value={v as Record<string, unknown>}
@@ -353,55 +404,40 @@ function ListField({
                   errors={errors}
                   onChange={(x) => set(i, x)}
                 />
-              ) : (
-                <TextField
-                  label={`${label} ${i + 1}`}
-                  multiline
-                  maxLength={item.maxLength}
-                  hint={hintFor(path.split('.').pop() ?? '', item)}
-                  value={String(v ?? '')}
-                  error={errors[at]}
-                  onChange={(t) => set(i, t)}
-                />
               )}
-              <div className="pf-actions">
-                <button
-                  type="button"
-                  className="pf-button"
-                  disabled={i === 0}
-                  onClick={() => move(i, -1)}
-                  aria-label={fill(t.moveUp, { name })}
-                >
-                  {t.up}
-                </button>
-                <button
-                  type="button"
-                  className="pf-button"
-                  disabled={i === value.length - 1}
-                  onClick={() => move(i, 1)}
-                  aria-label={fill(t.moveDown, { name })}
-                >
-                  {t.down}
-                </button>
-                <button
-                  type="button"
-                  className="pf-button"
-                  disabled={value.length <= min}
-                  onClick={() => onChange(value.filter((_, j) => j !== i))}
-                  aria-label={fill(t.remove, { name })}
-                >
-                  {t.removeButton}
-                </button>
-              </div>
+              {actions}
             </div>
-          </details>
+          </Item>
         );
       })}
       {value.length < max && (
-        <button type="button" className="pf-button pf-add" onClick={() => onChange([...value, blank(item)])}>
+        <button
+          type="button"
+          className="pf-button pf-add"
+          onClick={() => {
+            setAdded(value.length);
+            onChange([...value, blank(item)]);
+          }}
+        >
           {fill(t.add, { list: lower(label) })}
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * One list item that opens to edit. It opens by itself when it needs a fix or is new, and then stays open
+ * until the person closes it: fixing the last problem does not snap it shut under the cursor.
+ */
+function Item({ open, broken, children }: { open: boolean; broken: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (open && ref.current) ref.current.open = true;
+  }, [open]);
+  return (
+    <details ref={ref} className="pf-item" data-invalid={broken || undefined}>
+      {children}
+    </details>
   );
 }

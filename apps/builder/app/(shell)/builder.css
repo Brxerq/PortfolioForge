@@ -654,6 +654,33 @@ svg.lucide {
 .pf-item[open] summary {
   border-bottom: var(--border-width) solid var(--border);
 }
+/* A closed item reads as something that opens, not as a text box. */
+.pf-item > summary {
+  list-style: none;
+}
+.pf-item > summary::-webkit-details-marker {
+  display: none;
+}
+.pf-item > summary::after {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin-block-start: -0.25em;
+  border-inline-end: 2px solid var(--fg-muted);
+  border-block-end: 2px solid var(--fg-muted);
+  transform: rotate(45deg);
+}
+.pf-item[open] > summary::after {
+  margin-block-start: 0.25em;
+  transform: rotate(-135deg);
+}
+.pf-item-plain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
 .pf-item-title {
   flex: 1;
   min-width: 0;

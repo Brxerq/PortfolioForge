@@ -170,9 +170,7 @@ test('with no AI connected, Review and an AI Fix lead to the AI helper step', as
   // A bio of a few words: its suggestion's fix is an AI rewrite.
   await showPane(page, isMobile, 'Edit');
   const bioList = page.getByRole('group', { name: 'Bio' });
-  await bioList.locator('summary').nth(1).click();
-  await bioList.getByRole('button', { name: /^Remove/ }).click();
-  await bioList.locator('summary').first().click();
+  await bioList.getByRole('button', { name: /^Remove/ }).nth(1).click();
   await bioList.getByLabel('Bio 1').fill('Hi, I am Hassaan.');
   await showPane(page, isMobile, 'Sections');
   await page

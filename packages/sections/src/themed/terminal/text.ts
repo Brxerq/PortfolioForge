@@ -1,16 +1,4 @@
-// Plain text helpers for Terminal's layouts: a bar of block glyphs and content dates.
-
-/**
- * How many of `cells` cells a value fills: its share of the largest value. When the values differ by more than
- * 100 times, by their logarithms, so a small number still shows. A value above zero fills at least one cell.
- */
-export function barCells(value: number, values: number[], cells = 10): number {
-  const max = Math.max(0, ...values);
-  if (value <= 0 || max <= 0) return 0;
-  const min = Math.min(...values.filter((v) => v > 0));
-  const share = max / min > 100 ? Math.log10(value + 1) / Math.log10(max + 1) : value / max;
-  return Math.max(1, Math.round(share * cells));
-}
+// Plain text helpers for Terminal's layouts: content dates.
 
 /**
  * A date of the content (`03.2024`, `2024-03` or `2024`) in the page's language: `Mar 2024`, `مارس ٢٠٢٤`. Any other

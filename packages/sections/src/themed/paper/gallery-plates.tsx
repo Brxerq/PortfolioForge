@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
@@ -28,13 +28,14 @@ export function GalleryPlates({
   // The carousel shows one plate; every plate stays in the list (hidden), so each keeps its data-pf-item.
   const [at, setAt] = useState(0);
   const carousel = layout === 'carousel';
+  const list = useRef<HTMLOListElement>(null);
   // Plates removed in the builder can leave `at` past the end: show the last one then.
   const shown = Math.min(at, entries.length - 1);
   const move = (by: number) => setAt((shown + by + entries.length) % entries.length);
 
   return (
     <>
-      <ol className="p2-gallery" data-layout={layout}>
+      <ol ref={list} className="p2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
           <li key={index} data-pf-item={index} hidden={carousel && index !== shown}>
             <figure className="pp-plate">
@@ -80,7 +81,12 @@ export function GalleryPlates({
         label={title}
         shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
         open={open}
-        onClose={() => setOpen(null)}
+        onClose={() => {
+          setOpen(null);
+          // The carousel followed the lightbox, so the thumb that opened it may be hidden: focus the one shown.
+          if (carousel) list.current?.querySelector<HTMLElement>('li:not([hidden]) button')?.focus();
+        }}
+        onIndex={carousel ? setAt : undefined}
       />
     </>
   );

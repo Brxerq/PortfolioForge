@@ -280,7 +280,7 @@ export const en = {
     headline: 'Headline',
     heart: 'Heart',
     height: 'Height',
-    highlights: 'Highlights',
+    highlights: 'Bullet points',
     icon: 'Icon',
     iconHover: 'Icon hover',
     idea: 'Idea',
@@ -462,6 +462,8 @@ export const en = {
     layout: 'Layout',
     title: 'Section title',
     titleHint: 'Empty uses the default.',
+    /** The hero shows the profile's text: this button opens the Profile step. */
+    heroText: 'Edit name, headline and bio',
     hidden: 'Hidden sections are not checked or shown.',
     duplicate: 'Duplicate section',
     remove: 'Remove section',

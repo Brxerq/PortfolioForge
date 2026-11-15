@@ -448,6 +448,7 @@ export const zhHans: Messages = {
     layout: '布局',
     title: '版块标题',
     titleHint: '留空则使用默认标题。',
+    heroText: '编辑姓名、标题和简介',
     hidden: '隐藏的版块不会被检查或显示。',
     duplicate: '复制版块',
     remove: '删除版块',

@@ -450,6 +450,7 @@ export const ar: Messages = {
     layout: 'التخطيط',
     title: 'عنوان القسم',
     titleHint: 'الفارغ يستخدم الافتراضي.',
+    heroText: 'تعديل الاسم والعنوان والنبذة',
     hidden: 'الأقسام المخفية لا تُفحص ولا تُعرض.',
     duplicate: 'تكرار القسم',
     remove: 'إزالة القسم',

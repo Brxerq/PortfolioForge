@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { GalleryContent } from '../../gallery/schema';
@@ -35,11 +35,12 @@ export function GalleryListing({
   const [open, setOpen] = useState<LightboxOpen | null>(null);
   const [at, setAt] = useState(0);
   const carousel = layout === 'carousel';
+  const list = useRef<HTMLUListElement>(null);
   const move = (by: number) => setAt((i) => (i + by + entries.length) % entries.length);
 
   return (
     <>
-      <ul className="term2-gallery" data-layout={layout}>
+      <ul ref={list} className="term2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
           // A carousel keeps every picture in the list (each is an item to edit) and shows the current one.
           <li key={index} data-pf-item={index} hidden={carousel && index !== at}>
@@ -97,7 +98,12 @@ export function GalleryListing({
         label={title}
         shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
         open={open}
-        onClose={() => setOpen(null)}
+        onClose={() => {
+          setOpen(null);
+          // The carousel followed the lightbox, so the thumb that opened it may be hidden: focus the one shown.
+          if (carousel) list.current?.querySelector<HTMLElement>('li:not([hidden]) button')?.focus();
+        }}
+        onIndex={carousel ? setAt : undefined}
       />
     </>
   );

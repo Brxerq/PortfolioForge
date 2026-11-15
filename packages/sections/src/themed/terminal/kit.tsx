@@ -44,7 +44,7 @@ export function Command({
 }
 
 /** A title as a file name: `Live sites` is `live-sites`. Letters of any script stay. */
-export const fileName = (title: string) =>
+const fileName = (title: string) =>
   title
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '-')

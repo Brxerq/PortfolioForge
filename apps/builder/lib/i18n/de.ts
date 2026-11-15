@@ -455,6 +455,7 @@ export const de: Messages = {
     layout: 'Layout',
     title: 'Abschnittstitel',
     titleHint: 'Leer nimmt den Standard.',
+    heroText: 'Name, Überschrift und Bio bearbeiten',
     hidden: 'Ausgeblendete Abschnitte werden weder geprüft noch gezeigt.',
     duplicate: 'Abschnitt duplizieren',
     remove: 'Abschnitt entfernen',

@@ -454,6 +454,7 @@ export const fr: Messages = {
     layout: 'Disposition',
     title: 'Titre de la section',
     titleHint: 'Vide : le titre par défaut.',
+    heroText: 'Modifier le nom, le titre et la bio',
     hidden: 'Les sections masquées ne sont ni vérifiées ni affichées.',
     duplicate: 'Dupliquer la section',
     remove: 'Supprimer la section',

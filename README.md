@@ -55,7 +55,7 @@ The static site is in `apps/site/out`. To put it online for free without a domai
 - `apps/builder`: the local builder.
 - `packages/schema`: the config schema and its JSON Schema.
 - `packages/sections`: one folder per section kind.
-- `packages/themes`: themes and palettes: Classic, Terminal and Midnight (id `forge`).
+- `packages/themes`: themes and palettes: Classic, Terminal, Midnight (id `forge`), Paper and Studio.
 - `packages/engine`: renders a config into a page, and the built-in pictures.
 - `packages/decor`: frame, grid and other page decoration.
 - `packages/ui`: form controls for the builder.

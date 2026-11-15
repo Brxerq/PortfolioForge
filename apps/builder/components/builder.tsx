@@ -29,6 +29,7 @@ import { useBuilder, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
 import type { ScopeId, Target } from '../lib/ai/scopes';
+import { listKey } from '../lib/ai/scopes/section';
 import { focusEditorHeading } from '../lib/focus';
 import { withProfile } from '../lib/site-title';
 import { focusAt, stepFor } from '../lib/score/go';
@@ -450,6 +451,7 @@ export function Builder() {
             store={store}
             onRemoved={() => setSelection({ step: 'profile' })}
             onDuplicated={(copy) => select({ step: 'section', id: copy })}
+            onProfile={() => select({ step: 'profile' })}
             aiFor={aiFor}
             setAiFor={setAiFor}
           />
@@ -463,11 +465,20 @@ export function Builder() {
           changed={
             snap.history.lastKey && snap.history.lastAt ? { key: snap.history.lastKey, at: snap.history.lastAt } : null
           }
-          onPick={({ id, item, part, menu }) => {
+          onPick={({ id, item, part, menu, control }) => {
             setPicked({ id, item, part: isPickPart(part) ? part : undefined });
             if (menu) setMenu(menu);
             // A plain click opens the section's form, as before; outside a section it only picks.
-            else if (id) select({ step: 'section', id });
+            else if (id) {
+              select({ step: 'section', id });
+              // A click on one item (a job, a project) also opens that item's fields. A skill stands for its group.
+              // A press on a control of the page (a picture that opens big) keeps the focus there.
+              const at = config.sections.findIndex((s) => s.id === id);
+              const kind = config.sections[at]?.kind;
+              const def = kind && kind !== 'skills' ? registry[kind] : undefined;
+              const key = def && listKey(def.schema);
+              if (item !== undefined && key && !control) go(`sections[${at}].content.${key}[${item}]`);
+            }
           }}
         />
       </main>
@@ -668,7 +679,13 @@ function PreviewFrame({
   config: PortfolioConfig;
   selected: string | null;
   changed: ToPreview['changed'];
-  onPick: (pick: { id: string; item?: number; part?: string; menu?: { x: number; y: number } }) => void;
+  onPick: (pick: {
+    id: string;
+    item?: number;
+    part?: string;
+    menu?: { x: number; y: number };
+    control?: boolean;
+  }) => void;
 }) {
   const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
@@ -700,7 +717,7 @@ function PreviewFrame({
         return;
       }
       if (e.data?.type !== 'select' || typeof e.data.id !== 'string') return;
-      const { id, item, part, menu } = e.data;
+      const { id, item, part, menu, control } = e.data;
       // The menu point comes in preview pixels; the preview may be scaled down to fit.
       const f = frame.current;
       const r = f?.getBoundingClientRect();
@@ -713,7 +730,8 @@ function PreviewFrame({
         id,
         item: Number.isInteger(item) && (item as number) >= 0 ? (item as number) : undefined,
         part,
-        menu: at
+        menu: at,
+        control: control === true
       });
     };
     window.addEventListener('message', onMessage);
@@ -862,6 +880,7 @@ function SectionInspector({
   store,
   onRemoved,
   onDuplicated,
+  onProfile,
   aiFor,
   setAiFor
 }: {
@@ -871,6 +890,7 @@ function SectionInspector({
   store: Store;
   onRemoved: () => void;
   onDuplicated: (copy: string) => void;
+  onProfile: () => void;
   /** The section whose Ask AI box is open: picking another section closes it. */
   aiFor: AiFor | null;
   setAiFor: (ai: AiFor | null) => void;
@@ -927,6 +947,11 @@ function SectionInspector({
         value={section.title ?? ''}
         onChange={(v) => store.change(`title:${id}`, (c) => updateSection(c, id, { title: v || undefined }))}
       />
+      {section.kind === 'hero' && (
+        <button type="button" className="pf-button" onClick={onProfile}>
+          {t.heroText}
+        </button>
+      )}
       {Editor ? (
         <Suspense fallback={<p>{m.loading}</p>}>
           <Editor value={section.content} errors={errors} onChange={onContent} />

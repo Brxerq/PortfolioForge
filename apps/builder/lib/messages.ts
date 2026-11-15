@@ -15,10 +15,11 @@ export type ToPreview = {
 /**
  * Preview to builder. A click picks a section (`id`, empty outside one), the list item in it (`item`, the index a
  * variant puts in `data-pf-item`) and the design part under the pointer (`part`, a PICK_PARTS key); a right-click
- * also asks for the menu at `menu` (pointer position in the preview).
+ * also asks for the menu at `menu` (pointer position in the preview). `control`: the click was on a control of the page
+ * (a button that opens a picture, plays a game), which keeps the focus.
  */
 export type FromPreview =
   | { type: 'ready' }
-  | { type: 'select'; id: string; item?: number; part?: string; menu?: { x: number; y: number } }
+  | { type: 'select'; id: string; item?: number; part?: string; menu?: { x: number; y: number }; control?: boolean }
   /** A press on a link of the page's language switch: show that language (`tag`, the main one included). */
   | { type: 'language'; tag: string };
