@@ -1,30 +1,32 @@
+import type { CSSProperties } from 'react';
 import { MapPinIcon } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { LocalTime, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import { ContactForm } from '../../contact/form';
 import type { ContactContent } from '../../contact/schema';
-import { Board, tones, titleOf } from './kit';
+import { Board, HeadTile, away, titleOf } from './kit';
 
-/** The closing tile: the page ends on one full colour block with a huge line, the email and the socials. */
-export default function StudioContact({ content, tokens, ctx }: VariantProps<ContactContent>) {
+/** The close, on the ink: the email set as display type across the field, the place and the links under it. */
+export default function StudioContact({ content, ctx }: VariantProps<ContactContent>) {
   const { email, location, timeZone, socials } = ctx.profile;
-  const id = ctx.headingId.replace(/-title$/, '');
   return (
-    <Board>
-      <div data-tile="f" data-tone={tones(tokens)(0)} className="st-closing">
-        <h2 id={ctx.headingId} data-st-head="" data-slot="panel-title">
-          <a href={`#${id}`}>{titleOf(ctx, 'contact')}</a>
-        </h2>
-        <p className="st-shout">{(ctx.words as Words).letsTalk}</p>
-        {email ? (
-          <a href={`mailto:${email}`} className="st-email">
-            {email}
-          </a>
-        ) : null}
+    <Board className="st-contact">
+      <HeadTile ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'contact') }} />
+      <p className="st-lede st-rise">{(ctx.words as Words).letsTalk}</p>
+      {email ? (
+        <a
+          href={`mailto:${email}`}
+          className="st-email st-rise"
+          style={{ '--st-chars': email.length } as CSSProperties}
+        >
+          {email}
+        </a>
+      ) : null}
+      <div className="st-contact-foot">
         {location ? (
-          <p className="st-small inline-flex items-center gap-2">
-            <MapPinIcon aria-hidden className="size-4" />
+          <p className="st-meta inline-flex items-center gap-2" dir="auto">
+            <MapPinIcon aria-hidden className="size-5" />
             {location}
             {timeZone ? (
               <>
@@ -35,15 +37,14 @@ export default function StudioContact({ content, tokens, ctx }: VariantProps<Con
           </p>
         ) : null}
         {socials.length ? (
-          <ul className="st-icon-row">
+          <ul className="st-socials">
             {socials.map((s, i) => (
               <li key={s.href + i}>
                 <a
                   href={s.href}
-                  target={s.kind === 'email' ? undefined : '_blank'}
-                  rel={s.kind === 'email' ? undefined : 'noopener noreferrer'}
+                  {...(s.kind === 'email' ? {} : away(s.href))}
                   aria-label={`${socialTitle(s.kind)} (${s.handle})`}
-                  className="st-icon"
+                  className="st-social-icon"
                 >
                   {socialIcon(s.kind)}
                 </a>
@@ -51,12 +52,12 @@ export default function StudioContact({ content, tokens, ctx }: VariantProps<Con
             ))}
           </ul>
         ) : null}
-        {content.showForm && email ? (
-          <div className="st-paper st-form">
-            <ContactForm email={email} t={ctx.strings.section} />
-          </div>
-        ) : null}
       </div>
+      {content.showForm && email ? (
+        <div className="st-form">
+          <ContactForm email={email} t={ctx.strings.section} />
+        </div>
+      ) : null}
     </Board>
   );
 }

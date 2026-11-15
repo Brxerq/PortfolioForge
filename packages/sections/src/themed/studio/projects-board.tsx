@@ -5,14 +5,12 @@ import { Lightbox, ShowMore, Tag, type LightboxOpen } from '@portfolioforge/them
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import type { ProjectItemData } from '../../projects/schema';
-import { Board, HeadTile, type Size } from './kit';
+import { Board, HeadTile } from './kit';
 
 /** As many main projects as the kind's own variant shows before "Show more". */
 const MAX = 5;
-/** Tile sizes in turn, so the bento never lines up. */
-const SIZES: Size[] = ['l', 'm', 'm', 't', 'w', 's'];
 type Shot = { thumb: ReactNode; full: ReactNode };
-type Entry = { project: ProjectItemData; index: number; tone: number; cover: ReactNode; gallery: Shot[] };
+type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 
 export function ProjectBoard({
   ctx,
@@ -28,90 +26,101 @@ export function ProjectBoard({
   const [more, setMore] = useState(false);
   const main = entries.filter((e) => !e.project.client);
   const forClients = entries.filter((e) => e.project.client);
-  const tiles = (group: Entry[]) =>
-    group.map((e, i) => (
-      // A tile with no cover has only a few lines: a small tile, not a tall empty one.
-      <ProjectTile key={e.project.id} entry={e} size={e.cover ? SIZES[i % SIZES.length]! : 's'} t={t} close={close} />
-    ));
+  const works = (group: Entry[]) => (
+    <ul className="st-works" role="list">
+      {group.map((e) => (
+        <Work key={e.project.id} entry={e} t={t} close={close} />
+      ))}
+    </ul>
+  );
   return (
     <Board>
-      <HeadTile ctx={ctx}>
-        <span className="st-count">{entries.length}</span>
-      </HeadTile>
-      {tiles(more ? main : main.slice(0, MAX))}
+      <HeadTile ctx={ctx} />
+      {works(more ? main : main.slice(0, MAX))}
       {main.length > MAX ? (
-        <div className="st-wide">
+        <div className="st-after">
           <ShowMore open={more} onToggle={() => setMore(!more)} />
         </div>
       ) : null}
       {forClients.length ? (
-        // A board of its own, so the dense grid never pulls these up between the main projects.
-        <div className="st-wide">
-          <h3 className="st-label">{t.forClients}</h3>
-          <div className="st-board">{tiles(forClients)}</div>
+        <div className="st-after">
+          <h3 className="st-sub">{t.forClients}</h3>
+          {works(forClients)}
         </div>
       ) : null}
     </Board>
   );
 }
 
-/** A tile with its number, title, role and skills; the title opens the whole project in a dialog. */
-function ProjectTile({
-  entry: { project, index, tone, cover, gallery },
-  size,
+/** A work: its picture large, then the title, role and skills; the title opens the whole project in a dialog. */
+function Work({
+  entry: { project, index, cover, gallery },
   t,
   close
 }: {
   entry: Entry;
-  size: Size;
   t: SectionStrings;
   close: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const label = `${project.id}-text`;
   return (
-    <article data-pf-item={index} data-tile={size} data-tone={tone} className="st-project">
-      <span className="st-num" aria-hidden>
-        {String(index + 1).padStart(2, '0')}
-      </span>
-      <h3 className="st-title">
+    <li data-pf-item={index} className="st-work">
+      {cover ? <div className="st-cover">{cover}</div> : null}
+      <h3 className="st-row-title">
         <button
           type="button"
           className="st-cover-link text-start"
           aria-haspopup="dialog"
           onClick={() => dialog.current?.showModal()}
         >
-          {project.title}
+          <bdi>{project.title}</bdi>
         </button>
       </h3>
-      {project.role ? <p className="st-small">{project.role}</p> : null}
+      {project.role ? (
+        <p className="st-meta" dir="auto">
+          {project.role}
+        </p>
+      ) : null}
+      {project.description ? (
+        <p className="st-clamp" dir="auto">
+          {project.description}
+        </p>
+      ) : null}
       {project.skills.length ? (
-        <ul className="st-stickers">
+        <ul className="st-tags">
           {project.skills.slice(0, 4).map((s) => (
             <li key={s}>
-              <Tag>{s}</Tag>
+              <Tag>
+                <bdi>{s}</bdi>
+              </Tag>
             </li>
           ))}
         </ul>
       ) : null}
-      {cover ? <div className="st-cover">{cover}</div> : null}
 
       {/* Always in the page, so the description is in the server-rendered HTML; it opens as a modal. */}
-      <dialog ref={dialog} className="st-dialog st-paper" aria-labelledby={label}>
+      <dialog ref={dialog} className="st-dialog" aria-labelledby={label}>
         <button type="button" className="st-dialog-close" aria-label={close} onClick={() => dialog.current?.close()}>
           <XIcon aria-hidden className="size-5" />
         </button>
-        <h3 id={label} className="st-title">
-          {project.title}
+        <h3 id={label} className="st-row-title">
+          <bdi>{project.title}</bdi>
         </h3>
-        {project.role ? <p className="st-small">{project.role}</p> : null}
-        {project.description ? <p>{project.description}</p> : null}
+        {project.role ? (
+          <p className="st-meta" dir="auto">
+            {project.role}
+          </p>
+        ) : null}
+        {project.description ? <p dir="auto">{project.description}</p> : null}
         {gallery.length ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
         {project.skills.length ? (
-          <ul className="st-stickers">
+          <ul className="st-tags">
             {project.skills.map((s) => (
               <li key={s}>
-                <Tag>{s}</Tag>
+                <Tag>
+                  <bdi>{s}</bdi>
+                </Tag>
               </li>
             ))}
           </ul>
@@ -122,14 +131,14 @@ function ProjectTile({
             target="_blank"
             rel="noopener noreferrer"
             className="pf-btn st-cta"
-            aria-label={fill(t.openProject, { title: project.title })}
+            aria-label={`${fill(t.openProject, { title: project.title })}${t.newTab}`}
           >
             {t.openSite}
             <ArrowUpRightIcon aria-hidden className="st-flip-x size-5" />
           </a>
         ) : null}
       </dialog>
-    </article>
+    </li>
   );
 }
 

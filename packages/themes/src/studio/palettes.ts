@@ -10,31 +10,31 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
     id: 'poster',
     name: 'Poster',
     source: 'PortfolioForge',
-    note: 'Tomato, sun, mint, sky, lilac and ink on cream; dark is the same set, deeper, on near-black.',
-    accent: ramp('#ff6247', '#fbf6ea', '#12110f'),
+    note: 'Vermilion, cobalt, yellow, pink, steel and ink on cool newsprint; dark is the same set, deeper, on near-black.',
+    accent: ramp('#ff4a1c', '#eef0f2', '#0f1012'),
     light: {
-      background: '#fbf6ea',
-      foreground: '#17140f',
-      border: '#d9d0bd',
-      muted: '#f1e9d6',
-      mutedForeground: '#5a5246',
-      popover: '#fffdf7',
-      popoverForeground: '#17140f',
-      info: '#a14a07',
-      link: '#b4321c',
-      linkHover: '#7d200f'
+      background: '#eef0f2',
+      foreground: '#111214',
+      border: '#c9ced6',
+      muted: '#e1e5ea',
+      mutedForeground: '#4a505a',
+      popover: '#f8f9fb',
+      popoverForeground: '#111214',
+      info: '#1f45c7',
+      link: '#b8290f',
+      linkHover: '#7e1a08'
     },
     dark: {
-      background: '#12110f',
-      foreground: '#f6f0e2',
-      border: '#3a352c',
-      muted: '#1f1c18',
-      mutedForeground: '#b9ae9a',
-      popover: '#1a1814',
-      popoverForeground: '#f6f0e2',
-      info: '#ffc933',
-      link: '#ff8a70',
-      linkHover: '#ffb3a1'
+      background: '#0f1012',
+      foreground: '#eef0f2',
+      border: '#33373e',
+      muted: '#1b1d21',
+      mutedForeground: '#a9b0bb',
+      popover: '#17191c',
+      popoverForeground: '#eef0f2',
+      info: '#ffd400',
+      link: '#ff8366',
+      linkHover: '#ffb4a3'
     }
   },
   {
@@ -135,8 +135,8 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
 /** Six tile fills per palette and mode, before `tiles()` picks each one's text colour. */
 const FILLS: Record<string, { light: string[]; dark: string[] }> = {
   poster: {
-    light: ['#ff6247', '#ffc933', '#5fd3a6', '#62b6ff', '#b79cff', '#17140f'],
-    dark: ['#c2391f', '#e0a91c', '#1e9e72', '#2f7fd6', '#7d5cd6', '#f6f0e2']
+    light: ['#ff4a1c', '#2f5bff', '#ffd400', '#ff9fb4', '#9fb3c8', '#111214'],
+    dark: ['#c2310f', '#2747c9', '#d9b400', '#c45f78', '#5d7290', '#eef0f2']
   },
   riso: {
     light: ['#ff48b0', '#0078bf', '#ffe800', '#00a3a0', '#ff6c2f', '#1b1a2e'],
@@ -152,28 +152,45 @@ const FILLS: Record<string, { light: string[]; dark: string[] }> = {
   }
 };
 
+/** Activity's heat ends per palette and mode: [palest, fullest]; studio.css mixes the five steps between them, in even
+ * gaps. Dark runs from a deep amber (not a grey) up to the full ink. */
+type Heat = { light: [string, string]; dark: [string, string] };
+export const HEAT: Record<string, Heat> = {
+  poster: { light: ['#f5e8bd', '#ffd400'], dark: ['#4f3000', '#ffd400'] },
+  riso: { light: ['#f6efc0', '#ffe800'], dark: ['#4f3400', '#ffe800'] },
+  candy: { light: ['#f9e4ee', '#e86aa6'], dark: ['#5a2440', '#ff9fcf'] },
+  ink: { light: ['#dfe5fb', '#2f5bff'], dark: ['#162060', '#6f8cff'] }
+};
+
+/** Heat from own colours: the accent, from a pale tint on the page up to the accent itself. */
+export function customHeat(p: Palette, accent: string): Heat {
+  return { light: [mix(accent, p.light.background, 0.75), accent], dark: [mix(accent, '#000000', 0.6), accent] };
+}
+
 /**
  * Each fill with its text: the mode's page ink or page colour, whichever reads better. When neither passes AA
  * (a mid-tone), the fill moves away from the text until it does, so any two own colours still give readable tiles.
  */
-export function tiles(fills: string[], m: Mode): [string, string][] {
+export function tiles(fills: string[], m: Mode): [string, string, string][] {
   return fills.map((fill) => {
     const fg = contrast(m.foreground, fill) >= contrast(m.background, fill) ? m.foreground : m.background;
     // Light text: darken the fill; dark text: lighten it.
     const away = contrast(fg, '#000000') > contrast(fg, '#ffffff') ? '#000000' : '#ffffff';
     let bg = fill;
     for (let t = 0.05; t <= 1 && contrast(fg, bg) < 4.5; t += 0.05) bg = mix(fill, away, t);
-    return [bg, fg];
+    // The other page colour: a button on the field is filled with the field's text and lettered in this one.
+    return [bg, fg, fg === m.foreground ? m.background : m.foreground];
   });
 }
 
 /** Every palette's tiles, light and dark, with their text colours. */
-export const STUDIO_TILES: Record<string, { light: [string, string][]; dark: [string, string][] }> = Object.fromEntries(
-  STUDIO_PALETTES.map((p) => [
-    p.id,
-    { light: tiles(FILLS[p.id]!.light, p.light), dark: tiles(FILLS[p.id]!.dark, p.dark) }
-  ])
-);
+export const STUDIO_TILES: Record<string, { light: [string, string, string][]; dark: [string, string, string][] }> =
+  Object.fromEntries(
+    STUDIO_PALETTES.map((p) => [
+      p.id,
+      { light: tiles(FILLS[p.id]!.light, p.light), dark: tiles(FILLS[p.id]!.dark, p.dark) }
+    ])
+  );
 
 /** Tiles from own colours: the accent, the base and their mixes, then the ink. */
 export function customTiles(p: Palette, base: string, accent: string) {
@@ -188,9 +205,18 @@ export function customTiles(p: Palette, base: string, accent: string) {
   return { light: tiles(set(p.light, '#ffffff'), p.light), dark: tiles(set(p.dark, '#000000'), p.dark) };
 }
 
-/** The tiles as CSS variables, --studio-tile-1 to -6 and each -fg, for light and dark. */
-export function tileCss(id: string, t: { light: [string, string][]; dark: [string, string][] }) {
-  const vars = (list: [string, string][]) =>
-    list.map(([bg, fg], i) => `--studio-tile-${i + 1}:${bg};--studio-tile-${i + 1}-fg:${fg};`).join('');
-  return `html[data-palette='${id}']{${vars(t.light)}}html[data-palette='${id}'].dark{${vars(t.dark)}}`;
+/** The tiles as CSS variables, --studio-tile-1 to -6 with each -fg and -off, and the heat ends, for light and dark. */
+export function tileCss(
+  id: string,
+  t: { light: [string, string, string][]; dark: [string, string, string][] },
+  heat: Heat
+) {
+  const vars = (list: [string, string, string][], [lo, hi]: [string, string]) =>
+    list
+      .map(
+        ([bg, fg, off], i) =>
+          `--studio-tile-${i + 1}:${bg};--studio-tile-${i + 1}-fg:${fg};--studio-tile-${i + 1}-off:${off};`
+      )
+      .join('') + `--studio-heat-lo:${lo};--studio-heat-hi:${hi};`;
+  return `html[data-palette='${id}']{${vars(t.light, heat.light)}}html[data-palette='${id}'].dark{${vars(t.dark, heat.dark)}}`;
 }

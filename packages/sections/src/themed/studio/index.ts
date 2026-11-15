@@ -17,19 +17,19 @@ import { tier2, tier2Exempt } from './tier2';
  */
 export const studio: ThemedLayouts = {
   hero: {
-    centered: { label: 'Centred poster', Component: Centered },
-    split: { label: 'Split poster', Component: Split },
+    centered: { label: 'Centred name', Component: Centered },
+    split: { label: 'Split with picture', Component: Split },
     editorial: { label: 'Masthead', Component: Editorial },
-    classic: { label: 'Bento', Component: Bento }
+    classic: { label: 'Monument', Component: Bento }
   },
-  about: { classic: { label: 'Bio and fact tiles', Component: About } },
-  socials: { classic: { label: 'Icon tiles', Component: Socials } },
-  experience: { classic: { label: 'Card deck', Component: Experience } },
-  projects: { classic: { label: 'Bento tiles', Component: Projects } },
-  skills: { classic: { label: 'Sticker sheet', Component: Skills } },
-  education: { classic: { label: 'School tiles', Component: Education } },
-  contact: { classic: { label: 'Closing tile', Component: Contact } },
-  stats: { classic: { label: 'Number tiles', Component: Stats } },
+  about: { classic: { label: 'Statement and facts', Component: About } },
+  socials: { classic: { label: 'Large links', Component: Socials } },
+  experience: { classic: { label: 'Rows', Component: Experience } },
+  projects: { classic: { label: 'Large pictures', Component: Projects } },
+  skills: { classic: { label: 'Running names and lists', Component: Skills } },
+  education: { classic: { label: 'Rows by years', Component: Education } },
+  contact: { classic: { label: 'Email on the ink', Component: Contact } },
+  stats: { classic: { label: 'Large figures', Component: Stats } },
   ...tier2
 };
 

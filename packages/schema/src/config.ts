@@ -195,7 +195,7 @@ export const THEME_OPTION_DEFAULTS = {
   terminal: { prompt: 'guest@portfolio', cursor: 'block' },
   forge: { spotlight: 'soft', sparks: 'some', nameplate: 'pixel' },
   paper: { columns: 'two', dropCap: true, rule: 'hair' },
-  studio: { tiles: 'four', marquee: true }
+  studio: { tiles: 'four', marquee: false }
 } as const satisfies { [T in OptionTheme]-?: Required<NonNullable<ThemeOptions[T]>> };
 
 /** A theme's own choices with every default filled in; empty for a theme without any (Classic). */

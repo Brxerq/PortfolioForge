@@ -5,7 +5,6 @@ import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';
-import { Sticker } from './tier2-board';
 
 /** The tile a masonry picture gets from its shape: wide, tall or mid. */
 export type Shape = 'w' | 't' | 'm';
@@ -58,7 +57,8 @@ export function GalleryTiles({
   const list = (
     <ul
       ref={carousel ? strip : undefined}
-      className={carousel ? 'sb-strip' : 'sb-items'}
+      className={carousel ? 'sb-strip' : 'sb-pics'}
+      data-layout={layout}
       role="list"
       onKeyDown={carousel ? onKey : undefined}
       onScroll={
@@ -71,8 +71,8 @@ export function GalleryTiles({
         <li
           key={index}
           data-pf-item={index}
-          className={carousel ? 'sb-slide' : layout === 'grid' ? 'sb-shot sb-sq' : 'sb-shot'}
-          data-tile={carousel ? undefined : layout === 'grid' ? 's' : item.shape}
+          className={carousel ? 'sb-slide' : 'sb-shot'}
+          data-shape={carousel || layout === 'grid' ? undefined : item.shape}
         >
           <button
             type="button"
@@ -92,9 +92,9 @@ export function GalleryTiles({
             {item.thumb}
           </button>
           {item.caption ? (
-            <Sticker className="sb-caption" aria-hidden>
+            <p className="st-meta sb-caption" aria-hidden dir="auto">
               {item.caption}
-            </Sticker>
+            </p>
           ) : null}
         </li>
       ))}
@@ -104,7 +104,7 @@ export function GalleryTiles({
   return (
     <>
       {carousel ? (
-        <div data-tile="f" className="sb-carousel">
+        <div className="sb-carousel">
           {list}
           {entries.length > 1 ? (
             <div className="sb-carousel-nav">

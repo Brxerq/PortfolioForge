@@ -56,6 +56,7 @@ describe('Studio Tier 2 layouts', () => {
     expect(page).toContain(
       new Intl.DateTimeFormat('ar', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 2, 1)))
     );
+    expect(page).toContain('مقيم في');
     for (const english of ['Details', '>App<', 'Mar<', 'Based in', 'Source:', 'Show more'])
       expect(page).not.toContain(english);
     // Text the person wrote keeps its own direction: blocks get dir="auto", names and tags a <bdi>.
