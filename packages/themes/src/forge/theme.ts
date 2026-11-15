@@ -4,7 +4,7 @@ import type { Theme } from '../types';
 import { FORGE_PALETTES } from './palettes';
 import { ForgeShell, SeamDivider } from './shell';
 
-/** A forge at night: a dark film frame, large pixel headings, hot-metal colours and sparks. */
+/** A dark stage lit from above: full-bleed scenes, pixel headings, hot-metal colours, sparks and a floating dock. */
 export const forge: Theme = {
   // People see "Midnight"; the id stays `forge`, so saved configs keep loading.
   id: 'forge',
@@ -18,12 +18,16 @@ export const forge: Theme = {
   // Geist is self-hosted in forge/fonts; Inter in classic/fonts.ts.
   fonts: [
     { id: 'default', label: 'Geist' },
-    { id: 'inter', label: 'Inter' }
+    { id: 'inter', label: 'Inter' },
+    // Space Grotesk 700 for the headings instead of pixels (classic/fonts.ts loads it), Geist for the text.
+    { id: 'grotesk', label: 'Space Grotesk' }
   ],
   defaults: {
     look: { mode: 'dark', radius: 'round', density: 'airy', width: 'standard' },
     decor: { frame: { variant: 'none', intensity: 50, color: 'accent' } },
-    chrome: { separator: 'hatch', footer: 'line', dock: 'themed' }
+    // `nav` places the dock (floating: bottom centre). look.style is left alone: a default here would replace the
+    // person's whole style block, so forge.css draws each part's first option as Midnight's own (spin is a glow).
+    chrome: { nav: 'floating', separator: 'hatch', footer: 'line', dock: 'themed' }
   },
   // Every palette's rules, so a visitor can switch without a reload.
   css: FORGE_PALETTES.map(paletteCss).join(''),
