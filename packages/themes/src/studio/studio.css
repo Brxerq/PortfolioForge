@@ -2132,3 +2132,55 @@ html[data-theme='studio']:lang(fa) :is(.st-lede, .st-sub) {
 html[data-theme='studio']:not([dir='rtl']) :is(.st-name, .st-foot-name) {
   margin-inline-start: -0.07em;
 }
+
+/* ---- r6b ---- */
+/* Projects: two to a row, both tiles one height; the shorter tile's cover grows, the picture whole on its tint. */
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .st-works:not(.st-works-text) {
+    display: grid;
+    columns: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  html[data-theme='studio'] [data-studio] .st-works:not(.st-works-text) > .st-work:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
+    margin-bottom: 0;
+  }
+  /* An odd last work takes the whole row, so no row ends in a hole. */
+  html[data-theme='studio'] [data-studio] .st-works:not(.st-works-text) > .st-work:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='studio'] [data-studio] .st-works:not(.st-works-text) > .st-work:nth-child(n) .st-cover {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    background: var(--st-off);
+  }
+  html[data-theme='studio']
+    [data-studio]
+    .st-works:not(.st-works-text)
+    > .st-work:nth-child(n)
+    .st-cover
+    :is(img, svg) {
+    max-height: 60vh;
+    object-fit: contain;
+  }
+}
+
+/* Activity in dark: the steps run from a pale light to the full yellow, so no step turns olive on the black. */
+html[data-theme='studio'].dark .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklch,
+    var(--studio-tile-3) calc(round(down, var(--st-h, 0) * 4, 1) * 25%),
+    color-mix(in oklch, var(--st-on) 70%, var(--st-fill))
+  );
+}
+/* A built-in cover is drawn 16:9 and cut to fill its box; given its own shape it shows whole. */
+html[data-theme='studio'] :is(.sb-pics, .st-post, .st-cover) svg[viewBox='0 0 1200 675'] {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+}
