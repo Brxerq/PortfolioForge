@@ -1703,3 +1703,19 @@ html[data-theme='terminal'] [data-terminal] .term-nowrap {
 html[data-theme='terminal'] [data-terminal] .term-log + .term-more-line {
   margin-top: -1.5rem;
 }
+/* A built-in picture is drawn art, not a photo: no ink print (its flat backdrop printed as a disc of dots), and its
+   backdrop colour is left out, so the figure sits bare on the screen in its own colours, still in dots. A photo (an
+   img) keeps the two-ink print. */
+html[data-theme='terminal'] [data-terminal] .term-avatar:has(> svg:first-child) > :is(.term-ink-a, .term-ink-b) {
+  display: none;
+}
+html[data-theme='terminal'] [data-terminal] .term-avatar > svg:first-child {
+  --surface-2: transparent;
+  background: none;
+  filter: none;
+}
+/* The hero's buttons at the target's ~34px, ~35px under the icons. */
+html[data-theme='terminal'] [data-terminal] .term-ctas .pf-btn {
+  min-height: 2.125rem;
+  padding-block: 0.25rem;
+}
