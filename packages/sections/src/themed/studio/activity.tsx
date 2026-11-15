@@ -24,15 +24,15 @@ export default function StudioActivity({ content, ctx }: VariantProps<ActivityCo
   return (
     <Board ctx={ctx} kind="activity">
       <figure className="st-bars-figure">
-        {/* Oldest first, left to right in every language: the months are a timeline. */}
-        <ol className="st-bars" dir="ltr" role="img" aria-label={fill(t.graph, { label: titleOf(ctx, 'activity') })}>
+        {/* Oldest first, left to right in every language: the months are a timeline. One picture, so no list. */}
+        <div className="st-bars" dir="ltr" role="img" aria-label={fill(t.graph, { label: titleOf(ctx, 'activity') })}>
           {bars.map(([month, n]) => (
-            <li key={month} style={{ '--st-h': n / top } as CSSProperties}>
+            <span key={month} className="st-month" style={{ '--st-h': n / top } as CSSProperties}>
               <span className="st-bar-fill" />
               <span className="st-bar-name">{name(month)}</span>
-            </li>
+            </span>
           ))}
-        </ol>
+        </div>
         {content.source ? (
           <figcaption className="st-meta">
             {t.source}{' '}

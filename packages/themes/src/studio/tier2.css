@@ -13,10 +13,8 @@ html[data-theme='studio'] .st-bars {
   gap: clamp(0.25rem, 1vw, 1rem);
   height: clamp(9rem, 18vw, 14rem);
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
-html[data-theme='studio'] .st-bars > li {
+html[data-theme='studio'] .st-month {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -38,7 +36,7 @@ html[data-theme='studio'] .st-bar-name {
 }
 @media (max-width: 39.99rem) {
   /* Twelve names do not fit a phone: every other one shows. */
-  html[data-theme='studio'] .st-bars > li:nth-child(even) .st-bar-name {
+  html[data-theme='studio'] .st-month:nth-child(even) .st-bar-name {
     visibility: hidden;
   }
 }

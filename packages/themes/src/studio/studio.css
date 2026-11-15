@@ -533,6 +533,10 @@ html[data-theme='studio'] [data-studio] [data-slot='tag'] {
   letter-spacing: 0;
   text-transform: none;
 }
+/* On an ink the tag keeps the field's letters, so an own tag colour (made for the paper) never sits on a field. */
+html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(odd) [data-slot='tag'] {
+  color: var(--st-on);
+}
 /* On the paper the chip is a step of the paper's own tone. */
 html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(even) [data-slot='tag'] {
   background: var(--muted);
@@ -560,7 +564,8 @@ html[data-theme='studio'][data-tag='plain'] [data-studio] .pf-section:nth-of-typ
   font-weight: 700;
 }
 
-/* ---- Buttons (look.style.button). "classic", the first, is solid here: the field's letters as the fill. ---- */
+/* ---- Buttons (look.style.button). The field's letters as the fill; "classic", the first, sets its word in the
+   display face, "solid" (Studio's default) in the body face. ---- */
 html[data-theme='studio'] [data-classic][data-studio] .pf-btn {
   display: inline-flex;
   align-items: center;
@@ -572,12 +577,15 @@ html[data-theme='studio'] [data-classic][data-studio] .pf-btn {
   background: var(--foreground);
   color: var(--st-off);
   box-shadow: none;
-  font: 700 var(--step-0) / 1.1 var(--font-inter);
+  font: 800 var(--step-1) / 1 var(--st-display);
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 html[data-theme='studio'][data-button='solid'] [data-classic][data-studio] .pf-btn {
   background: var(--foreground);
   color: var(--st-off);
+  font: 700 var(--step-0) / 1.1 var(--font-inter);
+  letter-spacing: 0;
 }
 html[data-theme='studio'][data-button='outline'] [data-classic][data-studio] .pf-btn {
   border-color: var(--foreground);
@@ -594,6 +602,10 @@ html[data-theme='studio'][data-button='brutal'] [data-classic][data-studio] .pf-
   background: var(--st-off);
   color: var(--st-on);
   box-shadow: calc(0.25rem * var(--pf-x, 1)) 0.25rem 0 var(--foreground);
+}
+/* On the ink of the close an own button colour (made for the paper) is not used: the paper's letters fill it. */
+html[data-theme='studio'] [data-classic][data-studio] .pf-section[data-kind='contact'][id] .pf-btn {
+  --foreground: var(--st-on) !important;
 }
 /* Button hover: lift and grow move it (Classic's rules); glow rings it in the field's letters. */
 @media (hover: hover) {
@@ -644,12 +656,6 @@ html[data-theme='studio'] .st-headline {
   font: 600 clamp(1.5rem, 1rem + 1.8vw, 2.5rem) / 1.12 var(--st-display);
   letter-spacing: -0.02em;
   text-wrap: balance;
-}
-/* FlipSentences sets its own small mono line; the statement keeps the display face. */
-html[data-theme='studio'] .st-headline > * {
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
 }
 html[data-theme='studio'] .st-ctas {
   display: flex;

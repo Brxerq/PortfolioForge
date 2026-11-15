@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
 import { ArrowUpRightIcon } from 'lucide-react';
 import { Picture } from '@portfolioforge/engine';
-import { FlipSentences, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
+import { socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import { heroGames } from '../../hero/games/registry';
 import { Game, type HeroProps } from '../../hero/parts';
+import { Headline } from './headline';
 import { Board, away, fitChars } from './kit';
 
 /** The pieces every arrangement places: the name is always the largest thing on the first screen. */
@@ -42,7 +43,7 @@ function parts({ content, ctx }: HeroProps) {
           {profile.availability}
         </p>
       ) : null,
-    headline: <FlipSentences className="st-headline">{lines}</FlipSentences>,
+    headline: <Headline lines={lines} />,
     socials: profile.socials.length ? (
       <ul className="st-socials">
         {profile.socials.slice(0, 6).map((s, i) => (
