@@ -65,7 +65,7 @@ function Work({
   const dialog = useRef<HTMLDialogElement>(null);
   const label = `${project.id}-text`;
   return (
-    <li data-pf-item={index} className="st-work" data-cover={cover ? '' : undefined}>
+    <li data-pf-item={index} className="st-work">
       {cover ? (
         <div className="st-cover">{cover}</div>
       ) : (

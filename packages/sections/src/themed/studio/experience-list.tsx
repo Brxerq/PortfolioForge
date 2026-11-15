@@ -51,6 +51,19 @@ export function Jobs({
   );
 }
 
+const year = (d: string | undefined) => d?.match(/\d{4}/)?.[0];
+
+/**
+ * The years a job covers, from the config's own dates (MM.YYYY or YYYY): the oldest position's start to the newest's
+ * end, "Now" while it runs; null without a year.
+ */
+export function span(positions: { start: string; end?: string }[], now: string) {
+  const from = year(positions.at(-1)?.start);
+  if (!from) return null;
+  const to = positions[0]?.end ? year(positions[0].end) : now;
+  return !to || to === from ? from : `${from}–${to}`;
+}
+
 /** One job: the company (and its logo), then each position with its dates, text, highlights and skills. */
 function Job({
   entry: { item, index, logo, dates },
@@ -65,6 +78,12 @@ function Job({
 }) {
   return (
     <li id={anchor} data-pf-item={index} className="st-row">
+      {span(item.positions, now) ? (
+        // The poster's headline; the exact dates are read out with each position below.
+        <p className="st-big-years" aria-hidden="true">
+          {span(item.positions, now)}
+        </p>
+      ) : null}
       <div className="st-row-lead">
         {logo ? <span className="st-logo">{logo}</span> : null}
         <h3 className="st-row-title">

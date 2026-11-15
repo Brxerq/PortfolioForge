@@ -149,6 +149,19 @@ html[data-theme='studio'] [data-classic] .st-board > .rail-nodes {
   inset: calc(var(--st-m) / 2);
   z-index: 0;
 }
+/* "square" (the first) is a printer's crop mark here: an L of two short lines at each corner of the field. */
+html[data-theme='studio'][data-nodes='square'] [data-classic] .st-board > .rail-nodes {
+  --arm: 1.25rem;
+  background:
+    var(--n) left top / var(--arm) 2px no-repeat,
+    var(--n) left top / 2px var(--arm) no-repeat,
+    var(--n) right top / var(--arm) 2px no-repeat,
+    var(--n) right top / 2px var(--arm) no-repeat,
+    var(--n) left bottom / var(--arm) 2px no-repeat,
+    var(--n) left bottom / 2px var(--arm) no-repeat,
+    var(--n) right bottom / var(--arm) 2px no-repeat,
+    var(--n) right bottom / 2px var(--arm) no-repeat;
+}
 
 /* ---- The bar ---- */
 html[data-theme='studio'] .st-skip:focus {
@@ -292,18 +305,27 @@ html[data-theme='studio'] .st-sheet-controls {
 /* ---- The close: the name as wide as the page, on the ink ---- */
 html[data-theme='studio'] .st-foot {
   container-type: inline-size;
+  overflow: hidden;
   padding: clamp(2rem, 5vw, 4rem) max(var(--st-m), (100% - var(--st-max)) / 2) var(--st-m);
   background: var(--st-ink);
   color: var(--st-bg);
 }
 html[data-theme='studio'] .st-foot-name {
   margin: 0;
-  font: 800 min(calc(100cqi / (var(--st-chars, 8) * 0.6)), 40vh) / 0.82 var(--st-display);
+  /* Cropped by the page's edge and foot, as a poster run off the sheet. */
+  margin-block-end: -0.2em;
+  font: 800 min(calc(130cqi / (var(--st-chars, 8) * 0.6)), 52vh) / 0.82 var(--st-display);
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
+html[data-theme='studio'] .st-foot {
+  display: flex;
+  flex-direction: column;
+}
+/* The line sits over the name, so the name can run off the foot. */
 html[data-theme='studio'] .st-copy {
-  margin: 1.5rem 0 0;
+  order: -1;
+  margin: 0 0 1.5rem;
   font-size: var(--step-0);
 }
 
@@ -374,6 +396,9 @@ html[data-theme='studio'] .st-sub {
   letter-spacing: -0.01em;
 }
 html[data-theme='studio'] .st-after {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   margin-top: var(--st-gap);
 }
 html[data-theme='studio'] .st-rows {
@@ -866,8 +891,13 @@ html[data-theme='studio'] .st-about {
   display: grid;
   gap: var(--st-gap);
 }
+/* A lede over rows (clients) stands apart from the first row. */
+html[data-theme='studio'] .st-lede + .st-rows {
+  margin-block-start: var(--st-gap);
+}
 html[data-theme='studio'] .st-bio {
   display: grid;
+  align-content: start;
   gap: 1.25rem;
   max-width: 44rem;
 }
@@ -979,16 +1009,16 @@ html[data-theme='studio'] .st-cover img {
     transform: scale(1.03);
   }
 }
-@media (min-width: 48rem) {
+@media (min-width: 48rem) and (max-width: 63.99rem) {
   html[data-theme='studio'] .st-works {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: calc(var(--st-gap) * 1.5);
   }
   /* An odd last work with a picture takes the whole row, so the grid never leaves a hole. */
-  html[data-theme='studio'] .st-works > .st-work[data-cover]:last-child:nth-child(odd) {
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
-  html[data-theme='studio'] .st-works > .st-work[data-cover]:last-child:nth-child(odd) .st-cover {
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:last-child:nth-child(odd) .st-cover {
     aspect-ratio: 21 / 9;
   }
 }
@@ -1112,6 +1142,7 @@ html[data-theme='studio'] .st-figure dd {
 
 /* ---- Contact: the email as display type ---- */
 html[data-theme='studio'] .st-contact {
+  container-type: inline-size;
   display: grid;
   gap: var(--st-gap);
 }
@@ -1120,10 +1151,12 @@ html[data-theme='studio'] .st-contact [data-st-head] {
 }
 html[data-theme='studio'] .st-email {
   color: inherit;
-  font: 800 clamp(2rem, 0.6rem + 6.4vw, 7.5rem) / 0.95 var(--st-display);
+  /* One line, page wide: the size comes from the address's own length. */
+  display: block;
+  font: 800 min(calc(100cqi / (var(--st-chars, 16) * 0.6)), 7.5rem) / 0.95 var(--st-display);
   letter-spacing: var(--st-track);
   text-decoration: none;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 html[data-theme='studio'] .st-email:hover {
   text-decoration: underline;
@@ -1204,4 +1237,277 @@ html[data-theme='studio'] .st-form {
   to {
     transform: rotate(1turn);
   }
+}
+
+/* ---- Posters: jobs, schools, repos, works and quotes are each a block of one ink. On the paper they take the
+   palette's tile inks in turn; on a field they alternate the paper and the ink, so a poster never melts into its
+   field. Each re-points the kit's variables like a section does. ---- */
+html[data-theme='studio']
+  [data-studio]
+  :is(
+    :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source']) .st-rows > .st-row,
+    .st-works > .st-work,
+    .st-quotes > li
+  ) {
+  --st-fill: var(--st-bg);
+  --st-on: var(--st-ink);
+  --st-off: var(--st-bg);
+  --background: var(--st-fill);
+  --foreground: var(--st-on);
+  --muted-foreground: var(--st-on);
+  --link-color: var(--st-on);
+  --link-hover-color: var(--st-on);
+  --muted: color-mix(in oklab, var(--st-on) 9%, var(--st-fill));
+  --border: color-mix(in oklab, var(--st-on) 32%, var(--st-fill));
+  --colors-accent-300: var(--st-on);
+  --colors-accent-400: var(--st-on);
+  --colors-accent-500: var(--st-on);
+  --colors-accent-600: var(--st-on);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  border-radius: var(--st-r);
+  background: var(--st-fill);
+  color: var(--st-on);
+}
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(odd)
+  :is(
+    :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source']) .st-rows > .st-row,
+    .st-works > .st-work,
+    .st-quotes > li
+  ):nth-child(even) {
+  --st-fill: var(--st-ink);
+  --st-on: var(--st-bg);
+  --st-off: var(--st-ink);
+}
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(even)
+  :is(
+    :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source']) .st-rows > .st-row,
+    .st-works > .st-work,
+    .st-quotes > li
+  ):nth-child(5n + 1) {
+  --st-fill: var(--studio-tile-1);
+  --st-on: var(--studio-tile-1-fg);
+  --st-off: var(--studio-tile-1-off);
+}
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(even)
+  :is(
+    :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source']) .st-rows > .st-row,
+    .st-works > .st-work,
+    .st-quotes > li
+  ):nth-child(5n + 2) {
+  --st-fill: var(--studio-tile-2);
+  --st-on: var(--studio-tile-2-fg);
+  --st-off: var(--studio-tile-2-off);
+}
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(even)
+  :is(
+    :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source']) .st-rows > .st-row,
+    .st-works > .st-work,
+    .st-quotes > li
+  ):nth-child(5n + 3) {
+  --st-fill: var(--studio-tile-3);
+  --st-on: var(--studio-tile-3-fg);
+  --st-off: var(--studio-tile-3-off);
+}
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(even)
+  :is(
+    :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source']) .st-rows > .st-row,
+    .st-works > .st-work,
+    .st-quotes > li
+  ):nth-child(5n + 4) {
+  --st-fill: var(--studio-tile-4);
+  --st-on: var(--studio-tile-4-fg);
+  --st-off: var(--studio-tile-4-off);
+}
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(even)
+  :is(
+    :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source']) .st-rows > .st-row,
+    .st-works > .st-work,
+    .st-quotes > li
+  ):nth-child(5n) {
+  --st-fill: var(--studio-tile-5);
+  --st-on: var(--studio-tile-5-fg);
+  --st-off: var(--studio-tile-5-off);
+}
+/* A tag on a poster keeps the poster's letters: an own tag colour is made for the paper. */
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(n)
+  :is(.st-rows > .st-row, .st-works > .st-work, .st-quotes > li)
+  [data-slot='tag'] {
+  color: var(--st-on);
+}
+html[data-theme='studio'] [data-studio] .st-works > .st-work .st-row-lead,
+html[data-theme='studio']
+  [data-studio]
+  :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source'])
+  .st-row
+  > :is(.st-row-lead, .st-row-body) {
+  grid-column: auto;
+  max-width: none;
+}
+html[data-theme='studio'] .st-big-years {
+  margin: 0 0 0.5rem;
+  font: 800 clamp(2.75rem, 1.6rem + 3.6vw, 5rem) / 0.9 var(--st-display);
+  letter-spacing: var(--st-track);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The years fill the poster's width. */
+html[data-theme='studio'] [data-kind='experience'] .st-row {
+  container-type: inline-size;
+}
+html[data-theme='studio'] [data-kind='experience'] .st-big-years {
+  font-size: min(8vw, 17cqi);
+}
+html[data-theme='studio'] [data-kind='education'] .st-years {
+  font-size: clamp(2.75rem, 1.6rem + 3.6vw, 5rem);
+  line-height: 0.9;
+}
+
+/* Jobs, schools and repos side by side: a timeline across the page; stacked on a phone. */
+@media (min-width: 64rem) {
+  html[data-theme='studio'] :is([data-kind='experience'], [data-kind='education'], [data-kind='open-source']) .st-rows {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    align-items: stretch;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+}
+
+/* ---- Works: an uneven bento, one large poster then smaller ones, six to a turn ---- */
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-works:not(.st-works-text) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work {
+    grid-column: span 2;
+  }
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:nth-child(6n + 1) {
+    grid-column: span 4;
+    grid-row: span 2;
+  }
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:nth-child(6n + 1) .st-cover {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 18rem;
+  }
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:nth-child(6n + 4),
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:nth-child(6n + 5) {
+    grid-column: span 3;
+  }
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:nth-child(6n) {
+    grid-column: span 6;
+  }
+  /* An ending that would leave a hole fills it: a lone big poster or a lone fourth takes the row, a lone second the
+     big one's height. */
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:nth-child(6n + 1):last-child,
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:nth-child(6n + 4):last-child {
+    grid-column: span 6;
+    grid-row: auto;
+  }
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:nth-child(6n + 2):last-child {
+    grid-row: span 2;
+  }
+}
+
+/* ---- Skills: a wall of type, each group's names large and run together ---- */
+html[data-theme='studio'] .st-skills .st-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+html[data-theme='studio'] .st-skills .st-group {
+  display: grid;
+  gap: 0.5rem;
+}
+html[data-theme='studio'] .st-skills .st-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  font: 800 clamp(2.25rem, 0.6rem + 6vw, 7rem) / 0.98 var(--st-display);
+  letter-spacing: var(--st-track);
+}
+html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(n) .st-skills .st-names [data-slot='tag'] {
+  padding-block: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* ---- Quotes: notes pinned to the field, each a little askew (straight without motion) ---- */
+html[data-theme='studio'] .st-quotes {
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .st-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='studio']:not([data-motion='none']) .st-quotes > li:nth-child(odd) {
+    transform: rotate(calc(-1.25deg * var(--pf-x, 1)));
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-quotes > li:nth-child(even) {
+    transform: rotate(calc(1deg * var(--pf-x, 1))) translateY(0.75rem);
+  }
+}
+
+/* ---- Clients: the places as a wall of names, each with its line under it ---- */
+html[data-theme='studio'] [data-kind='clients'] .st-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 5vw, 4.5rem);
+}
+html[data-theme='studio'] [data-kind='clients'] .st-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 24rem;
+}
+html[data-theme='studio'] [data-kind='clients'] .st-row-title {
+  font-size: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
+}
+
+/* ---- AI demos: the names as big words on posters, three to a row ---- */
+html[data-theme='studio'] .st-works-text > .st-work .st-row-title {
+  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+}
+
+/* A list after a heading or "Show more" keeps the full width. */
+html[data-theme='studio'] .st-after > :is(ol, ul, div) {
+  align-self: stretch;
+}
+/* Solid tags: the letters' ink as the chip, the field (or poster) colour as the word. */
+html[data-theme='studio'][data-tag='solid'] [data-studio] .pf-section:nth-of-type(n) [data-slot='tag'],
+html[data-theme='studio'][data-tag='solid']
+  [data-studio]
+  .pf-section:nth-of-type(n)
+  :is(.st-rows > .st-row, .st-works > .st-work, .st-quotes > li)
+  [data-slot='tag'] {
+  background: var(--st-on);
+  color: var(--st-fill);
+}
+/* The skills wall is type, never chips, whatever the tag style. */
+html[data-theme='studio'][data-tag] [data-studio] .pf-section:nth-of-type(n) .st-skills .st-names [data-slot='tag'] {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--st-on);
 }

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { MapPinIcon } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/studio';
@@ -14,7 +15,11 @@ export default function StudioContact({ content, ctx }: VariantProps<ContactCont
       <HeadTile ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'contact') }} />
       <p className="st-lede st-rise">{(ctx.words as Words).letsTalk}</p>
       {email ? (
-        <a href={`mailto:${email}`} className="st-email st-rise">
+        <a
+          href={`mailto:${email}`}
+          className="st-email st-rise"
+          style={{ '--st-chars': email.length } as CSSProperties}
+        >
           {email}
         </a>
       ) : null}

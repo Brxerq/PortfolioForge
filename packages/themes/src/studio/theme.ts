@@ -51,7 +51,7 @@ export const studio: Theme = {
         button: 'solid',
         buttonHover: 'none',
         card: 'lines',
-        tag: 'plain',
+        tag: 'solid',
         entrance: 'slide',
         iconHover: 'none',
         avatar: 'square',
