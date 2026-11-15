@@ -998,6 +998,9 @@ html[data-theme='terminal'][dir='rtl'] [data-terminal] .term-palettes .palette-d
   scale: -1 1;
 }
 html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch {
+  /* Blocks, name and the * of the picked one read as one left to right token on every page. */
+  direction: ltr;
+  unicode-bidi: isolate;
   display: inline-flex;
   align-items: center;
   width: auto;
@@ -1140,7 +1143,6 @@ html[data-theme='terminal'] [data-terminal] .term-when {
   font-variant-numeric: tabular-nums;
 }
 html[data-theme='terminal'] [data-terminal] .term-step-text {
-  max-width: 72ch;
   margin-top: 0.125rem;
   color: var(--foreground);
   line-height: 1.625;
@@ -1220,6 +1222,10 @@ html[data-theme='terminal'] [data-terminal] .term-proj[open] > .term-proj-row::b
   rotate: 45deg;
   translate: 0 -0.15rem;
 }
+/* Right to left the strokes are the other side's: the open folder's chevron turns the other way to point down. */
+html[data-theme='terminal'][dir='rtl'] [data-terminal] .term-proj[open] > .term-proj-row::before {
+  rotate: -45deg;
+}
 html[data-theme='terminal'] [data-terminal] .term-folder-icon {
   flex-shrink: 0;
   width: 1.125rem;
@@ -1289,12 +1295,12 @@ html[data-theme='terminal'] [data-terminal] .term-proj-link::before {
   font-size: 0.7em;
   vertical-align: 0.15em;
 }
-html[data-theme='terminal'] [data-terminal] .term-proj-link a {
+html[data-theme='terminal'] [data-terminal] .term-proj-link a:not(.pf-btn) {
   color: var(--foreground);
-  font-weight: 500;
+  font-weight: 400;
   text-decoration: none;
 }
-html[data-theme='terminal'] [data-terminal] .term-proj-link a:hover {
+html[data-theme='terminal'] [data-terminal] .term-proj-link a:not(.pf-btn):hover {
   color: var(--link-color);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -1684,4 +1690,16 @@ html[data-theme='terminal'] [data-terminal] .term-lines .term-node a:not(.pf-btn
 }
 html[data-theme='terminal'] [data-terminal] .term-lines .term-node a:not(.pf-btn):hover {
   text-decoration-color: currentColor;
+}
+/* about's box: the text muted, as the target's. */
+html[data-theme='terminal'] [data-terminal] .term-box {
+  color: var(--muted-foreground);
+}
+/* Kept on one line: `@Acme Labs` in the hero. */
+html[data-theme='terminal'] [data-terminal] .term-nowrap {
+  white-space: nowrap;
+}
+/* A timeline's fold sits as close under it as the project tree's: the last entry's own bottom room is taken back. */
+html[data-theme='terminal'] [data-terminal] .term-log + .term-more-line {
+  margin-top: -1.5rem;
 }

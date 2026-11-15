@@ -76,28 +76,31 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
             );
           })}
         </div>
-        <p className="term2-heat-legend" aria-hidden>
-          {t.less}
-          {[0, 1, 2, 3, 4].map((level) => (
-            <span key={level} className="term2-heat-cell" data-level={level} />
-          ))}
-          {t.more}
-        </p>
-        <figcaption className="term-dim">
-          {fill(t.contributionsTotal, {
-            count: total.toLocaleString(ctx.language),
-            from: date.format(day(first.date)),
-            to: date.format(day(last.date))
-          })}
-          {content.source?.href ? (
-            <>
-              {' · '}
-              <a href={content.source.href} {...external(content.source.href)}>
-                {content.source.label}
-                {content.source.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
-              </a>
-            </>
-          ) : null}
+        {/* The total and its source at the start, the Less..More key at the end, on one row. */}
+        <figcaption className="term2-heat-foot">
+          <span className="term-dim">
+            {fill(t.contributionsTotal, {
+              count: total.toLocaleString(ctx.language),
+              from: date.format(day(first.date)),
+              to: date.format(day(last.date))
+            })}
+            {content.source?.href ? (
+              <>
+                {' · '}
+                <a href={content.source.href} {...external(content.source.href)}>
+                  {content.source.label}
+                  {content.source.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
+                </a>
+              </>
+            ) : null}
+          </span>
+          <span className="term2-heat-legend" aria-hidden>
+            {t.less}
+            {[0, 1, 2, 3, 4].map((level) => (
+              <span key={level} className="term2-heat-cell" data-level={level} />
+            ))}
+            {t.more}
+          </span>
         </figcaption>
       </figure>
     </Output>

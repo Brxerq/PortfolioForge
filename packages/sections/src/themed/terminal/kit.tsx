@@ -55,12 +55,22 @@ export const fileName = (title: string) =>
  * person's own title is the heading's text for screen readers; the command is drawn from it, so a renamed section
  * shows its new name.
  */
-export function Head({ ctx }: { ctx: SectionContext }) {
+export function Head({
+  ctx,
+  cmd = 'cat',
+  file = (name) => name
+}: {
+  ctx: SectionContext;
+  /** The command, `cat` by default (projects list a folder: `ls`). */
+  cmd?: string;
+  /** The file from the title's file name, as the target names it: `experience.log`, `~/live-sites`. */
+  file?: (name: string) => string;
+}) {
   // The engine always names a section (its own title, else the kind's name in the page's language).
   const title = ctx.title ?? '';
   return (
     <h2 id={ctx.headingId} className="term-head">
-      <Command cmd="cat" args={fileName(title)} title />
+      <Command cmd={cmd} args={file(fileName(title))} title />
       <span className="sr-only">{title}</span>
     </h2>
   );

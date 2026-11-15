@@ -10,7 +10,7 @@ import { ExperienceLog } from './timeline';
 export default function TerminalExperience({ content, ctx }: VariantProps<ExperienceContent>) {
   return (
     <Screen>
-      <Head ctx={ctx} />
+      <Head ctx={ctx} file={(name) => `${name}.log`} />
       <ExperienceLog
         id={ctx.headingId.replace(/-title$/, '')}
         content={content}

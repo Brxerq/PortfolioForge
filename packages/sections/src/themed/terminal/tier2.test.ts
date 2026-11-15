@@ -136,9 +136,9 @@ describe('Terminal Tier 2 layouts', () => {
     expect(section).not.toContain('term-title');
   });
 
-  it('clients draws one plain row per place, home first', () => {
+  it('clients draws one plain row per place, with no home line above the list', () => {
     const html = page('clients', 'en');
-    expect(html).toContain('Lahore');
+    expect(html).not.toContain('Lahore');
     expect(html).toMatch(
       /class="term2-name"><bdi>Berlin<\/bdi><\/strong><span class="term-dim" dir="auto">A shop for Northwind\.<\/span>/
     );

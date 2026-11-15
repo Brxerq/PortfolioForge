@@ -112,7 +112,7 @@ function Hero({ content, ctx, tokens, arrange }: HeroProps & { arrange: Arrange 
               </span>
               <bdi>{page.job.title}</bdi> <span className="sr-only">{ctx.strings.section.at}</span>
               {/* One isolated run, so "@Company" stays together on a right to left page. */}
-              <bdi>
+              <bdi className="term-nowrap">
                 <span aria-hidden>@</span>
                 <strong>{page.job.company}</strong>
               </bdi>

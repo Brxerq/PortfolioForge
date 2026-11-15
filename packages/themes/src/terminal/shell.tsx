@@ -309,7 +309,9 @@ export function TerminalShell({
                   {timeZone ? (
                     <span className="term-exit-time">
                       {' · '}
-                      <LocalTime timeZone={timeZone} />
+                      <bdi>
+                        <LocalTime timeZone={timeZone} />
+                      </bdi>
                     </span>
                   ) : null}
                 </p>

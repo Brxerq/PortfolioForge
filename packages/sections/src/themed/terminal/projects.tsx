@@ -96,7 +96,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
   const labels = { more: wordsOf(ctx).more, less: ctx.strings.shell.showLess };
   return (
     <Screen>
-      <Head ctx={ctx} />
+      <Head ctx={ctx} cmd="ls" file={(name) => `~/${name}`} />
       <More className="term-out term-ls" max={MAX} items={rows(false)} tail={rows(true)} labels={labels} />
     </Screen>
   );

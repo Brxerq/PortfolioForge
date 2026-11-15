@@ -46,7 +46,7 @@ describe('Terminal Tier 1 layouts', () => {
   it('the projects command holds no count', () => {
     const { section } = renderSection('terminal', 'projects', 'classic');
     const command = section.match(/class="term-cmd"[^>]*>(.*?)<\/bdi>/)?.[1] ?? '';
-    expect(command.replace(/<[^>]+>/g, '')).toBe('$ cat projects');
+    expect(command.replace(/<[^>]+>/g, '')).toBe('$ ls ~/projects');
   });
 
   it('draws a section as a command, then the title', () => {

@@ -11,7 +11,7 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
   const t = ctx.strings.section;
   return (
     <Screen>
-      <Head ctx={ctx} />
+      <Head ctx={ctx} file={(name) => `${name}.md`} />
       <ol className="term-out term-log">
         {content.items.map((item, index) => (
           <li key={index} data-pf-item={index} className="term-co">

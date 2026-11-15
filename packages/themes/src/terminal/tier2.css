@@ -112,7 +112,8 @@ html[data-theme='terminal'] .term2-heat-grid > .term2-heat-month {
 html[data-theme='terminal'] .term2-heat-month {
   overflow: hidden;
   white-space: nowrap;
-  color: var(--muted-foreground);
+  color: var(--foreground);
+  font-weight: 500;
 }
 /* The block glyph stays in the markup for copy and paste; the square is drawn. */
 html[data-theme='terminal'] .term2-heat-cell {
@@ -137,10 +138,17 @@ html[data-theme='terminal'] .term2-heat-cell[data-level='4'] {
   background: var(--link-hover-color, var(--link-color));
 }
 /* Less, the five squares, More: under the grid at its end. */
+html[data-theme='terminal'] .term2-heat-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
 html[data-theme='terminal'] .term2-heat-legend {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  margin-inline-start: auto;
   gap: 0.1875rem;
   color: var(--muted-foreground);
   font-size: var(--t-xs);
