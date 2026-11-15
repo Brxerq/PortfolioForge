@@ -2,10 +2,6 @@
    theme. Tokens only (docs/tokens.md). The Tier 2 layouts (packages/sections/src/themed/studio/) build on the board kit
    in studio.css (.st-board, [data-tile], [data-tone], the heading tile and the stickers); these are their own parts. */
 
-/* Nothing sets --pf-x for a right-to-left page yet; on the board it turns the slants and the tail the other way. */
-html[data-theme='studio'][dir='rtl'] .st-board {
-  --pf-x: -1;
-}
 /* A list's items are tiles of the board itself. */
 html[data-theme='studio'] .st-board .sb-items {
   display: contents;
@@ -18,7 +14,6 @@ html[data-theme='studio'] .st-board .sb-cell {
 }
 @media (min-width: 40rem) {
   html[data-theme='studio'] .st-board .sb-cell {
-    grid-row: span 2;
     grid-column: span 3;
   }
 }
@@ -26,6 +21,11 @@ html[data-theme='studio'] .st-board .sb-cell {
   html[data-theme='studio'] .st-board .sb-cell[data-size='w'] {
     grid-column: span 6;
   }
+}
+/* A list's tiles take one row that fits their content, so a short tile is never stretched over a tall
+   neighbour's rows; a row's tiles still line up at the top and bottom. */
+html[data-theme='studio'] .st-board .sb-items > :is([data-tile], .sb-cell) {
+  grid-row: auto;
 }
 html[data-theme='studio'] .st-board .sb-count {
   font-size: var(--step-0);
@@ -153,7 +153,7 @@ html[data-theme='studio'] .st-board .sb-bubble::after {
   border-block-start: 0;
   border-inline-start: 0;
   background: inherit;
-  transform: translateY(-55%) rotate(calc(45deg * var(--pf-x, 1)));
+  transform: translateY(-55%) rotate(calc(45deg * var(--pf-x)));
 }
 html[data-theme='studio'] .st-board .sb-quote [data-slot='tag'] {
   flex-direction: column;
@@ -176,10 +176,25 @@ html[data-theme='studio'] .st-board .sb-map {
   text-align: center;
   font-size: var(--step--1);
 }
-html[data-theme='studio'] .st-board .sb-globe {
-  inline-size: min(100%, 14rem);
-  aspect-ratio: 1;
-  image-rendering: pixelated;
+html[data-theme='studio'] .st-board .sb-flat {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+html[data-theme='studio'] .st-board .sb-land {
+  fill: var(--st-ink);
+  opacity: 0.35;
+}
+html[data-theme='studio'] .st-board .sb-pin {
+  fill: var(--st-fill, var(--st-paper));
+  stroke: var(--st-ink);
+  stroke-width: 0.35;
+}
+html[data-theme='studio'] .st-board .sb-pin[data-on] {
+  stroke-width: 0.6;
+}
+html[data-theme='studio'] .st-board .sb-home {
+  fill: var(--st-ink);
 }
 html[data-theme='studio'] .st-board .sb-fact {
   display: flex;
@@ -226,11 +241,18 @@ html[data-theme='studio'] .st-board .sb-corner {
   position: absolute;
   inset-block-start: -0.9rem;
   inset-inline-end: 1rem;
-  rotate: calc(6deg * var(--pf-x, 1));
+  rotate: calc(6deg * var(--pf-x));
 }
 html[data-theme='studio'] .st-board .sb-more {
-  font: 800 var(--step-2) / 1 var(--st-display);
+  grid-column: 1 / -1;
+  min-block-size: 0;
+  font: 800 var(--step-1) / 1 var(--st-display);
   cursor: pointer;
+}
+@media (min-width: 40rem) {
+  html[data-theme='studio'] .st-board .sb-more {
+    grid-column: span 3;
+  }
 }
 
 /* Writing: a date stamp, the text, and the cover on its own plate (not under the text, so the text keeps its
@@ -255,7 +277,7 @@ html[data-theme='studio'] .st-board .sb-stamp {
   border-radius: calc(var(--st-r) / 2);
   font: 800 var(--step--1) / 1 var(--st-display);
   text-transform: var(--st-case, uppercase);
-  rotate: calc(-4deg * var(--pf-x, 1));
+  rotate: calc(-4deg * var(--pf-x));
 }
 html[data-theme='studio'] .st-board .sb-stamp-big {
   font-size: var(--step-4);
@@ -291,7 +313,7 @@ html[data-theme='studio'] .st-board .sb-price {
   inset-block-start: 1.25rem;
   inset-inline-end: 1.25rem;
   font-size: var(--step-1);
-  rotate: calc(6deg * var(--pf-x, 1));
+  rotate: calc(6deg * var(--pf-x));
 }
 html[data-theme='studio'] .st-board .sb-service .sb-btn {
   margin-block-start: auto;
@@ -332,10 +354,10 @@ html[data-theme='studio'] .st-board .sb-badge-logo > .lucide {
   block-size: 55%;
 }
 html[data-theme='studio'] .st-board .sb-badge[data-tilt='a'] {
-  rotate: calc(-2.5deg * var(--pf-x, 1));
+  rotate: calc(-2.5deg * var(--pf-x));
 }
 html[data-theme='studio'] .st-board .sb-badge[data-tilt='b'] {
-  rotate: calc(2deg * var(--pf-x, 1));
+  rotate: calc(2deg * var(--pf-x));
 }
 
 /* Custom and gallery: picture tiles fill to their outline. */

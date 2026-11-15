@@ -26,7 +26,7 @@ export function Board({
 }) {
   return (
     <KitBoard className={className}>
-      <HeadTile ctx={ctx} fallback={titleOf(ctx, kind)}>
+      <HeadTile ctx={{ headingId: ctx.headingId, title: titleOf(ctx, kind) }}>
         {count != null ? <span className="sb-count">{count}</span> : null}
       </HeadTile>
       {children}

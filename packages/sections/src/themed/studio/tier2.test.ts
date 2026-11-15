@@ -49,8 +49,14 @@ describe('Studio Tier 2 layouts', () => {
     };
     const page = renderToStaticMarkup(createElement(Page, { config, registry }));
     for (const kind of KINDS) expect(page, kind).toContain(`id="${kind}-title"`);
-    expect(page).toContain('st-board');
+    // Words, dates and the shared section text come in Arabic, none of the English ones.
     expect(page).toContain('التفاصيل');
+    expect(page).toContain('تطبيق');
+    expect(page).toContain(
+      new Intl.DateTimeFormat('ar', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 2, 1)))
+    );
+    for (const english of ['Details', '>App<', 'Mar<', 'Based in', 'Source:', 'Show more'])
+      expect(page).not.toContain(english);
   });
 
   // Mirroring comes from logical properties and --sb-dir, so the CSS names no physical side.

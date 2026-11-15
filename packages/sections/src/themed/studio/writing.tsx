@@ -1,14 +1,12 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
-import type { Words } from '@portfolioforge/themes/words/studio';
 import type { WritingContent } from '../../writing/schema';
 import { Board, Sticker, away, tones } from './tier2-board';
 
 /** Wide tiles, newest first: a date stamp (month over day), the title large, the cover on its own plate beside it. */
 export default function StudioWriting({ content, ctx, tokens }: VariantProps<WritingContent>) {
-  const locale = (ctx.words as Words).dateLocale;
   // The stamp's parts in the page's language. UTC, so the day never moves with the reader's time zone.
   const part = (date: Date, option: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { ...option, timeZone: 'UTC' }).format(date);
+    new Intl.DateTimeFormat(ctx.language, { ...option, timeZone: 'UTC' }).format(date);
   const tone = tones(tokens);
   // The two date forms sort as text: "2026-03-14" comes after "2026-03". Each post keeps its index in `items`.
   const posts = content.items

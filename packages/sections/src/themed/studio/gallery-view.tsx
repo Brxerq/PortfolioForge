@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
@@ -28,17 +28,37 @@ export function GalleryTiles({
   const strip = useRef<HTMLUListElement>(null);
   const carousel = layout === 'carousel';
 
-  // One picture on: the strip moves by its own width, toward the end of the line in either direction.
-  const move = (by: number) => {
+  // The picture in view: the buttons and the arrow keys move one picture on, and the focus goes with it.
+  const at = useRef(0);
+  const show = (index: number, focus: boolean) => {
     const ul = strip.current;
-    if (!ul) return;
-    const rtl = getComputedStyle(ul).direction === 'rtl';
+    const li = ul?.children[index] as HTMLElement | undefined;
+    if (!ul || !li) return;
+    at.current = index;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ul.scrollBy({ left: by * ul.clientWidth * (rtl ? -1 : 1), behavior: reduce ? 'auto' : 'smooth' });
+    // inline: start follows the page's direction; block: nearest leaves the page where it is while the strip is seen.
+    li.scrollIntoView({ inline: 'start', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    if (focus) li.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  };
+  const move = (by: number, focus = false) => show(Math.min(entries.length - 1, Math.max(0, at.current + by)), focus);
+  const onKey = (event: KeyboardEvent<HTMLUListElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+    move((event.key === 'ArrowRight') !== rtl ? 1 : -1, true);
   };
 
   const list = (
-    <ul ref={carousel ? strip : undefined} className={carousel ? 'sb-strip' : 'sb-items'}>
+    <ul
+      ref={carousel ? strip : undefined}
+      className={carousel ? 'sb-strip' : 'sb-items'}
+      onKeyDown={carousel ? onKey : undefined}
+      onScroll={
+        carousel
+          ? (e) => (at.current = Math.round(Math.abs(e.currentTarget.scrollLeft) / e.currentTarget.clientWidth))
+          : undefined
+      }
+    >
       {entries.map((item, index) => (
         <li
           key={index}
@@ -52,6 +72,7 @@ export function GalleryTiles({
             aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
             aria-haspopup="dialog"
             onClick={(event) => setOpen({ index, from: event.currentTarget })}
+            onFocus={carousel ? () => show(index, false) : undefined}
           >
             {item.thumb}
           </button>
