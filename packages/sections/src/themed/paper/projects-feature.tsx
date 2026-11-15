@@ -3,7 +3,6 @@ import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Lightbox, ShowMore, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
-import type { Words } from '@portfolioforge/themes/words/paper';
 import { fill } from '../../fill';
 import type { ProjectItemData } from '../../projects/schema';
 import { RunIn } from './kit';
@@ -13,7 +12,7 @@ const MAX = 5;
 type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 
-export function Feature({ id, entries, t, words }: { id: string; entries: Entry[]; t: SectionStrings; words: Words }) {
+export function Feature({ id, entries, t }: { id: string; entries: Entry[]; t: SectionStrings }) {
   const [more, setMore] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const main = entries.filter((e) => !e.project.client);
@@ -31,22 +30,14 @@ export function Feature({ id, entries, t, words }: { id: string; entries: Entry[
     // The article sits above the list: bring its top back into view.
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
   };
-  // `p. {n}` reads in the page's direction; only the number is kept left to right.
-  const [before, after = ''] = words.page.split('{n}');
   // The contents list the other projects: the lead is the article above.
   const others = (group: Entry[]) => group.filter((e) => e !== lead);
   const list = (group: Entry[]) => (
     <ol className="pp-contents">
       {others(group).map(({ project, index }) => (
         <li key={project.id} data-pf-item={index}>
-          <button type="button" className="pp-leader" aria-controls={article} onClick={() => pick(project.id)}>
+          <button type="button" aria-controls={article} onClick={() => pick(project.id)}>
             <bdi className="pp-contents-title">{project.title}</bdi>
-            <span className="pp-dots" aria-hidden />
-            <span className="pp-num">
-              {before}
-              <bdi dir="ltr">{index + 1}</bdi>
-              {after}
-            </span>
           </button>
           {project.role ? (
             <p className="pp-label">
@@ -63,12 +54,7 @@ export function Feature({ id, entries, t, words }: { id: string; entries: Entry[
     <>
       <Article key={lead.project.id} id={article} entry={lead} t={t} />
       <div className="pp-contents-block">
-        {others(visible).length ? (
-          <>
-            <h3 className="pp-kicker pp-group">{words.contents}</h3>
-            {list(visible)}
-          </>
-        ) : null}
+        {others(visible).length ? list(visible) : null}
         {main.length > MAX ? (
           <ShowMore
             open={more}
@@ -94,21 +80,19 @@ function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings
   const [open, setOpen] = useState<LightboxOpen | null>(null);
   return (
     <article id={id} data-pf-item={index} className="pp-feature" aria-labelledby={`${project.id}-text`}>
-      {project.role ? (
-        <p className="pp-kicker">
-          <bdi>{project.role}</bdi>
-        </p>
-      ) : null}
       <h3 id={`${project.id}-text`} className="pp-headline" tabIndex={-1}>
         <bdi>{project.title}</bdi>
       </h3>
+      {project.role ? (
+        <p className="pp-label">
+          <bdi>{project.role}</bdi>
+        </p>
+      ) : null}
       {cover ? <figure className="pp-plate pp-feature-cover">{cover}</figure> : null}
       {project.description ? (
-        <div className="pp-cols">
-          <p dir="auto" className="pp-drop">
-            {project.description}
-          </p>
-        </div>
+        <p dir="auto" className="pp-lede">
+          {project.description}
+        </p>
       ) : null}
       <RunIn items={project.skills} />
       {gallery.length ? (

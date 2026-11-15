@@ -2,11 +2,11 @@ import type { VariantProps } from '@portfolioforge/engine';
 import type { TestimonialsContent } from '../../testimonials/schema';
 import { PaperHeading, PaperPanel } from './kit';
 
-/** Pull quotes between hairline rules, one per row; the opening mark hangs in the margin. */
+/** Centred pull quotes, one to a spread, each under a large hanging quote mark. */
 export default function PaperTestimonials({ content, ctx }: VariantProps<TestimonialsContent>) {
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} kind="testimonials" />
+      <PaperHeading ctx={ctx} kind="testimonials" opener="centred" />
       <ul className="p2-quotes">
         {content.items.map((t, i) => (
           <li key={i} data-pf-item={i}>

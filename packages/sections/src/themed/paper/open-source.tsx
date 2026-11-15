@@ -6,12 +6,12 @@ import { Arrow, NewTab, outside } from './tier2-kit';
 /** "owner/name" from a repository link. A link that is not a web address shows as it is. */
 const repoPath = (href: string) => (URL.canParse(href) ? new URL(href).pathname.replace(/^\/|\/$/g, '') : '') || href;
 
-/** Classifieds: dense small columns; name in bold small caps, language in italic, the page as "see also". */
+/** Classifieds: three narrow newspaper columns; the name a run-in head, language in italic, the page as "see also". */
 export default function PaperOpenSource({ content, ctx }: VariantProps<OpenSourceContent>) {
   const w = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} kind="open-source" />
+      <PaperHeading ctx={ctx} kind="open-source" opener="running" />
       <ul className="p2-classifieds">
         {content.items.map((repo, i) => (
           <li key={i} data-pf-item={i} className="p2-ad">

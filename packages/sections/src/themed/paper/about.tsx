@@ -1,22 +1,31 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { AboutContent } from '../../about/schema';
 import { rich } from '../../hero/rich';
-import { PaperPanel } from './kit';
+import { dropCap, PaperPanel } from './kit';
 
 /**
  * The editor's letter: the bio set in the column grid with a drop cap, the about lines as margin notes on the
- * end side, and the place, email and availability as an italic sign-off.
+ * end side, and the place, email and availability as an italic sign-off,
+ * each said once on the page.
  */
 export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
   const { profile } = ctx;
+  // The availability is said once: here only when no hero says it. The place here hides the top line's (paper.css).
+  const heroSaysIt = ctx.sections.some(
+    (s) => s.kind === 'hero' && (s.content as { showAvailability?: boolean }).showAvailability
+  );
   const signOff = [
-    content.showLocation && profile.location ? <span key="l">{profile.location}</span> : null,
+    content.showLocation && profile.location ? (
+      <span key="l" className="pp-signoff-place">
+        {profile.location}
+      </span>
+    ) : null,
     content.showEmail && profile.email ? (
       <a key="e" href={`mailto:${profile.email}`}>
         {profile.email}
       </a>
     ) : null,
-    content.showAvailability && profile.availability ? <span key="a">{profile.availability}</span> : null
+    content.showAvailability && profile.availability && !heroSaysIt ? <span key="a">{profile.availability}</span> : null
   ].filter(Boolean);
   return (
     <PaperPanel className="pp-letter">
@@ -28,7 +37,7 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
           {profile.bio.length ? (
             <div className="pp-cols">
               {profile.bio.map((paragraph, i) => (
-                <p key={i} dir="auto" className={i === 0 ? 'pp-drop' : undefined}>
+                <p key={i} dir="auto" className={dropCap(paragraph, i)}>
                   {rich(paragraph)}
                 </p>
               ))}

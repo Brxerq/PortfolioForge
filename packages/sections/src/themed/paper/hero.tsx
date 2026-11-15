@@ -2,43 +2,54 @@ import { Picture } from '@portfolioforge/engine';
 import { heroGames } from '../../hero/games/registry';
 import { Game, type HeroProps } from '../../hero/parts';
 import { rich } from '../../hero/rich';
-import { paperWords } from './kit';
+import { dropCap } from './kit';
 
 type Cover = 'after' | 'plate' | 'centred' | 'inset';
 
 /**
- * The cover: the headline as a large italic standfirst with the availability as a kicker and the buttons as
- * underlined links, with a captioned portrait: beside it (after), as a full-width plate above it, centred above it, or
- * inset small like a column's mug shot. The name is the masthead's (the shell's h1). A game sits
- * first, as the puzzle page. The bio is the about section's editor's letter; without one it stays here.
+ * The cover, under the name (the shell's h1): the headline as one large statement with the buttons under it, and
+ * the portrait in the margin column (after), large on the end side (plate), small and centred above a centred
+ * statement (centred), or a small mark before the statement (inset). A game sits first, across the sheet. The bio
+ * is the about section's; without one it stays here, in the column grid.
  */
 function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
   const { profile, headingId } = ctx;
-  const words = paperWords(ctx);
   const avatar = content.showAvatar ? profile.avatar : undefined;
   const bio = ctx.sections.some((s) => s.kind === 'about') ? [] : profile.bio;
   return (
     <div className="pp-cover-page">
       {heroGames(content) ? (
         <div className="pp-puzzle">
-          <p className="pp-kicker">{words.puzzle}</p>
           <Game content={content} ctx={ctx} />
         </div>
       ) : null}
       <div className="pp-cover" data-cover={cover} data-portrait={avatar ? '' : undefined}>
+        {avatar ? (
+          <div className="pp-portrait">
+            <div className="pf-avatar">
+              <Picture
+                image={avatar}
+                assets={ctx.assets}
+                basePath={ctx.basePath}
+                fallbackAlt={ctx.strings.avatarAlt(profile.name)}
+                eager
+              />
+            </div>
+          </div>
+        ) : null}
         <div className="pp-cover-text">
-          {content.showAvailability && profile.availability ? (
-            <p className="pp-kicker">
-              <bdi>{profile.availability}</bdi>
-            </p>
-          ) : null}
           <p id={headingId} dir="auto" className="pp-standfirst">
             {profile.headline || profile.name}
           </p>
+          {content.showAvailability && profile.availability ? (
+            <p className="pp-availability">
+              <bdi>{profile.availability}</bdi>
+            </p>
+          ) : null}
           {bio.length ? (
             <div className="pp-cols pp-cover-bio">
               {bio.map((paragraph, i) => (
-                <p key={i} dir="auto">
+                <p key={i} dir="auto" className={dropCap(paragraph, i)}>
                   {rich(paragraph)}
                 </p>
               ))}
@@ -54,6 +65,7 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
                   {...(cta.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 >
                   {cta.label}
+                  {cta.href.startsWith('https:') ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                   <span className="pp-arrow" aria-hidden>
                     →
                   </span>
@@ -62,20 +74,6 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
             </div>
           ) : null}
         </div>
-        {avatar ? (
-          <figure className="pp-portrait">
-            <div className="pf-avatar">
-              <Picture
-                image={avatar}
-                assets={ctx.assets}
-                basePath={ctx.basePath}
-                fallbackAlt={ctx.strings.avatarAlt(profile.name)}
-                eager
-              />
-            </div>
-            <figcaption className="pp-label">{[profile.name, profile.location].filter(Boolean).join(', ')}</figcaption>
-          </figure>
-        ) : null}
       </div>
     </div>
   );

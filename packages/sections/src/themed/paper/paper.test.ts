@@ -43,11 +43,11 @@ describe('Paper right to left', () => {
   const page = renderToStaticMarkup(createElement(Page, { config, registry }));
 
   it('draws its own words in Arabic', () => {
-    for (const key of ['nightEdition', 'contents', 'top'] as const) expect(page).toContain(words.ar[key]);
-    expect(page).not.toContain(words.en.nightEdition);
+    for (const key of ['contents', 'top'] as const) expect(page).toContain(words.ar[key]);
+    expect(page).not.toContain(words.en.contents);
   });
-  it('keeps the numbers latin and left to right', () => {
-    expect(page).toMatch(/<bdi dir="ltr" class="pp-num">01<\/bdi>/);
+  it('sets the name in the title page and again in the colophon, isolated', () => {
+    expect(page.match(/<bdi>Hassaan<\/bdi>/g)?.length).toBeGreaterThanOrEqual(2);
   });
   it('the CSS uses logical properties only', () => {
     const css = readFileSync(
@@ -58,5 +58,32 @@ describe('Paper right to left', () => {
     // The one physical `left` cancels the shared separator's 200vw stripe.
     expect(css.match(/\bleft:\s*[^;]+/g) ?? []).toEqual(['left: 0']);
     expect(css).not.toMatch(/\bright:/);
+  });
+});
+
+describe('Paper about sign-off', () => {
+  const render = (about: Record<string, boolean>, heroAvailability = true) => {
+    const sections = demoConfig.sections.map((s) =>
+      s.kind === 'about'
+        ? { ...s, content: { ...(s.content as object), ...about } }
+        : s.kind === 'hero'
+          ? { ...s, content: { ...(s.content as object), showAvailability: heroAvailability } }
+          : s
+    );
+    const config = visitorConfig({ ...demoConfig, sections } as typeof demoConfig, themes.paper!);
+    return renderToStaticMarkup(createElement(Page, { config, registry }));
+  };
+  const signOff = (page: string) => /<p class="pp-signoff">(.*?)<\/p>/.exec(page)?.[1] ?? '';
+
+  it('showLocation puts the place in the sign-off, and takes it out', () => {
+    expect(signOff(render({ showLocation: true }))).toContain('pp-signoff-place');
+    expect(signOff(render({ showLocation: false }))).not.toContain('pp-signoff-place');
+  });
+
+  it('showAvailability says it in the sign-off when the hero does not, and the toggle takes it out', () => {
+    const availability = demoConfig.profile.availability!;
+    expect(signOff(render({ showAvailability: true }, false))).toContain(availability);
+    expect(signOff(render({ showAvailability: false }, false))).not.toContain(availability);
+    expect(signOff(render({ showAvailability: true }, true))).not.toContain(availability);
   });
 });

@@ -61,10 +61,12 @@ describe('Paper keeps the tag, button and card options apart', () => {
       if (!/\[data-button=/.test(selector))
         expect(body, selector).not.toMatch(/(^|; )(color|background|border|border-radius|box-shadow):/);
   });
-  it("'lines' cards draw a hairline above", () => {
-    expect(bodyOf("html[data-theme='paper'][data-card='lines'] [data-paper] .pp-panel")).toContain(
-      'border-block-start'
+  it("'lines' cards part the chapters by a tone step, not a rule", () => {
+    const body = bodyOf(
+      "html[data-theme='paper'][data-card='lines'] [data-paper] .pf-section:nth-child(even of .pf-section:has(> .pp-panel > .pp-head)) > .pp-panel"
     );
+    expect(body).toContain('background-color: var(--pp-tone)');
+    expect(body).not.toContain('border');
   });
 });
 

@@ -17,8 +17,8 @@ import { useReveal } from '../classic/use-reveal';
 import { PAPER_PALETTES } from './palettes';
 import type { Words } from './strings';
 
-/** Sections without a visible heading: not numbered, not in the nav row or the menu. */
-const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
+/** Sections without a visible heading: not in the contents or the menu. */
+const UNTITLED: SectionKind[] = ['hero', 'socials', 'about'];
 const OPTIONS = PAPER_PALETTES.map(paletteOption);
 
 /** The masthead's controls are small sans words, not boxes. */
@@ -31,15 +31,15 @@ const MENU_SKIN: Partial<CommandMenuSkin> = {
   item: 'flex cursor-pointer items-center gap-2 px-2 py-2 text-sm outline-none data-[selected=true]:bg-muted data-[selected=true]:text-[var(--link-color)]'
 };
 
-/** "Night edition" / "Day edition": the edition a press goes to, turned like a page unless look.style picks another. */
-function EditionSwitch({ words }: { words: Words }) {
+/** "Dark" / "Light": a plain word; the page turns like a sheet unless look.style picks another switch. */
+function ModeWord({ strings }: { strings: ShellProps['strings'] }) {
   const dark = useDark();
-  const label = dark ? words.dayEdition : words.nightEdition;
   return (
     <button
       type="button"
       data-mode-toggle
       className={CONTROL}
+      aria-label={dark ? strings.toLight : strings.toDark}
       onClick={(event) => {
         const box = event.currentTarget.getBoundingClientRect();
         const origin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -50,7 +50,7 @@ function EditionSwitch({ words }: { words: Words }) {
           : lensSwitch(go, origin, 'wipe'));
       }}
     >
-      {label}
+      {dark ? strings.light : strings.dark}
     </button>
   );
 }
@@ -77,16 +77,10 @@ function StockSwitch({ words }: { words: Words }) {
   );
 }
 
-/** Two-digit section numbers, always latin digits left to right. */
-const number = (i: number) => (
-  <bdi dir="ltr" className="pp-num">
-    {String(i + 1).padStart(2, '0')}
-  </bdi>
-);
-
 /**
- * The Paper page: a masthead (ears, the name, a thick-and-thin rule, the numbered contents row), the sections on
- * one sheet of paper, and a colophon. Nothing is fixed: the masthead scrolls away, ⌘K still opens the menu.
+ * The Paper page: a title page (a quiet top line of controls, then the name set as large as the sheet allows over
+ * one rule), the sections on a two-column spine (heads in the margin, text beside them), and an inverted colophon
+ * where the name returns across the full width. Nothing is fixed: the top line scrolls away, ⌘K opens the menu.
  */
 export function PaperShell({
   name,
@@ -104,8 +98,7 @@ export function PaperShell({
   const sheet = useId();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  // The phone Contents sheet: opening it moves focus to its first link (the sheet sits after the controls), and
-  // Escape closes it and gives focus back to the button.
+  // The Contents sheet: opening it moves focus to its first link, and Escape closes it and gives focus back.
   useEffect(() => {
     if (!open) return;
     document.getElementById(sheet)?.querySelector('a')?.focus();
@@ -120,22 +113,25 @@ export function PaperShell({
   useSyncDark();
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
-  useReveal(root, '[data-heat]', key, 0.3);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
   const contents = (label: string, id?: string) => (
     <nav id={id} aria-label={label} className="pp-nav" data-open={open || undefined}>
-      <ol>
-        {titled.map((s, i) => (
+      <ul>
+        {titled.map((s) => (
           <li key={s.id}>
             <a href={`#${s.id}`} onClick={() => setOpen(false)}>
-              {number(i)} {s.title}
+              {s.title}
             </a>
           </li>
         ))}
-      </ol>
+      </ul>
     </nav>
   );
   const grain = decor.texture.variant === 'none' ? 0 : decor.texture.intensity / 100;
+  // The name is sized from its length so it spans the sheet on one line (two at most on a phone).
+  const length = { '--pp-len': Math.max(4, [...name].length) } as CSSProperties;
+  // A Latin name keeps the display tracking on a right-to-left or Chinese page; other scripts set it plain.
+  const latin = /^[\p{Script=Latin}\p{Zs}'’.-]+$/u.test(name) || undefined;
 
   return (
     <StringsContext.Provider value={strings}>
@@ -150,22 +146,21 @@ export function PaperShell({
           <div className="pp-sheet">
             <header className="pp-masthead">
               <div className="pp-ears">
-                {/* The edition line: the place only. A date would change between builds and renders. */}
-                <p className="pp-label pp-edition">{location}</p>
-                {titled.length ? (
-                  <button
-                    ref={button}
-                    type="button"
-                    className={`${CONTROL} pp-contents-button`}
-                    aria-expanded={open}
-                    aria-controls={sheet}
-                    onClick={() => setOpen(!open)}
-                  >
-                    {words.contents}
-                  </button>
-                ) : null}
+                {location ? <p className="pp-edition">{location}</p> : <span />}
                 <div className="pp-controls">
-                  <EditionSwitch words={words} />
+                  {titled.length ? (
+                    <button
+                      ref={button}
+                      type="button"
+                      className={`${CONTROL} pp-contents-button`}
+                      aria-expanded={open}
+                      aria-controls={sheet}
+                      onClick={() => setOpen(!open)}
+                    >
+                      {words.contents}
+                    </button>
+                  ) : null}
+                  <ModeWord strings={strings} />
                   <StockSwitch words={words} />
                   <ThemeSwitch className={CONTROL} />
                   <LanguageSwitch className={CONTROL} menuClassName="rounded-none" />
@@ -176,50 +171,56 @@ export function PaperShell({
                   />
                 </div>
               </div>
-              <h1 className="pp-name">
+              {titled.length ? contents(strings.sections, sheet) : null}
+              <h1 className="pp-name" style={length} data-latin={latin}>
                 <bdi>{name}</bdi>
               </h1>
               <div className="pp-rule-thick" aria-hidden>
                 <span className="rail-nodes" />
               </div>
-              {titled.length ? contents(strings.sections, sheet) : null}
             </header>
             <main id="main" tabIndex={-1} className="pp-main outline-none">
               <div ref={root} className="relative">
                 {children}
               </div>
             </main>
-            {footer ? (
-              <footer className="pp-colophon">
-                <div className="pp-rule-thick" aria-hidden>
-                  <span className="rail-nodes" />
-                </div>
-                {titled.length ? contents(strings.onThisSite) : null}
-                <div className="pp-colophon-row">
-                  <p className="pp-label">
-                    © {new Date().getFullYear()} <bdi>{name}</bdi>
-                  </p>
-                  <ul className="pp-colophon-links">
-                    {socials.map((sc) => (
-                      <li key={sc.href}>
-                        <a
-                          href={sc.href}
-                          target={sc.kind === 'email' ? undefined : '_blank'}
-                          rel={sc.kind === 'email' ? undefined : 'noopener noreferrer'}
-                          aria-label={socialLabel(strings, sc.kind)}
-                        >
-                          {socialIcon(sc.kind)}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                  <a href="#main" className="pp-label">
-                    {words.top} ↑
-                  </a>
-                </div>
-              </footer>
-            ) : null}
           </div>
+          {footer ? (
+            <footer className="pp-colophon">
+              <div className="pp-colophon-top">
+                {titled.length ? contents(strings.onThisSite) : null}
+                <ul className="pp-colophon-links">
+                  {socials.map((sc) => (
+                    <li key={sc.href}>
+                      <a
+                        href={sc.href}
+                        target={sc.kind === 'email' ? undefined : '_blank'}
+                        rel={sc.kind === 'email' ? undefined : 'noopener noreferrer'}
+                        aria-label={socialLabel(strings, sc.kind)}
+                      >
+                        {socialIcon(sc.kind)}
+                        <span aria-hidden>{socialLabel(strings, sc.kind)}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <p className="pp-colophon-name" style={length} data-latin={latin} aria-hidden>
+                <bdi>{name}</bdi>
+              </p>
+              <div className="pp-colophon-row">
+                <p>
+                  © {new Date().getFullYear()} <bdi>{name}</bdi>
+                </p>
+                <a href="#main">
+                  {words.top}{' '}
+                  <span aria-hidden className="pp-up">
+                    ↑
+                  </span>
+                </a>
+              </div>
+            </footer>
+          ) : null}
           {grain ? <div className="pp-grain" aria-hidden style={{ '--pp-grain': grain } as CSSProperties} /> : null}
           <CanvasFx />
           <PointerFx />
@@ -229,7 +230,7 @@ export function PaperShell({
   );
 }
 
-/** The `hatch` separator in Paper: a double rule. */
+/** The `hatch` separator in Paper: a blank line. Each chapter already opens on its own rule (card 'lines'). */
 export function DoubleRule() {
   return <div className="pp-sep pp-sep-double" aria-hidden />;
 }

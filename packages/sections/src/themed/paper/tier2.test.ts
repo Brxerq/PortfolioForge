@@ -98,10 +98,11 @@ describe('Paper Tier 2 layouts', () => {
     expect(page('gallery', 'ar', { ...demoContent('gallery'), layout: 'carousel' })).toContain('اللوحة 1 من 3');
   });
 
-  it('draws the almanac months and the atlas pins', () => {
-    expect(page('activity', 'en').match(/class="p2-month"/g)?.length).toBeGreaterThanOrEqual(12);
-    const atlas = page('clients', 'en');
-    expect(atlas.match(/class="p2-map-pin"/g)?.length).toBe(
+  it('writes each month’s count and each client place in words', () => {
+    const activity = page('activity', 'en');
+    expect(activity.match(/class="p2-month"/g)?.length).toBeGreaterThanOrEqual(12);
+    expect(activity).toMatch(/class="pp-num">\d/);
+    expect(page('clients', 'en').match(/class="p2-place"/g)?.length).toBe(
       (demoContent('clients') as { places: unknown[] }).places.length
     );
   });

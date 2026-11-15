@@ -6,8 +6,6 @@ import type { ThemeWords } from '../theme-words';
  */
 const en = {
   /** The atlas plate, for a screen reader. */
-  clientsMap: 'Flat map. A numbered pin marks each of my {count} client places. The square marks {home}.',
-  clientsHome: 'Home: {home}',
   osSeeAlso: 'see also',
   showcaseModel: 'Model',
   showcaseApp: 'Demo app',
@@ -24,8 +22,6 @@ const en = {
 export const tier2: ThemeWords<typeof en> = {
   en,
   ur: {
-    clientsMap: 'سادہ نقشہ۔ ہر نمبر والی پن میرے {count} کلائنٹ مقامات میں سے ایک ہے۔ چوکور نشان {home} ہے۔',
-    clientsHome: 'گھر: {home}',
     osSeeAlso: 'یہ بھی دیکھیں',
     showcaseModel: 'ماڈل',
     showcaseApp: 'ڈیمو ایپ',
@@ -39,8 +35,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'اگلی تصویر'
   },
   ar: {
-    clientsMap: 'خريطة مسطحة. يشير دبوس مرقّم إلى كل مكان من أماكن عملائي الـ{count}. يشير المربع إلى {home}.',
-    clientsHome: 'المقر: {home}',
     osSeeAlso: 'انظر أيضًا',
     showcaseModel: 'نموذج',
     showcaseApp: 'تطبيق تجريبي',
@@ -54,9 +48,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'اللوحة التالية'
   },
   es: {
-    clientsMap:
-      'Mapa plano. Un alfiler numerado marca cada uno de mis {count} lugares de clientes. El cuadrado marca {home}.',
-    clientsHome: 'Base: {home}',
     osSeeAlso: 'véase también',
     showcaseModel: 'Modelo',
     showcaseApp: 'App de demostración',
@@ -70,9 +61,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Lámina siguiente'
   },
   fr: {
-    clientsMap:
-      'Carte plane. Une épingle numérotée marque chacun de mes {count} lieux de clients. Le carré marque {home}.',
-    clientsHome: 'Base : {home}',
     osSeeAlso: 'voir aussi',
     showcaseModel: 'Modèle',
     showcaseApp: 'Appli de démo',
@@ -86,9 +74,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Planche suivante'
   },
   de: {
-    clientsMap:
-      'Flache Karte. Eine nummerierte Nadel markiert jeden meiner {count} Kundenorte. Das Quadrat markiert {home}.',
-    clientsHome: 'Sitz: {home}',
     osSeeAlso: 'siehe auch',
     showcaseModel: 'Modell',
     showcaseApp: 'Demo-App',
@@ -102,8 +87,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: 'Nächste Tafel'
   },
   'zh-Hans': {
-    clientsMap: '平面地图。每个带编号的图钉标出我的 {count} 个客户所在地之一。方块标出 {home}。',
-    clientsHome: '所在地：{home}',
     osSeeAlso: '另见',
     showcaseModel: '模型',
     showcaseApp: '演示应用',
@@ -117,8 +100,6 @@ export const tier2: ThemeWords<typeof en> = {
     galleryNext: '下一幅'
   },
   'zh-Hant': {
-    clientsMap: '平面地圖。每個帶編號的圖釘標出我的 {count} 個客戶所在地之一。方塊標出 {home}。',
-    clientsHome: '所在地：{home}',
     osSeeAlso: '另見',
     showcaseModel: '模型',
     showcaseApp: '示範應用',
