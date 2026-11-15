@@ -1,15 +1,10 @@
 'use client';
 import { useRef, useState } from 'react';
 import { fill } from '../../../fill';
-import { font, H, SCALE, useCanvasGame, W, type Ink } from '../canvas';
+import { font, H, SCALE, useCanvasGame, W, type Ink, type View } from '../canvas';
 import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
-import { move, PACK, start, step, type Move, type Pack } from './rules';
-
-const CELL = 13;
-const X0 = (W - PACK.cols * CELL) / 2;
-// The rows sit low in the strip: the scoreboard covers the top middle.
-const Y0 = H - PACK.rows * CELL - 6;
+import { cells, move, PACK, start, step, type Move, type Pack } from './rules';
 
 const KEYS: Record<string, Move> = {
   ArrowUp: 'up',
@@ -21,36 +16,45 @@ const KEYS: Record<string, Move> = {
   KeyA: 'push'
 };
 
-function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Pack) {
-  ctx.fillStyle = ink.bg;
-  ctx.fillRect(0, 0, W, H);
-  // The wall the pieces pack against, as a terminal draws a box edge.
-  ctx.fillStyle = ink.muted;
-  ctx.fillRect(X0 - 3, Y0, 1.5, PACK.rows * CELL);
-  font(ctx, ink.mono, 8);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const box = (col: number, row: number, color: string) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(X0 + col * CELL + 1, Y0 + row * CELL + 1, CELL - 2, CELL - 2);
-  };
-  for (let c = 0; c < PACK.cols; c++)
-    for (let r = 0; r < PACK.rows; r++) {
-      if (p.grid[c]![r]) box(c, r, ink.fg);
-      else {
-        ctx.fillStyle = ink.border;
-        ctx.fillText('.', X0 + (c + 0.5) * CELL, Y0 + (r + 0.5) * CELL);
-      }
-    }
-  for (const [c, r] of p.piece.cells) box(p.piece.col + c, p.piece.row + r, ink.accent);
-  ctx.textAlign = 'start';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = ink.muted;
-  font(ctx, ink.mono, 10);
-  ctx.fillText('$ pack', X0, Y0 - 8);
+/** Where the grid sits: under the scoreboard, as big as the field allows. */
+function layout({ w, h, top }: View) {
+  const cell = Math.min((w - 32) / PACK.cols, (h - top - 10) / PACK.rows);
+  const x = (w - PACK.cols * cell) / 2 + 6;
+  return { cell, x, y: h - 6 - PACK.rows * cell };
 }
 
-/** A sideways block packer on a terminal grid. The score is the number of columns cleared. */
+function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Pack, view: View) {
+  const { cell, x: x0, y: y0 } = layout(view);
+  ctx.fillStyle = ink.bg;
+  ctx.fillRect(0, 0, view.w, view.h);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // The wall the words pack against, as a terminal draws a box edge.
+  font(ctx, ink.mono, cell * 0.8);
+  ctx.fillStyle = ink.muted;
+  for (let r = 0; r < PACK.rows; r++) ctx.fillText('|', x0 - cell * 0.6, y0 + (r + 0.5) * cell);
+  const at = (c: number, r: number) => [x0 + (c + 0.5) * cell, y0 + (r + 0.5) * cell] as const;
+  for (let c = 0; c < PACK.cols; c++)
+    for (let r = 0; r < PACK.rows; r++) {
+      const ch = p.grid[c]![r];
+      ctx.fillStyle = ch ? ink.fg : ink.border;
+      font(ctx, ink.mono, cell * (ch ? 0.8 : 0.6), ch ? 700 : 400);
+      ctx.fillText(ch || '.', ...at(c, r));
+    }
+  // The sliding word, in reverse video like a terminal's selection.
+  if (!p.over)
+    for (const { col, row, ch } of cells(p.piece)) {
+      ctx.fillStyle = ink.accent;
+      ctx.fillRect(x0 + col * cell + 0.5, y0 + row * cell + 0.5, cell - 1, cell - 1);
+      ctx.fillStyle = ink.accentFg;
+      font(ctx, ink.mono, cell * 0.8, 700);
+      ctx.fillText(ch, ...at(col, row));
+    }
+  ctx.textAlign = 'start';
+  ctx.textBaseline = 'alphabetic';
+}
+
+/** A sideways word packer on a terminal grid. The score is the number of columns cleared. */
 export default function Stack({ running, onScore, onOver, label, helpId, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const p = useRef(start());
@@ -80,7 +84,7 @@ export default function Stack({ running, onScore, onOver, label, helpId, t }: Ga
   useCanvasGame(
     canvas,
     running,
-    (ctx, ink) => paint(ctx, ink, p.current),
+    (ctx, ink, view) => paint(ctx, ink, p.current, view),
     (dt) => {
       step(p.current, dt);
       return after();

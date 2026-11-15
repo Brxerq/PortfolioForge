@@ -216,13 +216,14 @@ export const GAME_EN = {
     runner: {
       label: 'Glyph runner',
       tab: 'Runner',
-      help: 'Jump with Space or Up and duck with Down; Down in a jump lands you sooner. On a phone, tap the field to jump or use the buttons. Jump the # and | posts, duck under the = bars, and run as far as you can.',
+      help: 'Jump with Space or Up and duck with Down; Down in a jump lands you sooner. On a phone, tap the field to jump or use the buttons. Jump the # and | posts, duck under the = bars, and run as far as you can. Pick up the letters on the way to type the command at the prompt: each command typed scores 20.',
       keys: ['Jump', 'Duck'],
       touch: 'Tap to jump, hold Duck to duck',
       venue: '$ run / Solo',
       rules: 'One life',
       duck: 'Duck',
-      over: 'Ran {n} m'
+      over: 'Ran {n} m',
+      typed: '{command} typed.'
     },
     stack: {
       label: 'Column packer',

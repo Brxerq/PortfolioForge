@@ -216,13 +216,14 @@ export const es: Strings = {
       runner: {
         label: 'Corredor de glifos',
         tab: 'Corredor',
-        help: 'Salta con Espacio o Arriba y agáchate con Abajo; Abajo en un salto te hace caer antes. En el móvil, toca el campo para saltar o usa los botones. Salta los postes # y |, agáchate bajo las barras = y corre lo más lejos que puedas.',
+        help: 'Salta con Espacio o Arriba y agáchate con Abajo; Abajo en un salto te hace caer antes. En el móvil, toca el campo para saltar o usa los botones. Salta los postes # y |, agáchate bajo las barras = y corre lo más lejos que puedas. Recoge las letras por el camino para escribir el comando del prompt: cada comando escrito suma 20.',
         keys: ['Saltar', 'Agacharse'],
         touch: 'Toca para saltar, mantén Agacharse para agacharte',
         venue: '$ run / Solo',
         rules: 'Una vida',
         duck: 'Agacharse',
-        over: 'Recorriste {n} m'
+        over: 'Recorriste {n} m',
+        typed: 'Escrito: {command}.'
       },
       stack: {
         label: 'Empaquetador de columnas',

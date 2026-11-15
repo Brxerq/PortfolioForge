@@ -1,79 +1,122 @@
 'use client';
 import { useRef, useState } from 'react';
 import { fill } from '../../../fill';
-import { font, H, SCALE, useCanvasGame, W, type Ink } from '../canvas';
+import { font, H, SCALE, useCanvasGame, W, type Ink, type View } from '../canvas';
 import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
-import { metres, RUNNER, SPAN, start, step, type Run } from './rules';
+import { command, metres, RUNNER, score, SPAN, start, step, type Run } from './rules';
 
 const GLYPH: Record<string, string> = { low: '#', tall: '|', high: '=' };
+/** What a command "prints" in the log behind the run, after it is typed. Shell output, the same in every language. */
+const OUTPUT: Record<string, string> = {
+  ls: 'about  projects  work',
+  make: 'build ok',
+  'git push': 'main -> main',
+  'npm test': 'all tests pass',
+  'cd ~/site': '',
+  'ssh forge': 'connected'
+};
 
-function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run) {
-  const g = RUNNER.ground;
+function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, { w, h, top }: View, name: string) {
+  const g = h - 16;
   ctx.fillStyle = ink.bg;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, w, h);
   ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'start';
+  // Behind the run: the terminal's log of the commands typed so far, and the one being typed, with a cursor.
+  const size = Math.max(9, Math.min(12, (g - 52 - top) / 4));
+  // The session opens with the person's login, so the log is never empty.
+  const login = name.trim().toLowerCase().replace(/\s+/g, '') || 'guest';
+  const lines = ['$ whoami', login, ...r.log.flatMap((c) => [`$ ${c}`, OUTPUT[c] ?? ''])].filter(Boolean);
+  const room = Math.max(1, Math.floor((g - 48 - top) / (size * 1.3)));
+  const shown = lines.slice(-(room - 1));
+  font(ctx, ink.mono, size);
+  ctx.fillStyle = ink.muted;
+  shown.forEach((line, i) => ctx.fillText(line, 12, top + size + i * size * 1.3));
+  const cmd = command(r);
+  const y = top + size + shown.length * size * 1.3;
+  ctx.fillStyle = ink.fg;
+  ctx.fillText(`$ ${cmd.slice(0, r.typed)}`, 12, y);
+  const typed = ctx.measureText(`$ ${cmd.slice(0, r.typed)}`).width;
+  ctx.fillStyle = ink.border;
+  ctx.fillText(cmd.slice(r.typed), 12 + typed, y);
+  ctx.fillStyle = ink.accent;
+  ctx.fillRect(12 + typed, y + 2, ctx.measureText(cmd[r.typed] ?? ' ').width, 2);
+  // Score, top right, under the scoreboard.
+  ctx.textAlign = 'end';
+  ctx.fillStyle = ink.muted;
+  ctx.fillText(String(score(r)), w - 12, top + size);
+  ctx.textAlign = 'start';
   // The ground: a dotted text line that scrolls with the distance.
-  font(ctx, ink.mono, 10);
+  font(ctx, ink.mono, 14);
   ctx.fillStyle = ink.muted;
   const shift = r.dist % 8;
-  for (let x = -shift; x < W; x += 8) ctx.fillText('.', x, g + 8);
-  // The prompt the runner starts from.
-  font(ctx, ink.mono, 14, 700);
-  ctx.fillText('$', 10, g);
+  for (let x = -shift; x < w; x += 8) ctx.fillText('.', x, g + 10);
+  ctx.textAlign = 'center';
   ctx.fillStyle = ink.fg;
   for (const o of r.obstacles) {
     const x = o.x - r.dist;
-    if (x > W || x + o.w < 0) continue;
+    if (x > w || x + o.w < 0) continue;
     const span = SPAN[o.kind];
-    font(ctx, ink.mono, o.kind === 'tall' ? span.top + 4 : 12, 700);
-    ctx.textAlign = 'center';
+    font(ctx, ink.mono, o.kind === 'tall' ? span.top + 6 : 15, 700);
     for (let c = x; c < x + o.w - 1; c += o.kind === 'low' ? 8 : 6)
-      ctx.fillText(GLYPH[o.kind]!, c + (o.kind === 'low' ? 4 : 3), g - span.bottom - (o.kind === 'high' ? 4 : 0));
-    ctx.textAlign = 'start';
+      ctx.fillText(GLYPH[o.kind]!, c + (o.kind === 'low' ? 4 : 3), g - span.bottom - (o.kind === 'high' ? 3 : 0));
   }
-  // The runner: a big @ standing, a small one ducking. Drawn in the accent, the one coloured thing in the strip.
-  ctx.fillStyle = ink.accent;
-  font(ctx, ink.mono, r.duck ? 10 : 18, 700);
-  ctx.textAlign = 'center';
-  ctx.fillText('@', RUNNER.x + RUNNER.w / 2, g - r.y);
-  ctx.textAlign = 'start';
-  // Distance, top right (the scoreboard sits in the middle).
-  font(ctx, ink.mono, 10);
+  // The next letter of the command, in a bracket so it reads as a key to pick up.
+  if (r.letter) {
+    const x = r.letter.x - r.dist + 4.5;
+    font(ctx, ink.mono, 14, 700);
+    ctx.fillStyle = ink.accent;
+    ctx.fillText(r.letter.ch, x, g - r.letter.y);
+    font(ctx, ink.mono, 14);
+    ctx.fillStyle = ink.muted;
+    ctx.fillText('[', x - 9, g - r.letter.y);
+    ctx.fillText(']', x + 9, g - r.letter.y);
+  }
+  // The runner: a big @ standing, a small one ducking, after the prompt it started from.
+  font(ctx, ink.mono, 16, 700);
   ctx.fillStyle = ink.muted;
-  ctx.textAlign = 'end';
-  ctx.fillText(`${metres(r)} m`, W - 10, 20);
+  ctx.fillText('$', 16, g);
+  ctx.fillStyle = ink.accent;
+  font(ctx, ink.mono, r.duck ? 12 : 21, 700);
+  ctx.fillText('@', RUNNER.x + RUNNER.w / 2, g - r.y);
   ctx.textAlign = 'start';
 }
 
 /**
- * A glyph runner on a text line: jump the `#` and `|` posts, duck under the `=` bars. It speeds up as it goes.
- * The score is the distance in metres, sent at each obstacle cleared and at the end.
+ * A glyph runner on a terminal line: jump the `#` and `|` posts, duck under the `=` bars, and pick up the letters
+ * that type the command at the prompt. It speeds up as it goes. The score is the distance in metres plus a bonus
+ * per command typed, sent at each obstacle cleared, each command and the end.
  */
-export default function Runner({ running, onScore, onOver, label, helpId, t }: GameProps) {
+export default function Runner({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const r = useRef(start());
   const input = useRef({ jump: false, duck: false });
   const cleared = useRef(0);
+  const commands = useRef(0);
   const [said, setSaid] = useState('');
-  const latest = useRef({ onScore, onOver, t });
-  latest.current = { onScore, onOver, t };
+  const latest = useRef({ onScore, onOver, t, name });
+  latest.current = { onScore, onOver, t, name };
 
   useCanvasGame(
     canvas,
     running,
-    (ctx, ink) => paint(ctx, ink, r.current),
+    (ctx, ink, view) => paint(ctx, ink, r.current, view, latest.current.name),
     (dt) => {
       const run = r.current;
       const go = step(run, input.current, dt);
       input.current.jump = false;
-      const n = metres(run);
-      if (run.cleared !== cleared.current || !go) {
+      const typed = run.log.length !== commands.current;
+      if (typed) {
+        commands.current = run.log.length;
+        setSaid(fill(latest.current.t.games.runner.typed, { command: run.log.at(-1) ?? '' }));
+      }
+      if (run.cleared !== cleared.current || typed || !go) {
         cleared.current = run.cleared;
-        latest.current.onScore(n);
+        latest.current.onScore(score(run));
       }
       if (!go) {
-        const line = fill(latest.current.t.games.runner.over, { n });
+        const line = fill(latest.current.t.games.runner.over, { n: metres(run) });
         setSaid(line);
         latest.current.onOver(line);
       }

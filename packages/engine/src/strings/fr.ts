@@ -216,13 +216,14 @@ export const fr: Strings = {
       runner: {
         label: 'Coureur de glyphes',
         tab: 'Coureur',
-        help: 'Sautez avec Espace ou Haut et baissez-vous avec Bas ; Bas pendant un saut vous fait atterrir plus tôt. Sur un téléphone, touchez le terrain pour sauter ou utilisez les boutons. Sautez les poteaux # et |, passez sous les barres = et courez le plus loin possible.',
+        help: 'Sautez avec Espace ou Haut et baissez-vous avec Bas ; Bas pendant un saut vous fait atterrir plus tôt. Sur un téléphone, touchez le terrain pour sauter ou utilisez les boutons. Sautez les poteaux # et |, passez sous les barres = et courez le plus loin possible. Ramassez les lettres en chemin pour taper la commande à l’invite : chaque commande tapée rapporte 20.',
         keys: ['Sauter', 'Se baisser'],
         touch: 'Touchez pour sauter, maintenez Se baisser pour vous baisser',
         venue: '$ run / Solo',
         rules: 'Une vie',
         duck: 'Se baisser',
-        over: '{n} m parcourus'
+        over: '{n} m parcourus',
+        typed: 'Tapé : {command}.'
       },
       stack: {
         label: 'Rangeur de colonnes',

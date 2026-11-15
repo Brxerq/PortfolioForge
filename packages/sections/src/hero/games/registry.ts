@@ -54,6 +54,11 @@ export type GameEntry = {
   marks?: Record<string, string | number>;
   /** Plays on a field half as tall as it is wide (2:1) instead of the wide strip, like a pitch popped out. */
   tall?: boolean;
+  /**
+   * The field's shape on a narrow game (a phone), as a CSS aspect ratio such as '4 / 3', instead of the wide strip.
+   * The game then draws to the canvas's own size (canvas.ts `View`) and keeps its play below the scoreboard.
+   */
+  phone?: string;
   load: () => Promise<{ default: ComponentType<GameProps> }>;
 };
 
@@ -113,6 +118,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./cricket/game')
   },
   runner: {
+    phone: '4 / 3',
     theme: 'terminal',
     keys: [['Space', '↑'], ['↓']],
     realtime: true,
@@ -120,6 +126,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./runner/game')
   },
   stack: {
+    phone: '4 / 3',
     theme: 'terminal',
     keys: [['↑', '↓'], ['Space'], ['←']],
     realtime: true,
@@ -127,6 +134,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./stack/game')
   },
   fold: {
+    phone: '4 / 3',
     theme: 'paper',
     keys: [['←', '↑', '→', '↓'], ['Enter']],
     realtime: false,
@@ -135,6 +143,8 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./fold/game')
   },
   blocks: {
+    // Two posters side by side fill a flatter field.
+    phone: '16 / 9',
     theme: 'studio',
     keys: [['A', 'D'], ['Space']],
     realtime: true,
@@ -144,6 +154,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./blocks/game')
   },
   anvil: {
+    phone: '4 / 3',
     theme: 'forge',
     keys: [['Space']],
     realtime: true,

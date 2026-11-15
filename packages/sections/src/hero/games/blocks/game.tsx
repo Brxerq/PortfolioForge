@@ -2,15 +2,10 @@
 import { useRef, useState } from 'react';
 import { fill } from '../../../fill';
 import { Board } from '../board';
-import { H, SCALE, useCanvasGame, W, type Ink } from '../canvas';
+import { H, SCALE, useCanvasGame, W, type Ink, type View } from '../canvas';
 import { useGameKeys } from '../keys';
 import { clock, type GameProps } from '../registry';
 import { BLOCKS, drop, shift, start, step, total, type Blocks } from './rules';
-
-// The target poster, small, at the left; your poster at the right. Both sit under the scoreboard.
-const TARGET = { x: 14, cell: 13 };
-const OWN = { x: 280, cell: 17 };
-const BOTTOM = H - 5;
 
 const KEYS: Record<string, 'left' | 'right' | 'drop'> = {
   ArrowLeft: 'left',
@@ -35,32 +30,53 @@ function slab(ctx: CanvasRenderingContext2D, ink: Ink, colour: number, x: number
   } else if (colour === 2) ctx.fillRect(x + size * 0.2, y + size * 0.44, size * 0.6, size * 0.12);
 }
 
-function poster(ctx: CanvasRenderingContext2D, ink: Ink, b: Blocks, at: { x: number; cell: number }, full: boolean) {
-  const { x, cell } = at;
-  ctx.strokeStyle = ink.border;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x - 1.5, BOTTOM - BLOCKS.rows * cell - 1.5, BLOCKS.cols * cell + 3, BLOCKS.rows * cell + 3);
-  for (let c = 0; c < BLOCKS.cols; c++)
-    for (let r = 0; r < (full ? BLOCKS.rows : b.filled[c]!); r++)
-      slab(ctx, ink, b.target[c]![r]!, x + c * cell, BOTTOM - (r + 1) * cell, cell);
+/**
+ * The target poster at the left and your own at the right, the same size, side by side and as tall as the field
+ * allows under the scoreboard: three rows and, over your own, the row the slab hangs in.
+ */
+function layout({ w, h, top }: View) {
+  const cell = Math.min((h - top - 6) / (BLOCKS.rows + 1), (w - 24) / (BLOCKS.cols * 2 + 1));
+  const x = (w - cell * (BLOCKS.cols * 2 + 1)) / 2;
+  return { cell, bottom: h - 6, target: x, own: x + cell * (BLOCKS.cols + 1) };
 }
 
-function paint(ctx: CanvasRenderingContext2D, ink: Ink, b: Blocks) {
+function poster(
+  ctx: CanvasRenderingContext2D,
+  ink: Ink,
+  b: Blocks,
+  x: number,
+  cell: number,
+  bottom: number,
+  full: boolean
+) {
+  const width = BLOCKS.cols * cell;
+  const height = BLOCKS.rows * cell;
+  ctx.fillStyle = ink.surface;
+  ctx.fillRect(x, bottom - height, width, height);
+  ctx.strokeStyle = ink.border;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - 1.5, bottom - height - 1.5, width + 3, height + 3);
+  for (let c = 0; c < BLOCKS.cols; c++)
+    for (let r = 0; r < (full ? BLOCKS.rows : b.filled[c]!); r++)
+      slab(ctx, ink, b.target[c]![r]!, x + c * cell, bottom - (r + 1) * cell, cell);
+}
+
+function paint(ctx: CanvasRenderingContext2D, ink: Ink, b: Blocks, view: View) {
+  const { cell, bottom, target, own } = layout(view);
   ctx.fillStyle = ink.bg;
-  ctx.fillRect(0, 0, W, H);
-  poster(ctx, ink, b, TARGET, true);
-  poster(ctx, ink, b, OWN, false);
-  const { x, cell } = OWN;
+  ctx.fillRect(0, 0, view.w, view.h);
+  poster(ctx, ink, b, target, cell, bottom, true);
+  poster(ctx, ink, b, own, cell, bottom, false);
   const rows = BLOCKS.rows;
   // The hanging slab over its column, or on its way down.
-  const top = BOTTOM - (rows + 1) * cell - 2;
+  const top = bottom - (rows + 1) * cell;
   let y = top;
   const f = b.falling;
   if (f) {
-    const land = BOTTOM - (Math.min(b.filled[f.col]!, rows - 1) + 1) * cell;
+    const land = bottom - (Math.min(b.filled[f.col]!, rows - 1) + 1) * cell;
     y = top + (land - top) * (1 - f.left / BLOCKS.fall);
   }
-  if (!b.over) slab(ctx, ink, b.colour, x + (f?.col ?? b.col) * cell, y, cell);
+  if (!b.over) slab(ctx, ink, b.colour, own + (f?.col ?? b.col) * cell, y, cell);
 }
 
 /**
@@ -80,7 +96,7 @@ export default function Blocks({ running, onScore, onOver, label, helpId, name, 
   useCanvasGame(
     canvas,
     running,
-    (ctx, ink) => paint(ctx, ink, b.current),
+    (ctx, ink, view) => paint(ctx, ink, b.current, view),
     (dt) => {
       const g = b.current;
       const placed = g.placed;

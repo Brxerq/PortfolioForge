@@ -216,13 +216,14 @@ export const de: Strings = {
       runner: {
         label: 'Glyphenläufer',
         tab: 'Läufer',
-        help: 'Spring mit der Leertaste oder Hoch und duck dich mit Runter; Runter im Sprung lässt dich früher landen. Auf dem Handy tippst du zum Springen aufs Feld oder nutzt die Knöpfe. Spring über die Pfosten # und |, duck dich unter den Balken = durch und lauf so weit du kannst.',
+        help: 'Spring mit der Leertaste oder Hoch und duck dich mit Runter; Runter im Sprung lässt dich früher landen. Auf dem Handy tippst du zum Springen aufs Feld oder nutzt die Knöpfe. Spring über die Pfosten # und |, duck dich unter den Balken = durch und lauf so weit du kannst. Sammle unterwegs die Buchstaben, um den Befehl am Prompt zu tippen: Jeder getippte Befehl bringt 20.',
         keys: ['Springen', 'Ducken'],
         touch: 'Tippe zum Springen, halte Ducken zum Ducken',
         venue: '$ run / Solo',
         rules: 'Ein Leben',
         duck: 'Ducken',
-        over: '{n} m gelaufen'
+        over: '{n} m gelaufen',
+        typed: '{command} getippt.'
       },
       stack: {
         label: 'Spaltenpacker',

@@ -1,5 +1,13 @@
 'use client';
-import { type ComponentType, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type ComponentType,
+  type CSSProperties,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react';
 import type { GameId } from '@portfolioforge/schema';
 import type { GameStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
@@ -165,7 +173,13 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
     // tabIndex -1: a click on the bar's text keeps the focus, and so the keys, in the game.
     <div ref={root} className="pf-game" role="group" aria-labelledby={titleId} aria-describedby={helpId} tabIndex={-1}>
       {/* The field: a wide strip with the scoreboard on top and Play in the middle, as on a pitch. */}
-      <div className="pf-game-field" data-state={state} data-tall={game.tall && state !== 'idle' ? '' : undefined}>
+      <div
+        className="pf-game-field"
+        data-state={state}
+        data-tall={game.tall && state !== 'idle' ? '' : undefined}
+        data-phone={game.phone ? '' : undefined}
+        style={game.phone ? ({ '--pf-game-phone': game.phone } as CSSProperties) : undefined}
+      >
         {Game && state !== 'idle' ? (
           <Game
             key={round}

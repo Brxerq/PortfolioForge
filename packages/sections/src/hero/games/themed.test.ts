@@ -41,37 +41,46 @@ describe('themed games: a round lasts more than 3 seconds', () => {
     expect(j.cleared).toBeGreaterThan(0);
   });
 
+  it('runner types the command with the letters it picks up', () => {
+    const r = runner.start();
+    for (const ch of 'ls') {
+      r.letter = { x: r.dist + runner.RUNNER.x, y: 2, ch };
+      runner.step(r, { jump: false, duck: false }, STEP);
+    }
+    expect(r.log).toEqual(['ls']);
+    expect(runner.command(r)).toBe('make');
+    expect(runner.score(r)).toBe(runner.metres(r) + runner.RUN.bonus);
+  });
+
   it('stack, with every move pressed', () => {
     const p = stack.start();
     for (const m of ['up', 'turn', 'down'] as const) stack.move(p, m);
     expect(run(3.2, () => stack.step(p, STEP))).toBe(true);
-    // Pushing pieces home fast fills no column at once.
-    for (let i = 0; i < 6; i++) stack.move(p, 'push');
+    // Two words pushed home in one row leave room for the next.
+    for (let i = 0; i < 2; i++) stack.move(p, 'push');
     expect(p.over).toBe(false);
   });
 
   it('stack clears a full column and closes the gap', () => {
     const p = stack.start(() => 0);
-    // A piece of two bars, laid at the wall over four rows, then one more cell fills column 0.
-    p.grid[0] = [true, true, true, true, false];
-    p.grid[1] = [true, false, false, false, false];
-    p.piece = { cells: [[0, 0]], col: 5, row: 4 };
+    // Column 0 has five of its six rows; a word laid down it fills the last one.
+    p.grid[0] = ['a', 'b', 'c', 'd', 'e', ''];
+    p.grid[1] = ['x', '', '', '', '', ''];
+    p.piece = { word: 'ls', down: false, col: 9, row: 5 };
     stack.move(p, 'push');
     expect(p.cleared).toBe(1);
-    expect(p.grid[0]).toEqual([true, false, false, false, false]);
+    expect(p.grid[0]).toEqual(['x', '', '', '', '', 's']);
   });
 
-  it('stack turns a piece a quarter turn', () => {
-    expect(
-      stack.turned([
-        [0, 0],
-        [1, 0],
-        [2, 0]
-      ])
-    ).toEqual([
-      [0, 0],
-      [0, 1],
-      [0, 2]
+  it('stack has only straight words of 2, 3 or 5 characters, and turns one down a column', () => {
+    expect([...new Set(stack.WORDS.map((w) => w.length))].sort()).toEqual([2, 3, 5]);
+    const p = stack.start(() => 0);
+    p.piece = { word: 'cat', down: false, col: 5, row: 1 };
+    stack.move(p, 'turn');
+    expect(stack.cells(p.piece).map((c) => [c.col, c.row])).toEqual([
+      [5, 1],
+      [5, 2],
+      [5, 3]
     ]);
   });
 

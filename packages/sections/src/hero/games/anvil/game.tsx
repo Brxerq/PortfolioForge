@@ -1,54 +1,91 @@
 'use client';
 import { useRef, useState } from 'react';
 import { fill } from '../../../fill';
-import { font, H, SCALE, useCanvasGame, W, type Ink } from '../canvas';
+import { font, H, SCALE, useCanvasGame, W, type Ink, type View } from '../canvas';
 import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
 import { ANVIL, start, step, strike, type Forge } from './rules';
 
-const BAR = { x: 24, w: W - 48, y: 98 };
-const MARK = BAR.x + BAR.w * ANVIL.mark;
 // A name in a right-to-left script is laid out right to left, so its first letter is forged first where it reads first.
-const RTL = /[֐-ࣿיִ-﷿ﹰ-﻾]/;
+const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefe]/;
+/** The anvil, as pixel rows ("x" is a lit pixel): a horn on the left, the face on top, a waist and a foot. */
+const ANVIL_ROWS = [
+  '..xxxxxxxxxxxxxx',
+  'xxxxxxxxxxxxxxxx',
+  '.xxxxxxxxxxxxxx.',
+  '.....xxxxxxx....',
+  '......xxxxx.....',
+  '.....xxxxxxx....',
+  '...xxxxxxxxxxx..'
+];
 
-function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge) {
+function glow(ctx: CanvasRenderingContext2D, colour: string, x: number, y: number, r: number, strength: number) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, colour);
+  g.addColorStop(1, 'transparent');
+  ctx.globalAlpha = strength;
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  ctx.globalAlpha = 1;
+}
+
+function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }: View) {
+  const px = w < 400 ? 3 : 2.25;
+  const bar = { x: 20, w: w - 40, y: h - 9 - ANVIL_ROWS.length * px - 4 };
+  const mark = bar.x + bar.w * ANVIL.mark;
   ctx.fillStyle = ink.bg;
-  ctx.fillRect(0, 0, W, H);
-  // The name plate: forged letters in the accent, the lit one in the text colour and underlined, the rest muted.
+  ctx.fillRect(0, 0, w, h);
+  // The forge's glow around the anvil: warm on a dark page, softer on a light one.
+  glow(ctx, ink.accent, mark, bar.y, Math.min(w, h) * 0.75, ink.dark ? 0.3 : 0.16);
+  // The name plate: forged letters glow in the accent, the lit one is in the text colour and underlined.
   const n = f.letters.length;
-  const size = Math.min(22, (W - 40) / n);
+  const size = Math.min(30, (w - 40) / n, (bar.y - top) * 0.55);
   const rtl = f.letters.some((l) => RTL.test(l));
-  font(ctx, ink.body, size * 0.8, 700);
+  const row = top + (bar.y - top) * 0.55;
+  font(ctx, ink.body, size * 0.85, 700);
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
   f.letters.forEach((letter, i) => {
     const slot = rtl ? n - 1 - i : i;
-    const x = W / 2 + (slot - (n - 1) / 2) * size;
+    const x = w / 2 + (slot - (n - 1) / 2) * size;
+    if (i < f.done) glow(ctx, ink.accent, x, row - size * 0.3, size * 0.8, 0.45);
     ctx.fillStyle = i < f.done ? ink.accent : i === f.done ? ink.fg : ink.muted;
-    ctx.fillText(letter, x, 72);
-    if (i === f.done && !f.over) ctx.fillRect(x - size * 0.3, 76, size * 0.6, 1.5);
+    ctx.fillText(letter, x, row);
+    if (i === f.done && !f.over) ctx.fillRect(x - size * 0.3, row + 4, size * 0.6, 2);
   });
-  // Lives, bottom left.
-  font(ctx, ink.mono, 9);
+  // Lives, left over the bar.
+  font(ctx, ink.mono, 13);
   ctx.textAlign = 'start';
+  ctx.fillStyle = ink.accent;
+  ctx.fillText('♦'.repeat(f.lives), bar.x, bar.y - 8);
   ctx.fillStyle = ink.muted;
-  ctx.fillText('♦'.repeat(f.lives) + '◇'.repeat(ANVIL.lives - f.lives), BAR.x, BAR.y - 8);
-  // The bar and the mark over the anvil.
+  ctx.fillText('◇'.repeat(ANVIL.lives - f.lives), bar.x + ctx.measureText('♦'.repeat(f.lives)).width, bar.y - 8);
+  // The bar, and the pixel anvil under the mark.
   ctx.fillStyle = ink.border;
-  ctx.fillRect(BAR.x, BAR.y, BAR.w, 1.5);
+  ctx.fillRect(bar.x, bar.y, bar.w, 2);
+  const left = mark - (ANVIL_ROWS[0]!.length * px) / 2;
   ctx.fillStyle = ink.muted;
-  ctx.fillRect(MARK - 9, BAR.y + 4, 18, 4);
-  ctx.fillRect(MARK - 4, BAR.y + 8, 8, 6);
+  ANVIL_ROWS.forEach((r, y) =>
+    [...r].forEach((c, x) => c === 'x' && ctx.fillRect(left + x * px, bar.y + 5 + y * px, px, px))
+  );
+  // The anvil's face, lit by the forge.
+  ctx.fillStyle = ink.accent;
+  ctx.fillRect(left + 2 * px, bar.y + 5, (ANVIL_ROWS[0]!.length - 2) * px, px);
+  // The mark.
   ctx.fillStyle = ink.fg;
-  ctx.fillRect(MARK - 0.75, BAR.y - 10, 1.5, 12);
-  // The sparks: a dot with a short trail.
+  ctx.fillRect(mark - 1, bar.y - 14, 2, 16);
+  // The sparks: a glowing dot with a fading trail.
   for (const s of f.sparks) {
-    const x = BAR.x + BAR.w * s;
+    const x = bar.x + bar.w * s;
+    const trail = ctx.createLinearGradient(x - 28, 0, x, 0);
+    trail.addColorStop(0, 'transparent');
+    trail.addColorStop(1, ink.accent);
+    ctx.fillStyle = trail;
+    ctx.fillRect(x - 28, bar.y - 1, 28, 4);
+    glow(ctx, ink.accent, x, bar.y + 1, 12, 0.6);
     ctx.fillStyle = ink.accent;
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(x - 10, BAR.y - 0.5, 10, 2.5);
-    ctx.globalAlpha = 1;
     ctx.beginPath();
-    ctx.arc(x, BAR.y + 0.75, 2.6, 0, Math.PI * 2);
+    ctx.arc(x, bar.y + 1, 5, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -75,7 +112,7 @@ export default function Anvil({ running, onScore, onOver, label, helpId, name, t
   useCanvasGame(
     canvas,
     running,
-    (ctx, ink) => paint(ctx, ink, f.current),
+    (ctx, ink, view) => paint(ctx, ink, f.current, view),
     (dt) => {
       const g = f.current;
       // A strike can end the round between steps: then end() has run already.

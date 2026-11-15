@@ -1,14 +1,12 @@
 'use client';
 import { type PointerEvent, useRef, useState } from 'react';
 import { fill } from '../../../fill';
-import { at, font, H, SCALE, useCanvasGame, W, type Ink } from '../canvas';
+import { at, font, H, SCALE, useCanvasGame, W, type Ink, type View } from '../canvas';
 import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
 import { canFold, fold, met, par, sheet, SHEETS, type Edge, type Sheet } from './rules';
 
 const KEYS: Record<string, Edge> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'top', ArrowDown: 'bottom' };
-// The sheet sits under the scoreboard, in this box of the strip.
-const BOX = { x: 20, y: 50, w: 360, h: 60 };
 
 type Play = { round: number; first: Sheet; now: Sheet; best: number };
 const deal = (round: number): Play => {
@@ -17,24 +15,36 @@ const deal = (round: number): Play => {
 };
 
 /** The sheet's place on the canvas: its cell size stays that of the whole sheet, so a fold shows it shrink. */
-function layout(p: Play) {
-  const cell = Math.min(BOX.w / p.first.w, BOX.h / p.first.h);
+function layout(p: Play, view: View) {
+  // The sheet sits under the scoreboard and the corner words, as big as the field allows.
+  const box = { x: 12, y: view.top + 18, w: view.w - 24, h: view.h - view.top - 24 };
+  const cell = Math.min(box.w / p.first.w, box.h / p.first.h);
   const w = p.now.w * cell;
   const h = p.now.h * cell;
-  return { cell, w, h, x: BOX.x + (BOX.w - w) / 2, y: BOX.y + (BOX.h - h) / 2 };
+  return { cell, w, h, x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2 };
 }
 
-function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Play, picked: Edge, t: GameProps['t']) {
-  const { cell, w, h, x, y } = layout(p);
+function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Play, picked: Edge, t: GameProps['t'], view: View) {
+  const { cell, w, h, x, y } = layout(p, view);
+  // Corner words: 12 pixels on a phone, where a unit is a pixel.
+  const small = view.w < W ? 12 : 9;
   ctx.fillStyle = ink.bg;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, view.w, view.h);
   ctx.fillStyle = ink.muted;
-  font(ctx, ink.body, 9);
-  ctx.fillText(`${p.round + 1} / ${SHEETS.length}`, 12, 20);
-  // The sheet: paper, ruled lines, a margin.
-  ctx.fillStyle = ink.surface;
+  font(ctx, ink.body, small);
+  ctx.fillText(`${p.round + 1} / ${SHEETS.length}`, 12, view.top + small);
+  // The sheet: paper (the lighter surface in dark mode), ruled lines.
+  ctx.fillStyle = ink.dark ? ink.surface2 : ink.surface;
   ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = ink.border;
+  if (ink.dark) {
+    // A dark page's surfaces sit close to its background: a thin wash of the text colour lifts the paper.
+    ctx.globalAlpha = 0.1;
+    ctx.fillStyle = ink.fg;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+  // On the lifted paper of a dark page the border colour is too faint for the rules.
+  ctx.strokeStyle = ink.dark ? ink.muted : ink.border;
   ctx.lineWidth = 0.75;
   ctx.strokeRect(x, y, w, h);
   ctx.beginPath();
@@ -74,10 +84,23 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Play, picked: Edge, t
   ctx.lineTo(edge[2]!, edge[3]!);
   ctx.stroke();
   // The two ink marks: a dot and a ring, so they differ by shape, not only by place.
-  const r = Math.min(cell * 0.3, 6);
-  p.now.marks.forEach(([mx, my], i) => {
+  // At least 12 across on a phone.
+  const r = Math.max(6, Math.min(cell * 0.3, 9));
+  const spot = ([mx, my]: readonly [number, number]) => [x + (mx + 0.5) * cell, y + (my + 0.5) * cell] as const;
+  // Before the first fold of a sheet, a faint dotted line shows which two marks must meet.
+  if (p.now === p.first) {
+    ctx.strokeStyle = ink.muted;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([1.5, 3]);
     ctx.beginPath();
-    ctx.arc(x + (mx + 0.5) * cell, y + (my + 0.5) * cell, i ? r : r * 0.6, 0, Math.PI * 2);
+    ctx.moveTo(...spot(p.now.marks[0]));
+    ctx.lineTo(...spot(p.now.marks[1]));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  p.now.marks.forEach((m, i) => {
+    ctx.beginPath();
+    ctx.arc(...spot(m), i ? r : r * 0.8, 0, Math.PI * 2);
     ctx.lineWidth = 1.5;
     ctx.fillStyle = ink.fg;
     ctx.strokeStyle = ink.fg;
@@ -85,9 +108,9 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Play, picked: Edge, t
     else ctx.fill();
   });
   ctx.fillStyle = ink.muted;
-  font(ctx, ink.body, 9);
+  font(ctx, ink.body, small);
   ctx.textAlign = 'end';
-  ctx.fillText(t.games.fold.edges[picked], W - 12, 20);
+  ctx.fillText(t.games.fold.edges[picked], view.w - 12, view.top + small);
   ctx.textAlign = 'start';
 }
 
@@ -103,7 +126,7 @@ export default function Fold({ running, onScore, onOver, label, helpId, t }: Gam
   const [said, setSaid] = useState(() => fill(t.games.fold.sheet, { n: 1, total: SHEETS.length, par: play.best }));
   const f = t.games.fold;
 
-  useCanvasGame(canvas, running, (ctx, ink) => paint(ctx, ink, play, picked, t));
+  const view = useCanvasGame(canvas, running, (ctx, ink, v) => paint(ctx, ink, play, picked, t, v));
 
   const doFold = (e: Edge) => {
     if (!running || !canFold(play.now, e)) return;
@@ -145,8 +168,8 @@ export default function Fold({ running, onScore, onOver, label, helpId, t }: Gam
   // A tap folds the edge of the sheet nearest to it.
   const tap = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!running) return;
-    const p = at(e, e.currentTarget);
-    const { x, y, w, h } = layout(play);
+    const p = at(e, e.currentTarget, view.current);
+    const { x, y, w, h } = layout(play, view.current);
     const gaps: [Edge, number][] = [
       ['left', Math.abs(p.x - x) / w],
       ['right', Math.abs(p.x - x - w) / w],
