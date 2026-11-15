@@ -60,3 +60,30 @@ describe('Paper right to left', () => {
     expect(css).not.toMatch(/\bright:/);
   });
 });
+
+describe('Paper about sign-off', () => {
+  const render = (about: Record<string, boolean>, heroAvailability = true) => {
+    const sections = demoConfig.sections.map((s) =>
+      s.kind === 'about'
+        ? { ...s, content: { ...(s.content as object), ...about } }
+        : s.kind === 'hero'
+          ? { ...s, content: { ...(s.content as object), showAvailability: heroAvailability } }
+          : s
+    );
+    const config = visitorConfig({ ...demoConfig, sections } as typeof demoConfig, themes.paper!);
+    return renderToStaticMarkup(createElement(Page, { config, registry }));
+  };
+  const signOff = (page: string) => /<p class="pp-signoff">(.*?)<\/p>/.exec(page)?.[1] ?? '';
+
+  it('showLocation puts the place in the sign-off, and takes it out', () => {
+    expect(signOff(render({ showLocation: true }))).toContain('pp-signoff-place');
+    expect(signOff(render({ showLocation: false }))).not.toContain('pp-signoff-place');
+  });
+
+  it('showAvailability says it in the sign-off when the hero does not, and the toggle takes it out', () => {
+    const availability = demoConfig.profile.availability!;
+    expect(signOff(render({ showAvailability: true }, false))).toContain(availability);
+    expect(signOff(render({ showAvailability: false }, false))).not.toContain(availability);
+    expect(signOff(render({ showAvailability: true }, true))).not.toContain(availability);
+  });
+});

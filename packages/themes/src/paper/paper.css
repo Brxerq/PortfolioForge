@@ -1608,3 +1608,8 @@ html[data-theme='paper'][data-tag='mono']:is([lang|='ar'], [lang|='ur'], [lang|=
   + li::before {
   content: ', ';
 }
+
+/* The about sign-off names the place: the top line does not repeat it (its slot stays, so the line keeps its shape). */
+html[data-theme='paper']:has(.pp-signoff-place) [data-paper] .pp-edition {
+  visibility: hidden;
+}
