@@ -16,14 +16,24 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
           <li key={i} data-pf-item={i} className="st-work">
             <h3 className="st-row-title">
               <a href={demo.href} target="_blank" rel="noopener noreferrer">
-                <bdi>{demo.name}</bdi>
-                <ArrowUpRightIcon aria-hidden className="st-flip-x st-arrow" />
+                <bdi>
+                  {demo.name.split(' ').slice(0, -1).join(' ')}{' '}
+                  {/* The last word and the arrow never part at a line end. */}
+                  <span className="whitespace-nowrap">
+                    {demo.name.split(' ').at(-1)}
+                    <ArrowUpRightIcon aria-hidden className="st-flip-x st-arrow" />
+                  </span>
+                </bdi>
                 <span className="sr-only">{ctx.strings.section.newTab}</span>
               </a>
             </h3>
             <p className="st-meta" dir="auto">
               {kinds[demo.kind]}
-              {demo.meta ? ` · ${demo.meta}` : null}
+              {/* A meta that only repeats the kind ("Model") is said once. */}
+              {demo.meta
+                ?.split(' · ')
+                .filter((part) => part.toLowerCase() !== kinds[demo.kind].toLowerCase())
+                .map((part) => ` · ${part}`)}
             </p>
             {demo.description ? <p dir="auto">{demo.description}</p> : null}
             {demo.tags.length ? (

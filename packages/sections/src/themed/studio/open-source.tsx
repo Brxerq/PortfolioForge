@@ -33,8 +33,8 @@ export default function StudioOpenSource({ content, ctx }: VariantProps<OpenSour
                 </Sticker>
                 {repo.page ? (
                   <a href={repo.page} target="_blank" rel="noopener noreferrer" className="st-text-link">
-                    {fill(t.openPageOf, { title: repo.name })}
-                    <span className="sr-only">{t.newTab}</span>
+                    <span aria-hidden="true">{t.openPage}</span>
+                    <span className="sr-only">{fill(t.openPageOf, { title: repo.name })}</span>
                   </a>
                 ) : null}
               </div>

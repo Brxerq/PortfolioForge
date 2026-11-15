@@ -1631,3 +1631,173 @@ html[data-theme='studio'] .st-row-title .st-arrow {
   display: inline;
   white-space: nowrap;
 }
+
+/* ---- r3: no holes. Tiles grow to fill each row, so a row never ends in an empty gap. ---- */
+html[data-theme='studio'] .st-works.st-works-text,
+html[data-theme='studio'] :is([data-kind='open-source'], [data-kind='education']) .st-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] .st-works.st-works-text > .st-work,
+html[data-theme='studio'] :is([data-kind='open-source'], [data-kind='education']) .st-rows > .st-row {
+  flex: 1 1 20rem;
+  grid-column: auto;
+}
+html[data-theme='studio'] .st-works.st-works-text > .st-work:nth-child(3n + 1),
+html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:nth-child(3n + 1) {
+  flex-basis: 34rem;
+}
+/* A school's block is as tall as its own text. */
+html[data-theme='studio'] [data-kind='education'] .st-rows {
+  align-items: flex-start;
+}
+
+/* ---- Experience: one ink block per company, stacked across the full width ---- */
+html[data-theme='studio'] [data-kind='experience'] .st-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-gap);
+}
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(n)
+  :is([data-kind='experience'] .st-rows > .st-row):nth-child(n) {
+  --st-fill: var(--st-ink);
+  --st-on: var(--st-bg);
+  --st-off: var(--st-ink);
+  grid-column: 1 / -1;
+}
+html[data-theme='studio'] [data-kind='experience'] .st-big-years {
+  font-size: clamp(3.5rem, 8vw, 8rem);
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] [data-kind='experience'] .st-row-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--st-gap);
+  }
+}
+
+/* ---- Writing: each post a full-width title at display size, its picture a field under it ---- */
+html[data-theme='studio'] .st-rows > .st-post {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+html[data-theme='studio'] .st-post .st-row-body {
+  max-width: none;
+}
+html[data-theme='studio'] .st-post .st-pos-title {
+  font-size: clamp(2.5rem, 1rem + 5vw, 6rem);
+  line-height: 0.95;
+}
+html[data-theme='studio'] .st-rows > .st-post > .st-post-cover,
+html[data-theme='studio'] .st-rows > .st-post > .st-post-cover img {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  border-radius: var(--st-r);
+}
+
+/* ---- Services: one ink tile per service, the price huge ---- */
+html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(n) .st-rows > .st-service {
+  --st-fill: var(--st-ink);
+  --st-on: var(--st-bg);
+  --background: var(--st-ink);
+  --foreground: var(--st-bg);
+  --muted-foreground: var(--st-bg);
+  --link-color: var(--st-bg);
+  --link-hover-color: var(--st-bg);
+  padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  border-radius: var(--st-r);
+  background: var(--st-ink);
+  color: var(--st-bg);
+}
+html[data-theme='studio'] .st-rows:has(> .st-service) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] .st-service > .st-price {
+  font-size: clamp(3rem, 1rem + 7vw, 8rem);
+  line-height: 0.9;
+}
+
+/* ---- Clients: the names as one justified wall at one size ---- */
+html[data-theme='studio'] [data-kind='clients'] .st-rows {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem var(--st-gap);
+}
+html[data-theme='studio'] [data-kind='clients'] .st-rows > .st-row {
+  display: block;
+  flex: 1 1 auto;
+}
+html[data-theme='studio'] [data-kind='clients'] .st-row-title {
+  font-size: clamp(2.25rem, 1rem + 5vw, 5.5rem);
+}
+
+/* ---- Certificates and socials: items grow to fill each row ---- */
+html[data-theme='studio'] :is(.st-cols:has(> .st-cert), .st-link-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] :is(.st-cols > .st-cert, .st-link-row > li) {
+  flex: 1 1 16rem;
+}
+
+/* ---- Gallery: an odd last picture takes the whole row ---- */
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Projects: the cover shows the whole picture ---- */
+html[data-theme='studio'] .st-cover :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---- Social links once on the page: with a socials section, the hero and contact rows step back ---- */
+html[data-theme='studio'] [data-studio]:has([data-kind='socials']) :is(.st-hero, .st-contact) .st-socials {
+  display: none;
+}
+
+/* ---- Hero name: the same space at both ends, inside the margins on a phone ---- */
+html[data-theme='studio'] .st-name {
+  font-size: min(calc(100cqi / (var(--st-chars, 8) * 0.6)), 46svh);
+  text-align: center;
+}
+
+/* ---- Numbers ---- */
+html[data-theme='studio'] [data-studio] .st-figure dd {
+  font-size: clamp(5rem, 15vw, 15rem);
+}
+
+/* ---- Arabic, Urdu, Persian: heavier display type, labels and the email on the text side ---- */
+html[data-theme='studio']:lang(ar) :is([data-st-head], .st-row-title, .st-pos-title),
+html[data-theme='studio']:lang(ur) :is([data-st-head], .st-row-title, .st-pos-title),
+html[data-theme='studio']:lang(fa) :is([data-st-head], .st-row-title, .st-pos-title) {
+  font-weight: 900;
+  -webkit-text-stroke: 0.035em currentColor;
+}
+/* dir=auto turns a Latin label left; on a right-to-left page it keeps to the page's side. */
+html[data-theme='studio'][dir='rtl'] .st-sub {
+  text-align: right;
+}
+html[data-theme='studio'] .st-email {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img {
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+  }
+}

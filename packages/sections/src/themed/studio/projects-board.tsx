@@ -66,14 +66,7 @@ function Work({
   const label = `${project.id}-text`;
   return (
     <li data-pf-item={index} className="st-work">
-      {cover ? (
-        <div className="st-cover">{cover}</div>
-      ) : (
-        // No picture: the title is printed as the plate, so the row keeps its shape.
-        <div className="st-cover st-plate" aria-hidden="true">
-          <bdi>{project.title}</bdi>
-        </div>
-      )}
+      {cover ? <div className="st-cover">{cover}</div> : null}
       <h3 className="st-row-title">
         <button
           type="button"
