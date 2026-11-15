@@ -5,7 +5,7 @@ import { H, SCALE, useCanvasGame, W, type Ink, type View } from '../canvas';
 import { useGameKeys } from '../keys';
 import { burst, shake, shakeOffset, stepParticles, stepShake, type Shake } from '../pixels';
 import type { GameProps } from '../registry';
-import { newFx, paint, scrollOf, type Fx } from './draw';
+import { newFx, paint, POP, scrollOf, type Fx } from './draw';
 import { columns, FOLD, floor, planeX, refit, score, start, step, type Flight } from './rules';
 
 const PITCH: Record<string, number> = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 };
@@ -76,6 +76,9 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
         });
       for (const l of e.lines) l.x -= f.speed * k * 2.2 * dt;
       e.lines = e.lines.filter((l) => l.x + l.len > 0);
+      for (const p of e.popped) p.t.x -= f.speed * k * dt;
+      e.popped = e.popped.filter((p) => (p.life -= dt) > 0);
+      if (f.hit) e.popped.push({ t: f.hit, life: POP });
       if (f.hit && colours) {
         burst(e.particles, px, f.y, colours.fg, { n: 10, speed: 70, life: 0.5 });
         shake(quake.current, 2, 0.2);
@@ -84,7 +87,8 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
       }
       if (f.picked && colours) {
         burst(e.particles, f.picked.x, f.picked.y, colours.accent, { n: 8, speed: 55, life: 0.45 });
-        e.texts.push({ x: f.picked.x, y: f.picked.y, life: 0.7, text: '+1' });
+        // Above the plane, which has just flown into the clip.
+        e.texts.push({ x: f.picked.x, y: f.picked.y - 22 * k, life: 0.7, text: '+1' });
       }
       stepParticles(e.particles, dt, 90);
       stepShake(quake.current, dt);

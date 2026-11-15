@@ -13,7 +13,8 @@ export const POINTS = 10;
 export const SERVE_AFTER = 1.2;
 export const SERVE_LOCK = 0.6;
 
-export type Field = { len: number; wide: number };
+/** `clear`: units along from the paddle that the wall keeps free, so Play and the result never cover it. */
+export type Field = { len: number; wide: number; clear?: number };
 export type Ball = { a: number; c: number; va: number; vc: number };
 export type Breaker = {
   field: Field;
@@ -36,15 +37,15 @@ export type Breaker = {
 };
 
 /** Sizes that follow the field: paddle half length, ball radius, speed, the wall's place. */
-export const sizes = ({ len, wide }: Field) => ({
+export const sizes = ({ len, wide, clear }: Field) => ({
   half: Math.max(12, wide * 0.12),
-  thick: Math.max(6, len * 0.035),
-  /** The paddle's face, along. */
-  face: Math.max(8, len * 0.035),
+  thick: Math.max(6, len * 0.035, wide * 0.04),
+  /** The paddle's face, along. Upright (a phone), higher, so the balls left fit under the paddle. */
+  face: Math.max(8, len * 0.035, len > wide * 2 ? 0 : wide * 0.06),
   r: Math.max(4, Math.min(len, wide) * 0.03),
   speed: Math.max(110, len * 0.5),
   /** The wall, along: from `wall` to `len - gap`. It keeps clear of the middle, where Play and the result sit. */
-  wall: len * (len > wide * 2 ? 0.6 : 0.58),
+  wall: Math.min(len * 0.7, Math.max(len * (len > wide * 2 ? 0.6 : 0.58), clear ?? 0)),
   gap: Math.max(2, len * 0.012)
 });
 

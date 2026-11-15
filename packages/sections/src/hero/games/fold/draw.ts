@@ -14,7 +14,12 @@ export type Fx = {
   clock: number;
   /** The sheet has finished folding (its puff is shown once). */
   folded: boolean;
+  /** Hazards just hit: they burst and fade out in a moment, then are gone. */
+  popped: { t: Thing; life: number }[];
 };
+
+/** Seconds a hit hazard takes to burst and fade. */
+export const POP = 0.35;
 
 export const newFx = (): Fx => ({
   particles: [],
@@ -24,7 +29,8 @@ export const newFx = (): Fx => ({
   flash: 0,
   shake: { x: 0, y: 0 },
   clock: 0,
-  folded: false
+  folded: false,
+  popped: []
 });
 
 /** A steady pseudo-random number from whole numbers, so the page's printed text stays put as it scrolls. */
@@ -68,7 +74,7 @@ function page(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, { w, h }: View
       ctx.fillRect(x + 3 * f.k, y, (col - 9 * f.k) * end, 1.3 * f.k);
     }
   }
-  // Column rules and, here and there, a headline or a hatched photo.
+  // Column rules and, here and there, a faint headline.
   const span = 120 * f.k;
   const mid = scroll * 0.5;
   for (let c = Math.floor(mid / span); c * span - mid < w + span; c++) {
@@ -82,17 +88,6 @@ function page(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, { w, h }: View
       const y = top + (4 + hash(c, 6) * 30) * f.k;
       ctx.fillRect(x + 8 * f.k, y, span * 0.75, 5 * f.k);
       ctx.fillRect(x + 8 * f.k, y + 8 * f.k, span * 0.5, 5 * f.k);
-    } else if (r < 0.6) {
-      // A photo: a hatched box.
-      const y = top + (6 + hash(c, 7) * 20) * f.k;
-      const bw = span * 0.6;
-      const bh = Math.min(40 * f.k, (bottom - top) * 0.45);
-      ctx.strokeStyle = ink.fg;
-      ctx.lineWidth = 0.6;
-      ctx.strokeRect(x + 10 * f.k, y, bw, bh);
-      ctx.beginPath();
-      ctx.rect(x + 10 * f.k, y, bw, bh);
-      hatch(ctx, x + 10 * f.k, y, bw, bh, 3 * f.k);
     }
   }
   ctx.globalAlpha = 1;
@@ -393,6 +388,21 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
     else if (t.kind === 'head') head(ctx, ink, t, k);
     else clip(ctx, ink, t, frame);
   }
+  // A hazard just hit grows a little and fades, so the hit reads, then it is gone.
+  for (const { t, life } of fx.popped) {
+    const p = life / POP;
+    ctx.save();
+    ctx.globalAlpha = p;
+    const cx = t.kind === 'head' ? t.x + t.w / 2 : t.x;
+    const cy = t.kind === 'head' ? t.y + t.h / 2 : t.y;
+    ctx.translate(cx, cy);
+    ctx.scale(1 + (1 - p) * 0.4, 1 + (1 - p) * 0.4);
+    ctx.translate(-cx, -cy);
+    if (t.kind === 'blot') blot(ctx, ink, t, frame);
+    else if (t.kind === 'stamp') stamp(ctx, ink, t, frame);
+    else head(ctx, ink, t, k);
+    ctx.restore();
+  }
 
   // The flight trail: a dashed pencil line behind the plane, moving with the page.
   const px = planeX(f);
@@ -417,7 +427,8 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
 
   // The plane: it blinks faint while safe after a hit; it folds from a sheet at the start; a crash crumples it.
   const s = PLANE_SIZE * k;
-  if (f.over) crumple(ctx, ink, px, Math.min(f.y, floor(f) + 2 * k), s);
+  // The crash tumbles back a little, out from under the result in the middle.
+  if (f.over) crumple(ctx, ink, Math.max(20 * k, px - w * 0.1), Math.min(f.y, floor(f) + 2 * k), s);
   else {
     const fold = Math.min(1, f.time / FOLD.fold);
     const tilt = Math.max(-0.6, Math.min(0.6, f.vy / (90 * k)));

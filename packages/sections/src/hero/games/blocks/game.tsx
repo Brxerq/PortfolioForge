@@ -7,7 +7,7 @@ import { burst, shake, shakeOffset, stepParticles, stepShake, type Shake } from 
 import type { GameProps } from '../registry';
 import { BREAKER } from './config';
 import { FLASH, layout, newFx, paint, point, tileOf, tiles, type Fx, type Tile } from './draw';
-import { block, brokenCount, refit, serve, start, step, type Breaker } from './rules';
+import { block, brokenCount, refit, serve, sizes, start, step, type Breaker } from './rules';
 
 // Up, W, Left and A move one way; Down, S, Right and D the other: the same keys play sideways and upright.
 const MOVE: Record<string, number> = {
@@ -44,14 +44,24 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
     const cv = canvas.current;
     const touch = typeof matchMedia !== 'undefined' && matchMedia('(any-pointer: coarse)').matches;
     const l = layout(view, touch && cv?.clientWidth ? (56 * view.w) / cv.clientWidth : 0);
-    const field = { len: l.len, wide: l.wide };
+    // Sideways, the wall starts past the middle and half the result's width (about 130 CSS px), at any strip width.
+    const clear = !l.upright && cv?.clientWidth ? view.w / 2 - l.ox + (130 * view.w) / cv.clientWidth : 0;
+    const field = { len: l.len, wide: l.wide, clear };
     const g = game.current;
     if (!g) game.current = start(field);
-    else if (Math.abs(g.field.len - field.len) > 0.5 || Math.abs(g.field.wide - field.wide) > 0.5) refit(g, field);
+    else if (
+      Math.abs(g.field.len - field.len) > 0.5 ||
+      Math.abs(g.field.wide - field.wide) > 0.5 ||
+      Math.abs((g.field.clear ?? 0) - clear) > 0.5
+    )
+      refit(g, field);
     return { g: game.current!, l };
   };
 
   const end = (g: Breaker) => {
+    // The paddle slides to the nearer side, out from under Play again.
+    const half = sizes(g.field).half;
+    g.paddle = g.paddle < g.field.wide / 2 ? half + 2 : g.field.wide - half - 2;
     const { t, name } = latest.current;
     const n = brokenCount(g);
     const line =
