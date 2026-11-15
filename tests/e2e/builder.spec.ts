@@ -66,7 +66,7 @@ for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
 const THEMES: { name: string; id: string; palettes: [string, ...string[]] }[] = [
   { name: 'Terminal', id: 'terminal', palettes: ['Phosphor', 'Amber', 'Ice', 'Gruvbox', 'Dracula'] },
   { name: 'Midnight', id: 'forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] },
-  { name: 'Paper', id: 'paper', palettes: ['Default'] },
+  { name: 'Paper', id: 'paper', palettes: ['Ivory', 'Newsprint', 'Bone', 'Kraft'] },
   { name: 'Studio', id: 'studio', palettes: ['Poster', 'Riso', 'Candy', 'Ink'] }
 ];
 for (const { name, id, palettes } of THEMES)
@@ -251,7 +251,8 @@ for (const theme of ['Classic', 'Terminal', 'Midnight', 'Paper', 'Studio']) {
     await preview(page)
       .locator('html')
       .evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.getByRole('group', { name: 'Avatar shape' }).getByRole('button', { name: 'Square' }).click();
+    // Any shape but the theme's own: a click on the picked one changes nothing.
+    await page.getByRole('group', { name: 'Avatar shape' }).locator('button[aria-pressed="false"]').first().click();
     await expect(preview(page).locator('#main .pf-avatar[data-pf-changed]').first()).toBeInViewport();
     await expect(marks).toHaveCount(0, { timeout: 5000 });
     await page.getByRole('group', { name: 'Buttons' }).getByRole('button', { name: 'Outline' }).click();
