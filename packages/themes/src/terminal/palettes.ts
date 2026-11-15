@@ -191,7 +191,7 @@ export const TERMINAL_INKS: Record<string, { light: string[]; dark: string[] }> 
 };
 
 /** The activity graph's three middle steps (screen to lime), where a scheme has its own; others mix them. */
-export const TERMINAL_HEAT: Record<string, { light: string[]; dark: string[] }> = {
+const TERMINAL_HEAT: Record<string, { light: string[]; dark: string[] }> = {
   phosphor: {
     light: ['#d9e6b8', '#a3c97a', '#5f9a35'],
     dark: ['#1f4435', '#2f7a52', '#86c95f']

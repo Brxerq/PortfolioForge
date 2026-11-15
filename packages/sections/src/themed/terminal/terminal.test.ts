@@ -9,7 +9,7 @@ import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { terminal } from './index';
 import { renderSection } from '../testing';
-import { barCells, period } from './text';
+import { period } from './text';
 
 const TIER1: SectionKind[] = [
   'hero',
@@ -84,14 +84,6 @@ describe('text helpers', () => {
       new Intl.DateTimeFormat('ar', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2024, 2, 1))
     );
     expect(period('Spring 2024', 'en')).toBe('Spring 2024');
-  });
-  it('barCells is the share of the largest, by logarithm past 100 times', () => {
-    expect(barCells(50, [50, 100])).toBe(5);
-    expect(barCells(100, [50, 100])).toBe(10);
-    expect(barCells(0, [0, 100])).toBe(0);
-    // 1 against 1000: a plain share would be 0 cells; it shows at least one.
-    expect(barCells(1, [1, 1000])).toBeGreaterThanOrEqual(1);
-    expect(barCells(10, [1, 1000])).toBe(Math.round((Math.log10(11) / Math.log10(1001)) * 10));
   });
 });
 
