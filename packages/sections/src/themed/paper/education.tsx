@@ -20,14 +20,20 @@ export default function Ruled({ content, ctx }: VariantProps<EducationContent>) 
                 <Dates start={item.start} end={item.end} present={t.present} />
               </p>
               <div className="pp-position">
-                <h3 className="pp-caps pp-company">{item.school}</h3>
+                <h3 className="pp-caps pp-company">
+                  <bdi>{item.school}</bdi>
+                </h3>
                 {item.degree ? (
                   <p className="pp-role">
                     <span className="sr-only">{t.degree}: </span>
-                    {item.degree}
+                    <bdi>{item.degree}</bdi>
                   </p>
                 ) : null}
-                {item.description ? <p className="pp-pre">{item.description}</p> : null}
+                {item.description ? (
+                  <p dir="auto" className="pp-pre">
+                    {item.description}
+                  </p>
+                ) : null}
                 <RunIn items={item.skills} />
               </div>
             </div>
@@ -43,7 +49,7 @@ export default function Ruled({ content, ctx }: VariantProps<EducationContent>) 
                 <sup aria-hidden>
                   <bdi dir="ltr">{i + 1}</bdi>
                 </sup>{' '}
-                {cert.title}, {cert.by}
+                <bdi>{cert.title}</bdi>, <bdi>{cert.by}</bdi>
                 {cert.date ? (
                   <>
                     {', '}

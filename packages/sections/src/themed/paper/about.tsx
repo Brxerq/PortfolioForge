@@ -28,7 +28,7 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
           {profile.bio.length ? (
             <div className="pp-cols">
               {profile.bio.map((paragraph, i) => (
-                <p key={i} className={i === 0 ? 'pp-drop' : undefined}>
+                <p key={i} dir="auto" className={i === 0 ? 'pp-drop' : undefined}>
                   {rich(paragraph)}
                 </p>
               ))}
@@ -48,13 +48,19 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
         {content.items.length ? (
           <aside className="pp-margin" aria-label={ctx.title ?? ctx.strings.sections.about}>
             {content.items.map((item, index) => (
-              <p key={index} data-pf-item={index} className="pp-note">
+              <p key={index} data-pf-item={index} dir="auto" className="pp-note">
                 {item.text}
                 {item.at ? (
                   <>
                     {' '}
                     <span aria-label={ctx.strings.section.at}>@</span>{' '}
-                    {item.at.href ? <a href={item.at.href}>{item.at.label}</a> : item.at.label}
+                    {item.at.href ? (
+                      <a href={item.at.href}>
+                        <bdi>{item.at.label}</bdi>
+                      </a>
+                    ) : (
+                      <bdi>{item.at.label}</bdi>
+                    )}
                   </>
                 ) : null}
               </p>

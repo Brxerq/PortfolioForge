@@ -1,5 +1,5 @@
 'use client';
-import { useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { fill } from '../shell-strings';
@@ -103,6 +103,20 @@ export function PaperShell({
   const words = own as Words;
   const sheet = useId();
   const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  // The phone Contents sheet: opening it moves focus to its first link (the sheet sits after the controls), and
+  // Escape closes it and gives focus back to the button.
+  useEffect(() => {
+    if (!open) return;
+    document.getElementById(sheet)?.querySelector('a')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, sheet]);
   useSyncDark();
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
@@ -140,6 +154,7 @@ export function PaperShell({
                 <p className="pp-label pp-edition">{location}</p>
                 {titled.length ? (
                   <button
+                    ref={button}
                     type="button"
                     className={`${CONTROL} pp-contents-button`}
                     aria-expanded={open}
@@ -161,7 +176,9 @@ export function PaperShell({
                   />
                 </div>
               </div>
-              <h1 className="pp-name">{name}</h1>
+              <h1 className="pp-name">
+                <bdi>{name}</bdi>
+              </h1>
               <div className="pp-rule-thick" aria-hidden>
                 <span className="rail-nodes" />
               </div>
@@ -180,7 +197,7 @@ export function PaperShell({
                 {titled.length ? contents(strings.onThisSite) : null}
                 <div className="pp-colophon-row">
                   <p className="pp-label">
-                    © {new Date().getFullYear()} {name}
+                    © {new Date().getFullYear()} <bdi>{name}</bdi>
                   </p>
                   <ul className="pp-colophon-links">
                     {socials.map((sc) => (

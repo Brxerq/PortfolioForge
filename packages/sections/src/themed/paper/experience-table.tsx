@@ -21,10 +21,10 @@ export function CvTable({ id, entries, t }: { id: string; entries: Entry[]; t: S
           <h3 className="pp-caps pp-company">
             {item.href ? (
               <a href={item.href} target="_blank" rel="noopener noreferrer" className="pp-plain">
-                {item.company}
+                <bdi>{item.company}</bdi>
               </a>
             ) : (
-              item.company
+              <bdi>{item.company}</bdi>
             )}
           </h3>
           {item.positions.map((position, i) => (
@@ -34,13 +34,21 @@ export function CvTable({ id, entries, t }: { id: string; entries: Entry[]; t: S
                 <Dates start={position.start} end={position.end} present={t.present} />
               </p>
               <div className="pp-position">
-                <h4 className="pp-role">{position.title}</h4>
-                {position.where ? <p className="pp-note">{position.where}</p> : null}
-                {position.description ? <p>{position.description}</p> : null}
+                <h4 className="pp-role">
+                  <bdi>{position.title}</bdi>
+                </h4>
+                {position.where ? (
+                  <p className="pp-note">
+                    <bdi>{position.where}</bdi>
+                  </p>
+                ) : null}
+                {position.description ? <p dir="auto">{position.description}</p> : null}
                 {position.highlights.length ? (
                   <ul className="pp-list">
                     {position.highlights.map((h) => (
-                      <li key={h}>{h}</li>
+                      <li key={h} dir="auto">
+                        {h}
+                      </li>
                     ))}
                   </ul>
                 ) : null}
