@@ -10,11 +10,11 @@ export default function PaperClients({ content, ctx }: VariantProps<ClientsConte
     <PaperPanel>
       <PaperHeading ctx={ctx} kind="clients" opener="running" />
       {places.length ? (
-        <p className="p2-runon" dir="auto">
+        <p className="p2-runon">
           {places.map((p, i) => (
             <Fragment key={i}>
               {i ? ' ' : null}
-              <span data-pf-item={i} className="p2-place">
+              <bdi data-pf-item={i} className="p2-place">
                 <strong className="p2-place-name">
                   <bdi>{p.name}</bdi>
                 </strong>
@@ -24,7 +24,7 @@ export default function PaperClients({ content, ctx }: VariantProps<ClientsConte
                     <bdi>{p.description}</bdi>
                   </>
                 ) : null}
-              </span>
+              </bdi>
             </Fragment>
           ))}
         </p>
