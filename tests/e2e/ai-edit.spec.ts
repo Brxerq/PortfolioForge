@@ -178,6 +178,8 @@ for (const colorScheme of ['light', 'dark'] as const)
     page,
     isMobile
   }) => {
+    // Near the 30 s default alone (axe on a full builder); under load it went past it. Behaviour is unchanged.
+    test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme });
     await open(page);
     await ENTRIES.design!(page, isMobile);

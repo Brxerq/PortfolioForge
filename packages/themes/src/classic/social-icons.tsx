@@ -43,6 +43,7 @@ import {
 } from 'react-icons/fa6';
 import { FiMail } from 'react-icons/fi';
 import type { SocialKind } from '@portfolioforge/schema';
+import type { ShellStrings } from '../shell-strings';
 
 /** Hugging Face has no icon in react-icons 4, so this is its smiling face, drawn small. */
 function HuggingFaceIcon() {
@@ -113,3 +114,7 @@ const SOCIALS: Record<SocialKind, [title: string, icon: ReactNode]> = {
 
 export const socialTitle = (kind: SocialKind) => SOCIALS[kind][0];
 export const socialIcon = (kind: SocialKind) => SOCIALS[kind][1];
+
+/** A social link's name in the site's language; brand names stay as they are. */
+export const socialLabel = (s: ShellStrings, kind: SocialKind) =>
+  (s.socials as Record<string, string>)[kind] ?? socialTitle(kind);

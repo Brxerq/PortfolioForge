@@ -131,6 +131,8 @@ test('Undo steps back from Terminal through the palette and the mode to Classic'
 });
 
 test('a part picked in the preview shows in the top bar with Edit and Design', async ({ page, isMobile }) => {
+  // Passes alone; under load the preview's first click and Escape went past the 30 s default. Behaviour is unchanged.
+  test.setTimeout(60_000);
   await open(page);
   await showPane(page, isMobile, 'Preview');
   await preview(page).locator('#main .pf-btn').first().click();
@@ -687,6 +689,11 @@ test('motion "none" shows the pixel avatar at once, with no intro', async ({ pag
   await expect(preview(page).locator('section[data-kind="hero"] canvas.opacity-0').first()).toBeAttached({
     timeout: 800
   });
+  // A block waiting below the fold (use-reveal's data-wait) shows at once too, before any scroll.
+  const waiting = preview(page).locator('[data-wait]');
+  await expect(waiting.first()).toBeAttached();
+  const hidden = await waiting.evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length);
+  expect(hidden).toBe(0);
 });
 
 test('social links show their real names, not raw values', async ({ page, isMobile }) => {

@@ -1,5 +1,5 @@
 import { THEME_OPTION_DEFAULTS, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
-import type { Theme } from '@portfolioforge/themes';
+import { themes, type Theme } from '@portfolioforge/themes';
 import { messagesNow } from './i18n';
 
 type Look = PortfolioConfig['look'];
@@ -149,18 +149,24 @@ export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
 /**
  * Picks another theme. Its defaults apply; a palette or font it does not have falls back to its first.
  * Sections, profile, pictures and part choices are kept. The new theme leaves the list visitors can switch to.
+ * The new theme's part defaults (look.style) fill only the parts the person has not picked; a part still at the
+ * old theme's default is not their pick, so it does not follow them to the next theme.
  */
 export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
-  const { visitorThemes, ...look } = c.look;
+  const { visitorThemes, style: had, ...look } = c.look;
   const { palette, fonts } = look;
   const keepPalette =
     typeof palette === 'string' ? theme.palettes.some((p) => p.id === palette) : Boolean(theme.customPalette);
   const others = visitorThemes?.filter((id) => id !== theme.id);
+  const oldDefaults: Record<string, unknown> = themes[c.look.theme]?.defaults.look.style ?? {};
+  const own = Object.fromEntries(Object.entries(had ?? {}).filter(([part, v]) => oldDefaults[part] !== v));
+  const style = { ...theme.defaults.look.style, ...own };
   return {
     ...c,
     look: {
       ...look,
       ...theme.defaults.look,
+      ...(Object.keys(style).length ? { style } : {}),
       theme: theme.id,
       palette: keepPalette ? palette : theme.palettes[0].id,
       fonts: theme.fonts.some((f) => f.id === fonts) ? fonts : theme.fonts[0].id,
