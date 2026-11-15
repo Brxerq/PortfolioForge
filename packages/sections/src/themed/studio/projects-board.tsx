@@ -1,0 +1,158 @@
+'use client';
+import { useRef, useState, type ReactNode } from 'react';
+import { ArrowUpRightIcon, XIcon } from 'lucide-react';
+import { Lightbox, ShowMore, Tag, type LightboxOpen } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
+import { fill } from '../../fill';
+import type { ProjectItemData } from '../../projects/schema';
+import { Board, HeadTile, type Size } from './kit';
+
+/** As many main projects as the kind's own variant shows before "Show more". */
+const MAX = 5;
+/** Tile sizes in turn, so the bento never lines up. */
+const SIZES: Size[] = ['l', 'm', 'm', 't', 'w', 's'];
+type Shot = { thumb: ReactNode; full: ReactNode };
+type Entry = { project: ProjectItemData; index: number; tone: number; cover: ReactNode; gallery: Shot[] };
+
+export function ProjectBoard({
+  ctx,
+  entries,
+  t,
+  close
+}: {
+  ctx: { headingId: string; title: string };
+  entries: Entry[];
+  t: SectionStrings;
+  close: string;
+}) {
+  const [more, setMore] = useState(false);
+  const main = entries.filter((e) => !e.project.client);
+  const forClients = entries.filter((e) => e.project.client);
+  const tiles = (group: Entry[]) =>
+    group.map((e, i) => (
+      // A tile with no cover has only a few lines: a small tile, not a tall empty one.
+      <ProjectTile key={e.project.id} entry={e} size={e.cover ? SIZES[i % SIZES.length]! : 's'} t={t} close={close} />
+    ));
+  return (
+    <Board>
+      <HeadTile ctx={ctx}>
+        <span className="st-count">{entries.length}</span>
+      </HeadTile>
+      {tiles(more ? main : main.slice(0, MAX))}
+      {main.length > MAX ? (
+        <div className="st-wide">
+          <ShowMore open={more} onToggle={() => setMore(!more)} />
+        </div>
+      ) : null}
+      {forClients.length ? (
+        // A board of its own, so the dense grid never pulls these up between the main projects.
+        <div className="st-wide">
+          <h3 className="st-label">{t.forClients}</h3>
+          <div className="st-board">{tiles(forClients)}</div>
+        </div>
+      ) : null}
+    </Board>
+  );
+}
+
+/** A tile with its number, title, role and skills; the title opens the whole project in a dialog. */
+function ProjectTile({
+  entry: { project, index, tone, cover, gallery },
+  size,
+  t,
+  close
+}: {
+  entry: Entry;
+  size: Size;
+  t: SectionStrings;
+  close: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const label = `${project.id}-text`;
+  return (
+    <article data-pf-item={index} data-tile={size} data-tone={tone} className="st-project">
+      <span className="st-num" aria-hidden>
+        {String(index + 1).padStart(2, '0')}
+      </span>
+      <h3 className="st-title">
+        <button
+          type="button"
+          className="st-cover-link text-start"
+          aria-haspopup="dialog"
+          onClick={() => dialog.current?.showModal()}
+        >
+          {project.title}
+        </button>
+      </h3>
+      {project.role ? <p className="st-small">{project.role}</p> : null}
+      {project.skills.length ? (
+        <ul className="st-stickers">
+          {project.skills.slice(0, 4).map((s) => (
+            <li key={s}>
+              <Tag>{s}</Tag>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {cover ? <div className="st-cover">{cover}</div> : null}
+
+      {/* Always in the page, so the description is in the server-rendered HTML; it opens as a modal. */}
+      <dialog ref={dialog} className="st-dialog st-paper" aria-labelledby={label}>
+        <button type="button" className="st-dialog-close" aria-label={close} onClick={() => dialog.current?.close()}>
+          <XIcon aria-hidden className="size-5" />
+        </button>
+        <h3 id={label} className="st-title">
+          {project.title}
+        </h3>
+        {project.role ? <p className="st-small">{project.role}</p> : null}
+        {project.description ? <p>{project.description}</p> : null}
+        {gallery.length ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
+        {project.skills.length ? (
+          <ul className="st-stickers">
+            {project.skills.map((s) => (
+              <li key={s}>
+                <Tag>{s}</Tag>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {project.link ? (
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pf-btn st-cta"
+            aria-label={fill(t.openProject, { title: project.title })}
+          >
+            {t.openSite}
+            <ArrowUpRightIcon aria-hidden className="st-flip-x size-5" />
+          </a>
+        ) : null}
+      </dialog>
+    </article>
+  );
+}
+
+/** Small pictures; a click opens one large in the shared lightbox. */
+function Gallery({ title, shots, t }: { title: string; shots: Shot[]; t: SectionStrings }) {
+  const [open, setOpen] = useState<LightboxOpen | null>(null);
+  return (
+    <div>
+      <ul className="st-shots">
+        {shots.map((shot, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              aria-label={fill(t.openShot, { n: i + 1, count: shots.length, title })}
+              aria-haspopup="dialog"
+              onClick={(event) => setOpen({ index: i, from: event.currentTarget })}
+            >
+              {shot.thumb}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Lightbox label={fill(t.picturesOf, { title })} shots={shots} open={open} onClose={() => setOpen(null)} />
+    </div>
+  );
+}
