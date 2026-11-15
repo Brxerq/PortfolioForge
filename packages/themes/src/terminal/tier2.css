@@ -109,7 +109,9 @@ html[data-theme='terminal'] .term2-heat-grid {
   line-height: 1.15;
   font-family: inherit;
 }
+/* A label spans its weeks (four, or eight when every other month is shown) and is cut there, so it never runs into the next. */
 html[data-theme='terminal'] .term2-heat-month {
+  overflow: hidden;
   white-space: nowrap;
   color: var(--muted-foreground);
 }
@@ -138,7 +140,8 @@ html[data-theme='terminal'] .term2-quote {
   padding-inline-start: 2ch;
 }
 html[data-theme='terminal'] .term2-quote::before {
-  content: '>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A' / '';
+  content: '>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A' /
+    '';
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;

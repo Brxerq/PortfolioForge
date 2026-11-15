@@ -29,6 +29,13 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
   const offset = day(first.date).getUTCDay();
   const total = days.reduce((sum, d) => sum + d.count, 0);
   const label = ctx.title ?? ctx.strings.sections.activity ?? '';
+  // A label where a month starts; the first, part month only with three weeks or more before the next one.
+  const starts = days.filter((d, i) => d.date.slice(8) === '01' || (i === 0 && Number(d.date.slice(8)) <= 10));
+  // A month is about four columns of 1ch. Names longer than three Latin letters (Arabic, Urdu, Chinese, `janv.`) get
+  // every other month and eight columns, so no two labels touch.
+  const wide = starts.some((d) => /^[A-Za-zÀ-ɏ]{1,3}$/.test(month.format(day(d.date))) === false);
+  const shown = new Set(starts.filter((_, i) => !wide || i % 2 === 0).map((d) => d.date));
+  const span = wide ? 8 : 4;
   return (
     <Output ctx={ctx} command="git log --since=1.year --heatmap" quiet>
       <figure className="term2-heat">
@@ -37,12 +44,13 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
           {days.map((d, i) => {
             const at = i + offset;
             const week = Math.floor(at / 7) + 1;
-            // A label where a month starts; the first, part month only when it has room before the next one.
-            const starts = d.date.slice(8) === '01' || (i === 0 && Number(d.date.slice(8)) < 18);
             return (
               <Fragment key={d.date}>
-                {starts ? (
-                  <span className="term2-heat-month" style={{ gridColumn: week, gridRow: 1 }}>
+                {shown.has(d.date) ? (
+                  <span
+                    className="term2-heat-month"
+                    style={{ gridColumn: `${week} / span ${Math.min(span, 54 - week)}`, gridRow: 1 }}
+                  >
                     {month.format(day(d.date))}
                   </span>
                 ) : null}

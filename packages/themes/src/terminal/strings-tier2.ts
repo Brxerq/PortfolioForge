@@ -23,7 +23,8 @@ const en = {
   t2HeaderTags: 'x-tags:',
   t2KindApp: 'app',
   t2KindModel: 'model',
-  t2Map: 'Dotted world map. An @ marks each of my {count} client places and {home}, my home.'
+  t2Map: 'Dotted world map. An @ marks each of my {count} client places and {home}, my home.',
+  t2CarouselKeys: 'The left and right arrow keys turn the pictures.'
 };
 
 export const tier2: ThemeWords<typeof en> = {
@@ -46,7 +47,8 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderTags: 'ٹیگ:',
     t2KindApp: 'ایپ',
     t2KindModel: 'ماڈل',
-    t2Map: 'نقطوں والا عالمی نقشہ۔ @ میرے {count} کلائنٹ مقامات اور میرے گھر {home} کو دکھاتا ہے۔'
+    t2Map: 'نقطوں والا عالمی نقشہ۔ @ میرے {count} کلائنٹ مقامات اور میرے گھر {home} کو دکھاتا ہے۔',
+    t2CarouselKeys: 'بائیں اور دائیں تیر کی کلیدیں تصویریں بدلتی ہیں۔'
   },
   ar: {
     t2From: 'من:',
@@ -66,7 +68,8 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderTags: 'وسوم:',
     t2KindApp: 'تطبيق',
     t2KindModel: 'نموذج',
-    t2Map: 'خريطة عالم منقّطة. تشير @ إلى كل مكان من أماكن عملائي الـ {count} وإلى {home}، موطني.'
+    t2Map: 'خريطة عالم منقّطة. تشير @ إلى كل مكان من أماكن عملائي الـ {count} وإلى {home}، موطني.',
+    t2CarouselKeys: 'مفتاحا السهم الأيسر والأيمن يقلّبان الصور.'
   },
   es: {
     t2From: 'De:',
@@ -86,7 +89,8 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderTags: 'etiquetas:',
     t2KindApp: 'app',
     t2KindModel: 'modelo',
-    t2Map: 'Mapa del mundo de puntos. Una @ marca cada uno de mis {count} lugares de clientes y {home}, mi casa.'
+    t2Map: 'Mapa del mundo de puntos. Una @ marca cada uno de mis {count} lugares de clientes y {home}, mi casa.',
+    t2CarouselKeys: 'Las flechas izquierda y derecha pasan las imágenes.'
   },
   fr: {
     t2From: 'De :',
@@ -106,7 +110,8 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderTags: 'tags :',
     t2KindApp: 'appli',
     t2KindModel: 'modèle',
-    t2Map: 'Carte du monde en points. Un @ marque chacun de mes {count} lieux de clients et {home}, chez moi.'
+    t2Map: 'Carte du monde en points. Un @ marque chacun de mes {count} lieux de clients et {home}, chez moi.',
+    t2CarouselKeys: 'Les flèches gauche et droite font défiler les images.'
   },
   de: {
     t2From: 'Von:',
@@ -126,7 +131,8 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderTags: 'Tags:',
     t2KindApp: 'App',
     t2KindModel: 'Modell',
-    t2Map: 'Gepunktete Weltkarte. Ein @ markiert jeden meiner {count} Kundenorte und {home}, mein Zuhause.'
+    t2Map: 'Gepunktete Weltkarte. Ein @ markiert jeden meiner {count} Kundenorte und {home}, mein Zuhause.',
+    t2CarouselKeys: 'Die Pfeiltasten links und rechts blättern durch die Bilder.'
   },
   'zh-Hans': {
     t2From: '来自：',
@@ -146,7 +152,8 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderTags: '标签：',
     t2KindApp: '应用',
     t2KindModel: '模型',
-    t2Map: '点状世界地图。@ 标出我的 {count} 个客户所在地，以及我的家 {home}。'
+    t2Map: '点状世界地图。@ 标出我的 {count} 个客户所在地，以及我的家 {home}。',
+    t2CarouselKeys: '左右方向键可切换图片。'
   },
   'zh-Hant': {
     t2From: '來自：',
@@ -166,6 +173,7 @@ export const tier2: ThemeWords<typeof en> = {
     t2HeaderTags: '標籤：',
     t2KindApp: '應用',
     t2KindModel: '模型',
-    t2Map: '點狀世界地圖。@ 標出我的 {count} 個客戶所在地，以及我的家 {home}。'
+    t2Map: '點狀世界地圖。@ 標出我的 {count} 個客戶所在地，以及我的家 {home}。',
+    t2CarouselKeys: '左右方向鍵可切換圖片。'
   }
 };

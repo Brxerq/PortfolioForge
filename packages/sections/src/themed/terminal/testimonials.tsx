@@ -11,22 +11,28 @@ export default function TerminalTestimonials({ content, ctx }: VariantProps<Test
           <li key={index} data-pf-item={index} className="term-block">
             <figure>
               <figcaption className="term-dim">
-                <Key>{wordsOf(ctx).t2From}</Key> {item.name}
-                {item.company ? (
-                  <>
-                    {' '}
-                    <span aria-hidden>&lt;</span>
-                    {item.company}
-                    <span aria-hidden>&gt;</span>
-                  </>
-                ) : null}
+                <Key>{wordsOf(ctx).t2From}</Key>{' '}
+                {/* One isolated run, brackets included, so a latin name keeps its shape on a right-to-left page. */}
+                <bdi>
+                  {item.name}
+                  {item.company ? (
+                    <>
+                      {' '}
+                      <span aria-hidden>&lt;</span>
+                      {item.company}
+                      <span aria-hidden>&gt;</span>
+                    </>
+                  ) : null}
+                </bdi>
               </figcaption>
               <blockquote className="term2-quote">
                 {item.quote
                   .split(/\n+/)
                   .filter((line) => line.trim())
                   .map((line, i) => (
-                    <p key={i}>{line}</p>
+                    <p key={i}>
+                      <bdi>{line}</bdi>
+                    </p>
                   ))}
               </blockquote>
             </figure>

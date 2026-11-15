@@ -19,7 +19,7 @@ export default function TerminalWriting({ content, ctx }: VariantProps<WritingCo
             <div className="min-w-0">
               <h3 className="term2-name">
                 <a href={post.link} {...external(post.link)}>
-                  {post.title}
+                  <bdi>{post.title}</bdi>
                   {post.link.startsWith('https://') ? (
                     <span className="sr-only">{ctx.strings.section.newTab}</span>
                   ) : null}

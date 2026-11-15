@@ -5,7 +5,7 @@ import { external, Key, Output, wordsOf } from './tier2-kit';
 
 /** "owner/name" from a repository link. A link that is not a web address shows as it is. */
 const repoPath = (href: string) => (URL.canParse(href) ? new URL(href).pathname.replace(/^\/|\/$/g, '') : '') || href;
-/** The same language always gets the same of the five heat colours. */
+/** The same language always gets the same of four colours. */
 const hue = (language: string) => [...language.toLowerCase()].reduce((n, c) => n + c.charCodeAt(0), 0) % 4;
 
 /** `gh repo list --source`: a table, one repository per row: name, language with a coloured dot, description. */
@@ -41,7 +41,7 @@ export default function TerminalOpenSource({ content, ctx }: VariantProps<OpenSo
                 {repo.language}
               </span>
               <p className="term-dim">
-                {repo.description}
+                <bdi>{repo.description}</bdi>
                 {repo.page ? (
                   <>
                     {' '}

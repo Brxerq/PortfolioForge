@@ -48,14 +48,18 @@ export function ShowcaseResponses({
             <dl className="term2-headers">
               <dt>{w.t2HeaderName}</dt>
               <dd>
-                <h3 className="term2-name">{item.name}</h3>
+                <h3 className="term2-name">
+                  <bdi>{item.name}</bdi>
+                </h3>
               </dd>
               <dt>{w.t2HeaderKind}</dt>
               <dd>{item.kind === 'model' ? w.t2KindModel : w.t2KindApp}</dd>
               {item.meta ? (
                 <>
                   <dt>{w.t2HeaderMeta}</dt>
-                  <dd>{item.meta}</dd>
+                  <dd>
+                    <bdi>{item.meta}</bdi>
+                  </dd>
                 </>
               ) : null}
               {item.tags.length ? (

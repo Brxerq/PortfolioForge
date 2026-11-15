@@ -10,7 +10,10 @@ export default function TerminalClients({ content, ctx }: VariantProps<ClientsCo
       <ClientsHops
         {...content}
         t={ctx.strings.section}
-        label={fill(wordsOf(ctx).t2Map, { count: content.places.length, home: content.home.label })}
+        label={fill(wordsOf(ctx).t2Map, {
+          count: new Intl.NumberFormat(ctx.language).format(content.places.length),
+          home: content.home.label
+        })}
       />
     </Output>
   );

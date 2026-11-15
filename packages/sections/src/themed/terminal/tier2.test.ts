@@ -89,7 +89,7 @@ describe('Terminal Tier 2 layouts', () => {
     // The command stays left to right; the output follows the page.
     expect(section).toMatch(/<bdi dir="ltr" class="term-cmd"[^>]*><b>\$<\/b>/);
     // The heading is the kind's name in the page's language (the page's <html dir> comes from the app's root).
-    expect(section).toMatch(/id="x-title"[^]*[؀-ۿ]/);
+    expect(section).toMatch(/<h2[^>]*id="x-title"[^>]*>(?:(?!<\/h2>)[^])*[؀-ۿ](?:(?!<\/h2>)[^])*<\/h2>/);
     // Labels and month names come in the page's language; only commands stay as typed.
     const visible = section.replace(/<bdi dir="ltr" class="term-cmd"[^]*?<\/bdi>/g, '');
     for (const label of [
@@ -118,8 +118,14 @@ describe('Terminal Tier 2 layouts', () => {
       html.indexOf('</figure>', html.indexOf('class="term2-map"'))
     );
     expect(map).toContain('·');
-    // Lahore (home) and Berlin each get their own @.
+    // Lahore (home) and Berlin each get their own @, at row (90 - lat) / 10 and column (lon + 180) / 5.
     expect(map.match(/class="term2-at"/g)).toHaveLength(2);
+    const rows = [...map.matchAll(/<div>((?:(?!<\/?div)[^])*)<\/div>/g)].map((m) =>
+      m[1]!.replace(/<span[^>]*>@<\/span>/g, '@').replace(/<!-- -->/g, '')
+    );
+    expect(rows).toHaveLength(18);
+    expect(rows[5]![50]).toBe('@');
+    expect(rows[3]![38]).toBe('@');
   });
 
   it('uses logical properties only in tier2.css', () => {

@@ -14,7 +14,7 @@ export default function TerminalCertificates({ content, ctx }: VariantProps<Cert
           <li key={index} data-pf-item={index} className="term-block term2-key-block">
             <Key hidden>{w.t2Issuer}</Key>
             <p>
-              {cert.issuer}
+              <bdi>{cert.issuer}</bdi>
               {cert.date ? (
                 <>
                   {'  '}
@@ -26,7 +26,7 @@ export default function TerminalCertificates({ content, ctx }: VariantProps<Cert
             </p>
             <Key hidden>{w.t2Holder}</Key>
             <h3 className="term2-name">
-              {cert.name}
+              <bdi>{cert.name}</bdi>
               {cert.link ? (
                 <>
                   {' '}

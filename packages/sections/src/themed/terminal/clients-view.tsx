@@ -22,10 +22,13 @@ function land(): boolean[][] {
 
 /**
  * `traceroute clients`: a flat dotted map (land `·`, home and each place `@`), then one hop per line from home.
- * Picking a hop lights its `@` and shows its description.
+ * Picking a hop lights its `@` and shows its description under the map (the spec puts it on the hop line; one line
+ * under the map keeps the hops short at phone width).
  */
 export function ClientsHops({ home, places, t, label }: ClientsContent & { t: SectionStrings; label: string }) {
-  const [active, setActive] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const active = hover ?? pinned;
   const chosen = active === null ? null : places[active];
   const cell = (lat: number, lon: number) => `${row(lat)},${col(lon)}`;
   const picked = chosen ? cell(chosen.lat, chosen.lon) : null;
@@ -75,21 +78,19 @@ export function ClientsHops({ home, places, t, label }: ClientsContent & { t: Se
         </p>
         <ol className="term2-list-tight" aria-label={t.clientPlaces}>
           {places.map((place, i) => (
-            <li key={place.name} data-pf-item={i}>
+            <li key={i} data-pf-item={i}>
               <button
                 type="button"
-                aria-pressed={active === i}
+                aria-pressed={pinned === i}
                 className="term2-row term2-hop"
+                // A mouse over a hop previews it; a click, a tap or a key pins it (again: unpins).
                 onPointerEnter={(e) => {
-                  if (e.pointerType === 'mouse') setActive(i);
+                  if (e.pointerType === 'mouse') setHover(i);
                 }}
                 onPointerLeave={(e) => {
-                  if (e.pointerType === 'mouse') setActive(null);
+                  if (e.pointerType === 'mouse') setHover(null);
                 }}
-                // a mouse already chose this row on hover, so its click keeps it; a tap or a key toggles it
-                onClick={(e) =>
-                  setActive(active === i && (e.nativeEvent as PointerEvent).pointerType !== 'mouse' ? null : i)
-                }
+                onClick={() => setPinned(pinned === i ? null : i)}
               >
                 <bdi dir="ltr" className="term2-num" aria-hidden>
                   {i + 1}

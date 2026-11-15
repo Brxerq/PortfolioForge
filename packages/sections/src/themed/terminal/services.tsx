@@ -14,7 +14,7 @@ export default function TerminalServices({ content, ctx }: VariantProps<Services
           <Key>{w.t2Name}</Key>
         </p>
         <p className="term2-man-body">
-          <bdi dir="ltr">services</bdi> — {title}
+          <bdi dir="ltr">services</bdi> — <bdi>{title}</bdi>
         </p>
       </div>
       <div className="term2-list-tight">

@@ -1,5 +1,5 @@
 'use client';
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { GalleryContent } from '../../gallery/schema';
@@ -19,7 +19,8 @@ export function GalleryListing({
   t,
   previous,
   next,
-  dir
+  dir,
+  keys
 }: {
   title: string;
   layout: GalleryContent['layout'];
@@ -28,7 +29,10 @@ export function GalleryListing({
   previous: string;
   next: string;
   dir: 'ltr' | 'rtl';
+  /** How the arrow keys turn the carousel, for a screen reader. */
+  keys: string;
 }) {
+  const hintId = useId();
   const [open, setOpen] = useState<LightboxOpen | null>(null);
   const [at, setAt] = useState(0);
   const carousel = layout === 'carousel';
@@ -36,23 +40,7 @@ export function GalleryListing({
 
   return (
     <>
-      <ul
-        className="term2-gallery"
-        data-layout={layout}
-        // A carousel is one stop for the keyboard: the arrow keys turn it (mirrored right to left), focus stays here.
-        {...(carousel && entries.length > 1
-          ? {
-              tabIndex: 0,
-              'aria-label': title,
-              onKeyDown: (e: KeyboardEvent) => {
-                const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-                if (!by) return;
-                e.preventDefault();
-                move(dir === 'rtl' ? -by : by);
-              }
-            }
-          : {})}
-      >
+      <ul className="term2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
           // A carousel keeps every picture in the list (each is an item to edit) and shows the current one.
           <li key={index} data-pf-item={index} hidden={carousel && index !== at}>
@@ -77,14 +65,32 @@ export function GalleryListing({
         ))}
       </ul>
       {carousel && entries.length > 1 ? (
-        <p className="term2-pager">
-          <button type="button" className="pf-btn" aria-label={previous} onClick={() => move(-1)}>
+        // On the pager's buttons the arrow keys turn it too (mirrored right to left); the focus stays on the button.
+        <p
+          className="term2-pager"
+          onKeyDown={(e: KeyboardEvent) => {
+            const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+            if (!by) return;
+            e.preventDefault();
+            move(dir === 'rtl' ? -by : by);
+          }}
+        >
+          <span id={hintId} className="sr-only">
+            {keys}
+          </span>
+          <button
+            type="button"
+            className="pf-btn"
+            aria-label={previous}
+            aria-describedby={hintId}
+            onClick={() => move(-1)}
+          >
             <span className="term2-arrow">&lt;</span>
           </button>
           <bdi dir="ltr" aria-live="polite">
             {at + 1}/{entries.length}
           </bdi>
-          <button type="button" className="pf-btn" aria-label={next} onClick={() => move(1)}>
+          <button type="button" className="pf-btn" aria-label={next} aria-describedby={hintId} onClick={() => move(1)}>
             <span className="term2-arrow">&gt;</span>
           </button>
         </p>
