@@ -1555,13 +1555,14 @@ html[data-theme='forge'] [data-forge] [data-fg='activity'] {
   --heat-1: color-mix(in oklab, var(--muted-foreground) 12%, var(--muted));
   --heat-2: color-mix(in oklab, var(--muted-foreground) 28%, var(--muted));
   --heat-3: color-mix(in oklab, var(--muted-foreground) 45%, var(--muted));
-  --heat-4: color-mix(in oklab, var(--muted-foreground) 64%, var(--muted));
+  /* The top level is the one hot step: amber between the accent and its next darker step. */
+  --heat-4: color-mix(in oklab, var(--colors-accent-500) 40%, var(--colors-accent-600));
 }
 html[data-theme='forge']:not(.dark) [data-forge] [data-fg='activity'] {
   --heat-1: color-mix(in oklab, var(--muted-foreground) 16%, var(--muted));
   --heat-2: color-mix(in oklab, var(--muted-foreground) 32%, var(--muted));
   --heat-3: color-mix(in oklab, var(--muted-foreground) 52%, var(--muted));
-  --heat-4: color-mix(in oklab, var(--muted-foreground) 74%, var(--muted));
+  --heat-4: color-mix(in oklab, var(--colors-accent-500) 40%, var(--colors-accent-600));
 }
 html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph rect {
   rx: 2px;
@@ -2049,4 +2050,20 @@ html[data-theme='forge'] [data-forge] [data-fg='writing'] .fg-cover {
   html[data-theme='forge'][dir='rtl'] .forge-stop:has(input:checked) .forge-knob::before {
     background: linear-gradient(to left, var(--foreground), transparent);
   }
+}
+
+/* Round 7: right-to-left, wrapped fact lines start at the right edge; the legend reads left to right like the months. */
+html[data-theme='forge'][dir='rtl'] .forge-facts span[dir] {
+  text-align: -webkit-match-parent;
+}
+html[data-theme='forge'][dir='rtl']
+  [data-forge]
+  [data-fg='activity']
+  .fg-graph
+  figure
+  > div
+  > div:last-child
+  > div:last-child {
+  direction: ltr;
+  margin-inline: 0 auto;
 }
