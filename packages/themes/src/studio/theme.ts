@@ -1,60 +1,58 @@
-import { StripeSeparator } from '../classic/separator';
-import { ClassicShell } from '../classic/shell';
+import { paletteCss } from '../classic/palettes';
+import { contractTokens, customClassicPalette } from '../classic/theme';
 import type { Theme } from '../types';
+import { customTiles, STUDIO_PALETTES, STUDIO_TILES, tileCss } from './palettes';
+import { StudioDivider, StudioShell } from './shell';
 
-// The Studio theme. It starts with Classic's colours, page shell and divider, so its page draws at once.
-// Then give it its own palettes, font pairs, `css` and `Shell` (see types.ts and terminal/ for an example).
+const long = (hex: string) =>
+  (hex.length === 4 ? '#' + [...hex.slice(1)].map((c) => c + c).join('') : hex).toLowerCase();
+
+/** A bold bento board: solid colour tiles, thick outlines, hard shadows, poster type, stickers and a marquee. */
 export const studio: Theme = {
   id: 'studio',
   label: 'Studio',
-  palettes: [
-    {
-      id: 'default',
-      label: 'Default',
-      light: {
-        bg: '#fcfcfe',
-        surface: '#ffffff',
-        'surface-2': '#f0f3fa',
-        fg: '#0f1428',
-        'fg-muted': '#586178',
-        border: '#dde2ee',
-        accent: '#2e5ce6',
-        'accent-fg': '#ffffff',
-        link: '#2147c2',
-        focus: '#2e5ce6',
-        danger: '#c4302b',
-        success: '#1f7a4a',
-        hatch: 'color-mix(in oklab, #2e5ce6 13%, transparent)',
-        'heat-0': '#eef1f8',
-        'heat-1': '#c9d8ff',
-        'heat-2': '#93aefc',
-        'heat-3': '#456fea',
-        'heat-4': '#1b3896'
-      },
-      dark: {
-        bg: '#070a14',
-        surface: '#0f1424',
-        'surface-2': '#151b2c',
-        fg: '#eef1f8',
-        'fg-muted': '#9aa3b8',
-        border: '#1d2438',
-        accent: '#5b84f7',
-        'accent-fg': '#070a14',
-        link: '#8eabff',
-        focus: '#8eabff',
-        danger: '#ff7a70',
-        success: '#5fd39a',
-        hatch: 'color-mix(in oklab, #5b84f7 14%, transparent)',
-        'heat-0': '#121828',
-        'heat-1': '#17244f',
-        'heat-2': '#2444a8',
-        'heat-3': '#5b84f7',
-        'heat-4': '#c3d4ff'
-      }
-    }
+  palettes: STUDIO_PALETTES.map((p) => ({
+    id: p.id,
+    label: p.name,
+    light: contractTokens(p, 'light'),
+    dark: contractTokens(p, 'dark')
+  })) as Theme['palettes'],
+  // All self-hosted (studio/fonts.ts, classic/fonts.ts). The body is Inter in each.
+  fonts: [
+    { id: 'default', label: 'Bricolage Grotesque' },
+    { id: 'archivo', label: 'Archivo' },
+    { id: 'grotesk', label: 'Space Grotesk' }
   ],
-  fonts: [{ id: 'default', label: 'Inter' }],
-  defaults: { look: {}, decor: {}, chrome: {} },
-  Shell: ClassicShell,
-  Divider: StripeSeparator
+  defaults: {
+    look: {
+      mode: 'light',
+      radius: 'round',
+      density: 'comfortable',
+      width: 'wide',
+      style: {
+        button: 'brutal',
+        buttonHover: 'lift',
+        card: 'shadow',
+        tag: 'pill',
+        entrance: 'zoom',
+        iconHover: 'pop',
+        avatar: 'rounded',
+        avatarRing: 'solid',
+        background: 'flat'
+      }
+    },
+    decor: {},
+    chrome: { footer: 'none', dock: 'none', separator: 'none' }
+  },
+  // Every palette's rules and tiles, so a visitor can switch without a reload.
+  css: STUDIO_PALETTES.map((p) => paletteCss(p) + tileCss(p.id, STUDIO_TILES[p.id]!)).join(''),
+  customPalette: (base, accent) => {
+    const p = customClassicPalette(base, accent);
+    return {
+      palette: { id: 'custom', label: p.name, light: contractTokens(p, 'light'), dark: contractTokens(p, 'dark') },
+      css: paletteCss(p) + tileCss('custom', customTiles(p, long(base), long(accent)))
+    };
+  },
+  Shell: StudioShell,
+  Divider: StudioDivider
 };
