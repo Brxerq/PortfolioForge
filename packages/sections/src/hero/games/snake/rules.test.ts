@@ -1,6 +1,123 @@
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { STEP } from '../canvas';
+import { FEEL, SNAKE } from './config';
+import { start, step, turn, turnBy, type Dir, type Snake } from './rules';
 
-// TODO(games worker A): the rules of the Byte snake. The e2e test presses a few keys and then Pause, after up to 3 seconds.
+/** Runs `seconds`, calling `each` before every step, and says whether the round is still on. */
+const run = (s: Snake, seconds: number, each: (i: number) => void = () => {}) => {
+  let on = true;
+  for (let i = 0; i < seconds / STEP && on; i++) {
+    each(i);
+    on = step(s, STEP, () => 0.5);
+  }
+  return on;
+};
+
+// The e2e test presses a few keys and then Pause, after up to 3 seconds: no round may end before.
 describe('snake', () => {
-  it.todo('a round lasts more than 3 seconds, with every input or none');
+  it('lasts more than 3 seconds with every input or none, also with bugs eaten', () => {
+    const turns: ((s: Snake, i: number) => void)[] = [
+      () => {},
+      (s, i) => turnBy(s, i % 2 ? 1 : -1),
+      (s) => turnBy(s, 1),
+      (s, i) => turn(s, (i % 4) as Dir)
+    ];
+    for (const each of turns)
+      for (const [cols, rows] of [
+        [50, 10],
+        [24, 15],
+        [5, 4]
+      ] as const) {
+        const s = start(cols, rows);
+        // Food everywhere: the snake grows as fast as it can.
+        expect(run(s, 3, (i) => (each(s, i), (s.bug = { ...s.body[0]! }), (s.bug.x = (s.bug.x + 1) % cols)))).toBe(
+          true
+        );
+      }
+  });
+
+  it('starts 4 long, moves one cell at a time and wraps at the edges', () => {
+    const s = start(10, 6);
+    expect(s.body).toHaveLength(FEEL.length);
+    s.bug = { x: 0, y: 0 };
+    const head = { ...s.body[0]! };
+    let moves = 0;
+    while (moves < 10) {
+      step(s, STEP);
+      moves += s.happened.filter((h) => h === 'move').length;
+    }
+    expect(s.body[0]).toEqual({ x: (head.x + 10) % 10, y: head.y });
+    expect(s.body).toHaveLength(FEEL.length);
+  });
+
+  it('eats a bug, grows by one and scores it', () => {
+    const s = start(20, 6);
+    const head = s.body[0]!;
+    s.bug = { x: head.x + 1, y: head.y };
+    run(s, FEEL.every);
+    expect(s.eaten).toBe(1);
+    run(s, FEEL.every);
+    expect(s.body).toHaveLength(FEEL.length + 1);
+    expect(s.bug).not.toEqual({ x: head.x + 1, y: head.y });
+  });
+
+  it('never turns back on itself, even with two keys in one move', () => {
+    const s = start(20, 6);
+    turn(s, 2);
+    expect(s.turns).toEqual([]);
+    turn(s, 3);
+    turn(s, 2);
+    expect(s.turns).toEqual([3, 2]);
+    turnBy(s, 1);
+    expect(s.turns).toEqual([3, 2]);
+  });
+
+  it('ends on a bite after the grace time, not before', () => {
+    // A coil: the head at (5, 1) going right, into (6, 1), which is the body (not the tail end).
+    const coil = (t: number) => {
+      const s = start(20, 6);
+      s.body = [
+        { x: 5, y: 1 },
+        { x: 5, y: 2 },
+        { x: 5, y: 3 },
+        { x: 6, y: 3 },
+        { x: 7, y: 3 },
+        { x: 7, y: 2 },
+        { x: 7, y: 1 },
+        { x: 6, y: 1 },
+        { x: 6, y: 0 }
+      ];
+      s.dir = 0;
+      s.bug = { x: 0, y: 0 };
+      s.wait = STEP / 2;
+      s.t = t;
+      return s;
+    };
+    expect(step(coil(0), STEP)).toBe(true);
+    const late = coil(FEEL.grace);
+    expect(step(late, STEP)).toBe(false);
+    expect(late.bit).toBe(true);
+  });
+
+  it('moving into the cell the tail leaves is not a bite', () => {
+    const s = start(20, 6);
+    s.t = FEEL.grace;
+    s.body = [
+      { x: 5, y: 2 },
+      { x: 5, y: 3 },
+      { x: 6, y: 3 },
+      { x: 6, y: 2 }
+    ];
+    s.dir = 0;
+    s.bug = { x: 0, y: 0 };
+    s.wait = STEP / 2;
+    expect(step(s, STEP)).toBe(true);
+  });
+
+  it('ends when the time is up', () => {
+    const s = start(50, 10);
+    s.t = SNAKE.time - STEP / 2;
+    expect(step(s, STEP)).toBe(false);
+    expect(s.bit).toBe(false);
+  });
 });
