@@ -20,7 +20,7 @@ export default function TerminalCustom({ content, ctx }: VariantProps<CustomCont
         </div>
       ) : null}
       {paragraphs.map((p, i) => (
-        <p key={i} className="term2-text">
+        <p key={i} className="term2-text" dir="auto">
           {rich(p)}
         </p>
       ))}

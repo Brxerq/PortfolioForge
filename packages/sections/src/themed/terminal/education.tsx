@@ -20,14 +20,14 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
           {content.items.map((item, index) => (
             <li key={index} data-pf-item={index}>
               <h3 className="term-folder">
-                {item.school}
+                <bdi>{item.school}</bdi>
                 <span aria-hidden>/</span>
               </h3>
               <ul className="term-tree">
                 {item.degree ? (
                   <li>
                     <span className="sr-only">{t.degree}</span>
-                    {item.degree}
+                    <bdi>{item.degree}</bdi>
                   </li>
                 ) : null}
                 {item.start || item.end ? (
@@ -39,7 +39,12 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
                     </bdi>
                   </li>
                 ) : null}
-                {item.description ? <li className="term-dim">{item.description}</li> : null}
+                {item.description ? (
+                  <li className="term-dim">
+                    {/* A tree line keeps the page's side for its branch; the text inside goes its own way. */}
+                    <bdi>{item.description}</bdi>
+                  </li>
+                ) : null}
                 {item.skills.length ? (
                   <li className="term-tags">
                     {item.skills.map((s) => (
@@ -63,7 +68,9 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
               <ul className="term-tree">
                 {content.certifications.map((cert) => (
                   <li key={cert.title}>
-                    <strong>{cert.title}</strong>
+                    <strong>
+                      <bdi>{cert.title}</bdi>
+                    </strong>
                     <span className="term-dim">
                       {' — '}
                       {cert.by}

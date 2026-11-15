@@ -75,7 +75,11 @@ export function ShowcaseResponses({
                 </>
               ) : null}
             </dl>
-            {item.description ? <p className="term2-body">{item.description}</p> : null}
+            {item.description ? (
+              <p className="term2-body" dir="auto">
+                {item.description}
+              </p>
+            ) : null}
           </li>
         ))}
       </ul>

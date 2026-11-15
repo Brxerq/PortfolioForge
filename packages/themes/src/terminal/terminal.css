@@ -632,9 +632,12 @@ html[data-theme='terminal'] [data-terminal] .term-headline {
   font-weight: 700;
 }
 html[data-theme='terminal'] [data-terminal] .term-headline .term-cursor {
-  height: 1em;
   margin-inline-start: 0.25ch;
   vertical-align: -0.15em;
+}
+/* The headline's block and bar cursors are a line tall; the underline keeps its own thin height. */
+html[data-theme='terminal']:not([data-opt-cursor='underline']) [data-terminal] .term-headline .term-cursor {
+  height: 1em;
 }
 html[data-theme='terminal'] [data-terminal] .term-ctas {
   display: flex;
@@ -982,6 +985,14 @@ html[data-theme='terminal'] [data-terminal] .term-opt {
   gap: 2ch;
   padding-inline-start: 2ch;
 }
+/* A flag keeps its own width in its cell (a pill never stretches), and the rows keep apart. */
+html[data-theme='terminal'] [data-terminal] .term-opt > [data-slot='tag'] {
+  justify-self: start;
+}
+html[data-theme='terminal'] [data-terminal] .term-opts > ul {
+  display: grid;
+  row-gap: 0.25lh;
+}
 html[data-theme='terminal'] [data-terminal] .term-opt > span {
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
@@ -1139,6 +1150,7 @@ html[data-theme='terminal'][data-title='underline'] [data-terminal] .term-cmd::a
   white-space: nowrap;
 }
 html[data-theme='terminal'][data-title='bar'] [data-terminal] .term-cmd {
+  display: block;
   padding-inline: 1ch;
   background: var(--foreground);
   color: var(--background);
@@ -1279,7 +1291,20 @@ html[data-theme='terminal'][data-button='brutal'] [data-terminal] .pf-btn {
   }
 }
 
-/* Entrance: every option is Classic's own (classic.css): a line zooms or comes out of a blur as it plays in. */
+/* Entrance: zoom is Classic's own (classic.css). blur is no blur in a terminal (only transform and opacity move): the
+   line flickers on, a stepped fade. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='terminal'][data-entrance='blur'] [data-classic] [data-seen] {
+    animation-name: term-flicker;
+    animation-duration: 240ms;
+    animation-timing-function: steps(4, end);
+  }
+}
+@keyframes term-flicker {
+  from {
+    opacity: 0;
+  }
+}
 
 /* The background outside the window: wash is the hero's light; inside the window stays flat. */
 html[data-theme='terminal'][data-background='wash'] [data-terminal] {
