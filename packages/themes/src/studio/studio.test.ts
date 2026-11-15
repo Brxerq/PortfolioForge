@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { contrast } from '../contrast';
 import { customClassicPalette } from '../classic/theme';
 import { customTiles, STUDIO_PALETTES, STUDIO_TILES } from './palettes';
-import { studio } from './theme';
+import { fieldCss, studio } from './theme';
 
 const read = (file: string) =>
   readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
@@ -27,12 +27,11 @@ describe('Studio draws every look.style option', () => {
       expect(css.includes(rule) || classicCss.includes(rule)).toBe(true);
     });
   }
-  // These mean something else on the board, so Studio has its own rule for each.
+  // These mean something else on a field, so Studio has its own rule for each.
   it.each([
     ['card', ['glass', 'bordered', 'lines', 'plain']],
     ['title', ['plain', 'underline', 'bar', 'highlight']],
     ['tag', ['solid', 'outline', 'mono', 'plain']],
-    ['nodes', ['dot', 'ring', 'plus', 'none']],
     ['avatarRing', ['solid', 'dashed', 'glow', 'none', 'spin']]
   ] as const)('%s has Studio rules', (part, options) => {
     for (const o of options) expect(css).toContain(`[${attr(part)}='${o}']`);
@@ -52,28 +51,34 @@ describe('Studio draws every look.style option', () => {
       expect(rule(`html[data-theme='studio'][data-avatar='${o}'] ${avatar}`), o).toContain('border-radius:');
   });
 
-  it('draws each avatarRing option on .pf-avatar, over Classic’s ring', () => {
-    // [data-studio] .st-avatar.pf-avatar outranks Classic's html:not([..])[..] :is(.pf-avatar, ..).
+  it('draws each avatarRing option on .pf-avatar, in the field letters, over Classic’s ring', () => {
     const base = rule(`html[data-theme='studio'] ${avatar}`);
-    for (const d of ['border: var(--st-line) solid', 'box-shadow: none', 'filter: none']) expect(base).toContain(d);
+    for (const d of ['box-shadow: none', 'filter: none']) expect(base).toContain(d);
     expect(rule(`html[data-theme='studio'] ${avatar}::after`)).toContain('content: none');
     for (const o of STYLE_OPTIONS.avatarRing)
       expect(rule(`html[data-theme='studio'][data-avatar-ring='${o}'] ${avatar}`), o).not.toBe('');
+    // Never the accent: the ring is the field's own letters, readable on every field.
+    expect(css.match(/data-avatar-ring[^{]*\{[^}]*\}/g)!.join('')).not.toContain('accent');
   });
 });
 
 describe('studio.css motion', () => {
-  it('moves the marquee, the deck and the spin ring only when motion is allowed', () => {
-    for (const name of ['st-marquee ', 'st-spin ', 'st-wobble ', 'rotate(calc(var(--st-tilt']) {
+  it('moves the marquee and the ring only when motion is allowed', () => {
+    for (const name of ['st-marquee ', 'st-spin ']) {
       expect(motionBlocks, name).toContain(name);
       expect(css.split('@media')[0], name).not.toContain(name);
     }
   });
-  it('mirrors the hard shadow for right-to-left pages', () => {
-    expect(css).toMatch(/html\[data-theme='studio'\]\[dir='rtl'\] \{\s*--st-dx: -/);
-    // Slants (deck cards, stickers, the status pill) flip with page.css's --pf-x.
-    for (const slant of ['var(--st-tilt, 0deg) * var(--pf-x', 'var(--st-rot, 0deg) * var(--pf-x', '-6deg * var(--pf-x'])
-      expect(css, slant).toContain(slant);
+  it('stops the marquee only by its button, never on focus or hover', () => {
+    expect(css).toContain('.st-marquee[data-paused] .st-marquee-row');
+    expect(css).not.toMatch(/st-marquee[^{]*:(focus|hover)/);
+  });
+  it('mirrors the marquee and the brutal shadow for right-to-left pages', () => {
+    expect(css).toContain('translateX(calc(-50% * var(--pf-x, 1)))');
+    expect(css).toContain('calc(0.25rem * var(--pf-x, 1)) 0.25rem 0');
+  });
+  it('keeps the display face first for right-to-left and Chinese pages', () => {
+    expect(css).not.toMatch(/:lang\(ar\)[^{]*\{[^}]*--st-display/);
   });
   it('uses palette variables only', () => {
     expect(css.match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);
@@ -94,10 +99,13 @@ describe('Studio palettes', () => {
           for (const fg of [m.foreground, m.mutedForeground, m.link, m.linkHover])
             expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       });
-      it(`${p.id} ${mode}: six tiles, each text AA on its fill`, () => {
+      it(`${p.id} ${mode}: six fields, each text AA on its fill, and a button of the text on the other page colour`, () => {
         const list = STUDIO_TILES[p.id]![mode];
         expect(list).toHaveLength(6);
-        for (const [bg, fg] of list) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        for (const [bg, fg, off] of list) {
+          expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(off, fg), `${off} on ${fg}`).toBeGreaterThanOrEqual(4.5);
+        }
       });
     }
   }
@@ -113,12 +121,29 @@ describe('Studio own colours', () => {
   ];
   it.each(inputs)('%s / %s: every tile is readable in light and dark', (base, accent) => {
     const t = customTiles(customClassicPalette(base, accent), base, accent);
-    for (const [bg, fg] of [...t.light, ...t.dark])
+    for (const [bg, fg, off] of [...t.light, ...t.dark]) {
       expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(off, fg), `${off} on ${fg}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
   it('writes the tiles for data-palette="custom"', () => {
     const { css: rules } = studio.customPalette!('#abc', '#f0f');
     expect(rules).toContain("html[data-palette='custom']{--colors-accent");
     expect(rules).toMatch(/html\[data-palette='custom'\]\.dark\{--studio-tile-1:/);
+  });
+});
+
+describe('the print run', () => {
+  it('gives every other section the next ink, as many inks as themeOptions.studio.tiles says', () => {
+    expect(fieldCss).toContain(
+      ":is([data-opt-tiles='four'], :not([data-opt-tiles])) [data-studio] .pf-section:nth-of-type(8n+1){--st-fill:var(--studio-tile-1)"
+    );
+    expect(fieldCss).toContain(
+      "[data-opt-tiles='three'] [data-studio] .pf-section:nth-of-type(6n+5){--st-fill:var(--studio-tile-3)"
+    );
+    expect(fieldCss).toContain(
+      "[data-opt-tiles='six'] [data-studio] .pf-section:nth-of-type(12n+11){--st-fill:var(--studio-tile-6)"
+    );
+    expect(studio.css).toContain(fieldCss);
   });
 });

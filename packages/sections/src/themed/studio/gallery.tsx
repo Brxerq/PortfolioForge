@@ -13,14 +13,14 @@ function aspect(asset: string, assets: VariantProps<GalleryContent>['ctx']['asse
 }
 
 /**
- * Picture tiles. `grid`: square small tiles. `masonry`: the tile size follows the picture (wide pictures get wide
- * tiles, tall ones tall tiles). `carousel`: one full-width tile with big round buttons. The caption is a sticker.
+ * The pictures. `grid`: squares, three to a row. `masonry`: each picture's place follows its shape (wide pictures take
+ * two columns, tall ones two rows). `carousel`: one picture across the field with two buttons. The caption under it.
  */
 export default function StudioGallery({ content, ctx }: VariantProps<GalleryContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath };
   const title = titleOf(ctx, 'gallery');
   return (
-    <Board ctx={ctx} kind="gallery" count={content.items.length}>
+    <Board ctx={ctx} kind="gallery">
       <GalleryTiles
         title={title}
         layout={content.layout}

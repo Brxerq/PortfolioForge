@@ -1,61 +1,51 @@
+import type { CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { makeActivity } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
-import { Board, Sticker, away, titleOf } from './tier2-board';
+import { Board, away, titleOf } from './tier2-board';
 
 /**
- * One full-width tile of chunky heat cells, a week per column, the source as a sticker in its corner. No total: the
- * graph is drawn from a seed, so a count would be an invented fact.
+ * The year as twelve bars, one a month, each as tall as that month's activity, the month's name under it. No numbers:
+ * the graph is drawn from a seed, so a count would be an invented fact.
  */
 export default function StudioActivity({ content, ctx }: VariantProps<ActivityContent>) {
-  const days = makeActivity(content.seed, content.end);
   const t = ctx.strings.section;
-  // The first column starts on the first day's weekday (Sunday is row 1).
-  const offset = days[0] ? new Date(`${days[0].date}T00:00:00Z`).getUTCDay() : 0;
+  const months = new Map<string, number>();
+  for (const d of makeActivity(content.seed, content.end))
+    months.set(d.date.slice(0, 7), (months.get(d.date.slice(0, 7)) ?? 0) + d.level);
+  // The last 12 months; the first one is only a few days of the year.
+  const bars = [...months].slice(-12);
+  const top = Math.max(1, ...bars.map(([, n]) => n));
+  const name = (month: string) =>
+    new Intl.DateTimeFormat(ctx.language, { month: 'short', timeZone: 'UTC' }).format(
+      new Date(`${month}-01T00:00:00Z`)
+    );
   return (
     <Board ctx={ctx} kind="activity">
-      <figure data-tile="f" className="sb-heat-tile">
-        {/* Left to right also in a right-to-left page: the weeks are a timeline, oldest first, as in Classic. */}
-        <div
-          className="sb-heat-scroll"
-          dir="ltr"
-          tabIndex={0}
-          role="region"
-          aria-label={fill(t.graph, { label: titleOf(ctx, 'activity') })}
-        >
-          <div className="sb-heat" aria-hidden>
-            {days.map((d, i) => (
-              <span
-                key={d.date}
-                data-level={d.level}
-                style={i === 0 && offset ? { gridRowStart: offset + 1 } : undefined}
-              />
-            ))}
-          </div>
-        </div>
-        <figcaption className="sb-heat-foot">
-          {content.source ? (
-            <Sticker className="sb-heat-source">
-              {t.source}{' '}
-              {content.source.href ? (
-                <a href={content.source.href} {...away(content.source.href)}>
-                  <bdi>{content.source.label}</bdi>
-                  {content.source.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
-                </a>
-              ) : (
+      <figure className="st-bars-figure">
+        {/* Oldest first, left to right in every language: the months are a timeline. */}
+        <ol className="st-bars" dir="ltr" role="img" aria-label={fill(t.graph, { label: titleOf(ctx, 'activity') })}>
+          {bars.map(([month, n]) => (
+            <li key={month} style={{ '--st-h': n / top } as CSSProperties}>
+              <span className="st-bar-fill" />
+              <span className="st-bar-name">{name(month)}</span>
+            </li>
+          ))}
+        </ol>
+        {content.source ? (
+          <figcaption className="st-meta">
+            {t.source}{' '}
+            {content.source.href ? (
+              <a href={content.source.href} {...away(content.source.href)}>
                 <bdi>{content.source.label}</bdi>
-              )}
-            </Sticker>
-          ) : null}
-          <span className="sb-heat-legend" aria-hidden>
-            {t.less}
-            {[0, 1, 2, 3, 4].map((l) => (
-              <span key={l} data-level={l} />
-            ))}
-            {t.more}
-          </span>
-        </figcaption>
+                {content.source.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
+              </a>
+            ) : (
+              <bdi>{content.source.label}</bdi>
+            )}
+          </figcaption>
+        ) : null}
       </figure>
     </Board>
   );

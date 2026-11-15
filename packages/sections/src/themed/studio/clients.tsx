@@ -1,19 +1,30 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import type { Words } from '@portfolioforge/themes/words/studio';
 import type { ClientsContent } from '../../clients/schema';
 import { fill } from '../../fill';
-import { ClientsTiles } from './clients-view';
-import { Board, tones } from './tier2-board';
+import { Board } from './tier2-board';
 
-/** A tall map tile beside a block of small numbered place tiles, each its own colour. */
-export default function StudioClients({ content, ctx, tokens }: VariantProps<ClientsContent>) {
-  const t = ctx.strings.section;
-  const tone = tones(tokens);
+/** Where the person is, then each place large with the work done there beside it. */
+export default function StudioClients({ content, ctx }: VariantProps<ClientsContent>) {
   return (
-    <Board ctx={ctx} kind="clients" className="sb-clients">
-      <p data-tile="s" data-tone="1" className="sb-fact">
-        {fill(content.places.length === 1 ? t.placesOne : t.places, { count: content.places.length })}
+    <Board ctx={ctx} kind="clients">
+      <p className="st-lede st-rise" dir="auto">
+        {fill((ctx.words as Words).basedIn, { home: content.home.label })}
       </p>
-      <ClientsTiles {...content} tones={content.places.map((_, i) => tone(i + 1))} t={t} />
+      <ul className="st-rows" role="list" aria-label={ctx.strings.section.clientPlaces}>
+        {content.places.map((place, i) => (
+          <li key={i} data-pf-item={i} className="st-row">
+            <h3 className="st-row-lead st-row-title">
+              <bdi>{place.name}</bdi>
+            </h3>
+            {place.description ? (
+              <p className="st-row-body" dir="auto">
+                {place.description}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </Board>
   );
 }

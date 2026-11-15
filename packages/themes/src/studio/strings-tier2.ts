@@ -13,7 +13,9 @@ const en = {
   /** Joins two texts a screen reader reads as one: a link word and its title, a picture and its caption. */
   labelled: '{label}: {text}',
   /** Between a person's name and their company, read by screen readers only. */
-  comma: ', '
+  comma: ', ',
+  /** The opening line of the clients section: where the person works from. */
+  basedIn: 'Based in {home}'
 };
 
 export const tier2: ThemeWords<typeof en> = {
@@ -23,48 +25,55 @@ export const tier2: ThemeWords<typeof en> = {
     showcaseApp: 'ایپ',
     servicesDetails: 'تفصیل',
     labelled: '{label}: {text}',
-    comma: '، '
+    comma: '، ',
+    basedIn: '{home} میں مقیم'
   },
   ar: {
     showcaseModel: 'نموذج',
     showcaseApp: 'تطبيق',
     servicesDetails: 'التفاصيل',
     labelled: '{label}: {text}',
-    comma: '، '
+    comma: '، ',
+    basedIn: 'مقيم في {home}'
   },
   es: {
     showcaseModel: 'Modelo',
     showcaseApp: 'App',
     servicesDetails: 'Detalles',
     labelled: '{label}: {text}',
-    comma: ', '
+    comma: ', ',
+    basedIn: 'Con base en {home}'
   },
   fr: {
     showcaseModel: 'Modèle',
     showcaseApp: 'Appli',
     servicesDetails: 'Détails',
     labelled: '{label} : {text}',
-    comma: ', '
+    comma: ', ',
+    basedIn: 'Basé à {home}'
   },
   de: {
     showcaseModel: 'Modell',
     showcaseApp: 'App',
     servicesDetails: 'Details',
     labelled: '{label}: {text}',
-    comma: ', '
+    comma: ', ',
+    basedIn: 'Ansässig in {home}'
   },
   'zh-Hans': {
     showcaseModel: '模型',
     showcaseApp: '应用',
     servicesDetails: '详情',
     labelled: '{label}：{text}',
-    comma: '，'
+    comma: '，',
+    basedIn: '常驻{home}'
   },
   'zh-Hant': {
     showcaseModel: '模型',
     showcaseApp: '應用',
     servicesDetails: '詳情',
     labelled: '{label}：{text}',
-    comma: '，'
+    comma: '，',
+    basedIn: '常駐{home}'
   }
 };

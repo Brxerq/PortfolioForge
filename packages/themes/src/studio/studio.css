@@ -1,165 +1,240 @@
-/* The Studio theme's own rules: a bento board of tiles with thick outlines and hard shadows. Every rule is scoped to
-   html[data-theme='studio'], so nothing reaches another theme. Tokens and palette variables only (docs/tokens.md);
-   the tile colours --studio-tile-1..6 and their -fg come from studio/palettes.ts. */
+/* The Studio theme: a print studio's run of posters. Every other section is a whole field of one flat ink from the
+   palette (studio/theme.ts fieldCss sets --st-fill, --st-on and --st-off on it), the ones between are the paper; the
+   name is set as wide as the page. No outlines, no shadows, no boxes: space and scale separate things. Every rule is
+   scoped to html[data-theme='studio']; tokens and palette variables only (docs/tokens.md). */
 @import './tier2.css';
 
 /* ---- Type, space and shape ---- */
 html[data-theme='studio'] {
   --font-inter: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
   --st-display: 'Bricolage Grotesque', var(--font-cjk, system-ui), system-ui, sans-serif;
-  --st-gap: 1rem;
-  --st-pad: 1.75rem;
-  --st-r: var(--radius-lg);
-  --st-line: calc(var(--border-width) * 3);
-  --st-dx: 0.375rem;
-  --header-height: 4.5rem;
+  --st-track: -0.035em;
+  --st-m: clamp(1rem, 3.2vw, 2.5rem);
+  --st-max: calc(var(--content-width) * 1.5625);
+  --st-block: clamp(4.5rem, 9vw, 8.5rem);
+  --st-gap: clamp(2.25rem, 4.5vw, 4rem);
+  --st-r: 0;
+  --st-bar: 4rem;
+  --header-height: 4rem;
 }
 html[data-theme='studio'][data-fonts='archivo'] {
   --st-display: 'Archivo', var(--font-cjk, system-ui), system-ui, sans-serif;
 }
-/* Classic's grotesk pair changes the body too; here the body stays Inter. */
 html[data-theme='studio'][data-fonts='grotesk'] {
   --font-inter: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
   --st-display: 'Space Grotesk', var(--font-cjk, system-ui), system-ui, sans-serif;
 }
-/* Arabic, Urdu, Persian, Hebrew and Chinese: the system's bold sans, no tracking, no capitals. */
+/* Arabic, Urdu, Persian, Hebrew and Chinese: the display face stays first (a Latin name keeps it), the script's own
+   letters come from the system; no tracking. */
 html[data-theme='studio']:lang(ar),
 html[data-theme='studio']:lang(ur),
 html[data-theme='studio']:lang(fa),
 html[data-theme='studio']:lang(he),
 html[data-theme='studio']:lang(zh) {
-  --st-display: system-ui, var(--font-cjk, system-ui), sans-serif;
   --st-track: 0;
-  --st-case: none;
-}
-html[data-theme='studio'][dir='rtl'] {
-  --st-dx: -0.375rem;
 }
 html[data-theme='studio'][data-density='compact'] {
-  --st-gap: 0.75rem;
-  --st-pad: 1.25rem;
+  --st-block: clamp(3.5rem, 6vw, 5.5rem);
+  --st-gap: clamp(1.75rem, 3vw, 2.75rem);
 }
 html[data-theme='studio'][data-density='airy'] {
-  --st-gap: 1.5rem;
-  --st-pad: 2.5rem;
-}
-html[data-theme='studio'][data-radius='sharp'] {
-  --st-r: 0;
+  --st-block: clamp(6rem, 12vw, 11rem);
+  --st-gap: clamp(3rem, 6vw, 5.5rem);
 }
 html[data-theme='studio'][data-radius='soft'] {
-  --st-r: var(--radius-md);
+  --st-r: var(--radius-sm);
+}
+html[data-theme='studio'][data-radius='round'] {
+  --st-r: var(--radius-lg);
 }
 html[data-theme='studio'][data-radius='pill'] {
-  --st-r: 2.5rem;
+  --st-r: 999px;
 }
 
-/* The page's own colours, kept under the names below: a coloured tile re-points the kit's text variables. */
+/* The page's own pair, kept under these names: a field re-points the kit's variables below. */
 html[data-theme='studio'] [data-studio] {
   --st-ink: var(--foreground);
-  --st-muted: var(--muted-foreground);
-  --st-link: var(--link-color);
   --st-bg: var(--background);
-  --st-paper: var(--popover);
-  --st-shadow: var(--foreground);
   font-family: var(--font-inter);
-}
-/* On a dark board the outlines are light and the hard shadows take the accent. */
-html[data-theme='studio'].dark [data-studio] {
-  --st-shadow: var(--link-color);
+  font-size: var(--step-0);
+  line-height: 1.55;
 }
 html[data-theme='studio'] [data-studio] :focus-visible {
-  outline: 3px solid var(--st-ink);
+  outline: 3px solid currentColor;
   outline-offset: 3px;
 }
-html[data-theme='studio'] [data-studio] [data-tone] :focus-visible {
-  outline-color: var(--st-on);
+
+/* ---- The fields. A section is the paper unless fieldCss gives it an ink. ---- */
+html[data-theme='studio'] [data-studio] .pf-section {
+  --st-fill: var(--st-bg);
+  --st-on: var(--st-ink);
+  --st-off: var(--st-bg);
+  --background: var(--st-fill);
+  --foreground: var(--st-on);
+  --muted-foreground: var(--st-on);
+  --link-color: var(--st-on);
+  --link-hover-color: var(--st-on);
+  --popover: var(--st-fill);
+  --popover-foreground: var(--st-on);
+  --info: var(--st-on);
+  --muted: color-mix(in oklab, var(--st-on) 9%, var(--st-fill));
+  --border: color-mix(in oklab, var(--st-on) 32%, var(--st-fill));
+  --colors-accent-300: var(--st-on);
+  --colors-accent-400: var(--st-on);
+  --colors-accent-500: var(--st-on);
+  --colors-accent-600: var(--st-on);
+  margin: 0;
+  padding: 0;
+  color: var(--st-on);
+  scroll-margin-top: var(--st-bar);
 }
-/* A paper surface inside a colour tile (the project dialog, the contact form) takes the page ink back. */
-html[data-theme='studio'] [data-studio] .st-paper :focus-visible {
-  outline-color: var(--st-ink);
+/* The close is always the ink, the paper's letters on it. */
+html[data-theme='studio'] [data-studio] .pf-section[data-kind='contact'][id][aria-labelledby] {
+  --st-fill: var(--st-ink);
+  --st-on: var(--st-bg);
+  --st-off: var(--st-ink);
+}
+html[data-theme='studio'] .st-gap {
+  height: 0;
+}
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-board {
+  position: relative;
+  margin: 0;
+  padding: var(--st-block) max(var(--st-m), (100% - var(--st-max)) / 2);
+  border: 0;
+  border-radius: 0;
+  background: var(--st-fill);
+  color: var(--st-on);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::before,
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::after {
+  content: none;
 }
 
-/* ---- The nav: a sticky pill, and a second one for the switches ---- */
-html[data-theme='studio'] .st-header {
+/* Field styles (look.style.card). "lines", the first, is the flat field above. */
+html[data-theme='studio'][data-card='lines'] [data-classic][data-studio] [data-slot='panel'].st-board {
+  background: var(--st-fill);
+}
+/* Bordered: each field framed by a margin of paper, like a print on its sheet. */
+html[data-theme='studio'][data-card='bordered'] [data-classic][data-studio] [data-slot='panel'].st-board {
+  border: var(--st-m) solid var(--st-bg);
+  border-block-width: calc(var(--st-m) / 2);
+}
+/* Shadow: each field lifts off the paper as a card. */
+html[data-theme='studio'][data-card='shadow'] [data-classic][data-studio] [data-slot='panel'].st-board {
+  margin: calc(var(--st-m) / 2) var(--st-m);
+  border-radius: var(--st-r);
+  box-shadow: 0 1.5rem 3rem -1.25rem color-mix(in oklab, var(--st-ink) 45%, transparent);
+}
+/* Glass: the field's ink thinned, the moving background showing through. */
+html[data-theme='studio'][data-card='glass'] [data-classic][data-studio] [data-slot='panel'].st-board {
+  background: color-mix(in oklab, var(--st-fill) 74%, transparent);
+  backdrop-filter: blur(1rem);
+}
+/* Plain: no inks, the whole page on the paper. */
+html[data-theme='studio'][data-card='plain'] [data-studio] .pf-section:nth-of-type(n)[id] {
+  --st-fill: var(--st-bg);
+  --st-on: var(--st-ink);
+  --st-off: var(--st-bg);
+}
+html[data-theme='studio'][data-card='plain'] [data-classic][data-studio] [data-slot='panel'].st-board {
+  background: none;
+}
+
+/* Registration marks (look.style.nodes): Classic's grid nodes, inside the field's four corners, in its ink. */
+html[data-theme='studio'] [data-classic] .st-board > .rail-nodes {
+  --amber: var(--st-on);
+  inset: calc(var(--st-m) / 2);
+  z-index: 0;
+}
+
+/* ---- The bar ---- */
+html[data-theme='studio'] .st-skip:focus {
+  position: fixed;
+  inset-inline-start: 0.75rem;
+  top: 0.75rem;
+  z-index: 60;
+  padding: 0.5rem 1rem;
+  background: var(--st-ink);
+  color: var(--st-bg);
+}
+html[data-theme='studio'] .st-bar {
   position: sticky;
   top: 0;
   z-index: 50;
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 0.75rem 0;
-  pointer-events: none;
+  gap: 1.5rem;
+  min-height: var(--st-bar);
+  padding: 0.5rem max(var(--st-m), (100% - var(--st-max)) / 2);
+  background: var(--st-bg);
+  color: var(--st-ink);
 }
-html[data-theme='studio'] .st-pill {
-  pointer-events: auto;
+html[data-theme='studio'] .st-wordmark {
+  flex-shrink: 0;
+  max-width: 40vw;
+  overflow: hidden;
+  color: inherit;
+  font: 800 var(--step-2) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-theme='studio'] .st-nav {
   display: flex;
+  flex: 1;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.25rem;
   min-width: 0;
-  padding: 0.3rem;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: 999px;
-  background: var(--st-paper);
-  box-shadow: calc(0.25rem * var(--pf-x, 1)) 0.25rem 0 var(--st-shadow);
-}
-html[data-theme='studio'] .st-mark {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--st-ink);
-  color: var(--st-bg);
-  font: 800 var(--step-0) / 1 var(--st-display);
-  text-decoration: none;
 }
 html[data-theme='studio'] .st-links {
   display: none;
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-html[data-theme='studio'] .st-pill-link,
-html[data-theme='studio'] .st-control {
-  min-height: 2.25rem;
-  padding: 0.25rem 0.85rem;
-  border-radius: 999px;
-  color: var(--st-ink);
-  font-size: var(--step--1);
+html[data-theme='studio'] .st-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.625rem;
+  color: inherit;
+  font-size: var(--step-0);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
-html[data-theme='studio'] .st-pill-link {
-  display: inline-flex;
+html[data-theme='studio'] .st-link:hover,
+html[data-theme='studio'] .st-link[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.3em;
+}
+html[data-theme='studio'] .st-more,
+html[data-theme='studio'] .st-controls .st-palettes,
+html[data-theme='studio'] .st-controls > :not([data-mode-toggle]) {
+  display: none;
+}
+html[data-theme='studio'] .st-controls {
+  display: flex;
   align-items: center;
-}
-html[data-theme='studio'] .st-pill-link:hover,
-html[data-theme='studio'] .st-control:hover {
-  background: var(--muted);
-}
-html[data-theme='studio'] .st-pill-link[aria-current] {
-  background: var(--studio-tile-1);
-  color: var(--studio-tile-1-fg);
-}
-html[data-theme='studio'] .st-more {
-  display: none;
-}
-html[data-theme='studio'] .st-controls .st-palettes {
-  display: none;
+  gap: 0.25rem;
 }
 html[data-theme='studio'] .st-menu {
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: 1.5rem;
-  box-shadow: calc(0.5rem * var(--pf-x, 1)) 0.5rem 0 var(--st-shadow);
+  border-radius: var(--st-r);
+  box-shadow: 0 1.5rem 3rem -1rem color-mix(in oklab, var(--st-ink) 40%, transparent);
 }
 @media (min-width: 64rem) {
   html[data-theme='studio'] .st-links,
   html[data-theme='studio'] .st-more,
-  html[data-theme='studio'] .st-controls .st-palettes {
+  html[data-theme='studio'] .st-controls .st-palettes,
+  html[data-theme='studio'] .st-controls > :not([data-mode-toggle]) {
     display: flex;
   }
   html[data-theme='studio'] .st-menu-button {
@@ -167,14 +242,14 @@ html[data-theme='studio'] .st-menu {
   }
 }
 
-/* The phone sheet: each section a big colour tile. */
+/* The phone sheet: every section as one large word. */
 html[data-theme='studio'] .st-sheet {
   width: 100%;
   max-width: none;
   height: 100%;
   max-height: none;
   margin: 0;
-  padding: 4.5rem 1rem 1.5rem;
+  padding: 5rem var(--st-m) 2rem;
   border: 0;
   background: var(--st-bg);
   color: var(--st-ink);
@@ -184,631 +259,542 @@ html[data-theme='studio'] .st-sheet::backdrop {
 }
 html[data-theme='studio'] .st-sheet-close {
   position: absolute;
-  top: 1rem;
-  inset-inline-end: 1rem;
+  top: 0.75rem;
+  inset-inline-end: var(--st-m);
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: 999px;
-  background: var(--st-paper);
 }
-html[data-theme='studio'] .st-sheet-tiles {
+html[data-theme='studio'] .st-sheet-links {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-html[data-theme='studio'] .st-sheet-tiles a {
-  display: flex;
-  align-items: flex-end;
-  min-height: 6.5rem;
-  padding: 1rem;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: var(--st-r);
-  font: 800 var(--step-1) / 1.05 var(--st-display);
-  letter-spacing: var(--st-track, -0.02em);
+html[data-theme='studio'] .st-sheet-links a {
+  display: block;
+  padding-block: 0.25rem;
+  color: inherit;
+  font: 800 var(--step-4) / 1.05 var(--st-display);
+  letter-spacing: var(--st-track);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 html[data-theme='studio'] .st-sheet-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 0.5rem;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
 }
 
-/* ---- The board ---- */
-html[data-theme='studio'] .st-page {
-  max-width: calc(var(--content-width) * 1.5625);
-  margin-inline: auto;
-  padding: var(--st-gap) 1rem calc(var(--st-gap) * 3);
+/* ---- The close: the name as wide as the page, on the ink ---- */
+html[data-theme='studio'] .st-foot {
+  container-type: inline-size;
+  padding: clamp(2rem, 5vw, 4rem) max(var(--st-m), (100% - var(--st-max)) / 2) var(--st-m);
+  background: var(--st-ink);
+  color: var(--st-bg);
 }
-html[data-theme='studio'] [data-studio] .pf-section {
-  padding: calc(var(--st-gap) / 2) 0;
-  scroll-margin-top: calc(var(--header-height) + 1rem);
-}
-html[data-theme='studio'] .st-gap {
-  height: calc(var(--st-gap) / 2);
-}
-/* The section kit's panel is the band itself here: no frame, fill or shadow of its own. */
-html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'] {
+html[data-theme='studio'] .st-foot-name {
   margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  backdrop-filter: none;
+  font: 800 min(calc(100cqi / (var(--st-chars, 8) * 0.6)), 40vh) / 0.82 var(--st-display);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
 }
-/* Lines (look.style.card): a thin rule over each board, as on a printed sheet; the tiles go thin too (below). */
-html[data-theme='studio'][data-card='lines'] [data-classic][data-studio] [data-slot='panel'].st-board {
-  padding-block-start: var(--st-gap);
-  border-block-start: var(--border-width) solid var(--st-ink);
+html[data-theme='studio'] .st-copy {
+  margin: 1.5rem 0 0;
+  font-size: var(--step-0);
 }
-/* The grid nodes (look.style.nodes) as crop marks just outside the board's corners. */
-html[data-theme='studio'] .st-board {
-  position: relative;
+
+/* ---- The heading of a section (look.style.title) ---- */
+html[data-theme='studio'] [data-studio] [data-st-head] {
+  margin: 0 0 var(--st-gap);
+  max-width: 18ch;
+  color: var(--st-on);
+  font: 800 clamp(2.75rem, 1.5rem + 5.2vw, 6.5rem) / 0.92 var(--st-display);
+  letter-spacing: var(--st-track);
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
-html[data-theme='studio'] [data-classic] .st-board > .rail-nodes {
-  inset: calc(-4px - 0.25rem);
-  z-index: 0;
+/* On the paper the heading takes look.colors.title; on an ink it keeps the field's letters, so it stays readable. */
+html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(even) [data-st-head] {
+  color: var(--foreground);
 }
-html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::before,
-html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::after {
-  content: none;
+html[data-theme='studio'] [data-studio] [data-st-head] a {
+  color: inherit;
+  text-decoration: none;
 }
-html[data-theme='studio'] .st-board {
+/* A link inside a heading keeps the heading's weight (the base link rule sets 500). */
+html[data-theme='studio'] [data-studio] :is(h1, h2, h3, h4) a {
+  font-weight: inherit;
+}
+html[data-theme='studio'][data-title='plain'] [data-studio] [data-st-head] {
+  font-size: var(--step-4);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html[data-theme='studio'][data-title='underline'] [data-studio] [data-st-head] a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
+}
+/* Bar: the heading reversed out of a band of the field's letters, across the whole field. */
+html[data-theme='studio'][data-title='bar'] [data-studio] [data-st-head] {
+  max-width: none;
+  padding: 0.15em var(--st-m);
+  margin-inline: calc(var(--st-m) * -1);
+  background: var(--st-on);
+  color: var(--st-fill);
+}
+html[data-theme='studio'][data-title='highlight'] [data-studio] [data-st-head] a {
+  padding-inline: 0.08em;
+  background: color-mix(in oklab, var(--st-on) 16%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ---- Shared content: statements, rows, lists, meta ---- */
+html[data-theme='studio'] [data-studio] .st-board p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-lede {
+  max-width: 30ch;
+  font: 600 clamp(1.5rem, 1.05rem + 1.5vw, 2.25rem) / 1.2 var(--st-display);
+  letter-spacing: -0.015em;
+}
+html[data-theme='studio'] .st-meta {
+  font-size: var(--step-0);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme='studio'] .st-sub {
+  margin: 0 0 1rem;
+  font: 700 var(--step-2) / 1.15 var(--st-display);
+  letter-spacing: -0.01em;
+}
+html[data-theme='studio'] .st-after {
+  margin-top: var(--st-gap);
+}
+html[data-theme='studio'] .st-rows {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-flow: row dense;
-  grid-auto-rows: minmax(4rem, auto);
   gap: var(--st-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-/* A tile. Phone: a small tile takes one of two columns, every other one the full row. */
-html[data-theme='studio'] [data-tile] {
-  position: relative;
-  grid-column: 1 / -1;
-  min-width: 0;
-  padding: var(--st-pad);
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: var(--st-r);
-  background: var(--st-paper);
-  color: var(--st-ink);
-  box-shadow: var(--st-dx) 0.375rem 0 var(--st-shadow);
-  overflow-wrap: break-word;
+html[data-theme='studio'] .st-row {
+  display: grid;
+  gap: 1rem 2rem;
 }
-html[data-theme='studio'] [data-tile='s'] {
-  grid-column: span 1;
-}
-@media (min-width: 40rem) {
-  html[data-theme='studio'] .st-board {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: minmax(8rem, auto);
-  }
-  html[data-theme='studio'] :is([data-tile='s'], [data-tile='m'], [data-tile='t']) {
-    grid-column: span 3;
-  }
-  html[data-theme='studio'] [data-tile='m'] {
-    grid-row: span 2;
-  }
-  html[data-theme='studio'] [data-tile='w'] {
-    grid-row: span 2;
-  }
-  html[data-theme='studio'] :is([data-tile='t'], [data-tile='l']) {
-    grid-row: span 3;
-  }
-}
-@media (min-width: 64rem) {
-  html[data-theme='studio'] .st-board {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  html[data-theme='studio'] :is([data-tile='w'], [data-tile='l'], [data-tile='h']) {
-    grid-column: span 6;
-  }
-  /* A layout may set --st-rows, so a wide tile is as tall as the small tiles beside it. */
-  html[data-theme='studio'] [data-tile='w'] {
-    grid-row: span var(--st-rows, 2);
-  }
-}
-
-/* Phone: a tile whose text wraps badly at half width (a button, the status pill, a project) takes the row. */
-@media (max-width: 39.99rem) {
-  html[data-theme='studio'] .st-project[data-tile='s'],
-  html[data-theme='studio'] .st-fill[data-tile='s']:has(> .st-cta),
-  html[data-theme='studio'] .st-status-tile[data-tile='s'] {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Solid colour tiles: the kit's text variables take the tile's own text colour. */
-html[data-theme='studio'] [data-tone='1'] {
-  --st-fill: var(--studio-tile-1);
-  --st-on: var(--studio-tile-1-fg);
-}
-html[data-theme='studio'] [data-tone='2'] {
-  --st-fill: var(--studio-tile-2);
-  --st-on: var(--studio-tile-2-fg);
-}
-html[data-theme='studio'] [data-tone='3'] {
-  --st-fill: var(--studio-tile-3);
-  --st-on: var(--studio-tile-3-fg);
-}
-html[data-theme='studio'] [data-tone='4'] {
-  --st-fill: var(--studio-tile-4);
-  --st-on: var(--studio-tile-4-fg);
-}
-html[data-theme='studio'] [data-tone='5'] {
-  --st-fill: var(--studio-tile-5);
-  --st-on: var(--studio-tile-5-fg);
-}
-html[data-theme='studio'] [data-tone='6'] {
-  --st-fill: var(--studio-tile-6);
-  --st-on: var(--studio-tile-6-fg);
-}
-html[data-theme='studio'] [data-tone] {
-  --foreground: var(--st-on);
-  --muted-foreground: var(--st-on);
-  --link-color: var(--st-on);
-  --link-hover-color: var(--st-on);
-  background: var(--st-fill);
-  color: var(--st-on);
-}
-/* Buttons, stickers, headings and white tiles inside a coloured tile keep the page's colours. */
-html[data-theme='studio'] [data-studio] :is(.pf-btn, [data-slot='tag'], [data-slot='panel-title'], .st-paper) {
-  --foreground: var(--st-ink);
-  --muted-foreground: var(--st-muted);
-  --link-color: var(--st-link);
-  --link-hover-color: var(--st-link);
-}
-html[data-theme='studio'] .st-paper {
-  padding: var(--st-pad);
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: var(--st-r);
-  background: var(--st-paper);
-  color: var(--st-ink);
-}
-
-/* Shadows (look.style.card): hard offset, a soft blur, outline only, a thin outline, or flat blocks. */
-html[data-theme='studio'][data-card='glass'] :is([data-tile], .st-paper) {
-  box-shadow: 0 0.75rem 2rem -0.5rem color-mix(in oklab, var(--st-ink) 35%, transparent);
-}
-html[data-theme='studio'][data-card='bordered'] [data-tile] {
-  box-shadow: none;
-}
-html[data-theme='studio'][data-card='lines'] :is([data-tile], .st-paper) {
-  border-width: var(--border-width);
-  box-shadow: none;
-}
-html[data-theme='studio'][data-card='plain'] :is([data-tile], .st-paper) {
-  border-color: transparent;
-  box-shadow: none;
-}
-
-/* ---- The heading tile (look.style.title) ---- */
-html[data-theme='studio'] [data-st-head] {
+html[data-theme='studio'] .st-row-lead {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.5rem;
+  align-items: center;
+  align-content: start;
+  gap: 0.5rem 0.875rem;
   margin: 0;
-  padding: calc(var(--st-pad) * 0.75) var(--st-pad);
-  border: var(--st-line) solid var(--foreground);
-  border-radius: var(--st-r);
-  background: var(--foreground);
-  color: var(--st-bg);
-  font: 800 var(--step-4) / 0.95 var(--st-display);
-  letter-spacing: var(--st-track, -0.03em);
-  overflow-wrap: anywhere;
 }
-html[data-theme='studio'] [data-st-head] a {
+html[data-theme='studio'] .st-row-title {
+  margin: 0;
+  font: 800 clamp(1.75rem, 1.2rem + 2vw, 3rem) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
+  overflow-wrap: break-word;
+}
+html[data-theme='studio'] .st-row-title :is(a, button) {
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+html[data-theme='studio'] .st-row-title :is(a, button):hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+}
+html[data-theme='studio'] .st-row-body {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 44rem;
+}
+html[data-theme='studio'] .st-pos {
+  display: grid;
+  gap: 0.5rem;
+}
+html[data-theme='studio'] .st-pos-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+html[data-theme='studio'] .st-pos-title {
+  margin: 0;
+  font: 700 var(--step-2) / 1.15 var(--st-display);
+  letter-spacing: -0.01em;
+}
+html[data-theme='studio'] .st-pos-title a {
   color: inherit;
   text-decoration: none;
 }
-/* The heading tile is an ink block: its link's focus ring is the page colour, or it would vanish. */
-html[data-theme='studio'] [data-studio] [data-st-head] :focus-visible {
-  outline-color: var(--st-bg);
+html[data-theme='studio'] .st-pos-title a:hover {
+  text-decoration: underline;
 }
-html[data-theme='studio']:is([data-title='plain'], [data-title='underline'], [data-title='highlight'])
-  [data-studio]
-  [data-st-head]
-  :focus-visible {
-  outline-color: var(--st-ink);
+html[data-theme='studio'] .st-years {
+  font: 800 clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem) / 1.05 var(--st-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
-html[data-theme='studio']:is([data-title='plain'], [data-title='underline'], [data-title='highlight']) [data-st-head] {
-  padding-inline: 0;
-  border-color: transparent;
-  background: none;
-  color: var(--foreground);
-  box-shadow: none;
+html[data-theme='studio'] .st-list {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.25rem 0 0;
+  padding-inline-start: 1.25rem;
+  list-style: square;
 }
-html[data-theme='studio'][data-title='bar'] [data-st-head][data-tile] {
-  grid-column: 1 / -1;
+html[data-theme='studio'] .st-logo {
+  display: inline-grid;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: var(--st-r);
+  background: var(--st-off);
 }
-html[data-theme='studio'][data-title='highlight'] [data-st-head] {
-  background: none;
+html[data-theme='studio'] .st-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
-html[data-theme='studio'][data-title='highlight'] [data-st-head] a {
-  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--colors-accent-400) 40%, transparent) 58%);
+html[data-theme='studio'] .st-clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+html[data-theme='studio'] .st-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 2rem 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-cols > li {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+}
+html[data-theme='studio'] .st-text-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.25em;
+}
+html[data-theme='studio'] .st-arrow {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-inline-start: 0.15em;
+  vertical-align: 0.05em;
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--st-gap);
+  }
+  html[data-theme='studio'] .st-row > .st-row-lead {
+    grid-column: 1 / span 5;
+  }
+  html[data-theme='studio'] .st-row > .st-row-body {
+    grid-column: 6 / -1;
+  }
 }
 
-/* ---- Stickers (look.style.tag): a die-cut pill by default ---- */
+/* ---- Tags (look.style.tag): a chip of the other page colour. "mono", the first, is Studio's chip in the text face. ---- */
+html[data-theme='studio'] .st-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 html[data-theme='studio'] [data-studio] [data-slot='tag'] {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.2rem 0.7rem;
-  border: calc(var(--border-width) * 2) solid var(--foreground);
-  border-radius: 999px;
-  background: var(--st-paper);
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: var(--st-r);
+  background: var(--st-off);
   color: var(--foreground);
-  box-shadow: calc(0.125rem * var(--pf-x, 1)) 0.125rem 0 var(--foreground);
-  font: 600 var(--step--1) / 1.25 var(--font-inter);
-  letter-spacing: var(--st-track, 0.02em);
-  text-transform: var(--st-case, uppercase);
-}
-html[data-theme='studio'][data-tag='solid'] [data-studio] [data-slot='tag'] {
-  border-color: var(--foreground);
-  background: var(--foreground);
-  color: var(--st-paper);
-}
-html[data-theme='studio'][data-tag='outline'] [data-studio] [data-slot='tag'] {
-  border-width: var(--border-width);
-  background: transparent;
   box-shadow: none;
-}
-html[data-theme='studio'][data-tag='mono'] [data-studio] [data-slot='tag'] {
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-weight: 500;
+  font: 600 var(--step--1) / 1.3 var(--font-inter);
+  letter-spacing: 0;
   text-transform: none;
 }
-html[data-theme='studio'][data-tag='plain'] [data-studio] [data-slot='tag'] {
+/* On the paper the chip is a step of the paper's own tone. */
+html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(even) [data-slot='tag'] {
+  background: var(--muted);
+}
+html[data-theme='studio'][data-tag='mono'] [data-studio] [data-slot='tag'] {
+  font-family: var(--font-inter);
+}
+html[data-theme='studio'][data-tag='pill'] [data-studio] [data-slot='tag'] {
+  border-radius: 999px;
+}
+html[data-theme='studio'][data-tag='outline'] [data-studio] [data-slot='tag'] {
+  border: 2px solid currentColor;
+  background: transparent;
+}
+html[data-theme='studio'][data-tag='outline'] [data-studio] .pf-section:nth-of-type(n) [data-slot='tag'] {
+  background: transparent;
+}
+html[data-theme='studio'][data-tag='solid'] [data-studio] .pf-section:nth-of-type(n) [data-slot='tag'] {
+  background: var(--foreground);
+  color: var(--st-off);
+}
+html[data-theme='studio'][data-tag='plain'] [data-studio] .pf-section:nth-of-type(n) [data-slot='tag'] {
   padding-inline: 0;
-  border-color: transparent;
   background: none;
-  box-shadow: none;
-}
-html[data-theme='studio'] .st-stickers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* ---- Buttons: always pills; "brutal" is solid, a thick outline and a hard shadow ---- */
-html[data-theme='studio'] [data-classic] .pf-btn {
-  border-radius: 999px;
-}
-html[data-theme='studio'][data-button='brutal'] [data-classic] .pf-btn {
-  color: var(--foreground);
-  background: var(--st-paper);
-  border: var(--st-line) solid var(--foreground);
-  border-radius: 999px;
-  box-shadow: calc(0.25rem * var(--pf-x, 1)) 0.25rem 0 var(--foreground);
   font-weight: 700;
 }
-/* "lift": the button moves up and back while its shadow stays where it was, so the shadow looks deeper. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html[data-theme='studio'][data-button-hover='lift'] [data-classic] .pf-btn {
-    transition: none;
-  }
-  html[data-theme='studio'][data-button-hover='lift'] [data-classic] .pf-btn:hover {
-    transform: translate(calc(-0.1875rem * var(--pf-x, 1)), -0.1875rem);
-    box-shadow: calc(0.4375rem * var(--pf-x, 1)) 0.4375rem 0 var(--foreground);
-  }
-}
 
-/* ---- List bullets (look.style.nodes) ---- */
-html[data-theme='studio'] .st-bullets {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* ---- Buttons (look.style.button). "classic", the first, is solid here: the field's letters as the fill. ---- */
+html[data-theme='studio'] [data-classic][data-studio] .pf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.375rem;
+  border: 2px solid transparent;
+  border-radius: var(--st-r);
+  background: var(--foreground);
+  color: var(--st-off);
+  box-shadow: none;
+  font: 700 var(--step-0) / 1.1 var(--font-inter);
+  text-decoration: none;
 }
-html[data-theme='studio'] .st-bullets > li::before {
-  content: '\25A0';
-  margin-inline-end: 0.5em;
+html[data-theme='studio'][data-button='solid'] [data-classic][data-studio] .pf-btn {
+  background: var(--foreground);
+  color: var(--st-off);
 }
-html[data-theme='studio'][data-nodes='dot'] .st-bullets > li::before {
-  content: '\25CF';
+html[data-theme='studio'][data-button='outline'] [data-classic][data-studio] .pf-btn {
+  border-color: var(--foreground);
+  background: transparent;
+  color: var(--foreground);
 }
-html[data-theme='studio'][data-nodes='ring'] .st-bullets > li::before {
-  content: '\25CB';
-}
-html[data-theme='studio'][data-nodes='plus'] .st-bullets > li::before {
-  content: '+';
-}
-html[data-theme='studio'][data-nodes='none'] .st-bullets > li::before {
-  content: none;
-}
-
-/* ---- Behind the board (look.style.background); flat is Studio's own ---- */
-html[data-theme='studio'][data-background='wash'] [data-classic] {
-  background-image: radial-gradient(
-    60rem 30rem at 50% -10rem,
-    color-mix(in oklab, var(--colors-accent-400) 18%, transparent),
-    transparent 70%
-  );
-}
-
-/* ---- The avatar ring (look.style.avatarRing): a thick line on the picture itself ---- */
-html[data-theme='studio'][data-avatar-ring='solid'] [data-studio] .st-avatar.pf-avatar {
-  border-style: solid;
-}
-html[data-theme='studio'][data-avatar-ring='dashed'] [data-studio] .st-avatar.pf-avatar {
-  border-style: dashed;
-}
-/* Spin: a dashed line in a tile colour, and a turning sticker on the tile's corner. */
-html[data-theme='studio'][data-avatar-ring='spin'] [data-studio] .st-avatar.pf-avatar {
-  border-style: dashed;
-  border-color: var(--studio-tile-2);
-}
-html[data-theme='studio'][data-avatar-ring='glow'] [data-studio] .st-avatar.pf-avatar {
-  box-shadow:
-    0 0 0 0.375rem color-mix(in oklab, var(--colors-accent-400) 45%, transparent),
-    0 0 2.5rem color-mix(in oklab, var(--colors-accent-400) 55%, transparent);
-}
-html[data-theme='studio'][data-avatar-ring='none'] [data-studio] .st-avatar.pf-avatar {
-  border-width: 0;
-}
-/* "spin": a dashed ring sticker on the tile's corner, turning while motion is on. */
-html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-tile::after {
-  content: '';
-  position: absolute;
-  top: -1rem;
-  inset-inline-end: -1rem;
-  width: 3.5rem;
-  height: 3.5rem;
-  border: var(--st-line) dashed var(--st-ink);
+html[data-theme='studio'][data-button='soft'] [data-classic][data-studio] .pf-btn {
   border-radius: 999px;
-  background: var(--studio-tile-2);
+  background: color-mix(in oklab, var(--st-on) 14%, var(--st-fill));
+  color: var(--foreground);
 }
-
-/* ---- Motion: tiles pop in one after another; the marquee scrolls; cards lean; stickers wobble ---- */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme='studio'] [data-slot='panel'] > [data-seen]:nth-child(2) {
-    animation-delay: 60ms;
-  }
-  html[data-theme='studio'] [data-slot='panel'] > [data-seen]:nth-child(3) {
-    animation-delay: 120ms;
-  }
-  html[data-theme='studio'] [data-slot='panel'] > [data-seen]:nth-child(4) {
-    animation-delay: 180ms;
-  }
-  html[data-theme='studio'] [data-slot='panel'] > [data-seen]:nth-child(5) {
-    animation-delay: 240ms;
-  }
-  html[data-theme='studio'] [data-slot='panel'] > [data-seen]:nth-child(n + 6) {
-    animation-delay: 300ms;
-  }
-  html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-tile::after {
-    animation: st-spin 8s linear infinite;
-  }
-  html[data-theme='studio']:not([data-motion='none']) .st-deck > [data-tile] {
-    transform: rotate(calc(var(--st-tilt, 0deg) * var(--pf-x, 1) * var(--st-lean, 1)));
-    transition: transform var(--dur-base) var(--ease-out);
-  }
-  html[data-theme='studio']:not([data-motion='none']) .st-deck > [data-tile]:is(:hover, :focus-within) {
-    transform: translateY(-0.5rem);
-  }
-  html[data-theme='studio']:not([data-motion='none']) .st-marquee-row {
-    display: flex;
-    width: max-content;
-    animation: st-marquee 40s linear infinite;
-  }
-  html[data-theme='studio'][data-motion='subtle'] .st-marquee-row {
-    animation-duration: 80s;
-  }
-  html[data-theme='studio']:not([data-motion='none']) .st-marquee-track {
-    flex-wrap: nowrap;
-    padding-inline-end: 0.75rem;
-  }
-  html[data-theme='studio']:not([data-motion='none']) .st-marquee-track[data-copy] {
-    display: flex;
-  }
-  html[data-theme='studio'] .st-marquee:is(:hover, :focus-within, [data-paused]) .st-marquee-row {
-    animation-play-state: paused;
-  }
-  html[data-theme='studio']:not([data-motion='none']) .st-marquee-pause {
-    display: grid;
-  }
+html[data-theme='studio'][data-button='brutal'] [data-classic][data-studio] .pf-btn {
+  border-color: var(--foreground);
+  background: var(--st-off);
+  color: var(--st-on);
+  box-shadow: calc(0.25rem * var(--pf-x, 1)) 0.25rem 0 var(--foreground);
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html[data-theme='studio'][data-motion='lively'] [data-studio] [data-slot='tag']:hover {
-    animation: st-wobble 420ms ease-in-out;
+/* Button hover: lift and grow move it (Classic's rules); glow rings it in the field's letters. */
+@media (hover: hover) {
+  html[data-theme='studio'][data-button-hover='glow'] [data-classic][data-studio] .pf-btn:hover {
+    box-shadow: 0 0 0 0.3rem color-mix(in oklab, var(--st-on) 30%, transparent);
   }
-}
-@keyframes st-marquee {
-  to {
-    transform: translateX(calc(-50% * var(--pf-x, 1)));
-  }
-}
-@keyframes st-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes st-wobble {
-  30% {
-    transform: rotate(-6deg);
-  }
-  70% {
-    transform: rotate(4deg);
+  html[data-theme='studio'][data-button-hover='none'] [data-classic][data-studio] .pf-btn:hover {
+    text-decoration: underline;
   }
 }
 
-/* ---- Shared tile parts ---- */
-html[data-theme='studio'] .st-title {
-  margin: 0;
-  font: 700 var(--step-2) / 1.05 var(--st-display);
-  letter-spacing: var(--st-track, -0.02em);
-}
-html[data-theme='studio'] .st-big {
-  font: 800 clamp(2.25rem, 8vw, 7rem) / 0.9 var(--st-display);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--st-track, -0.04em);
-  overflow-wrap: anywhere;
-}
-html[data-theme='studio'] .st-small {
-  font-size: var(--step--1);
-  font-weight: 600;
-}
-html[data-theme='studio'] .st-icon svg {
-  width: 2.5rem;
-  height: 2.5rem;
-}
-/* A link or button that makes its whole tile the target. */
-html[data-theme='studio'] .st-cover-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-html[data-theme='studio'] [data-tile]:has(.st-cover-link:focus-visible) {
-  outline: 3px solid var(--st-ink);
-  outline-offset: 4px;
-}
-html[data-theme='studio'] .st-cover-link:focus-visible {
-  outline: none;
-}
-html[data-theme='studio'] .st-fill {
+/* ---- The hero: the first field, the name as wide as it ---- */
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-hero {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--st-gap);
+  min-height: calc(100svh - var(--st-bar));
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 2.5vw, 2rem);
 }
-
-/* ---- Section layouts ---- */
-html[data-theme='studio'] .st-wide,
-html[data-theme='studio'] .st-deck {
-  grid-column: 1 / -1;
-}
-html[data-theme='studio'] .st-label {
-  margin: 0 0 var(--st-gap);
-  font: 800 var(--step-1) / 1.1 var(--st-display);
-  letter-spacing: var(--st-track, -0.02em);
-}
-html[data-theme='studio'] .st-logo {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  flex-shrink: 0;
-  overflow: hidden;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: calc(var(--st-r) / 2);
-  background: var(--st-paper);
-}
-html[data-theme='studio'] .st-logo-wide {
-  width: 6rem;
-}
-html[data-theme='studio'] .st-count {
-  font: 600 var(--step-0) / 1 var(--font-inter);
-  opacity: 0.8;
-}
-
-/* Hero: the poster name, the photo filling its tile, a round status sticker, icon buttons. */
-html[data-theme='studio'] .st-game {
-  padding: calc(var(--st-pad) / 2);
-}
-html[data-theme='studio'] .st-name-tile {
-  display: flex;
-  align-items: flex-end;
-}
-/* Smaller than a full-width poster: the bento name tile is half the board (6 of 12 columns). */
 html[data-theme='studio'] .st-name {
-  font: 800 clamp(3rem, 8vw, 10rem) / 0.85 var(--st-display);
-  letter-spacing: var(--st-track, -0.05em);
-  overflow-wrap: anywhere;
+  margin: 0;
+  font: 800 min(calc(100cqi / (var(--st-chars, 8) * 0.58)), 42svh) / 0.84 var(--st-display);
+  letter-spacing: -0.05em;
+  overflow-wrap: normal;
 }
-html[data-theme='studio'] .st-avatar-tile {
-  display: grid;
-  place-items: center;
-  padding: calc(var(--st-pad) * 0.75);
+html[data-theme='studio']:lang(ar) .st-name,
+html[data-theme='studio']:lang(ur) .st-name,
+html[data-theme='studio']:lang(fa) .st-name,
+html[data-theme='studio']:lang(he) .st-name,
+html[data-theme='studio']:lang(zh) .st-name {
+  /* No negative tracking here, so the name is wider for the same size. */
+  font-size: min(calc(100cqi / (var(--st-chars, 8) * 0.64)), 42svh);
+  letter-spacing: 0;
+  line-height: 1.1;
 }
-/* The other hero arrangements: one poster tile (centred, split), or a masthead over the full board. */
-html[data-theme='studio'] .st-poster {
+html[data-theme='studio'] .st-hero-copy {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   align-items: flex-start;
-  gap: 1.25rem;
-  min-height: 24rem;
+  gap: 1.5rem;
+  min-width: 0;
 }
-html[data-theme='studio'] .st-center {
+html[data-theme='studio'] .st-headline {
+  max-width: 24ch;
+  margin: 0;
+  font: 600 clamp(1.5rem, 1rem + 1.8vw, 2.5rem) / 1.12 var(--st-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* FlipSentences sets its own small mono line; the statement keeps the display face. */
+html[data-theme='studio'] .st-headline > * {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+html[data-theme='studio'] .st-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+html[data-theme='studio'] .st-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 700;
+}
+html[data-theme='studio'] .st-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+html[data-theme='studio'] .st-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 0 -0.625rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-social-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: inherit;
+}
+html[data-theme='studio'] .st-social-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+html[data-theme='studio'] .st-flip-x {
+  transform: scaleX(var(--pf-x, 1));
+}
+html[data-theme='studio'] .st-game {
+  width: 100%;
+}
+
+/* Monument: the picture and the words over the name. */
+html[data-theme='studio'] .st-hero-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] [data-hero='monument'] .st-avatar-frame {
+  width: clamp(6rem, 22vw, 17rem);
+}
+html[data-theme='studio'] [data-hero='monument'] .st-hero-copy {
+  justify-self: end;
+  max-width: 34rem;
+}
+@media (max-width: 39.99rem) {
+  html[data-theme='studio'] .st-hero-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme='studio'] [data-hero='monument'] .st-hero-copy {
+    justify-self: start;
+  }
+  html[data-theme='studio'] [data-hero='monument'] .st-avatar-frame {
+    width: 7.5rem;
+  }
+}
+/* Centred: the name across the middle, the rest on the centre line. */
+html[data-theme='studio'] [data-hero='centered'] {
   align-items: center;
   justify-content: center;
   text-align: center;
 }
-html[data-theme='studio'] .st-center .st-name {
-  font-size: clamp(3rem, 11vw, 12rem);
+html[data-theme='studio'] [data-hero='centered'] .st-hero-copy {
+  align-items: center;
 }
-html[data-theme='studio'] .st-poster .st-headline,
-html[data-theme='studio'] .st-poster .st-headline p {
-  width: auto;
+html[data-theme='studio'] [data-hero='centered'] .st-avatar-frame {
+  width: clamp(6rem, 14vw, 10rem);
 }
-html[data-theme='studio'] .st-avatar-badge {
+/* Split: the picture fills one half of the field, the name fitted to the other. */
+html[data-theme='studio'] [data-hero='split'] .st-hero-half {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] [data-hero='split'] .st-avatar-frame {
+  width: 100%;
+  max-width: 34rem;
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'][data-hero='split'][data-picture] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: stretch;
+  }
+  html[data-theme='studio'] [data-hero='split'] .st-game {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='studio'] [data-hero='split'] .st-avatar-frame {
+    max-width: none;
+  }
+  html[data-theme='studio'] [data-hero='split'] .st-avatar-frame .pf-avatar {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+/* Masthead: the name across the top, three columns under it. */
+html[data-theme='studio'] [data-hero='masthead'] {
+  justify-content: flex-start;
+}
+html[data-theme='studio'] .st-hero-cols {
+  display: grid;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] [data-hero='masthead'] .st-avatar-frame {
+  width: min(100%, 18rem);
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .st-hero-cols {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
+  }
+}
+
+/* ---- The picture (look.style.avatar crops .pf-avatar; look.style.avatarRing rings it, in the field's letters) ---- */
+html[data-theme='studio'] .st-avatar-frame {
   position: relative;
-  width: 9rem;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: var(--st-r);
-  overflow: hidden;
+  flex-shrink: 0;
 }
-html[data-theme='studio'] .st-avatar-badge.st-avatar-tile {
-  padding: 0.5rem;
-}
-html[data-theme='studio'] .st-strip {
-  display: flex;
-  align-items: center;
-}
-html[data-theme='studio'] .st-cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-html[data-theme='studio'] .st-cta-row .st-cta {
-  width: auto;
-}
-html[data-theme='studio'] .st-center .st-cta-row,
-html[data-theme='studio'] .st-center .st-icon-row {
-  justify-content: center;
-}
-html[data-theme='studio'] .st-masthead {
-  display: flex;
-  align-items: flex-end;
-  min-height: 14rem;
-}
-html[data-theme='studio'] .st-masthead .st-name {
-  font-size: clamp(3.5rem, 15vw, 16rem);
-}
-/*
- * The picture is cropped by look.style.avatar and ringed by look.style.avatarRing on .pf-avatar itself, so the
- * picks act on the hooked element. Classic's ring shadow and dashed ::after are replaced here: this selector
- * outranks Classic's ring rules (html:not([...])[...] :is(.pf-avatar, ...)).
- */
 html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar {
   position: relative;
   display: block;
-  width: min(100%, 24rem);
+  width: 100%;
   height: auto;
-  min-height: 0;
   aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
-  border: var(--st-line) solid var(--st-ink);
+  border: 0;
   border-radius: 50%;
+  background: var(--st-off);
   box-shadow: none;
   filter: none;
 }
@@ -822,10 +808,10 @@ html[data-theme='studio'] .st-avatar > * {
   object-fit: cover;
 }
 html[data-theme='studio'][data-avatar='rounded'] [data-studio] .st-avatar.pf-avatar {
-  border-radius: 28%;
+  border-radius: 22%;
 }
 html[data-theme='studio'][data-avatar='square'] [data-studio] .st-avatar.pf-avatar {
-  border-radius: calc(var(--st-r) / 3);
+  border-radius: var(--st-r);
 }
 html[data-theme='studio'][data-avatar='blob'] [data-studio] .st-avatar.pf-avatar {
   border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
@@ -833,376 +819,383 @@ html[data-theme='studio'][data-avatar='blob'] [data-studio] .st-avatar.pf-avatar
 /* Classic clips the hexagon on the picture inside; its ring is a drop shadow, which follows the clipped shape. */
 html[data-theme='studio'][data-avatar='hexagon'] [data-studio] .st-avatar.pf-avatar {
   overflow: visible;
-  border-width: 0;
   border-radius: 0;
-  box-shadow: none;
+  background: none;
 }
 html[data-theme='studio'][data-avatar='hexagon']:not([data-avatar-ring='none']) [data-studio] .st-avatar.pf-avatar {
-  filter: drop-shadow(0.25rem 0 0 var(--st-ink)) drop-shadow(-0.25rem 0 0 var(--st-ink))
-    drop-shadow(0 0.25rem 0 var(--st-ink)) drop-shadow(0 -0.25rem 0 var(--st-ink));
+  filter: drop-shadow(0.2rem 0 0 var(--st-on)) drop-shadow(-0.2rem 0 0 var(--st-on))
+    drop-shadow(0 0.2rem 0 var(--st-on)) drop-shadow(0 -0.2rem 0 var(--st-on));
 }
-html[data-theme='studio'] .st-status-tile {
+/* Spin, the first: a ring of the field's letters with a gap, turning while motion is on. */
+html[data-theme='studio'][data-avatar-ring='spin'] [data-studio] .st-avatar.pf-avatar {
+  box-shadow: 0 0 0 0.375rem var(--st-fill);
+}
+html[data-theme='studio'][data-avatar-ring='spin']:not([data-avatar='hexagon']) .st-avatar-frame::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem;
+  border: 0.25rem solid var(--st-on);
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  pointer-events: none;
+}
+html[data-theme='studio'][data-avatar-ring='solid'] [data-studio] .st-avatar.pf-avatar {
+  box-shadow:
+    0 0 0 0.375rem var(--st-fill),
+    0 0 0 0.625rem var(--st-on);
+}
+html[data-theme='studio'][data-avatar-ring='dashed'] [data-studio] .st-avatar.pf-avatar {
+  outline: 0.25rem dashed var(--st-on);
+  outline-offset: 0.375rem;
+}
+html[data-theme='studio'][data-avatar-ring='glow'] [data-studio] .st-avatar.pf-avatar {
+  box-shadow: 0 0 0 0.75rem color-mix(in oklab, var(--st-on) 22%, transparent);
+}
+html[data-theme='studio'][data-avatar-ring='none'] [data-studio] .st-avatar.pf-avatar {
+  box-shadow: none;
+}
+
+/* ---- About: the bio as a statement, the facts beside it ---- */
+html[data-theme='studio'] .st-about {
   display: grid;
-  place-items: center;
+  gap: var(--st-gap);
 }
-html[data-theme='studio'] .st-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-  padding: 0.75rem 1.1rem;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: 999px;
-  background: var(--studio-tile-3);
-  color: var(--studio-tile-3-fg);
-  font-weight: 700;
-  transform: rotate(calc(-6deg * var(--pf-x, 1)));
-}
-html[data-theme='studio'] .st-dot {
-  width: 0.65rem;
-  height: 0.65rem;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: currentColor;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme='studio']:not([data-motion='none']) .st-dot {
-    animation: st-pulse 1.6s ease-in-out infinite;
-  }
-}
-@keyframes st-pulse {
-  50% {
-    opacity: 0.25;
-  }
-}
-html[data-theme='studio'] .st-headline-tile {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-html[data-theme='studio'] .st-headline p {
-  font: 700 var(--step-3) / 1.25 var(--st-display);
-  letter-spacing: var(--st-track, -0.02em);
-  color: inherit;
-}
-html[data-theme='studio'] .st-icon-grid {
+html[data-theme='studio'] .st-bio {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  height: 100%;
+  gap: 1.25rem;
+  max-width: 44rem;
+}
+html[data-theme='studio'] .st-facts {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-html[data-theme='studio'] :is(.st-icon-grid, .st-icon-row) .st-icon {
+html[data-theme='studio'] .st-facts > li {
   display: grid;
-  place-items: center;
-  min-height: 3rem;
-  height: 100%;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: calc(var(--st-r) / 2);
-  text-decoration: none;
-}
-html[data-theme='studio'] .st-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.75rem 1.25rem;
-  font: 800 var(--step-1) / 1.1 var(--st-display);
-  text-decoration: none;
-}
-html[data-theme='studio'][dir='rtl'] .st-flip-x {
-  transform: scaleX(-1);
-}
-
-/* About and socials: small tiles with a big icon. */
-html[data-theme='studio'] .st-bio {
-  display: grid;
-  align-content: center;
-  gap: 0.75rem;
-  font-size: var(--step-1);
-  line-height: 1.5;
-}
-html[data-theme='studio'] .st-fact,
-html[data-theme='studio'] .st-social {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: start;
   gap: 0.75rem;
 }
-html[data-theme='studio'] .st-fact a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+html[data-theme='studio'] .st-facts svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.15rem;
 }
-
-/* Experience: overlapping cards, the first on top; each card's top hides under the one before it. */
-html[data-theme='studio'] .st-deck {
-  /* A full-width card leans less, or its corners rise far over the card above. */
-  --st-lean: 0.35;
-  display: flex;
-  flex-direction: column;
-  padding-block: 0.5rem;
+html[data-theme='studio'] .st-facts .st-dot {
+  margin: 0.4rem 0.375rem 0;
 }
-html[data-theme='studio'] .st-deck > [data-tile] {
-  display: grid;
-  gap: 1rem;
-}
-html[data-theme='studio'] .st-deck > [data-tile] + [data-tile] {
-  margin-top: -1.5rem;
-  padding-top: calc(var(--st-pad) + 1.5rem);
-}
-html[data-theme='studio'] .st-deck > [data-tile]:is(:hover, :focus-within) {
-  z-index: 40 !important;
-}
-@media (max-width: 39.99rem) {
-  html[data-theme='studio'] .st-deck {
-    --st-lean: 0.6;
-  }
-}
-html[data-theme='studio'] .st-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-html[data-theme='studio'] .st-card-head a {
+html[data-theme='studio'] .st-facts a {
   color: inherit;
 }
-html[data-theme='studio'] .st-now {
-  transform: rotate(calc(-4deg * var(--pf-x, 1)));
-}
-html[data-theme='studio'] .st-pos {
-  display: grid;
-  gap: 0.5rem;
-  max-width: 48rem;
-}
-html[data-theme='studio'] .st-pos-title {
-  font: 700 var(--step-1) / 1.2 var(--st-display);
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-about {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: calc(var(--st-gap) * 2);
+  }
 }
 
-/* Projects: a big number in the corner, the cover filling the lower half. */
-html[data-theme='studio'] .st-project {
+/* ---- Socials: the links as a row of large words ---- */
+html[data-theme='studio'] .st-link-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 2rem var(--st-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-big-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+html[data-theme='studio'] .st-big-link svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+html[data-theme='studio'] .st-big-link-name {
+  font: 800 var(--step-3) / 1 var(--st-display);
+  letter-spacing: -0.02em;
+}
+html[data-theme='studio'] .st-big-link .st-meta {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .st-big-link:hover .st-big-link-name {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+}
+
+/* ---- Projects: the pictures large, two to a row ---- */
+html[data-theme='studio'] .st-works {
+  display: grid;
+  gap: var(--st-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-work {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  overflow: hidden;
-}
-html[data-theme='studio'] .st-project .st-title {
-  padding-inline-end: 3.5rem;
-}
-html[data-theme='studio'] .st-num {
-  position: absolute;
-  top: calc(var(--st-pad) * 0.6);
-  inset-inline-end: var(--st-pad);
-  font: 800 var(--step-3) / 1 var(--st-display);
-  font-variant-numeric: tabular-nums;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  container-type: inline-size;
 }
 html[data-theme='studio'] .st-cover {
-  flex: 1;
-  min-height: 8rem;
-  margin: auto calc(var(--st-pad) * -1) calc(var(--st-pad) * -1);
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 0.75rem;
   overflow: hidden;
-  border-top: var(--st-line) solid var(--st-ink);
+  border-radius: var(--st-r);
+  background: var(--st-off);
+}
+html[data-theme='studio'] .st-plate {
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(1rem, 3cqi, 2rem);
+  background: var(--st-on);
+  color: var(--st-fill);
+  font: 800 clamp(2rem, 14cqi, 7rem) / 0.9 var(--st-display);
+  letter-spacing: var(--st-track);
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .st-cover img {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-theme='studio']:not([data-motion='none']) .st-work:hover .st-cover img {
+    transform: scale(1.03);
+  }
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .st-works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: calc(var(--st-gap) * 1.5);
+  }
+  /* An odd last work with a picture takes the whole row, so the grid never leaves a hole. */
+  html[data-theme='studio'] .st-works > .st-work[data-cover]:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='studio'] .st-works > .st-work[data-cover]:last-child:nth-child(odd) .st-cover {
+    aspect-ratio: 21 / 9;
+  }
 }
 html[data-theme='studio'] .st-dialog {
-  width: min(40rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
-  overflow-y: auto;
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 2rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 0;
+  border-radius: var(--st-r);
+  background: var(--st-bg);
+  color: var(--st-ink);
+  box-shadow: 0 2rem 4rem -1rem color-mix(in oklab, var(--st-ink) 50%, transparent);
+  --foreground: var(--st-ink);
+  --st-on: var(--st-ink);
+  --st-off: var(--st-bg);
+  --st-fill: var(--st-bg);
 }
 html[data-theme='studio'] .st-dialog[open] {
   display: grid;
   gap: 1rem;
 }
 html[data-theme='studio'] .st-dialog::backdrop {
-  background: color-mix(in oklab, var(--st-ink, CanvasText) 50%, transparent);
+  background: color-mix(in oklab, var(--st-ink) 60%, transparent);
+}
+html[data-theme='studio'] .st-dialog [data-slot='tag'] {
+  background: var(--muted);
 }
 html[data-theme='studio'] .st-dialog-close {
   justify-self: end;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: 999px;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.75rem -0.75rem 0 0;
+  margin-inline: 0 -0.75rem;
 }
 html[data-theme='studio'] .st-shots {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 html[data-theme='studio'] .st-shots button {
-  width: 4.5rem;
-  height: 4.5rem;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: calc(var(--st-r) / 2);
+  border-radius: var(--st-r);
 }
 
-/* Skills: the marquee strip (a still, wrapped row without motion), then the sticker sheet. */
-/* Shown only while the strip moves (the motion block above). */
-html[data-theme='studio'] .st-marquee-pause {
-  display: none;
-  position: absolute;
-  top: 0.75rem;
-  inset-inline-end: 0.75rem;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: var(--st-line) solid var(--st-ink);
-  border-radius: 999px;
-  background: var(--st-paper);
-  color: var(--st-ink);
-}
-html[data-theme='studio'] .st-marquee-pause[aria-pressed='true'] {
-  background: var(--st-ink);
-  color: var(--st-paper);
-}
+/* ---- Skills: the names running across the field, then each group as a list ---- */
 html[data-theme='studio'] .st-marquee {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  position: relative;
+  margin: 0 calc(max(var(--st-m), (100vw - var(--st-max)) / 2) * -1) var(--st-gap);
   overflow: hidden;
-  padding-block: 1rem;
+}
+html[data-theme='studio'] .st-marquee-row {
+  display: flex;
+  flex-wrap: wrap;
+  padding-inline: max(var(--st-m), (100vw - var(--st-max)) / 2);
 }
 html[data-theme='studio'] .st-marquee-track {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
+  gap: 0 0.5em;
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 800 var(--step-3) / 1 var(--st-display);
-  letter-spacing: var(--st-track, -0.03em);
+  font: 800 clamp(2.25rem, 1.2rem + 4.5vw, 5.5rem) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
   white-space: nowrap;
 }
-html[data-theme='studio'] .st-marquee-track[data-copy] {
+html[data-theme='studio'] .st-marquee-track > li + li::before {
+  content: '/';
+  margin-inline-end: 0.5em;
+  opacity: 0.45;
+}
+/* Without motion the names wrap in place, once. */
+html[data-theme='studio'] .st-marquee-track[data-copy],
+html[data-theme='studio'] .st-marquee-pause {
   display: none;
 }
-html[data-theme='studio'] .st-sheet-board {
+html[data-theme='studio'] .st-groups {
   display: grid;
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--st-gap);
 }
-html[data-theme='studio'] .st-group {
+html[data-theme='studio'] .st-names {
   display: grid;
-  gap: 0.75rem;
-}
-html[data-theme='studio'] .st-sheet-board .st-stickers {
-  gap: 0.75rem;
-}
-/* A sticker's outline is its group's colour; its text stays the page's. */
-html[data-theme='studio'] .st-sheet-board [data-tone] {
-  background: none;
-  transform: rotate(calc(var(--st-rot, 0deg) * var(--pf-x, 1)));
-}
-html[data-theme='studio'] .st-sheet-board [data-tone] > [data-slot='tag'] {
-  border-width: var(--st-line);
-  border-color: var(--st-fill);
-}
-html[data-theme='studio'] .st-sheet-board [data-strength='2'] > [data-slot='tag'] {
-  font-size: var(--step-0);
-}
-html[data-theme='studio'] .st-sheet-board [data-strength='3'] > [data-slot='tag'] {
-  padding: 0.35rem 1rem;
-  font-size: var(--step-1);
-}
-
-/* Education: the years as a big number pair. */
-html[data-theme='studio'] .st-school {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-html[data-theme='studio'] .st-years {
-  font: 800 var(--step-4) / 1 var(--st-display);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--st-track, -0.03em);
-}
-html[data-theme='studio'] .st-cert {
-  display: grid;
-  align-content: end;
   gap: 0.25rem;
-}
-
-/* Contact: the closing tile. */
-html[data-theme='studio'] .st-closing {
-  display: grid;
-  justify-items: start;
-  gap: 1.25rem;
-  padding: calc(var(--st-pad) * 1.5);
-}
-html[data-theme='studio'] .st-closing [data-st-head] {
-  font-size: var(--step-1);
-}
-html[data-theme='studio'] .st-shout {
-  font: 800 clamp(3rem, 10vw, 9rem) / 0.9 var(--st-display);
-  letter-spacing: var(--st-track, -0.05em);
-}
-html[data-theme='studio'] .st-email {
-  max-width: 100%;
-  font: 700 clamp(1.5rem, 4.5vw, 4rem) / 1.05 var(--st-display);
-  letter-spacing: var(--st-track, -0.03em);
-  text-decoration: underline;
-  text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.12em;
-  overflow-wrap: anywhere;
-}
-html[data-theme='studio'] .st-icon-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-html[data-theme='studio'] .st-icon-row .st-icon {
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 999px;
-}
-html[data-theme='studio'] .st-icon-row .st-icon svg {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-html[data-theme='studio'] .st-form {
-  justify-self: stretch;
-  max-width: 44rem;
-  padding: 0;
-  overflow: hidden;
-}
-html[data-theme='studio'] .st-copy {
-  margin-top: var(--st-gap);
-  text-align: center;
-  font-size: var(--step--1);
-  color: var(--st-muted);
+  font: 600 var(--step-1) / 1.3 var(--font-inter);
 }
 
-/* Stats: the number huge, the label under it. */
-html[data-theme='studio'] .st-stat {
+/* ---- Stats: the figures very large in a row ---- */
+html[data-theme='studio'] .st-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] .st-figure {
   display: flex;
   flex-direction: column-reverse;
-  justify-content: flex-start;
-  gap: 0.5rem;
+  gap: 0.75rem;
   margin: 0;
 }
-html[data-theme='studio'] .st-stat dd {
+html[data-theme='studio'] .st-figure dt {
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+html[data-theme='studio'] .st-figure dd {
+  margin: 0;
+  font: 800 clamp(3.5rem, 2rem + 6vw, 8rem) / 0.85 var(--st-display);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Contact: the email as display type ---- */
+html[data-theme='studio'] .st-contact {
+  display: grid;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] .st-contact [data-st-head] {
   margin: 0;
 }
-/* The number sizes by its own tile's width, so four to six never clip at any screen width. */
-html[data-theme='studio'] .st-stat {
-  container-type: inline-size;
+html[data-theme='studio'] .st-email {
+  color: inherit;
+  font: 800 clamp(2rem, 0.6rem + 6.4vw, 7.5rem) / 0.95 var(--st-display);
+  letter-spacing: var(--st-track);
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
-html[data-theme='studio'] .st-stat .st-big {
-  font-size: clamp(1.5rem, calc(150cqi / var(--st-chars, 4)), 7rem);
-  white-space: nowrap;
+html[data-theme='studio'] .st-email:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.08em;
 }
-/* The number and its "+" or "%" read left to right in a right-to-left page too. */
-html[data-theme='studio'] .st-stat .st-big > span {
-  display: inline-block;
-  direction: ltr;
-  unicode-bidi: isolate;
+html[data-theme='studio'] .st-contact-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+html[data-theme='studio'] .st-form {
+  max-width: 44rem;
+}
+
+/* ---- Motion: the marquee runs, the ring turns; the entrance comes from Classic's [data-seen] rules ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee-row {
+    flex-wrap: nowrap;
+    width: max-content;
+    animation: st-marquee 48s linear infinite;
+  }
+  html[data-theme='studio'][data-motion='lively'] .st-marquee-row {
+    animation-duration: 30s;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee-track {
+    flex-wrap: nowrap;
+    padding-inline-end: 0.5em;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee-track > li:first-child::before {
+    content: '/';
+    margin-inline-end: 0.5em;
+    opacity: 0.45;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee-track[data-copy] {
+    display: flex;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee-pause {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-block-start: 1rem;
+    margin-inline-start: max(var(--st-m), (100vw - var(--st-max)) / 2);
+    border-radius: 999px;
+    background: var(--st-on);
+    color: var(--st-fill);
+  }
+  /* Only the button stops it: a held focus or pointer never does, so Play always plays again. */
+  html[data-theme='studio'] .st-marquee[data-paused] .st-marquee-row {
+    animation-play-state: paused;
+  }
+  html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-frame::after {
+    animation: st-spin 9s linear infinite;
+  }
+  html[data-theme='studio'][data-motion='none'] .st-avatar-frame::after {
+    animation: none;
+  }
+  /* Each item of a section comes in a little after the one before it (look.style.entrance draws it). */
+  html[data-theme='studio'] [data-studio] [data-pf-item][data-seen]:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  html[data-theme='studio'] [data-studio] [data-pf-item][data-seen]:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  html[data-theme='studio'] [data-studio] [data-pf-item][data-seen]:nth-child(n + 4) {
+    animation-delay: 210ms;
+  }
+}
+@keyframes st-marquee {
+  to {
+    transform: translateX(calc(-50% * var(--pf-x, 1)));
+  }
+}
+@keyframes st-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }

@@ -1,31 +1,29 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import type { TestimonialsContent } from '../../testimonials/schema';
-import { Board, Sticker, tones } from './tier2-board';
+import { Board } from './tier2-board';
 
-/** Speech-bubble tiles of mixed sizes in the tile colours; who said it is a sticker under the bubble's tail. */
-export default function StudioTestimonials({ content, ctx, tokens }: VariantProps<TestimonialsContent>) {
-  const tone = tones(tokens);
+/** Each quote set large, who said it under it; two to a row on a wide screen. */
+export default function StudioTestimonials({ content, ctx }: VariantProps<TestimonialsContent>) {
   const words = ctx.words as Words;
   return (
-    <Board ctx={ctx} kind="testimonials" count={content.items.length}>
-      <ul className="sb-items" role="list">
+    <Board ctx={ctx} kind="testimonials">
+      <ul className="st-quotes" role="list">
         {content.items.map((item, i) => (
-          <li key={i} data-pf-item={i} className="sb-cell" data-size={item.quote.length > 180 ? 'w' : 'm'}>
-            <figure className="sb-quote">
-              <blockquote className="sb-bubble" data-tone={tone(i)}>
+          <li key={i} data-pf-item={i}>
+            <figure className="st-quote">
+              <blockquote>
                 <p dir="auto">{item.quote}</p>
               </blockquote>
-              <figcaption>
-                <Sticker>
-                  <bdi>{item.name}</bdi>
-                  {item.company ? (
-                    <>
-                      <span className="sr-only">{words.comma}</span>
-                      <bdi className="sb-quote-co">{item.company}</bdi>
-                    </>
-                  ) : null}
-                </Sticker>
+              <figcaption className="st-meta">
+                <bdi className="font-bold">{item.name}</bdi>
+                {item.company ? (
+                  <>
+                    <span className="sr-only">{words.comma}</span>
+                    <span aria-hidden> · </span>
+                    <bdi>{item.company}</bdi>
+                  </>
+                ) : null}
               </figcaption>
             </figure>
           </li>

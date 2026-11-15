@@ -156,24 +156,26 @@ const FILLS: Record<string, { light: string[]; dark: string[] }> = {
  * Each fill with its text: the mode's page ink or page colour, whichever reads better. When neither passes AA
  * (a mid-tone), the fill moves away from the text until it does, so any two own colours still give readable tiles.
  */
-export function tiles(fills: string[], m: Mode): [string, string][] {
+export function tiles(fills: string[], m: Mode): [string, string, string][] {
   return fills.map((fill) => {
     const fg = contrast(m.foreground, fill) >= contrast(m.background, fill) ? m.foreground : m.background;
     // Light text: darken the fill; dark text: lighten it.
     const away = contrast(fg, '#000000') > contrast(fg, '#ffffff') ? '#000000' : '#ffffff';
     let bg = fill;
     for (let t = 0.05; t <= 1 && contrast(fg, bg) < 4.5; t += 0.05) bg = mix(fill, away, t);
-    return [bg, fg];
+    // The other page colour: a button on the field is filled with the field's text and lettered in this one.
+    return [bg, fg, fg === m.foreground ? m.background : m.foreground];
   });
 }
 
 /** Every palette's tiles, light and dark, with their text colours. */
-export const STUDIO_TILES: Record<string, { light: [string, string][]; dark: [string, string][] }> = Object.fromEntries(
-  STUDIO_PALETTES.map((p) => [
-    p.id,
-    { light: tiles(FILLS[p.id]!.light, p.light), dark: tiles(FILLS[p.id]!.dark, p.dark) }
-  ])
-);
+export const STUDIO_TILES: Record<string, { light: [string, string, string][]; dark: [string, string, string][] }> =
+  Object.fromEntries(
+    STUDIO_PALETTES.map((p) => [
+      p.id,
+      { light: tiles(FILLS[p.id]!.light, p.light), dark: tiles(FILLS[p.id]!.dark, p.dark) }
+    ])
+  );
 
 /** Tiles from own colours: the accent, the base and their mixes, then the ink. */
 export function customTiles(p: Palette, base: string, accent: string) {
@@ -188,9 +190,14 @@ export function customTiles(p: Palette, base: string, accent: string) {
   return { light: tiles(set(p.light, '#ffffff'), p.light), dark: tiles(set(p.dark, '#000000'), p.dark) };
 }
 
-/** The tiles as CSS variables, --studio-tile-1 to -6 and each -fg, for light and dark. */
-export function tileCss(id: string, t: { light: [string, string][]; dark: [string, string][] }) {
-  const vars = (list: [string, string][]) =>
-    list.map(([bg, fg], i) => `--studio-tile-${i + 1}:${bg};--studio-tile-${i + 1}-fg:${fg};`).join('');
+/** The tiles as CSS variables, --studio-tile-1 to -6 with each -fg and -off, for light and dark. */
+export function tileCss(id: string, t: { light: [string, string, string][]; dark: [string, string, string][] }) {
+  const vars = (list: [string, string, string][]) =>
+    list
+      .map(
+        ([bg, fg, off], i) =>
+          `--studio-tile-${i + 1}:${bg};--studio-tile-${i + 1}-fg:${fg};--studio-tile-${i + 1}-off:${off};`
+      )
+      .join('');
   return `html[data-palette='${id}']{${vars(t.light)}}html[data-palette='${id}'].dark{${vars(t.dark)}}`;
 }

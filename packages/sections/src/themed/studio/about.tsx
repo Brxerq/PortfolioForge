@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import {
   AwardIcon,
   BookOpenIcon,
@@ -37,7 +36,7 @@ import type { ComponentType } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { rich } from '../../hero/rich';
 import type { AboutContent } from '../../about/schema';
-import { Board, tones, titleOf } from './kit';
+import { Board, titleOf } from './kit';
 
 /** The same icon per `icon` id as the kind's own variant. */
 const ICONS: Record<AboutContent['items'][number]['icon'], ComponentType<{ 'aria-hidden'?: boolean }>> = {
@@ -73,87 +72,84 @@ const ICONS: Record<AboutContent['items'][number]['icon'], ComponentType<{ 'aria
   star: StarIcon
 };
 
-/** A wide bio tile beside small fact tiles: one per overview line, then the place, the email and the status. */
-export default function StudioAbout({ content, tokens, ctx }: VariantProps<AboutContent>) {
+/** The bio as one large statement (the first paragraph) and plain text, the facts as a short list beside it. */
+export default function StudioAbout({ content, ctx }: VariantProps<AboutContent>) {
   const { profile } = ctx;
-  const tone = tones(tokens);
-  // The small tiles sit two to a row beside the bio on a wide screen; the bio is as tall as they are.
-  const small =
-    content.items.length +
-    Number(!!(content.showLocation && profile.location)) +
-    Number(!!(content.showEmail && profile.email)) +
-    Number(!!(content.showAvailability && profile.availability));
+  const [lede, ...rest] = profile.bio;
+  const facts =
+    content.items.length > 0 ||
+    (content.showLocation && profile.location) ||
+    (content.showEmail && profile.email) ||
+    (content.showAvailability && profile.availability);
   return (
     <>
       <h2 id={ctx.headingId} className="sr-only">
         {titleOf(ctx, 'about')}
       </h2>
-      <Board>
+      <Board className="st-about">
         {profile.bio.length ? (
-          <div
-            data-tile="w"
-            className="st-bio"
-            style={{ '--st-rows': Math.max(2, Math.ceil(small / 2)) } as CSSProperties}
-          >
-            {profile.bio.map((p, i) => (
-              <p key={i}>{rich(p, 'font-semibold')}</p>
+          <div className="st-bio st-rise">
+            <p className="st-lede" dir="auto">
+              {rich(lede!, 'font-bold')}
+            </p>
+            {rest.map((p, i) => (
+              <p key={i} dir="auto">
+                {rich(p, 'font-semibold')}
+              </p>
             ))}
           </div>
         ) : null}
-        {content.items.map((item, index) => {
-          const Icon = ICONS[item.icon];
-          return (
-            <div key={index} data-pf-item={index} data-tile="s" data-tone={tone(index)} className="st-fact">
-              <span className="st-icon">
-                <Icon aria-hidden />
-              </span>
-              <p>
-                {item.text}
-                {item.at ? (
-                  <>
-                    {' '}
-                    <span aria-hidden>@</span>
-                    <span className="sr-only">{ctx.strings.section.at}</span>
-                    {item.at.href ? (
-                      <a href={item.at.href} target="_blank" rel="noopener noreferrer" className="font-semibold">
-                        {item.at.label}
-                      </a>
-                    ) : (
-                      <span className="font-semibold">{item.at.label}</span>
-                    )}
-                  </>
-                ) : null}
-              </p>
-            </div>
-          );
-        })}
-        {content.showLocation && profile.location ? (
-          <div data-tile="s" className="st-fact">
-            <span className="st-icon">
-              <MapPinIcon aria-hidden />
-            </span>
-            <p>{profile.location}</p>
-          </div>
-        ) : null}
-        {content.showEmail && profile.email ? (
-          <div data-tile="s" className="st-fact">
-            <span className="st-icon">
-              <MailIcon aria-hidden />
-            </span>
-            <p>
-              <a href={`mailto:${profile.email}`} className="font-semibold">
-                {profile.email}
-              </a>
-            </p>
-          </div>
-        ) : null}
-        {content.showAvailability && profile.availability ? (
-          <div data-tile="s" className="st-fact st-status-tile">
-            <p className="st-status">
-              <span className="st-dot" aria-hidden />
-              {profile.availability}
-            </p>
-          </div>
+        {facts ? (
+          <ul className="st-facts" role="list">
+            {content.items.map((item, index) => {
+              const Icon = ICONS[item.icon];
+              return (
+                <li key={index} data-pf-item={index}>
+                  <Icon aria-hidden />
+                  <p dir="auto">
+                    {item.text}
+                    {item.at ? (
+                      <>
+                        {' '}
+                        <span aria-hidden>@</span>
+                        <span className="sr-only">{ctx.strings.section.at}</span>
+                        {item.at.href ? (
+                          <a href={item.at.href} target="_blank" rel="noopener noreferrer" className="font-bold">
+                            <bdi>{item.at.label}</bdi>
+                            <span className="sr-only">{ctx.strings.section.newTab}</span>
+                          </a>
+                        ) : (
+                          <bdi className="font-bold">{item.at.label}</bdi>
+                        )}
+                      </>
+                    ) : null}
+                  </p>
+                </li>
+              );
+            })}
+            {content.showLocation && profile.location ? (
+              <li>
+                <MapPinIcon aria-hidden />
+                <p dir="auto">{profile.location}</p>
+              </li>
+            ) : null}
+            {content.showEmail && profile.email ? (
+              <li>
+                <MailIcon aria-hidden />
+                <p dir="auto">
+                  <a href={`mailto:${profile.email}`} className="font-bold">
+                    {profile.email}
+                  </a>
+                </p>
+              </li>
+            ) : null}
+            {content.showAvailability && profile.availability ? (
+              <li>
+                <span className="st-dot" aria-hidden />
+                <p dir="auto">{profile.availability}</p>
+              </li>
+            ) : null}
+          </ul>
         ) : null}
       </Board>
     </>

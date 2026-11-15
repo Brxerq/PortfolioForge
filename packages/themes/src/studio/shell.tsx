@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MenuIcon, XIcon } from 'lucide-react';
-import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
+import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
@@ -16,24 +16,33 @@ import { useReveal } from '../classic/use-reveal';
 import { STUDIO_PALETTES } from './palettes';
 import type { Words } from './strings';
 
-/** themeOptions.studio.tiles as a count (the layouts' kit has the same map). */
-const TILE_COUNT = { three: 3, four: 4, five: 5, six: 6 } as const;
-
 /** Panels without a visible heading: not listed in the nav or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
 const OPTIONS = STUDIO_PALETTES.map(paletteOption);
-/** Section links in the pill; the rest are in the command menu. */
-const IN_PILL = 6;
+/** Section links in the bar; the rest are in the command menu. */
+const IN_BAR = 5;
 
-/** The command menu as the pill's last item, and a board-like panel. */
 const MENU_SKIN: Partial<CommandMenuSkin> = {
-  trigger: 'st-pill-link inline-flex items-center gap-1.5',
+  trigger: 'st-link inline-flex items-center gap-1.5',
   kbd: 'hidden',
   panel:
     'st-menu relative mx-auto mt-16 w-[min(32rem,calc(100vw-1.5rem))] overflow-hidden bg-popover text-popover-foreground',
-  item: 'flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold outline-none data-[selected=true]:bg-muted'
+  item: 'flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-semibold outline-none data-[selected=true]:bg-muted'
 };
-const CONTROL = 'st-control inline-flex items-center gap-1.5';
+const CONTROL = 'st-link inline-flex items-center gap-1.5';
+
+/** The longest word of a name past 12 letters (it is set one word a line), else the whole name: the type is fitted to it. */
+export const fitChars = (name: string) => {
+  const chars = [...name.trim()].length;
+  return chars > 12 && /\s/.test(name.trim())
+    ? Math.max(
+        ...name
+          .trim()
+          .split(/\s+/)
+          .map((w) => [...w].length)
+      )
+    : chars;
+};
 
 function ModeToggle() {
   const dark = useDark();
@@ -59,7 +68,7 @@ function ModeToggle() {
   );
 }
 
-/** The id of the section in the middle of the screen, for the nav's filled link. */
+/** The id of the section in the middle of the screen, for the nav's marked link. */
 function useCurrent(ids: string[]) {
   const [current, setCurrent] = useState<string | null>(null);
   const key = ids.join(' ');
@@ -79,57 +88,38 @@ function useCurrent(ids: string[]) {
   return current;
 }
 
-/** The Studio page: a sticky pill nav over a board of tile bands. The contact tile closes the page. */
-export function StudioShell({
-  name,
-  avatar,
-  logo,
-  socials,
-  sections,
-  footer,
-  strings,
-  words,
-  themeOptions,
-  children
-}: ShellProps) {
+/**
+ * The Studio page: a plain bar (the name, a few links, the switches) over a run of fields, every other one a flat
+ * ink. The name closes the page again, as wide as it.
+ */
+export function StudioShell({ name, socials, sections, footer, strings, words, children }: ShellProps) {
   const w = words as Words;
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   useSyncDark();
   const key = sections.map((s) => s.id).join(' ');
-  // Each tile of each band pops in on its own.
-  useReveal(root, '[data-slot="panel"] > *', key);
-  useReveal(root, '[data-heat]', key, 0.3);
+  // The heading, then each item of each section rises in as it scrolls into view.
+  useReveal(root, '[data-st-head], [data-pf-item], .st-rise', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
   const current = useCurrent(titled.map((s) => s.id));
-  const initial = [...name.trim()][0]?.toUpperCase() ?? '•';
   const close = () => sheet.current?.close();
-  // The sheet's tiles cycle through as many colours as the board does (themeOptions.studio.tiles).
-  const count = TILE_COUNT[themeOptionValues(themeOptions, 'studio').tiles as keyof typeof TILE_COUNT] ?? 4;
 
   return (
     <StringsContext.Provider value={strings}>
       <PaletteOptions.Provider value={OPTIONS}>
         <div data-classic data-studio className="relative isolate min-h-screen bg-background text-foreground">
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background"
-          >
+          <a href="#main" className="st-skip sr-only focus:not-sr-only">
             {strings.skipToContent}
           </a>
-          <header className="st-header">
-            <nav aria-label={strings.sections} className="st-pill">
-              <a href="#main" className="st-mark" aria-label={`${strings.home}: ${name}`}>
-                {logo && avatar ? avatar : <span aria-hidden>{initial}</span>}
-              </a>
+          <header className="st-bar">
+            <a href="#main" className="st-wordmark" aria-label={`${strings.home}: ${name}`}>
+              <bdi>{name}</bdi>
+            </a>
+            <nav aria-label={strings.sections} className="st-nav">
               <ul className="st-links">
-                {titled.slice(0, IN_PILL).map((s) => (
+                {titled.slice(0, IN_BAR).map((s) => (
                   <li key={s.id}>
-                    <a
-                      href={`#${s.id}`}
-                      className="st-pill-link"
-                      aria-current={current === s.id ? 'location' : undefined}
-                    >
+                    <a href={`#${s.id}`} className="st-link" aria-current={current === s.id ? 'location' : undefined}>
                       {s.title}
                     </a>
                   </li>
@@ -144,7 +134,7 @@ export function StudioShell({
               </span>
               <button
                 type="button"
-                className="st-pill-link st-menu-button inline-flex items-center gap-1.5"
+                className="st-link st-menu-button"
                 aria-haspopup="dialog"
                 onClick={() => sheet.current?.showModal()}
               >
@@ -152,7 +142,7 @@ export function StudioShell({
                 {w.menu}
               </button>
             </nav>
-            <div className="st-pill st-controls">
+            <div className="st-controls">
               <ModeToggle />
               <PaletteSwitch framed={false} className="st-palettes" />
               <ThemeSwitch className={CONTROL} />
@@ -160,21 +150,20 @@ export function StudioShell({
             </div>
           </header>
 
-          {/* Phone: every section as a big colour tile, the controls in a row under them. */}
+          {/* Phone: every section as one large word, then the palette switch. */}
           <dialog ref={sheet} className="st-sheet" aria-label={strings.sections}>
             <button type="button" className="st-sheet-close" aria-label={w.closeMenu} onClick={close}>
-              <XIcon aria-hidden className="size-5" />
+              <XIcon aria-hidden className="size-6" />
             </button>
-            <ul className="st-sheet-tiles">
-              {titled.map((s, i) => (
+            <ul className="st-sheet-links">
+              {titled.map((s) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} data-tone={(i % count) + 1} onClick={close}>
+                  <a href={`#${s.id}`} onClick={close}>
                     {s.title}
                   </a>
                 </li>
               ))}
             </ul>
-            {/* The theme and language switches stay in the controls pill, which a phone keeps showing. */}
             <div className="st-sheet-controls">
               <PaletteSwitch framed={false} className="st-palettes" />
             </div>
@@ -183,14 +172,19 @@ export function StudioShell({
           <main id="main" tabIndex={-1} className="max-w-[100vw] overflow-x-clip outline-none">
             <div ref={root} className="st-page">
               {children}
-              {/* Under the board, not in the closing tile: a layout cannot read chrome.footer, and contact may not be last. */}
-              {footer ? (
-                <p className="st-copy">
-                  © {new Date().getFullYear()} {name}
-                </p>
-              ) : null}
             </div>
           </main>
+          {/* The close: the name again, as wide as the page, on the ink. */}
+          <footer className="st-foot">
+            <p className="st-foot-name" aria-hidden style={{ '--st-chars': fitChars(name) } as CSSProperties}>
+              <bdi>{name}</bdi>
+            </p>
+            {footer ? (
+              <p className="st-copy">
+                © {new Date().getFullYear()} <bdi>{name}</bdi>
+              </p>
+            ) : null}
+          </footer>
           <CanvasFx />
           <PointerFx />
         </div>
@@ -199,7 +193,7 @@ export function StudioShell({
   );
 }
 
-/** The space between two bands: the board has no rules, only its gap. */
+/** The space between two fields: none, the fields meet. */
 export function StudioDivider() {
   return <div className="st-gap" aria-hidden />;
 }

@@ -3,14 +3,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { Page, visitorConfig } from '@portfolioforge/engine';
-import type { Look, PortfolioConfig, SectionKind } from '@portfolioforge/schema';
+import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { demoContent, expectEditHooks, renderSection } from '../testing';
 import { studio } from './index';
-import { period, tones } from './kit';
-import { step, uses } from './skills';
-import { sizes } from './stats';
+import { fitChars, period } from './kit';
 
 const TIER1: SectionKind[] = [
   'hero',
@@ -30,11 +28,11 @@ describe('Studio Tier 1 layouts', () => {
     for (const variant of Object.keys(registry[kind]!.variants)) expectEditHooks('studio', kind, variant);
   });
 
-  it('draws every section as a band of tiles, its heading a tile of its own', () => {
+  it('draws every section as a field, its heading set large', () => {
     for (const kind of ['experience', 'projects', 'skills', 'education', 'stats'] as const) {
       const { section } = renderSection('studio', kind, 'classic');
-      expect(section, kind).toContain('class="st-board"');
-      expect(section, kind).toMatch(/<h2 id="x-title" data-tile="h" data-st-head=""/);
+      expect(section, kind).toContain('class="st-board');
+      expect(section, kind).toMatch(/<h2 id="x-title" data-st-head="" data-slot="panel-title"/);
     }
   });
 
@@ -46,18 +44,27 @@ describe('Studio Tier 1 layouts', () => {
     expect(new Set(Object.values(studio.hero!).map((l) => l.label)).size).toBe(arrangements.length);
   });
 
-  it('puts the game first in the hero, over the full board', () => {
-    const { section } = renderSection('studio', 'hero', 'classic', { ...demoContent('hero'), game: 'pairs' });
-    expect(section.indexOf('data-tile="f"')).toBeLessThan(section.indexOf('<h1'));
+  it('puts the game first in the hero, over the full field', () => {
+    for (const variant of Object.keys(registry.hero!.variants)) {
+      const { section } = renderSection('studio', 'hero', variant, { ...demoContent('hero'), game: 'pairs' });
+      expect(section.indexOf('class="st-game"'), variant).toBeLessThan(section.indexOf('<h1'));
+    }
+  });
+
+  it('draws no counts, index numbers or tilts', () => {
+    for (const kind of TIER1) {
+      const { section } = renderSection('studio', kind, 'classic');
+      expect(section, kind).not.toMatch(/>0\d</);
+      expect(section, kind).not.toContain('--st-tilt');
+    }
   });
 });
 
-describe('the board kit', () => {
-  const look = (tiles?: 'three' | 'six') => ({ themeOptions: tiles ? { studio: { tiles } } : undefined }) as Look;
-  it('cycles through the tile colours themeOptions.studio.tiles picks (four by default)', () => {
-    expect([0, 1, 2, 3, 4].map(tones(look()))).toEqual([1, 2, 3, 4, 1]);
-    expect([0, 1, 2, 3].map(tones(look('three')))).toEqual([1, 2, 3, 1]);
-    expect([4, 5, 6].map(tones(look('six')))).toEqual([5, 6, 1]);
+describe('the field kit', () => {
+  it('fits the name to the longest word past 12 letters, else to the whole name', () => {
+    expect(fitChars('Hassaan')).toBe(7);
+    expect(fitChars('Maximilian Oberhauser')).toBe(10);
+    expect(fitChars('Ana Lu')).toBe(6);
   });
 
   it('writes content dates in the page language and leaves free text as it is', () => {
@@ -65,25 +72,6 @@ describe('the board kit', () => {
     expect(period('2017', 'en')).toBe('2017');
     expect(period('03.2023', 'de')).toBe('März 2023');
     expect(period('Spring term', 'en')).toBe('Spring term');
-  });
-
-  it('sizes stats by rank: the largest wide, two medium, the rest small', () => {
-    expect(sizes([8, 40, 25, 90, 3])).toEqual(['s', 'm', 'm', 'w', 's']);
-  });
-
-  it('counts a skill once per position or project that names it, in any case', () => {
-    const count = uses([
-      {
-        id: 'e',
-        kind: 'experience',
-        content: { items: [{ positions: [{ skills: ['React', 'react'] }, { skills: ['Go'] }] }] }
-      },
-      { id: 'p', kind: 'projects', content: { items: [{ skills: ['REACT'] }] } },
-      { id: 's', kind: 'skills', content: { items: [{ name: 'React' }] } }
-    ]);
-    expect(count.get('react')).toBe(2);
-    expect(count.get('go')).toBe(1);
-    expect([step(0, 2), step(1, 2), step(2, 2)]).toEqual([1, 2, 3]);
   });
 
   it('leaves out the marquee when themeOptions.studio.marquee is off', () => {

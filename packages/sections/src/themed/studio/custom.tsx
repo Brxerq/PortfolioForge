@@ -3,25 +3,25 @@ import { rich } from '../../hero/rich';
 import type { CustomContent } from '../../custom/schema';
 import { Board, away, titleOf } from './tier2-board';
 
-/** One large text tile with its buttons, and the picture as a tall tile beside it. */
+/** The text in a column with its buttons, the picture beside it. */
 export default function StudioCustom({ content, ctx }: VariantProps<CustomContent>) {
   const paragraphs = content.text
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
   return (
-    <Board ctx={ctx} kind="custom">
-      <div data-tile="l" className="sb-text">
+    <Board ctx={ctx} kind="custom" className="st-custom">
+      <div className="st-custom-text">
         {paragraphs.map((p, i) => (
           <p key={i} dir="auto">
             {rich(p)}
           </p>
         ))}
         {content.buttons.length ? (
-          <ul className="sb-row">
+          <ul className="st-tags">
             {content.buttons.map((b, i) => (
               <li key={i}>
-                <a href={b.href} className="pf-btn sb-btn" {...away(b.href)}>
+                <a href={b.href} className="pf-btn" {...away(b.href)}>
                   <bdi>{b.label}</bdi>
                   {b.href.startsWith('https://') ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                 </a>
@@ -31,7 +31,7 @@ export default function StudioCustom({ content, ctx }: VariantProps<CustomConten
         ) : null}
       </div>
       {content.image ? (
-        <div data-tile="t" className="sb-pic">
+        <div className="st-custom-pic">
           <Picture
             image={content.image}
             assets={ctx.assets}
