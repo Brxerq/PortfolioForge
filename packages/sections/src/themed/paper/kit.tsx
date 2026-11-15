@@ -41,14 +41,14 @@ export function RunIn({ items, className }: { items: string[]; className?: strin
   );
 }
 
-/** A period as a dateline, `2022 – now`, in tabular figures, always left to right. */
+/** A period as a dateline, `2022 – now`, in tabular figures: each date left to right, the range in the page's direction. */
 export function Dates({ start, end, present }: { start?: string; end?: string; present: string }) {
   if (!start && !end) return null;
   return (
-    <bdi dir="ltr" className="pp-dates">
-      {start}
+    <span className="pp-dates">
+      {start ? <bdi dir="ltr">{start}</bdi> : null}
       {start ? ' – ' : ''}
-      {end ?? present}
-    </bdi>
+      {end ? <bdi dir="ltr">{end}</bdi> : present}
+    </span>
   );
 }

@@ -77,15 +77,6 @@ function StockSwitch({ words }: { words: Words }) {
   );
 }
 
-/** The month and year of this edition, in the page's language. */
-function editionDate(language: string) {
-  try {
-    return new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date());
-  } catch {
-    return String(new Date().getFullYear());
-  }
-}
-
 /** Two-digit section numbers, always latin digits left to right. */
 const number = (i: number) => (
   <bdi dir="ltr" className="pp-num">
@@ -100,7 +91,6 @@ const number = (i: number) => (
 export function PaperShell({
   name,
   location,
-  language,
   decor,
   socials,
   sections,
@@ -146,10 +136,8 @@ export function PaperShell({
           <div className="pp-sheet">
             <header className="pp-masthead">
               <div className="pp-ears">
-                <p className="pp-label pp-edition" suppressHydrationWarning>
-                  {location ? `${location} · ` : ''}
-                  {editionDate(language)}
-                </p>
+                {/* The edition line: the place only. A date would change between builds and renders. */}
+                <p className="pp-label pp-edition">{location}</p>
                 {titled.length ? (
                   <button
                     type="button"

@@ -32,6 +32,42 @@ describe('Paper draws every look.style option', () => {
     });
 });
 
+// Paper's rules outrank Classic's part rules, so each option Paper restyles must be its own Paper rule.
+const rules = css
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/\s+/g, ' ')
+  .split('}')
+  .map((chunk) => chunk.split('{'))
+  .filter((parts) => parts.length >= 2)
+  .map((parts) => ({ selector: parts.at(-2)!.trim(), body: parts.at(-1)!.trim() }));
+const bodyOf = (selector: string) => rules.find((r) => r.selector === selector)?.body;
+
+describe('Paper keeps the tag, button and card options apart', () => {
+  const tag = (option: string) =>
+    `html[data-theme='paper'][data-tag='${option}'] [data-paper] .pp-runin [data-slot='tag']`;
+  it('each chip tag option has its own, different rule', () => {
+    const bodies = STYLE_OPTIONS.tag.slice(1).map((option) => bodyOf(tag(option)));
+    for (const body of bodies) expect(body).toBeTruthy();
+    expect(new Set(bodies).size).toBe(bodies.length);
+  });
+  it('solid tags are paper-coloured text on ink', () => {
+    expect(bodyOf(tag('solid'))).toMatch(/(^|; )color: var\(--background\)/);
+    expect(bodyOf(tag('solid'))).toContain('background: var(--foreground)');
+  });
+  it('no rule for every button option sets what the options set', () => {
+    for (const { selector, body } of rules.filter(
+      (r) => r.selector.replace(/:not\([^)]*\)/g, '').includes('.pf-btn') && !r.selector.includes(':hover')
+    ))
+      if (!/\[data-button=/.test(selector))
+        expect(body, selector).not.toMatch(/(^|; )(color|background|border|border-radius|box-shadow):/);
+  });
+  it("'lines' cards draw a hairline above", () => {
+    expect(bodyOf("html[data-theme='paper'][data-card='lines'] [data-paper] .pp-panel")).toContain(
+      'border-block-start'
+    );
+  });
+});
+
 describe('paper.css', () => {
   it('sets every own choice', () => {
     for (const rule of [
