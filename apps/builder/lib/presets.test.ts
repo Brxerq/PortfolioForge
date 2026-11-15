@@ -66,7 +66,10 @@ describe('theme picker', () => {
     const fresh = switchTheme({ ...base, look: { ...base.look, style: {} } }, paper);
     expect(fresh.look.style).toEqual(paper.defaults.look.style);
     // Paper's own defaults are not the person's picks, so they stay behind on the way back.
-    const back = switchTheme({ ...fresh, look: { ...fresh.look, style: { ...fresh.look.style, card: 'glass' } } }, classic);
+    const back = switchTheme(
+      { ...fresh, look: { ...fresh.look, style: { ...fresh.look.style, card: 'glass' } } },
+      classic
+    );
     expect(back.look.style).toEqual({ card: 'glass' });
     expect(parseConfig(back).ok).toBe(true);
   });

@@ -12,4 +12,3 @@ export const useStrings = () => useContext(StringsContext);
 export const StringsProvider = ({ value, children }: { value: ShellStrings; children: ReactNode }) => (
   <StringsContext.Provider value={value}>{children}</StringsContext.Provider>
 );
-
