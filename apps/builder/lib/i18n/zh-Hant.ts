@@ -448,6 +448,7 @@ export const zhHant: Messages = {
     layout: '版型',
     title: '區塊標題',
     titleHint: '留空則使用預設值。',
+    heroText: '編輯姓名、標題和簡介',
     hidden: '隱藏的區塊不會檢查也不會顯示。',
     duplicate: '複製區塊',
     remove: '移除區塊',

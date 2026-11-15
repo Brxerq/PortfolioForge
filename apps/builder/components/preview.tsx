@@ -39,7 +39,8 @@ export function Preview() {
       const mark = target.closest<HTMLElement>('[data-pf-item]');
       const index = mark && mark.closest('.pf-section') === section ? Number(mark.dataset.pfItem) : NaN;
       const item = Number.isInteger(index) && index >= 0 ? index : undefined;
-      post({ type: 'select', id, item, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined });
+      const control = !!target.closest('button, summary, input, select, textarea, [role="button"]');
+      post({ type: 'select', id, item, part, menu: menu ? { x: e.clientX, y: e.clientY } : undefined, control });
     };
     const onClick = (e: MouseEvent) => {
       const link = (e.target as Element).closest('a');

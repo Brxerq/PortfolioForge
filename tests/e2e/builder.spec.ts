@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { demoConfig } from '@portfolioforge/demo-data';
 import { closeWizard, fakeSays, noSavedSite, open, preview, showPane } from './helpers';
 
 // The builder starts from apps/site when it has no draft, and all tests share one scratch folder,
@@ -439,6 +440,24 @@ test('every section has a form: edit a job in the list', async ({ page, isMobile
   await jobs.getByLabel('Company').first().fill('Zeta Works');
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).getByText('Zeta Works').first()).toBeAttached();
+  await expect(page.getByRole('status')).toHaveText('Saved');
+});
+
+test('a job picked in the preview opens its fields, with its bullet points as boxes', async ({ page, isMobile }) => {
+  const experience = demoConfig.sections.find((s) => s.kind === 'experience')!;
+  await open(page);
+  await showPane(page, isMobile, 'Preview');
+  await preview(page)
+    .locator(`#${experience.id} [data-pf-item="0"]`)
+    .first()
+    .click({ position: { x: 4, y: 4 } });
+  await showPane(page, isMobile, 'Edit');
+  const job = page.getByRole('group', { name: 'Items' }).locator('details.pf-item').first();
+  await expect(job).toHaveAttribute('open', '');
+  // The job's positions start open, and each bullet point is a box to type in, with no extra click.
+  const bullets = job.getByRole('group', { name: 'Bullet points' }).first();
+  await bullets.getByLabel('Bullet points 1').fill('Led the web team.');
+  await expect(bullets.getByLabel('Bullet points 1')).toHaveValue('Led the web team.');
   await expect(page.getByRole('status')).toHaveText('Saved');
 });
 

@@ -72,9 +72,10 @@ export function findField(root: HTMLElement, field: string, m: Messages = messag
     const index = /^\d+$/.test(parts[i + 1] ?? '') ? Number(parts[++i]) : null;
     if (index !== null) {
       const list = scope.querySelector(`[role='group'][aria-label="${CSS.escape(label)}"]`);
-      const item = list?.querySelectorAll<HTMLDetailsElement>(':scope > details.pf-item')[index];
+      // An item that opens (details), or a short text drawn as a box at once (a bullet point).
+      const item = list?.querySelectorAll<HTMLElement>(':scope > .pf-item')[index];
       if (item) {
-        item.open = true;
+        if (item instanceof HTMLDetailsElement) item.open = true;
         scope = item.querySelector('.pf-item-body') ?? item;
         target = scope.querySelector<HTMLElement>('input, select, textarea');
         continue;
@@ -101,7 +102,7 @@ export function findField(root: HTMLElement, field: string, m: Messages = messag
       // A list: its first item, or its Add button.
       scope
         .querySelector(`[role='group'][aria-label="${CSS.escape(label)}"]`)
-        ?.querySelector<HTMLElement>('summary, .pf-add') ??
+        ?.querySelector<HTMLElement>('summary, .pf-item-plain textarea, .pf-add') ??
       null;
   }
   // An uploaded picture: its alt text is what a suggestion about it asks for.

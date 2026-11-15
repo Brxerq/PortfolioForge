@@ -455,6 +455,7 @@ export const es: Messages = {
     layout: 'Diseño de la sección',
     title: 'Título de la sección',
     titleHint: 'Vacío usa el predeterminado.',
+    heroText: 'Editar nombre, titular y biografía',
     hidden: 'Las secciones ocultas no se revisan ni se muestran.',
     duplicate: 'Duplicar sección',
     remove: 'Quitar sección',
