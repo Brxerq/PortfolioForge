@@ -64,7 +64,6 @@ export function Retype({ lines, label }: { lines: string[]; label: string }) {
     <p className="term-headline" dir="auto">
       <span className="sr-only">{label}</span>
       <span aria-hidden>{text}</span>
-      <span className="term-cursor" aria-hidden />
     </p>
   );
 }

@@ -17,7 +17,17 @@ export function Screen({ className, ...props }: ComponentProps<'div'>) {
  * not the content. `cmd` is the command word (look.style.title highlight marks it). `--n`, its length, paces the
  * typing on first view (the shell's useTyping, terminal.css).
  */
-export function Command({ cmd, args, title }: { cmd: string; args?: string; title?: boolean }) {
+export function Command({
+  cmd,
+  args,
+  title,
+  sign = '$'
+}: {
+  cmd: string;
+  args?: string;
+  title?: boolean;
+  sign?: string;
+}) {
   return (
     <bdi
       dir="ltr"
@@ -27,33 +37,41 @@ export function Command({ cmd, args, title }: { cmd: string; args?: string; titl
       // A section's own command line is its title part (look.style.title): Terminal draws the title options on it.
       data-slot={title ? 'panel-title' : undefined}
     >
-      <b>$</b> <span className="term-cmd-word">{cmd}</span>
+      <b>{sign}</b> <span className="term-cmd-word">{cmd}</span>
       {args ? ` ${args}` : ''}
     </bdi>
   );
 }
 
+/** A title as a file name: `Live sites` is `live-sites`. Letters of any script stay. */
+export const fileName = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '') || 'section';
+
 /**
- * The section heading: the command line, then the person's own title as a Markdown heading (`# Experience`),
- * a link to its own section. `quiet` keeps the title for screen readers only (a kind with no visible heading).
+ * The section heading, one quiet line: `$ cat <title as a file name>`, as the author's page heads each section. The
+ * person's own title is the heading's text for screen readers; the command is drawn from it, so a renamed section
+ * shows its new name.
  */
-export function Head({ ctx, cmd, args, quiet }: { ctx: SectionContext; cmd: string; args?: string; quiet?: boolean }) {
+export function Head({
+  ctx,
+  cmd = 'cat',
+  file = (name) => name
+}: {
+  ctx: SectionContext;
+  /** The command, `cat` by default (projects list a folder: `ls`). */
+  cmd?: string;
+  /** The file from the title's file name, as the target names it: `experience.log`, `~/live-sites`. */
+  file?: (name: string) => string;
+}) {
   // The engine always names a section (its own title, else the kind's name in the page's language).
   const title = ctx.title ?? '';
-  const id = ctx.headingId.replace(/-title$/, '');
   return (
     <h2 id={ctx.headingId} className="term-head">
-      <Command cmd={cmd} args={args} title />
-      {quiet ? (
-        <span className="sr-only">{title}</span>
-      ) : (
-        <span className="term-title">
-          <span className="term-title-sign" aria-hidden>
-            #{' '}
-          </span>
-          <a href={`#${id}`}>{title}</a>
-        </span>
-      )}
+      <Command cmd={cmd} args={file(fileName(title))} title />
+      <span className="sr-only">{title}</span>
     </h2>
   );
 }

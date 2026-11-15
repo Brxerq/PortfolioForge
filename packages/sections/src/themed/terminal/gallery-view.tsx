@@ -6,10 +6,9 @@ import type { GalleryContent } from '../../gallery/schema';
 import { fill } from '../../fill';
 
 type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
-const file = (n: number) => `${String(n).padStart(2, '0')}.webp`;
 
 /**
- * `ls pictures/`: dithered thumbs with a file name and the caption. `grid` and `masonry` list them all; `carousel`
+ * Dithered thumbs, each with its caption. `grid` and `masonry` list them all; `carousel`
  * shows one at a time with `[<] 3/24 [>]`. A thumb opens the shared lightbox in full colour.
  */
 export function GalleryListing({
@@ -55,12 +54,11 @@ export function GalleryListing({
               <span className="term-ink-a" aria-hidden />
               <span className="term-ink-b" aria-hidden />
             </button>
-            <p className="term2-small" aria-hidden>
-              <bdi dir="ltr" className="term-dim">
-                {file(index + 1)}
-              </bdi>{' '}
-              {item.caption}
-            </p>
+            {item.caption ? (
+              <p className="term2-small" aria-hidden>
+                {item.caption}
+              </p>
+            ) : null}
           </li>
         ))}
       </ul>

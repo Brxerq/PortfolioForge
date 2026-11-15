@@ -9,7 +9,7 @@ import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { terminal } from './index';
 import { renderSection } from '../testing';
-import { banner, barCells, period, shortHash } from './text';
+import { barCells, period } from './text';
 
 const TIER1: SectionKind[] = [
   'hero',
@@ -42,12 +42,11 @@ describe('Terminal Tier 1 layouts', () => {
     expect(seen.size).toBe(4);
   });
 
-  // Wave 0 bug: the heading read "$ cat live sites (8).log". The count is ls's own "total" line now.
+  // Wave 0 bug: the heading read "$ cat live sites (8).log". The command holds no count now.
   it('the projects command holds no count', () => {
     const { section } = renderSection('terminal', 'projects', 'classic');
     const command = section.match(/class="term-cmd"[^>]*>(.*?)<\/bdi>/)?.[1] ?? '';
-    expect(command.replace(/<[^>]+>/g, '')).toBe('$ ls -l projects/');
-    expect(section).toMatch(/total \d+/);
+    expect(command.replace(/<[^>]+>/g, '')).toBe('$ ls ~/projects');
   });
 
   it('draws a section as a command, then the title', () => {
@@ -67,11 +66,10 @@ describe('Terminal Tier 1 layouts', () => {
     expect(page).toContain('<bdi dir="ltr" class="term-cmd"');
     // Real content in the page's language: the labels from the Arabic words, the person's jobs and projects.
     expect(page).toContain('الموقع: </span>');
-    expect(page).toMatch(/المجموع \d+/);
-    expect(page).toContain('الاستخدام:');
     const experience = page.slice(page.indexOf('data-kind="experience"'), page.indexOf('data-kind="projects"'));
     expect(experience.match(/data-pf-item=/g)?.length).toBeGreaterThan(1);
-    expect(page).toContain('$</b> <span class="term-cmd-word">git</span> log');
+    // The heading's file name is the section's own title, in the page's letters.
+    expect(experience).toMatch(/\$<\/b> <span class="term-cmd-word">cat<\/span> [؀-ۿ-]+</);
     const css = readFileSync(new URL('../../../../themes/src/terminal/terminal.css', import.meta.url), 'utf8');
     expect(css).not.toMatch(/(margin|padding|border)-(left|right)\b|\b(left|right):/);
   });
@@ -87,12 +85,6 @@ describe('text helpers', () => {
     );
     expect(period('Spring 2024', 'en')).toBe('Spring 2024');
   });
-  it('shortHash is 7 hex characters and stable', () => {
-    expect(shortHash('Acme Labs\nDeveloper')).toMatch(/^[0-9a-f]{7}$/);
-    expect(shortHash('a')).toBe(shortHash('a'));
-    expect(shortHash('a')).not.toBe(shortHash('b'));
-  });
-
   it('barCells is the share of the largest, by logarithm past 100 times', () => {
     expect(barCells(50, [50, 100])).toBe(5);
     expect(barCells(100, [50, 100])).toBe(10);
@@ -101,19 +93,11 @@ describe('text helpers', () => {
     expect(barCells(1, [1, 1000])).toBeGreaterThanOrEqual(1);
     expect(barCells(10, [1, 1000])).toBe(Math.round((Math.log10(11) / Math.log10(1001)) * 10));
   });
-
-  it('banner draws latin names in three even lines, and gives up on others', () => {
-    const lines = banner('Hassaan')!;
-    expect(lines).toHaveLength(3);
-    expect(lines.join('')).toMatch(/^[ █▀▄]+$/);
-    expect(banner('حسان')).toBeNull();
-    expect(banner('A'.repeat(15))).toBeNull();
-  });
 });
 
 // look.style on Terminal's own page: each option is a rule in terminal.css, or a Classic rule whose target (a class or
 // data-slot after the option's attribute) is on the page Terminal draws. Then the avatar ring: Terminal's avatar must
-// not clip its own box (dashed and glow draw outside it) and draws its own spin ring.
+// not clip its own box (dashed and glow draw outside it); it prints the picture in dots, soft at the edge for circle.
 describe('Terminal draws every look.style option on its own page', () => {
   const css = (file: string) =>
     readFileSync(new URL(file, import.meta.url), 'utf8')
@@ -147,10 +131,10 @@ describe('Terminal draws every look.style option on its own page', () => {
       expect(own || selectors(classic, key).some((sel) => onPage(sel, key)), key).toBe(true);
     });
   }
-  it('the avatar box is not clipped, and spin draws its own ring', () => {
+  it('the avatar box is not clipped, and its picture is printed in dots', () => {
     const block = terminalCss.match(/\.term-avatar,\s*\.term-dither\) \{([^}]*)\}/)?.[1] ?? '';
     expect(block).not.toContain('overflow');
-    expect(terminalCss).toMatch(/\[data-avatar-ring='spin'\][^{]*\.term-avatar::after \{[^}]*border:/);
+    expect(terminalCss).toMatch(/\[data-avatar='circle'\][^{]*\.term-avatar > \* \{[^}]*mask:/);
     expect(page).toMatch(/class="pf-avatar term-avatar"/);
   });
 });

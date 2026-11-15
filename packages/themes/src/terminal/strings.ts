@@ -18,6 +18,8 @@ const en = {
   usage: 'usage',
   tasks: 'tasks: {n} total',
   menu: 'menu',
+  more: '{n} more',
+  top: 'top',
   ...tier2.en
 };
 
@@ -37,6 +39,8 @@ export const words: ThemeWords<Words> = {
     usage: 'استعمال',
     tasks: 'کام: کل {n}',
     menu: 'مینو',
+    more: '{n} مزید',
+    top: 'اوپر',
     ...tier2.ur
   },
   ar: {
@@ -51,6 +55,8 @@ export const words: ThemeWords<Words> = {
     usage: 'الاستخدام',
     tasks: 'المهام: {n} إجمالًا',
     menu: 'القائمة',
+    more: '{n} أخرى',
+    top: 'للأعلى',
     ...tier2.ar
   },
   es: {
@@ -65,6 +71,8 @@ export const words: ThemeWords<Words> = {
     usage: 'uso',
     tasks: 'tareas: {n} en total',
     menu: 'menú',
+    more: '{n} más',
+    top: 'arriba',
     ...tier2.es
   },
   fr: {
@@ -79,6 +87,8 @@ export const words: ThemeWords<Words> = {
     usage: 'utilisation',
     tasks: 'tâches : {n} au total',
     menu: 'menu',
+    more: '{n} de plus',
+    top: 'haut',
     ...tier2.fr
   },
   de: {
@@ -93,6 +103,8 @@ export const words: ThemeWords<Words> = {
     usage: 'Aufruf',
     tasks: 'Aufgaben: {n} gesamt',
     menu: 'Menü',
+    more: '{n} weitere',
+    top: 'nach oben',
     ...tier2.de
   },
   'zh-Hans': {
@@ -107,6 +119,8 @@ export const words: ThemeWords<Words> = {
     usage: '用法',
     tasks: '任务：共 {n}',
     menu: '菜单',
+    more: '还有 {n} 项',
+    top: '顶部',
     ...tier2['zh-Hans']
   },
   'zh-Hant': {
@@ -121,6 +135,8 @@ export const words: ThemeWords<Words> = {
     usage: '用法',
     tasks: '任務：共 {n}',
     menu: '選單',
+    more: '還有 {n} 項',
+    top: '頂部',
     ...tier2['zh-Hant']
   }
 };

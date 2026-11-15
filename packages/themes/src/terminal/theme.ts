@@ -22,13 +22,15 @@ export const terminal: Theme = {
     { id: 'default', label: 'JetBrains Mono' },
     { id: 'cascadia', label: 'Cascadia Code' }
   ],
-  // The window frame (decor.frame), the line gutter (decor.rulers left) and the tube (decor.texture scanlines) are on;
-  // the dock is the status bar.
+  // The scan lines (decor.texture) are on, as on the author's page; the window frame and the line gutter are there when
+  // picked. The dock is the small terminal of very wide screens.
+  // The links and the scheme switch sit in the hero (themed/terminal/hero.tsx): no separator before the socials.
+  joined: ['socials'],
   defaults: {
     look: { mode: 'dark', radius: 'sharp', density: 'comfortable', width: 'standard' },
     decor: {
-      frame: { variant: 'outline', intensity: 50, color: 'accent' },
-      rulers: { variant: 'left', unit: 'px', intensity: 50, color: 'border' },
+      frame: { variant: 'none', intensity: 50, color: 'accent' },
+      rulers: { variant: 'none', unit: 'px', intensity: 50, color: 'border' },
       texture: { variant: 'scanlines', intensity: 30 }
     },
     chrome: { separator: 'hatch', footer: 'line', dock: 'themed' }

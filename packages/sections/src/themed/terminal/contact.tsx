@@ -2,17 +2,17 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { LocalTime } from '@portfolioforge/themes/classic';
 import { ContactForm } from '../../contact/form';
 import type { ContactContent } from '../../contact/schema';
-import { Command, Head, Key, Screen, wordsOf } from './kit';
+import { Head, Key, Screen, wordsOf } from './kit';
 
 /**
  * `$ mail <email>`: the shared form drawn as a compose prompt (To:, then the fields as prompt lines). Without the
- * form, the command is the mail link, then `$ echo $LOCATION`.
+ * form, the mail link; then the location and the local time.
  */
 export default function TerminalContact({ content, ctx }: VariantProps<ContactContent>) {
   const { email, location, timeZone } = ctx.profile;
   return (
     <Screen>
-      <Head ctx={ctx} cmd="mail" args={email} />
+      <Head ctx={ctx} />
       {email ? (
         <p className="term-out">
           <span>
@@ -30,8 +30,10 @@ export default function TerminalContact({ content, ctx }: VariantProps<ContactCo
       ) : null}
       {location ? (
         <div className="term-out">
-          <Command cmd="echo" args="$LOCATION" />
-          <p>
+          <p className="term-facts">
+            <span className="term-arrow" aria-hidden>
+              ▸{' '}
+            </span>
             {location}
             {timeZone ? (
               <span className="term-dim">

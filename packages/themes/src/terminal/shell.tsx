@@ -1,16 +1,8 @@
 'use client';
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject
-} from 'react';
-import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
-import { StringsContext, socialLabel, useStrings } from '../classic/strings';
+import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
 import { modeSwitch } from '../classic/lens-switch';
@@ -18,7 +10,6 @@ import { LocalTime } from '../classic/local-time';
 import { setMode, useDark, useSyncDark } from '../classic/mode';
 import { apply, PaletteOptions, paletteOption, useActivePalette } from '../classic/palette-switch';
 import { PointerFx } from '../classic/pointer-fx';
-import { socialIcon } from '../classic/social-icons';
 import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
@@ -29,13 +20,13 @@ import type { Words } from './strings';
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
 const OPTIONS = TERMINAL_PALETTES.map(paletteOption);
 
-/** A control on the prompt line or the status bar: a bracketed token. */
+/** A control in the top bar: a small text button. */
 const TOKEN = 'term-token';
 
 /** The command menu in the terminal's own colours: square corners, mono type, a prompt row. */
 const MENU_SKIN: Partial<CommandMenuSkin> = {
-  trigger: `${TOKEN} inline-flex items-center gap-1`,
-  kbd: 'hidden md:inline',
+  trigger: `${TOKEN} term-search`,
+  kbd: 'term-kbd hidden md:inline',
   panel:
     'relative mx-auto mt-16 w-[min(36rem,calc(100vw-1.5rem))] overflow-hidden rounded-none border border-line bg-popover text-popover-foreground',
   item: 'flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm outline-none data-[selected=true]:bg-[var(--accent)] data-[selected=true]:text-[var(--accent-fg)]'
@@ -60,37 +51,6 @@ function useCurrent(ids: string[]) {
     return () => io.disconnect();
   }, [key]);
   return current;
-}
-
-const WIDE = '(min-width: 48em)';
-/** A wide screen (48em up): the controls sit on the prompt line; on a phone, in the status bar. The server draws wide. */
-function useWide() {
-  return useSyncExternalStore(
-    (change) => {
-      const query = window.matchMedia(WIDE);
-      query.addEventListener('change', change);
-      return () => query.removeEventListener('change', change);
-    },
-    () => window.matchMedia(WIDE).matches,
-    () => true
-  );
-}
-
-/**
- * The phone's `[menu]`: opens the command menu, which lists every section. It presses the menu's own shortcut, so
- * there is one menu and one focus return.
- */
-function MenuToken({ word }: { word: string }) {
-  return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      className={`${TOKEN} term-menu`}
-      onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
-    >
-      {word}
-    </button>
-  );
 }
 
 /**
@@ -148,10 +108,30 @@ function ModeToggle() {
   );
 }
 
+type Option = (typeof OPTIONS)[number];
+
+/** A scheme's three colours as blocks: its screen, its text accent and its warm ink, as the scheme shows them now. */
+function Swatch({ option, dark }: { option: Option; dark: boolean }) {
+  return (
+    <span
+      className="term-swatch"
+      aria-hidden
+      style={
+        {
+          '--b1': dark ? option.dark : option.light,
+          '--b2': dark ? option.darkAccent : option.accent,
+          '--b3': option.info
+        } as CSSProperties
+      }
+    />
+  );
+}
+
 /** The colour scheme as one token: a press loads the next scheme. Hidden for the owner's own colours. */
 function PaletteToken() {
   const active = useActivePalette();
   const s = useStrings();
+  const dark = useDark();
   if (active === 'custom') return null;
   const at = Math.max(
     0,
@@ -161,19 +141,81 @@ function PaletteToken() {
   return (
     <button
       type="button"
-      className={TOKEN}
+      className={`${TOKEN} term-palette-token`}
       aria-label={`${s.colours}: ${OPTIONS[at]!.name}. ${next.name}`}
       onClick={() => apply(next.id)}
     >
+      <Swatch option={OPTIONS[at]!} dark={dark} />
       <bdi dir="ltr">{OPTIONS[at]!.id}</bdi>
     </button>
   );
 }
 
 /**
- * The Terminal page: one window (decor.frame) with a title bar, a prompt line for a nav, the sections as commands
- * and their output, a line gutter (decor.rulers), a tube over it (decor.texture scanlines) and a status bar at the
- * foot (the dock).
+ * The dock (chrome.dock): a small terminal at the bottom end of a very wide screen, as on the author's own page. The
+ * sections as numbered entries (the one in view starred), the colour schemes with their blocks, and a prompt with the
+ * cursor. Hidden where it would cover the column; the top bar keeps every control there.
+ */
+function Dock({
+  sections,
+  current,
+  prompt
+}: {
+  sections: { id: string; title: string }[];
+  current: string;
+  prompt: string;
+}) {
+  const active = useActivePalette();
+  const dark = useDark();
+  const s = useStrings();
+  return (
+    <div className="term-dock">
+      <span className="term-dock-bar" aria-hidden>
+        <bdi dir="ltr">~/{prompt}</bdi>
+        <bdi dir="ltr">tty0</bdi>
+      </span>
+      <ul className="term-dock-list">
+        {sections.map((sc, i) => (
+          <li key={sc.id}>
+            <a href={`#${sc.id}`} aria-current={sc.id === current ? 'location' : undefined}>
+              <bdi dir="ltr" className="term-dock-no" aria-hidden>
+                [{String(i + 1).padStart(2, ' ')}]
+              </bdi>{' '}
+              {sc.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {active !== 'custom' ? (
+        <>
+          <span className="term-dock-head" aria-hidden>
+            <bdi dir="ltr">colors/</bdi>
+          </span>
+          <ul className="term-dock-schemes" aria-label={s.colours}>
+            {OPTIONS.map((o) => (
+              <li key={o.id}>
+                <button type="button" aria-pressed={o.id === active} onClick={() => apply(o.id)}>
+                  <Swatch option={o} dark={dark} />
+                  <bdi dir="ltr">{o.id}</bdi>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <span className="term-dock-prompt" aria-hidden>
+        <b>$</b>
+        <span className="term-cursor" />
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The Terminal page, after the author's own terminal page: a dark screen with a faint vignette and scan lines
+ * (decor.texture), a blurred top bar with the prompt as the brand and `./section` links, the sections as quiet
+ * commands and their output in one column, and a thin footer. The window frame (decor.frame) and the line gutter
+ * (decor.rulers) are there when picked.
  */
 export function TerminalShell({
   name,
@@ -183,7 +225,6 @@ export function TerminalShell({
   dock,
   strings,
   decor,
-  language,
   timeZone,
   themeOptions,
   words,
@@ -191,7 +232,6 @@ export function TerminalShell({
 }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
   useSyncDark();
-  const dark = useDark();
   const key = sections.map((s) => s.id).join(' ');
   // A line block inside the output (.term-block, the card part) plays in with its output, not again on its own.
   useReveal(root, '[data-slot="panel"]:not(.term-block) > *', key);
@@ -199,24 +239,9 @@ export function TerminalShell({
   useTyping(root, key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
   const current = useCurrent(sections.map((s) => s.id));
-  const at = Math.max(
-    0,
-    sections.findIndex((s) => s.id === current)
-  );
-  const wide = useWide();
-  const w = words as Words;
-  const here = sections[at];
-  const controls: ReactNode = (
-    <>
-      <ModeToggle />
-      <PaletteToken />
-      <ThemeSwitch className={`${TOKEN} lowercase`} />
-      <LanguageSwitch className={TOKEN} />
-    </>
-  );
-  // On a phone with a status bar, the controls go down there and the prompt line keeps the command and the menu.
-  const below = !wide && dock;
-  const prompt = String(themeOptionValues(themeOptions, 'terminal').prompt);
+  // The brand is the person's own name, `~/hassaan $`, as on the author's page; a prompt picked in the theme's options
+  // (look.themeOptions.terminal.prompt) wins.
+  const prompt = themeOptions?.terminal?.prompt ?? (name.toLowerCase().replace(/\s+/g, '-') || 'guest');
   const ruler = decor.rulers.variant === 'top' || decor.rulers.variant === 'both';
   const gutter = decor.rulers.variant === 'left' || decor.rulers.variant === 'both';
 
@@ -229,60 +254,49 @@ export function TerminalShell({
           data-window={decor.frame.variant !== 'none' || undefined}
           data-gutter={gutter || undefined}
           data-tube={decor.texture.variant === 'scanlines' || undefined}
-          data-status={dock || undefined}
           className="term-page group/layout relative isolate min-h-screen bg-background text-foreground"
           style={{ '--tube': decor.texture.intensity / 100 } as CSSProperties}
         >
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
+            className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
           >
             {strings.skipToContent}
           </a>
-          <div className="term-window">
-            <div className="term-titlebar" aria-hidden>
-              <span className="term-dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              <bdi dir="ltr" className="term-path">
-                ~/portfolio — {name}
-              </bdi>
-            </div>
-            {ruler ? <div className="term-ruler" aria-hidden /> : null}
-            <header className="term-promptline">
+          <header className="term-promptline">
+            <div className="term-bar">
               <a href="#main" aria-label={strings.home} className="term-ps">
                 <bdi dir="ltr">
-                  <span className="term-ps-user">{prompt}:</span>~$
+                  <span className="term-ps-dim">~/</span>
+                  {prompt}
+                  <span className="term-ps-dim"> $</span>
                 </bdi>
               </a>
               <nav aria-label={strings.sections} className="term-nav">
                 {titled.map((s) => (
                   <a key={s.id} href={`#${s.id}`} aria-current={s.id === current ? 'location' : undefined}>
-                    <bdi dir="ltr" aria-hidden>
-                      cd{' '}
+                    <bdi dir="ltr" className="term-nav-dot" aria-hidden>
+                      ./
                     </bdi>
                     {s.title}
                   </a>
                 ))}
               </nav>
-              {here && !UNTITLED.includes(here.kind) ? (
-                <span className="term-now" aria-hidden>
-                  <bdi dir="ltr">cd</bdi> {here.title}
-                </span>
-              ) : null}
-              <span className="term-cursor" aria-hidden />
               <div className="term-controls">
                 <CommandMenu
                   skin={MENU_SKIN}
                   socials={socials}
                   sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
                 />
-                <MenuToken word={w.menu} />
-                {below ? null : controls}
+                <ModeToggle />
+                <PaletteToken />
+                <ThemeSwitch className={`${TOKEN} lowercase`} />
+                <LanguageSwitch className={TOKEN} />
               </div>
-            </header>
+            </div>
+          </header>
+          <div className="term-window">
+            {ruler ? <div className="term-ruler" aria-hidden /> : null}
             <main id="main" tabIndex={-1} className="outline-none">
               <div ref={root} className="term-screen">
                 {children}
@@ -291,52 +305,23 @@ export function TerminalShell({
             {footer ? (
               <footer className="term-exit">
                 <p>
-                  <bdi dir="ltr" className="term-cmd-sign" aria-hidden>
-                    ${' '}
-                  </bdi>
-                  <bdi dir="ltr" aria-hidden>
-                    exit{' '}
-                  </bdi>
-                  © {new Date().getFullYear()} {name}
+                  © {new Date().getFullYear()} <bdi>{name}</bdi>
+                  {timeZone ? (
+                    <span className="term-exit-time">
+                      {' · '}
+                      <bdi>
+                        <LocalTime timeZone={timeZone} />
+                      </bdi>
+                    </span>
+                  ) : null}
                 </p>
-                <ul>
-                  {socials.map((sc) => (
-                    <li key={sc.href}>
-                      <a
-                        href={sc.href}
-                        target={sc.kind === 'email' ? undefined : '_blank'}
-                        rel={sc.kind === 'email' ? undefined : 'noopener noreferrer'}
-                        aria-label={socialLabel(strings, sc.kind)}
-                      >
-                        {socialIcon(sc.kind)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <a href="#main" className="term-top">
+                  {(words as Words).top} <span aria-hidden>↑</span>
+                </a>
               </footer>
             ) : null}
           </div>
-          {dock ? (
-            <div className="term-status">
-              {below ? <div className="term-controls term-status-controls">{controls}</div> : null}
-              <span className="term-status-mode" aria-hidden>
-                NORMAL
-              </span>
-              <bdi dir="ltr" className="term-status-id" aria-hidden>
-                {sections[at]?.id ?? ''}
-              </bdi>
-              <bdi dir="ltr" aria-hidden>
-                {sections.length ? `${at + 1}/${sections.length}` : ''}
-              </bdi>
-              <span className="term-status-end">
-                <bdi dir="ltr" aria-hidden>
-                  {language}
-                </bdi>
-                <span aria-hidden>{(dark ? strings.dark : strings.light).toLowerCase()}</span>
-                {timeZone ? <LocalTime timeZone={timeZone} /> : null}
-              </span>
-            </div>
-          ) : null}
+          {dock ? <Dock sections={titled} current={current ?? ''} prompt={prompt} /> : null}
           <div className="term-tube" aria-hidden />
           <CanvasFx />
           <PointerFx />

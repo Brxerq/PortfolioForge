@@ -2,7 +2,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { PaletteSwitch, socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialKind } from '@portfolioforge/schema';
 import type { SocialsContent } from '../../socials/schema';
-import { Command, ext, Head, Screen } from './kit';
+import { ext, Head, Screen } from './kit';
 
 /** A handle without its scheme, as a path: `github.com/example`. */
 const shown = (href: string, handle: string) =>
@@ -10,13 +10,23 @@ const shown = (href: string, handle: string) =>
     ? handle
     : href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
-/** `$ ls ~/links`: one line per link, `github -> github.com/example`; then `$ theme --list` with the colour schemes. */
+/**
+ * The links. With a hero on the page the hero draws them (icons, then the scheme switch, as the author's page does), so
+ * this section keeps only its heading for screen readers and terminal.css hides it. Alone: one line per link,
+ * `github -> github.com/example`, then the colour schemes.
+ */
 export default function TerminalSocials({ content, tokens, ctx }: VariantProps<SocialsContent>) {
+  if (ctx.sections.some((s) => s.kind === 'hero'))
+    return (
+      <h2 id={ctx.headingId} className="sr-only term-in-hero">
+        {ctx.title}
+      </h2>
+    );
   // The link's name in the page's language, as the shell's footer names it (classic/strings.ts socialLabel).
   const label = (kind: SocialKind) => (ctx.strings.shell.socials as Record<string, string>)[kind] ?? socialTitle(kind);
   return (
     <Screen>
-      <Head ctx={ctx} cmd="ls" args="~/links" quiet />
+      <Head ctx={ctx} />
       <ul className="term-out term-links">
         {ctx.profile.socials.map((item, i) => (
           <li key={item.href + i}>
@@ -35,7 +45,9 @@ export default function TerminalSocials({ content, tokens, ctx }: VariantProps<S
       {/* Own colours have no scheme to pick: a visitor's pick could never come back to them. */}
       {content.showPalette && typeof tokens.palette === 'string' ? (
         <div className="term-palettes">
-          <Command cmd="theme" args="--list" />
+          <bdi dir="ltr" className="term-palettes-key" aria-hidden>
+            colors
+          </bdi>
           <PaletteSwitch framed={false} />
         </div>
       ) : null}
