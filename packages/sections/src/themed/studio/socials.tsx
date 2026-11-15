@@ -1,10 +1,10 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
+import { socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialsContent } from '../../socials/schema';
 import { Board, away, titleOf } from './kit';
 
 /** The links as a row of large words: the network's name over the handle, its icon beside it. */
-export default function StudioSocials({ content, tokens, ctx }: VariantProps<SocialsContent>) {
+export default function StudioSocials({ ctx }: VariantProps<SocialsContent>) {
   return (
     <>
       <h2 id={ctx.headingId} className="sr-only">
@@ -27,12 +27,7 @@ export default function StudioSocials({ content, tokens, ctx }: VariantProps<Soc
             </li>
           ))}
         </ul>
-        {/* Own colours have no swatch, so a visitor's pick could not come back to them. */}
-        {content.showPalette && typeof tokens.palette === 'string' ? (
-          <div className="st-after">
-            <PaletteSwitch framed={false} />
-          </div>
-        ) : null}
+        {/* Studio's palette switch sits in its top bar, so showPalette adds no second one here. */}
       </Board>
     </>
   );

@@ -1801,3 +1801,166 @@ html[data-theme='studio'] .st-email {
     object-fit: cover;
   }
 }
+
+/* ---- r4 ---- */
+/* Clients: each name on one line at one size, the wall justified inside the margins. */
+html[data-theme='studio'] [data-kind='clients'] .st-row-title {
+  max-width: 100%;
+  font-size: clamp(1.5rem, 0.6rem + 3vw, 3.25rem);
+  white-space: nowrap;
+}
+html[data-theme='studio'] [data-kind='clients'] .st-rows > .st-row {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Projects: a work with no picture sets its title large at the foot of its colour field. */
+html[data-theme='studio'] .st-works > .st-work:not(:has(.st-cover)) {
+  justify-content: flex-end;
+}
+html[data-theme='studio'] .st-works > .st-work:not(:has(.st-cover)) .st-row-title {
+  font-size: clamp(2.5rem, 1rem + 4vw, 5.5rem);
+}
+/* Every cover keeps the pictures' own shape, so nothing is cut. */
+html[data-theme='studio'] [data-studio] .st-works:not(.st-works-text) > .st-work:nth-child(n) .st-cover {
+  aspect-ratio: 16 / 10;
+}
+
+/* Arabic, Urdu, Persian: the email inside the margin, one text side per block, heavy sub-headings. */
+html[data-theme='studio'][dir='rtl'] .st-email {
+  font-size: min(calc(100cqi / (var(--st-chars, 16) * 0.68)), 7rem);
+}
+html[data-theme='studio'][dir='rtl'] :is(.st-row, .st-work, .st-form, .st-cert) :is(p, h3, h4, li, label) {
+  text-align: right;
+}
+html[data-theme='studio'][dir='rtl'] .st-form :is(input, textarea) {
+  direction: rtl;
+}
+html[data-theme='studio']:lang(ar) :is(.st-sub, h3, h4),
+html[data-theme='studio']:lang(ur) :is(.st-sub, h3, h4),
+html[data-theme='studio']:lang(fa) :is(.st-sub, h3, h4) {
+  font-weight: 900;
+}
+
+/* Footer: the whole name, fitted to the width. */
+html[data-theme='studio'] .st-foot-name {
+  margin-block-end: 0;
+  font-size: min(calc(100cqi / (var(--st-chars, 8) * 0.62)), 52vh);
+  letter-spacing: -0.04em;
+}
+
+/* Gallery: one ratio for every picture, no taller than 60% of the screen, the row always full. */
+html[data-theme='studio'] .sb-pics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .sb-pics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+html[data-theme='studio'] .sb-pics img,
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img {
+  width: 100%;
+  max-height: 60vh;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* Experience: a one-role company takes half the width, a company with more roles the whole. */
+@media (min-width: 64rem) {
+  html[data-theme='studio'] [data-kind='experience'] .st-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+  html[data-theme='studio']
+    [data-studio]
+    .pf-section:nth-of-type(n)
+    :is([data-kind='experience'] .st-rows > .st-row):nth-child(n) {
+    grid-column: auto;
+  }
+  html[data-theme='studio']
+    [data-studio]
+    .pf-section:nth-of-type(n)
+    :is([data-kind='experience'] .st-rows > .st-row:has(.st-pos + .st-pos)) {
+    grid-column: 1 / -1;
+  }
+  /* A half-width block sets its years smaller, so they stay inside it. */
+  html[data-theme='studio'] [data-kind='experience'] .st-row:not(:has(.st-pos + .st-pos)) .st-big-years {
+    font-size: clamp(3rem, 5.5vw, 6rem);
+  }
+}
+
+/* Education: the cards one height. Certificates: one grid, the logo's place kept, tops in line. */
+html[data-theme='studio'] [data-kind='education'] .st-rows {
+  align-items: stretch;
+}
+html[data-theme='studio'] .st-cols:has(> .st-cert) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+}
+html[data-theme='studio'] .st-cols > .st-cert:not(:has(.st-logo)) {
+  padding-top: calc(2.75rem + 0.75rem);
+}
+
+/* Hero: the words beside the picture, the name right under them. */
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-hero {
+  min-height: 0;
+}
+html[data-theme='studio'] [data-hero='monument'] .st-hero-copy {
+  justify-self: start;
+}
+
+/* Socials: one even row. */
+html[data-theme='studio'] .st-link-row > li {
+  flex: 1 1 11rem;
+}
+
+/* Activity: the months as blocks of the field's ink, stronger for a busier month. */
+html[data-theme='studio'] .st-bars {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  height: auto;
+}
+html[data-theme='studio'] .st-month {
+  height: auto;
+}
+html[data-theme='studio'] .st-bar-fill {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--st-r);
+  opacity: calc(0.15 + var(--st-h, 0) * 0.85);
+}
+@media (max-width: 47.99rem) {
+  html[data-theme='studio'] .st-month:nth-child(even) .st-bar-name {
+    visibility: visible;
+  }
+}
+/* A work with a picture keeps its words at the foot, so the field shows between, not under them. */
+html[data-theme='studio'] .st-works > .st-work > .st-cover {
+  margin-bottom: auto;
+}
+/* A Latin line in a right-to-left list keeps its marker next to its words. */
+html[data-theme='studio'][dir='rtl'] .st-list {
+  list-style-position: inside;
+}
+html[data-theme='studio'] .st-links-band .st-link-row > li {
+  flex: 1 1 auto;
+}
+html[data-theme='studio'] .st-bars .st-bar-fill {
+  background: var(--studio-tile-1);
+}
+html[data-theme='studio'] .st-links-band .st-link-row > li {
+  flex: 1 1 0;
+  min-width: fit-content;
+}
+html[data-theme='studio']
+  [data-studio]
+  .pf-section:nth-of-type(n)
+  :is([data-kind='experience'] .st-rows > .st-row:only-child) {
+  grid-column: 1 / -1;
+}
