@@ -48,7 +48,8 @@ export const fake: Provider = {
   listModels: async () => ({ ok: true, models: ['fake-1', 'fake-2'] }),
   async ask(req, _settings, signal) {
     const rule = fakeRule(req.user) ?? {};
-    if (rule.wait)
+    // A Cancel that came before this point has fired its event already; waiting for it would wait the full time.
+    if (rule.wait && !signal.aborted)
       await new Promise<void>((done) => {
         const timer = setTimeout(done, rule.wait);
         signal.addEventListener('abort', () => (clearTimeout(timer), done()), { once: true });

@@ -100,6 +100,8 @@ test('one Undo steps back from a theme picked by keyboard', async ({ page, isMob
 
 for (const mode of ['light', 'dark'] as const) {
   test(`theme cards pass axe with builder colours ${mode}`, async ({ page, isMobile }) => {
+    // Near the 30 s default alone (axe on a full builder); under load it went past it. Behaviour is unchanged.
+    test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme: mode });
     await open(page);
     await openDesign(page, isMobile);

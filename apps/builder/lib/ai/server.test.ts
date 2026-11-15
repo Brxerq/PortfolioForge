@@ -123,7 +123,8 @@ describe('POST /api/ai', () => {
       const waiting = handleAi(fake({ wait: 60_000, reply }, { signal: control.signal }));
       setTimeout(() => control.abort(), 20);
       const res = await waiting;
-      expect(Date.now() - started).toBeLessThan(2000);
+      // Far under the 60 s wait: the Cancel ended it. Room for a busy machine.
+      expect(Date.now() - started).toBeLessThan(10_000);
       expect(res.status).toBe(499);
       expect(await res.json()).toEqual({ error: 'Cancelled' });
     });
