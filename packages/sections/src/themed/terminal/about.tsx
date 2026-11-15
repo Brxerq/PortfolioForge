@@ -15,7 +15,7 @@ export default function TerminalAbout({ content, ctx }: VariantProps<AboutConten
     <Screen>
       <Head ctx={ctx} cmd="cat" args="about.md" quiet />
       {profile.bio.length ? (
-        <div data-slot="panel" className="term-out term-block">
+        <div data-slot="panel" className="term-out term-block term-box">
           {profile.bio.map((paragraph, i) => (
             <p key={i} dir="auto">
               {rich(paragraph)}

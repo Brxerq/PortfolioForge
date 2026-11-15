@@ -17,17 +17,17 @@ import { tier2, tier2Exempt } from './tier2';
  */
 export const terminal: ThemedLayouts = {
   hero: {
-    centered: { label: 'figlet', Component: heroAs('centered') },
-    split: { label: 'neofetch', Component: heroAs('split') },
+    centered: { label: 'finger (centred)', Component: heroAs('centered') },
+    split: { label: 'neofetch (picture last)', Component: heroAs('split') },
     editorial: { label: 'cat README.md', Component: heroAs('editorial') },
     classic: { label: 'whoami', Component: heroAs('classic') }
   },
   about: { classic: { label: 'cat about.md', Component: About } },
   socials: { classic: { label: 'ls ~/links', Component: Socials } },
-  experience: { classic: { label: 'git log', Component: Experience } },
-  projects: { classic: { label: 'ls -l', Component: Projects } },
-  skills: { classic: { label: 'skills --help', Component: Skills } },
-  education: { classic: { label: 'tree', Component: Education } },
+  experience: { classic: { label: 'cat experience.log', Component: Experience } },
+  projects: { classic: { label: 'ls ~/projects', Component: Projects } },
+  skills: { classic: { label: 'cat stack.txt', Component: Skills } },
+  education: { classic: { label: 'cat education.md', Component: Education } },
   contact: { classic: { label: 'mail', Component: Contact } },
   stats: { classic: { label: 'top', Component: Stats } },
   ...tier2

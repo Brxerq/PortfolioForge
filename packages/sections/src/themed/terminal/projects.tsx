@@ -1,7 +1,7 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { fill } from '../../fill';
 import type { ProjectItemData, ProjectsContent } from '../../projects/schema';
-import { Dim, ext, flag, Head, Screen, wordsOf } from './kit';
+import { ext, Head, Screen, wordsOf } from './kit';
 import { More } from './more';
 import { Thumbs } from './thumbs';
 
@@ -9,10 +9,9 @@ import { Thumbs } from './thumbs';
 const MAX = 5;
 
 /**
- * `$ ls -l projects/`: a table, one row a project: a permissions glyph, its role, client or `-`, its skill count as
- * the size, and the title as `title/`. A row opens `$ cat projects/<title>/README.md` under it: the cover and the
- * pictures in two inks, the text, the skills as `--flags` and the link as `-> url`. The first row is open; one at a
- * time. The item count is ls's own `total` line, never inside the command.
+ * `$ ls ~/projects`: a file tree, one folder a project: its name, then its role (and `client`) dim. A folder opens
+ * under it: the cover and pictures in two inks, the text, the skills dim and the link. The first is open; one at a
+ * time.
  */
 export default function TerminalProjects({ content, ctx }: VariantProps<ProjectsContent>) {
   const t = ctx.strings.section;
@@ -26,25 +25,21 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
       <li key={p.id} data-pf-item={index}>
         <details name={group} open={p.id === first} className="term-proj">
           <summary className="term-proj-row">
-            <bdi dir="ltr" className="term-dim term-perm" aria-hidden>
-              drwxr-xr-x
-            </bdi>
-            <span className="term-proj-role">{p.role || '-'}</span>
-            <span className="term-dim term-proj-client">{p.client ? w.client : <span aria-hidden>-</span>}</span>
-            <bdi dir="ltr" className="term-dim term-proj-size" aria-hidden>
-              {p.skills.length}
-            </bdi>
+            <svg className="term-folder-icon" viewBox="0 0 24 24" aria-hidden>
+              <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+            </svg>
             <strong className="term-proj-title">
               <bdi>{p.title}</bdi>
-              <span aria-hidden>/</span>
             </strong>
+            {p.role || p.client ? (
+              <span className="term-dim term-proj-role">
+                {p.role ? <bdi>{p.role}</bdi> : null}
+                {p.role && p.client ? ' · ' : null}
+                {p.client ? w.client : null}
+              </span>
+            ) : null}
           </summary>
           <div data-slot="panel" className="term-readme term-block">
-            <p className="term-cmd" aria-hidden>
-              <bdi dir="ltr">
-                <b>$</b> <span className="term-cmd-word">cat</span> projects/{p.id}/README.md
-              </bdi>
-            </p>
             {p.cover ? (
               <div className="term-dither term-cover">
                 <Picture image={p.cover} {...picture} />
@@ -52,7 +47,11 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
                 <span className="term-ink-b" aria-hidden />
               </div>
             ) : null}
-            {p.description ? <p dir="auto">{p.description}</p> : null}
+            {p.description ? (
+              <p className="term-readme-text" dir="auto">
+                {p.description}
+              </p>
+            ) : null}
             {shots.length ? (
               <Thumbs
                 label={fill(t.picturesOf, { title: p.title })}
@@ -71,19 +70,16 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
               />
             ) : null}
             {p.skills.length ? (
-              <p className="term-tags">
+              <p className="term-trail">
                 {p.skills.map((s) => (
-                  <bdi key={s} dir="ltr" data-slot="tag">
-                    {flag(s)}
-                  </bdi>
+                  <span key={s} data-slot="tag">
+                    {s}
+                  </span>
                 ))}
               </p>
             ) : null}
             {p.link ? (
-              <p>
-                <Dim>
-                  <span aria-hidden>-&gt; </span>
-                </Dim>
+              <p className="term-proj-link">
                 <a href={p.link} {...ext(p.link)} aria-label={fill(t.openProject, { title: p.title })}>
                   <bdi dir="ltr">{p.link.replace(/^https:\/\//, '')}</bdi>
                 </a>
@@ -99,8 +95,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
   const labels = { more: ctx.strings.shell.showMore, less: ctx.strings.shell.showLess };
   return (
     <Screen>
-      <Head ctx={ctx} cmd="ls" args="-l projects/" />
-      <p className="term-dim">{fill(w.total, { n: content.items.length })}</p>
+      <Head ctx={ctx} cmd="ls" args="~/projects" />
       <More className="term-out term-ls" max={MAX} items={main.map(([p, i]) => row(p, i))} labels={labels} />
       {clients.length ? (
         <div className="term-out">

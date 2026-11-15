@@ -4,85 +4,84 @@ import { Head, Screen } from './kit';
 import { period } from './text';
 
 /**
- * `$ tree education/`: each school a folder, its degree, years and text as leaves, its skills as tags; the
- * certifications a `certs/` folder of `title — by, date` leaves. The tree lines are borders, not characters.
+ * `$ cat education.md`: the same timeline as experience. Each school a dot with the degree in its colour and the
+ * years beside it, the school under it, then the text and the skills. The certifications follow as more dots.
  */
 export default function TerminalEducation({ content, ctx }: VariantProps<EducationContent>) {
   const t = ctx.strings.section;
   return (
     <Screen>
-      <Head ctx={ctx} cmd="tree" args="education/" />
-      <div className="term-out">
-        <p className="term-key" aria-hidden>
-          <bdi dir="ltr">education/</bdi>
-        </p>
-        <ul className="term-tree">
-          {content.items.map((item, index) => (
-            <li key={index} data-pf-item={index}>
-              <h3 className="term-folder">
-                <bdi>{item.school}</bdi>
-                <span aria-hidden>/</span>
-              </h3>
-              <ul className="term-tree">
-                {item.degree ? (
-                  <li>
-                    <span className="sr-only">{t.degree}</span>
-                    <bdi>{item.degree}</bdi>
-                  </li>
-                ) : null}
+      <Head ctx={ctx} cmd="cat" args="education.md" />
+      <ol className="term-out term-log">
+        {content.items.map((item, index) => (
+          <li key={index} data-pf-item={index} className="term-co">
+            <div className="term-step">
+              <span className="term-dot rail-nodes" aria-hidden />
+              <div className="term-step-top">
+                <h3 className="term-step-title">
+                  <bdi>{item.degree || item.school}</bdi>
+                </h3>
                 {item.start || item.end ? (
-                  <li className="term-dim">
-                    <span className="sr-only">{t.studyPeriod}</span>
-                    <bdi dir="ltr">
-                      {item.start ? period(item.start, ctx.language) : ''}–
-                      {item.end ? period(item.end, ctx.language) : t.present}
-                    </bdi>
-                  </li>
+                  <p className="term-when">
+                    <span className="sr-only">{t.studyPeriod}: </span>
+                    {item.start ? <bdi>{period(item.start, ctx.language)}</bdi> : null}
+                    <span aria-hidden> – </span>
+                    <bdi>{item.end ? period(item.end, ctx.language) : t.present}</bdi>
+                  </p>
                 ) : null}
-                {item.description ? (
-                  <li className="term-dim">
-                    {/* A tree line keeps the page's side for its branch; the text inside goes its own way. */}
-                    <bdi>{item.description}</bdi>
-                  </li>
-                ) : null}
-                {item.skills.length ? (
-                  <li className="term-tags">
-                    {item.skills.map((s) => (
-                      <span key={s} data-slot="tag">
-                        #{s}
-                      </span>
-                    ))}
-                  </li>
-                ) : null}
-              </ul>
-            </li>
-          ))}
-          {content.certifications.length ? (
-            <li>
-              <h3 className="term-folder">
-                <span className="sr-only">{t.certifications}</span>
-                <bdi dir="ltr" aria-hidden>
-                  certs/
-                </bdi>
-              </h3>
-              <ul className="term-tree">
-                {content.certifications.map((cert) => (
-                  <li key={cert.title}>
-                    <strong>
-                      <bdi>{cert.title}</bdi>
-                    </strong>
-                    <span className="term-dim">
-                      {' — '}
-                      {cert.by}
-                      {cert.date ? `, ${period(cert.date, ctx.language)}` : ''}
+              </div>
+              {item.degree ? (
+                <p className="term-step-text">
+                  <bdi>{item.school}</bdi>
+                </p>
+              ) : null}
+              {item.description ? (
+                <p className="term-step-list" dir="auto">
+                  {item.description}
+                </p>
+              ) : null}
+              {item.skills.length ? (
+                <p className="term-trail">
+                  {item.skills.map((s) => (
+                    <span key={s} data-slot="tag">
+                      {s}
                     </span>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ) : null}
-        </ul>
-      </div>
+                  ))}
+                </p>
+              ) : null}
+            </div>
+          </li>
+        ))}
+        {content.certifications.length ? (
+          <li className="term-co">
+            <h3 className="term-sub">
+              <span aria-hidden>## </span>
+              {t.certifications}
+            </h3>
+            <ul className="term-steps">
+              {content.certifications.map((cert) => (
+                <li key={cert.title} className="term-step">
+                  <span className="term-dot rail-nodes" aria-hidden />
+                  <div className="term-step-top">
+                    <p className="term-step-title">
+                      <bdi>{cert.title}</bdi>
+                    </p>
+                    <p className="term-when">
+                      <bdi>{cert.by}</bdi>
+                      {cert.date ? (
+                        <>
+                          {' · '}
+                          <bdi>{period(cert.date, ctx.language)}</bdi>
+                        </>
+                      ) : null}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ) : null}
+      </ol>
     </Screen>
   );
 }

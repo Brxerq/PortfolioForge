@@ -1,21 +1,20 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ExperienceContent } from '../../experience/schema';
-import { GitLog } from './git-log';
-import { Head, Screen, wordsOf } from './kit';
+import { Head, Screen } from './kit';
+import { ExperienceLog } from './timeline';
 
 /**
- * `$ git log --graph`: each company a branch label `(company)`, each position a commit with a short hash, its title,
- * `start..end` and where; the description and highlights as the commit body; skills as a trailer line. No logos.
+ * `$ cat experience.log`: a timeline, each position a dot with `title — company` in its company's colour and the dates
+ * beside it; the description, highlights and skills under it. No logos.
  */
 export default function TerminalExperience({ content, ctx }: VariantProps<ExperienceContent>) {
   return (
     <Screen>
-      <Head ctx={ctx} cmd="git" args="log --graph --company" />
-      <GitLog
+      <Head ctx={ctx} cmd="cat" args="experience.log" />
+      <ExperienceLog
         id={ctx.headingId.replace(/-title$/, '')}
         content={content}
         t={ctx.strings.section}
-        skills={wordsOf(ctx).skills}
         labels={{ more: ctx.strings.shell.showMore, less: ctx.strings.shell.showLess }}
         language={ctx.language}
       />

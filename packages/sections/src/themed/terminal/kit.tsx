@@ -17,7 +17,17 @@ export function Screen({ className, ...props }: ComponentProps<'div'>) {
  * not the content. `cmd` is the command word (look.style.title highlight marks it). `--n`, its length, paces the
  * typing on first view (the shell's useTyping, terminal.css).
  */
-export function Command({ cmd, args, title }: { cmd: string; args?: string; title?: boolean }) {
+export function Command({
+  cmd,
+  args,
+  title,
+  sign = '$'
+}: {
+  cmd: string;
+  args?: string;
+  title?: boolean;
+  sign?: string;
+}) {
   return (
     <bdi
       dir="ltr"
@@ -27,15 +37,16 @@ export function Command({ cmd, args, title }: { cmd: string; args?: string; titl
       // A section's own command line is its title part (look.style.title): Terminal draws the title options on it.
       data-slot={title ? 'panel-title' : undefined}
     >
-      <b>$</b> <span className="term-cmd-word">{cmd}</span>
+      <b>{sign}</b> <span className="term-cmd-word">{cmd}</span>
       {args ? ` ${args}` : ''}
     </bdi>
   );
 }
 
 /**
- * The section heading: the command line, then the person's own title as a Markdown heading (`# Experience`),
- * a link to its own section. `quiet` keeps the title for screen readers only (a kind with no visible heading).
+ * The section heading, one quiet line: the command, then the person's own title as a shell comment
+ * (`$ cat experience.log  # Experience`), a link to its own section. `quiet` keeps the title for screen readers only
+ * (a kind with no visible heading).
  */
 export function Head({ ctx, cmd, args, quiet }: { ctx: SectionContext; cmd: string; args?: string; quiet?: boolean }) {
   // The engine always names a section (its own title, else the kind's name in the page's language).

@@ -1,14 +1,13 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import { CountUp } from '../../stats/count-up';
 import type { StatsContent } from '../../stats/schema';
-import { fill } from '../../fill';
-import { Head, Screen, wordsOf } from './kit';
+import { Head, Screen } from './kit';
 import { barCells } from './text';
 
 const CELLS = 10;
 
 /**
- * `$ top -b -n1`: a `tasks:` header, then one row per number: its label, the number right-aligned, and a bar of
+ * `$ top -b -n1`: one row per number: its label, the number right-aligned, and a bar of
  * block glyphs, its length the number's share of the largest (by logarithm when they differ over 100 times).
  */
 export default function TerminalStats({ content, ctx }: VariantProps<StatsContent>) {
@@ -16,7 +15,6 @@ export default function TerminalStats({ content, ctx }: VariantProps<StatsConten
   return (
     <Screen>
       <Head ctx={ctx} cmd="top" args="-b -n1" />
-      <p className="term-dim">{fill(wordsOf(ctx).tasks, { n: content.items.length })}</p>
       <dl data-slot="panel" className="term-out term-top term-block">
         {content.items.map((stat, index) => {
           const on = barCells(stat.number, values, CELLS);
