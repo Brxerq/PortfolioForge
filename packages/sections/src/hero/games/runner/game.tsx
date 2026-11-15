@@ -66,10 +66,10 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, { w, h, top }: V
   ctx.fillText(cmd.slice(r.typed), 12 + typed, y);
   ctx.fillStyle = ink.accent;
   ctx.fillRect(12 + typed, y + 2, ctx.measureText(cmd[r.typed] ?? ' ').width, 2);
-  // Score, top right, under the scoreboard.
+  // Distance, top right, under the scoreboard (the scoreboard has the score).
   ctx.textAlign = 'end';
   ctx.fillStyle = ink.muted;
-  ctx.fillText(String(score(r)), w - 12, top + size);
+  ctx.fillText(`${metres(r)} m`, w - 12, top + size);
   ctx.textAlign = 'start';
   // The ground: a dotted text line that scrolls with the distance.
   font(ctx, ink.mono, 14);

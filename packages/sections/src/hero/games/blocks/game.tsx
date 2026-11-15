@@ -47,7 +47,8 @@ function layout({ w, h, top }: View) {
   const bottom = h - 6;
   if (w < W) {
     // Stacked, the posters take most of the field's width; their slabs are then wider than tall.
-    const cell = (h - top - 6) / (BLOCKS.rows * 2 + 1.5);
+    // `top` keeps 3 units under the scoreboard; the target can sit 2 closer.
+    const cell = (h - top + 2 - 6) / (BLOCKS.rows * 2 + 1.5);
     const span = Math.max(cell, (w * 0.85) / BLOCKS.cols);
     const x = (w - span * BLOCKS.cols) / 2;
     return { cell, span, bottom, target: { x, bottom: bottom - (BLOCKS.rows + 1.5) * cell }, own: x };

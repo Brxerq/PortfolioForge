@@ -60,7 +60,8 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
     ctx.fillStyle = i < f.done ? ink.accent : ink.fg;
     // A forged letter glows like hot metal.
     ctx.shadowColor = ink.accent;
-    ctx.shadowBlur = i < f.done ? size * 0.6 : 0;
+    // On a light page a wide glow blurs the letter into the paper: keep it tight there.
+    ctx.shadowBlur = i < f.done ? size * (ink.dark ? 0.6 : 0.25) : 0;
     ctx.fillText(letter, x, row);
     if (i < f.done) ctx.fillText(letter, x, row);
     ctx.shadowBlur = 0;

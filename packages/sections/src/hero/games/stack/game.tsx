@@ -45,11 +45,22 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Pack, view: View) {
       if (c < words.length) {
         ctx.fillStyle = dead(line) ? ink.muted : ink.fg;
         font(ctx, ink.mono, size, 700);
+      } else if (ch) {
+        // The suggestion: dim, but stronger than the empty cells' dots.
+        ctx.fillStyle = ink.muted;
+        ctx.globalAlpha = 0.6;
+        font(ctx, ink.mono, size);
       } else {
         ctx.fillStyle = ink.border;
-        font(ctx, ink.mono, ch ? size : size * 0.7);
+        font(ctx, ink.mono, size * 0.7);
       }
       if (ch !== ' ') ctx.fillText(ch ?? '.', ...at(c, r));
+      ctx.globalAlpha = 1;
+    }
+    // A dead line is struck through, so it differs by more than its colour.
+    if (dead(line)) {
+      ctx.fillStyle = ink.muted;
+      ctx.fillRect(x0, at(0, r)[1] - 1, words.length * cell, 2);
     }
   }
   // The sliding word, in reverse video like a terminal's selection.
