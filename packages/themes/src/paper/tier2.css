@@ -414,3 +414,19 @@ html[data-theme='paper'] [data-paper] :is(.p2-lead, .p2-article) .pp-plate img {
 html[data-theme='paper'] [data-paper] .p2-map-land {
   fill: color-mix(in oklab, var(--foreground) 14%, transparent);
 }
+
+/* Print does not spin: avatarRing 'spin' on the oval portrait is a still hairline, set off from the picture. */
+html[data-theme='paper'][data-avatar='circle'][data-avatar-ring='spin'] [data-paper] .pf-avatar {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 3px var(--colors-accent-400);
+}
+
+/* Paper's plain buttons drop Classic's shadow, which also took buttonHover 'glow' away: draw it again on hover. */
+@media (hover: hover) {
+  html[data-theme='paper'][data-button-hover='glow'] [data-paper] .pf-btn:hover {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--colors-accent-400) 35%, transparent),
+      0 0 1.25rem color-mix(in srgb, var(--colors-accent-400) 45%, transparent);
+  }
+}

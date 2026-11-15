@@ -66,7 +66,7 @@ for (const preset of ['Blueprint', 'Soft', 'Bold', 'Paper']) {
 const THEMES: { name: string; id: string; palettes: [string, ...string[]] }[] = [
   { name: 'Terminal', id: 'terminal', palettes: ['Phosphor', 'Amber', 'Ice', 'Gruvbox', 'Dracula'] },
   { name: 'Midnight', id: 'forge', palettes: ['Ember', 'Cobalt', 'Verdigris', 'Gold', 'Silver', 'Bronze'] },
-  { name: 'Paper', id: 'paper', palettes: ['Default'] },
+  { name: 'Paper', id: 'paper', palettes: ['Ivory', 'Newsprint', 'Bone', 'Kraft'] },
   { name: 'Studio', id: 'studio', palettes: ['Default'] }
 ];
 for (const { name, id, palettes } of THEMES)
