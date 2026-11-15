@@ -83,8 +83,8 @@ describe('studio.css motion', () => {
 const surfaces = (m: (typeof STUDIO_PALETTES)[number]['light']) => [m.background, m.popover, m.muted];
 
 describe('Studio palettes', () => {
-  it('has the four sets of the spec, with Pop first', () => {
-    expect(studio.palettes.map((p) => p.id)).toEqual(['pop', 'riso', 'candy', 'mono']);
+  it('has the four sets of the spec, with Poster first', () => {
+    expect(studio.palettes.map((p) => p.id)).toEqual(['poster', 'riso', 'candy', 'ink']);
   });
   for (const p of STUDIO_PALETTES) {
     for (const mode of ['light', 'dark'] as const) {

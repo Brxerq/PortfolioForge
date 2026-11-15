@@ -7,8 +7,8 @@ import { mix, ramp, type Mode, type Palette } from '../classic/palettes';
  */
 export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
   {
-    id: 'pop',
-    name: 'Pop',
+    id: 'poster',
+    name: 'Poster',
     source: 'PortfolioForge',
     note: 'Tomato, sun, mint, sky, lilac and ink on cream; dark is the same set, deeper, on near-black.',
     accent: ramp('#ff6247', '#fbf6ea', '#12110f'),
@@ -100,8 +100,8 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
     }
   },
   {
-    id: 'mono',
-    name: 'Mono',
+    id: 'ink',
+    name: 'Ink',
     source: 'PortfolioForge',
     note: 'Greys and one electric blue.',
     accent: ramp('#2f5bff', '#f4f3f0', '#0e0e0e'),
@@ -134,7 +134,7 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
 
 /** Six tile fills per palette and mode, before `tiles()` picks each one's text colour. */
 const FILLS: Record<string, { light: string[]; dark: string[] }> = {
-  pop: {
+  poster: {
     light: ['#ff6247', '#ffc933', '#5fd3a6', '#62b6ff', '#b79cff', '#17140f'],
     dark: ['#c2391f', '#e0a91c', '#1e9e72', '#2f7fd6', '#7d5cd6', '#f6f0e2']
   },
@@ -146,7 +146,7 @@ const FILLS: Record<string, { light: string[]; dark: string[] }> = {
     light: ['#ffc8dd', '#bde0fe', '#fdf3a7', '#c1f0d7', '#e2cdfd', '#ffd6a5'],
     dark: ['#8a3d63', '#335f8a', '#857a2c', '#2f7a5a', '#6a4f99', '#8f5a26']
   },
-  mono: {
+  ink: {
     light: ['#141414', '#e2e0db', '#2f5bff', '#bdbab3', '#6b6964', '#ffffff'],
     dark: ['#f0efec', '#2a2a28', '#3c64ff', '#4a4946', '#77756f', '#000000']
   }
