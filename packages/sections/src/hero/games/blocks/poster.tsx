@@ -95,8 +95,9 @@ const NARROW_SHAPE: Shape = {
   ],
   paddle: { x: 26, y: 200, w: 60, h: 10 },
   face: { x: 26, y: 197, w: 60, h: 3 },
-  ball: { x: 120, y: 160, w: 10, h: 10 },
-  trail: 'M60 196 L122 170',
+  // Left of Play, which covers the middle third.
+  ball: { x: 88, y: 158, w: 10, h: 10 },
+  trail: 'M58 196 L90 168',
   lives: [
     [222, 214],
     [240, 214],

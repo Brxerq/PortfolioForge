@@ -380,8 +380,11 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
   for (const l of fx.lines) ctx.fillRect(l.x, l.y, l.len, 0.6);
   ctx.globalAlpha = 1;
 
-  // The things, each with a soft shadow on the page.
+  // The things, each with a soft shadow on the page. At the end none shows under the result and Play again in the
+  // middle (half a phone field, a fifth of the strip).
+  const mid = w * (h / w > 0.5 ? 0.24 : 0.1);
   for (const t of f.things) {
+    if (f.over && t.kind !== 'head' && Math.abs(t.x - w / 2) < mid + t.r / 2) continue;
     if (t.kind !== 'head') groundShadow(ctx, t.x + 2 * k, t.y + t.r + 2 * k, t.r * 1.6, ink.fg, 0.12);
     if (t.kind === 'blot') blot(ctx, ink, t, frame);
     else if (t.kind === 'stamp') stamp(ctx, ink, t, frame);

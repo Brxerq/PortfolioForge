@@ -87,8 +87,8 @@ export function react(f: Fx, r: Run, ink: Ink | null, dt: number) {
       f.flash = FLASH;
     } else if (h.kind === 'byte') {
       burst(f.bits, h.x, -h.y, ink.accent, { n: 8, speed: 50, life: 0.4 });
-      // Every other one a line higher, so pop-ups of bytes in a row do not touch.
-      f.pops.push({ x: h.x, y: -h.y - (r.bytes % 2) * 9, text: `+${FEEL.byte}`, life: 0.7 });
+      // Over Dot's head (27 units tall), every other one a line higher, so pop-ups of bytes in a row do not touch.
+      f.pops.push({ x: h.x, y: -Math.max(h.y, r.y) - 33 - (r.bytes % 2) * 9, text: `+${FEEL.byte}`, life: 0.7 });
     }
   }
   // A small puff at each footfall.

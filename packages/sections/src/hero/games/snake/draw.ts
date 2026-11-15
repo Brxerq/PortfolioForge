@@ -41,9 +41,11 @@ export function react(f: Fx, s: Snake, ink: Ink | null, dt: number) {
   const at = s.eatenAt;
   if (s.happened.includes('eat') && at) {
     burst(f.bits, at.x + 0.5, at.y + 0.5, ink.danger, { n: 8, speed: 4, life: 0.45 });
-    // One cell above the head (it is about 1.8 cells tall), rising; on the top rows, one cell under it, sinking.
-    const up = at.y >= 3;
-    f.pops.push({ x: at.x + 0.5, y: up ? at.y - 1.4 : at.y + 3.7, dy: up ? -1.2 : 1.2, life: 0.8 });
+    // One cell above the head (it is about 1.8 cells tall), rising no higher than the board's top; on the top two
+    // rows, just under it, sinking.
+    const up = at.y >= 2;
+    const y = up ? Math.max(1, at.y - 1.4) : at.y + 2.9;
+    f.pops.push({ x: at.x + 0.5, y, dy: up ? -Math.min(1.2, y - 1) : 1.2, life: 0.8 });
   }
   const h = s.body[0]!;
   if (s.happened.includes('bite')) {
@@ -105,7 +107,8 @@ function world(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, c: numb
   const bp = c / 7;
   // At the end the bugs scuttle out of the middle, where the result and Play again show (wider on a phone).
   const e = s.over ? Math.min(1, s.end / 0.35) : 0;
-  const half = s.cols * (s.cols <= FEEL.phoneCols ? 0.34 : 0.14);
+  // On the strip a cell more than Play again's half width, so a bug beside it is not half under it.
+  const half = s.cols <= FEEL.phoneCols ? s.cols * 0.34 : s.cols * 0.14 + 1;
   const turn = turned(s);
   const aside = (bx: number) => {
     const off = ((((bx + turn) % s.cols) + s.cols) % s.cols) - s.cols / 2;
@@ -114,10 +117,26 @@ function world(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, c: numb
   };
   const bw = BUG_FRAMES[0]![0]!.length * bp;
   const bh = BUG_FRAMES[0]!.length * bp;
+  // A cell on the turned board (the one on screen); the snake's cells there, for the end.
+  const shown = (x: number) => (((x + turn) % s.cols) + s.cols) % s.cols;
+  const clear = (x: number, y: number) =>
+    s.body.every((p) => Math.abs(shown(p.x) - x) > 1.5 || Math.abs(p.y - y) > 1.5);
+  // At the end each bug stays a cell inside the field (never cut by the wrap edge) and off the snake.
+  const edge = c * e;
   s.bugs.forEach((b, i) => {
     const bob = Math.abs(Math.sin(t * 9 + i * 2)) * bp * 0.8;
-    const x = Math.max(0, Math.min(s.cols * c - bw, (b.x + aside(b.x) + 0.5) * c - bw / 2));
-    const y = Math.max(bp, Math.min(s.rows * c - bh - bp, (b.y + 0.5) * c - bh / 2)) - bob;
+    const sx = shown(b.x) + aside(b.x);
+    let by = b.y;
+    if (s.over)
+      for (let d = 0; d < s.rows * 2; d++) {
+        const y2 = b.y + (d % 2 ? -1 : 1) * Math.ceil(d / 2);
+        if (y2 >= 1 && y2 <= s.rows - 2 && clear(sx, y2)) {
+          by = b.y + (y2 - b.y) * e;
+          break;
+        }
+      }
+    const x = Math.max(edge, Math.min(s.cols * c - bw - edge, (sx + 0.5) * c - bw / 2)) - turn * c;
+    const y = Math.max(bp + edge, Math.min(s.rows * c - bh - bp - edge, (by + 0.5) * c - bh / 2)) - bob;
     ctx.globalAlpha = ink.dark ? 0.2 : 0.14;
     ctx.fillStyle = ink.fg;
     ctx.beginPath();

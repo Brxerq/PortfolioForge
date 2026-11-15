@@ -520,6 +520,11 @@
       top: calc(64% - 0.64 * (2.75rem + 2 * var(--space-2)));
     }
   }
+
+  /* A game whose end picture sits high (Poster breaker's name plate): the result a step lower, off its shadow. */
+  .pf-game-field:has(> .pf-game-play[data-cta='low']) .pf-game-cta {
+    translate: 0 var(--space-3);
+  }
 }
 
 /* Any touch screen, a touch laptop too: the touch buttons, 44px high, and what to tap. */

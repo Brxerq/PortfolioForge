@@ -179,7 +179,7 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
   const s = t.games.blocks;
 
   return (
-    <div className="pf-game-play" data-pad-below="always">
+    <div className="pf-game-play" data-pad-below="always" data-cta="low">
       <canvas
         ref={canvas}
         className="pf-game-canvas"
