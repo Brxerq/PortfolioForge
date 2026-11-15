@@ -111,6 +111,14 @@ html[data-theme='forge'] .forge-main {
   padding-block-end: 2rem;
 }
 
+/* look.motion none: everything shows at once, with no scroll reveal (the shared rules fade in what waits below the fold). */
+html[data-theme='forge'][data-motion='none'] [data-classic] [data-wait] {
+  opacity: 1;
+}
+html[data-theme='forge'][data-motion='none'] [data-classic] [data-seen] {
+  animation: none;
+}
+
 /* Scenes. A section drawn by its kind's own variant (no .forge-scene) still gets the column. */
 html[data-theme='forge'] [data-forge] .pf-section {
   position: relative;
@@ -156,6 +164,38 @@ html[data-theme='forge'] [data-forge] [data-kind='hero'] .forge-scene[data-slot=
 html[data-theme='forge'] [data-forge] .forge-scene[data-slot='panel']::after {
   content: none;
 }
+/*
+ * look.style.card on the scene (the section's panel): the plinths above take the card's surface, and the stage floor
+ * at the foot of each scene follows it. lines (default) has no floor: the plinths' top rules are the lines.
+ */
+html[data-theme='forge'][data-card='bordered'] [data-forge] .forge-scene[data-slot='panel']::after,
+html[data-theme='forge'][data-card='shadow'] [data-forge] .forge-scene[data-slot='panel']::after,
+html[data-theme='forge'][data-card='glass'] [data-forge] .forge-scene[data-slot='panel']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  width: var(--forge-col);
+  height: 1px;
+  margin-inline: auto;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme='forge'][data-card='bordered'] [data-forge] .forge-scene[data-slot='panel']::after {
+  background: color-mix(in oklab, var(--forge-glow) 45%, transparent);
+}
+html[data-theme='forge'][data-card='shadow'] [data-forge] .forge-scene[data-slot='panel']::after {
+  height: 3rem;
+  background: radial-gradient(50% 100% at 50% 100%, rgb(0 0 0 / 0.6), transparent);
+  opacity: 0.35;
+}
+html[data-theme='forge'][data-card='glass'] [data-forge] .forge-scene[data-slot='panel']::after {
+  height: 4rem;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--popover) 45%, transparent));
+}
+/* plain: no plinths, so the items float in a softer cone. */
+html[data-theme='forge'][data-card='plain'] [data-forge] .forge-scene[data-slot='panel']::before {
+  opacity: calc(var(--forge-cone) * 0.6);
+}
 html[data-theme='forge'] .forge-col {
   width: var(--forge-col);
   margin-inline: auto;
@@ -190,6 +230,15 @@ html[data-theme='forge'] [data-forge] .forge-heading a {
 html[data-theme='forge'].dark[data-title='classic'] [data-forge] .forge-heading {
   text-shadow: 0 0 1.5rem color-mix(in oklab, var(--forge-glow) 45%, transparent);
 }
+/* classic (default): a short glowing bar under the heading, the lamp that lights it. plain has none. */
+html[data-theme='forge'][data-title='classic'] [data-forge] .forge-heading::after {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin: 1.25rem auto 0;
+  background: var(--forge-glow);
+}
 html[data-theme='forge'][data-title='highlight'] [data-forge] .forge-heading {
   background: none;
 }
@@ -205,9 +254,6 @@ html[data-theme='forge'][data-title='bar'] [data-forge] .forge-heading {
 html[data-theme='forge']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])
   [data-forge]
   .forge-heading,
-html[data-theme='forge']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])
-  [data-forge]
-  .forge-nameplate,
 html[data-theme='forge'] [data-forge] [data-script='other'] {
   font-family: system-ui, sans-serif;
   font-weight: 700;
@@ -382,6 +428,11 @@ html[data-theme='forge'] .forge-seam {
   height: 2px;
   margin-inline: auto;
   background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--forge-glow) 55%, transparent), transparent);
+}
+/* The seam's ends: the nodes sit on the rule's two ends, not out on Classic's guide rails. */
+html[data-theme='forge'] [data-forge] .forge-seam .rail-nodes {
+  inset: -3px -4px;
+  z-index: 0;
 }
 html[data-theme='forge'] .forge-spark {
   position: absolute;
