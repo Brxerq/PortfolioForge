@@ -1,19 +1,22 @@
 import { font, type Ink, type View } from '../canvas';
 import { drawParticles, type Particle } from '../pixels';
-import { ACROSS, ALONG, block, sizes, type Breaker } from './rules';
+import { ACROSS, ALONG, block, brokenCount, sizes, type Breaker } from './rules';
 
-/** Where the field sits on the canvas, and which way it faces: sideways (paddle left) or upright (paddle at the bottom). */
-/** `u` sizes the effects: a unit is about 3 screen pixels on the strip and 1 on a phone. */
+/**
+ * Where the field sits on the canvas, and which way it faces: sideways (paddle left) or upright (paddle at the
+ * bottom). `u` sizes the effects: a unit is about 3 screen pixels on the strip and 1 on a phone.
+ */
 export type Layout = { upright: boolean; ox: number; oy: number; len: number; wide: number; u: number };
 
-export function layout({ w, h, top }: View): Layout {
+/** `below`: units kept free under a sideways field, for touch buttons over the bottom of the strip. */
+export function layout({ w, h, top }: View, below = 0): Layout {
   // A 4:3 field (a phone, or a narrow game up to 400 units wide) stands upright.
   if (h / w > 0.5) {
     const oy = top + 4;
     return { upright: true, ox: 8, oy, len: h - oy - 8, wide: w - 16, u: Math.min(2.2, Math.max(1, h / 116)) };
   }
   const oy = Math.max(top, 6);
-  return { upright: false, ox: 8, oy, len: w - 16, wide: h - oy - 6, u: 1 };
+  return { upright: false, ox: 8, oy, len: w - 16, wide: h - oy - 6 - below, u: 1 };
 }
 
 /** A point of the field (along, across) on the canvas. */
@@ -30,13 +33,14 @@ export const point = at;
 /** A block's flat fill and the colour of the shapes printed on it. */
 export type Tile = { fill: string; on: string };
 
+// Outside Studio: three clear tones of the page, the accent, the text colour and the muted text colour.
 const FALLBACK = [
   ['--accent', '--accent-fg'],
   ['--fg', '--bg'],
-  ['--surface-2', '--fg'],
   ['--fg-muted', '--bg'],
-  ['--border', '--fg'],
-  ['--accent', '--accent-fg']
+  ['--accent', '--accent-fg'],
+  ['--fg', '--bg'],
+  ['--fg-muted', '--bg']
 ];
 const cache = new WeakMap<Ink, Tile[]>();
 
@@ -129,12 +133,19 @@ export function paint(
   over: boolean
 ) {
   const s = sizes(g.field);
+  const u = l.u;
   ctx.fillStyle = ink.bg;
   ctx.fillRect(0, 0, view.w, view.h);
   ctx.save();
   ctx.translate(fx.shake.x, fx.shake.y);
 
-  // Back layer: poster shapes printed faintly on the wall behind the game, a big circle and a band.
+  const first = block(g.field, 0, 0);
+  const last = block(g.field, ALONG - 1, ACROSS - 1);
+  const wall = box(l, first.a0, last.a1, first.c0, last.c1);
+  // The open half between the paddle and the wall.
+  const open = box(l, s.face + s.thick + 4, first.a0 - 6, 0, g.field.wide);
+
+  // Back layer: a big circle and a band, printed faintly, and the blocks left as a huge poster numeral.
   ctx.globalAlpha = ink.dark ? 0.08 : 0.1;
   ctx.fillStyle = ink.accent;
   const big = Math.max(view.w, view.h) * 0.32;
@@ -149,6 +160,22 @@ export function paint(
   ctx.rotate(-0.5);
   ctx.fillRect(-view.w, -big * 0.18, view.w * 2, big * 0.36);
   ctx.restore();
+  const left = String(g.broken.length - brokenCount(g));
+  font(ctx, ink.display, 100, 900);
+  const nw = ctx.measureText(left).width;
+  // Digits of the display face stand about 72% of the font size.
+  const nh = open.h * 0.8;
+  const sy = nh / 72;
+  const sx = Math.min(sy * 0.9, (open.w * 0.9) / nw);
+  ctx.save();
+  ctx.globalAlpha = ink.dark ? 0.1 : 0.08;
+  ctx.fillStyle = ink.fg;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.translate(open.x + open.w / 2, open.y + open.h / 2 + nh / 2);
+  ctx.scale(sx, sy);
+  ctx.fillText(left, 0, 0);
+  ctx.restore();
   // A paste-up board: fine lines every 16 units, a little stronger every 4th.
   ctx.fillStyle = ink.fg;
   for (let x = 0, n = 0; x < view.w; x += 16, n++) {
@@ -161,15 +188,21 @@ export function paint(
   }
   ctx.globalAlpha = 1;
 
-  // The wall's panel: the name in heavy type, hidden behind the blocks.
-  const first = block(g.field, 0, 0);
-  const last = block(g.field, ALONG - 1, ACROSS - 1);
-  const wall = box(l, first.a0, last.a1, first.c0, last.c1);
-  // A hard print shadow under the poster.
+  // The wall: a hard print shadow, then the name, shown only where a block is gone.
   ctx.fillStyle = ink.fg;
-  ctx.fillRect(wall.x + 2.5, wall.y + 2.5, wall.w, wall.h);
+  ctx.fillRect(wall.x + 2.5 * u, wall.y + 2.5 * u, wall.w, wall.h);
   ctx.fillStyle = ink.surface;
   ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < ALONG; i++)
+    for (let j = 0; j < ACROSS; j++) {
+      if (!g.broken[i * ACROSS + j]) continue;
+      const k = block(g.field, i, j);
+      const r = box(l, k.a0, k.a1, k.c0, k.c1);
+      ctx.rect(r.x, r.y, r.w, r.h);
+    }
+  ctx.clip();
   const fit = fitName(ctx, ink, name, wall.w, wall.h);
   font(ctx, ink.display, fit.size, 900);
   ctx.textAlign = 'center';
@@ -189,21 +222,21 @@ export function paint(
   ctx.fillStyle = ink.accent;
   const ruleY = wall.y + wall.h / 2 + (fit.lines.length * lh * tall) / 2 + 1;
   ctx.fillRect(wall.x + wall.w * 0.1, Math.min(wall.y + wall.h - 4, ruleY), wall.w * 0.8, Math.max(2, fit.size * 0.07));
+  ctx.restore();
 
-  // The blocks: flat poster fills with a printed shape on some, a 1 unit gutter that lets the name show through.
-  const gutter = 0.8;
+  // The blocks: flat poster fills with a printed shape on some, edge to edge so nothing behind shows.
   for (let i = 0; i < ALONG; i++)
     for (let j = 0; j < ACROSS; j++) {
       if (g.broken[i * ACROSS + j]) continue;
       const k = block(g.field, i, j);
-      const r = box(l, k.a0, k.a1, k.c0, k.c1);
+      const { x, y, w: bw, h: bh } = box(l, k.a0, k.a1, k.c0, k.c1);
       const tile = tileSet[tileOf(i, j)]!;
-      const x = r.x + gutter;
-      const y = r.y + gutter;
-      const bw = r.w - gutter * 2;
-      const bh = r.h - gutter * 2;
       ctx.fillStyle = tile.fill;
       ctx.fillRect(x, y, bw, bh);
+      // A thin seam in the page colour, inside the block.
+      ctx.fillStyle = ink.surface;
+      ctx.fillRect(x + bw - 0.7, y, 0.7, bh);
+      ctx.fillRect(x, y + bh - 0.7, bw, 0.7);
       ctx.fillStyle = tile.on;
       const m = Math.min(bw, bh);
       switch ((i * 3 + j * 5) % 7) {
@@ -259,11 +292,11 @@ export function paint(
   if (g.resting !== null && !over) {
     const side = g.paddle < g.field.wide / 2 ? 1 : -1;
     const from = at(l, g.ball.a, g.ball.c);
-    const to = at(l, g.ball.a + 40, g.ball.c + side * 12);
-    ctx.setLineDash([3, 3]);
+    const to = at(l, g.ball.a + 40 * u, g.ball.c + side * 12 * u);
+    ctx.setLineDash([3 * u, 3 * u]);
     ctx.lineDashOffset = -fx.clock * 20;
     ctx.strokeStyle = ink.muted;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = u;
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(to.x, to.y);
@@ -282,19 +315,11 @@ export function paint(
   });
   ctx.globalAlpha = 1;
 
-  // The ball: a square, squashed for a moment after a bounce, with a hard shadow.
+  // The ball, squashed for a moment after a bounce.
   if (!over || g.balls > 0) {
     const b = at(l, g.ball.a, g.ball.c);
     const sq = fx.ballSquash > 0 ? 1 + (fx.ballSquash / 0.12) * 0.35 : 1;
-    const bw = s.r * 2 * sq;
-    const bh = (s.r * 2) / sq;
-    ctx.fillStyle = ink.fg;
-    ctx.globalAlpha = 0.25;
-    ctx.fillRect(b.x - bw / 2 + 1.5 * l.u, b.y - bh / 2 + 1.5 * l.u, bw, bh);
-    ctx.globalAlpha = 1;
-    ctx.fillRect(b.x - bw / 2, b.y - bh / 2, bw, bh);
-    ctx.fillStyle = ink.accent;
-    ctx.fillRect(b.x - bw / 2 + bw * 0.3, b.y - bh / 2 + bh * 0.3, bw * 0.4, bh * 0.4);
+    ball(ctx, ink, b.x, b.y, s.r * 2 * sq, (s.r * 2) / sq, u);
   }
 
   // The paddle: a block of ink with an accent face, stretched across and thinned for a moment after a hit.
@@ -304,43 +329,71 @@ export function paint(
   const pad = box(l, s.face, s.face + thick, g.paddle - half, g.paddle + half);
   ctx.fillStyle = ink.fg;
   ctx.globalAlpha = 0.25;
-  ctx.fillRect(pad.x + 2 * l.u, pad.y + 2 * l.u, pad.w, pad.h);
+  ctx.fillRect(pad.x + 2 * u, pad.y + 2 * u, pad.w, pad.h);
   ctx.globalAlpha = 1;
   ctx.fillRect(pad.x, pad.y, pad.w, pad.h);
-  const faceBox = box(l, s.face + thick * 0.6, s.face + thick, g.paddle - half, g.paddle + half);
+  const face = box(l, s.face + thick * 0.55, s.face + thick, g.paddle - half, g.paddle + half);
   ctx.fillStyle = ink.accent;
-  ctx.fillRect(faceBox.x, faceBox.y, faceBox.w, faceBox.h);
-
-  // Balls left: squares in the near corner.
-  for (let k = 0; k < g.balls; k++) {
-    const p = l.upright
-      ? { x: l.ox + 2 + k * 8 * l.u, y: l.oy + l.len - 5 * l.u }
-      : { x: l.ox - 5, y: l.oy + l.wide - 6 - k * 8 };
-    ctx.fillStyle = ink.fg;
-    ctx.fillRect(p.x, p.y, 5 * l.u, 5 * l.u);
+  ctx.fillRect(face.x, face.y, face.w, face.h);
+  // Grip marks on the back of the paddle.
+  ctx.fillStyle = ink.bg;
+  for (const c of [-0.5, 0, 0.5]) {
+    const m = box(
+      l,
+      s.face + thick * 0.12,
+      s.face + thick * 0.42,
+      g.paddle + c * half - 0.7,
+      g.paddle + c * half + 0.7
+    );
+    ctx.fillRect(m.x, m.y, m.w, m.h);
   }
 
-  drawParticles(ctx, fx.particles, 2.4 * l.u);
-  // "+10" pop-ups in the display type.
+  // Balls left, drawn as balls in the near corner.
+  const lb = 5 * u;
+  for (let k = 0; k < g.balls; k++) {
+    const p = l.upright
+      ? { x: l.ox + lb + k * lb * 1.8, y: l.oy + l.len - lb * 0.6 }
+      : { x: l.ox - 2 + lb / 2, y: l.oy + l.wide - lb - k * lb * 1.8 };
+    ball(ctx, ink, p.x, p.y, lb, lb, u);
+  }
+
+  drawParticles(ctx, fx.particles, 2.4 * u);
+  // "+10" pop-ups in the display type, kept below the scoreboard.
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const p of fx.texts) {
     const t = 1 - p.life / 0.6;
+    const size = (9 + (t < 0.15 ? t * 20 : 3)) * u;
+    const y = Math.max(view.top + size * 0.7, p.y - t * 10 * u);
     ctx.globalAlpha = Math.min(1, p.life / 0.2);
-    font(ctx, ink.display, (9 + (t < 0.15 ? t * 20 : 3)) * l.u, 900);
-    ctx.lineWidth = 2.5 * l.u;
+    font(ctx, ink.display, size, 900);
+    ctx.lineWidth = 2.5 * u;
     ctx.strokeStyle = ink.bg;
-    ctx.strokeText(p.text, p.x, p.y - t * 10 * l.u);
+    ctx.strokeText(p.text, p.x, y);
     ctx.fillStyle = ink.fg;
-    ctx.fillText(p.text, p.x, p.y - t * 10 * l.u);
+    ctx.fillText(p.text, p.x, y);
   }
   ctx.globalAlpha = 1;
   ctx.restore();
   // A red flash when a ball is lost.
   if (fx.flash > 0) {
-    ctx.globalAlpha = (fx.flash / 0.25) * 0.18;
+    ctx.globalAlpha = (fx.flash / FLASH) * 0.24;
     ctx.fillStyle = ink.danger;
     ctx.fillRect(0, 0, view.w, view.h);
     ctx.globalAlpha = 1;
   }
+}
+
+/** How long the red flash of a lost ball lasts, in seconds. */
+export const FLASH = 0.4;
+
+/** A ball: a square of ink with an accent core and a hard shadow. */
+function ball(ctx: CanvasRenderingContext2D, ink: Ink, x: number, y: number, w: number, h: number, u: number) {
+  ctx.fillStyle = ink.fg;
+  ctx.globalAlpha = 0.25;
+  ctx.fillRect(x - w / 2 + 1.5 * u, y - h / 2 + 1.5 * u, w, h);
+  ctx.globalAlpha = 1;
+  ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = ink.accent;
+  ctx.fillRect(x - w * 0.2, y - h * 0.2, w * 0.4, h * 0.4);
 }

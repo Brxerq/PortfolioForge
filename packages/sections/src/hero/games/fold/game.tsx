@@ -12,7 +12,8 @@ const PITCH: Record<string, number> = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, Key
 
 /**
  * Paper plane: a sheet folds into a plane and glides over a newspaper page. Hold Up to climb and Down to dive;
- * dodge ink blots, stamps and headline blocks, pick up paper clips. One point a column flown, 5 a clip; 3 planes.
+ * dodge ink blots, stamps and headline blocks, pick up paper clips (counted on their own). The score is the
+ * columns flown; 3 planes.
  */
 export default function Plane({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -83,7 +84,7 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
       }
       if (f.picked && colours) {
         burst(e.particles, f.picked.x, f.picked.y, colours.accent, { n: 8, speed: 55, life: 0.45 });
-        e.texts.push({ x: f.picked.x, y: f.picked.y, life: 0.7, text: `+${FOLD.clip}` });
+        e.texts.push({ x: f.picked.x, y: f.picked.y, life: 0.7, text: '+1' });
       }
       stepParticles(e.particles, dt, 90);
       stepShake(quake.current, dt);
@@ -92,9 +93,16 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
       const now = score(f);
       if (now !== before) latest.current.onScore(now);
       if (!go) {
+        // The crash: the plane crumples, paper bits and ink fly, and the last frame holds them mid-air.
         e.flash = 0;
         e.particles.length = 0;
         quake.current.time = 0;
+        e.texts.length = 0;
+        if (colours) {
+          burst(e.particles, px, f.y, colours.fg, { n: 14, speed: 80, life: 0.8 });
+          burst(e.particles, px, f.y, colours.muted, { n: 10, speed: 55, life: 0.8 });
+          stepParticles(e.particles, 0.18, 90);
+        }
         const { t, name } = latest.current;
         const n = columns(f);
         const line = fill(n === 1 ? t.games.fold.overOne : t.games.fold.over, { name, n });

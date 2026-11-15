@@ -52,8 +52,8 @@ function hatch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 /** The printed page: body text at 0.2x, column rules and faint headlines and photos at 0.5x. */
 function page(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, { w, h }: View) {
   const scroll = scrollOf(f);
-  const top = ceil(f) - 2 * f.k;
-  const bottom = floor(f) + 6 * f.k;
+  const top = ceil(f) - 15 * f.k;
+  const bottom = floor(f) + 11 * f.k;
   // Body text: grey lines in columns, each paragraph ending short.
   const col = 54 * f.k;
   const line = 4.6 * f.k;
@@ -108,24 +108,35 @@ function page(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, { w, h }: View
   ctx.globalAlpha = 1;
 }
 
-/** An ink blot: a wobbly round splat with drops around it. */
+/** An ink blot: a round, slightly soft drop with drips running down and a few specks. */
 function blot(ctx: CanvasRenderingContext2D, ink: Ink, t: Thing, frame: number) {
   ctx.fillStyle = ink.fg;
   ctx.beginPath();
-  for (let i = 0; i <= 24; i++) {
-    const a = (i / 24) * Math.PI * 2;
-    const r = t.r * (0.86 + 0.14 * Math.sin(a * 5 + t.seed * 20 + frame * 0.7) + 0.06 * Math.sin(a * 9 + t.seed * 7));
+  for (let i = 0; i <= 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    const r = t.r * (0.95 + 0.05 * Math.sin(a * 3 + t.seed * 20 + frame * 0.5));
     const x = t.x + Math.cos(a) * r;
     const y = t.y + Math.sin(a) * r;
     if (i) ctx.lineTo(x, y);
     else ctx.moveTo(x, y);
   }
   ctx.fill();
-  for (let i = 0; i < 5; i++) {
-    const a = t.seed * 30 + i * 1.3;
-    const d = t.r * (1.25 + hash(i, t.seed * 100) * 0.5);
+  // Drips: ink running down from the lower edge, each ending in a round drop.
+  for (let i = 0; i < 3; i++) {
+    const x = t.x + (i - 1) * t.r * 0.5 + (hash(i, t.seed) - 0.5) * t.r * 0.2;
+    const len = t.r * (0.35 + hash(t.seed, i + 3) * 0.55) + (frame && i === 1 ? t.r * 0.08 : 0);
+    const wd = t.r * (0.16 - i * 0.02 + (i === 1 ? 0.04 : 0));
+    const y0 = t.y + Math.sqrt(Math.max(0, t.r * t.r - (x - t.x) ** 2)) * 0.9;
+    ctx.fillRect(x - wd / 2, y0 - t.r * 0.1, wd, len);
     ctx.beginPath();
-    ctx.arc(t.x + Math.cos(a) * d, t.y + Math.sin(a) * d, t.r * (0.08 + hash(t.seed, i) * 0.12), 0, Math.PI * 2);
+    ctx.arc(x, y0 + len, wd * 0.85, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = -Math.PI * (0.2 + i * 0.3) + t.seed;
+    const d = t.r * (1.3 + hash(i, t.seed * 100) * 0.3);
+    ctx.beginPath();
+    ctx.arc(t.x + Math.cos(a) * d, t.y + Math.sin(a) * d, t.r * (0.07 + hash(t.seed, i) * 0.07), 0, Math.PI * 2);
     ctx.fill();
   }
   // A shine of paper showing through.
@@ -137,7 +148,7 @@ function blot(ctx: CanvasRenderingContext2D, ink: Ink, t: Thing, frame: number) 
   ctx.globalAlpha = 1;
 }
 
-/** A rubber stamp: a tilted double-edged square in the accent ink, with a star. */
+/** A rubber stamp: a tilted double-edged square in the page's ink, with a star. Only clips are accent. */
 function stamp(ctx: CanvasRenderingContext2D, ink: Ink, t: Thing, frame: number) {
   ctx.save();
   ctx.translate(t.x, t.y);
@@ -147,12 +158,12 @@ function stamp(ctx: CanvasRenderingContext2D, ink: Ink, t: Thing, frame: number)
   ctx.globalAlpha = 0.85;
   ctx.fillRect(-s, -s, 2 * s, 2 * s);
   ctx.globalAlpha = 0.9;
-  ctx.strokeStyle = ink.accent;
+  ctx.strokeStyle = ink.fg;
   ctx.lineWidth = 1.6;
   ctx.strokeRect(-s, -s, 2 * s, 2 * s);
   ctx.lineWidth = 0.7;
   ctx.strokeRect(-s * 0.78, -s * 0.78, s * 1.56, s * 1.56);
-  ctx.fillStyle = ink.accent;
+  ctx.fillStyle = ink.fg;
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
@@ -234,25 +245,30 @@ const mix = (a: Quad, b: Quad, t: number): Quad =>
   a.map(([x, y], i) => [x + (b[i]![0] - x) * t, y + (b[i]![1] - y) * t]);
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/** The plane at (x, y), `fold` from 0 (a flat sheet) to 1 (folded), tilted by `tilt`. */
+/** The plane's size: drawn 12 shape units tall, so 2 makes it 24 canvas units tall at k = 1. */
+export const PLANE_SIZE = 2;
+
+/** The plane at (x, y), `s` canvas units a shape unit, `fold` from 0 (a flat sheet) to 1 (folded), tilted by `tilt`. */
 export function plane(
   ctx: CanvasRenderingContext2D,
   ink: Ink,
   x: number,
   y: number,
-  k: number,
+  s: number,
   tilt: number,
   fold = 1
 ) {
   const q = fold < 0.5 ? mix(SHEET, HALF, ease(fold * 2)) : mix(HALF, PLANE_SHAPE, ease(fold * 2 - 1));
   const [n, tip, crease, keel] = q as [[number, number], [number, number], [number, number], [number, number]];
+  // Ink lines about 1.4 canvas units wide at any size, never thinner than a hairline.
+  const line = Math.max(0.6, Math.min(1.4, s * 0.8)) / s;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt + (1 - fold) * 0.5);
-  ctx.scale(k * 1.1, k * 1.1);
+  ctx.scale(s, s);
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ink.fg;
-  ctx.lineWidth = 1.1 / k;
+  ctx.lineWidth = line;
   // The keel underneath, shaded with hatching.
   ctx.fillStyle = ink.surface;
   ctx.beginPath();
@@ -261,9 +277,9 @@ export function plane(
   ctx.lineTo(...keel);
   ctx.closePath();
   ctx.fill();
-  ctx.lineWidth = 0.5 / k;
-  hatch(ctx, -12, -10, 26, 20, 1.6);
-  ctx.lineWidth = 1.1 / k;
+  ctx.lineWidth = line * 0.5;
+  hatch(ctx, -12, -10, 26, 20, 1.3);
+  ctx.lineWidth = line;
   ctx.beginPath();
   ctx.moveTo(...n);
   ctx.lineTo(...crease);
@@ -280,12 +296,77 @@ export function plane(
   ctx.fill();
   ctx.stroke();
   // The fold along the wing.
-  ctx.lineWidth = 0.5 / k;
+  ctx.lineWidth = line * 0.5;
   ctx.beginPath();
   ctx.moveTo(n[0] - 2, n[1] - 0.6);
   ctx.lineTo((tip[0] + crease[0]) / 2, (tip[1] + crease[1]) / 2);
   ctx.stroke();
   ctx.restore();
+}
+
+/** The crashed plane: a crumpled ball of paper, its creases inked, lying tilted where it fell. */
+function crumple(ctx: CanvasRenderingContext2D, ink: Ink, x: number, y: number, s: number) {
+  const pts: [number, number][] = [];
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2;
+    const r = (i % 2 ? 5.2 : 7) * (0.9 + hash(i, 3) * 0.2);
+    pts.push([Math.cos(a) * r * 1.15, Math.sin(a) * r]);
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(0.4);
+  ctx.scale(s, s);
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = ink.fg;
+  ctx.lineWidth = 1.4 / s;
+  ctx.fillStyle = ink.surface;
+  ctx.beginPath();
+  pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+  ctx.closePath();
+  ctx.fill();
+  // The shaded underside, hatched like the keel was: the lower half of the ball only.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-10, 1, 20, 9);
+  ctx.clip();
+  ctx.beginPath();
+  pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+  ctx.closePath();
+  ctx.lineWidth = 0.7 / s;
+  hatch(ctx, -10, 1, 20, 9, 1.3);
+  ctx.restore();
+  ctx.beginPath();
+  pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+  ctx.closePath();
+  ctx.stroke();
+  // Creases: lines from the inner corners to the middle, broken and uneven.
+  ctx.lineWidth = 0.8 / s;
+  ctx.beginPath();
+  for (let i = 1; i < pts.length; i += 2) {
+    const [px, py] = pts[i]!;
+    ctx.moveTo(px * 0.95, py * 0.95);
+    ctx.lineTo(px * 0.3 + hash(i, 9) * 1.5, py * 0.3 - hash(9, i) * 1.5);
+  }
+  ctx.moveTo(-3, -1);
+  ctx.lineTo(1, -3);
+  ctx.lineTo(3, 1);
+  ctx.stroke();
+  // A wing tip still sticking out.
+  ctx.fillStyle = ink.surface;
+  ctx.lineWidth = 1.4 / s;
+  ctx.beginPath();
+  ctx.moveTo(6, -3);
+  ctx.lineTo(12, -6);
+  ctx.lineTo(7.5, 1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** A small paper clip for the count of clips picked up. */
+function clipMark(ctx: CanvasRenderingContext2D, ink: Ink, x: number, y: number, r: number) {
+  clip(ctx, ink, { kind: 'clip', x, y, r, w: 0, h: 0, hit: false, seed: 0 }, 0);
 }
 
 export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx, view: View) {
@@ -306,13 +387,11 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
 
   // The things, each with a soft shadow on the page.
   for (const t of f.things) {
-    ctx.globalAlpha = t.hit ? 0.35 : 1;
     if (t.kind !== 'head') groundShadow(ctx, t.x + 2 * k, t.y + t.r + 2 * k, t.r * 1.6, ink.fg, 0.12);
     if (t.kind === 'blot') blot(ctx, ink, t, frame);
     else if (t.kind === 'stamp') stamp(ctx, ink, t, frame);
     else if (t.kind === 'head') head(ctx, ink, t, k);
     else clip(ctx, ink, t, frame);
-    ctx.globalAlpha = 1;
   }
 
   // The flight trail: a dashed pencil line behind the plane, moving with the page.
@@ -324,7 +403,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
     ctx.setLineDash([3 * k, 3 * k]);
     ctx.beginPath();
     fx.trail.forEach((p, i) => {
-      const x = px - 10 * k - (scroll - p.at);
+      const x = px - 20 * k - (scroll - p.at);
       if (i) ctx.lineTo(x, p.y);
       else ctx.moveTo(x, p.y);
     });
@@ -336,12 +415,16 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
   const low = (f.y - ceil(f)) / Math.max(1, floor(f) - ceil(f));
   groundShadow(ctx, px - 2 * k, floor(f) + 5 * k, (10 + low * 14) * k, ink.fg, 0.08 + low * 0.14);
 
-  // The plane: it blinks faint while safe after a hit; it folds from a sheet at the start.
-  const fold = Math.min(1, f.time / FOLD.fold);
-  const tilt = Math.max(-0.5, Math.min(0.5, f.vy / (120 * k))) * 0.8;
-  ctx.globalAlpha = !f.over && f.safe > 0 && Math.floor(fx.clock * 12) % 2 ? 0.3 : 1;
-  plane(ctx, ink, px, f.y, k, tilt, fold);
-  ctx.globalAlpha = 1;
+  // The plane: it blinks faint while safe after a hit; it folds from a sheet at the start; a crash crumples it.
+  const s = PLANE_SIZE * k;
+  if (f.over) crumple(ctx, ink, px, Math.min(f.y, floor(f) + 2 * k), s);
+  else {
+    const fold = Math.min(1, f.time / FOLD.fold);
+    const tilt = Math.max(-0.6, Math.min(0.6, f.vy / (90 * k)));
+    ctx.globalAlpha = f.safe > 0 && Math.floor(fx.clock * 12) % 2 ? 0.3 : 1;
+    plane(ctx, ink, px, f.y, s, tilt, fold);
+    ctx.globalAlpha = 1;
+  }
 
   drawParticles(ctx, fx.particles, 1.8 * k);
   ctx.textAlign = 'center';
@@ -358,9 +441,17 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
   }
   ctx.globalAlpha = 1;
 
-  // Planes left: small planes in the top left corner.
-  for (let i = 0; i < f.lives; i++) plane(ctx, ink, (10 + i * 13) * k, 9 * k, 0.4 * k, 0);
   ctx.restore();
+
+  // Planes left in the top left corner; clips picked up in the top right. The score is the columns flown.
+  const hud = 11 * k;
+  for (let i = 0; i < f.lives; i++) plane(ctx, ink, (12 + i * 16) * k, hud, 0.55 * k, 0);
+  font(ctx, ink.mono, 10 * k, 700);
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = ink.fg;
+  ctx.fillText(`×${f.clips}`, w - 8 * k, hud);
+  clipMark(ctx, ink, w - 8 * k - ctx.measureText(`×${f.clips}`).width - 7 * k, hud, 4.5 * k);
 
   if (fx.flash > 0) {
     ctx.globalAlpha = (fx.flash / 0.25) * 0.16;

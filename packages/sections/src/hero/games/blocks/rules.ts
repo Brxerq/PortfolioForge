@@ -37,14 +37,14 @@ export type Breaker = {
 
 /** Sizes that follow the field: paddle half length, ball radius, speed, the wall's place. */
 export const sizes = ({ len, wide }: Field) => ({
-  half: Math.max(9, wide * 0.11),
-  thick: Math.max(3, len * 0.012),
+  half: Math.max(12, wide * 0.12),
+  thick: Math.max(6, len * 0.035),
   /** The paddle's face, along. */
   face: Math.max(8, len * 0.035),
-  r: Math.max(2.6, Math.min(len, wide) * 0.028),
+  r: Math.max(4, Math.min(len, wide) * 0.03),
   speed: Math.max(110, len * 0.5),
-  /** The wall, along: from `wall` to `len - gap`. */
-  wall: len * (len > wide * 2 ? 0.52 : 0.42),
+  /** The wall, along: from `wall` to `len - gap`. It keeps clear of the middle, where Play and the result sit. */
+  wall: len * (len > wide * 2 ? 0.6 : 0.58),
   gap: Math.max(2, len * 0.012)
 });
 
@@ -64,7 +64,8 @@ const rest = (g: Breaker) => {
 export function start(field: Field): Breaker {
   const g: Breaker = {
     field,
-    paddle: field.wide / 2,
+    // Off the middle, so Play and Resume do not cover the paddle on a phone.
+    paddle: field.wide * 0.25,
     ball: { a: 0, c: 0, va: 0, vc: 0 },
     resting: 0,
     broken: Array<boolean>(ALONG * ACROSS).fill(false),

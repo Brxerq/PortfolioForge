@@ -6,7 +6,7 @@ import { useGameKeys } from '../keys';
 import { burst, shake, shakeOffset, stepParticles, stepShake, type Shake } from '../pixels';
 import type { GameProps } from '../registry';
 import { BREAKER } from './config';
-import { layout, newFx, paint, point, tileOf, tiles, type Fx, type Tile } from './draw';
+import { FLASH, layout, newFx, paint, point, tileOf, tiles, type Fx, type Tile } from './draw';
 import { block, brokenCount, refit, serve, start, step, type Breaker } from './rules';
 
 // Up, W, Left and A move one way; Down, S, Right and D the other: the same keys play sideways and upright.
@@ -40,7 +40,10 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
 
   /** The round's state, laid out on the current view: made on the first paint, refitted when the field changes shape. */
   const get = (view: View) => {
-    const l = layout(view);
+    // On a touch screen the buttons sit over the bottom of the strip: the field keeps above them (about 3.5rem).
+    const cv = canvas.current;
+    const touch = typeof matchMedia !== 'undefined' && matchMedia('(any-pointer: coarse)').matches;
+    const l = layout(view, touch && cv?.clientWidth ? (56 * view.w) / cv.clientWidth : 0);
     const field = { len: l.len, wide: l.wide };
     const g = game.current;
     if (!g) game.current = start(field);
@@ -78,6 +81,7 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
       let move = 0;
       for (const d of held.current.values()) move += d;
       const before = g.score;
+      const across = g.ball.c;
       const go = step(g, dt, Math.sign(move));
       // Effects.
       f.trail.push({ a: g.ball.a, c: g.ball.c });
@@ -101,8 +105,10 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
         f.ballSquash = 0.12;
       }
       if (g.lost) {
-        shake(quake.current, 2.5, 0.25);
-        f.flash = 0.25;
+        shake(quake.current, 3, 0.3);
+        f.flash = FLASH;
+        const b = point(l, 0, across);
+        burst(f.particles, b.x, b.y, tileSet.current[0]?.fill ?? 'currentColor', { n: 10, speed: 60 * l.u, life: 0.5 });
         if (g.balls > 0) setSaid(fill(latest.current.t.games.blocks.lost, { n: g.balls }));
       }
       stepParticles(f.particles, dt, 140);

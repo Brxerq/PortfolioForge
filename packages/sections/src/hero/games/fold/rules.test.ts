@@ -15,14 +15,15 @@ describe('fold', () => {
   it.each([
     ['strip', STRIP],
     ['phone', PHONE]
-  ])('has nothing on the page before 4 seconds and lasts past it on the %s, with any input', (_, area) => {
+  ])('has no hazard before 4 seconds and lasts past it on the %s, with any input', (_, area) => {
     for (const pitch of [-1, 0, 1]) {
       const f = r.start(area);
       const rnd = seeded();
       let on = true;
       for (let i = 0; i < 3.9 / STEP && on; i++) on = r.step(f, STEP, pitch, rnd);
       expect(on).toBe(true);
-      expect(f.things).toHaveLength(0);
+      expect(f.things.filter((t) => t.kind !== 'clip')).toHaveLength(0);
+      expect(f.clipped).toBe(true);
       expect(f.lives).toBe(PLANE.lives);
     }
   });
@@ -53,7 +54,7 @@ describe('fold', () => {
     expect(f.y).toBe(from);
   });
 
-  it('loses a plane on a blot, is safe for a moment, and ends after the last', () => {
+  it('loses a plane on a blot, which vanishes, is safe for a moment, and ends after the last', () => {
     const f = r.start(STRIP);
     f.time = 10;
     for (let n = PLANE.lives; n > 0; n--) {
@@ -62,6 +63,8 @@ describe('fold', () => {
       expect(r.step(f, STEP, 0)).toBe(n > 1);
       expect(f.lives).toBe(n - 1);
       expect(f.hit?.kind).toBe('blot');
+      // A hazard that was hit is gone from the page.
+      expect(f.things).not.toContain(f.hit);
     }
     const g = r.start(STRIP);
     g.time = 10;
@@ -71,18 +74,20 @@ describe('fold', () => {
     expect(g.lives).toBe(PLANE.lives);
   });
 
-  it('hits a headline block by its box, and picks up a clip for points', () => {
+  it('hits a headline block by its box, and picks up a clip, counted on its own', () => {
     const f = r.start(STRIP);
     const head = { kind: 'head' as const, x: r.planeX(f) - 5, y: f.y - 2, r: 0, w: 20, h: 30, hit: false, seed: 0 };
     expect(r.touches(head, r.planeX(f), f.y, r.planeR(f))).toBe(true);
     expect(r.touches({ ...head, y: f.y + 20 }, r.planeX(f), f.y, r.planeR(f))).toBe(false);
     f.time = 10;
     f.next = Infinity;
+    f.clipped = true;
     f.things = [{ kind: 'clip', x: r.planeX(f), y: f.y, r: 5, w: 0, h: 0, hit: false, seed: 0 }];
     r.step(f, STEP, 0);
     expect(f.clips).toBe(1);
     expect(f.things).toHaveLength(0);
-    expect(r.score(f)).toBe(r.FOLD.clip);
+    // Clips are counted on their own: the score is the columns flown.
+    expect(r.score(f)).toBe(0);
   });
 
   it('counts a column per column width flown', () => {
