@@ -62,7 +62,7 @@ export function ClientsHops({ home, places, t, label }: ClientsContent & { t: Se
           ))}
         </div>
         <figcaption className="term-dim" aria-live="polite">
-          {chosen ? chosen.description : fill(t.basedIn, { home: home.label })}
+          {chosen ? <bdi>{chosen.description}</bdi> : fill(t.basedIn, { home: home.label })}
         </figcaption>
       </figure>
 
@@ -71,7 +71,7 @@ export function ClientsHops({ home, places, t, label }: ClientsContent & { t: Se
           <bdi dir="ltr" className="term2-num">
             0
           </bdi>
-          <span>{home.label}</span>
+          <bdi>{home.label}</bdi>
           <bdi dir="ltr" className="term-dim">
             {deg(home.lat, home.lon)}
           </bdi>
@@ -95,7 +95,7 @@ export function ClientsHops({ home, places, t, label }: ClientsContent & { t: Se
                 <bdi dir="ltr" className="term2-num" aria-hidden>
                   {i + 1}
                 </bdi>
-                <span>{place.name}</span>
+                <bdi>{place.name}</bdi>
                 <bdi dir="ltr" className="term-dim" aria-hidden>
                   {deg(place.lat, place.lon)}
                 </bdi>

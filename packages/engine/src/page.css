@@ -151,6 +151,10 @@ html[data-motion='none'] *::after {
   animation: none !important;
   transition: none !important;
 }
+/* No animation means nothing plays in: a block waiting below the fold (use-reveal's [data-wait]) shows at once. */
+html[data-motion='none'] [data-wait] {
+  opacity: 1;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

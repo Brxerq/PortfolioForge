@@ -43,10 +43,10 @@ export function GitLog({
           (
           {item.href ? (
             <a href={item.href} {...ext(item.href)}>
-              {item.company}
+              <bdi>{item.company}</bdi>
             </a>
           ) : (
-            item.company
+            <bdi>{item.company}</bdi>
           )}
           )
         </span>
@@ -63,23 +63,31 @@ export function GitLog({
                 <bdi dir="ltr" className="term-dim" aria-hidden>
                   {shortHash(`${item.company}\n${p.title}`)}
                 </bdi>{' '}
-                <strong>{p.title}</strong>
+                <strong>
+                  <bdi>{p.title}</bdi>
+                </strong>
               </p>
               <p className="term-meta">
                 <span className="sr-only">{t.employmentPeriod}: </span>
-                <bdi dir="ltr" suppressHydrationWarning>
-                  {period(p.start, language)}..{p.end ? period(p.end, language) : t.present}
-                </bdi>
+                {/* Only the range mark is code, left to right; the dates and "present" follow the page's language. */}
+                <bdi suppressHydrationWarning>{period(p.start, language)}</bdi>
+                <bdi dir="ltr">..</bdi>
+                <bdi suppressHydrationWarning>{p.end ? period(p.end, language) : t.present}</bdi>
                 {duration ? <span suppressHydrationWarning> ({duration})</span> : null}
-                {p.where ? <> · {p.where}</> : null}
+                {p.where ? (
+                  <>
+                    {' · '}
+                    <bdi>{p.where}</bdi>
+                  </>
+                ) : null}
               </p>
               {p.description || p.highlights.length ? (
                 <div className="term-body">
-                  {p.description ? <p>{p.description}</p> : null}
+                  {p.description ? <p dir="auto">{p.description}</p> : null}
                   {p.highlights.length ? (
                     <ul>
                       {p.highlights.map((h) => (
-                        <li key={h} className="term-dash">
+                        <li key={h} className="term-dash" dir="auto">
                           {h}
                         </li>
                       ))}
@@ -113,7 +121,9 @@ export function GitLog({
       {side.length ? (
         <div className="term-out">
           <h3 className="term-sub">
-            <span aria-hidden>## </span>
+            <bdi dir="ltr" aria-hidden>
+              ##{' '}
+            </bdi>
             {t.partTime}
           </h3>
           <ul className="term-log">{side.map(([item, i]) => row(item, i))}</ul>
