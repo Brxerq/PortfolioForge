@@ -14,7 +14,7 @@ export { PaletteSwitch } from './palette-switch';
 export { Panel, PanelContent, PanelHeader, PanelHeading, PanelTitle, PanelTitleSup } from './panel';
 export { StripeSeparator, VerticalDivider } from './separator';
 export { ShowMore } from './show-more';
-export { socialIcon, socialTitle } from './social-icons';
+export { socialIcon, socialLabel, socialTitle } from './social-icons';
 export { Tag } from './tag';
 export { Tooltip } from './tooltip';
 export * as UiTooltip from './ui-tooltip';

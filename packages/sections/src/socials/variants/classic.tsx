@@ -1,5 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { PaletteSwitch, Panel, PanelContent, socialIcon, socialTitle, Tooltip } from '@portfolioforge/themes/classic';
+import { PaletteSwitch, Panel, PanelContent, socialIcon, socialLabel, Tooltip } from '@portfolioforge/themes/classic';
 import type { SocialsContent } from '../schema';
 
 export default function Classic({ content, tokens, ctx }: VariantProps<SocialsContent>) {
@@ -12,13 +12,13 @@ export default function Classic({ content, tokens, ctx }: VariantProps<SocialsCo
         <ul className="flex flex-wrap gap-2">
           {ctx.profile.socials.map((item, i) => (
             <li key={item.href + i}>
-              <Tooltip label={`${socialTitle(item.kind)} (${item.handle})`}>
+              <Tooltip label={`${socialLabel(ctx.strings.shell, item.kind)} (${item.handle})`}>
                 <a
                   href={item.href}
                   target={item.kind === 'email' ? undefined : '_blank'}
                   rel={item.kind === 'email' ? undefined : 'noopener noreferrer'}
                   className="inline-flex size-9 items-center justify-center rounded-full border border-line text-foreground/80 no-underline hover:bg-muted hover:text-foreground"
-                  aria-label={socialTitle(item.kind)}
+                  aria-label={socialLabel(ctx.strings.shell, item.kind)}
                 >
                   <span className="text-lg">{socialIcon(item.kind)}</span>
                 </a>
