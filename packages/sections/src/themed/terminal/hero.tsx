@@ -1,10 +1,36 @@
-import { Picture } from '@portfolioforge/engine';
+import { Picture, type SectionContext } from '@portfolioforge/engine';
+import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
+import type { SocialKind } from '@portfolioforge/schema';
+import { rich } from '../../hero/rich';
 import { heroGames } from '../../hero/games/registry';
 import { Game, type HeroProps } from '../../hero/parts';
 import { Command, Key, Screen, wordsOf } from './kit';
 import { Retype } from './retype';
 
 const external = (href: string) => href.startsWith('https:');
+
+/** At most this many skills in the hero's cloud. */
+const TAGS = 24;
+
+/**
+ * What the hero borrows from the page's other sections (read only, narrowed by hand: a layout never imports another
+ * kind's code): the current job, the skills, and whether a socials section shows the links and the scheme switch.
+ */
+function fromPage(ctx: SectionContext) {
+  const of = (kind: string) =>
+    ctx.sections.find((s) => s.kind === kind)?.content as Record<string, unknown> | undefined;
+  type Job = { company: string; side?: boolean; positions: { title: string; end?: string }[] };
+  const jobs = (of('experience')?.items ?? []) as Job[];
+  const job = jobs.find((j) => !j.side && j.positions[0] && !j.positions[0].end);
+  const skills = ((of('skills')?.items ?? []) as { name: string }[]).slice(0, TAGS).map((s) => s.name);
+  const socials = of('socials');
+  return {
+    job: job ? { company: job.company, title: job.positions[0]!.title } : undefined,
+    skills,
+    links: socials !== undefined,
+    palette: socials?.showPalette === true
+  };
+}
 
 /** The four hero arrangements, one per hero variant: the command that prints it and where the parts go. */
 const ARRANGE = {
@@ -20,8 +46,9 @@ const ARRANGE = {
 export type Arrange = keyof typeof ARRANGE;
 
 /**
- * The hero: the portrait in two inks, `~ whoami`, the name with the cursor, the headline retyped, the location as a
- * `▸` line and the buttons; the availability as a stamp. A game comes first, as `$ ./play <game>` and a framed pane
+ * The hero, as the author's page opens: the portrait in two inks, `~ whoami`, the name with the cursor, the headline
+ * retyped, the first bio paragraph, the current job and the location as `▸` lines, the skills as coloured chips, the
+ * link icons, the buttons and the scheme switch; the availability as a stamp. A game comes first, as `$ ./play <game>` and a framed pane
  * over the full width.
  */
 export const heroAs = (arrange: Arrange) =>
@@ -29,7 +56,7 @@ export const heroAs = (arrange: Arrange) =>
     return <Hero {...props} arrange={arrange} />;
   };
 
-function Hero({ content, ctx, arrange }: HeroProps & { arrange: Arrange }) {
+function Hero({ content, ctx, tokens, arrange }: HeroProps & { arrange: Arrange }) {
   const how = ARRANGE[arrange];
   const { profile, headingId, assets, basePath } = ctx;
   const games = heroGames(content);
@@ -37,6 +64,9 @@ function Hero({ content, ctx, arrange }: HeroProps & { arrange: Arrange }) {
   const headlines = profile.flipHeadlines?.length ? profile.flipHeadlines : profile.headline ? [profile.headline] : [];
   const w = wordsOf(ctx);
   const stamp = content.showAvailability ? profile.availability : undefined;
+  const page = fromPage(ctx);
+  // The link's name in the page's language, as the shell's footer names it.
+  const label = (kind: SocialKind) => (ctx.strings.shell.socials as Record<string, string>)[kind] ?? socialTitle(kind);
 
   return (
     <Screen className="term-hero" data-arrange={arrange}>
@@ -70,6 +100,23 @@ function Hero({ content, ctx, arrange }: HeroProps & { arrange: Arrange }) {
             <span className="term-cursor" aria-hidden />
           </h1>
           {headlines.length ? <Retype lines={headlines} label={profile.headline} /> : null}
+          {profile.bio[0] ? (
+            <p className="term-bio" dir="auto">
+              {rich(profile.bio[0])}
+            </p>
+          ) : null}
+          {page.job ? (
+            <p className="term-facts">
+              <span className="term-arrow" aria-hidden>
+                ▸{' '}
+              </span>
+              <bdi>{page.job.title}</bdi> <span aria-hidden>@</span>
+              <span className="sr-only">{ctx.strings.section.at}</span>
+              <strong>
+                <bdi>{page.job.company}</bdi>
+              </strong>
+            </p>
+          ) : null}
           {profile.location ? (
             <p className="term-facts">
               <span className="term-arrow" aria-hidden>
@@ -78,6 +125,30 @@ function Hero({ content, ctx, arrange }: HeroProps & { arrange: Arrange }) {
               <Key name={w.location} />
               <strong>{profile.location}</strong>
             </p>
+          ) : null}
+          {page.skills.length ? (
+            <ul className="term-tags term-hero-tags" aria-label={w.skills}>
+              {page.skills.map((name) => (
+                <li key={name} data-slot="tag">
+                  <bdi>{name}</bdi>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {page.links && profile.socials.length ? (
+            <ul className="term-icons">
+              {profile.socials.map((sc, i) => (
+                <li key={sc.href + i}>
+                  <a href={sc.href} {...(external(sc.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                    {socialIcon(sc.kind)}
+                    <span className="sr-only">
+                      {label(sc.kind)}: {sc.handle}
+                      {external(sc.href) ? ctx.strings.section.newTab : null}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           ) : null}
           {content.ctas.length ? (
             <div className="term-ctas">
@@ -91,6 +162,15 @@ function Hero({ content, ctx, arrange }: HeroProps & { arrange: Arrange }) {
                   {cta.label}
                 </a>
               ))}
+            </div>
+          ) : null}
+          {/* Own colours have no scheme to pick: a visitor's pick could never come back to them. */}
+          {page.palette && typeof tokens.palette === 'string' ? (
+            <div className="term-palettes">
+              <bdi dir="ltr" className="term-palettes-key" aria-hidden>
+                colors
+              </bdi>
+              <PaletteSwitch framed={false} />
             </div>
           ) : null}
         </div>

@@ -3,17 +3,16 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { makeActivity } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
-import { external, Key, Output, wordsOf } from './tier2-kit';
+import { external, Output } from './tier2-kit';
 
 /** One block glyph per heat level, least to most. */
 const GLYPH = ['·', '░', '▒', '▓', '█'];
 /** A day as YYYY-MM-DD, read as UTC so every time zone draws the same day. */
 const day = (d: string) => new Date(`${d}T00:00:00Z`);
 
-/** `git log --heatmap`: the year as a 53 x 7 grid of block glyphs, months above, the total and source under it. */
+/** The year as a 53 x 7 grid of squares in a thin box, months above, the total and the source's link under it. */
 export default function TerminalActivity({ content, ctx }: VariantProps<ActivityContent>) {
   const t = ctx.strings.section;
-  const w = wordsOf(ctx);
   const date = new Intl.DateTimeFormat(ctx.language, {
     day: 'numeric',
     month: 'short',
@@ -37,7 +36,7 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
   const shown = new Set(starts.filter((_, i) => !wide || i % 2 === 0).map((d) => d.date));
   const span = wide ? 8 : 4;
   return (
-    <Output ctx={ctx} command="git log --since=1.year --heatmap" quiet>
+    <Output ctx={ctx}>
       <figure className="term2-heat">
         {/* Oldest to newest, left to right, in every language: a timeline axis, as in the shared graph. */}
         <div role="img" aria-label={fill(t.graph, { label })} className="term2-heat-grid" dir="ltr">
@@ -71,18 +70,14 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
             from: date.format(day(first.date)),
             to: date.format(day(last.date))
           })}
-          {content.source ? (
-            <span className="term2-line">
-              <Key>{w.t2Remote}</Key>{' '}
-              {content.source.href ? (
-                <a href={content.source.href} {...external(content.source.href)}>
-                  {content.source.label}
-                  {content.source.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
-                </a>
-              ) : (
-                content.source.label
-              )}
-            </span>
+          {content.source?.href ? (
+            <>
+              {' · '}
+              <a href={content.source.href} {...external(content.source.href)}>
+                {content.source.label}
+                {content.source.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
+              </a>
+            </>
           ) : null}
         </figcaption>
       </figure>

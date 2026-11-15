@@ -46,7 +46,7 @@ describe('Terminal Tier 1 layouts', () => {
   it('the projects command holds no count', () => {
     const { section } = renderSection('terminal', 'projects', 'classic');
     const command = section.match(/class="term-cmd"[^>]*>(.*?)<\/bdi>/)?.[1] ?? '';
-    expect(command.replace(/<[^>]+>/g, '')).toBe('$ ls ~/projects');
+    expect(command.replace(/<[^>]+>/g, '')).toBe('$ cat projects');
   });
 
   it('draws a section as a command, then the title', () => {
@@ -68,7 +68,8 @@ describe('Terminal Tier 1 layouts', () => {
     expect(page).toContain('الموقع: </span>');
     const experience = page.slice(page.indexOf('data-kind="experience"'), page.indexOf('data-kind="projects"'));
     expect(experience.match(/data-pf-item=/g)?.length).toBeGreaterThan(1);
-    expect(page).toContain('$</b> <span class="term-cmd-word">cat</span> experience.log');
+    // The heading's file name is the section's own title, in the page's letters.
+    expect(experience).toMatch(/\$<\/b> <span class="term-cmd-word">cat<\/span> [؀-ۿ-]+</);
     const css = readFileSync(new URL('../../../../themes/src/terminal/terminal.css', import.meta.url), 'utf8');
     expect(css).not.toMatch(/(margin|padding|border)-(left|right)\b|\b(left|right):/);
   });

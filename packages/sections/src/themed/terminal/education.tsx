@@ -11,7 +11,7 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
   const t = ctx.strings.section;
   return (
     <Screen>
-      <Head ctx={ctx} cmd="cat" args="education.md" />
+      <Head ctx={ctx} />
       <ol className="term-out term-log">
         {content.items.map((item, index) => (
           <li key={index} data-pf-item={index} className="term-co">
@@ -54,10 +54,7 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
         ))}
         {content.certifications.length ? (
           <li className="term-co">
-            <h3 className="term-sub">
-              <span aria-hidden>## </span>
-              {t.certifications}
-            </h3>
+            <h3 className="term-sub">{t.certifications}</h3>
             <ul className="term-steps">
               {content.certifications.map((cert) => (
                 <li key={cert.title} className="term-step">

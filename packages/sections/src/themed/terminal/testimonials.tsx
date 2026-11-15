@@ -1,30 +1,15 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { TestimonialsContent } from '../../testimonials/schema';
-import { Key, Output, wordsOf } from './tier2-kit';
+import { Output } from './tier2-kit';
 
-/** `cat reviews/*.txt`: each quote as a mail reply, a `From:` header and `>` quoted lines. All open at once. */
+/** Each quote as plain text, the person and their company dim under it. All open at once. */
 export default function TerminalTestimonials({ content, ctx }: VariantProps<TestimonialsContent>) {
   return (
-    <Output ctx={ctx} command="cat reviews/*.txt">
-      <ul className="term2-list" aria-label={ctx.strings.section.whoSaidIt}>
+    <Output ctx={ctx}>
+      <ul className="term-out term2-quotes" aria-label={ctx.strings.section.whoSaidIt}>
         {content.items.map((item, index) => (
           <li key={index} data-pf-item={index} data-slot="panel" className="term-block">
             <figure>
-              <figcaption className="term-dim">
-                <Key>{wordsOf(ctx).t2From}</Key>{' '}
-                {/* One isolated run, brackets included, so a latin name keeps its shape on a right-to-left page. */}
-                <bdi>
-                  {item.name}
-                  {item.company ? (
-                    <>
-                      {' '}
-                      <span aria-hidden>&lt;</span>
-                      {item.company}
-                      <span aria-hidden>&gt;</span>
-                    </>
-                  ) : null}
-                </bdi>
-              </figcaption>
               <blockquote className="term2-quote">
                 {item.quote
                   .split(/\n+/)
@@ -35,6 +20,16 @@ export default function TerminalTestimonials({ content, ctx }: VariantProps<Test
                     </p>
                   ))}
               </blockquote>
+              <figcaption className="term-dim">
+                <span aria-hidden>— </span>
+                <bdi>{item.name}</bdi>
+                {item.company ? (
+                  <>
+                    {', '}
+                    <bdi>{item.company}</bdi>
+                  </>
+                ) : null}
+              </figcaption>
             </figure>
           </li>
         ))}

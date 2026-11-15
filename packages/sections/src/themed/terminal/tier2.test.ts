@@ -111,21 +111,37 @@ describe('Terminal Tier 2 layouts', () => {
     expect(section).not.toMatch(/class="[^"]*\b(ml|mr|pl|pr|left|right|text-left|text-right|border-l|border-r)-/);
   });
 
-  it('clients draws a flat dotted map with an @ for home and each place', () => {
+  // r1 verdict: no fake console blocks. Each kind is a timeline, a file tree or plain rows, never a made-up command output.
+  it.each(KINDS)('%s draws no fake console output', (kind) => {
+    const html = page(kind, 'en');
+    const at = html.indexOf('<section id="x"');
+    const section = html.slice(at, html.indexOf('</section>', at));
+    for (const fake of [
+      'curl',
+      'HTTP/',
+      'man ',
+      'gpg',
+      'traceroute',
+      'From:',
+      'top -b',
+      'remote:',
+      '.webp',
+      'ls -t',
+      'gh repo',
+      '--heatmap'
+    ])
+      expect(section, fake).not.toContain(fake);
+    // One plain command per section: `$ cat <name>`, no `# Title` after it.
+    expect(section).toMatch(/<b>\$<\/b> <span class="term-cmd-word">cat<\/span> [a-z0-9-]+<\/bdi>/);
+    expect(section).not.toContain('term-title');
+  });
+
+  it('clients draws one plain row per place, home first', () => {
     const html = page('clients', 'en');
-    const map = html.slice(
-      html.indexOf('class="term2-map"'),
-      html.indexOf('</figure>', html.indexOf('class="term2-map"'))
+    expect(html).toContain('Lahore');
+    expect(html).toMatch(
+      /class="term2-name"><bdi>Berlin<\/bdi><\/strong><span class="term-dim" dir="auto">A shop for Northwind\.<\/span>/
     );
-    expect(map).toContain('·');
-    // Lahore (home) and Berlin each get their own @, at row (90 - lat) / 10 and column (lon + 180) / 5.
-    expect(map.match(/class="term2-at"/g)).toHaveLength(2);
-    const rows = [...map.matchAll(/<div>((?:(?!<\/?div)[^])*)<\/div>/g)].map((m) =>
-      m[1]!.replace(/<span[^>]*>@<\/span>/g, '@').replace(/<!-- -->/g, '')
-    );
-    expect(rows).toHaveLength(18);
-    expect(rows[5]![50]).toBe('@');
-    expect(rows[3]![38]).toBe('@');
   });
 
   it('uses logical properties only in tier2.css', () => {

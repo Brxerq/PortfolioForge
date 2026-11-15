@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
+import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { StringsContext, socialLabel, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
@@ -238,7 +238,9 @@ export function TerminalShell({
   useTyping(root, key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
   const current = useCurrent(sections.map((s) => s.id));
-  const prompt = String(themeOptionValues(themeOptions, 'terminal').prompt);
+  // The brand is the person's own name, `~/hassaan $`, as on the author's page; a prompt picked in the theme's options
+  // (look.themeOptions.terminal.prompt) wins.
+  const prompt = themeOptions?.terminal?.prompt ?? (name.toLowerCase().replace(/\s+/g, '-') || 'guest');
   const ruler = decor.rulers.variant === 'top' || decor.rulers.variant === 'both';
   const gutter = decor.rulers.variant === 'left' || decor.rulers.variant === 'both';
 

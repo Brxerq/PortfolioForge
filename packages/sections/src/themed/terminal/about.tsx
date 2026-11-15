@@ -13,7 +13,7 @@ export default function TerminalAbout({ content, ctx }: VariantProps<AboutConten
   ].filter((f) => f !== null);
   return (
     <Screen>
-      <Head ctx={ctx} cmd="cat" args="about.md" quiet />
+      <Head ctx={ctx} />
       {profile.bio.length ? (
         <div data-slot="panel" className="term-out term-block term-box">
           {profile.bio.map((paragraph, i) => (

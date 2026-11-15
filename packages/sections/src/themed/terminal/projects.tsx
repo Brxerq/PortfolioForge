@@ -5,7 +5,7 @@ import { ext, Head, Screen, wordsOf } from './kit';
 import { More } from './more';
 import { Thumbs } from './thumbs';
 
-/** As the kind's own variant: five main rows, the rest behind "more"; client work all shown. */
+/** Five rows, the rest behind "more". */
 const MAX = 5;
 
 /**
@@ -90,22 +90,14 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
       </li>
     );
   };
-  const main = content.items.map((p, i) => [p, i] as const).filter(([p]) => !p.client);
-  const clients = content.items.map((p, i) => [p, i] as const).filter(([p]) => p.client);
-  const labels = { more: ctx.strings.shell.showMore, less: ctx.strings.shell.showLess };
+  // Work for clients after the person's own, in the same tree (its role line says client). As in Classic, the fold
+  // holds the person's own projects only: client work always shows.
+  const rows = (client: boolean) => content.items.flatMap((p, i) => (Boolean(p.client) === client ? [row(p, i)] : []));
+  const labels = { more: wordsOf(ctx).more, less: ctx.strings.shell.showLess };
   return (
     <Screen>
-      <Head ctx={ctx} cmd="ls" args="~/projects" />
-      <More className="term-out term-ls" max={MAX} items={main.map(([p, i]) => row(p, i))} labels={labels} />
-      {clients.length ? (
-        <div className="term-out">
-          <h3 className="term-sub">
-            <span aria-hidden>## </span>
-            {t.forClients}
-          </h3>
-          <ul className="term-ls">{clients.map(([p, i]) => row(p, i))}</ul>
-        </div>
-      ) : null}
+      <Head ctx={ctx} />
+      <More className="term-out term-ls" max={MAX} items={rows(false)} tail={rows(true)} labels={labels} />
     </Screen>
   );
 }

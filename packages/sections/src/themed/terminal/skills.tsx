@@ -12,7 +12,7 @@ export default function TerminalSkills({ content, ctx }: VariantProps<SkillsCont
   const id = ctx.headingId.replace(/-title$/, '');
   return (
     <Screen>
-      <Head ctx={ctx} cmd="cat" args="stack.txt" />
+      <Head ctx={ctx} />
       <div className="term-out term-stack">
         {[...groups].map(([group, items], g) => (
           <div

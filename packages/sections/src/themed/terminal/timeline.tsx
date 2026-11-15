@@ -7,7 +7,7 @@ import { ext } from './kit';
 import { More } from './more';
 import { period } from './text';
 
-/** As the kind's own variant: three main jobs, the rest behind "more"; side work all shown. */
+/** Three jobs, the rest behind "more". */
 const MAX = 3;
 
 /**
@@ -64,6 +64,7 @@ export function ExperienceLog({
                         <bdi>{p.where}</bdi>
                       </>
                     ) : null}
+                    {item.side ? <> · {t.partTime}</> : null}
                   </p>
                 </div>
                 {p.description ? (
@@ -96,20 +97,9 @@ export function ExperienceLog({
       </li>
     );
   };
-  const main = content.items.map((item, i) => [item, i] as const).filter(([item]) => !item.side);
-  const side = content.items.map((item, i) => [item, i] as const).filter(([item]) => item.side);
-  return (
-    <>
-      <More className="term-out term-log" max={MAX} items={main.map(([item, i]) => row(item, i))} labels={labels} />
-      {side.length ? (
-        <div className="term-out">
-          <h3 className="term-sub">
-            <span aria-hidden>## </span>
-            {t.partTime}
-          </h3>
-          <ul className="term-log">{side.map(([item, i]) => row(item, i))}</ul>
-        </div>
-      ) : null}
-    </>
-  );
+  // Side work after the main jobs, in the same line, each marked part-time on its date line. As in Classic, the fold
+  // holds main jobs only: side work always shows.
+  const rows = (side: boolean) =>
+    content.items.flatMap((item, i) => (Boolean(item.side) === side ? [row(item, i)] : []));
+  return <More className="term-out term-log" max={MAX} items={rows(false)} tail={rows(true)} labels={labels} />;
 }

@@ -24,6 +24,8 @@ export const terminal: Theme = {
   ],
   // The scan lines (decor.texture) are on, as on the author's page; the window frame and the line gutter are there when
   // picked. The dock is the small terminal of very wide screens.
+  // The links and the scheme switch sit in the hero (themed/terminal/hero.tsx): no separator before the socials.
+  joined: ['socials'],
   defaults: {
     look: { mode: 'dark', radius: 'sharp', density: 'comfortable', width: 'standard' },
     decor: {

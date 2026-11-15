@@ -164,13 +164,13 @@ export const TERMINAL_PALETTES: [Palette, ...Palette[]] = [
 ];
 
 /**
- * Six text colours per scheme, as on a terminal's colour table (red, orange, yellow, green, blue, purple).
+ * Six text colours per scheme, as on a terminal's colour table (red, orange, yellow, green, cyan, magenta).
  * terminal.css gives each tag one in turn. A custom palette has none: tags fall back to the link colour.
  */
 export const TERMINAL_INKS: Record<string, { light: string[]; dark: string[] }> = {
   phosphor: {
-    light: ['#a3361f', '#8f4f06', '#6d6200', '#1f6b52', '#1f5a8f', '#6b3d8f'],
-    dark: ['#e8735a', '#f0a050', '#e3d36b', '#7fd1b0', '#7fb4e0', '#c49be0']
+    light: ['#a3361f', '#8f4f06', '#6d6200', '#1f6b52', '#1a6660', '#8a3a5c'],
+    dark: ['#ff8272', '#ffa05c', '#f2c15a', '#7fd6a4', '#7fcfc4', '#e58fb0']
   },
   amber: {
     light: ['#9c3a12', '#8a4b00', '#735600', '#7a5200', '#80470f', '#953f2b'],

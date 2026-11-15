@@ -1,6 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ExperienceContent } from '../../experience/schema';
-import { Head, Screen } from './kit';
+import { Head, Screen, wordsOf } from './kit';
 import { ExperienceLog } from './timeline';
 
 /**
@@ -10,12 +10,12 @@ import { ExperienceLog } from './timeline';
 export default function TerminalExperience({ content, ctx }: VariantProps<ExperienceContent>) {
   return (
     <Screen>
-      <Head ctx={ctx} cmd="cat" args="experience.log" />
+      <Head ctx={ctx} />
       <ExperienceLog
         id={ctx.headingId.replace(/-title$/, '')}
         content={content}
         t={ctx.strings.section}
-        labels={{ more: ctx.strings.shell.showMore, less: ctx.strings.shell.showLess }}
+        labels={{ more: wordsOf(ctx).more, less: ctx.strings.shell.showLess }}
         language={ctx.language}
       />
     </Screen>

@@ -8,7 +8,7 @@ export default function TerminalGallery({ content, ctx }: VariantProps<GalleryCo
   const picture = { assets: ctx.assets, basePath: ctx.basePath };
   const title = ctx.title ?? ctx.strings.sections.gallery ?? '';
   return (
-    <Output ctx={ctx} command="ls pictures/">
+    <Output ctx={ctx}>
       <GalleryListing
         title={title}
         layout={content.layout}

@@ -43,28 +43,25 @@ export function Command({
   );
 }
 
+/** A title as a file name: `Live sites` is `live-sites`. Letters of any script stay. */
+export const fileName = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '') || 'section';
+
 /**
- * The section heading, one quiet line: the command, then the person's own title as a shell comment
- * (`$ cat experience.log  # Experience`), a link to its own section. `quiet` keeps the title for screen readers only
- * (a kind with no visible heading).
+ * The section heading, one quiet line: `$ cat <title as a file name>`, as the author's page heads each section. The
+ * person's own title is the heading's text for screen readers; the command is drawn from it, so a renamed section
+ * shows its new name.
  */
-export function Head({ ctx, cmd, args, quiet }: { ctx: SectionContext; cmd: string; args?: string; quiet?: boolean }) {
+export function Head({ ctx }: { ctx: SectionContext }) {
   // The engine always names a section (its own title, else the kind's name in the page's language).
   const title = ctx.title ?? '';
-  const id = ctx.headingId.replace(/-title$/, '');
   return (
     <h2 id={ctx.headingId} className="term-head">
-      <Command cmd={cmd} args={args} title />
-      {quiet ? (
-        <span className="sr-only">{title}</span>
-      ) : (
-        <span className="term-title">
-          <span className="term-title-sign" aria-hidden>
-            #{' '}
-          </span>
-          <a href={`#${id}`}>{title}</a>
-        </span>
-      )}
+      <Command cmd="cat" args={fileName(title)} title />
+      <span className="sr-only">{title}</span>
     </h2>
   );
 }
