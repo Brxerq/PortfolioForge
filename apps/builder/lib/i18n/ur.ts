@@ -241,6 +241,11 @@ export const ur: Messages = {
     content: 'مواد',
     cover: 'سرورق تصویر',
     cricket: 'کرکٹ',
+    anvil: 'نام کی بھٹی',
+    blocks: 'پوسٹر بلاکس',
+    fold: 'کاغذ کی تہہ',
+    runner: 'گلف رنر',
+    stack: 'کالم پیکر',
     data: 'ڈیٹا',
     date: 'تاریخ',
     decor: 'سجاوٹ',
@@ -464,7 +469,8 @@ export const ur: Messages = {
     noGame: 'کوئی نہیں',
     tabs: 'گیمز بطور ٹیب',
     tabsHint: 'ٹیب دکھانے کے لیے 2 یا زیادہ چنیں۔ اوپر والا گیم پہلے کھلتا ہے۔',
-    tabsMax: 'زیادہ سے زیادہ {max} گیمز۔ دوسرا چننے کے لیے ایک کا نشان ہٹائیں۔'
+    tabsMax: 'زیادہ سے زیادہ {max} گیمز۔ دوسرا چننے کے لیے ایک کا نشان ہٹائیں۔',
+    gamesOf: '{theme} گیمز'
   },
   wizardName: {
     name: 'نام',

@@ -239,6 +239,11 @@ export const zhHant: Messages = {
     content: '內容',
     cover: '封面',
     cricket: '板球',
+    anvil: '名字鍛造',
+    blocks: '海報積木',
+    fold: '摺紙',
+    runner: '字元跑酷',
+    stack: '直欄裝箱',
     data: '資料',
     date: '日期',
     decor: '裝飾',
@@ -458,7 +463,8 @@ export const zhHant: Messages = {
     noGame: '無',
     tabs: '以分頁顯示遊戲',
     tabsHint: '選擇 2 個以上即顯示分頁。上方的「遊戲」會最先開啟。',
-    tabsMax: '最多 {max} 個遊戲。取消勾選一個才能選擇其他遊戲。'
+    tabsMax: '最多 {max} 個遊戲。取消勾選一個才能選擇其他遊戲。',
+    gamesOf: '{theme} 遊戲'
   },
   wizardName: {
     name: '名字',

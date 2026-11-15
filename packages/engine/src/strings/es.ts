@@ -212,6 +212,76 @@ export const es: Strings = {
         touch: 'Toca ◀ ▶ para apuntar, toca Batear o Elevar',
         venue: 'Lanza {opponent} / {overs} overs',
         rules: '{wickets} wickets'
+      },
+      runner: {
+        label: 'Corredor de glifos',
+        tab: 'Corredor',
+        help: 'Salta con Espacio o Arriba y agáchate con Abajo; Abajo en un salto te hace caer antes. En el móvil, toca el campo para saltar o usa los botones. Salta los postes # y |, agáchate bajo las barras = y corre lo más lejos que puedas.',
+        keys: ['Saltar', 'Agacharse'],
+        touch: 'Toca para saltar, mantén Agacharse para agacharte',
+        venue: '$ run / Solo',
+        rules: 'Una vida',
+        duck: 'Agacharse',
+        over: 'Recorriste {n} m'
+      },
+      stack: {
+        label: 'Empaquetador de columnas',
+        tab: 'Empaquetador',
+        help: 'Las piezas entran por la derecha. Mueve una pieza con Arriba y Abajo, gírala con Espacio y empújala a su sitio con Izquierda. En el móvil, usa los botones. Una columna llena se borra; la ronda acaba cuando una pieza nueva no cabe.',
+        keys: ['Mover', 'Girar', 'Empujar'],
+        touch: 'Toca ▲ ▼ para mover, Girar o Empujar',
+        venue: '$ pack / Solo',
+        rules: 'Las columnas llenas se borran',
+        up: 'Mover arriba',
+        down: 'Mover abajo',
+        turn: 'Girar',
+        push: 'Empujar',
+        cleared: 'Columna borrada. {n} en total.',
+        over: '{n} columnas borradas'
+      },
+      fold: {
+        label: 'Pliegue de papel',
+        tab: 'Pliegue',
+        help: 'Dobla la hoja rayada hasta que sus dos marcas de tinta se toquen, en el menor número de pliegues. Elige un borde con las flechas y dóblalo con Intro o Espacio, o toca cerca de un borde. Tres hojas forman una ronda.',
+        keys: ['Elegir un borde', 'Doblar'],
+        touch: 'Toca cerca de un borde para doblarlo',
+        venue: 'Hoja rayada / Solo',
+        rules: '{sheets} hojas',
+        edges: { left: 'Borde izquierdo', right: 'Borde derecho', top: 'Borde superior', bottom: 'Borde inferior' },
+        picked: '{edge} elegido.',
+        folded: '{edge} doblado. {n} pliegues.',
+        sheet: 'Hoja {n} de {total}, mejor {par} pliegues.',
+        met: 'Las marcas se tocan.',
+        over: 'Todas las hojas en {n} pliegues'
+      },
+      blocks: {
+        label: 'Bloques de cartel',
+        tab: 'Bloques',
+        help: 'Construye el cartel de la derecha igual que el de la izquierda antes de que se acabe el tiempo. Mueve la losa con A y D o las flechas y suéltala con Espacio. Una losa que no encaja cuesta tiempo. En el móvil, usa los botones.',
+        keys: ['Mover', 'Soltar'],
+        touch: 'Toca ◀ ▶ para mover, Soltar para soltar',
+        venue: 'Cartel / Solo',
+        rules: 'Iguálalo en {time}',
+        left: 'Mover a la izquierda',
+        right: 'Mover a la derecha',
+        drop: 'Soltar',
+        wrong: 'No encaja aquí: {n} segundos menos.',
+        done: 'Cartel hecho con {n} s de sobra',
+        timeUp: 'Se acabó el tiempo: {n} de {total} losas'
+      },
+      anvil: {
+        label: 'Forja de nombre',
+        tab: 'Forja',
+        help: 'Las chispas recorren la barra. Golpea con Espacio o un toque cuando una chispa cruce la marca, para forjar la letra encendida del nombre. Una chispa que pasa cuesta una de 3 vidas.',
+        keys: ['Golpear'],
+        touch: 'Toca cuando una chispa cruce la marca',
+        venue: 'El yunque / Solo',
+        rules: '{lives} vidas',
+        strike: 'Golpear',
+        forged: '{letter} forjada.',
+        missed: 'Fallo. Quedan {n} vidas.',
+        done: 'Nombre forjado, puntuación {n}',
+        lost: '{n} de {total} letras forjadas'
       }
     }
   }

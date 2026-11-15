@@ -242,6 +242,11 @@ export const de: Messages = {
     content: 'Inhalt',
     cover: 'Titelbild',
     cricket: 'Cricket',
+    anvil: 'Namensschmiede',
+    blocks: 'Plakatblöcke',
+    fold: 'Papierfalten',
+    runner: 'Glyphenläufer',
+    stack: 'Spaltenpacker',
     data: 'Daten',
     date: 'Datum',
     decor: 'Dekor',
@@ -465,7 +470,8 @@ export const de: Messages = {
     noGame: 'Keins',
     tabs: 'Spiele als Tabs',
     tabsHint: 'Wähle 2 oder mehr, um Tabs zu zeigen. Das Spiel oben öffnet zuerst.',
-    tabsMax: 'Höchstens {max} Spiele. Entferne einen Haken, um ein anderes zu wählen.'
+    tabsMax: 'Höchstens {max} Spiele. Entferne einen Haken, um ein anderes zu wählen.',
+    gamesOf: '{theme}-Spiele'
   },
   wizardName: {
     name: 'Name',

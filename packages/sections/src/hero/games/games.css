@@ -414,6 +414,31 @@
   }
 }
 
+/* A strip game with touch buttons (`data-pad-below`): on a narrow touch screen the buttons go under the strip. */
+@container (max-width: 33em) {
+  @media (any-pointer: coarse) {
+    .pf-game-field:has(> .pf-game-play[data-pad-below]) {
+      aspect-ratio: auto;
+    }
+
+    .pf-game-play[data-pad-below],
+    .pf-game-play[data-pad-below] .pf-game-pad {
+      position: static;
+    }
+
+    .pf-game-play[data-pad-below] .pf-game-canvas {
+      position: static;
+      height: auto;
+      aspect-ratio: 100 / 29;
+    }
+
+    .pf-game-play[data-pad-below] .pf-game-pad {
+      padding: var(--space-2);
+      background: var(--surface);
+    }
+  }
+}
+
 /* Any touch screen, a touch laptop too: the touch buttons, 44px high, and what to tap. */
 @media (any-pointer: coarse) {
   .pf-game-pad {

@@ -212,6 +212,76 @@ export const GAME_EN = {
       touch: 'Tap ◀ ▶ to aim, tap Swing or Loft',
       venue: '{opponent} bowls / {overs} overs',
       rules: '{wickets} wickets'
+    },
+    runner: {
+      label: 'Glyph runner',
+      tab: 'Runner',
+      help: 'Jump with Space or Up and duck with Down; Down in a jump lands you sooner. On a phone, tap the field to jump or use the buttons. Jump the # and | posts, duck under the = bars, and run as far as you can.',
+      keys: ['Jump', 'Duck'],
+      touch: 'Tap to jump, hold Duck to duck',
+      venue: '$ run / Solo',
+      rules: 'One life',
+      duck: 'Duck',
+      over: 'Ran {n} m'
+    },
+    stack: {
+      label: 'Column packer',
+      tab: 'Packer',
+      help: 'Pieces slide in from the right. Move a piece with Up and Down, turn it with Space and push it home with Left. On a phone, use the buttons. A full column clears; the round ends when a new piece has no room.',
+      keys: ['Move', 'Turn', 'Push'],
+      touch: 'Tap ▲ ▼ to move, Turn or Push',
+      venue: '$ pack / Solo',
+      rules: 'Full columns clear',
+      up: 'Move up',
+      down: 'Move down',
+      turn: 'Turn',
+      push: 'Push',
+      cleared: 'Column cleared. {n} in all.',
+      over: '{n} columns cleared'
+    },
+    fold: {
+      label: 'Paper fold',
+      tab: 'Fold',
+      help: 'Fold the ruled sheet until its two ink marks meet, in as few folds as you can. Pick an edge with the arrow keys and fold it with Enter or Space, or tap near an edge. Three sheets make a round.',
+      keys: ['Pick an edge', 'Fold'],
+      touch: 'Tap near an edge to fold it',
+      venue: 'Ruled sheet / Solo',
+      rules: '{sheets} sheets',
+      edges: { left: 'Left edge', right: 'Right edge', top: 'Top edge', bottom: 'Bottom edge' },
+      picked: '{edge} picked.',
+      folded: '{edge} folded. {n} folds.',
+      sheet: 'Sheet {n} of {total}, best {par} folds.',
+      met: 'The marks meet.',
+      over: 'All sheets in {n} folds'
+    },
+    blocks: {
+      label: 'Poster blocks',
+      tab: 'Blocks',
+      help: 'Build the poster on the right to match the one on the left before the clock runs out. Move the slab with A and D or the arrow keys and drop it with Space. A slab that does not fit costs time. On a phone, use the buttons.',
+      keys: ['Move', 'Drop'],
+      touch: 'Tap ◀ ▶ to move, Drop to drop',
+      venue: 'Poster / Solo',
+      rules: 'Match in {time}',
+      left: 'Move left',
+      right: 'Move right',
+      drop: 'Drop',
+      wrong: 'Does not fit here: {n} seconds off.',
+      done: 'Poster done with {n} s left',
+      timeUp: 'Time up: {n} of {total} slabs'
+    },
+    anvil: {
+      label: 'Name forge',
+      tab: 'Forge',
+      help: 'Sparks run along the bar. Strike with Space or a tap as a spark crosses the mark, to forge the lit letter of the name. A spark that gets past costs one of 3 lives.',
+      keys: ['Strike'],
+      touch: 'Tap as a spark crosses the mark',
+      venue: 'The anvil / Solo',
+      rules: '{lives} lives',
+      strike: 'Strike',
+      forged: '{letter} forged.',
+      missed: 'Missed. {n} lives left.',
+      done: 'Name forged, score {n}',
+      lost: '{n} of {total} letters forged'
     }
   }
 };

@@ -241,6 +241,11 @@ export const fr: Messages = {
     content: 'Contenu',
     cover: 'Couverture',
     cricket: 'Cricket',
+    anvil: 'Forge du nom',
+    blocks: 'Blocs d’affiche',
+    fold: 'Pliage de papier',
+    runner: 'Coureur de glyphes',
+    stack: 'Rangeur de colonnes',
     data: 'Données',
     date: 'Date',
     decor: 'Décor',
@@ -464,7 +469,8 @@ export const fr: Messages = {
     noGame: 'Aucun',
     tabs: 'Jeux en onglets',
     tabsHint: "Choisissez-en 2 ou plus pour afficher des onglets. Le jeu ci-dessus s'ouvre en premier.",
-    tabsMax: '{max} jeux au plus. Décochez-en un pour en choisir un autre.'
+    tabsMax: '{max} jeux au plus. Décochez-en un pour en choisir un autre.',
+    gamesOf: 'Jeux {theme}'
   },
   wizardName: {
     name: 'Nom',

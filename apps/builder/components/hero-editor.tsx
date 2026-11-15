@@ -1,12 +1,14 @@
 'use client';
 import { useId } from 'react';
 import { stringsFor, type EditorProps } from '@portfolioforge/engine';
-import { GAME_IDS, type GameId } from '@portfolioforge/schema';
-import { registry } from '@portfolioforge/sections';
+import { GAME_IDS, THEME_IDS, type GameId } from '@portfolioforge/schema';
+import { GAMES, registry } from '@portfolioforge/sections';
+import { themes } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { fill, useLang, useT } from '../lib/i18n';
 import { toJson } from '../lib/json-schema';
 import { labelFor } from '../lib/labels';
+import { useBuilder } from '../lib/store';
 import { Hint } from './said';
 // Type only: the sections package exports its registry, whose schemas are typed `any`, not the hero's schema.
 import type { HeroContent } from '../../../packages/sections/src/hero/schema';
@@ -24,8 +26,15 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
   const t = m.hero;
   // Game names in the builder's language.
   const games = stringsFor(useLang()).game.games;
-  // Only when a box is left to turn off: GAME_IDS now has exactly the maximum.
-  const full = (value.games?.length ?? 0) >= MAX_GAMES && GAME_IDS.length > MAX_GAMES;
+  const full = (value.games?.length ?? 0) >= MAX_GAMES;
+  // The page's own theme's games first, then Classic's, then the other themes'. Every game stays in the list,
+  // so a pick from another theme still shows. A theme with no games of its own keeps the plain list.
+  const theme = useBuilder()[0].history.config.look.theme;
+  const groups = [...new Set([theme, 'classic' as const, ...THEME_IDS])]
+    .map((id) => ({ id, ids: GAME_IDS.filter((g) => GAMES[g].theme === id) }))
+    .filter((g) => g.ids.length);
+  const grouped = groups[0]?.id === theme;
+  const ordered = grouped ? groups.flatMap((g) => g.ids) : GAME_IDS;
   const set = (patch: Partial<HeroContent>) => onChange({ ...value, ...patch });
   const setCta = (i: number, patch: Partial<HeroContent['ctas'][number]>) =>
     set({ ctas: value.ctas.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
@@ -83,17 +92,27 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           }}
         >
           <option value="">{t.noGame}</option>
-          {GAME_IDS.map((g) => (
-            <option key={g} value={g}>
-              {games[g].label}
-            </option>
-          ))}
+          {grouped
+            ? groups.map((group) => (
+                <optgroup key={group.id} label={fill(t.gamesOf, { theme: themes[group.id]?.label ?? group.id })}>
+                  {group.ids.map((g) => (
+                    <option key={g} value={g}>
+                      {games[g].label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))
+            : GAME_IDS.map((g) => (
+                <option key={g} value={g}>
+                  {games[g].label}
+                </option>
+              ))}
         </select>
       </div>
       <FieldGroup legend={t.tabs}>
         <p className="pf-field-hint">{t.tabsHint}</p>
         {full && <p className="pf-field-hint">{fill(t.tabsMax, { max: MAX_GAMES })}</p>}
-        {GAME_IDS.map((g) => {
+        {ordered.map((g) => {
           const checked = !!value.games?.includes(g);
           // CheckField's own markup, with `disabled`: once the schema's maximum is picked, only a tick comes off.
           return (

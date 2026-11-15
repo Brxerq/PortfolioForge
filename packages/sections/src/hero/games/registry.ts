@@ -1,10 +1,13 @@
 import type { ComponentType } from 'react';
-import type { GameId } from '@portfolioforge/schema';
+import type { GameId, ThemeId } from '@portfolioforge/schema';
 import type { GameStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import { MATCH as CRICKET } from './cricket/config';
 import { MATCH as FOOTBALL, OPPONENT_NAME } from './football/config';
 import { MATCH as VOLLEYBALL } from './volleyball/config';
+import { ANVIL } from './anvil/rules';
+import { BLOCKS } from './blocks/rules';
+import { SHEETS } from './fold/rules';
 
 /** What the frame gives a game. The frame owns the score, the pause and the high score. */
 export type GameProps = {
@@ -31,6 +34,8 @@ export type GameProps = {
 export type BoardText = { score?: string; middle: string; otherScore?: string; other?: string };
 
 export type GameEntry = {
+  /** The theme whose world the game belongs to. The builder lists the page's own theme's games first. */
+  theme: ThemeId;
   /**
    * The keys as key caps in the bar under the field, on a mouse or trackpad: one list per name in the game's
    * `keys` text (site strings `game.games.<id>`).
@@ -62,12 +67,14 @@ export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(
  */
 export const GAMES: Record<GameId, GameEntry> = {
   pairs: {
+    theme: 'classic',
     keys: [['Tab'], ['Enter', 'Space']],
     realtime: false,
     score: 'Moves',
     load: () => import('./pairs')
   },
   football: {
+    theme: 'classic',
     keys: [['A', 'D'], ['W'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
@@ -77,6 +84,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./football/game')
   },
   volleyball: {
+    theme: 'classic',
     keys: [['A', 'D'], ['W'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
@@ -91,6 +99,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./volleyball/game')
   },
   cricket: {
+    theme: 'classic',
     keys: [['A', 'W', 'D'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
@@ -102,6 +111,45 @@ export const GAMES: Record<GameId, GameEntry> = {
     marks: { opponent: OPPONENT_NAME, overs: CRICKET.overs, wickets: CRICKET.wickets },
     tall: true,
     load: () => import('./cricket/game')
+  },
+  runner: {
+    theme: 'terminal',
+    keys: [['Space', '↑'], ['↓']],
+    realtime: true,
+    score: 'Score',
+    load: () => import('./runner/game')
+  },
+  stack: {
+    theme: 'terminal',
+    keys: [['↑', '↓'], ['Space'], ['←']],
+    realtime: true,
+    score: 'Score',
+    load: () => import('./stack/game')
+  },
+  fold: {
+    theme: 'paper',
+    keys: [['←', '↑', '→', '↓'], ['Enter']],
+    realtime: false,
+    score: 'Moves',
+    marks: { sheets: SHEETS.length },
+    load: () => import('./fold/game')
+  },
+  blocks: {
+    theme: 'studio',
+    keys: [['A', 'D'], ['Space']],
+    realtime: true,
+    score: 'Score',
+    board: () => ({ score: '0', middle: clock(BLOCKS.time) }),
+    marks: { time: clock(BLOCKS.time) },
+    load: () => import('./blocks/game')
+  },
+  anvil: {
+    theme: 'forge',
+    keys: [['Space']],
+    realtime: true,
+    score: 'Score',
+    marks: { lives: ANVIL.lives },
+    load: () => import('./anvil/game')
   }
 };
 

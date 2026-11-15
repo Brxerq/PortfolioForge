@@ -242,6 +242,11 @@ export const es: Messages = {
     content: 'Contenido',
     cover: 'Portada',
     cricket: 'Críquet',
+    anvil: 'Forja de nombre',
+    blocks: 'Bloques de cartel',
+    fold: 'Pliegue de papel',
+    runner: 'Corredor de glifos',
+    stack: 'Empaquetador de columnas',
     data: 'Datos',
     date: 'Fecha',
     decor: 'Decoración',
@@ -465,7 +470,8 @@ export const es: Messages = {
     noGame: 'Ninguno',
     tabs: 'Juegos en pestañas',
     tabsHint: 'Elige 2 o más para mostrar pestañas. El juego de arriba se abre primero.',
-    tabsMax: 'Como máximo {max} juegos. Desmarca uno para elegir otro.'
+    tabsMax: 'Como máximo {max} juegos. Desmarca uno para elegir otro.',
+    gamesOf: 'Juegos de {theme}'
   },
   wizardName: {
     name: 'Nombre',
