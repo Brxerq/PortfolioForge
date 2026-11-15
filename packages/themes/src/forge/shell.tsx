@@ -171,20 +171,7 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
             {strings.skipToContent}
           </a>
           <div className="forge-stage" aria-hidden />
-          <main id="main" tabIndex={-1} className="forge-main">
-            <div ref={root}>{children}</div>
-          </main>
-          {footer ? (
-            <footer className="forge-footer">
-              <p className="forge-footer-name" aria-hidden>
-                {name}
-              </p>
-              {/* A static page built last year shows the build's year until it hydrates. */}
-              <p suppressHydrationWarning>
-                © {new Date().getFullYear()} {name}
-              </p>
-            </footer>
-          ) : null}
+          {/* Fixed on screen; first in the page after the skip link, so a keyboard reaches it before the content. */}
           {dock ? (
             <div className="forge-dock" data-more={titled.length > MAX + 1 ? '' : undefined}>
               <nav aria-label={strings.sections} className="forge-nav">
@@ -228,6 +215,20 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
               {menu}
             </div>
           )}
+          <main id="main" tabIndex={-1} className="forge-main">
+            <div ref={root}>{children}</div>
+          </main>
+          {footer ? (
+            <footer className="forge-footer">
+              <p className="forge-footer-name" aria-hidden>
+                {name}
+              </p>
+              {/* A static page built last year shows the build's year until it hydrates. */}
+              <p suppressHydrationWarning>
+                © {new Date().getFullYear()} {name}
+              </p>
+            </footer>
+          ) : null}
           <CanvasFx />
           <PointerFx />
         </div>

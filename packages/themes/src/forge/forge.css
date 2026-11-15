@@ -111,6 +111,14 @@ html[data-theme='forge'] .forge-main {
   padding-block-end: 2rem;
 }
 
+/* look.motion none: everything shows at once, with no scroll reveal (the shared rules fade in what waits below the fold). */
+html[data-theme='forge'][data-motion='none'] [data-classic] [data-wait] {
+  opacity: 1;
+}
+html[data-theme='forge'][data-motion='none'] [data-classic] [data-seen] {
+  animation: none;
+}
+
 /* Scenes. A section drawn by its kind's own variant (no .forge-scene) still gets the column. */
 html[data-theme='forge'] [data-forge] .pf-section {
   position: relative;
@@ -246,9 +254,6 @@ html[data-theme='forge'][data-title='bar'] [data-forge] .forge-heading {
 html[data-theme='forge']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])
   [data-forge]
   .forge-heading,
-html[data-theme='forge']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])
-  [data-forge]
-  .forge-nameplate,
 html[data-theme='forge'] [data-forge] [data-script='other'] {
   font-family: system-ui, sans-serif;
   font-weight: 700;

@@ -49,13 +49,21 @@ describe('forge.css', () => {
     for (const m of src.matchAll(/(@media[^{]*)\{|([^{}]+)\{([^{}]*)\}|\}/g)) {
       if (m[1]) media = m[1];
       else if (m[2] === undefined) media = '';
-      else if (/\b(animation|transition):/.test(m[3]!)) moving.push({ media, selector: m[2].trim() });
+      else if (/\b(animation|transition):(?!\s*none\s*;)/.test(m[3]!)) moving.push({ media, selector: m[2].trim() });
     }
     expect(moving.length).toBeGreaterThan(0);
     for (const { media, selector } of moving) {
       expect(media, selector).toContain('prefers-reduced-motion: no-preference');
       expect(selector).toMatch(/data-motion='(lively|subtle)'|:not\(\[data-motion='none'\]\)/);
     }
+  });
+  // The shared scroll reveal hides what waits below the fold until it scrolls in; with motion none it must not.
+  it('shows every item at once with look.motion none', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, s, body]) => [s!.trim(), body!] as const);
+    const rule = (part: string, decl: RegExp) =>
+      rules.some(([s, body]) => s.includes("[data-motion='none']") && s.includes(part) && decl.test(body));
+    expect(rule('[data-wait]', /opacity:\s*1/)).toBe(true);
+    expect(rule('[data-seen]', /animation:\s*none/)).toBe(true);
   });
   it('uses palette variables only', () => {
     // Shadows and the stage's edges may use black; text and fills come from the palette.
