@@ -13,12 +13,9 @@ export default function Letters({ content, ctx }: VariantProps<ContactContent>) 
       <PaperHeading ctx={ctx} kind="contact" />
       <div className="pp-letters">
         {email ? (
-          <>
-            <p className="pp-kicker">{words.writeTo}</p>
-            <p className="pp-address">
-              <a href={`mailto:${email}`}>{email}</a>
-            </p>
-          </>
+          <p className="pp-address">
+            <a href={`mailto:${email}`}>{email}</a>
+          </p>
         ) : null}
         {location ? (
           <p className="pp-label">

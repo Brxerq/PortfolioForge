@@ -21,14 +21,13 @@ export function ShowcasePlate({
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((demo, index) => (
           <li key={index} data-pf-item={index} className="p2-exhibit">
-            <p className="pp-kicker">{kinds[demo.kind]}</p>
             <h3 className="pp-title">
               <a href={demo.href} className="pp-plain" {...outside(demo.href)}>
                 {demo.name}
                 {outside(demo.href).target ? <span className="sr-only">{newTab}</span> : null}
               </a>
             </h3>
-            {demo.meta ? <p className="pp-label">{demo.meta}</p> : null}
+            <p className="pp-label">{[kinds[demo.kind], demo.meta].filter(Boolean).join(' · ')}</p>
             {demo.description ? <p dir="auto">{demo.description}</p> : null}
             <RunIn items={demo.tags} />
           </li>

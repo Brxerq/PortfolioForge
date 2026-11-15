@@ -1,40 +1,40 @@
 import { ramp, type Palette } from '../classic/palettes';
 
 /**
- * Paper stocks, in the shape of Classic's palettes (the section kit reads the same variables). Light is the
- * day edition: warm paper, ink near black and one spot colour (the link) for drop caps, numbers and kickers.
- * Dark is the night edition: deep ink paper, cream type and the spot's lighter print. All original to this repo.
+ * Paper stocks, in the shape of Classic's palettes (the section kit reads the same variables). Light is the stock,
+ * ink near black and one spot colour (the link) for the drop cap and the actions. Dark is deep ink paper, light type
+ * and the spot's lighter print. All original to this repo.
  */
 export const PAPER_PALETTES: [Palette, ...Palette[]] = [
   {
     id: 'ivory',
     name: 'Ivory',
     source: 'PortfolioForge',
-    note: 'Warm off-white with a vermilion spot; night is brown-black with cream type.',
-    accent: ramp('#c43d22', '#f7f2e7', '#17130f'),
+    note: 'Warm white with a near-black ink and a petrol blue spot; night is warm black with paper-white type.',
+    accent: ramp('#0c6a8f', '#f6f4ef', '#141311'),
     light: {
-      background: '#f7f2e7',
-      foreground: '#1d1a16',
-      border: '#d9cfbd',
-      muted: '#efe8da',
-      mutedForeground: '#5c5346',
-      popover: '#fbf8f1',
-      popoverForeground: '#1d1a16',
-      info: '#9a4a12',
-      link: '#ab2e16',
-      linkHover: '#7d200f'
+      background: '#f6f4ef',
+      foreground: '#161514',
+      border: '#d6d2c8',
+      muted: '#ece9e1',
+      mutedForeground: '#56524b',
+      popover: '#fbfaf7',
+      popoverForeground: '#161514',
+      info: '#7a5200',
+      link: '#0b5373',
+      linkHover: '#073a51'
     },
     dark: {
-      background: '#17130f',
-      foreground: '#efe6d4',
-      border: '#3d342a',
-      muted: '#221c16',
-      mutedForeground: '#bcb09b',
-      popover: '#1c1712',
-      popoverForeground: '#efe6d4',
-      info: '#f0aa6a',
-      link: '#ff8f74',
-      linkHover: '#ffb9a6'
+      background: '#141311',
+      foreground: '#eeebe4',
+      border: '#36332e',
+      muted: '#1e1c19',
+      mutedForeground: '#b5b0a6',
+      popover: '#191816',
+      popoverForeground: '#eeebe4',
+      info: '#e8b75a',
+      link: '#8fcbe6',
+      linkHover: '#bfe2f2'
     }
   },
   {

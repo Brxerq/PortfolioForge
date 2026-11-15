@@ -43,11 +43,11 @@ describe('Paper right to left', () => {
   const page = renderToStaticMarkup(createElement(Page, { config, registry }));
 
   it('draws its own words in Arabic', () => {
-    for (const key of ['nightEdition', 'contents', 'top'] as const) expect(page).toContain(words.ar[key]);
-    expect(page).not.toContain(words.en.nightEdition);
+    for (const key of ['contents', 'top'] as const) expect(page).toContain(words.ar[key]);
+    expect(page).not.toContain(words.en.contents);
   });
-  it('keeps the numbers latin and left to right', () => {
-    expect(page).toMatch(/<bdi dir="ltr" class="pp-num">01<\/bdi>/);
+  it('sets the name in the title page and again in the colophon, isolated', () => {
+    expect(page.match(/<bdi>Hassaan<\/bdi>/g)?.length).toBeGreaterThanOrEqual(2);
   });
   it('the CSS uses logical properties only', () => {
     const css = readFileSync(

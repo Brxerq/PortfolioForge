@@ -14,7 +14,6 @@ export default function FindMe({ content, tokens, ctx }: VariantProps<SocialsCon
       </h2>
       {ctx.profile.socials.length ? (
         <div className="pp-label pp-line">
-          <span className="pp-kicker">{words.findMe}</span>
           <ul className="pp-dotted">
             {ctx.profile.socials.map((item, i) => (
               <li key={item.href + i}>
@@ -33,7 +32,7 @@ export default function FindMe({ content, tokens, ctx }: VariantProps<SocialsCon
       {/* Own colours have no stock to go back to. */}
       {content.showPalette && typeof tokens.palette === 'string' ? (
         <div className="pp-label pp-line">
-          <span className="pp-kicker">{words.printedOn}</span>
+          <span>{words.printedOn}</span>
           <PaletteSwitch framed={false} />
         </div>
       ) : null}

@@ -4,7 +4,7 @@ import type { Theme } from '../types';
 import { PAPER_PALETTES } from './palettes';
 import { DoubleRule, PaperShell } from './shell';
 
-/** A printed magazine and a typeset CV: a masthead, columns, hairline rules, numbered sections and drop caps. */
+/** A title page and a typeset book: the name set as large as the sheet allows, chapters with their heads in the margin. */
 export const paper: Theme = {
   id: 'paper',
   label: 'Paper',
@@ -33,7 +33,7 @@ export const paper: Theme = {
       frame: { variant: 'none', intensity: 50, color: 'accent' },
       texture: { variant: 'grain', intensity: 15 }
     },
-    chrome: { separator: 'ruler', footer: 'columns', dock: 'none' }
+    chrome: { separator: 'none', footer: 'columns', dock: 'none' }
   },
   // Every stock's rules, so a visitor can switch without a reload.
   css: PAPER_PALETTES.map(paletteCss).join(''),

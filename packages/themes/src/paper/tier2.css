@@ -1,17 +1,28 @@
 /* Paper's Tier 2 rules, imported by paper.css. Every rule is scoped to html[data-theme='paper'], so nothing reaches another
    theme. Tokens only (docs/tokens.md). The shared vocabulary (.pp-*) is in paper.css; these are the Tier 2 layouts'
-   own parts (.p2-*), in packages/sections/src/themed/paper/<kind>.tsx. */
+   own parts (.p2-*), in packages/sections/src/themed/paper/<kind>.tsx. Items are parted by space, not rules. */
 
 html[data-theme='paper']
   [data-paper]
-  :is(.p2-quotes, .p2-rates, .p2-ledger, .p2-classifieds, .p2-plates, .p2-briefs, .p2-key, .p2-links, .p2-gallery) {
+  :is(
+    .p2-quotes,
+    .p2-rates,
+    .p2-ledger,
+    .p2-classifieds,
+    .p2-plates,
+    .p2-briefs,
+    .p2-places,
+    .p2-links,
+    .p2-gallery,
+    .p2-months
+  ) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 html[data-theme='paper']
   [data-paper]
-  :is(.p2-quotes, .p2-rates, .p2-ledger, .p2-classifieds, .p2-plates, .p2-briefs, .p2-key, .p2-gallery)
+  :is(.p2-quotes, .p2-rates, .p2-ledger, .p2-classifieds, .p2-plates, .p2-briefs, .p2-places, .p2-gallery)
   > li,
 html[data-theme='paper'] [data-paper] .p2-lead {
   min-width: 0;
@@ -19,130 +30,92 @@ html[data-theme='paper'] [data-paper] .p2-lead {
   break-inside: avoid;
 }
 html[data-theme='paper'] [data-paper] .p2-figures {
-  font-variant-numeric: tabular-nums oldstyle-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 html[data-theme='paper'] [data-paper] .p2-arrow {
   margin-inline: 0.25em;
 }
 
-/* Testimonials: large italic pull quotes between rules; the opening mark hangs in the start margin. */
+/* Testimonials: each quote set large in the text column, the name under it. paper.columns three: two a row. */
+html[data-theme='paper'] [data-paper] .p2-quotes {
+  display: grid;
+  gap: 3rem var(--pp-gutter);
+}
 @media (min-width: 48rem) {
   html[data-theme='paper'][data-opt-columns='three'] [data-paper] .p2-quotes {
-    display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: var(--pp-gutter);
   }
-}
-html[data-theme='paper'] [data-paper] .p2-quotes > li {
-  padding-block: 1.5rem;
-  border-block-start: var(--pp-rule-w) solid var(--border);
-}
-html[data-theme='paper'] [data-paper] .p2-quotes > li:last-child {
-  border-block-end: var(--pp-rule-w) solid var(--border);
 }
 html[data-theme='paper'] [data-paper] .p2-quote blockquote {
-  position: relative;
   margin: 0;
-  padding-inline-start: 0.6em;
   font-size: var(--step-3);
-  font-style: italic;
-  line-height: var(--leading-tight);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-indent: -0.4em;
 }
-html[data-theme='paper'] [data-paper] .p2-quote blockquote::before {
-  position: absolute;
-  inset-inline-start: -0.15em;
-  inset-block-start: -0.1em;
+html[data-theme='paper'] [data-paper] .p2-quote blockquote p::before {
   content: '\201C';
-  font-size: 2em;
-  font-style: normal;
-  line-height: 1;
-  color: var(--pp-spot);
 }
-html[data-theme='paper'][dir='rtl'] [data-paper] .p2-quote blockquote::before {
+html[data-theme='paper'] [data-paper] .p2-quote blockquote p::after {
   content: '\201D';
 }
+html[data-theme='paper'][dir='rtl'] [data-paper] .p2-quote blockquote {
+  text-indent: 0;
+}
 html[data-theme='paper'] [data-paper] .p2-quote figcaption {
-  margin-block-start: 0.75rem;
-  padding-inline-start: 0.6em;
-}
-html[data-theme='paper'] [data-paper] .p2-name {
-  font-weight: 600;
-}
-
-/* Clients: the atlas plate; its key sits in the margin column. */
-html[data-theme='paper'] [data-paper] .p2-map {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: color-mix(in oklab, var(--foreground) 4%, var(--background));
+  margin-block-start: 1rem;
   font-family: var(--pp-sans);
+  font-size: var(--step--1);
 }
-html[data-theme='paper'] [data-paper] .p2-map-frame {
-  fill: none;
-  stroke: var(--foreground);
-  stroke-width: 1;
-}
-html[data-theme='paper'] [data-paper] .p2-map-line {
-  stroke: var(--border);
-  stroke-width: 0.5;
-}
-html[data-theme='paper'] [data-paper] .p2-map-equator {
-  stroke: var(--muted-foreground);
-  stroke-dasharray: 2 2;
-}
-html[data-theme='paper'] [data-paper] .p2-map-pin {
-  fill: var(--pp-spot);
-  font-size: 0.5rem;
+html[data-theme='paper'] [data-paper] .p2-quote .p2-name {
+  font-family: var(--pp-sans);
+  font-size: var(--step--1);
   font-weight: 600;
-}
-/* On a phone the map is drawn near 1:1, so the pins and their numbers grow to stay readable. */
-@media (max-width: 47.99rem) {
-  html[data-theme='paper'] [data-paper] .p2-map-pin {
-    font-size: 0.75rem;
-  }
-  html[data-theme='paper'] [data-paper] .p2-map-pin circle {
-    r: 3.5;
-  }
-}
-html[data-theme='paper'] [data-paper] .p2-map-home {
-  fill: var(--foreground);
-}
-html[data-theme='paper'] [data-paper] .p2-home-key {
-  display: inline-block;
-  inline-size: 0.6em;
-  block-size: 0.6em;
-  margin-inline-end: 0.4em;
-  background: var(--foreground);
-}
-html[data-theme='paper'] [data-paper] .p2-key-entry {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: 0.375rem;
-}
-html[data-theme='paper'] [data-paper] .p2-key-name {
-  font-size: var(--step-0);
-  font-weight: 600;
-  line-height: 1.3;
+  letter-spacing: 0;
 }
 
-/* Open source: classifieds in dense small columns. */
+/* Clients: home, then the places in two columns. */
+html[data-theme='paper'] [data-paper] .p2-home {
+  margin-block-end: 1.5rem;
+  color: var(--foreground);
+}
+html[data-theme='paper'] [data-paper] .p2-places {
+  display: grid;
+  gap: 1.75rem var(--pp-gutter);
+}
+@media (min-width: 40rem) {
+  html[data-theme='paper'] [data-paper] .p2-places {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+html[data-theme='paper'] [data-paper] .p2-place {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+html[data-theme='paper'] [data-paper] .p2-place .pp-title {
+  font-size: var(--step-2);
+  font-weight: 400;
+}
+
+/* Open source: the repos in two columns, each with its language and stars. */
 html[data-theme='paper'] [data-paper] .p2-classifieds {
-  columns: 13rem auto;
-  column-gap: var(--pp-gutter);
-  column-rule: var(--pp-rule-w) solid var(--border);
+  display: grid;
+  gap: 2rem var(--pp-gutter);
+}
+@media (min-width: 40rem) {
+  html[data-theme='paper'] [data-paper] .p2-classifieds {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 html[data-theme='paper'] [data-paper] .p2-ad {
   display: grid;
-  gap: 0.25rem;
-  margin-block-end: 1rem;
-  padding-block-end: 1rem;
-  border-block-end: var(--border-width) solid var(--border);
-  font-size: var(--step--1);
-  line-height: 1.45;
+  gap: 0.375rem;
+  align-content: start;
 }
 html[data-theme='paper'] [data-paper] .p2-ad-name {
-  font-size: var(--step-0);
-  font-weight: 700;
+  font-size: var(--step-2);
+  font-weight: 400;
 }
 html[data-theme='paper'][data-tag='mono'] [data-paper] .p2-lang {
   font-family: var(--pp-serif);
@@ -150,10 +123,10 @@ html[data-theme='paper'][data-tag='mono'] [data-paper] .p2-lang {
   color: var(--foreground);
 }
 
-/* Showcase: a two-column portfolio plate. */
+/* Showcase: two columns of entries. */
 html[data-theme='paper'] [data-paper] .p2-plates {
   display: grid;
-  gap: 1.5rem var(--pp-gutter);
+  gap: 2rem var(--pp-gutter);
 }
 @media (min-width: 48rem) {
   html[data-theme='paper'] [data-paper] .p2-plates {
@@ -162,32 +135,33 @@ html[data-theme='paper'] [data-paper] .p2-plates {
 }
 html[data-theme='paper'] [data-paper] .p2-exhibit {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.375rem;
   align-content: start;
-  padding-block-start: 0.75rem;
-  border-block-start: var(--pp-rule-w) solid var(--border);
+}
+html[data-theme='paper'] [data-paper] .p2-exhibit .pp-title {
+  font-size: var(--step-2);
+  font-weight: 400;
 }
 html[data-theme='paper'] [data-paper] .p2-more {
-  margin-block-start: 1rem;
+  margin-block-start: 1.5rem;
 }
 
-/* Writing: the lead story across the columns, then briefs in the column grid. */
+/* Writing: the newest post large, then the others in the column grid. */
 html[data-theme='paper'] [data-paper] .p2-lead {
   display: grid;
   gap: 0.75rem;
-  padding-block-end: 1.5rem;
-  border-block-end: var(--pp-rule-w) solid var(--border);
 }
 html[data-theme='paper'] [data-paper] .p2-lead-title {
   font-size: var(--step-4);
-  font-weight: 600;
-  line-height: var(--leading-tight);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 html[data-theme='paper'] [data-paper] .p2-briefs {
   display: grid;
-  gap: 1.5rem var(--pp-gutter);
-  margin-block-start: 1.5rem;
+  gap: 2rem var(--pp-gutter);
+  margin-block-start: 3rem;
 }
 @media (min-width: 48rem) {
   html[data-theme='paper'] [data-paper] .p2-briefs {
@@ -196,7 +170,7 @@ html[data-theme='paper'] [data-paper] .p2-briefs {
 }
 html[data-theme='paper'] [data-paper] .p2-brief {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.375rem;
   align-content: start;
 }
 html[data-theme='paper'] [data-paper] .p2-clamp {
@@ -206,10 +180,10 @@ html[data-theme='paper'] [data-paper] .p2-clamp {
   -webkit-line-clamp: 2;
 }
 
-/* Services: a price list with dotted leaders, two columns. */
+/* Services: a price list, the price after a leader. Two columns. */
 html[data-theme='paper'] [data-paper] .p2-rates {
   display: grid;
-  gap: 1.5rem var(--pp-gutter);
+  gap: 2rem var(--pp-gutter);
 }
 @media (min-width: 48rem) {
   html[data-theme='paper'] [data-paper] .p2-rates {
@@ -221,32 +195,43 @@ html[data-theme='paper'] [data-paper] .p2-rate {
   gap: 0.5rem;
   align-content: start;
 }
+html[data-theme='paper'] [data-paper] .pp-leader {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+html[data-theme='paper'] [data-paper] .pp-dots {
+  flex: 1 1 1.5rem;
+  min-width: 1.5rem;
+  border-block-end: calc(var(--border-width) * 2) dotted var(--muted-foreground);
+  transform: translateY(-0.3em);
+}
 html[data-theme='paper'] [data-paper] .p2-rate-title {
   min-width: 0;
-  font-size: var(--step-0);
-  font-weight: 600;
+  font-size: var(--step-2);
+  font-weight: 400;
 }
 html[data-theme='paper'] [data-paper] .p2-price {
+  font-family: var(--pp-sans);
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* Certificates: a ruled table that stacks on a phone. */
-html[data-theme='paper'] [data-paper] .p2-ledger {
-  border-block-start: var(--pp-rule-w) solid var(--border);
-}
+/* Certificates: a table on a tone step that stacks on a phone. */
 html[data-theme='paper'] [data-paper] .p2-ledger-head {
   display: none;
 }
 html[data-theme='paper'] [data-paper] .p2-ledger-row {
   display: grid;
   gap: 0.25rem;
-  padding-block: 0.75rem;
-  border-block-end: var(--border-width) solid var(--border);
+  padding: 0.875rem 1rem;
+}
+html[data-theme='paper'] [data-paper] .p2-ledger-row:nth-child(odd) {
+  background: var(--muted);
 }
 html[data-theme='paper'] [data-paper] .p2-ledger-name {
-  font-size: var(--step-0);
-  font-weight: 600;
+  font-size: var(--step-1);
+  font-weight: 400;
 }
 @media (min-width: 48rem) {
   html[data-theme='paper'] [data-paper] :is(.p2-ledger-head, .p2-ledger-row) {
@@ -256,7 +241,7 @@ html[data-theme='paper'] [data-paper] .p2-ledger-name {
     align-items: baseline;
   }
   html[data-theme='paper'] [data-paper] .p2-ledger-head {
-    padding-block-end: 0.5rem;
+    padding: 0 1rem 0.5rem;
   }
 }
 
@@ -268,69 +253,38 @@ html[data-theme='paper'] [data-paper] .p2-article {
 html[data-theme='paper'] [data-paper] .p2-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem 1.75rem;
 }
 
-/* Activity: the almanac, one small calendar per month (3, 4 or 6 a row). */
+/* Activity: one bar per month, its count written under it. */
+html[data-theme='paper'] [data-paper] .p2-total {
+  margin-block-end: 2rem;
+}
 html[data-theme='paper'] [data-paper] .p2-months {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 0.75rem;
-}
-@media (min-width: 30rem) {
-  html[data-theme='paper'] [data-paper] .p2-months {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 40rem) {
-  html[data-theme='paper'] [data-paper] .p2-months {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (min-width: 64rem) {
-  html[data-theme='paper'] [data-paper] .p2-months {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr));
+  gap: 1.25rem 0.5rem;
+  align-items: end;
 }
 html[data-theme='paper'] [data-paper] .p2-month {
   display: grid;
-  min-width: 0;
   gap: 0.25rem;
-  align-content: start;
-  padding-block-start: 0.25rem;
-  border-block-start: var(--pp-rule-w) solid var(--border);
+  min-width: 0;
+  text-align: center;
 }
-html[data-theme='paper'] [data-paper] .p2-dots {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
-  max-inline-size: 12rem;
+html[data-theme='paper'] [data-paper] .p2-bar {
+  block-size: calc(0.25rem + var(--p2-share, 0) * 6rem);
+  background: var(--foreground);
 }
-html[data-theme='paper'] [data-paper] .p2-dots > :first-child {
-  grid-column-start: calc(var(--lead) + 1);
-}
-html[data-theme='paper'] [data-paper] .p2-dots > span {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--heat-0);
-}
-html[data-theme='paper'] [data-paper] .p2-dots > [data-level='1'] {
-  background: var(--heat-1);
-}
-html[data-theme='paper'] [data-paper] .p2-dots > [data-level='2'] {
-  background: var(--heat-2);
-}
-html[data-theme='paper'] [data-paper] .p2-dots > [data-level='3'] {
-  background: var(--heat-3);
-}
-html[data-theme='paper'] [data-paper] .p2-dots > [data-level='4'] {
-  background: var(--heat-4);
+html[data-theme='paper'] [data-paper] .p2-month .pp-num {
+  font-size: var(--step--1);
+  color: var(--foreground);
 }
 html[data-theme='paper'] [data-paper] .p2-caption {
-  margin-block-start: 0.75rem;
+  margin-block-start: 1.25rem;
 }
 
-/* Gallery: numbered plates as a grid, column-flowing (masonry) or one at a time (carousel). */
+/* Gallery: plates as a grid, column-flowing (masonry) or one at a time (carousel). */
 html[data-theme='paper'] [data-paper] .p2-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -368,15 +322,12 @@ html[data-theme='paper'] [data-paper] .p2-gallery[data-layout='carousel'] img {
 html[data-theme='paper'] [data-paper] .p2-gallery > [hidden] {
   display: none;
 }
-html[data-theme='paper'] [data-paper] .p2-gallery img {
-  border: var(--pp-rule-w) solid var(--border);
-}
 html[data-theme='paper'] [data-paper] .p2-plate-button {
   display: block;
   inline-size: 100%;
   padding: 0;
   border: 0;
-  background: none;
+  background: var(--muted);
   cursor: zoom-in;
 }
 html[data-theme='paper'] [data-paper] .p2-plate-n {
@@ -391,10 +342,9 @@ html[data-theme='paper'] [data-paper] .p2-carousel-bar {
   justify-content: space-between;
   gap: 0.5rem 1rem;
   margin-block-start: 0.75rem;
-  padding-block-start: 0.5rem;
-  border-block-start: var(--border-width) solid var(--border);
 }
 html[data-theme='paper'] [data-paper] .p2-turn {
+  min-height: 2rem;
   padding: 0;
   border: 0;
   background: none;
@@ -405,14 +355,10 @@ html[data-theme='paper'] [data-paper] .p2-turn {
   cursor: pointer;
 }
 
-/* A plate inside a story stays a plate, not a poster. */
+/* A picture inside a story stays a picture, not a poster. */
 html[data-theme='paper'] [data-paper] :is(.p2-lead, .p2-article) .pp-plate img {
   max-block-size: 24rem;
   object-fit: cover;
-}
-
-html[data-theme='paper'] [data-paper] .p2-map-land {
-  fill: color-mix(in oklab, var(--foreground) 14%, transparent);
 }
 
 /* Print does not spin: avatarRing 'spin' on the oval portrait is a still hairline, set off from the picture. */
