@@ -28,22 +28,22 @@ export function Feature({ id, entries, t, words }: { id: string; entries: Entry[
     // The article sits above the list: bring its top back into view.
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
   };
+  // `p. {n}` reads in the page's direction; only the number is kept left to right.
+  const [before, after = ''] = words.page.split('{n}');
+  // The contents list the other projects: the lead is the article above.
+  const others = (group: Entry[]) => group.filter((e) => e !== lead);
   const list = (group: Entry[]) => (
     <ol className="pp-contents">
-      {group.map(({ project, index }) => (
+      {others(group).map(({ project, index }) => (
         <li key={project.id} data-pf-item={index}>
-          <button
-            type="button"
-            className="pp-leader"
-            aria-controls={article}
-            aria-pressed={project.id === lead?.project.id}
-            onClick={() => pick(project.id)}
-          >
+          <button type="button" className="pp-leader" aria-controls={article} onClick={() => pick(project.id)}>
             <span className="pp-contents-title">{project.title}</span>
             <span className="pp-dots" aria-hidden />
-            <bdi dir="ltr" className="pp-num">
-              {fill(words.page, { n: index + 1 })}
-            </bdi>
+            <span className="pp-num">
+              {before}
+              <bdi dir="ltr">{index + 1}</bdi>
+              {after}
+            </span>
           </button>
           {project.role ? <p className="pp-label">{project.role}</p> : null}
         </li>
@@ -56,8 +56,12 @@ export function Feature({ id, entries, t, words }: { id: string; entries: Entry[
     <>
       <Article key={lead.project.id} id={article} entry={lead} t={t} />
       <div className="pp-contents-block">
-        <h3 className="pp-kicker pp-group">{words.contents}</h3>
-        {list(visible)}
+        {others(visible).length ? (
+          <>
+            <h3 className="pp-kicker pp-group">{words.contents}</h3>
+            {list(visible)}
+          </>
+        ) : null}
         {main.length > MAX ? (
           <ShowMore
             open={more}
@@ -67,7 +71,7 @@ export function Feature({ id, entries, t, words }: { id: string; entries: Entry[
             }}
           />
         ) : null}
-        {forClients.length ? (
+        {others(forClients).length ? (
           <>
             <h3 className="pp-kicker pp-group">{t.forClients}</h3>
             {list(forClients)}
@@ -87,12 +91,7 @@ function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings
       <h3 id={`${project.id}-text`} className="pp-headline">
         {project.title}
       </h3>
-      {cover ? (
-        <figure className="pp-plate pp-feature-cover">
-          {cover}
-          <figcaption className="pp-label">{project.title}</figcaption>
-        </figure>
-      ) : null}
+      {cover ? <figure className="pp-plate pp-feature-cover">{cover}</figure> : null}
       {project.description ? (
         <div className="pp-cols">
           <p className="pp-drop">{project.description}</p>

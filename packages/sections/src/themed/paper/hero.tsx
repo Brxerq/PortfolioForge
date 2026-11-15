@@ -4,11 +4,12 @@ import { Game, type HeroProps } from '../../hero/parts';
 import { rich } from '../../hero/rich';
 import { paperWords } from './kit';
 
-type Cover = 'after' | 'first' | 'centred' | 'inset';
+type Cover = 'after' | 'plate' | 'centred' | 'inset';
 
 /**
  * The cover: the headline as a large italic standfirst with the availability as a kicker and the buttons as
- * underlined links, beside a captioned portrait: after, first, centred above, or inset small like a column's mug shot. The name is the masthead's (the shell's h1). A game sits
+ * underlined links, with a captioned portrait: beside it (after), as a full-width plate above it, centred above it, or
+ * inset small like a column's mug shot. The name is the masthead's (the shell's h1). A game sits
  * first, as the puzzle page. The bio is the about section's editor's letter; without one it stays here.
  */
 function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
@@ -82,6 +83,6 @@ const at = (cover: Cover) =>
   };
 
 export const CoverAfter = at('after');
-export const CoverFirst = at('first');
+export const CoverPlate = at('plate');
 export const CoverCentred = at('centred');
 export const CoverInset = at('inset');

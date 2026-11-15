@@ -474,9 +474,42 @@ html[data-theme='paper']:not([data-tag='mono']) [data-paper] .pp-runin {
 html[data-theme='paper']:not([data-tag='mono']) [data-paper] .pp-runin [data-slot='tag'] {
   display: inline-block;
   padding: 0.0625rem 0.5rem;
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-sm);
   color: var(--foreground);
+  background: none;
+  box-shadow: none;
+}
+/* Each tag option its own look: a rounded chip, a ruled box, ink on paper, or bare words. */
+html[data-theme='paper'][data-tag='pill'] [data-paper] .pp-runin [data-slot='tag'] {
+  border: var(--border-width) solid var(--border);
+  border-radius: 999px;
+}
+html[data-theme='paper'][data-tag='outline'] [data-paper] .pp-runin [data-slot='tag'] {
+  border: var(--border-width) solid var(--foreground);
+}
+html[data-theme='paper'][data-tag='solid'] [data-paper] .pp-runin [data-slot='tag'] {
+  color: var(--background);
+  background: var(--foreground);
+  border: var(--border-width) solid transparent;
+}
+html[data-theme='paper'][data-tag='plain'] [data-paper] .pp-runin > li + li::before {
+  content: '·' / '';
+  margin-inline-end: 0.375rem;
+  color: var(--muted-foreground);
+}
+html[data-theme='paper'][data-tag='plain'] [data-paper] .pp-runin [data-slot='tag'] {
+  padding-inline: 0;
+  color: var(--muted-foreground);
+  border: 0;
+}
+
+/* Cards (look.style.card) on Paper's own panels: 'lines' is a hairline above; the boxed options get room inside.
+   Classic's option rules draw the box, its corners follow look.radius (square with Paper's 'sharp'). */
+html[data-theme='paper'][data-card='lines'] [data-paper] .pp-panel {
+  padding-block-start: 1rem;
+  border-block-start: var(--pp-rule-w) solid var(--border);
+}
+html[data-theme='paper']:is([data-card='bordered'], [data-card='shadow'], [data-card='glass']) [data-paper] .pp-panel {
+  padding: 1.25rem;
 }
 
 /* List markers: look.style.nodes. */
@@ -535,12 +568,6 @@ html[data-theme='paper'] [data-paper] .pf-btn {
   font-family: var(--pp-sans);
   font-size: var(--step-0);
   font-weight: 500;
-  color: var(--link-color);
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-sm);
-  text-decoration-line: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: 0.2em;
 }
 html[data-theme='paper']:not([data-button='classic']) [data-paper] .pf-btn {
   padding: 0.5rem 0.875rem;
@@ -575,8 +602,13 @@ html[data-theme='paper'][data-motion='lively'] [data-paper] [data-seen] {
 /* Buttons drawn by the shared kit (Show more) lose Classic's glass here. */
 html[data-theme='paper'][data-button='classic'] [data-paper] .pf-btn {
   padding-inline: 0;
+  color: var(--link-color);
   background: none;
+  border: 0;
   box-shadow: none;
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.2em;
 }
 html[data-theme='paper'] [data-paper] .pf-btn::after {
   display: none;
@@ -640,11 +672,24 @@ html[data-theme='paper'] [data-paper] .pp-portrait figcaption {
     order: 0;
     width: 100%;
   }
-  html[data-theme='paper'] [data-paper] .pp-cover[data-portrait][data-cover='first'] {
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-  }
-  html[data-theme='paper'] [data-paper] .pp-cover[data-cover='first'] .pp-portrait {
-    order: -1;
+}
+/* The plate: the portrait as a wide picture across the page, the standfirst large under it. */
+html[data-theme='paper'] [data-paper] .pp-cover[data-portrait][data-cover='plate'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-theme='paper'] [data-paper] .pp-cover[data-cover='plate'] .pp-portrait {
+  order: -1;
+  width: 100%;
+}
+html[data-theme='paper'] [data-paper] .pp-cover[data-cover='plate'] .pp-portrait .pf-avatar {
+  aspect-ratio: 4 / 3;
+}
+html[data-theme='paper'] [data-paper] .pp-cover[data-cover='plate'] .pp-standfirst {
+  font-size: var(--step-5);
+}
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper] .pp-cover[data-cover='plate'] .pp-portrait .pf-avatar {
+    aspect-ratio: 16 / 7;
   }
 }
 html[data-theme='paper'] [data-paper] .pp-cover[data-cover='centred'] {

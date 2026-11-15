@@ -46,7 +46,7 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
           ) : null}
         </div>
         {content.items.length ? (
-          <aside className="pp-margin" aria-label={ctx.title}>
+          <aside className="pp-margin" aria-label={ctx.title ?? ctx.strings.sections.about}>
             {content.items.map((item, index) => (
               <p key={index} data-pf-item={index} className="pp-note">
                 {item.text}

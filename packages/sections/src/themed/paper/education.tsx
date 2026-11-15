@@ -16,14 +16,14 @@ export default function Ruled({ content, ctx }: VariantProps<EducationContent>) 
           {content.items.map((item, index) => (
             <div key={index} data-pf-item={index}>
               <p className="pp-cv-dates">
-                {item.start || item.end ? <span className="sr-only">{t.studyPeriod}</span> : null}
+                {item.start || item.end ? <span className="sr-only">{t.studyPeriod}: </span> : null}
                 <Dates start={item.start} end={item.end} present={t.present} />
               </p>
               <div className="pp-position">
                 <h3 className="pp-caps pp-company">{item.school}</h3>
                 {item.degree ? (
                   <p className="pp-role">
-                    <span className="sr-only">{t.degree}</span>
+                    <span className="sr-only">{t.degree}: </span>
                     {item.degree}
                   </p>
                 ) : null}
