@@ -1185,7 +1185,16 @@ html[data-theme='paper'] [data-paper] .pp-head[data-opener='centred'] [data-slot
   html[data-theme='paper']
     [data-paper]
     .pp-panel:has(> .pp-head:not([data-opener='margin']))
-    > :is(.pp-chapters, .pp-feature, .pp-contents-block, .p2-quotes, .pp-colophon-text, .p2-classifieds, .p2-gallery, .p2-runon) {
+    > :is(
+      .pp-chapters,
+      .pp-feature,
+      .pp-contents-block,
+      .p2-quotes,
+      .pp-colophon-text,
+      .p2-classifieds,
+      .p2-gallery,
+      .p2-runon
+    ) {
     grid-column: 1 / -1;
   }
   /* A margin note: the clients' home sits in the margin column beside the copy. */
@@ -1569,23 +1578,48 @@ html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='cent
 html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:first-child {
   grid-column: 1 / -1;
 }
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) .p2-quote {
+html[data-theme='paper']
+  [data-paper]
+  .pp-panel:has(> .pp-head[data-opener='centred'])
+  .p2-quotes
+  > li:not(:first-child)
+  .p2-quote {
   max-width: none;
   text-align: start;
 }
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) blockquote {
+html[data-theme='paper']
+  [data-paper]
+  .pp-panel:has(> .pp-head[data-opener='centred'])
+  .p2-quotes
+  > li:not(:first-child)
+  blockquote {
   font-size: var(--step-0);
 }
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) blockquote::before {
+html[data-theme='paper']
+  [data-paper]
+  .pp-panel:has(> .pp-head[data-opener='centred'])
+  .p2-quotes
+  > li:not(:first-child)
+  blockquote::before {
   content: none;
 }
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) blockquote p::before {
+html[data-theme='paper']
+  [data-paper]
+  .pp-panel:has(> .pp-head[data-opener='centred'])
+  .p2-quotes
+  > li:not(:first-child)
+  blockquote
+  p::before {
   content: '\201C';
 }
 
 /* r7. No lone line: a lone last short quote takes both columns; the figures wrap in balanced lines. */
 @media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:nth-child(even):last-child {
+  html[data-theme='paper']
+    [data-paper]
+    .pp-panel:has(> .pp-head[data-opener='centred'])
+    .p2-quotes
+    > li:nth-child(even):last-child {
     grid-column: 1 / -1;
   }
 }
@@ -1612,4 +1646,10 @@ html[data-theme='paper'][data-tag='mono']:is([lang|='ar'], [lang|='ur'], [lang|=
 /* The about sign-off names the place: the top line does not repeat it (its slot stays, so the line keeps its shape). */
 html[data-theme='paper']:has(.pp-signoff-place) [data-paper] .pp-edition {
   visibility: hidden;
+}
+/* On a phone the top line stacks, so a hidden slot would leave an empty band: drop it there. */
+@media (max-width: 47.99rem) {
+  html[data-theme='paper']:has(.pp-signoff-place) [data-paper] .pp-edition {
+    display: none;
+  }
 }
