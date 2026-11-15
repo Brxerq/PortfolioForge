@@ -81,7 +81,18 @@ function Job({
       {span(item.positions, now) ? (
         // The poster's headline; the exact dates are read out with each position below.
         <p className="st-big-years" aria-hidden="true">
-          {span(item.positions, now)}
+          {/* The word for now in its own span, so a script the display face lacks can be set as heavy as the digits. */}
+          {span(item.positions, now)!
+            .split(/(\d+|–)/)
+            .map((part, i) =>
+              part && !/^(\d+|–)$/.test(part) ? (
+                <span key={i} className="st-years-word">
+                  {part}
+                </span>
+              ) : (
+                part
+              )
+            )}
         </p>
       ) : null}
       <div className="st-row-lead">

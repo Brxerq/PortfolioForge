@@ -8,7 +8,7 @@ import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { demoContent, expectEditHooks, renderSection } from '../testing';
 import { studio } from './index';
-import { fitChars, period } from './kit';
+import { fitChars, period, startsRtl } from './kit';
 
 const TIER1: SectionKind[] = [
   'hero',
@@ -67,6 +67,11 @@ describe('the field kit', () => {
     expect(fitChars('Ana Lu')).toBe(6);
   });
 
+  it('tells a quote that starts in a right-to-left script from one that does not', () => {
+    expect(startsRtl('«عمل رائع» – 2024')).toBe(true);
+    expect(startsRtl('"Great work", شكرا')).toBe(false);
+    expect(startsRtl('2024')).toBe(false);
+  });
   it('writes content dates in the page language and leaves free text as it is', () => {
     expect(period('03.2023', 'en')).toBe('Mar 2023');
     expect(period('2017', 'en')).toBe('2017');

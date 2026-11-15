@@ -1,6 +1,7 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import type { TestimonialsContent } from '../../testimonials/schema';
+import { startsRtl } from './kit';
 import { Board } from './tier2-board';
 
 /** Each quote set large, who said it under it; two to a row on a wide screen. */
@@ -13,7 +14,9 @@ export default function StudioTestimonials({ content, ctx }: VariantProps<Testim
           <li key={i} data-pf-item={i}>
             <figure className="st-quote">
               <blockquote>
-                <p dir="auto">{item.quote}</p>
+                <p dir="auto" data-rtl-text={startsRtl(item.quote) || undefined}>
+                  {item.quote}
+                </p>
               </blockquote>
               <figcaption className="st-meta">
                 <bdi className="font-bold">{item.name}</bdi>

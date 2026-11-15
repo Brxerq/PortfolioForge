@@ -42,6 +42,12 @@ export const fitChars = (name: string) => {
   return chars > 12 && /\s/.test(t) ? Math.max(...t.split(/\s+/).map((w) => [...w].length)) : chars;
 };
 
+/** True when the text's first letter is of a right-to-left script: what `dir="auto"` reads, for CSS that cannot (`:dir()` is not kept by the build). */
+export const startsRtl = (text: string) =>
+  /^[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u.test(
+    text.match(/\p{L}/u)?.[0] ?? ''
+  );
+
 /**
  * A date of the content (`03.2024` or `2024`) in the page language, through `Intl`; any other text as it is.
  */
