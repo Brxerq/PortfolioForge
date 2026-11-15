@@ -295,7 +295,8 @@ html[data-theme='forge'] .forge-lamp {
 }
 
 /* The raised surface: controls, chips, tiles. */
-html[data-theme='forge'] [data-forge] :is(.forge-btn, .forge-ghost, .forge-links a),
+html[data-theme='forge'][data-button='classic'] [data-forge] .forge-btn,
+html[data-theme='forge'] [data-forge] :is(.forge-ghost, .forge-links a),
 html[data-theme='forge'] .forge-chip {
   background: var(--forge-raise);
   box-shadow: var(--forge-raise-edge);
@@ -334,11 +335,14 @@ html[data-theme='forge'] [data-forge] :is(.forge-btn, .forge-ctas .forge-ghost) 
   min-height: 2.75rem;
   overflow: hidden;
   padding: 0.5rem 1.125rem;
-  border: 0;
   border-radius: var(--radius-md);
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
+}
+html[data-theme='forge'][data-button='classic'] [data-forge] .pf-btn,
+html[data-theme='forge'] [data-forge] .forge-ctas .forge-ghost {
+  border: 0;
   color: var(--foreground);
 }
 html[data-theme='forge'][data-button='classic'] [data-forge] .pf-btn::before {
@@ -564,7 +568,7 @@ html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
     border: 0;
     border-block-end: 1px solid var(--forge-line);
     border-radius: 0;
-    background: color-mix(in oklab, var(--background) 92%, transparent);
+    background: var(--background);
   }
   html[data-theme='forge'] [data-dock-at='top'] .forge-mark {
     display: block;
@@ -742,7 +746,10 @@ html[data-theme='forge'] :is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='h
 }
 @media (max-width: 47.99em) {
   html[data-theme='forge'] .forge-footer {
-    padding-block-end: 6rem;
+    padding-block-end: 5.5rem;
+  }
+  html[data-theme='forge'] [data-forge] .forge-main:has(+ .forge-footer) {
+    padding-block-end: 0;
   }
 }
 
@@ -953,6 +960,9 @@ html[data-theme='forge'][dir='rtl'] [data-forge] .forge-nameplate:not([data-scri
 html[data-theme='forge'][dir='rtl'] [data-forge] :is(p, h3, h4, .forge-highlights > li)[dir='auto'] {
   width: fit-content;
   justify-self: start;
+}
+html[data-theme='forge'][dir='rtl'] [data-forge] [data-stage='centered'] :is(p, h3, h4, .forge-onair)[dir='auto'] {
+  justify-self: center;
 }
 
 @media (max-width: 47.99em) {

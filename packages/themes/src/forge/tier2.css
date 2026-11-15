@@ -273,13 +273,21 @@ html[data-theme='forge'] [data-fg='custom'] .fg-buttons {
   gap: 1rem;
 }
 @media (min-width: 64em) {
+  /* With a picture: the words in the first half, the picture in the second, under the heading. */
+  html[data-theme='forge'] [data-forge] [data-fg='custom'][data-pic][data-slot='panel'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--forge-gap);
+  }
+  html[data-theme='forge'] [data-fg='custom'][data-pic] > .forge-heading {
+    grid-column: 1 / -1;
+  }
   html[data-theme='forge'] [data-fg='custom'][data-pic] > .fg-text,
   html[data-theme='forge'] [data-fg='custom'][data-pic] > .fg-buttons {
-    grid-column: 4 / span 5;
+    grid-column: 1;
   }
   html[data-theme='forge'] [data-fg='custom'][data-pic] > .fg-figure {
-    grid-column: 9 / -1;
-    grid-row: 1 / span 3;
+    grid-column: 2;
+    grid-row: 2 / span 2;
   }
 }
 
