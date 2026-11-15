@@ -33,9 +33,30 @@ describe('Studio draws every look.style option', () => {
     ['title', ['plain', 'underline', 'bar', 'highlight']],
     ['tag', ['solid', 'outline', 'mono', 'plain']],
     ['nodes', ['dot', 'ring', 'plus', 'none']],
-    ['avatarRing', ['dashed', 'glow', 'none', 'spin']]
+    ['avatarRing', ['solid', 'dashed', 'glow', 'none', 'spin']]
   ] as const)('%s has Studio rules', (part, options) => {
     for (const o of options) expect(css).toContain(`[${attr(part)}='${o}']`);
+  });
+
+  /** The declarations of the rule with exactly this selector, or '' when there is none. */
+  const rule = (selector: string) => {
+    const at = css.indexOf(`${selector} {`);
+    return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
+  };
+
+  it('crops the picture inside its tile for every look.style.avatar option, not with Classic’s rule', () => {
+    expect(rule("html[data-theme='studio'] .st-avatar > *")).toContain('border-radius: 50%');
+    for (const o of STYLE_OPTIONS.avatar.slice(1))
+      expect(rule(`html[data-theme='studio'][data-avatar='${o}'] .st-avatar > *`), o).toContain('border-radius:');
+  });
+
+  it('resets Classic’s ring on the picture, so each avatarRing option is the tile’s outline only', () => {
+    // [data-studio] .st-avatar.pf-avatar outranks Classic's html:not([..])[..] :is(.pf-avatar, ..).
+    const reset = rule("html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar");
+    for (const d of ['border-radius: 0', 'box-shadow: none', 'filter: none']) expect(reset).toContain(d);
+    expect(rule("html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar::after")).toContain('content: none');
+    for (const o of STYLE_OPTIONS.avatarRing)
+      expect(css, o).toMatch(new RegExp(String.raw`\[data-avatar-ring='${o}'\] \.st-avatar-tile[ ,:]`));
   });
 });
 
@@ -48,6 +69,9 @@ describe('studio.css motion', () => {
   });
   it('mirrors the hard shadow for right-to-left pages', () => {
     expect(css).toMatch(/html\[data-theme='studio'\]\[dir='rtl'\] \{\s*--st-dx: -/);
+    // Slants (deck cards, stickers, the status pill) flip with page.css's --pf-x.
+    for (const slant of ['var(--st-tilt, 0deg) * var(--pf-x', 'var(--st-rot, 0deg) * var(--pf-x', '-6deg * var(--pf-x'])
+      expect(css, slant).toContain(slant);
   });
   it('uses palette variables only', () => {
     expect(css.match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);

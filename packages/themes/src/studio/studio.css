@@ -74,6 +74,10 @@ html[data-theme='studio'] [data-studio] :focus-visible {
 html[data-theme='studio'] [data-studio] [data-tone] :focus-visible {
   outline-color: var(--st-on);
 }
+/* A paper surface inside a colour tile (the project dialog, the contact form) takes the page ink back. */
+html[data-theme='studio'] [data-studio] .st-paper :focus-visible {
+  outline-color: var(--st-ink);
+}
 
 /* ---- The nav: a sticky pill, and a second one for the switches ---- */
 html[data-theme='studio'] .st-header {
@@ -395,6 +399,16 @@ html[data-theme='studio'] [data-st-head] a {
   color: inherit;
   text-decoration: none;
 }
+/* The heading tile is an ink block: its link's focus ring is the page colour, or it would vanish. */
+html[data-theme='studio'] [data-studio] [data-st-head] :focus-visible {
+  outline-color: var(--st-bg);
+}
+html[data-theme='studio']:is([data-title='plain'], [data-title='underline'], [data-title='highlight'])
+  [data-studio]
+  [data-st-head]
+  :focus-visible {
+  outline-color: var(--st-ink);
+}
 html[data-theme='studio']:is([data-title='plain'], [data-title='underline'], [data-title='highlight']) [data-st-head] {
   padding-inline: 0;
   border-color: transparent;
@@ -515,7 +529,11 @@ html[data-theme='studio'][data-background='wash'] [data-classic] {
   );
 }
 
-/* ---- The avatar tile's outline (look.style.avatarRing) ---- */
+/* ---- The avatar tile's outline (look.style.avatarRing); Classic's ring on the picture is reset below ---- */
+html[data-theme='studio'][data-avatar-ring='solid'] .st-avatar-tile {
+  border-style: solid;
+  border-color: var(--st-ink);
+}
 html[data-theme='studio'][data-avatar-ring='dashed'] .st-avatar-tile,
 html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-tile {
   border-style: dashed;
@@ -587,8 +605,11 @@ html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-tile::after {
   html[data-theme='studio']:not([data-motion='none']) .st-marquee-track[data-copy] {
     display: flex;
   }
-  html[data-theme='studio'] .st-marquee:hover .st-marquee-row {
+  html[data-theme='studio'] .st-marquee:is(:hover, :focus-within, [data-paused]) .st-marquee-row {
     animation-play-state: paused;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee-pause {
+    display: grid;
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -693,6 +714,7 @@ html[data-theme='studio'] .st-name-tile {
   display: flex;
   align-items: flex-end;
 }
+/* Smaller than a full-width poster: the bento name tile is half the board (6 of 12 columns). */
 html[data-theme='studio'] .st-name {
   font: 800 clamp(3rem, 8vw, 10rem) / 0.85 var(--st-display);
   letter-spacing: var(--st-track, -0.05em);
@@ -723,13 +745,15 @@ html[data-theme='studio'] .st-poster .st-headline p {
   width: auto;
 }
 html[data-theme='studio'] .st-avatar-badge {
+  position: relative;
   width: 9rem;
   border: var(--st-line) solid var(--st-ink);
   border-radius: var(--st-r);
   overflow: hidden;
 }
-html[data-theme='studio'] .st-avatar-badge .st-avatar {
+html[data-theme='studio'] [data-studio] .st-avatar-badge .st-avatar.pf-avatar {
   min-height: 0;
+  padding: 0.5rem;
   aspect-ratio: 1;
 }
 html[data-theme='studio'] .st-strip {
@@ -757,18 +781,45 @@ html[data-theme='studio'] .st-masthead {
 html[data-theme='studio'] .st-masthead .st-name {
   font-size: clamp(3.5rem, 15vw, 16rem);
 }
-html[data-theme='studio'] .st-avatar {
+/*
+ * The picture is cropped inside its tile by look.style.avatar; the ring is the tile's outline. Classic's own
+ * shape, ring shadow, hexagon drop shadow and dashed ::after on .pf-avatar are reset here: this selector outranks
+ * Classic's ring rules (html:not([...])[...] :is(.pf-avatar, ...)).
+ */
+html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar {
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
   min-height: 14rem;
-  overflow: hidden;
-  border-radius: calc(var(--st-r) - var(--st-line));
+  padding: calc(var(--st-pad) * 0.75);
+  border-radius: 0;
+  box-shadow: none;
+  filter: none;
 }
-html[data-theme='studio'] .st-avatar > *,
-html[data-theme='studio'] .st-avatar img {
-  width: 100%;
-  height: 100%;
+html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar::after {
+  content: none;
+}
+html[data-theme='studio'] .st-avatar > * {
+  width: min(100%, 24rem);
+  height: auto;
+  aspect-ratio: 1;
   object-fit: cover;
+  overflow: hidden;
+  border-radius: 50%;
+}
+html[data-theme='studio'][data-avatar='rounded'] .st-avatar > * {
+  border-radius: 28%;
+}
+html[data-theme='studio'][data-avatar='square'] .st-avatar > * {
+  border-radius: calc(var(--st-r) / 3);
+}
+html[data-theme='studio'][data-avatar='blob'] .st-avatar > * {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+}
+/* Classic clips the hexagon with clip-path on the same child. */
+html[data-theme='studio'][data-avatar='hexagon'] .st-avatar > * {
+  border-radius: 0;
 }
 html[data-theme='studio'] .st-status-tile {
   display: grid;
@@ -973,6 +1024,24 @@ html[data-theme='studio'] .st-shots button {
 }
 
 /* Skills: the marquee strip (a still, wrapped row without motion), then the sticker sheet. */
+/* Shown only while the strip moves (the motion block above). */
+html[data-theme='studio'] .st-marquee-pause {
+  display: none;
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 0.75rem;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--st-line) solid var(--st-ink);
+  border-radius: 999px;
+  background: var(--st-paper);
+  color: var(--st-ink);
+}
+html[data-theme='studio'] .st-marquee-pause[aria-pressed='true'] {
+  background: var(--st-ink);
+  color: var(--st-paper);
+}
 html[data-theme='studio'] .st-marquee {
   display: flex;
   flex-direction: column;
@@ -1008,7 +1077,7 @@ html[data-theme='studio'] .st-sheet-board .st-stickers {
 /* A sticker's outline is its group's colour; its text stays the page's. */
 html[data-theme='studio'] .st-sheet-board [data-tone] {
   background: none;
-  transform: rotate(var(--st-rot, 0deg));
+  transform: rotate(calc(var(--st-rot, 0deg) * var(--pf-x, 1)));
 }
 html[data-theme='studio'] .st-sheet-board [data-tone] > [data-slot='tag'] {
   border-width: var(--st-line);

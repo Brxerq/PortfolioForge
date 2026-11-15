@@ -112,7 +112,8 @@ export default function StudioAbout({ content, tokens, ctx }: VariantProps<About
                 {item.at ? (
                   <>
                     {' '}
-                    <span aria-label={ctx.strings.section.at}>@</span>
+                    <span aria-hidden>@</span>
+                    <span className="sr-only">{ctx.strings.section.at}</span>
                     {item.at.href ? (
                       <a href={item.at.href} target="_blank" rel="noopener noreferrer" className="font-semibold">
                         {item.at.label}

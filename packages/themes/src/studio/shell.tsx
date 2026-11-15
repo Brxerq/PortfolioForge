@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { MenuIcon, XIcon } from 'lucide-react';
-import type { SectionKind } from '@portfolioforge/schema';
+import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
@@ -15,6 +15,9 @@ import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
 import { STUDIO_PALETTES } from './palettes';
 import type { Words } from './strings';
+
+/** themeOptions.studio.tiles as a count (the layouts' kit has the same map). */
+const TILE_COUNT = { three: 3, four: 4, five: 5, six: 6 } as const;
 
 /** Panels without a visible heading: not listed in the nav or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
@@ -77,7 +80,18 @@ function useCurrent(ids: string[]) {
 }
 
 /** The Studio page: a sticky pill nav over a board of tile bands. The contact tile closes the page. */
-export function StudioShell({ name, avatar, logo, socials, sections, footer, strings, words, children }: ShellProps) {
+export function StudioShell({
+  name,
+  avatar,
+  logo,
+  socials,
+  sections,
+  footer,
+  strings,
+  words,
+  themeOptions,
+  children
+}: ShellProps) {
   const w = words as Words;
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -90,6 +104,8 @@ export function StudioShell({ name, avatar, logo, socials, sections, footer, str
   const current = useCurrent(titled.map((s) => s.id));
   const initial = [...name.trim()][0]?.toUpperCase() ?? '•';
   const close = () => sheet.current?.close();
+  // The sheet's tiles cycle through as many colours as the board does (themeOptions.studio.tiles).
+  const count = TILE_COUNT[themeOptionValues(themeOptions, 'studio').tiles as keyof typeof TILE_COUNT] ?? 4;
 
   return (
     <StringsContext.Provider value={strings}>
@@ -152,7 +168,7 @@ export function StudioShell({ name, avatar, logo, socials, sections, footer, str
             <ul className="st-sheet-tiles">
               {titled.map((s, i) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} data-tone={(i % 6) + 1} onClick={close}>
+                  <a href={`#${s.id}`} data-tone={(i % count) + 1} onClick={close}>
                     {s.title}
                   </a>
                 </li>
@@ -167,6 +183,7 @@ export function StudioShell({ name, avatar, logo, socials, sections, footer, str
           <main id="main" tabIndex={-1} className="max-w-[100vw] overflow-x-clip outline-none">
             <div ref={root} className="st-page">
               {children}
+              {/* Under the board, not in the closing tile: a layout cannot read chrome.footer, and contact may not be last. */}
               {footer ? (
                 <p className="st-copy">
                   © {new Date().getFullYear()} {name}
