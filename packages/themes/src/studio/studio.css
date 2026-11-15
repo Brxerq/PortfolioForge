@@ -2253,11 +2253,13 @@ html[data-theme='studio'].dark .st-bars .st-bar-fill {
   );
 }
 /* On paper the mix runs in sRGB: the pale end and the yellow are close in lightness, so even channel steps read
-   as even steps here. */
+   as even steps here. The third step sits at 65%, not 75%, so it parts more from the full yellow. */
 html[data-theme='studio']:not(.dark) .st-bars .st-bar-fill {
+  --st-l: round(down, var(--st-h, 0) * 4, 1);
   background: color-mix(
     in srgb,
-    var(--studio-heat-hi) calc(round(down, var(--st-h, 0) * 4, 1) * 25%),
+    var(--studio-heat-hi)
+      calc(var(--st-l) * 25% - 10% * clamp(0, var(--st-l) - 2, 1) * clamp(0, 4 - var(--st-l), 1)),
     var(--studio-heat-lo)
   );
 }
