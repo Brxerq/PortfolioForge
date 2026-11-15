@@ -33,7 +33,9 @@ export default function TerminalSkills({ content, ctx }: VariantProps<SkillsCont
                   <bdi dir="ltr" data-slot="tag" aria-hidden>
                     {flag(item.name)}
                   </bdi>
-                  <span>{item.name}</span>
+                  <span>
+                    <bdi>{item.name}</bdi>
+                  </span>
                 </li>
               ))}
             </ul>

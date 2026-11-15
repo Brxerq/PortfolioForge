@@ -30,8 +30,8 @@ export default function TerminalTestimonials({ content, ctx }: VariantProps<Test
                   .split(/\n+/)
                   .filter((line) => line.trim())
                   .map((line, i) => (
-                    <p key={i}>
-                      <bdi>{line}</bdi>
+                    <p key={i} dir="auto">
+                      {line}
                     </p>
                   ))}
               </blockquote>

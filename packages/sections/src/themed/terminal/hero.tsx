@@ -63,7 +63,7 @@ function Hero({ content, ctx, arrange }: HeroProps & { arrange: Arrange }) {
                 #{' '}
               </span>
             ) : null}
-            {profile.name}
+            <bdi>{profile.name}</bdi>
           </h1>
           {arrange === 'split' ? <span className="term-rule" aria-hidden /> : null}
           {lines ? (

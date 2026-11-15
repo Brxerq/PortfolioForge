@@ -17,14 +17,16 @@ export default function TerminalAbout({ content, ctx }: VariantProps<AboutConten
       {profile.bio.length ? (
         <div data-slot="panel" className="term-out term-block">
           {profile.bio.map((paragraph, i) => (
-            <p key={i}>{rich(paragraph)}</p>
+            <p key={i} dir="auto">
+              {rich(paragraph)}
+            </p>
           ))}
         </div>
       ) : null}
       {content.items.length || facts.length || (content.showEmail && profile.email) ? (
         <ul className="term-out term-lines">
           {content.items.map((item, index) => (
-            <li key={index} data-pf-item={index} className="term-node rail-nodes">
+            <li key={index} data-pf-item={index} className="term-node rail-nodes" dir="auto">
               {item.text}
               {item.at ? (
                 <>
