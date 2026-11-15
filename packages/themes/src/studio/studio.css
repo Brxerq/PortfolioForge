@@ -1964,3 +1964,110 @@ html[data-theme='studio']
   :is([data-kind='experience'] .st-rows > .st-row:only-child) {
   grid-column: 1 / -1;
 }
+
+/* ---- r5 ---- */
+/* Projects: each work as tall as its own content; a cover at its own shape, never cut. */
+html[data-theme='studio'] .st-works:not(.st-works-text) {
+  align-items: start;
+}
+html[data-theme='studio'] [data-studio] .st-works:not(.st-works-text) > .st-work:nth-child(n) .st-cover {
+  aspect-ratio: auto;
+  height: auto;
+  margin-bottom: 0;
+}
+html[data-theme='studio'] .st-works > .st-work > .st-cover {
+  margin-bottom: 0;
+}
+html[data-theme='studio'] .st-cover > :is(img, svg, picture),
+html[data-theme='studio'] .st-cover :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+html[data-theme='studio'] .st-works > .st-work:not(:has(.st-cover)) {
+  justify-content: flex-start;
+}
+
+/* Activity: tints in five clear steps, mixed from the accent into the field, so they hold in dark. */
+html[data-theme='studio'] .st-bars .st-bar-fill {
+  opacity: 1;
+  background: color-mix(
+    in oklab,
+    var(--colors-accent-500) calc(20% + round(down, var(--st-h, 0) * 4, 1) * 20%),
+    var(--st-fill)
+  );
+}
+
+/* Socials: the links in one even row when they fit, one per row on a phone. */
+html[data-theme='studio'] .st-links-band .st-link-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+html[data-theme='studio'] .st-links-band .st-link-row > li {
+  min-width: 0;
+}
+
+/* Clients: an even grid of names, one size, one line each. */
+html[data-theme='studio'] [data-kind='clients'] .st-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+html[data-theme='studio'] [data-kind='clients'] .st-row-title {
+  font-size: clamp(1.5rem, 0.8rem + 2vw, 2.5rem);
+}
+
+/* Experience and education: blocks as tall as their own text, a role's lines close together. */
+html[data-theme='studio'] .st-pos {
+  align-content: start;
+}
+/* Only where blocks sit side by side; a single column keeps its full-width blocks. */
+@media (min-width: 64rem) {
+  html[data-theme='studio'] :is([data-kind='experience'], [data-kind='education']) .st-rows {
+    align-items: start;
+  }
+}
+html[data-theme='studio'] [data-kind='experience'] .st-row-body {
+  align-items: start;
+}
+
+/* Hero and footer: the name starts at the page margin. */
+html[data-theme='studio'] .st-name,
+html[data-theme='studio'] .st-foot-name {
+  text-align: start;
+}
+
+/* Gallery: the whole picture, never cut. */
+html[data-theme='studio'] .sb-pics img,
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img {
+  object-fit: contain;
+}
+
+/* About: the bio set larger, so it fills its column beside the facts. */
+html[data-theme='studio'] .st-about .st-bio .st-lede {
+  font-size: clamp(1.75rem, 1rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+}
+
+/* Right-to-left: numbers and labels on one side, the custom text right, heavy ledes. */
+html[data-theme='studio'][dir='rtl'] .st-figure :is(dt, dd),
+html[data-theme='studio'][dir='rtl'] .st-custom-text :is(p, li, h3) {
+  text-align: right;
+}
+html[data-theme='studio']:lang(ar) :is(.st-lede, .st-sub),
+html[data-theme='studio']:lang(ur) :is(.st-lede, .st-sub),
+html[data-theme='studio']:lang(fa) :is(.st-lede, .st-sub) {
+  font-weight: 900;
+}
+/* The palette's yellow tile ink reads on paper and on the dark field alike. */
+html[data-theme='studio'] .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklab,
+    var(--studio-tile-3) calc(20% + round(down, var(--st-h, 0) * 4, 1) * 20%),
+    var(--st-fill)
+  );
+}
+html[data-theme='studio'] .st-links-band .st-link-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  column-gap: 1.5rem;
+}
