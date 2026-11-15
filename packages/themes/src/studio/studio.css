@@ -2241,3 +2241,56 @@ html[data-theme='studio'][dir='rtl'] :is(.st-quote blockquote p, .sb-caption) {
 html[data-theme='studio'][dir='rtl'] .st-quote blockquote p:not([data-rtl-text]) {
   quotes: '\201C' '\201D';
 }
+
+/* ---- r8 ---- */
+/* Activity in dark: five steps from a deep amber (never a grey) to the full ink, mixed in oklab so each step is one
+   even lightness gap from the next. */
+html[data-theme='studio'].dark .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklab,
+    var(--studio-heat-hi) calc(round(down, var(--st-h, 0) * 4, 1) * 25%),
+    var(--studio-heat-lo)
+  );
+}
+/* On paper the mix runs in sRGB: the pale end and the yellow are close in lightness, so even channel steps read
+   as even steps here. */
+html[data-theme='studio']:not(.dark) .st-bars .st-bar-fill {
+  background: color-mix(
+    in srgb,
+    var(--studio-heat-hi) calc(round(down, var(--st-h, 0) * 4, 1) * 25%),
+    var(--studio-heat-lo)
+  );
+}
+/* Projects: a work with no picture fills its row: the title at display size on top, its words at the foot. */
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work:not(:has(.st-cover)) .st-row-title {
+    margin-bottom: auto;
+    font-size: clamp(3rem, 22cqi, 10rem);
+    line-height: 0.95;
+    overflow-wrap: break-word;
+  }
+}
+/* Dark: the portrait's backdrop is a light tile, so dark hair shows against it. */
+html[data-theme='studio'].dark [data-studio] .st-avatar.pf-avatar {
+  --surface-2: color-mix(in oklab, var(--st-on) 82%, var(--st-fill));
+  background: var(--surface-2);
+}
+/* Right to left: each bullet on the page's start side and every line at one indent, a Latin line too. */
+html[data-theme='studio'][dir='rtl'] .st-list {
+  list-style: none;
+  padding-inline-start: 0;
+  padding-right: 1.25rem;
+}
+html[data-theme='studio'][dir='rtl'] .st-list > li {
+  position: relative;
+  text-align: right;
+}
+html[data-theme='studio'][dir='rtl'] .st-list > li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  right: -1.25rem;
+  width: 0.4em;
+  height: 0.4em;
+  background: currentColor;
+}

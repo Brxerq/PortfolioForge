@@ -1,7 +1,7 @@
 import { paletteCss } from '../classic/palettes';
 import { contractTokens, customClassicPalette } from '../classic/theme';
 import type { Theme } from '../types';
-import { customTiles, STUDIO_PALETTES, STUDIO_TILES, tileCss } from './palettes';
+import { customHeat, customTiles, HEAT, STUDIO_PALETTES, STUDIO_TILES, tileCss } from './palettes';
 import { StudioDivider, StudioShell } from './shell';
 
 const long = (hex: string) =>
@@ -64,12 +64,12 @@ export const studio: Theme = {
     chrome: { footer: 'none', dock: 'none', separator: 'none' }
   },
   // Every palette's rules and tiles, so a visitor can switch without a reload.
-  css: STUDIO_PALETTES.map((p) => paletteCss(p) + tileCss(p.id, STUDIO_TILES[p.id]!)).join('') + fieldCss,
+  css: STUDIO_PALETTES.map((p) => paletteCss(p) + tileCss(p.id, STUDIO_TILES[p.id]!, HEAT[p.id]!)).join('') + fieldCss,
   customPalette: (base, accent) => {
     const p = customClassicPalette(base, accent);
     return {
       palette: { id: 'custom', label: p.name, light: contractTokens(p, 'light'), dark: contractTokens(p, 'dark') },
-      css: paletteCss(p) + tileCss('custom', customTiles(p, long(base), long(accent)))
+      css: paletteCss(p) + tileCss('custom', customTiles(p, long(base), long(accent)), customHeat(p, long(accent)))
     };
   },
   Shell: StudioShell,
