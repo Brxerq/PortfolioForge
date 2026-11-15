@@ -865,7 +865,7 @@ html[data-theme='forge'] [data-forge] .forge-sparks {
   position: absolute;
   inset-block: 0;
   inset-inline-start: calc(100% + 0.25em);
-  width: 2.5em;
+  width: 1em;
   pointer-events: none;
 }
 html[data-theme='forge'] [data-forge] .forge-spark {
@@ -1547,15 +1547,15 @@ html[data-theme='forge'] [data-forge] .forge-showmore {
 
 /* Activity: the graph across the full column. */
 html[data-theme='forge'] [data-forge] [data-fg='activity'] {
-  --heat-1: color-mix(in oklab, var(--muted-foreground) 22%, var(--muted));
-  --heat-2: color-mix(in oklab, var(--muted-foreground) 55%, var(--muted));
-  --heat-3: var(--colors-accent-600);
+  --heat-1: color-mix(in oklab, var(--muted-foreground) 18%, var(--muted));
+  --heat-2: color-mix(in oklab, var(--muted-foreground) 38%, var(--muted));
+  --heat-3: color-mix(in oklab, var(--muted-foreground) 70%, var(--muted));
   --heat-4: var(--colors-accent-400);
 }
 html[data-theme='forge']:not(.dark) [data-forge] [data-fg='activity'] {
-  --heat-1: color-mix(in oklab, var(--muted-foreground) 20%, var(--muted));
-  --heat-2: color-mix(in oklab, var(--muted-foreground) 45%, var(--muted));
-  --heat-3: var(--colors-accent-300);
+  --heat-1: color-mix(in oklab, var(--muted-foreground) 16%, var(--muted));
+  --heat-2: color-mix(in oklab, var(--muted-foreground) 32%, var(--muted));
+  --heat-3: color-mix(in oklab, var(--muted-foreground) 55%, var(--muted));
   --heat-4: var(--colors-accent-500);
 }
 html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph rect {
@@ -1742,62 +1742,62 @@ html[data-theme='forge'] .forge-track {
     display: grid;
   }
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(1) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(1) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(1),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(2) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(2) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(2),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(3) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(3) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(3),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(4) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(4) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(4),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(5) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(5) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(5),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(6) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(6) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(6),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(7) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(7) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(7),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(8) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(8) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(8),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(9) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(9) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(9),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(10) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(10) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(10),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(11) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(11) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(11),
   html[data-theme='forge']
-    .forge-experience:has(> .forge-track > .forge-stop:nth-child(12) input:checked)
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(12) input:checked)
     .forge-rail[data-stops]
     .forge-rows
     > li:nth-child(12) {
@@ -1900,5 +1900,133 @@ html[data-theme='forge'] .forge-all {
 @media (min-width: 64em) {
   html[data-theme='forge'] .forge-stop:has(input:checked) :is(.forge-stop-name, .forge-label) {
     color: var(--foreground);
+  }
+}
+
+/* Round 5. */
+html[data-theme='forge'] [data-forge] .forge-ctas .forge-ghost {
+  color: var(--foreground);
+}
+/* The heatmap's first column on the column's start edge; on a phone every other month named, at a readable size. */
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div > div > svg {
+  margin-inline-start: -1.125rem;
+  width: calc(100% + 1.125rem);
+}
+html[data-theme='forge'][dir='rtl'] [data-forge] [data-fg='activity'] .fg-graph figure > div > div > svg {
+  margin-inline: 0 -1.125rem;
+}
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph svg text:nth-of-type(even) {
+    display: none;
+  }
+  html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph svg text {
+    font-size: 1.5em;
+  }
+}
+/* The role on the name's line: a mono "/ role" beside the pixel name (under it when it does not fit). */
+html[data-theme='forge'] [data-forge] .forge-room {
+  grid-template-areas: 'status status' 'name head' 'lead lead' 'ctas ctas';
+  grid-template-columns: auto minmax(0, 1fr);
+}
+html[data-theme='forge'] [data-forge] [data-pic] .forge-room {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-areas: 'pic status status' 'pic name head' 'lead lead lead' 'ctas ctas ctas';
+}
+html[data-theme='forge'] [data-forge] [data-stage='stage'] .forge-headline,
+html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-headline {
+  align-self: center;
+  margin: 0;
+  /* Past the sparks, which rise just after the name. */
+  margin-inline-start: 4rem;
+}
+html[data-theme='forge'] [data-forge] .forge-room > .forge-headline::before {
+  content: '/\00a0';
+  color: var(--forge-dash);
+}
+html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-headline,
+html[data-theme='forge'] [data-forge] [data-stage='split'] .forge-headline {
+  margin-block-start: 0.5rem;
+}
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] [data-forge] .forge-room,
+  html[data-theme='forge'] [data-forge] [data-pic] .forge-room {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'pic status' 'pic name' 'pic head' 'lead lead' 'ctas ctas';
+  }
+  html[data-theme='forge'] [data-forge] .forge-room:not(:has(.forge-avatar)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'status' 'name' 'head' 'lead' 'ctas';
+  }
+  html[data-theme='forge'] [data-forge] :is([data-stage='stage'], [data-stage='editorial']) .forge-headline {
+    margin-inline-start: 0;
+  }
+}
+/* Every "Show more": a mono link at the end edge, not a pill. */
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn {
+  padding: 0.25rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--forge-mono);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  color: var(--forge-soft);
+  white-space: nowrap;
+}
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn::before {
+  content: none;
+}
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn > svg {
+  display: none;
+}
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn::after {
+  content: '»';
+  position: static;
+  inset: auto;
+  display: inline;
+  width: auto;
+  height: auto;
+  margin-inline-start: 0.5em;
+  opacity: 1;
+  transform: none;
+  background: none;
+}
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn:hover {
+  color: var(--foreground);
+  transform: none;
+}
+/* Cards in a row take the row's height. */
+html[data-theme='forge'] [data-forge] [data-fg] .forge-rows {
+  align-items: stretch;
+}
+html[data-theme='forge'] .forge-work {
+  align-items: stretch;
+}
+/* Arabic and Urdu: an English list's square bullets stay inside the column. */
+html[data-theme='forge'][dir='rtl'] .forge-highlights {
+  padding-inline-start: 0;
+  list-style-position: inside;
+}
+/* "ALL »" at the right end of the track's line. */
+html[data-theme='forge'] .forge-trackbar {
+  position: relative;
+}
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-trackbar > .forge-all {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    padding-inline-start: 0.75rem;
+    background: var(--background);
+  }
+  html[data-theme='forge'] .forge-all > button {
+    padding: 0;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  html[data-theme='forge'] .forge-trackbar:has(.forge-all) > .forge-track::before {
+    inset-inline-end: 4rem;
   }
 }

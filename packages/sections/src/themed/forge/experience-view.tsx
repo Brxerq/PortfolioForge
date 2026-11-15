@@ -117,30 +117,40 @@ export function ForgeRail({
        * A wide screen: the roles as stops on a track, a radio group that shows one role's row below (forge.css, no
        * script). The rows stay in the page, so a narrow screen, a reader and the print show them all as a list.
        */}
-      {stops.length > 1 ? (
-        <div className="forge-track" role="radiogroup" aria-labelledby={`${id}-title`}>
-          {stops.map(({ item, logo }, n) => {
-            const first = item.positions[0];
-            const last = item.positions[item.positions.length - 1];
-            return (
-              <label key={item.id} className="forge-stop" data-current={item.current || undefined}>
-                <input type="radio" name={`${id}-stop`} defaultChecked={n === 0} className="sr-only" />
-                <span className="forge-knob" aria-hidden />
-                {/* A company without a logo gets its first letter on the tile, so every stop has one. */}
-                <span className="forge-logo" data-letter={logo ? undefined : ''}>
-                  {logo ?? <span aria-hidden>{[...item.company][0]}</span>}
-                </span>
-                <span className="forge-stop-name">
-                  <bdi>{item.company}</bdi>
-                </span>
-                <span className="forge-label">
-                  <bdi>{last?.start}</bdi> – <bdi>{first?.end ?? t.present}</bdi>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      ) : null}
+      <div className="forge-trackbar">
+        {stops.length > 1 ? (
+          <div className="forge-track" role="radiogroup" aria-labelledby={`${id}-title`}>
+            {stops.map(({ item, logo }, n) => {
+              const first = item.positions[0];
+              const last = item.positions[item.positions.length - 1];
+              return (
+                <label key={item.id} className="forge-stop" data-current={item.current || undefined}>
+                  <input type="radio" name={`${id}-stop`} defaultChecked={n === 0} className="sr-only" />
+                  <span className="forge-knob" aria-hidden />
+                  {/* A company without a logo gets its first letter on the tile, so every stop has one. */}
+                  <span className="forge-logo" data-letter={logo ? undefined : ''}>
+                    {logo ?? <span aria-hidden>{[...item.company][0]}</span>}
+                  </span>
+                  <span className="forge-stop-name">
+                    <bdi>{item.company}</bdi>
+                  </span>
+                  <span className="forge-label">
+                    <bdi>{last?.start}</bdi> – <bdi>{first?.end ?? t.present}</bdi>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        ) : null}
+        {/* At the track line's end: a quiet link that shows every role as the list (forge.css hides "Show more" then). */}
+        {stops.length > 1 && main.length > 1 ? (
+          <p className="forge-all">
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? words.viewFewer : words.viewAll} <span aria-hidden>»</span>
+            </button>
+          </p>
+        ) : null}
+      </div>
       <div
         className="forge-rail"
         data-open={open ? '' : undefined}
@@ -149,14 +159,6 @@ export function ForgeRail({
         {rail(main, MAX)}
       </div>
       {main.length > MAX ? <ShowMore className="forge-showmore" open={open} onToggle={() => setOpen(!open)} /> : null}
-      {/* With the track: a quiet link that shows every role as the list (forge.css hides "Show more" then). */}
-      {stops.length > 1 && main.length > 1 ? (
-        <p className="forge-all">
-          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? words.viewFewer : words.viewAll} <span aria-hidden>»</span>
-          </button>
-        </p>
-      ) : null}
       {side.length ? (
         <>
           <h3 className="forge-label forge-sub">{t.partTime}</h3>

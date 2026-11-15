@@ -58,7 +58,11 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
   const pixel = latin(profile.name);
   const [first, second] = content.ctas;
   // The socials ride in the buttons' row; forge.css hides the socials section then, so the chips show once.
-  const socials = ctx.sections.some((x) => x.kind === 'socials') ? profile.socials : [];
+  // A button that already mails makes the email chip a second copy of it.
+  const mails = content.ctas.some((c) => c.href.startsWith('mailto:'));
+  const socials = (ctx.sections.some((x) => x.kind === 'socials') ? profile.socials : []).filter(
+    (item) => !(mails && item.kind === 'email')
+  );
 
   return (
     <div className="forge-scene forge-hero" data-slot="panel" data-stage={layout} data-pic={avatar ? '' : undefined}>

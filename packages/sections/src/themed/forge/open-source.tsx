@@ -20,19 +20,14 @@ export default function ForgeOpenSource({ content, ctx }: VariantProps<OpenSourc
             <p className="forge-label forge-when">
               <bdi>{repoPath(r.href)}</bdi>
             </p>
-            <h3 className="forge-title">
-              <a href={r.href} target="_blank" rel="noopener noreferrer">
-                <bdi>{r.name}</bdi>
-                <span className="sr-only">{t.newTab}</span>
-              </a>
-            </h3>
-            {r.description ? (
-              <p className="forge-body" dir="auto">
-                {r.description}
-              </p>
-            ) : null}
-            <div className="fg-meta-row">
-              <Tag>{r.language}</Tag>
+            {/* The name with its site link at the line's end, as on the project cards. */}
+            <div className="forge-proj-head">
+              <h3 className="forge-title">
+                <a href={r.href} target="_blank" rel="noopener noreferrer">
+                  <bdi>{r.name}</bdi>
+                  <span className="sr-only">{t.newTab}</span>
+                </a>
+              </h3>
               {r.page ? (
                 <a
                   className="forge-ghost"
@@ -44,6 +39,14 @@ export default function ForgeOpenSource({ content, ctx }: VariantProps<OpenSourc
                   {t.openSite} <ArrowUpRightIcon aria-hidden className="inline size-4 rtl:-scale-x-100" />
                 </a>
               ) : null}
+            </div>
+            {r.description ? (
+              <p className="forge-body" dir="auto">
+                {r.description}
+              </p>
+            ) : null}
+            <div className="fg-meta-row">
+              <Tag>{r.language}</Tag>
             </div>
           </li>
         ))}

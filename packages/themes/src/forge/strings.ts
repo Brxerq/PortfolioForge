@@ -19,7 +19,7 @@ const en = {
   /** The button in the contact door that opens the form. */
   writeMessage: 'Write a message',
   /** Under the experience track: shows every role as a list, and back. */
-  viewAll: 'View all',
+  viewAll: 'All',
   viewFewer: 'Fewer'
 };
 
@@ -35,7 +35,7 @@ export const words: ThemeWords<Words> = {
     showProject: 'پروجیکٹ {n} از {count} دکھائیں',
     projectStrip: 'پروجیکٹ: دائیں اور بائیں تیر والی کلیدیں استعمال کریں',
     writeMessage: 'پیغام لکھیں',
-    viewAll: 'سب دیکھیں',
+    viewAll: 'سب',
     viewFewer: 'کم دکھائیں'
   },
   ar: {
@@ -46,7 +46,7 @@ export const words: ThemeWords<Words> = {
     showProject: 'عرض المشروع {n} من {count}',
     projectStrip: 'المشاريع: استخدم مفتاحي السهم الأيمن والأيسر',
     writeMessage: 'اكتب رسالة',
-    viewAll: 'عرض الكل',
+    viewAll: 'الكل',
     viewFewer: 'عرض أقل'
   },
   es: {
@@ -57,7 +57,7 @@ export const words: ThemeWords<Words> = {
     showProject: 'Ver el proyecto {n} de {count}',
     projectStrip: 'Proyectos: usa las flechas izquierda y derecha',
     writeMessage: 'Escribir un mensaje',
-    viewAll: 'Ver todo',
+    viewAll: 'Todo',
     viewFewer: 'Ver menos'
   },
   fr: {
@@ -68,7 +68,7 @@ export const words: ThemeWords<Words> = {
     showProject: 'Voir le projet {n} sur {count}',
     projectStrip: 'Projets : utilisez les flèches gauche et droite',
     writeMessage: 'Écrire un message',
-    viewAll: 'Tout voir',
+    viewAll: 'Tout',
     viewFewer: 'Voir moins'
   },
   de: {
@@ -79,7 +79,7 @@ export const words: ThemeWords<Words> = {
     showProject: 'Projekt {n} von {count} zeigen',
     projectStrip: 'Projekte: mit den Pfeiltasten links und rechts blättern',
     writeMessage: 'Nachricht schreiben',
-    viewAll: 'Alle ansehen',
+    viewAll: 'Alle',
     viewFewer: 'Weniger'
   },
   'zh-Hans': {
@@ -90,7 +90,7 @@ export const words: ThemeWords<Words> = {
     showProject: '显示第 {n} 个项目，共 {count} 个',
     projectStrip: '项目：使用左右方向键',
     writeMessage: '写留言',
-    viewAll: '查看全部',
+    viewAll: '全部',
     viewFewer: '收起'
   },
   'zh-Hant': {
@@ -101,7 +101,7 @@ export const words: ThemeWords<Words> = {
     showProject: '顯示第 {n} 個專案，共 {count} 個',
     projectStrip: '專案：使用左右方向鍵',
     writeMessage: '寫留言',
-    viewAll: '查看全部',
+    viewAll: '全部',
     viewFewer: '收起'
   }
 };
