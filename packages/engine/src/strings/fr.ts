@@ -226,19 +226,18 @@ export const fr: Strings = {
         typed: 'Tapé : {command}.'
       },
       stack: {
-        label: 'Rangeur de colonnes',
+        label: 'Rangeur de commandes',
         tab: 'Rangeur',
-        help: 'Les pièces arrivent par la droite. Déplacez une pièce avec Haut et Bas, tournez-la avec Espace et poussez-la en place avec Gauche. Sur un téléphone, utilisez les boutons. Une colonne pleine disparaît ; la manche se termine quand une nouvelle pièce n’a plus de place.',
-        keys: ['Bouger', 'Tourner', 'Pousser'],
-        touch: 'Touchez ▲ ▼ pour bouger, Tourner ou Pousser',
+        help: 'Les mots du terminal arrivent par la droite le long des lignes. Déplacez un mot avec Haut et Bas et poussez-le en place avec Gauche ou Espace. Sur un téléphone, utilisez les boutons. Quand les mots d’une ligne forment une commande entière, comme git puis push, la ligne s’exécute et disparaît. Une ligne qui ne peut plus en former une reste. La manche se termine quand un nouveau mot n’a de place sur aucune ligne.',
+        keys: ['Bouger', 'Pousser'],
+        touch: 'Touchez ▲ ▼ pour bouger, ou Pousser',
         venue: '$ pack / Solo',
-        rules: 'Les colonnes pleines disparaissent',
+        rules: 'Une commande entière efface sa ligne',
         up: 'Monter',
         down: 'Descendre',
-        turn: 'Tourner',
         push: 'Pousser',
-        cleared: 'Colonne effacée. {n} en tout.',
-        over: '{n} colonnes effacées'
+        cleared: '{command} exécutée. {n} en tout.',
+        over: '{n} commandes exécutées'
       },
       fold: {
         label: 'Pliage de papier',

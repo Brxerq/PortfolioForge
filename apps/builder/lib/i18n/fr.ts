@@ -245,7 +245,7 @@ export const fr: Messages = {
     blocks: 'Blocs d’affiche',
     fold: 'Pliage de papier',
     runner: 'Coureur de glyphes',
-    stack: 'Rangeur de colonnes',
+    stack: 'Rangeur de commandes',
     data: 'Données',
     date: 'Date',
     decor: 'Décor',

@@ -72,7 +72,8 @@ export const start = (): Run => ({
   next: RUN.first,
   cmd: 0,
   typed: 0,
-  letter: null,
+  // The first letter waits on the run line before the first obstacle, so the pickup shows from the start.
+  letter: { x: 300, y: LETTER.low, ch: COMMANDS[0][0]! },
   log: [],
   over: false
 });

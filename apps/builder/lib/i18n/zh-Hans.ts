@@ -243,7 +243,7 @@ export const zhHans: Messages = {
     blocks: '海报积木',
     fold: '折纸',
     runner: '字符跑酷',
-    stack: '列装箱',
+    stack: '命令装箱',
     data: '数据',
     date: '日期',
     decor: '装饰',

@@ -4,57 +4,73 @@ import { fill } from '../../../fill';
 import { font, H, SCALE, useCanvasGame, W, type Ink, type View } from '../canvas';
 import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
-import { cells, move, PACK, start, step, type Move, type Pack } from './rules';
+import { COMMANDS, dead, end, move, PACK, start, step, text, type Move, type Pack } from './rules';
 
 const KEYS: Record<string, Move> = {
   ArrowUp: 'up',
   KeyW: 'up',
   ArrowDown: 'down',
   KeyS: 'down',
-  Space: 'turn',
   ArrowLeft: 'push',
-  KeyA: 'push'
+  KeyA: 'push',
+  Space: 'push'
 };
 
-/** Where the grid sits: under the scoreboard, as big as the field allows. */
+/** Where the lines sit: under the scoreboard, filling the field; a cell is as wide as a character of the type. */
 function layout({ w, h, top }: View) {
-  const cell = Math.min((w - 32) / PACK.cols, (h - top - 10) / PACK.rows);
-  const x = (w - PACK.cols * cell) / 2 + 6;
-  return { cell, x, y: h - 6 - PACK.rows * cell };
+  const row = (h - top - 8) / PACK.rows;
+  // Cells stay close to the width of a character, so a word reads as one word and not spaced letters.
+  const cell = Math.min((w - 40) / PACK.cols, row * 0.75);
+  const size = Math.min(cell / 0.62, row * 0.85);
+  const x = (w - PACK.cols * cell) / 2 + 10;
+  return { cell, row, size, x, y: h - 4 - PACK.rows * row };
 }
 
 function paint(ctx: CanvasRenderingContext2D, ink: Ink, p: Pack, view: View) {
-  const { cell, x: x0, y: y0 } = layout(view);
+  const { cell, row, size, x: x0, y: y0 } = layout(view);
   ctx.fillStyle = ink.bg;
   ctx.fillRect(0, 0, view.w, view.h);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  // The wall the words pack against, as a terminal draws a box edge.
-  font(ctx, ink.mono, cell * 0.8);
-  ctx.fillStyle = ink.muted;
-  for (let r = 0; r < PACK.rows; r++) ctx.fillText('|', x0 - cell * 0.6, y0 + (r + 0.5) * cell);
-  const at = (c: number, r: number) => [x0 + (c + 0.5) * cell, y0 + (r + 0.5) * cell] as const;
-  for (let c = 0; c < PACK.cols; c++)
-    for (let r = 0; r < PACK.rows; r++) {
-      const ch = p.grid[c]![r];
-      ctx.fillStyle = ch ? ink.fg : ink.border;
-      font(ctx, ink.mono, cell * (ch ? 0.8 : 0.6), ch ? 700 : 400);
-      ctx.fillText(ch || '.', ...at(c, r));
+  const at = (c: number, r: number) => [x0 + (c + 0.5) * cell, y0 + (r + 0.5) * row] as const;
+  for (let r = 0; r < PACK.rows; r++) {
+    const line = p.lines[r]!;
+    const words = text(line);
+    // A line that can still make a command shows the rest of one, dim, as a shell suggests it.
+    const hint = line.length === 1 && !dead(line) ? COMMANDS.find((c) => c.startsWith(words + ' ')) : undefined;
+    // The prompt at the start of each line is the wall the words pack against.
+    font(ctx, ink.mono, size, 700);
+    ctx.fillStyle = ink.muted;
+    ctx.fillText('$', x0 - cell, at(0, r)[1]);
+    for (let c = 0; c < PACK.cols; c++) {
+      const ch = c < words.length ? words[c] : c >= end(line) ? hint?.[c] : ' ';
+      if (c < words.length) {
+        ctx.fillStyle = dead(line) ? ink.muted : ink.fg;
+        font(ctx, ink.mono, size, 700);
+      } else {
+        ctx.fillStyle = ink.border;
+        font(ctx, ink.mono, ch ? size : size * 0.7);
+      }
+      if (ch !== ' ') ctx.fillText(ch ?? '.', ...at(c, r));
     }
+  }
   // The sliding word, in reverse video like a terminal's selection.
-  if (!p.over)
-    for (const { col, row, ch } of cells(p.piece)) {
-      ctx.fillStyle = ink.accent;
-      ctx.fillRect(x0 + col * cell + 0.5, y0 + row * cell + 0.5, cell - 1, cell - 1);
-      ctx.fillStyle = ink.accentFg;
-      font(ctx, ink.mono, cell * 0.8, 700);
-      ctx.fillText(ch, ...at(col, row));
-    }
+  if (!p.over) {
+    const { word, col, row: r } = p.piece;
+    ctx.fillStyle = ink.accent;
+    ctx.fillRect(x0 + col * cell, y0 + r * row + row * 0.08, word.length * cell, row * 0.84);
+    ctx.fillStyle = ink.accentFg;
+    font(ctx, ink.mono, size, 700);
+    [...word].forEach((ch, i) => ctx.fillText(ch, ...at(col + i, r)));
+  }
   ctx.textAlign = 'start';
   ctx.textBaseline = 'alphabetic';
 }
 
-/** A sideways word packer on a terminal grid. The score is the number of columns cleared. */
+/**
+ * A command packer on a terminal: shell words slide in along the lines, and a line clears when its words make a
+ * whole command. The score is the number of commands run.
+ */
 export default function Stack({ running, onScore, onOver, label, helpId, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const p = useRef(start());
@@ -70,7 +86,7 @@ export default function Stack({ running, onScore, onOver, label, helpId, t }: Ga
     if (pack.cleared !== cleared.current) {
       cleared.current = pack.cleared;
       latest.current.onScore(pack.cleared);
-      setSaid(fill(latest.current.t.games.stack.cleared, { n: pack.cleared }));
+      setSaid(fill(latest.current.t.games.stack.cleared, { command: pack.ran, n: pack.cleared }));
     }
     if (pack.over && !ended.current) {
       ended.current = true;
@@ -103,13 +119,14 @@ export default function Stack({ running, onScore, onOver, label, helpId, t }: Ga
     if (!m || e.ctrlKey || e.metaKey || e.altKey) return;
     // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
-    if (down) act(m);
+    if (down && !(m === 'push' && e.repeat)) act(m);
   };
   useGameKeys(canvas, key, () => {});
   const s = t.games.stack;
 
   return (
     <div className="pf-game-play" data-pad-below="">
+      {/* Lines read left to right in every language: they are lines of a terminal, not text to mirror. */}
       <canvas
         ref={canvas}
         className="pf-game-canvas"
@@ -136,9 +153,6 @@ export default function Stack({ running, onScore, onOver, label, helpId, t }: Ga
           </button>
         </span>
         <span>
-          <button type="button" className="pf-button" disabled={!running} onClick={() => act('turn')}>
-            {s.turn}
-          </button>
           <button type="button" className="pf-button" disabled={!running} onClick={() => act('push')}>
             {s.push}
           </button>

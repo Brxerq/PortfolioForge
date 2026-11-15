@@ -245,7 +245,7 @@ export const ur: Messages = {
     blocks: 'پوسٹر بلاکس',
     fold: 'کاغذ کی تہہ',
     runner: 'گلف رنر',
-    stack: 'کالم پیکر',
+    stack: 'کمانڈ پیکر',
     data: 'ڈیٹا',
     date: 'تاریخ',
     decor: 'سجاوٹ',

@@ -243,7 +243,7 @@ export const zhHant: Messages = {
     blocks: '海報積木',
     fold: '摺紙',
     runner: '字元跑酷',
-    stack: '直欄裝箱',
+    stack: '指令裝箱',
     data: '資料',
     date: '日期',
     decor: '裝飾',

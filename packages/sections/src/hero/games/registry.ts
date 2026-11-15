@@ -128,7 +128,10 @@ export const GAMES: Record<GameId, GameEntry> = {
   stack: {
     phone: '4 / 3',
     theme: 'terminal',
-    keys: [['↑', '↓'], ['Space'], ['←']],
+    keys: [
+      ['↑', '↓'],
+      ['←', 'Space']
+    ],
     realtime: true,
     score: 'Score',
     load: () => import('./stack/game')
@@ -143,8 +146,8 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./fold/game')
   },
   blocks: {
-    // Two posters side by side fill a flatter field.
-    phone: '16 / 9',
+    // On a phone the two posters stack, target over your own.
+    phone: '4 / 3',
     theme: 'studio',
     keys: [['A', 'D'], ['Space']],
     realtime: true,

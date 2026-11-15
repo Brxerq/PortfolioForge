@@ -226,19 +226,18 @@ export const GAME_EN = {
       typed: '{command} typed.'
     },
     stack: {
-      label: 'Column packer',
+      label: 'Command packer',
       tab: 'Packer',
-      help: 'Pieces slide in from the right. Move a piece with Up and Down, turn it with Space and push it home with Left. On a phone, use the buttons. A full column clears; the round ends when a new piece has no room.',
-      keys: ['Move', 'Turn', 'Push'],
-      touch: 'Tap ▲ ▼ to move, Turn or Push',
+      help: 'Shell words slide in from the right along the lines. Move a word with Up and Down and push it home with Left or Space. On a phone, use the buttons. When the words on a line make a whole command, such as git then push, the line runs and clears. A line that cannot make one any more stays. The round ends when a new word has room on no line.',
+      keys: ['Move', 'Push'],
+      touch: 'Tap ▲ ▼ to move, or Push',
       venue: '$ pack / Solo',
-      rules: 'Full columns clear',
+      rules: 'A whole command clears its line',
       up: 'Move up',
       down: 'Move down',
-      turn: 'Turn',
       push: 'Push',
-      cleared: 'Column cleared. {n} in all.',
-      over: '{n} columns cleared'
+      cleared: '{command} ran. {n} in all.',
+      over: '{n} commands run'
     },
     fold: {
       label: 'Paper fold',

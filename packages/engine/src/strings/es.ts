@@ -226,19 +226,18 @@ export const es: Strings = {
         typed: 'Escrito: {command}.'
       },
       stack: {
-        label: 'Empaquetador de columnas',
+        label: 'Empaquetador de comandos',
         tab: 'Empaquetador',
-        help: 'Las piezas entran por la derecha. Mueve una pieza con Arriba y Abajo, gírala con Espacio y empújala a su sitio con Izquierda. En el móvil, usa los botones. Una columna llena se borra; la ronda acaba cuando una pieza nueva no cabe.',
-        keys: ['Mover', 'Girar', 'Empujar'],
-        touch: 'Toca ▲ ▼ para mover, Girar o Empujar',
+        help: 'Las palabras de la terminal entran por la derecha a lo largo de las líneas. Mueve una palabra con Arriba y Abajo y empújala a su sitio con Izquierda o Espacio. En el móvil, usa los botones. Cuando las palabras de una línea forman un comando completo, como git y luego push, la línea se ejecuta y se borra. Una línea que ya no puede formar uno se queda. La ronda acaba cuando una palabra nueva no cabe en ninguna línea.',
+        keys: ['Mover', 'Empujar'],
+        touch: 'Toca ▲ ▼ para mover, o Empujar',
         venue: '$ pack / Solo',
-        rules: 'Las columnas llenas se borran',
+        rules: 'Un comando completo borra su línea',
         up: 'Mover arriba',
         down: 'Mover abajo',
-        turn: 'Girar',
         push: 'Empujar',
-        cleared: 'Columna borrada. {n} en total.',
-        over: '{n} columnas borradas'
+        cleared: 'Se ejecutó {command}. {n} en total.',
+        over: '{n} comandos ejecutados'
       },
       fold: {
         label: 'Pliegue de papel',

@@ -246,7 +246,7 @@ export const es: Messages = {
     blocks: 'Bloques de cartel',
     fold: 'Pliegue de papel',
     runner: 'Corredor de glifos',
-    stack: 'Empaquetador de columnas',
+    stack: 'Empaquetador de comandos',
     data: 'Datos',
     date: 'Fecha',
     decor: 'Decoración',

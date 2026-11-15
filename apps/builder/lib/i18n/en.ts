@@ -249,7 +249,7 @@ export const en = {
     blocks: 'Poster blocks',
     fold: 'Paper fold',
     runner: 'Glyph runner',
-    stack: 'Column packer',
+    stack: 'Command packer',
     data: 'Data',
     date: 'Date',
     decor: 'Decor',

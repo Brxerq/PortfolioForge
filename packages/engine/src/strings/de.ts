@@ -226,19 +226,18 @@ export const de: Strings = {
         typed: '{command} getippt.'
       },
       stack: {
-        label: 'Spaltenpacker',
+        label: 'Befehlspacker',
         tab: 'Packer',
-        help: 'Teile gleiten von rechts herein. Beweg ein Teil mit Hoch und Runter, dreh es mit der Leertaste und schieb es mit Links an seinen Platz. Auf dem Handy nutzt du die Knöpfe. Eine volle Spalte verschwindet; die Runde endet, wenn ein neues Teil keinen Platz hat.',
-        keys: ['Bewegen', 'Drehen', 'Schieben'],
-        touch: 'Tippe ▲ ▼ zum Bewegen, Drehen oder Schieben',
+        help: 'Shell-Wörter gleiten von rechts die Zeilen entlang. Beweg ein Wort mit Hoch und Runter und schieb es mit Links oder der Leertaste an seinen Platz. Auf dem Handy nutzt du die Knöpfe. Ergeben die Wörter einer Zeile einen ganzen Befehl, etwa git und dann push, läuft die Zeile und verschwindet. Eine Zeile, die keinen Befehl mehr ergeben kann, bleibt. Die Runde endet, wenn ein neues Wort in keiner Zeile Platz hat.',
+        keys: ['Bewegen', 'Schieben'],
+        touch: 'Tippe ▲ ▼ zum Bewegen oder Schieben',
         venue: '$ pack / Solo',
-        rules: 'Volle Spalten verschwinden',
+        rules: 'Ein ganzer Befehl leert seine Zeile',
         up: 'Nach oben',
         down: 'Nach unten',
-        turn: 'Drehen',
         push: 'Schieben',
-        cleared: 'Spalte geleert. {n} insgesamt.',
-        over: '{n} Spalten geleert'
+        cleared: '{command} lief. {n} insgesamt.',
+        over: '{n} Befehle ausgeführt'
       },
       fold: {
         label: 'Papierfalten',

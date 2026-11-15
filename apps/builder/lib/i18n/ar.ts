@@ -243,7 +243,7 @@ export const ar: Messages = {
     blocks: 'كتل الملصق',
     fold: 'طيّ الورق',
     runner: 'عدّاء الرموز',
-    stack: 'مرتّب الأعمدة',
+    stack: 'مرتّب الأوامر',
     data: 'بيانات',
     date: 'التاريخ',
     decor: 'الزخرفة',

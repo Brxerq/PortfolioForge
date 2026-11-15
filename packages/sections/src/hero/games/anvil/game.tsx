@@ -19,10 +19,11 @@ const ANVIL_ROWS = [
   '...xxxxxxxxxxx..'
 ];
 
-function glow(ctx: CanvasRenderingContext2D, colour: string, x: number, y: number, r: number, strength: number) {
+/** The room's glow: it fades to the background colour, not to 'transparent', which is black and greys the edge. */
+function glow(ctx: CanvasRenderingContext2D, ink: Ink, x: number, y: number, r: number, strength: number) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, colour);
-  g.addColorStop(1, 'transparent');
+  g.addColorStop(0, ink.accent);
+  g.addColorStop(1, ink.bg);
   ctx.globalAlpha = strength;
   ctx.fillStyle = g;
   ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -30,13 +31,13 @@ function glow(ctx: CanvasRenderingContext2D, colour: string, x: number, y: numbe
 }
 
 function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }: View) {
-  const px = w < 400 ? 3 : 2.25;
+  const px = w < 400 ? 4.5 : 3.4;
   const bar = { x: 20, w: w - 40, y: h - 9 - ANVIL_ROWS.length * px - 4 };
   const mark = bar.x + bar.w * ANVIL.mark;
   ctx.fillStyle = ink.bg;
   ctx.fillRect(0, 0, w, h);
   // The forge's glow around the anvil: warm on a dark page, softer on a light one.
-  glow(ctx, ink.accent, mark, bar.y, Math.min(w, h) * 0.75, ink.dark ? 0.3 : 0.16);
+  glow(ctx, ink, mark, bar.y, Math.min(w, h) * 0.75, ink.dark ? 0.3 : 0.16);
   // The name plate: forged letters glow in the accent, the lit one is in the text colour and underlined.
   const n = f.letters.length;
   const size = Math.min(30, (w - 40) / n, (bar.y - top) * 0.55);
@@ -48,18 +49,32 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
   f.letters.forEach((letter, i) => {
     const slot = rtl ? n - 1 - i : i;
     const x = w / 2 + (slot - (n - 1) / 2) * size;
-    if (i < f.done) glow(ctx, ink.accent, x, row - size * 0.3, size * 0.8, 0.45);
     ctx.fillStyle = i < f.done ? ink.accent : i === f.done ? ink.fg : ink.muted;
+    // A forged letter glows like hot metal.
+    ctx.shadowColor = ink.accent;
+    ctx.shadowBlur = i < f.done ? size * 0.6 : 0;
     ctx.fillText(letter, x, row);
+    if (i < f.done) ctx.fillText(letter, x, row);
+    ctx.shadowBlur = 0;
     if (i === f.done && !f.over) ctx.fillRect(x - size * 0.3, row + 4, size * 0.6, 2);
   });
-  // Lives, left over the bar.
-  font(ctx, ink.mono, 13);
+  // Lives, left over the bar: a diamond 12 across each, filled while it is left, an outline once lost.
   ctx.textAlign = 'start';
-  ctx.fillStyle = ink.accent;
-  ctx.fillText('♦'.repeat(f.lives), bar.x, bar.y - 8);
-  ctx.fillStyle = ink.muted;
-  ctx.fillText('◇'.repeat(ANVIL.lives - f.lives), bar.x + ctx.measureText('♦'.repeat(f.lives)).width, bar.y - 8);
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < ANVIL.lives; i++) {
+    const cx = bar.x + 6 + i * 16;
+    const cy = bar.y - 12;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 6);
+    ctx.lineTo(cx + 6, cy);
+    ctx.lineTo(cx, cy + 6);
+    ctx.lineTo(cx - 6, cy);
+    ctx.closePath();
+    ctx.fillStyle = ink.accent;
+    ctx.strokeStyle = ink.muted;
+    if (i < f.lives) ctx.fill();
+    else ctx.stroke();
+  }
   // The bar, and the pixel anvil under the mark.
   ctx.fillStyle = ink.border;
   ctx.fillRect(bar.x, bar.y, bar.w, 2);
@@ -82,11 +97,13 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
     trail.addColorStop(1, ink.accent);
     ctx.fillStyle = trail;
     ctx.fillRect(x - 28, bar.y - 1, 28, 4);
-    glow(ctx, ink.accent, x, bar.y + 1, 12, 0.6);
     ctx.fillStyle = ink.accent;
+    ctx.shadowColor = ink.accent;
+    ctx.shadowBlur = 12;
     ctx.beginPath();
     ctx.arc(x, bar.y + 1, 5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.shadowBlur = 0;
   }
 }
 

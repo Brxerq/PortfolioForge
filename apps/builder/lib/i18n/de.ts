@@ -246,7 +246,7 @@ export const de: Messages = {
     blocks: 'Plakatblöcke',
     fold: 'Papierfalten',
     runner: 'Glyphenläufer',
-    stack: 'Spaltenpacker',
+    stack: 'Befehlspacker',
     data: 'Daten',
     date: 'Datum',
     decor: 'Dekor',

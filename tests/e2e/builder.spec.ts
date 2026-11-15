@@ -725,7 +725,7 @@ const GAME_PLAY = [
   { id: 'volleyball', label: 'Beach volleyball', keys: ['ArrowLeft', 'ArrowUp', ' '] },
   { id: 'cricket', label: 'Pixel cricket', keys: ['KeyA', ' ', 'ArrowRight'] },
   { id: 'runner', label: 'Glyph runner', keys: ['ArrowUp', ' ', 'ArrowDown'] },
-  { id: 'stack', label: 'Column packer', keys: ['ArrowUp', ' ', 'ArrowDown'] },
+  { id: 'stack', label: 'Command packer', keys: ['ArrowUp', 'ArrowDown', 'ArrowLeft'] },
   { id: 'fold', label: 'Paper fold', keys: ['ArrowRight', 'Enter'] },
   { id: 'blocks', label: 'Poster blocks', keys: ['KeyA', ' ', 'ArrowRight'] },
   { id: 'anvil', label: 'Name forge', keys: [' ', 'Enter'] }

@@ -17,6 +17,21 @@ const OUTPUT: Record<string, string> = {
   'ssh forge': 'connected'
 };
 
+/** An older session's log, shown dim in the rows the run has not filled. Shell output, the same in every language. */
+const LOG = [
+  '[ ok ] mounted /home',
+  '$ git status',
+  'nothing to commit',
+  '$ ls ~/notes',
+  'ideas.md  todo.md',
+  '$ date',
+  'Mon 09:41',
+  '$ uptime',
+  'up 12 days',
+  '$ echo $SHELL',
+  '/bin/sh'
+];
+
 function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, { w, h, top }: View, name: string) {
   const g = h - 16;
   ctx.fillStyle = ink.bg;
@@ -30,11 +45,16 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, { w, h, top }: V
   const lines = ['$ whoami', login, ...r.log.flatMap((c) => [`$ ${c}`, OUTPUT[c] ?? ''])].filter(Boolean);
   const room = Math.max(1, Math.floor((g - 48 - top) / (size * 1.3)));
   const shown = lines.slice(-(room - 1));
+  // Rows the session has not filled yet show an older log, dim, that scrolls up as the runner goes.
+  const older = Math.floor(r.dist / 120);
+  const filler = Array.from({ length: room - 1 - shown.length }, (_, i) => LOG[(older + i) % LOG.length]!);
   font(ctx, ink.mono, size);
+  ctx.fillStyle = ink.border;
+  filler.forEach((line, i) => ctx.fillText(line, 12, top + size + i * size * 1.3));
   ctx.fillStyle = ink.muted;
-  shown.forEach((line, i) => ctx.fillText(line, 12, top + size + i * size * 1.3));
+  shown.forEach((line, i) => ctx.fillText(line, 12, top + size + (filler.length + i) * size * 1.3));
   const cmd = command(r);
-  const y = top + size + shown.length * size * 1.3;
+  const y = top + size + (room - 1) * size * 1.3;
   ctx.fillStyle = ink.fg;
   ctx.fillText(`$ ${cmd.slice(0, r.typed)}`, 12, y);
   const typed = ctx.measureText(`$ ${cmd.slice(0, r.typed)}`).width;

@@ -54,34 +54,42 @@ describe('themed games: a round lasts more than 3 seconds', () => {
 
   it('stack, with every move pressed', () => {
     const p = stack.start();
-    for (const m of ['up', 'turn', 'down'] as const) stack.move(p, m);
+    for (const m of ['up', 'down'] as const) stack.move(p, m);
     expect(run(3.2, () => stack.step(p, STEP))).toBe(true);
-    // Two words pushed home in one row leave room for the next.
     for (let i = 0; i < 2; i++) stack.move(p, 'push');
     expect(p.over).toBe(false);
   });
 
-  it('stack clears a full column and closes the gap', () => {
+  it('stack clears a line only when its words make a whole command', () => {
     const p = stack.start(() => 0);
-    // Column 0 has five of its six rows; a word laid down it fills the last one.
-    p.grid[0] = ['a', 'b', 'c', 'd', 'e', ''];
-    p.grid[1] = ['x', '', '', '', '', ''];
-    p.piece = { word: 'ls', down: false, col: 9, row: 5 };
+    p.lines[3] = ['git'];
+    p.piece = { word: 'push', col: 16, row: 3 };
     stack.move(p, 'push');
     expect(p.cleared).toBe(1);
-    expect(p.grid[0]).toEqual(['x', '', '', '', '', 's']);
+    expect(p.ran).toBe('git push');
+    expect(p.lines[3]).toEqual([]);
+    // A word that makes no command leaves a dead line, which stays.
+    p.lines[2] = ['git'];
+    p.piece = { word: 'test', col: 16, row: 2 };
+    stack.move(p, 'push');
+    expect(p.cleared).toBe(1);
+    expect(p.lines[2]).toEqual(['git', 'test']);
+    expect(stack.dead(p.lines[2]!)).toBe(true);
+    expect(stack.dead(['npm'])).toBe(false);
   });
 
-  it('stack has only straight words of 2, 3 or 5 characters, and turns one down a column', () => {
-    expect([...new Set(stack.WORDS.map((w) => w.length))].sort()).toEqual([2, 3, 5]);
+  it('stack words stop one space after the words on their line, and the round ends with no room', () => {
     const p = stack.start(() => 0);
-    p.piece = { word: 'cat', down: false, col: 5, row: 1 };
-    stack.move(p, 'turn');
-    expect(stack.cells(p.piece).map((c) => [c.col, c.row])).toEqual([
-      [5, 1],
-      [5, 2],
-      [5, 3]
-    ]);
+    p.lines[3] = ['cd'];
+    expect(stack.end(p.lines[3]!)).toBe(3);
+    expect(stack.fits(p, { word: 'site', col: 2, row: 3 })).toBe(false);
+    expect(stack.fits(p, { word: 'site', col: 3, row: 3 })).toBe(true);
+    const full = ['ssh', 'ssh', 'ssh', 'ssh', 'ssh'];
+    for (let r = 0; r < stack.PACK.rows; r++) p.lines[r] = [...full];
+    p.piece = { word: 'ls', col: 18, row: 0 };
+    expect(stack.fits(p, p.piece)).toBe(false);
+    stack.move(p, 'push');
+    expect(p.over).toBe(true);
   });
 
   it('fold needs 2 or more folds per sheet, and folds as paper does', () => {

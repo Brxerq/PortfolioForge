@@ -31,13 +31,20 @@ function slab(ctx: CanvasRenderingContext2D, ink: Ink, colour: number, x: number
 }
 
 /**
- * The target poster at the left and your own at the right, the same size, side by side and as tall as the field
- * allows under the scoreboard: three rows and, over your own, the row the slab hangs in.
+ * The target poster and your own, the same size and as big as the field allows under the scoreboard, with the row
+ * the slab hangs in over your own. Side by side on a wide field (target at the left); on a phone, where the field is
+ * taller, the target sits over your own.
  */
 function layout({ w, h, top }: View) {
+  const bottom = h - 6;
+  if (w < W) {
+    const cell = Math.min((h - top - 6) / (BLOCKS.rows * 2 + 1.5), (w - 24) / BLOCKS.cols);
+    const x = (w - cell * BLOCKS.cols) / 2;
+    return { cell, bottom, target: { x, bottom: bottom - (BLOCKS.rows + 1.5) * cell }, own: x };
+  }
   const cell = Math.min((h - top - 6) / (BLOCKS.rows + 1), (w - 24) / (BLOCKS.cols * 2 + 1));
   const x = (w - cell * (BLOCKS.cols * 2 + 1)) / 2;
-  return { cell, bottom: h - 6, target: x, own: x + cell * (BLOCKS.cols + 1) };
+  return { cell, bottom, target: { x, bottom }, own: x + cell * (BLOCKS.cols + 1) };
 }
 
 function poster(
@@ -53,9 +60,23 @@ function poster(
   const height = BLOCKS.rows * cell;
   ctx.fillStyle = ink.surface;
   ctx.fillRect(x, bottom - height, width, height);
-  ctx.strokeStyle = ink.border;
+  // The same frame on both posters; on a dark page the border colour is too faint to see.
+  ctx.strokeStyle = ink.dark ? ink.muted : ink.border;
   ctx.lineWidth = 1;
   ctx.strokeRect(x - 1.5, bottom - height - 1.5, width + 3, height + 3);
+  // A faint grid of the slab places, so the empty poster shows where each slab goes.
+  ctx.strokeStyle = ink.border;
+  ctx.lineWidth = 0.5;
+  ctx.beginPath();
+  for (let c = 1; c < BLOCKS.cols; c++) {
+    ctx.moveTo(x + c * cell, bottom - height);
+    ctx.lineTo(x + c * cell, bottom);
+  }
+  for (let r = 1; r < BLOCKS.rows; r++) {
+    ctx.moveTo(x, bottom - r * cell);
+    ctx.lineTo(x + width, bottom - r * cell);
+  }
+  ctx.stroke();
   for (let c = 0; c < BLOCKS.cols; c++)
     for (let r = 0; r < (full ? BLOCKS.rows : b.filled[c]!); r++)
       slab(ctx, ink, b.target[c]![r]!, x + c * cell, bottom - (r + 1) * cell, cell);
@@ -65,7 +86,7 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, b: Blocks, view: View) {
   const { cell, bottom, target, own } = layout(view);
   ctx.fillStyle = ink.bg;
   ctx.fillRect(0, 0, view.w, view.h);
-  poster(ctx, ink, b, target, cell, bottom, true);
+  poster(ctx, ink, b, target.x, cell, target.bottom, true);
   poster(ctx, ink, b, own, cell, bottom, false);
   const rows = BLOCKS.rows;
   // The hanging slab over its column, or on its way down.
