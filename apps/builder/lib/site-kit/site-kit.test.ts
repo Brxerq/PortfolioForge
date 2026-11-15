@@ -134,6 +134,28 @@ describe('templates', () => {
     expect(wrap('one two three four', 9, 1)).toEqual(['one two…']);
     expect(wrap('one two', 20, 2)).toEqual(['one two']);
   });
+
+  it.each(['editorial', 'terminal', 'orbit'] as const)(
+    '%s keeps profile text safe and its photo inside the image',
+    (t) => {
+      const config = {
+        ...demoConfig,
+        profile: { ...demoConfig.profile, name: 'Hassaan <&>', headline: 'Design <&> code' },
+        site: { ...demoConfig.site, url: 'https://example.com/portfolio' }
+      };
+      const plain = shareSvg(t, config, C, false);
+      expect(plain.photo).toBeUndefined();
+      expect(plain.svg).toContain('Hassaan &lt;&amp;&gt;');
+      expect(plain.svg).toContain('Design &lt;&amp;&gt; code');
+      expect(plain.svg).toContain('example.com');
+      const { photo } = shareSvg(t, config, C, true);
+      expect(photo).toBeDefined();
+      expect(photo!.cx - photo!.r).toBeGreaterThanOrEqual(0);
+      expect(photo!.cy - photo!.r).toBeGreaterThanOrEqual(0);
+      expect(photo!.cx + photo!.r).toBeLessThanOrEqual(SHARE.width);
+      expect(photo!.cy + photo!.r).toBeLessThanOrEqual(SHARE.height);
+    }
+  );
 });
 
 describe('warnings', () => {

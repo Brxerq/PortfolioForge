@@ -713,8 +713,23 @@ export const zhHans: Messages = {
     removed: '已从设计中移除：{list}。',
     accept: '接受',
     reject: '拒绝',
-    shapes: { circle: '圆形', rounded: '圆角方形', square: '方形', hexagon: '六边形' } as Record<string, string>,
-    templates: { band: '横条', centered: '居中', split: '分栏' } as Record<string, string>,
+    shapes: {
+      circle: '圆形',
+      rounded: '圆角方形',
+      square: '方形',
+      hexagon: '六边形',
+      diamond: '菱形',
+      shield: '盾牌',
+      ticket: '票券'
+    } as Record<string, string>,
+    templates: {
+      band: '横条',
+      centered: '居中',
+      split: '分栏',
+      editorial: '杂志',
+      terminal: '终端',
+      orbit: '轨道'
+    } as Record<string, string>,
     noTitle: '添加标题：搜索结果和链接卡片大约显示其中 {shown} 个字符。',
     longTitle: '标题有 {n} 个字符。搜索结果大约显示 {shown} 个；最多允许 {max} 个。',
     noDescription: '添加描述：搜索结果和链接卡片大约显示其中 {shown} 个字符。',

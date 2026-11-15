@@ -1,6 +1,3 @@
-/** Length of a round, in seconds. The registry and the {marks} in the game's text read it: keep the name and the keys. */
-export const SNAKE = { time: 75 } as const;
-
 /** How the snake moves. */
 export const FEEL = {
   /** Length at the start (posed in an S), and bugs on the field at once. */

@@ -1,5 +1,6 @@
 import { font, type Ink, type View } from '../canvas';
 import { drawParticles, groundShadow, type Particle } from '../pixels';
+import { PLANE } from './config';
 import { ceil, floor, FOLD, planeX, type Flight, type Thing } from './rules';
 
 /** Effects that are not rules: particles, pop-ups, the flight trail, speed lines, the shake and flash. */
@@ -103,76 +104,6 @@ function page(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, { w, h }: View
   ctx.globalAlpha = 1;
 }
 
-/** An ink blot: a round, slightly soft drop with drips running down and a few specks. */
-function blot(ctx: CanvasRenderingContext2D, ink: Ink, t: Thing, frame: number) {
-  ctx.fillStyle = ink.fg;
-  ctx.beginPath();
-  for (let i = 0; i <= 32; i++) {
-    const a = (i / 32) * Math.PI * 2;
-    const r = t.r * (0.95 + 0.05 * Math.sin(a * 3 + t.seed * 20 + frame * 0.5));
-    const x = t.x + Math.cos(a) * r;
-    const y = t.y + Math.sin(a) * r;
-    if (i) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
-  }
-  ctx.fill();
-  // Drips: ink running down from the lower edge, each ending in a round drop.
-  for (let i = 0; i < 3; i++) {
-    const x = t.x + (i - 1) * t.r * 0.5 + (hash(i, t.seed) - 0.5) * t.r * 0.2;
-    const len = t.r * (0.35 + hash(t.seed, i + 3) * 0.55) + (frame && i === 1 ? t.r * 0.08 : 0);
-    const wd = t.r * (0.16 - i * 0.02 + (i === 1 ? 0.04 : 0));
-    const y0 = t.y + Math.sqrt(Math.max(0, t.r * t.r - (x - t.x) ** 2)) * 0.9;
-    ctx.fillRect(x - wd / 2, y0 - t.r * 0.1, wd, len);
-    ctx.beginPath();
-    ctx.arc(x, y0 + len, wd * 0.85, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  for (let i = 0; i < 3; i++) {
-    const a = -Math.PI * (0.2 + i * 0.3) + t.seed;
-    const d = t.r * (1.3 + hash(i, t.seed * 100) * 0.3);
-    ctx.beginPath();
-    ctx.arc(t.x + Math.cos(a) * d, t.y + Math.sin(a) * d, t.r * (0.07 + hash(t.seed, i) * 0.07), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // A shine of paper showing through.
-  ctx.fillStyle = ink.bg;
-  ctx.globalAlpha = 0.5;
-  ctx.beginPath();
-  ctx.ellipse(t.x - t.r * 0.35, t.y - t.r * 0.35, t.r * 0.18, t.r * 0.1, -0.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-}
-
-/** A rubber stamp: a tilted double-edged square in the page's ink, with a star. Only clips are accent. */
-function stamp(ctx: CanvasRenderingContext2D, ink: Ink, t: Thing, frame: number) {
-  ctx.save();
-  ctx.translate(t.x, t.y);
-  ctx.rotate((t.seed - 0.5) * 0.8 + (frame ? 0.05 : -0.05));
-  const s = t.r;
-  ctx.fillStyle = ink.bg;
-  ctx.globalAlpha = 0.85;
-  ctx.fillRect(-s, -s, 2 * s, 2 * s);
-  ctx.globalAlpha = 0.9;
-  ctx.strokeStyle = ink.fg;
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(-s, -s, 2 * s, 2 * s);
-  ctx.lineWidth = 0.7;
-  ctx.strokeRect(-s * 0.78, -s * 0.78, s * 1.56, s * 1.56);
-  ctx.fillStyle = ink.fg;
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const r = i % 2 ? s * 0.22 : s * 0.52;
-    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  ctx.closePath();
-  ctx.fill();
-  // A worn edge: a few gaps of paper in the ink.
-  ctx.fillStyle = ink.bg;
-  for (let i = 0; i < 3; i++) ctx.fillRect(-s + hash(i, t.seed) * 2 * s, -s - 1, 1.5, 2.4);
-  ctx.restore();
-}
-
 /** A headline block cut from another page: heavy bars, body lines and a hatched shadow. */
 function head(ctx: CanvasRenderingContext2D, ink: Ink, t: Thing, k: number) {
   ctx.fillStyle = ink.fg;
@@ -240,8 +171,8 @@ const mix = (a: Quad, b: Quad, t: number): Quad =>
   a.map(([x, y], i) => [x + (b[i]![0] - x) * t, y + (b[i]![1] - y) * t]);
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/** The plane's size: drawn 12 shape units tall, so 2 makes it 24 canvas units tall at k = 1. */
-export const PLANE_SIZE = 2;
+/** The same scale drives the drawing, collision radius and boundary clearance. */
+export const PLANE_SIZE = PLANE.size;
 
 /** The plane at (x, y), `s` canvas units a shape unit, `fold` from 0 (a flat sheet) to 1 (folded), tilted by `tilt`. */
 export function plane(
@@ -386,9 +317,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
   for (const t of f.things) {
     if (f.over && t.kind !== 'head' && Math.abs(t.x - w / 2) < mid + t.r / 2) continue;
     if (t.kind !== 'head') groundShadow(ctx, t.x + 2 * k, t.y + t.r + 2 * k, t.r * 1.6, ink.fg, 0.12);
-    if (t.kind === 'blot') blot(ctx, ink, t, frame);
-    else if (t.kind === 'stamp') stamp(ctx, ink, t, frame);
-    else if (t.kind === 'head') head(ctx, ink, t, k);
+    if (t.kind === 'head') head(ctx, ink, t, k);
     else clip(ctx, ink, t, frame);
   }
   // A hazard just hit grows a little and fades, so the hit reads, then it is gone.
@@ -401,9 +330,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
     ctx.translate(cx, cy);
     ctx.scale(1 + (1 - p) * 0.4, 1 + (1 - p) * 0.4);
     ctx.translate(-cx, -cy);
-    if (t.kind === 'blot') blot(ctx, ink, t, frame);
-    else if (t.kind === 'stamp') stamp(ctx, ink, t, frame);
-    else head(ctx, ink, t, k);
+    head(ctx, ink, t, k);
     ctx.restore();
   }
 

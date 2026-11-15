@@ -713,8 +713,16 @@ export const zhHant: Messages = {
     removed: '已從設計中移除：{list}。',
     accept: '接受',
     reject: '拒絕',
-    shapes: { circle: '圓形', rounded: '圓角方形', square: '方形', hexagon: '六角形' },
-    templates: { band: '橫帶', centered: '置中', split: '分割' },
+    shapes: {
+      circle: '圓形',
+      rounded: '圓角方形',
+      square: '方形',
+      hexagon: '六角形',
+      diamond: '菱形',
+      shield: '盾牌',
+      ticket: '票券'
+    },
+    templates: { band: '橫帶', centered: '置中', split: '分割', editorial: '雜誌', terminal: '終端', orbit: '軌道' },
     noTitle: '請加入標題：搜尋結果和連結卡片大約會顯示其中 {shown} 個字元。',
     longTitle: '標題有 {n} 個字元。搜尋結果大約顯示 {shown} 個；上限為 {max} 個。',
     noDescription: '請加入說明：搜尋結果和連結卡片大約會顯示其中 {shown} 個字元。',

@@ -1,5 +1,4 @@
 import type { View } from '../canvas';
-import { hash } from '../runner/scene';
 import { FEEL } from './config';
 
 /**
@@ -16,32 +15,15 @@ export function grid({ w, h, top }: View) {
   return { cols, rows, cell, x: (w - cols * cell) / 2, y: h - rows * cell - Math.max(0, (h - top - rows * cell) / 2) };
 }
 
-/** How faint a piece of decor is: three steps, so the board has depth without hiding the snake. */
-export const LEVELS = [0.07, 0.12, 0.18] as const;
-
-/**
- * The decor of a terminal window under the game: dim code lines (x, y, length in cells, level) and a few chip tiles
- * (x, y, level), kept the same for a board size.
- */
-export function decor(cols: number, rows: number) {
-  const lines: [number, number, number, number][] = [];
-  for (let y = 0; y < rows; y++) {
-    if (hash(y * 13 + 1) > 0.7) continue;
-    // Each line starts near the left edge or the middle, indented a little.
-    let x = (hash(y * 13 + 4) < 0.5 ? 1 : Math.floor(cols / 2)) + Math.floor(hash(y * 13 + 2) * 3);
-    const end = Math.min(cols - 1, x + 6 + Math.floor(hash(y * 13 + 3) * cols * 0.35));
-    for (let i = 0; x < end; i++) {
-      const len = Math.min(end - x, 1 + Math.floor(hash(y * 31 + i * 7) * 4));
-      lines.push([x, y, len, Math.floor(hash(y * 17 + i) * 3)]);
-      x += len + 1;
-    }
-  }
-  const chips = Array.from({ length: Math.max(2, Math.round((cols * rows) / 70)) }, (_, i) => [
-    Math.floor(hash(i * 5 + 70) * cols),
-    Math.floor(hash(i * 5 + 71) * rows),
-    1 + Math.floor(hash(i * 5 + 72) * 2)
-  ]) as [number, number, number][];
-  return { lines, chips };
+/** A continuous centre line; a wrapped edge starts another stroke instead of drawing across the field. */
+export function bodyPath(cells: readonly { x: number; y: number }[], cell: number) {
+  return cells
+    .map((p, i) => {
+      const prev = cells[i - 1];
+      const join = prev && Math.abs(prev.x - p.x) <= 1.5 && Math.abs(prev.y - p.y) <= 1.5;
+      return `${join ? 'L' : 'M'}${(p.x + 0.5) * cell} ${(p.y + 0.5) * cell}`;
+    })
+    .join(' ');
 }
 
 /** The poster's snake, 12 long, coiled in on itself, head first as steps from the head (going right). */

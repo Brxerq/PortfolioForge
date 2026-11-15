@@ -8,19 +8,15 @@ import type { GameProps } from '../registry';
 import { newFx, paint, POP, scrollOf, type Fx } from './draw';
 import { columns, FOLD, floor, planeX, refit, score, start, step, type Flight } from './rules';
 
-const PITCH: Record<string, number> = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 };
+const FLAP = new Set(['ArrowUp', 'KeyW', 'Space']);
 
-/**
- * Paper plane: a sheet folds into a plane and glides over a newspaper page. Hold Up to climb and Down to dive;
- * dodge ink blots, stamps and headline blocks, pick up paper clips (counted on their own). The score is the
- * columns flown; 3 planes.
- */
+/** A paper plane with tap-to-flap lift, gravity and gaps between newspaper clippings. */
 export default function Plane({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const flight = useRef<Flight | null>(null);
   const fx = useRef<Fx>(newFx());
   const quake = useRef<Shake>({ time: 0, amp: 0 });
-  const held = useRef(new Map<string, number>());
+  const pendingFlap = useRef(false);
   const ink = useRef<Ink | null>(null);
   const [said, setSaid] = useState('');
   const latest = useRef({ onScore, onOver, name, t });
@@ -50,11 +46,10 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
       const e = fx.current;
       const colours = ink.current;
       e.clock += dt;
-      let pitch = 0;
-      for (const d of held.current.values()) pitch += d;
       const before = score(f);
       const wasFloor = f.y >= floor(f);
-      const go = step(f, dt, Math.sign(pitch));
+      const go = step(f, dt, pendingFlap.current);
+      pendingFlap.current = false;
       const px = planeX(f);
       const k = f.k;
       // The sheet is folded: a puff of paper bits.
@@ -117,42 +112,23 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
     }
   );
 
-  useEffect(() => {
-    if (!running) held.current.clear();
-  }, [running]);
-
-  const key = (e: KeyboardEvent, down: boolean) => {
-    const d = PITCH[e.code];
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    // Space plays nothing here, but it would scroll the game away and pause it.
-    if (e.code === 'Space') e.preventDefault();
-    if (d === undefined) return;
-    // A game key never scrolls the page, also while paused or over.
-    e.preventDefault();
-    if (down && running) held.current.set(e.code, d);
-    else held.current.delete(e.code);
+  const flap = () => {
+    if (running) pendingFlap.current = true;
   };
-  useGameKeys(canvas, key, () => held.current.clear());
-
-  // Hold to climb or dive: buttons, not swipes (WCAG 2.5.7).
-  const steps = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => {
-    const list = steps.current;
-    return () => list.forEach(clearTimeout);
-  }, []);
-  const hold = (id: string, d: number) => ({
-    disabled: !running,
-    onPointerDown: () => held.current.set(id, d),
-    onPointerUp: () => held.current.delete(id),
-    onPointerLeave: () => held.current.delete(id),
-    onPointerCancel: () => held.current.delete(id),
-    // Enter or Space on a focused button (a click with no pointer) holds for a moment.
-    onClick: (e: { detail: number }) => {
-      if (e.detail !== 0) return;
-      held.current.set(id, d);
-      steps.current.push(setTimeout(() => held.current.delete(id), 250));
+    if (!running) pendingFlap.current = false;
+  }, [running]);
+  useGameKeys(
+    canvas,
+    (e, down) => {
+      if (!FLAP.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      if (down && !e.repeat) flap();
+    },
+    () => {
+      pendingFlap.current = false;
     }
-  });
+  );
   const s = t.games.fold;
 
   return (
@@ -166,15 +142,13 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
         role="application"
         aria-label={label}
         aria-describedby={helpId}
+        onPointerDown={flap}
       />
       <div className="pf-game-pad">
         <span />
         <span>
-          <button type="button" className="pf-button" {...hold('pad-up', -1)}>
+          <button type="button" className="pf-button" disabled={!running} onClick={flap}>
             {s.up}
-          </button>
-          <button type="button" className="pf-button" {...hold('pad-down', 1)}>
-            {s.down}
           </button>
         </span>
       </div>

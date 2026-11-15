@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STEP } from '../canvas';
-import { FEEL, SNAKE } from './config';
+import { FEEL } from './config';
 import { start, step, turn, turnBy, type Dir, type Snake } from './rules';
 
 /** Runs `seconds`, calling `each` before every step, and says whether the round is still on. */
@@ -136,12 +136,42 @@ describe('snake', () => {
     expect(step(s, STEP)).toBe(true);
   });
 
-  it('ends when the time is up', () => {
+  it('never ends on a timer or an open edge, even after several minutes', () => {
     const s = start(50, 10);
-    s.t = SNAKE.time - STEP / 2;
-    expect(step(s, STEP)).toBe(true);
-    expect(s.over).toBe(true);
-    expect(s.bit).toBe(false);
-    expect(run(s, FEEL.end + STEP)).toBe(false);
+    s.bugs = [];
+    expect(run(s, 180)).toBe(true);
+    expect(s.over).toBe(false);
+    for (const dir of [0, 1, 2, 3] as const) {
+      const g = start(20, 10);
+      g.body =
+        dir === 0
+          ? [
+              { x: 19, y: 4 },
+              { x: 18, y: 4 }
+            ]
+          : dir === 1
+            ? [
+                { x: 8, y: 9 },
+                { x: 8, y: 8 }
+              ]
+            : dir === 2
+              ? [
+                  { x: 0, y: 4 },
+                  { x: 1, y: 4 }
+                ]
+              : [
+                  { x: 8, y: 0 },
+                  { x: 8, y: 1 }
+                ];
+      g.dir = dir;
+      g.bugs = [];
+      g.t = 10;
+      g.wait = STEP / 2;
+      step(g, STEP);
+      expect(g.over).toBe(false);
+      expect(g.body[0]).toEqual(
+        dir === 0 ? { x: 0, y: 4 } : dir === 1 ? { x: 8, y: 0 } : dir === 2 ? { x: 19, y: 4 } : { x: 8, y: 9 }
+      );
+    }
   });
 });

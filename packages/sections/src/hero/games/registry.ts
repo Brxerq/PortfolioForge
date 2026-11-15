@@ -6,13 +6,12 @@ import { MATCH as CRICKET } from './cricket/config';
 import { MATCH as FOOTBALL, OPPONENT_NAME } from './football/config';
 import { MATCH as VOLLEYBALL } from './volleyball/config';
 import { ANVIL } from './anvil/rules';
-import { BREAKER } from './blocks/config';
+import { PUZZLE } from './blocks/config';
 import { BlocksPoster } from './blocks/poster';
 import { PLANE } from './fold/config';
 import { FoldPoster } from './fold/poster';
 import { RUN } from './runner/config';
 import { RunnerPoster } from './runner/poster';
-import { SNAKE } from './snake/config';
 import { SnakePoster } from './snake/poster';
 
 /** What the frame gives a game. The frame owns the score, the pause and the high score. */
@@ -140,8 +139,9 @@ export const GAMES: Record<GameId, GameEntry> = {
   },
   fold: {
     phone: '4 / 3',
+    tall: true,
     theme: 'paper',
-    keys: [['↑'], ['↓']],
+    keys: [['↑', 'Space']],
     realtime: true,
     score: 'Score',
     marks: { lives: PLANE.lives },
@@ -149,13 +149,13 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./fold/game')
   },
   blocks: {
-    // Sideways on the strip (paddle on the left); upright on a phone (paddle at the bottom).
     phone: '4 / 3',
+    tall: true,
     theme: 'studio',
-    keys: [['W', 'S'], ['Space']],
-    realtime: true,
-    score: 'Score',
-    marks: { balls: BREAKER.balls, blocks: BREAKER.blocks },
+    keys: [['Tab'], ['Enter', 'Space']],
+    realtime: false,
+    score: 'Moves',
+    marks: { tiles: PUZZLE.tiles },
     poster: BlocksPoster,
     load: () => import('./blocks/game')
   },
@@ -174,8 +174,6 @@ export const GAMES: Record<GameId, GameEntry> = {
     keys: [['↑', '←', '↓', '→']],
     realtime: true,
     score: 'Score',
-    board: () => ({ score: '0', middle: clock(SNAKE.time) }),
-    marks: { time: clock(SNAKE.time) },
     poster: SnakePoster,
     load: () => import('./snake/game')
   }

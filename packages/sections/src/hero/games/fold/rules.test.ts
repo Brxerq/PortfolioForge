@@ -2,113 +2,126 @@ import { describe, expect, it } from 'vitest';
 import { STEP } from '../canvas';
 import { PLANE } from './config';
 import * as r from './rules';
-
-const STRIP = { w: 400, h: 116, top: 16 };
+const STRIP = { w: 400, h: 200, top: 24 };
 const PHONE = { w: 343, h: 257, top: 40 };
-const seeded =
-  (seed = 1) =>
-  () =>
-    ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-
-// The e2e test presses a few keys and then Pause, after up to 3 seconds: no round may end before.
-describe('fold', () => {
-  it.each([
-    ['strip', STRIP],
-    ['phone', PHONE]
-  ])('has no hazard before 4 seconds and lasts past it on the %s, with any input', (_, area) => {
-    for (const pitch of [-1, 0, 1]) {
-      const f = r.start(area);
-      const rnd = seeded();
-      let on = true;
-      for (let i = 0; i < 3.9 / STEP && on; i++) on = r.step(f, STEP, pitch, rnd);
-      expect(on).toBe(true);
-      expect(f.things.filter((t) => t.kind !== 'clip')).toHaveLength(0);
-      expect(f.clipped).toBe(true);
-      expect(f.lives).toBe(PLANE.lives);
-    }
-  });
-
-  it('climbs on Up, dives on Down, glides down slowly otherwise, and stops at the ceiling and floor', () => {
-    const y = (pitch: number, s = 0.5) => {
-      const f = r.start(STRIP);
-      f.time = r.FOLD.fold;
-      const from = f.y;
-      for (let i = 0; i < s / STEP; i++) r.step(f, STEP, pitch);
-      return f.y - from;
-    };
-    expect(y(-1)).toBeLessThan(-10);
-    expect(y(1)).toBeGreaterThan(10);
-    expect(y(0)).toBeGreaterThan(0);
-    expect(y(0)).toBeLessThan(y(1));
-    const f = r.start(STRIP);
-    f.time = r.FOLD.fold;
-    for (let i = 0; i < 5 / STEP; i++) r.step(f, STEP, 1);
-    expect(f.y).toBe(r.floor(f));
+const run = (f: r.Flight, seconds: number, flap = false) => {
+  let on = true;
+  for (let i = 0; i < seconds / STEP && on; i++) on = r.step(f, STEP, flap, () => 0.5);
+  return on;
+};
+describe('paper plane', () => {
+  it.each([STRIP, PHONE])('gives a safe opening, then gravity makes ignoring the controls lose', (area) => {
+    const f = r.start(area);
+    expect(run(f, 3.2)).toBe(true);
     expect(f.lives).toBe(PLANE.lives);
+    expect(f.things.every((t) => t.kind === 'clip')).toBe(true);
+    expect(run(f, 15)).toBe(false);
   });
-
-  it('takes no input while the sheet folds', () => {
-    const f = r.start(STRIP);
-    const from = f.y;
-    for (let i = 0; i < 0.5 / STEP; i++) r.step(f, STEP, -1);
-    expect(f.y).toBe(from);
+  it('one flap gives lift and gravity brings the plane down; no input during folding', () => {
+    const f = r.start(STRIP),
+      y = f.y;
+    run(f, 0.5, true);
+    expect(f.y).toBe(y);
+    f.time = r.FOLD.fold;
+    r.step(f, STEP, true);
+    expect(f.vy).toBeLessThan(0);
+    const after = f.vy;
+    r.step(f, STEP, false);
+    expect(f.vy).toBeGreaterThan(after);
+    run(f, 0.8, false);
+    expect(f.vy).toBeGreaterThanOrEqual(0);
   });
-
-  it('loses a plane on a blot, which vanishes, is safe for a moment, and ends after the last', () => {
-    const f = r.start(STRIP);
-    f.time = 10;
-    for (let n = PLANE.lives; n > 0; n--) {
-      f.safe = 0;
-      f.things = [{ kind: 'blot', x: r.planeX(f), y: f.y, r: 6, w: 0, h: 0, hit: false, seed: 0 }];
-      expect(r.step(f, STEP, 0)).toBe(n > 1);
-      expect(f.lives).toBe(n - 1);
-      expect(f.hit?.kind).toBe('blot');
-      // A hazard that was hit is gone from the page.
-      expect(f.things).not.toContain(f.hit);
+  it.each([STRIP, PHONE])('spawns paired clippings with a clear, reachable gap and a clip', (area) => {
+    const f = r.start(area);
+    let previous = f.gapY;
+    for (let i = 0; i < 30; i++) {
+      f.time = i * 4;
+      f.things = [];
+      r.spawn(f, () => (i % 2 ? 0.99 : 0.01));
+      const [upper, lower, clip] = f.things;
+      expect(upper!.x).toBeGreaterThan(area.w);
+      expect(lower!.y - (upper!.y + upper!.h)).toBeGreaterThanOrEqual(r.planeR(f) * 4.3 - 0.01);
+      expect(Math.abs(f.gapY - previous)).toBeLessThanOrEqual((r.floor(f) - r.ceil(f)) * 0.25 + 0.01);
+      expect(r.touches(upper!, upper!.x + upper!.w / 2, f.gapY, r.planeR(f))).toBe(false);
+      expect(r.touches(lower!, lower!.x + lower!.w / 2, f.gapY, r.planeR(f))).toBe(false);
+      expect(clip!.y).toBe(f.gapY);
+      previous = f.gapY;
     }
-    const g = r.start(STRIP);
-    g.time = 10;
-    g.safe = 1;
-    g.things = [{ kind: 'stamp', x: r.planeX(g), y: g.y, r: 8, w: 0, h: 0, hit: false, seed: 0 }];
-    r.step(g, STEP, 0);
-    expect(g.lives).toBe(PLANE.lives);
   });
-
-  it('hits a headline block by its box, and picks up a clip, counted on its own', () => {
+  it('charges one life for a gate, gives recovery time, and counts a passed gate just once', () => {
     const f = r.start(STRIP);
-    const head = { kind: 'head' as const, x: r.planeX(f) - 5, y: f.y - 2, r: 0, w: 20, h: 30, hit: false, seed: 0 };
-    expect(r.touches(head, r.planeX(f), f.y, r.planeR(f))).toBe(true);
-    expect(r.touches({ ...head, y: f.y + 20 }, r.planeX(f), f.y, r.planeR(f))).toBe(false);
     f.time = 10;
     f.next = Infinity;
     f.clipped = true;
-    f.things = [{ kind: 'clip', x: r.planeX(f), y: f.y, r: 5, w: 0, h: 0, hit: false, seed: 0 }];
-    r.step(f, STEP, 0);
-    expect(f.clips).toBe(1);
-    expect(f.things).toHaveLength(0);
-    // Clips are counted on their own: the score is the columns flown.
-    expect(r.score(f)).toBe(0);
+    const gate = r.spawn(f, () => 0.5);
+    f.things = f.things.filter((t) => t.kind === 'head');
+    for (const t of f.things) t.x = r.planeX(f);
+    f.y = r.ceil(f);
+    r.step(f, STEP, false);
+    expect(f.lives).toBe(PLANE.lives - 1);
+    expect(f.safe).toBeGreaterThan(0);
+    const g = r.start(STRIP);
+    g.time = 10;
+    g.safe = 100;
+    g.next = Infinity;
+    g.clipped = true;
+    const passed = { ...gate, x: r.planeX(g) - r.planeR(g) - gate.w - 1 };
+    g.things = [passed];
+    r.step(g, STEP, false);
+    r.step(g, STEP, false);
+    expect(r.score(g)).toBe(1);
   });
-
-  it('counts a column per column width flown', () => {
+  it('keeps a round playable after a resize', () => {
     const f = r.start(STRIP);
-    f.dist = r.FOLD.column * 37 + 1;
-    expect(r.columns(f)).toBe(37);
+    r.spawn(f);
+    f.passed = 4;
+    r.refit(f, PHONE);
+    expect(f.things).toEqual([]);
+    expect(f.y).toBeGreaterThanOrEqual(r.ceil(f));
+    expect(f.y).toBeLessThanOrEqual(r.floor(f));
+    expect(r.score(f)).toBe(4);
   });
 
-  it('spawns one thing at a time, inside the band, off the right edge', () => {
-    const f = r.start(PHONE);
-    const rnd = seeded(7);
-    for (let i = 0; i < 50; i++) {
-      const t = r.spawn(f, rnd);
-      expect(t.x).toBeGreaterThan(PHONE.w);
-      if (t.kind === 'head') {
-        expect(t.y).toBeGreaterThanOrEqual(r.ceil(f) - 0.01);
-        expect(t.y + t.h).toBeLessThanOrEqual(r.floor(f) + 0.01);
-      } else {
-        expect(t.y - t.r).toBeGreaterThanOrEqual(r.ceil(f) - 0.01);
-        expect(t.y + t.r).toBeLessThanOrEqual(r.floor(f) + 0.01);
-      }
+  it.each([STRIP, PHONE])('varies tower widths, heights, openings and spacing at the same difficulty', (area) => {
+    const f = r.start(area);
+    f.time = 20;
+    const widths = new Set<number>(),
+      heights = new Set<number>(),
+      gaps = new Set<number>();
+    for (const roll of [0.01, 0.3, 0.7, 0.99]) {
+      f.things = [];
+      r.spawn(f, () => roll);
+      const [upper, lower] = f.things;
+      widths.add(upper!.w);
+      heights.add(upper!.h);
+      gaps.add(lower!.y - upper!.y - upper!.h);
     }
+    expect(widths.size).toBe(4);
+    expect(heights.size).toBeGreaterThan(1);
+    expect(gaps.size).toBe(4);
+    const spacing = (roll: number) => {
+      const g = r.start(area);
+      g.time = r.FOLD.calm;
+      g.clipped = true;
+      r.step(g, STEP, false, () => roll);
+      return g.next - g.dist;
+    };
+    expect(spacing(0.99)).toBeGreaterThan(spacing(0.01));
+  });
+
+  it('lets the smaller plane miss an obstacle just beyond its new outline', () => {
+    const f = r.start(STRIP);
+    const obstacle: r.Thing = {
+      kind: 'head',
+      x: r.planeX(f) - 5,
+      y: f.y + 6 * f.k,
+      r: 0,
+      w: 10,
+      h: 20,
+      hit: false,
+      seed: 0
+    };
+    expect(r.touches(obstacle, r.planeX(f), f.y, r.planeR(f))).toBe(false);
+    expect(r.touches(obstacle, r.planeX(f), f.y, 8 * f.k)).toBe(true);
   });
 });

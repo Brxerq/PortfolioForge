@@ -1,8 +1,8 @@
-import { FEEL, SNAKE } from './config';
+import { FEEL } from './config';
 
 /**
  * The Byte snake's rules, without drawing. A grid of `cols` by `rows` cells whose edges wrap around. The snake eats
- * bugs and grows; the round ends when it bites itself (from the grace second on) or when the time is up.
+ * bugs and grows; only a self-collision ends the round (from the grace second on).
  */
 export type Cell = { x: number; y: number };
 /** 0 right, 1 down, 2 left, 3 up. */
@@ -41,7 +41,7 @@ export type Snake = {
   /** Seconds since the round ended: the snake stands still while the end pose plays. */
   end: number;
   /** What happened in the last step, for the effects and the live text. */
-  happened: ('move' | 'eat' | 'bite' | 'time')[];
+  happened: ('move' | 'eat' | 'bite')[];
 };
 
 const same = (a: Cell, b: Cell) => a.x === b.x && a.y === b.y;
@@ -114,8 +114,6 @@ export function turn(s: Snake, dir: Dir) {
 /** Turns left (-1) or right (+1) of the way it goes (or will go after the turns waiting). */
 export const turnBy = (s: Snake, by: -1 | 1) => turn(s, (((s.turns[s.turns.length - 1] ?? s.dir) + by + 4) % 4) as Dir);
 
-export const timeLeft = (s: Snake) => Math.max(0, Math.ceil(SNAKE.time - s.t));
-
 function move(s: Snake, rnd: () => number) {
   s.dir = s.turns.shift() ?? s.dir;
   const d = STEPS[s.dir];
@@ -157,11 +155,6 @@ export function step(s: Snake, dt: number, rnd: () => number = Math.random): boo
     return s.end < FEEL.end;
   }
   s.t += dt;
-  if (s.t >= SNAKE.time) {
-    s.over = true;
-    s.happened.push('time');
-    return true;
-  }
   s.wait -= dt;
   while (s.wait <= 0 && !s.over) {
     s.wait += s.every;

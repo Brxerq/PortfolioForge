@@ -751,13 +751,16 @@ const GAME_PLAY = [
   { id: 'volleyball', label: 'Beach volleyball', keys: ['ArrowLeft', 'ArrowUp', ' '] },
   { id: 'cricket', label: 'Pixel cricket', keys: ['KeyA', ' ', 'ArrowRight'] },
   { id: 'runner', label: 'Pixel runner', keys: ['ArrowUp', ' ', 'ArrowDown'] },
-  { id: 'fold', label: 'Paper plane', keys: ['ArrowUp', 'ArrowDown', 'ArrowUp'] },
-  { id: 'blocks', label: 'Poster breaker', keys: ['KeyW', ' ', 'KeyS'] },
+  { id: 'fold', label: 'Paper plane', keys: ['ArrowUp', ' ', 'ArrowUp'] },
+  { id: 'blocks', label: 'Poster puzzle', keys: [] },
   { id: 'anvil', label: 'Name forge', keys: [' ', 'Enter'] },
   { id: 'snake', label: 'Byte snake', keys: ['ArrowUp', 'ArrowRight', 'ArrowDown'] }
 ] as const;
 for (const g of GAME_PLAY) {
-  test(`hero game ${g.id}: picked, loaded on Play, played by keyboard, paused`, async ({ page, isMobile }) => {
+  test(`hero game ${g.id}: picked, loaded on Play, played by keyboard, paused`, async ({
+    page,
+    isMobile
+  }, testInfo) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -770,8 +773,8 @@ for (const g of GAME_PLAY) {
     // Nothing loaded or moving before Play.
     await expect(game.locator('canvas, .pf-game-tile')).toHaveCount(0);
     await game.getByRole('button', { name: 'Play' }).click();
-    if (g.id === 'pairs') {
-      await game.getByRole('button', { name: 'Tile 1, hidden' }).click();
+    if (g.id === 'pairs' || g.id === 'blocks') {
+      await game.getByRole('button', { name: /^Tile 1, / }).click();
       await game.getByRole('button', { name: /^Tile 2, / }).click();
       await expect(game.getByText('Moves 1')).toBeVisible();
       // Tiles a finger can hit on a phone.
@@ -791,6 +794,8 @@ for (const g of GAME_PLAY) {
       await page.keyboard.press('Enter');
       await expect(right).toBeFocused();
     }
+    if (['runner', 'snake', 'fold', 'blocks'].includes(g.id))
+      await game.screenshot({ path: testInfo.outputPath(`${g.id}.png`) });
     await game.getByRole('button', { name: 'Pause' }).click();
     await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();
     await expect(game.getByText(/^Paused\./)).toBeAttached();

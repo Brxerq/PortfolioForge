@@ -726,8 +726,23 @@ export const es: Messages = {
     removed: 'Quitado del diseño: {list}.',
     accept: 'Aceptar',
     reject: 'Rechazar',
-    shapes: { circle: 'Círculo', rounded: 'Cuadrado redondeado', square: 'Cuadrado', hexagon: 'Hexágono' },
-    templates: { band: 'Franja', centered: 'Centrado', split: 'Dividido' },
+    shapes: {
+      circle: 'Círculo',
+      rounded: 'Cuadrado redondeado',
+      square: 'Cuadrado',
+      hexagon: 'Hexágono',
+      diamond: 'Rombo',
+      shield: 'Escudo',
+      ticket: 'Entrada'
+    },
+    templates: {
+      band: 'Franja',
+      centered: 'Centrado',
+      split: 'Dividido',
+      editorial: 'Editorial',
+      terminal: 'Terminal',
+      orbit: 'Órbita'
+    },
     noTitle: 'Añade un título: los resultados de búsqueda y las tarjetas de enlace muestran unos {shown} caracteres.',
     longTitle:
       'El título tiene {n} caracteres. Los resultados de búsqueda muestran unos {shown}; el máximo permitido es {max}.',

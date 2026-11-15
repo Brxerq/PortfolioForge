@@ -34,7 +34,8 @@ const readStill = () =>
 // null on the server and in the first paint: the motion setting is not known until the page runs.
 const useStill = () => useSyncExternalStore<boolean | null>(subscribeStill, readStill, () => null);
 
-const bestKey = (id: GameId) => `pf-game-best-${id}`;
+// The untimed puzzle counts swaps; the old breaker's points are not a comparable best.
+const bestKey = (id: GameId) => `pf-game-best-${id}${id === 'blocks' ? '-puzzle' : ''}`;
 function readBest(id: GameId) {
   try {
     return Number(localStorage.getItem(bestKey(id))) || 0;

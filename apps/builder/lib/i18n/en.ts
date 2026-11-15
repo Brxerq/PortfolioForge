@@ -741,11 +741,23 @@ export const en = {
     removed: 'Removed from the design: {list}.',
     accept: 'Accept',
     reject: 'Reject',
-    shapes: { circle: 'Circle', rounded: 'Rounded square', square: 'Square', hexagon: 'Hexagon' } as Record<
-      string,
-      string
-    >,
-    templates: { band: 'Band', centered: 'Centered', split: 'Split' } as Record<string, string>,
+    shapes: {
+      circle: 'Circle',
+      rounded: 'Rounded square',
+      square: 'Square',
+      hexagon: 'Hexagon',
+      diamond: 'Diamond',
+      shield: 'Shield',
+      ticket: 'Ticket'
+    } as Record<string, string>,
+    templates: {
+      band: 'Band',
+      centered: 'Centered',
+      split: 'Split',
+      editorial: 'Editorial',
+      terminal: 'Terminal',
+      orbit: 'Orbit'
+    } as Record<string, string>,
     noTitle: 'Add a title: search results and link cards show about {shown} characters of it.',
     longTitle: 'The title has {n} characters. Search results show about {shown}; the most allowed is {max}.',
     noDescription: 'Add a description: search results and link cards show about {shown} characters of it.',

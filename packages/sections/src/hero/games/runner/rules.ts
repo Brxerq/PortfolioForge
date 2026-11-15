@@ -37,6 +37,8 @@ export type Run = {
   things: Thing[];
   /** Units to run until the next thing comes in. */
   next: number;
+  /** Last obstacle pattern, so consecutive waves never repeat. */
+  pattern: number;
   /** How far ahead of Dot new things come in: just past the right edge. */
   ahead: number;
   score: number;
@@ -59,6 +61,7 @@ export const start = (ahead = 360): Run => ({
   bytes: 0,
   things: [],
   next: 0,
+  pattern: -1,
   ahead,
   score: 0,
   over: false,
@@ -96,17 +99,51 @@ export function touches(r: Run, th: Thing) {
 const add = (r: Run, kind: Kind, x: number, y: number = THINGS[kind].y) =>
   r.things.push({ kind, x: r.ahead + x, y, t: 0, hit: false });
 
-/** Brings in the next hazard, often with bytes: along the floor before it, or in an arc over it. */
+/** New patterns unlock as the run progresses. Offsets are seconds apart at the current speed. */
+export const PATTERNS: readonly (readonly [Kind, number][])[] = [
+  [['bug', 0]],
+  [['post', 0]],
+  [['drone', 0]],
+  [
+    ['bug', 0],
+    ['bug', 0.16]
+  ],
+  [
+    ['post', 0],
+    ['drone', 0.95]
+  ],
+  [
+    ['drone', 0],
+    ['post', 0.95]
+  ],
+  [
+    ['bug', 0],
+    ['bug', 0.14],
+    ['bug', 0.28]
+  ],
+  [
+    ['post', 0],
+    ['bug', 0.8],
+    ['drone', 1.7]
+  ]
+];
+
+/** Varied waves, with a landing/reaction gap after the last obstacle. */
 function spawn(r: Run, rnd: () => number) {
-  const roll = rnd();
-  const kind: Kind = r.t >= FEEL.drones && roll < 0.33 ? 'drone' : roll < 0.66 ? 'bug' : 'post';
-  add(r, kind, 0);
-  const bytes = rnd();
-  if (kind === 'drone' && bytes < 0.6) for (let i = -1; i <= 1; i++) add(r, 'byte', i * 14, 3);
-  else if (kind !== 'drone' && bytes < 0.45) for (let i = -1; i <= 1; i++) add(r, 'byte', i * 14, 34 - Math.abs(i) * 6);
-  else if (bytes < 0.7) for (let i = 0; i < 3; i++) add(r, 'byte', -70 - i * 14, 3);
-  // The gap to the next one: time enough to land and react, shorter as the run speeds up.
-  r.next = r.speed * (0.85 + rnd() * 0.9) + 40;
+  const count = r.t < FEEL.drones ? 2 : r.t < 14 ? 4 : r.t < 28 ? 6 : PATTERNS.length;
+  // Pick among every pattern except the last, even with an unlucky random source.
+  let pick = Math.floor(rnd() * (count - (r.pattern >= 0 ? 1 : 0)));
+  if (r.pattern >= 0 && pick >= r.pattern) pick++;
+  r.pattern = pick;
+  const pattern = PATTERNS[pick]!;
+  for (const [kind, delay] of pattern) {
+    const x = delay * r.speed;
+    add(r, kind, x);
+    const y = kind === 'drone' ? 3 : 34;
+    if (rnd() < 0.75)
+      for (let i = -1; i <= 1; i++) add(r, 'byte', x + i * 14, y - (kind === 'drone' ? 0 : Math.abs(i) * 6));
+  }
+  r.next = pattern.at(-1)![1] * r.speed + r.speed * (0.85 + rnd() * 0.65) + 35;
 }
 
 /** One step of `dt` seconds. Returns false once the round is over and its end pose has played. */

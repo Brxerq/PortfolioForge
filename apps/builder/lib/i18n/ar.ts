@@ -718,8 +718,23 @@ export const ar: Messages = {
     removed: 'أُزيل من التصميم: {list}.',
     accept: 'قبول',
     reject: 'رفض',
-    shapes: { circle: 'دائرة', rounded: 'مربع مستدير الزوايا', square: 'مربع', hexagon: 'سداسي' },
-    templates: { band: 'شريط', centered: 'في الوسط', split: 'مقسوم' },
+    shapes: {
+      circle: 'دائرة',
+      rounded: 'مربع مستدير الزوايا',
+      square: 'مربع',
+      hexagon: 'سداسي',
+      diamond: 'معيّن',
+      shield: 'درع',
+      ticket: 'تذكرة'
+    },
+    templates: {
+      band: 'شريط',
+      centered: 'في الوسط',
+      split: 'مقسوم',
+      editorial: 'تحريري',
+      terminal: 'طرفية',
+      orbit: 'مدار'
+    },
     noTitle: 'أضف عنوانًا: تعرض نتائج البحث وبطاقات الروابط نحو {shown} حرفًا منه.',
     longTitle: 'في العنوان {n} حرفًا. تعرض نتائج البحث نحو {shown}؛ والحد الأقصى المسموح {max}.',
     noDescription: 'أضف وصفًا: تعرض نتائج البحث وبطاقات الروابط نحو {shown} حرفًا منه.',

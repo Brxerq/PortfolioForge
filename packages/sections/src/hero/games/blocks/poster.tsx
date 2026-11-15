@@ -1,235 +1,67 @@
-/**
- * Poster breaker before Play: the scene of the game. The paddle and ball, a faint "48", a circle and a band on the
- * open half; the colour wall of glyph blocks, four of them gone so the start of the name shows through. Sideways on
- * the strip, upright (wall on top) on a phone, so Play never covers the wall. The wall has the game's own fills
- * and printed shapes (config.ts): Studio's tile colours where the theme has them, else the page's tokens.
- */
-import { useId } from 'react';
-import { TONES, glyphOf, tileOf } from './config';
+import { TONES } from './config';
 
-/** The wall is 6 blocks deep (from the paddle) and 8 wide; `gone` are the broken blocks as [deep, wide]. */
-const DEEP = 6;
-const WIDE = 8;
-
-type Box = { x: number; y: number; w: number; h: number };
-
-/** The shape printed on a block, as the game draws it (`glyphOf`): a dot, a bar, a quarter circle, three stripes. */
-function Glyph({ kind, b, color }: { kind: number; b: Box; color: string }) {
-  const m = Math.min(b.w, b.h);
-  if (kind === 0) return <circle cx={b.x + b.w / 2} cy={b.y + b.h / 2} r={m * 0.22} fill={color} />;
-  if (kind === 2)
-    return <rect x={b.x + b.w * 0.25} y={b.y + b.h / 2 - m * 0.08} width={b.w * 0.5} height={m * 0.16} fill={color} />;
-  if (kind === 4)
-    return (
-      <path
-        d={`M${b.x} ${b.y + b.h} v${-m * 0.62} a${m * 0.62} ${m * 0.62} 0 0 1 ${m * 0.62} ${m * 0.62} Z`}
-        fill={color}
-      />
-    );
-  if (kind === 5)
-    return (
-      <g fill={color}>
-        {[0, 1, 2].map((q) => (
-          <rect key={q} x={b.x + b.w * (0.2 + q * 0.25)} y={b.y + b.h * 0.25} width={b.w * 0.08} height={b.h * 0.5} />
-        ))}
-      </g>
-    );
-  return null;
+/** One geometric print across all nine pieces: each crop has a distinct place in the finished picture. */
+function Art() {
+  const [a, b, c, d, e, f] = TONES.map((t) => t[0]);
+  return (
+    <g>
+      <rect width="300" height="300" fill={a} />
+      <rect x="150" width="150" height="300" fill={b} />
+      <circle cx="150" cy="150" r="124" fill={c} />
+      <circle cx="150" cy="150" r="82" fill={d} />
+      <path d="M0 300V216L216 0H300Z" fill={e} opacity=".75" />
+      <path d="M0 270 270 0M30 300 300 30" stroke={f} strokeWidth="14" opacity=".5" />
+      <circle cx="65" cy="65" r="26" fill="var(--accent-fg)" />
+      <path d="M222 238H276M222 260H276M222 282H276" stroke="var(--accent-fg)" strokeWidth="8" />
+      <path d="M100 0V300M200 0V300M0 100H300M0 200H300" stroke="var(--bg)" strokeWidth="2" />
+    </g>
+  );
 }
 
-/** One shape of the scene: `wall` maps a block (deep, wide) to its box; the name runs along the wall. */
-type Shape = {
-  view: [number, number];
-  wall: (d: number, w: number) => Box;
-  card: Box;
-  gone: [number, number][];
-  paddle: Box;
-  face: Box;
-  ball: Box;
-  trail: string;
-  lives: [number, number][];
-  life: number;
-  count: { x: number; y: number; size: number };
-  circle: { cx: number; cy: number; r: number };
-  band: string;
-};
-
-const WIDE_SHAPE: Shape = {
-  view: [400, 116],
-  // Sideways: the paddle left, the wall right, its depth along x and its width down.
-  wall: (d, w) => ({ x: 248 + d * 23.5, y: 12 + w * 11.75, w: 23.5, h: 11.75 }),
-  card: { x: 248, y: 12, w: 141, h: 94 },
-  gone: [
-    [0, 3],
-    [1, 3],
-    [0, 4],
-    [1, 4]
-  ],
-  paddle: { x: 20, y: 34, w: 8, h: 30 },
-  face: { x: 28, y: 34, w: 3, h: 30 },
-  ball: { x: 70, y: 52, w: 8, h: 8 },
-  trail: 'M31 49 L70 56',
-  lives: [
-    [8, 82],
-    [8, 92],
-    [8, 102]
-  ],
-  life: 6,
-  count: { x: 140, y: 100, size: 96 },
-  circle: { cx: 120, cy: 112, r: 100 },
-  band: 'M0 116 L230 0 L262 0 L32 116 Z'
-};
-
-const NARROW_SHAPE: Shape = {
-  view: [300, 225],
-  // Upright: the wall on top, under the scoreboard, its depth up from the paddle and its width across.
-  wall: (d, w) => ({ x: 10 + w * 35, y: 36 + (DEEP - 1 - d) * 12, w: 35, h: 12 }),
-  card: { x: 10, y: 36, w: 280, h: 72 },
-  gone: [
-    [2, 0],
-    [2, 1],
-    [3, 0],
-    [3, 1],
-    [4, 0],
-    [4, 1]
-  ],
-  paddle: { x: 26, y: 200, w: 60, h: 10 },
-  face: { x: 26, y: 197, w: 60, h: 3 },
-  // Left of Play, which covers the middle third.
-  ball: { x: 88, y: 158, w: 10, h: 10 },
-  trail: 'M58 196 L90 168',
-  lives: [
-    [222, 214],
-    [240, 214],
-    [258, 214]
-  ],
-  life: 10,
-  count: { x: 150, y: 210, size: 110 },
-  circle: { cx: 60, cy: 225, r: 110 },
-  band: 'M0 200 L300 110 L300 140 L0 230 Z'
-};
-
-function Scene({ s, name, clip, size }: { s: Shape; name: string; clip: string; size: 'wide' | 'narrow' }) {
-  const [vw, vh] = s.view;
-  const upright = s === NARROW_SHAPE;
-  const grid = [];
-  for (let x = 20; x < vw; x += 20) grid.push(<rect key={`x${x}`} x={x} y={0} width={0.4} height={vh} />);
-  for (let y = 20; y < vh; y += 20) grid.push(<rect key={`y${y}`} x={0} y={y} width={vw} height={0.4} />);
-  const gone = (d: number, w: number) => s.gone.some(([gd, gw]) => gd === d && gw === w);
-  const blocks = [];
-  for (let d = 0; d < DEEP; d++)
-    for (let w = 0; w < WIDE; w++) {
-      if (gone(d, w)) continue;
-      const b = s.wall(d, w);
-      const [fill, on] = TONES[tileOf(d, w)]!;
-      blocks.push(
-        <g key={`${d}-${w}`}>
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={fill} />
-          {/* A thin seam in the page colour, inside the block, as in the game. */}
-          <path d={`M${b.x + b.w - 0.7} ${b.y}h0.7v${b.h}h${-b.w}v-0.7h${b.w - 0.7}Z`} fill="var(--surface)" />
-          <Glyph kind={glyphOf(d, w)} b={b} color={on} />
-        </g>
-      );
-    }
-  const c = s.card;
+export function PosterTile({ tile }: { tile: number }) {
   return (
-    <svg data-size={size} viewBox={`0 0 ${vw} ${vh}`} preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <clipPath id={clip}>
-          {s.gone.map(([d, w]) => {
-            const b = s.wall(d, w);
-            return <rect key={`${d}-${w}`} x={b.x} y={b.y} width={b.w} height={b.h} />;
-          })}
-        </clipPath>
-      </defs>
-      {/* The open half: a faint circle and band, a paste-up grid and the count of blocks left. */}
-      <circle cx={s.circle.cx} cy={s.circle.cy} r={s.circle.r} fill="var(--accent)" opacity="0.1" />
-      <path d={s.band} fill="var(--fg)" opacity="0.05" />
-      <g fill="var(--fg)" opacity="0.08">
-        {grid}
-      </g>
-      <text
-        x={s.count.x}
-        y={s.count.y}
-        textAnchor="middle"
-        fill="var(--fg)"
-        opacity="0.1"
-        fontSize={s.count.size}
-        fontWeight="800"
-        style={{ fontFamily: 'var(--font-heading)' }}
-      >
-        48
-      </text>
-      {/* The wall's print shadow and the name card under it. */}
-      <rect x={c.x + 4} y={c.y + 4} width={c.w} height={c.h} fill="var(--fg)" />
-      <rect x={c.x} y={c.y} width={c.w} height={c.h} fill="var(--bg)" />
-      <g clipPath={`url(#${clip})`}>
-        <text
-          x={c.x + c.w / 2}
-          y={c.y + c.h * 0.78}
-          textAnchor="middle"
-          fill="var(--fg)"
-          fontSize={c.h * 0.8}
-          fontWeight="800"
-          textLength={c.w * 0.94}
-          lengthAdjust="spacingAndGlyphs"
-          style={{ fontFamily: 'var(--font-heading)' }}
-        >
-          {name.toUpperCase()}
-        </text>
-        <rect
-          x={c.x + c.w * 0.03}
-          y={c.y + c.h * 0.86}
-          width={c.w * 0.94}
-          height={upright ? 3 : 2.5}
-          fill="var(--accent)"
-        />
-      </g>
-      {blocks}
-      {/* The paddle with its accent face and grip marks, the ball and its dashed serve line, the balls left. */}
-      <path d={s.trail} stroke="var(--fg-muted)" strokeWidth="1" strokeDasharray="3 3" fill="none" />
-      <rect
-        x={s.paddle.x + 3}
-        y={s.paddle.y + 3}
-        width={s.paddle.w}
-        height={s.paddle.h}
-        fill="var(--fg)"
-        opacity="0.2"
-      />
-      <rect x={s.paddle.x} y={s.paddle.y} width={s.paddle.w} height={s.paddle.h} fill="var(--fg)" />
-      <rect x={s.face.x} y={s.face.y} width={s.face.w} height={s.face.h} fill="var(--accent)" />
-      <rect x={s.ball.x + 2} y={s.ball.y + 2} width={s.ball.w} height={s.ball.h} fill="var(--fg)" opacity="0.2" />
-      <rect x={s.ball.x} y={s.ball.y} width={s.ball.w} height={s.ball.h} fill="var(--fg)" />
-      <rect
-        x={s.ball.x + s.ball.w * 0.3}
-        y={s.ball.y + s.ball.h * 0.3}
-        width={s.ball.w * 0.4}
-        height={s.ball.h * 0.4}
-        fill="var(--accent)"
-      />
-      {s.lives.map(([x, y], i) => (
-        <g key={i}>
-          <rect x={x} y={y} width={s.life} height={s.life} fill="var(--fg)" />
-          <rect
-            x={x + s.life * 0.3}
-            y={y + s.life * 0.3}
-            width={s.life * 0.4}
-            height={s.life * 0.4}
-            fill="var(--accent)"
-          />
-        </g>
-      ))}
+    <svg
+      viewBox={`${(tile % 3) * 100} ${Math.floor(tile / 3) * 100} 100 100`}
+      aria-hidden="true"
+      preserveAspectRatio="none"
+    >
+      <Art />
     </svg>
   );
 }
 
-/** Poster breaker before Play, drawn without loading the game: for the wide strip and a phone (games.css swaps them). */
-export function BlocksPoster({ name }: { name: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+function Scene({ narrow }: { narrow: boolean }) {
+  const cell = narrow ? 50 : 28,
+    ox = narrow ? 75 : 292,
+    oy = narrow ? 44 : 24;
+  const tiles = [0, 4, 2, 3, 1, 8, 6, 7, 5];
+  return (
+    <svg data-size={narrow ? 'narrow' : 'wide'} viewBox={narrow ? '0 0 300 225' : '0 0 400 116'}>
+      {!narrow && (
+        <g transform="translate(12 24) scale(.27)">
+          <Art />
+        </g>
+      )}
+      {tiles.map((tile, i) => (
+        <svg
+          key={i}
+          x={ox + (i % 3) * cell}
+          y={oy + Math.floor(i / 3) * cell}
+          width={cell - 2}
+          height={cell - 2}
+          viewBox={`${(tile % 3) * 100} ${Math.floor(tile / 3) * 100} 100 100`}
+        >
+          <Art />
+        </svg>
+      ))}
+    </svg>
+  );
+}
+export function BlocksPoster() {
   return (
     <>
-      <Scene s={WIDE_SHAPE} name={name} clip={`pf-blocks-${id}w`} size="wide" />
-      <Scene s={NARROW_SHAPE} name={name} clip={`pf-blocks-${id}n`} size="narrow" />
+      <Scene narrow={false} />
+      <Scene narrow />
     </>
   );
 }

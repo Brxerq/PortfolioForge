@@ -1,13 +1,12 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { fill } from '../../../fill';
-import { Board } from '../board';
 import { H, SCALE, useCanvasGame, W, type Ink } from '../canvas';
 import { useGameKeys } from '../keys';
-import { clock, type GameProps } from '../registry';
+import type { GameProps } from '../registry';
 import { fx, paint, react } from './draw';
 import { grid } from './scene';
-import { start, step, timeLeft, turn, turnBy, type Dir } from './rules';
+import { start, step, turn, turnBy, type Dir } from './rules';
 
 const KEYS: Record<string, Dir> = {
   ArrowRight: 0,
@@ -21,15 +20,13 @@ const KEYS: Record<string, Dir> = {
 };
 
 /**
- * Byte snake: a phosphor snake of round dots eats pixel bugs and grows. The edges wrap around. The round ends when
- * it bites itself or when the time is up. The score is the bugs eaten.
+ * Byte snake: eat bugs and grow on an open, wrapping field. Only a self-collision ends the round.
  */
 export default function Snake({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const s = useRef(start());
   const f = useRef(fx());
   const ink = useRef<Ink | null>(null);
-  const [board, setBoard] = useState({ score: 0, time: timeLeft(s.current) });
   const [said, setSaid] = useState('');
   const latest = useRef({ onScore, onOver, name, t });
   latest.current = { onScore, onOver, name, t };
@@ -50,8 +47,6 @@ export default function Snake({ running, onScore, onOver, label, helpId, name, t
       const on = step(g, dt);
       react(f.current, g, ink.current, dt);
       const { onScore, onOver, name, t } = latest.current;
-      const time = timeLeft(g);
-      setBoard((b) => (b.score === g.eaten && b.time === time ? b : { score: g.eaten, time }));
       if (g.happened.includes('eat')) {
         onScore(g.eaten);
         setSaid(fill(t.games.snake.ate, { n: g.eaten }));
@@ -89,14 +84,6 @@ export default function Snake({ running, onScore, onOver, label, helpId, name, t
         role="application"
         aria-label={label}
         aria-describedby={helpId}
-      />
-      <Board
-        name={name}
-        score={String(board.score)}
-        middle={clock(board.time)}
-        timeLeft={t.timeLeft}
-        low={board.time < 10}
-        timer
       />
       <div className="pf-game-pad">
         <span>

@@ -94,6 +94,19 @@ test('site kit: warnings, a favicon and a share image from templates, no AI when
   await expect(page.getByLabel('Social image')).toHaveValue('kit2');
   await expect(page.getByRole('figure', { name: 'Large link card' })).toContainText('Hassaan');
 
+  for (const shape of ['diamond', 'shield', 'ticket']) {
+    const button = page.getByRole('button', { name: `Use the ${shape} site icon` });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(sent.at(-1)).toEqual({ width: 256, height: 256, ext: 'png' });
+  }
+  for (const template of ['editorial', 'terminal', 'orbit']) {
+    const button = page.getByRole('button', { name: `Use the ${template} share image` });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(sent.at(-1)).toEqual({ width: 1200, height: 630, ext: 'jpg' });
+  }
+
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
 });
 

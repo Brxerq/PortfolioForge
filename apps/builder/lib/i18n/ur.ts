@@ -724,8 +724,23 @@ export const ur: Messages = {
     removed: 'ڈیزائن سے ہٹایا گیا: {list}۔',
     accept: 'قبول کریں',
     reject: 'رد کریں',
-    shapes: { circle: 'دائرہ', rounded: 'گول کونوں والا مربع', square: 'مربع', hexagon: 'مسدس' },
-    templates: { band: 'پٹی', centered: 'درمیان میں', split: 'تقسیم' },
+    shapes: {
+      circle: 'دائرہ',
+      rounded: 'گول کونوں والا مربع',
+      square: 'مربع',
+      hexagon: 'مسدس',
+      diamond: 'ہیرا',
+      shield: 'ڈھال',
+      ticket: 'ٹکٹ'
+    },
+    templates: {
+      band: 'پٹی',
+      centered: 'درمیان میں',
+      split: 'تقسیم',
+      editorial: 'ادارتی',
+      terminal: 'ٹرمینل',
+      orbit: 'مدار'
+    },
     noTitle: 'عنوان شامل کریں: تلاش کے نتائج اور لنک کارڈ اس کے تقریباً {shown} حروف دکھاتے ہیں۔',
     longTitle: 'عنوان میں {n} حروف ہیں۔ تلاش کے نتائج تقریباً {shown} دکھاتے ہیں؛ زیادہ سے زیادہ {max} کی اجازت ہے۔',
     noDescription: 'تفصیل شامل کریں: تلاش کے نتائج اور لنک کارڈ اس کے تقریباً {shown} حروف دکھاتے ہیں۔',

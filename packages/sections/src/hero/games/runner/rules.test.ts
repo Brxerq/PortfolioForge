@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STEP } from '../canvas';
 import { FEEL, RUN, THINGS } from './config';
-import { metres, start, step, touches, type Input, type Run, type Thing } from './rules';
+import { metres, PATTERNS, start, step, touches, type Input, type Run, type Thing } from './rules';
 
 const none: Input = { jump: false, hold: false, slide: false };
 const thing = (kind: Thing['kind'], x = 0): Thing => ({ kind, x, y: THINGS[kind].y, t: 0, hit: false });
@@ -118,5 +118,29 @@ describe('runner', () => {
       expect(r.over).toBe(true);
       expect(first).toBeGreaterThan(3.2);
     }
+  });
+  it('unlocks combinations and never repeats the previous wave, even with a fixed random source', () => {
+    for (const time of [3, 8, 20, 40]) {
+      const r = start();
+      r.t = time;
+      r.safe = Infinity;
+      const seen = new Set<number>();
+      for (let i = 0; i < 20; i++) {
+        const previous = r.pattern;
+        r.next = 0;
+        r.things = [];
+        step(r, none, STEP, () => 0.5);
+        expect(r.pattern).not.toBe(previous);
+        seen.add(r.pattern);
+        const last = PATTERNS[r.pattern]!.at(-1)![1] * r.speed;
+        expect(r.next - last).toBeGreaterThan(r.speed * 0.85);
+      }
+      expect(seen.size).toBeGreaterThan(1);
+      if (time >= 20) expect([...seen].some((id) => PATTERNS[id]!.length > 1)).toBe(true);
+    }
+    const r = start();
+    r.safe = Infinity;
+    run(r, 45);
+    expect(r.speed).toBeGreaterThan(240);
   });
 });

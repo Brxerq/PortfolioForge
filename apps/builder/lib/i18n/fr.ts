@@ -726,8 +726,23 @@ export const fr: Messages = {
     removed: 'Retiré du modèle : {list}.',
     accept: 'Accepter',
     reject: 'Refuser',
-    shapes: { circle: 'Cercle', rounded: 'Carré arrondi', square: 'Carré', hexagon: 'Hexagone' },
-    templates: { band: 'Bandeau', centered: 'Centré', split: 'Partagé' },
+    shapes: {
+      circle: 'Cercle',
+      rounded: 'Carré arrondi',
+      square: 'Carré',
+      hexagon: 'Hexagone',
+      diamond: 'Losange',
+      shield: 'Bouclier',
+      ticket: 'Billet'
+    },
+    templates: {
+      band: 'Bandeau',
+      centered: 'Centré',
+      split: 'Partagé',
+      editorial: 'Éditorial',
+      terminal: 'Terminal',
+      orbit: 'Orbite'
+    },
     noTitle:
       'Ajoutez un titre : les résultats de recherche et les cartes de lien en montrent environ {shown} caractères.',
     longTitle:

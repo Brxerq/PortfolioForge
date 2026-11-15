@@ -5,8 +5,8 @@ export const RUN = { lives: 3 } as const;
 export const FEEL = {
   /** Running speed at the start, the most it grows to, and how much it grows per second. */
   speed: 110,
-  top: 230,
-  faster: 1.6,
+  top: 300,
+  faster: 3.2,
   /** Units per metre on the score. */
   metre: 16,
   /** Pull down, the jump's start speed, and the speed a jump is cut to when Jump is let go on the way up. */

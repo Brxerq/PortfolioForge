@@ -39,7 +39,20 @@ export const FAVICON_SHAPES = {
     shape: (fill: string) => `<rect width="${S}" height="${S}" rx="${S * 0.22}" fill="${fill}"/>`
   },
   square: { label: 'Square', shape: (fill: string) => `<rect width="${S}" height="${S}" fill="${fill}"/>` },
-  hexagon: { label: 'Hexagon', shape: (fill: string) => `<polygon points="${hexagon}" fill="${fill}"/>` }
+  hexagon: { label: 'Hexagon', shape: (fill: string) => `<polygon points="${hexagon}" fill="${fill}"/>` },
+  diamond: {
+    label: 'Diamond',
+    shape: (fill: string) => `<path d="M128 0 256 128 128 256 0 128Z" fill="${fill}"/>`
+  },
+  shield: {
+    label: 'Shield',
+    shape: (fill: string) => `<path d="M16 16H240V128Q240 206 128 256Q16 206 16 128Z" fill="${fill}"/>`
+  },
+  ticket: {
+    label: 'Ticket',
+    shape: (fill: string) =>
+      `<path d="M24 16H232V96A32 32 0 0 0 232 160V240H24V160A32 32 0 0 0 24 96Z" fill="${fill}"/>`
+  }
 } as const;
 export type FaviconShape = keyof typeof FAVICON_SHAPES;
 
@@ -162,6 +175,105 @@ export const SHARE_TEMPLATES = {
               `font-family="${FONT}" font-weight="700" font-size="68" fill="${c.fg}"`
             ) +
             lines(x + 20, 410, 48, wrap(p.headline, 30, 3), `font-family="${FONT}" font-size="36" fill="${c.muted}"`)
+        )
+      };
+    }
+  },
+  editorial: {
+    label: 'Editorial',
+    draw: (p, c) => {
+      const photo = p.photo ? { cx: 970, cy: 285, r: 140 } : undefined;
+      return {
+        photo,
+        svg: svg(
+          W,
+          H,
+          `<rect width="${W}" height="${H}" fill="${c.bg}"/>` +
+            `<path d="M72 88H1128M72 530H1128" stroke="${c.accent}" stroke-width="4"/>` +
+            `<rect x="72" y="126" width="12" height="330" fill="${c.accent}"/>` +
+            (photo ? `<circle cx="970" cy="285" r="150" fill="${c.accent}"/>` : '') +
+            lines(
+              112,
+              224,
+              86,
+              wrap(p.name, p.photo ? 18 : 28, 2),
+              `font-family="Georgia, serif" font-size="78" fill="${c.fg}"`
+            ) +
+            lines(
+              112,
+              398,
+              46,
+              wrap(p.headline, p.photo ? 30 : 48, 2),
+              `font-family="${FONT}" font-size="34" fill="${c.muted}"`
+            ) +
+            lines(72, 580, 0, [p.site], `font-family="${FONT}" font-size="26" fill="${c.muted}"`)
+        )
+      };
+    }
+  },
+  terminal: {
+    label: 'Terminal',
+    draw: (p, c) => {
+      const photo = p.photo ? { cx: 970, cy: 322, r: 118 } : undefined;
+      const font = `font-family="'Courier New', monospace"`;
+      return {
+        photo,
+        svg: svg(
+          W,
+          H,
+          `<rect width="${W}" height="${H}" fill="${c.bg}"/>` +
+            `<rect x="40" y="40" width="1120" height="550" rx="20" fill="none" stroke="${c.accent}" stroke-width="3"/>` +
+            `<path d="M40 112H1160" stroke="${c.accent}" stroke-width="3"/>` +
+            [76, 104, 132].map((x) => `<circle cx="${x}" cy="76" r="7" fill="${c.accent}"/>`).join('') +
+            `<path d="M80 204 102 224 80 244" fill="none" stroke="${c.accent}" stroke-width="6"/>` +
+            (photo ? `<circle cx="970" cy="322" r="126" fill="${c.accent}"/>` : '') +
+            lines(
+              132,
+              248,
+              76,
+              wrap(p.name, p.photo ? 16 : 24, 2),
+              `${font} font-weight="700" font-size="64" fill="${c.fg}"`
+            ) +
+            lines(132, 406, 46, wrap(p.headline, p.photo ? 27 : 40, 2), `${font} font-size="32" fill="${c.muted}"`) +
+            lines(80, 550, 0, [p.site], `${font} font-size="26" fill="${c.muted}"`) +
+            `<rect x="1074" y="528" width="24" height="28" fill="${c.accent}"/>`
+        )
+      };
+    }
+  },
+  orbit: {
+    label: 'Orbit',
+    draw: (p, c) => {
+      const photo = p.photo ? { cx: 960, cy: 280, r: 132 } : undefined;
+      return {
+        photo,
+        svg: svg(
+          W,
+          H,
+          `<rect width="${W}" height="${H}" fill="${c.bg}"/>` +
+            `<circle cx="960" cy="280" r="238" fill="none" stroke="${c.accent}" stroke-width="2"/>` +
+            `<circle cx="960" cy="280" r="185" fill="none" stroke="${c.accent}" stroke-width="2"/>` +
+            `<circle cx="960" cy="280" r="142" fill="${c.accent}"/>` +
+            `<circle cx="772" cy="134" r="16" fill="${c.accent}"/>` +
+            (photo
+              ? ''
+              : lines(
+                  960,
+                  318,
+                  0,
+                  [initials(p.name)],
+                  `text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="110" fill="${c.accentFg}"`
+                )) +
+            lines(
+              72,
+              234,
+              82,
+              wrap(p.name, 18, 2),
+              `font-family="${FONT}" font-weight="700" font-size="72" fill="${c.fg}"`
+            ) +
+            lines(72, 406, 46, wrap(p.headline, 30, 2), `font-family="${FONT}" font-size="34" fill="${c.muted}"`) +
+            `<rect x="72" y="520" width="64" height="6" fill="${c.accent}"/>` +
+            lines(72, 578, 0, [p.site], `font-family="${FONT}" font-size="26" fill="${c.muted}"`)
         )
       };
     }
