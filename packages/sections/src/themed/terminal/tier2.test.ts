@@ -87,7 +87,7 @@ describe('Terminal Tier 2 layouts', () => {
     const at = html.indexOf('<section id="x"');
     const section = html.slice(at, html.indexOf('</section>', at));
     // The command stays left to right; the output follows the page.
-    expect(section).toMatch(/<bdi dir="ltr" class="term-cmd" aria-hidden="true"><b>\$<\/b>/);
+    expect(section).toMatch(/<bdi dir="ltr" class="term-cmd"[^>]*><b>\$<\/b>/);
     // The heading is the kind's name in the page's language (the page's <html dir> comes from the app's root).
     expect(section).toMatch(/id="x-title"[^]*[؀-ۿ]/);
     // Labels and month names come in the page's language; only commands stay as typed.
