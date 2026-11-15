@@ -11,7 +11,7 @@ export const FOLD = {
   /** No hazard on the page before this many seconds. */
   calm: 4,
   /** A column's width in units: one column flown is one point. */
-  column: 60,
+  column: 100,
   /** Points for a paper clip. */
   clip: 5,
   /** Scroll speed at first and at most, units per second, and the gain per second. */

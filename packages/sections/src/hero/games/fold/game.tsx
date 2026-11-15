@@ -93,6 +93,7 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
       if (now !== before) latest.current.onScore(now);
       if (!go) {
         e.flash = 0;
+        e.particles.length = 0;
         quake.current.time = 0;
         const { t, name } = latest.current;
         const n = columns(f);
@@ -110,7 +111,10 @@ export default function Plane({ running, onScore, onOver, label, helpId, name, t
 
   const key = (e: KeyboardEvent, down: boolean) => {
     const d = PITCH[e.code];
-    if (d === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Space plays nothing here, but it would scroll the game away and pause it.
+    if (e.code === 'Space') e.preventDefault();
+    if (d === undefined) return;
     // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
     if (down && running) held.current.set(e.code, d);

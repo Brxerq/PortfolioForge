@@ -91,7 +91,11 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
       for (const h of g.hits) {
         const k = block(g.field, h.i, h.j);
         const p = point(l, (k.a0 + k.a1) / 2, (k.c0 + k.c1) / 2);
-        burst(f.particles, p.x, p.y, ink[tileOf(h.i, h.j)]?.fill ?? 'currentColor', { n: 8, speed: 70, life: 0.45 });
+        burst(f.particles, p.x, p.y, ink[tileOf(h.i, h.j)]?.fill ?? 'currentColor', {
+          n: 8,
+          speed: 70 * l.u,
+          life: 0.45
+        });
         f.pops.push({ i: h.i, j: h.j, life: 0.25 });
         f.texts.push({ x: p.x, y: p.y, life: 0.6, text: '+10' });
         f.ballSquash = 0.12;
@@ -100,11 +104,6 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
         shake(quake.current, 2.5, 0.25);
         f.flash = 0.25;
         if (g.balls > 0) setSaid(fill(latest.current.t.games.blocks.lost, { n: g.balls }));
-      }
-      if (g.over && brokenCount(g) === BREAKER.blocks) {
-        // The whole name shows: confetti in every poster colour.
-        const mid = point(l, g.field.len * 0.8, g.field.wide / 2);
-        ink.forEach((tile) => burst(f.particles, mid.x, mid.y, tile.fill, { n: 10, speed: 120, life: 1 }));
       }
       stepParticles(f.particles, dt, 140);
       stepShake(quake.current, dt);
@@ -118,6 +117,7 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
         // The end frame stays still: no flash or trail left over.
         f.flash = 0;
         f.trail.length = 0;
+        f.particles.length = 0;
         quake.current.time = 0;
         end(g);
       }
@@ -176,14 +176,9 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
         aria-describedby={helpId}
       />
       <div className="pf-game-pad">
-        <span data-wide="" data-column="">
-          <button type="button" className="pf-button" aria-label={s.up} {...hold('pad-up', -1)}>
-            ▲
-          </button>
-          <button type="button" className="pf-button" aria-label={s.down} {...hold('pad-down', 1)}>
-            ▼
-          </button>
-        </span>
+        {/* Upright, the moves sit left and Serve right, under the field. Sideways, all three sit right, over the
+            wall's corner, so no button hides the paddle. */}
+        <span data-wide="" />
         <span data-narrow="">
           <button type="button" className="pf-button" aria-label={s.left} {...hold('pad-left', -1)}>
             ◀
@@ -193,6 +188,12 @@ export default function Breaker({ running, onScore, onOver, label, helpId, name,
           </button>
         </span>
         <span>
+          <button type="button" className="pf-button" data-wide="" aria-label={s.up} {...hold('pad-up', -1)}>
+            ▲
+          </button>
+          <button type="button" className="pf-button" data-wide="" aria-label={s.down} {...hold('pad-down', 1)}>
+            ▼
+          </button>
           <button
             type="button"
             className="pf-button"

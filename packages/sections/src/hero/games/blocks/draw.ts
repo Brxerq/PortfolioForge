@@ -3,16 +3,17 @@ import { drawParticles, type Particle } from '../pixels';
 import { ACROSS, ALONG, block, sizes, type Breaker } from './rules';
 
 /** Where the field sits on the canvas, and which way it faces: sideways (paddle left) or upright (paddle at the bottom). */
-export type Layout = { upright: boolean; ox: number; oy: number; len: number; wide: number };
+/** `u` sizes the effects: a unit is about 3 screen pixels on the strip and 1 on a phone. */
+export type Layout = { upright: boolean; ox: number; oy: number; len: number; wide: number; u: number };
 
 export function layout({ w, h, top }: View): Layout {
   // A 4:3 field (a phone, or a narrow game up to 400 units wide) stands upright.
   if (h / w > 0.5) {
     const oy = top + 4;
-    return { upright: true, ox: 8, oy, len: h - oy - 8, wide: w - 16 };
+    return { upright: true, ox: 8, oy, len: h - oy - 8, wide: w - 16, u: Math.min(2.2, Math.max(1, h / 116)) };
   }
   const oy = Math.max(top, 6);
-  return { upright: false, ox: 8, oy, len: w - 16, wide: h - oy - 6 };
+  return { upright: false, ox: 8, oy, len: w - 16, wide: h - oy - 6, u: 1 };
 }
 
 /** A point of the field (along, across) on the canvas. */
@@ -289,7 +290,7 @@ export function paint(
     const bh = (s.r * 2) / sq;
     ctx.fillStyle = ink.fg;
     ctx.globalAlpha = 0.25;
-    ctx.fillRect(b.x - bw / 2 + 1.5, b.y - bh / 2 + 1.5, bw, bh);
+    ctx.fillRect(b.x - bw / 2 + 1.5 * l.u, b.y - bh / 2 + 1.5 * l.u, bw, bh);
     ctx.globalAlpha = 1;
     ctx.fillRect(b.x - bw / 2, b.y - bh / 2, bw, bh);
     ctx.fillStyle = ink.accent;
@@ -303,7 +304,7 @@ export function paint(
   const pad = box(l, s.face, s.face + thick, g.paddle - half, g.paddle + half);
   ctx.fillStyle = ink.fg;
   ctx.globalAlpha = 0.25;
-  ctx.fillRect(pad.x + 2, pad.y + 2, pad.w, pad.h);
+  ctx.fillRect(pad.x + 2 * l.u, pad.y + 2 * l.u, pad.w, pad.h);
   ctx.globalAlpha = 1;
   ctx.fillRect(pad.x, pad.y, pad.w, pad.h);
   const faceBox = box(l, s.face + thick * 0.6, s.face + thick, g.paddle - half, g.paddle + half);
@@ -312,24 +313,26 @@ export function paint(
 
   // Balls left: squares in the near corner.
   for (let k = 0; k < g.balls; k++) {
-    const p = l.upright ? { x: l.ox + 2 + k * 8, y: l.oy + l.len - 1 } : { x: l.ox - 5, y: l.oy + l.wide - 6 - k * 8 };
+    const p = l.upright
+      ? { x: l.ox + 2 + k * 8 * l.u, y: l.oy + l.len - 5 * l.u }
+      : { x: l.ox - 5, y: l.oy + l.wide - 6 - k * 8 };
     ctx.fillStyle = ink.fg;
-    ctx.fillRect(p.x, p.y, 5, 5);
+    ctx.fillRect(p.x, p.y, 5 * l.u, 5 * l.u);
   }
 
-  drawParticles(ctx, fx.particles, 2.4);
+  drawParticles(ctx, fx.particles, 2.4 * l.u);
   // "+10" pop-ups in the display type.
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const p of fx.texts) {
     const t = 1 - p.life / 0.6;
     ctx.globalAlpha = Math.min(1, p.life / 0.2);
-    font(ctx, ink.display, 9 + (t < 0.15 ? t * 20 : 3), 900);
-    ctx.lineWidth = 2.5;
+    font(ctx, ink.display, (9 + (t < 0.15 ? t * 20 : 3)) * l.u, 900);
+    ctx.lineWidth = 2.5 * l.u;
     ctx.strokeStyle = ink.bg;
-    ctx.strokeText(p.text, p.x, p.y - t * 10);
+    ctx.strokeText(p.text, p.x, p.y - t * 10 * l.u);
     ctx.fillStyle = ink.fg;
-    ctx.fillText(p.text, p.x, p.y - t * 10);
+    ctx.fillText(p.text, p.x, p.y - t * 10 * l.u);
   }
   ctx.globalAlpha = 1;
   ctx.restore();

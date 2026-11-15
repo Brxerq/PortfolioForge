@@ -339,7 +339,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
   // The plane: it blinks faint while safe after a hit; it folds from a sheet at the start.
   const fold = Math.min(1, f.time / FOLD.fold);
   const tilt = Math.max(-0.5, Math.min(0.5, f.vy / (120 * k))) * 0.8;
-  ctx.globalAlpha = f.safe > 0 && Math.floor(fx.clock * 12) % 2 ? 0.3 : 1;
+  ctx.globalAlpha = !f.over && f.safe > 0 && Math.floor(fx.clock * 12) % 2 ? 0.3 : 1;
   plane(ctx, ink, px, f.y, k, tilt, fold);
   ctx.globalAlpha = 1;
 
@@ -359,7 +359,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
   ctx.globalAlpha = 1;
 
   // Planes left: small planes in the top left corner.
-  for (let i = 0; i < f.lives; i++) plane(ctx, ink, 12 + i * 15, 9, 0.5, 0);
+  for (let i = 0; i < f.lives; i++) plane(ctx, ink, (10 + i * 13) * k, 9 * k, 0.4 * k, 0);
   ctx.restore();
 
   if (fx.flash > 0) {
