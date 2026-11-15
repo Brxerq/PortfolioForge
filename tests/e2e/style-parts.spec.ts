@@ -122,18 +122,26 @@ async function switchEffect(page: Page, frame: Frame, value: string) {
       attributes: true,
       attributeFilter: ['data-lens']
     });
-    const end = performance.now() + 1500;
+    // Until the effect is over (data-lens set, then gone), or 4 s for a switch that runs none. Only CSS animations
+    // count: the script's own ones start at times that vary under load.
+    const end = performance.now() + 4000;
+    const w = window as unknown as { pfDone: boolean };
+    w.pfDone = false;
     const poll = () => {
       for (const a of document.getAnimations())
-        if ((a.effect as KeyframeEffect | null)?.pseudoElement?.includes('view-transition'))
-          seen.add(`${(a.effect as KeyframeEffect).pseudoElement}:${(a as CSSAnimation).animationName ?? 'script'}`);
-      if (performance.now() < end) requestAnimationFrame(poll);
+        if (
+          a instanceof CSSAnimation &&
+          (a.effect as KeyframeEffect | null)?.pseudoElement?.includes('view-transition')
+        )
+          seen.add(`${(a.effect as KeyframeEffect).pseudoElement}:${a.animationName}`);
+      const over = [...seen].some((s) => s.startsWith('lens:')) && !html.hasAttribute('data-lens');
+      if (over || performance.now() > end) w.pfDone = true;
+      else requestAnimationFrame(poll);
     };
     poll();
   }, value);
   await frame.locator('[data-mode-toggle]').filter({ visible: true }).first().click();
-  await page.waitForTimeout(1500);
-  await frame.waitForFunction(() => !document.documentElement.hasAttribute('data-lens'));
+  await frame.waitForFunction(() => (window as unknown as { pfDone: boolean }).pfDone, undefined, { timeout: 10_000 });
   return frame.evaluate(() => [...(window as unknown as { pfSeen: Set<string> }).pfSeen].sort().join(' '));
 }
 
