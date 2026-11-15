@@ -628,9 +628,8 @@ html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
   html[data-theme='forge'] [data-dock-at='top'] .forge-slot[aria-current]::after {
     bottom: calc(-0.375rem - 1px);
     width: calc(100% - 1.5rem);
-    height: 2px;
+    height: 0.125rem;
     border-radius: 0;
-    box-shadow: 0 0 0.625rem var(--forge-glow);
   }
   html[data-theme='forge'] [data-dock-at='top'] .forge-search {
     gap: 0.5rem;
@@ -2066,4 +2065,17 @@ html[data-theme='forge'][dir='rtl']
   > div:last-child {
   direction: ltr;
   margin-inline: 0 auto;
+}
+/* Wrapped under the caption on a phone, the legend keeps to the caption's edge. */
+@media (max-width: 40em) {
+  html[data-theme='forge'][dir='rtl']
+    [data-forge]
+    [data-fg='activity']
+    .fg-graph
+    figure
+    > div
+    > div:last-child
+    > div:last-child {
+    margin-inline: auto 0;
+  }
 }
