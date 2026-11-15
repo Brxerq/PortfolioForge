@@ -3,7 +3,6 @@ import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Lightbox, ShowMore, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
-import type { Words } from '@portfolioforge/themes/words/paper';
 import { fill } from '../../fill';
 import type { ProjectItemData } from '../../projects/schema';
 import { RunIn } from './kit';
@@ -13,7 +12,7 @@ const MAX = 5;
 type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 
-export function Feature({ id, entries, t, words }: { id: string; entries: Entry[]; t: SectionStrings; words: Words }) {
+export function Feature({ id, entries, t }: { id: string; entries: Entry[]; t: SectionStrings }) {
   const [more, setMore] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const main = entries.filter((e) => !e.project.client);
@@ -55,12 +54,7 @@ export function Feature({ id, entries, t, words }: { id: string; entries: Entry[
     <>
       <Article key={lead.project.id} id={article} entry={lead} t={t} />
       <div className="pp-contents-block">
-        {others(visible).length ? (
-          <>
-            <h3 className="pp-kicker pp-group">{words.contents}</h3>
-            {list(visible)}
-          </>
-        ) : null}
+        {others(visible).length ? list(visible) : null}
         {main.length > MAX ? (
           <ShowMore
             open={more}

@@ -1,10 +1,10 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { fill } from '../../fill';
 import type { ProjectsContent } from '../../projects/schema';
-import { PaperHeading, PaperPanel, paperWords } from './kit';
+import { PaperHeading, PaperPanel } from './kit';
 import { Feature } from './projects-feature';
 
-/** A feature article for one project, then a contents list of the others with page numbers. */
+/** A feature article for one project, then a list of the others' titles. */
 export default function Magazine({ content, ctx }: VariantProps<ProjectsContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath, fallbackAlt: '' };
   return (
@@ -13,7 +13,6 @@ export default function Magazine({ content, ctx }: VariantProps<ProjectsContent>
       <Feature
         id={ctx.headingId.replace(/-title$/, '')}
         t={ctx.strings.section}
-        words={paperWords(ctx)}
         entries={content.items.map((project, index) => ({
           project,
           index,

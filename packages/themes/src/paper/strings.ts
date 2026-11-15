@@ -11,9 +11,8 @@ const en = {
   /** The palette switch: the paper stock now, and its name for a screen reader with the next one. */
   paper: 'Paper: {name}',
   nextPaper: 'Paper: {name}. Next: {next}',
-  /** The contents sheet in the top line, and the list of the other projects. */
+  /** The contents sheet in the top line. */
   contents: 'Contents',
-  printedOn: 'Printed on',
   to: 'To',
   top: 'Back to top'
 };
@@ -27,7 +26,6 @@ export const words: ThemeWords<Words> = {
     paper: 'کاغذ: {name}',
     nextPaper: 'کاغذ: {name}۔ اگلا: {next}',
     contents: 'فہرست',
-    printedOn: 'چھپا ہوا',
     to: 'بنام',
     top: 'اوپر واپس'
   },
@@ -36,7 +34,6 @@ export const words: ThemeWords<Words> = {
     paper: 'الورق: {name}',
     nextPaper: 'الورق: {name}. التالي: {next}',
     contents: 'المحتويات',
-    printedOn: 'مطبوع على',
     to: 'إلى',
     top: 'العودة إلى الأعلى'
   },
@@ -45,7 +42,6 @@ export const words: ThemeWords<Words> = {
     paper: 'Papel: {name}',
     nextPaper: 'Papel: {name}. Siguiente: {next}',
     contents: 'Índice',
-    printedOn: 'Impreso en',
     to: 'Para',
     top: 'Volver arriba'
   },
@@ -54,7 +50,6 @@ export const words: ThemeWords<Words> = {
     paper: 'Papier : {name}',
     nextPaper: 'Papier : {name}. Suivant : {next}',
     contents: 'Sommaire',
-    printedOn: 'Imprimé sur',
     to: 'À',
     top: 'Haut de page'
   },
@@ -63,7 +58,6 @@ export const words: ThemeWords<Words> = {
     paper: 'Papier: {name}',
     nextPaper: 'Papier: {name}. Nächstes: {next}',
     contents: 'Inhalt',
-    printedOn: 'Gedruckt auf',
     to: 'An',
     top: 'Nach oben'
   },
@@ -72,7 +66,6 @@ export const words: ThemeWords<Words> = {
     paper: '纸张：{name}',
     nextPaper: '纸张：{name}。下一个：{next}',
     contents: '目录',
-    printedOn: '印于',
     to: '致',
     top: '回到顶部'
   },
@@ -81,7 +74,6 @@ export const words: ThemeWords<Words> = {
     paper: '紙張：{name}',
     nextPaper: '紙張：{name}。下一個：{next}',
     contents: '目錄',
-    printedOn: '印於',
     to: '致',
     top: '回到頂部'
   }

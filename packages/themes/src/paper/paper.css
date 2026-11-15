@@ -41,6 +41,8 @@ html[data-theme='paper'] {
   /* look.width (40, 48, 64rem) sets the sheet: 68, 80 and 104rem. */
   --pp-measure: calc(var(--content-width, 48rem) * 1.5 + 8rem);
   --pp-margin: 10rem;
+  /* The tone step between chapters: a few percent of ink on the paper, so every text colour keeps its contrast. */
+  --pp-tone: color-mix(in oklab, var(--foreground) 4%, var(--background));
 }
 html[data-theme='paper'][data-fonts='source'] {
   --pp-serif: 'Source Serif 4', var(--pp-script-serif, Georgia), serif;
@@ -52,7 +54,7 @@ html[data-theme='paper'][data-fonts='lora'] {
 }
 /* The fonts are latin only: Arabic script and Chinese get a serif of the system. */
 html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa']) {
-  --pp-script-serif: 'Noto Naskh Arabic', 'Geeza Pro';
+  --pp-script-serif: 'Noto Naskh Arabic', 'Geeza Pro', 'Sakkal Majalla', 'Traditional Arabic', 'Times New Roman';
 }
 html[data-theme='paper'][lang|='zh'] {
   --pp-script-serif: 'Noto Serif CJK SC', 'Noto Serif CJK TC', 'Songti SC', var(--font-cjk, serif);
@@ -199,6 +201,12 @@ html[data-theme='paper'] [data-paper] .pp-control {
   color: var(--foreground);
   text-decoration: none;
 }
+/* The menu's key hint in the top line's own face, not Classic's mono. */
+html[data-theme='paper'] [data-paper] .pp-control kbd {
+  font-family: var(--pp-sans);
+  font-size: var(--step--1);
+  letter-spacing: 0;
+}
 html[data-theme='paper'] [data-paper] .pp-control:hover {
   text-decoration: underline;
   text-decoration-thickness: from-font;
@@ -221,6 +229,10 @@ html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='zh
   .pp-name:not([data-latin]) {
   letter-spacing: 0;
   line-height: 1.1;
+}
+/* A Latin name on a right-to-left page: the tracking after its last letter would push it past the margin. */
+html[data-theme='paper'][dir='rtl'] [data-paper] :is(.pp-name, .pp-colophon-name)[data-latin] > bdi {
+  padding-inline-end: 0.05em;
 }
 /* paper.rule: the one rule under the name, hair, medium or heavy. */
 html[data-theme='paper'] [data-paper] .pp-rule-thick {
@@ -293,10 +305,16 @@ html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title'] a:hover
   text-decoration-thickness: from-font;
   text-underline-offset: 0.12em;
 }
-/* look.style.title 'classic' (the default) ends each chapter head on a full stop in the spot colour; 'plain' drops it. */
+/* look.style.title 'classic' (the default) ends each chapter head on a full stop in ink; 'plain' drops it. The head
+   is dir auto, so the stop follows its own script's end, also on a right-to-left page. */
 html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title']::after {
   content: '.' / '';
-  color: var(--pp-spot);
+}
+/* Text with dir auto aligns to the page's start edge, whatever its own script. */
+html[data-theme='paper'] [data-paper] [dir='auto'] {
+  /* Chrome knows only the prefixed name. */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
 }
 html[data-theme='paper']:not([data-title='classic']) [data-paper] .pp-head [data-slot='panel-title']::after {
   content: none;
@@ -519,12 +537,20 @@ html[data-theme='paper'][data-tag='plain'] [data-paper] .pp-runin [data-slot='ta
   border: 0;
 }
 
-/* Cards (look.style.card) on Paper's own panels: 'lines' (the default) is the chapter's rule above, in paper.rule's
-   weight; the boxed options get room inside.
+/* Cards (look.style.card) on Paper's own panels: 'lines' (the default) parts the chapters by a tone step, every
+   second titled one on a slightly darker paper from edge to edge of the sheet; no rules. The boxed options get room inside.
    Classic's option rules draw the box, its corners follow look.radius (square with Paper's 'sharp'). */
-html[data-theme='paper'][data-card='lines'] [data-paper] .pp-panel {
-  padding-block-start: 1.25rem;
-  border-block-start: var(--pp-rule-w) solid var(--foreground);
+html[data-theme='paper'][data-card='lines']
+  [data-paper]
+  .pf-section:nth-child(even of .pf-section:has(> .pp-panel > .pp-head))
+  > .pp-panel {
+  margin-block: calc(var(--pp-gutter) * -1.75);
+  padding-block: calc(var(--pp-gutter) * 1.75);
+  background-color: var(--pp-tone);
+  box-shadow: 0 0 0 100vmax var(--pp-tone);
+  clip-path: inset(0 -100vmax);
+  /* Boxes on the tone (the form, the footnotes) step back to the paper, so they still read as boxes. */
+  --muted: var(--background);
 }
 html[data-theme='paper']:is([data-card='bordered'], [data-card='shadow'], [data-card='glass']) [data-paper] .pp-panel {
   padding: 1.25rem;
@@ -621,6 +647,10 @@ html[data-theme='paper'][data-motion='lively'] [data-paper] [data-seen] {
   animation-duration: 400ms;
 }
 
+/* Show more sits at the column's start edge, as a line of text would. */
+html[data-theme='paper'] [data-paper] div:has(> .pf-btn[aria-expanded]) {
+  justify-content: flex-start;
+}
 /* Buttons drawn by the shared kit (Show more) lose Classic's glass here. */
 html[data-theme='paper'][data-button='classic'] [data-paper] .pf-btn {
   padding-inline: 0;
@@ -671,7 +701,6 @@ html[data-theme='paper'] [data-paper] .pp-cover-text {
   min-width: 0;
 }
 html[data-theme='paper'] [data-paper] .pp-cover .pp-standfirst {
-  max-width: 24ch;
   font-size: var(--step-4);
   font-weight: 400;
   line-height: 1.08;
@@ -707,10 +736,10 @@ html[data-theme='paper'] [data-paper] .pp-portrait {
   }
 }
 html[data-theme='paper'] [data-paper] .pp-portrait .pf-avatar {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   background: var(--muted);
 }
-/* A built-in square picture sits centred in the tall frame; a photo fills it. */
+/* A square frame: a built-in picture fills it, a photo is cropped to it. */
 html[data-theme='paper'] [data-paper] .pp-portrait .pf-avatar > *,
 html[data-theme='paper'] [data-paper] .pp-portrait img {
   width: 100%;
@@ -796,7 +825,8 @@ html[data-theme='paper'] [data-paper] .pp-note a {
 /* Socials: one row of plain words. */
 html[data-theme='paper'] [data-paper] .pp-findme {
   display: grid;
-  gap: 0.75rem;
+  /* row-gap only: the spine's column gap keeps the links on the text column's edge. */
+  row-gap: 0.75rem;
 }
 html[data-theme='paper'] [data-paper] .pp-line {
   display: flex;
@@ -893,9 +923,6 @@ html[data-theme='paper'] [data-paper] .pp-footnotes {
   margin-block-start: 1.5rem;
   padding: 1rem 1.25rem;
   background: var(--muted);
-}
-html[data-theme='paper'] [data-paper] .pp-footnotes sup {
-  color: var(--pp-spot);
 }
 
 /* Projects: the lead project as an article, then the others as a list of titles; a press makes one the lead. */
@@ -997,12 +1024,14 @@ html[data-theme='paper'] [data-paper] .pp-runin-serif {
 html[data-theme='paper'] [data-paper] .pp-letters {
   display: grid;
   gap: 0.75rem;
+  container-type: inline-size;
 }
+/* Sized from the address's length (--pp-len) to fit the column on one line; never larger than step 5. */
 html[data-theme='paper'] [data-paper] .pp-address {
-  font-size: var(--step-5);
+  font-size: min(var(--step-5), calc(100cqi / (var(--pp-len, 20) * 0.5)));
   line-height: 1.05;
   letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 html[data-theme='paper'] [data-paper] .pp-address a {
   color: var(--foreground);

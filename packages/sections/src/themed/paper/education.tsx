@@ -46,9 +46,6 @@ export default function Ruled({ content, ctx }: VariantProps<EducationContent>) 
           <ol>
             {content.certifications.map((cert, i) => (
               <li key={cert.title + i} className="pp-note">
-                <sup aria-hidden>
-                  <bdi dir="ltr">{i + 1}</bdi>
-                </sup>{' '}
                 <bdi>{cert.title}</bdi>, <bdi>{cert.by}</bdi>
                 {cert.date ? (
                   <>

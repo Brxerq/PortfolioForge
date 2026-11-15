@@ -1,7 +1,7 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { AboutContent } from '../../about/schema';
 import { rich } from '../../hero/rich';
-import { PaperPanel } from './kit';
+import { dropCap, PaperPanel } from './kit';
 
 /**
  * The editor's letter: the bio set in the column grid with a drop cap, the about lines as margin notes on the
@@ -28,7 +28,7 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
           {profile.bio.length ? (
             <div className="pp-cols">
               {profile.bio.map((paragraph, i) => (
-                <p key={i} dir="auto" className={i === 0 ? 'pp-drop' : undefined}>
+                <p key={i} dir="auto" className={dropCap(paragraph, i)}>
                   {rich(paragraph)}
                 </p>
               ))}

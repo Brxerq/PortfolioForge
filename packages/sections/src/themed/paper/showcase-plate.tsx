@@ -27,7 +27,12 @@ export function ShowcasePlate({
                 {outside(demo.href).target ? <span className="sr-only">{newTab}</span> : null}
               </a>
             </h3>
-            <p className="pp-label">{[kinds[demo.kind], demo.meta].filter(Boolean).join(' · ')}</p>
+            <p className="pp-label">
+              {/* A meta line that already names the kind ("Demo app · image to text") is shown alone. */}
+              {demo.meta?.startsWith(kinds[demo.kind])
+                ? demo.meta
+                : [kinds[demo.kind], demo.meta].filter(Boolean).join(' · ')}
+            </p>
             {demo.description ? <p dir="auto">{demo.description}</p> : null}
             <RunIn items={demo.tags} />
           </li>

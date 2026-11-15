@@ -2,6 +2,7 @@ import { Picture } from '@portfolioforge/engine';
 import { heroGames } from '../../hero/games/registry';
 import { Game, type HeroProps } from '../../hero/parts';
 import { rich } from '../../hero/rich';
+import { dropCap } from './kit';
 
 type Cover = 'after' | 'plate' | 'centred' | 'inset';
 
@@ -48,7 +49,7 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
           {bio.length ? (
             <div className="pp-cols pp-cover-bio">
               {bio.map((paragraph, i) => (
-                <p key={i} dir="auto" className={i === 0 ? 'pp-drop' : undefined}>
+                <p key={i} dir="auto" className={dropCap(paragraph, i)}>
                   {rich(paragraph)}
                 </p>
               ))}

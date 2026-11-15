@@ -47,12 +47,11 @@ export function GalleryPlates({
               >
                 {item.thumb}
               </button>
-              <figcaption className="pp-label" aria-hidden>
-                <bdi dir="ltr" className="p2-plate-n">
-                  {index + 1}
-                </bdi>
-                {item.caption ? <> {item.caption}</> : null}
-              </figcaption>
+              {item.caption ? (
+                <figcaption className="pp-label" aria-hidden>
+                  {item.caption}
+                </figcaption>
+              ) : null}
             </figure>
           </li>
         ))}

@@ -1,11 +1,10 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { PaletteSwitch, socialTitle } from '@portfolioforge/themes/classic';
+import { socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialsContent } from '../../socials/schema';
-import { PaperPanel, paperWords } from './kit';
+import { PaperPanel } from './kit';
 
-/** One "Find me" line in small caps, the links set apart by middle dots; the stocks as a "Printed on" line. */
-export default function FindMe({ content, tokens, ctx }: VariantProps<SocialsContent>) {
-  const words = paperWords(ctx);
+/** One row of the links as plain words. The stock (palette) switch is in the top bar, so it is not repeated here. */
+export default function FindMe({ ctx }: VariantProps<SocialsContent>) {
   const names = ctx.strings.shell.socials as Record<string, string>;
   return (
     <PaperPanel className="pp-findme">
@@ -27,13 +26,6 @@ export default function FindMe({ content, tokens, ctx }: VariantProps<SocialsCon
               </li>
             ))}
           </ul>
-        </div>
-      ) : null}
-      {/* Own colours have no stock to go back to. */}
-      {content.showPalette && typeof tokens.palette === 'string' ? (
-        <div className="pp-label pp-line">
-          <span>{words.printedOn}</span>
-          <PaletteSwitch framed={false} />
         </div>
       ) : null}
     </PaperPanel>

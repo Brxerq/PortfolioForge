@@ -145,6 +145,15 @@ html[data-theme='paper'] [data-paper] .p2-exhibit .pp-title {
 html[data-theme='paper'] [data-paper] .p2-more {
   margin-block-start: 1.5rem;
 }
+/* Two-column lists: an odd last item takes the whole row, so no half row is left empty. */
+@media (min-width: 40rem) {
+  html[data-theme='paper']
+    [data-paper]
+    :is(.p2-classifieds, .p2-plates, .p2-rates, .p2-places)
+    > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 
 /* Writing: the newest post large, then the others in the column grid. */
 html[data-theme='paper'] [data-paper] .p2-lead {
@@ -180,7 +189,7 @@ html[data-theme='paper'] [data-paper] .p2-clamp {
   -webkit-line-clamp: 2;
 }
 
-/* Services: a price list, the price after a leader. Two columns. */
+/* Services: a price list, the price at the end of the title line. Two columns. */
 html[data-theme='paper'] [data-paper] .p2-rates {
   display: grid;
   gap: 2rem var(--pp-gutter);
@@ -195,16 +204,13 @@ html[data-theme='paper'] [data-paper] .p2-rate {
   gap: 0.5rem;
   align-content: start;
 }
-html[data-theme='paper'] [data-paper] .pp-leader {
+/* The title and its price on one line, the price at the end edge. */
+html[data-theme='paper'] [data-paper] .p2-rate-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5rem;
-}
-html[data-theme='paper'] [data-paper] .pp-dots {
-  flex: 1 1 1.5rem;
-  min-width: 1.5rem;
-  border-block-end: calc(var(--border-width) * 2) dotted var(--muted-foreground);
-  transform: translateY(-0.3em);
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
 }
 html[data-theme='paper'] [data-paper] .p2-rate-title {
   min-width: 0;
@@ -329,11 +335,6 @@ html[data-theme='paper'] [data-paper] .p2-plate-button {
   border: 0;
   background: var(--muted);
   cursor: zoom-in;
-}
-html[data-theme='paper'] [data-paper] .p2-plate-n {
-  margin-inline-end: 0.4em;
-  font-weight: 600;
-  color: var(--foreground);
 }
 html[data-theme='paper'] [data-paper] .p2-carousel-bar {
   display: flex;

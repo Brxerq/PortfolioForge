@@ -5,6 +5,15 @@ import type { SectionKind } from '@portfolioforge/schema';
 import { cn } from '@portfolioforge/themes/classic';
 import type { Words } from '@portfolioforge/themes/words/paper';
 
+/**
+ * The drop cap's class for a paragraph: only the first, and only when it runs to about three lines or more in a
+ * column, so a one-line text never hangs on a large letter. Counts the visible text: link targets and ** do not.
+ */
+export const dropCap = (paragraph: string, index: number) =>
+  index === 0 && paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*/g, '').length >= 120
+    ? 'pp-drop'
+    : undefined;
+
 /** The theme's own words, already in the page's language. */
 export const paperWords = (ctx: SectionContext) => ctx.words as Words;
 
@@ -20,7 +29,7 @@ export function PaperPanel({ className, ...props }: ComponentProps<'div'>) {
 export function PaperHeading({ ctx, kind }: { ctx: SectionContext; kind: SectionKind }) {
   return (
     <header className="pp-head">
-      <h2 id={ctx.headingId} data-slot="panel-title">
+      <h2 id={ctx.headingId} data-slot="panel-title" dir="auto">
         <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>{ctx.title ?? ctx.strings.sections[kind]}</a>
       </h2>
     </header>
@@ -45,7 +54,8 @@ export function RunIn({ items, className }: { items: string[]; className?: strin
 export function Dates({ start, end, present }: { start?: string; end?: string; present: string }) {
   if (!start && !end) return null;
   return (
-    <span className="pp-dates">
+    // dir auto: a range of figures reads left to right on any page; a word such as "now" keeps the page's direction.
+    <span className="pp-dates" dir="auto">
       {start ? <bdi dir="ltr">{start}</bdi> : null}
       {start ? ' – ' : ''}
       {end ? <bdi dir="ltr">{end}</bdi> : present}

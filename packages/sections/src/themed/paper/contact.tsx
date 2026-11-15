@@ -1,10 +1,11 @@
+import type { CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { LocalTime } from '@portfolioforge/themes/classic';
 import { ContactForm } from '../../contact/form';
 import type { ContactContent } from '../../contact/schema';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
 
-/** The "Letters" box at the end: "Write to", the address large in the serif, the place; the form as a letter. */
+/** The "Letters" box at the end: the address large in the serif, the place; the form as a letter. */
 export default function Letters({ content, ctx }: VariantProps<ContactContent>) {
   const { email, location, timeZone } = ctx.profile;
   const words = paperWords(ctx);
@@ -13,8 +14,13 @@ export default function Letters({ content, ctx }: VariantProps<ContactContent>) 
       <PaperHeading ctx={ctx} kind="contact" />
       <div className="pp-letters">
         {email ? (
-          <p className="pp-address">
-            <a href={`mailto:${email}`}>{email}</a>
+          // Sized from its length to fit the column; a break, if one is needed, comes after the "@".
+          <p className="pp-address" style={{ '--pp-len': email.length } as CSSProperties}>
+            <a href={`mailto:${email}`}>
+              {email.slice(0, email.lastIndexOf('@') + 1)}
+              <wbr />
+              {email.slice(email.lastIndexOf('@') + 1)}
+            </a>
           </p>
         ) : null}
         {location ? (
