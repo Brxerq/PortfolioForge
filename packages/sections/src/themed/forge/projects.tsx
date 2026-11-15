@@ -2,17 +2,16 @@ import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { fill } from '../../fill';
 import type { ProjectsContent } from '../../projects/schema';
 import { Heading } from './parts';
-import { ForgeStrip } from './projects-view';
+import { ForgeWork } from './projects-view';
 
 /** A full-bleed showcase strip of tall slabs: one in focus in the middle, lit, the rest smaller and dim. */
 export default function ForgeProjects({ content, ctx }: VariantProps<ProjectsContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath, fallbackAlt: '' };
   return (
-    <div className="forge-scene" data-slot="panel">
+    <div className="forge-scene forge-projects" data-slot="panel" data-wide="">
       <Heading ctx={ctx} />
-      <ForgeStrip
+      <ForgeWork
         t={ctx.strings.section}
-        words={ctx.words}
         entries={content.items.map((project, index) => ({
           project,
           index,

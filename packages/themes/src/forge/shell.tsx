@@ -31,6 +31,7 @@ import { PaletteOptions, apply, paletteOption, useActivePalette } from '../class
 import { PointerFx } from '../classic/pointer-fx';
 import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
+import { LocalTime } from '../classic/local-time';
 import { useReveal } from '../classic/use-reveal';
 import { FORGE_PALETTES } from './palettes';
 import type { Words } from './strings';
@@ -60,8 +61,8 @@ const ICONS: Partial<Record<SectionKind, ReactNode>> = {
 };
 
 const MENU_SKIN: Partial<CommandMenuSkin> = {
-  trigger: 'forge-slot',
-  kbd: 'hidden',
+  trigger: 'forge-slot forge-search',
+  kbd: 'forge-kbd',
   panel:
     'relative mx-auto mt-16 w-[min(32rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-line bg-popover text-popover-foreground shadow-2xl',
   item: 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-[selected=true]:bg-muted data-[selected=true]:text-[var(--link-color)]'
@@ -139,11 +140,23 @@ function useCurrent(ids: string[]) {
 }
 
 /**
- * The Midnight page: a dark stage with no top bar. Each section is a full-bleed scene lit from above (forge.css);
- * a floating dock holds the sections and the controls. `chrome.nav` places the dock: `floating` bottom centre,
- * `rail` on the start edge, `top` and `pill` top centre. A phone always has it at the bottom.
+ * The Midnight page: one column on a night ground (forge.css). One bar holds the name, the sections and the controls;
+ * `chrome.nav` places it: `top` and `pill` a bar across the top with the section names, `floating` a bracketed dock at
+ * the bottom centre, `rail` the same on the start edge. A phone always has the sections at the bottom.
  */
-export function ForgeShell({ name, socials, sections, footer, dock, chrome, strings, words, children }: ShellProps) {
+export function ForgeShell({
+  name,
+  location,
+  timeZone,
+  socials,
+  sections,
+  footer,
+  dock,
+  chrome,
+  strings,
+  words,
+  children
+}: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
   const w = words as Words;
   useSyncDark();
@@ -170,10 +183,14 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
           >
             {strings.skipToContent}
           </a>
+          {/* The room's one light, over the first screen (look.themeOptions.forge.spotlight; look.style.background). */}
           <div className="forge-stage" aria-hidden />
           {/* Fixed on screen; first in the page after the skip link, so a keyboard reaches it before the content. */}
           {dock ? (
             <div className="forge-dock" data-more={titled.length > MAX + 1 ? '' : undefined}>
+              <a href="#main" className="forge-mark">
+                <bdi>{name}</bdi>
+              </a>
               <nav aria-label={strings.sections} className="forge-nav">
                 {titled.map((s) => (
                   <a
@@ -185,6 +202,9 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
                     aria-current={current === s.id ? 'location' : undefined}
                   >
                     {ICONS[s.kind] ?? <HashIcon />}
+                    <span className="forge-nav-label" aria-hidden>
+                      {s.title}
+                    </span>
                   </a>
                 ))}
               </nav>
@@ -221,8 +241,15 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
           {footer ? (
             <footer className="forge-footer">
               <p className="forge-footer-name" aria-hidden>
-                {name}
+                <bdi>{name}</bdi>
               </p>
+              {location || timeZone ? (
+                <p dir="auto">
+                  {location}
+                  {location && timeZone ? ' · ' : null}
+                  {timeZone ? <LocalTime timeZone={timeZone} /> : null}
+                </p>
+              ) : null}
               {/* A static page built last year shows the build's year until it hydrates. */}
               <p suppressHydrationWarning>
                 © {new Date().getFullYear()} {name}
@@ -237,18 +264,7 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
   );
 }
 
-/**
- * The rule between two scenes: a glowing line that throws sparks (forge.css; `look.themeOptions.forge.sparks`). Its two
- * ends are the grid nodes (look.style.nodes; the shared .rail-nodes rules draw each shape). The nodes come last, so
- * the sparks' nth-child rules still count sparks only.
- */
+/** The gap between two sections: none of its own; each section opens with its own rule (forge.css). */
 export function SeamDivider() {
-  return (
-    <div className="forge-seam" aria-hidden>
-      {Array.from({ length: 10 }, (_, i) => (
-        <span key={i} className="forge-spark" style={{ ['--i' as string]: i }} />
-      ))}
-      <span className="rail-nodes" />
-    </div>
-  );
+  return <div className="forge-seam" aria-hidden />;
 }

@@ -2,28 +2,35 @@ import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { EducationContent } from '../../education/schema';
 import { Heading, Tags } from './parts';
 
-/** The last 4-digit year in a date text, for the order of the stair. */
-const year = (text?: string) => Number(text?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? NaN);
-
 /**
- * A stair of plinths rising from the start, oldest lowest, on one floor line: school, degree and dates on each face,
- * the description under. The certifications are small lit plates on the top step.
+ * Each school a row, in the person's order: the years and a pixel at the start, the school, the degree and what it
+ * was beside them. The certifications follow as a plain list.
  */
 export default function ForgeEducation({ content, ctx }: VariantProps<EducationContent>) {
   const t = ctx.strings.section;
-  // Oldest first by the end (or start) year; without years the list is taken as newest first, so it turns round.
-  const steps = content.items.map((item, index) => ({ item, index, y: year(item.end) || year(item.start) })).reverse();
-  if (steps.every((s) => !Number.isNaN(s.y))) steps.sort((a, b) => a.y - b.y);
-
   return (
-    <div className="forge-scene" data-slot="panel">
+    <div className="forge-scene forge-education" data-slot="panel">
       <Heading ctx={ctx} />
-      <ol className="forge-stair forge-col">
-        {steps.map(({ item, index }, k) => (
-          <li key={index} data-pf-item={index} className="forge-step" style={{ ['--k' as string]: k % 4 }}>
-            <div className="forge-plinth forge-step-face">
+      <ol className="forge-rows">
+        {content.items.map((item, index) => (
+          <li
+            key={index}
+            data-pf-item={index}
+            className="forge-row"
+            data-current={item.start && !item.end ? '' : undefined}
+          >
+            <p className="forge-label forge-when">
+              <span className="rail-nodes" aria-hidden />
+              {item.start || item.end ? (
+                <span>
+                  <span className="sr-only">{t.studyPeriod}</span>
+                  <bdi>{item.start}</bdi> – <bdi>{item.end ?? t.present}</bdi>
+                </span>
+              ) : null}
+            </p>
+            <h3 className="forge-title">
               {item.logo ? (
-                <span className="forge-step-logo">
+                <span className="forge-logo">
                   <Picture
                     image={item.logo}
                     assets={ctx.assets}
@@ -33,38 +40,34 @@ export default function ForgeEducation({ content, ctx }: VariantProps<EducationC
                   />
                 </span>
               ) : null}
-              <h3>{item.school}</h3>
-              {item.degree ? (
-                <p>
-                  <span className="sr-only">{t.degree}</span>
-                  {item.degree}
-                </p>
-              ) : null}
-              {item.start || item.end ? (
-                <p className="forge-label">
-                  <span className="sr-only">{t.studyPeriod}</span>
-                  <bdi>{item.start}</bdi> – <bdi>{item.end ?? t.present}</bdi>
-                </p>
-              ) : null}
-            </div>
-            {item.description ? <p className="forge-step-text">{item.description}</p> : null}
+              <bdi>{item.school}</bdi>
+            </h3>
+            {item.degree ? (
+              <p className="forge-body" dir="auto">
+                <span className="sr-only">{t.degree}</span>
+                {item.degree}
+              </p>
+            ) : null}
+            {item.description ? (
+              <p className="forge-label" dir="auto">
+                {item.description}
+              </p>
+            ) : null}
             <Tags items={item.skills} />
           </li>
         ))}
       </ol>
       {content.certifications.length ? (
-        <div className="forge-col forge-plates-wrap">
+        <div className="forge-certs">
           <h3 className="forge-label">{t.certifications}</h3>
-          <ul className="forge-plates">
+          <ul className="forge-list">
             {content.certifications.map((cert, i) => (
-              <li key={i} className="forge-plate">
-                <span className="forge-lamp" aria-hidden />
-                <span>
-                  <strong>{cert.title}</strong>
-                  <span className="forge-label">
-                    {' '}
-                    <bdi>{cert.by}</bdi> · <bdi>{cert.date}</bdi>
-                  </span>
+              <li key={i}>
+                <span className="forge-list-name" dir="auto">
+                  {cert.title}
+                </span>
+                <span className="forge-label">
+                  <bdi>{cert.by}</bdi> · <bdi>{cert.date}</bdi>
                 </span>
               </li>
             ))}

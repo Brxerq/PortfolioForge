@@ -12,15 +12,24 @@ export function Scene({ layout, className, ...props }: ComponentProps<'div'> & {
   return <div data-slot="panel" data-fg={layout} className={cn('forge-scene', className)} {...props} />;
 }
 
-/** The scene's heading: the person's own section title, labelling the section (`id` is `ctx.headingId`). */
+/**
+ * The scene's heading: the person's own section title, labelling the section (`id` is `ctx.headingId`), in ink. A
+ * title of exactly two words is written in two weights, the first soft; the first word has its own span for
+ * look.style.title "highlight".
+ */
 export function SceneTitle({ id, title }: { id: string; title: string }) {
-  // The first word gets its own span for look.style.title "highlight"; pixel capitals fit latin text only.
-  const [, first = '', rest = ''] = /^(\S*)(.*)$/su.exec(title) ?? [];
+  const space = title.indexOf(' ');
   return (
-    <h2 id={id} data-slot="panel-title" className="forge-heading" data-script={latin(title) ? undefined : 'other'}>
+    <h2
+      id={id}
+      data-slot="panel-title"
+      className="forge-heading"
+      data-script={latin(title) ? undefined : 'other'}
+      data-two={title.trim().split(/\s+/).length === 2 ? '' : undefined}
+    >
       <a href={`#${id.replace(/-title$/, '')}`}>
-        <span className="forge-first">{first}</span>
-        {rest}
+        <span className="forge-first">{space > 0 ? title.slice(0, space + 1) : title}</span>
+        {space > 0 ? <span className="forge-last">{title.slice(space + 1)}</span> : null}
       </a>
     </h2>
   );

@@ -4,7 +4,7 @@ import ForgeAbout from './about';
 import ForgeContact from './contact';
 import ForgeEducation from './education';
 import ForgeExperience from './experience';
-import ForgeHero, { ForgeEditorialHero, ForgeSplitHero } from './hero';
+import ForgeHero, { ForgeEditorialHero, ForgeSplitHero, ForgeStageHero } from './hero';
 import ForgeProjects from './projects';
 import ForgeSkills from './skills';
 import ForgeSocials from './socials';
@@ -17,21 +17,21 @@ import { tier2, tier2Exempt } from './tier2';
  */
 export const forge: ThemedLayouts = {
   ...tier2,
-  // One stage, three arrangements of it (data-stage); classic is the centred one.
+  // Four arrangements of the nameplate (data-stage).
   hero: {
-    centered: { label: 'Centre stage', Component: ForgeHero },
-    split: { label: 'Split stage', Component: ForgeSplitHero },
-    editorial: { label: 'Marquee name', Component: ForgeEditorialHero },
-    classic: { label: 'Stage', Component: ForgeHero }
+    centered: { label: 'Centred', Component: ForgeHero },
+    split: { label: 'Picture at the end', Component: ForgeSplitHero },
+    editorial: { label: 'Lit sign', Component: ForgeEditorialHero },
+    classic: { label: 'Nameplate', Component: ForgeStageHero }
   },
-  about: { classic: { label: 'Lit bio', Component: ForgeAbout } },
-  socials: { classic: { label: 'Plinth', Component: ForgeSocials } },
-  experience: { classic: { label: 'Forged rail', Component: ForgeExperience } },
-  projects: { classic: { label: 'Showcase strip', Component: ForgeProjects } },
-  skills: { classic: { label: 'Embers', Component: ForgeSkills } },
-  education: { classic: { label: 'Stair', Component: ForgeEducation } },
-  contact: { classic: { label: 'Lit door', Component: ForgeContact } },
-  stats: { classic: { label: 'Numerals', Component: ForgeStats } }
+  about: { classic: { label: 'Two-tone bio', Component: ForgeAbout } },
+  socials: { classic: { label: 'Chips', Component: ForgeSocials } },
+  experience: { classic: { label: 'Rail', Component: ForgeExperience } },
+  projects: { classic: { label: 'Bracket cards', Component: ForgeProjects } },
+  skills: { classic: { label: 'Chips', Component: ForgeSkills } },
+  education: { classic: { label: 'Rows', Component: ForgeEducation } },
+  contact: { classic: { label: 'Large email', Component: ForgeContact } },
+  stats: { classic: { label: 'Wired tiles', Component: ForgeStats } }
 };
 
 /** Kinds this theme leaves to the kind's own variant, each with its reason (`themed.test.ts` reads it). */

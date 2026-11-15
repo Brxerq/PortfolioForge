@@ -1,51 +1,45 @@
 import { AwardIcon } from 'lucide-react';
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { CertificatesContent } from '../../certificates/schema';
-import { MedalRow } from './medal-row';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
-/** Round medals hanging on short cords from one long glowing rule: the logo in the medal, a tag with the rest. */
+/** Each certificate a row: the date at the start, the issuer's mark and the name, the issuer under it. */
 export default function ForgeCertificates({ content, ctx }: VariantProps<CertificatesContent>) {
   return (
     <Scene layout="certificates">
       <SceneTitle id={ctx.headingId} title={titleOf(ctx, 'certificates')} />
-      <MedalRow label={titleOf(ctx, 'certificates')}>
+      <ul className="forge-rows fg-tight">
         {content.items.map((cert, index) => {
           const external = cert.link?.startsWith('https://');
           return (
-            <li key={index} data-pf-item={index} className="fg-medal">
-              <span className="fg-medal-face" aria-hidden>
-                {cert.logo ? (
-                  <Picture image={cert.logo} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" />
-                ) : (
-                  <AwardIcon />
-                )}
-              </span>
-              <div className="fg-medal-tag">
-                <h3 className="fg-item-title">
-                  {cert.link ? (
-                    <a href={cert.link} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                      {cert.name}
-                      {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
-                    </a>
+            <li key={index} data-pf-item={index} className="forge-row">
+              <p className="forge-label forge-when">
+                <bdi className="tabular-nums">{cert.date}</bdi>
+              </p>
+              <h3 className="forge-title">
+                <span className="forge-logo" aria-hidden>
+                  {cert.logo ? (
+                    <Picture image={cert.logo} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" />
                   ) : (
-                    cert.name
+                    <AwardIcon />
                   )}
-                </h3>
-                <p className="forge-label">
-                  {cert.issuer}
-                  {cert.date ? (
-                    <>
-                      {' · '}
-                      <span className="tabular-nums">{cert.date}</span>
-                    </>
-                  ) : null}
-                </p>
-              </div>
+                </span>
+                {cert.link ? (
+                  <a href={cert.link} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                    <bdi>{cert.name}</bdi>
+                    {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
+                  </a>
+                ) : (
+                  <bdi>{cert.name}</bdi>
+                )}
+              </h3>
+              <p className="forge-label" dir="auto">
+                {cert.issuer}
+              </p>
             </li>
           );
         })}
-      </MedalRow>
+      </ul>
     </Scene>
   );
 }

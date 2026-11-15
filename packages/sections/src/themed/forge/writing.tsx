@@ -1,7 +1,7 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { WritingContent } from '../../writing/schema';
-import { Billboard } from './writing-billboard';
-import { titleOf } from './tier2-scene';
+import { Tag } from '@portfolioforge/themes/classic';
+import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
 /** "2026-03-14" or "2026-03" written out in the page's language, the same on server and client (UTC). */
 export const longDate = (date: string, locale: string) => {
@@ -14,20 +14,53 @@ export const longDate = (date: string, locale: string) => {
   }).format(Date.UTC(y!, m! - 1, d ?? 1));
 };
 
-/** A theatre billboard: the titles stacked and centred, the one in focus lit, its cover glowing behind the stack. */
+/** The posts newest first, each a row: the date at the start, the title large, the summary and tags beside it. */
 export default function ForgeWriting({ content, ctx }: VariantProps<WritingContent>) {
+  const newTab = ctx.strings.section.newTab;
   // The two date forms sort as text: "2026-03-14" comes after "2026-03". Each post keeps its index in `items`.
   const posts = content.items
-    .map((post, index) => ({
-      post,
-      index,
-      date: longDate(post.date, ctx.language),
-      cover: post.cover ? (
-        <Picture image={post.cover} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" />
-      ) : null
-    }))
+    .map((post, index) => ({ post, index }))
     .sort((a, b) => b.post.date.localeCompare(a.post.date));
   return (
-    <Billboard id={ctx.headingId} title={titleOf(ctx, 'writing')} posts={posts} newTab={ctx.strings.section.newTab} />
+    <Scene layout="writing">
+      <SceneTitle id={ctx.headingId} title={titleOf(ctx, 'writing')} />
+      <ul className="forge-rows">
+        {posts.map(({ post, index }) => {
+          const external = post.link.startsWith('https://');
+          return (
+            <li key={index} data-pf-item={index} className="forge-row">
+              <p className="forge-label forge-when">
+                <time dateTime={post.date}>{longDate(post.date, ctx.language)}</time>
+              </p>
+              <h3 className="forge-title">
+                <a href={post.link} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                  <bdi>{post.title}</bdi>
+                  {external ? <span className="sr-only">{newTab}</span> : null}
+                </a>
+              </h3>
+              {post.cover ? (
+                <div className="fg-cover">
+                  <Picture image={post.cover} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" />
+                </div>
+              ) : null}
+              {post.summary ? (
+                <p className="forge-body" dir="auto">
+                  {post.summary}
+                </p>
+              ) : null}
+              {post.tags.length ? (
+                <ul className="forge-tags">
+                  {post.tags.map((tag) => (
+                    <li key={tag}>
+                      <Tag>{tag}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </Scene>
   );
 }
