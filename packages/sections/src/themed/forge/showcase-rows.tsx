@@ -57,7 +57,9 @@ export function ShowcaseRows({
           </li>
         ))}
       </ul>
-      {items.length > MAX ? <ShowMore open={open} onToggle={() => setOpen((v) => !v)} /> : null}
+      {items.length > MAX ? (
+        <ShowMore className="forge-showmore" open={open} onToggle={() => setOpen((v) => !v)} />
+      ) : null}
     </Scene>
   );
 }

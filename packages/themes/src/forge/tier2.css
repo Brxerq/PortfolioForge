@@ -183,7 +183,7 @@ html[data-theme='forge'] [data-fg='clients'] .fg-name {
 
 /* writing: a post's cover, when it has one, small beside its words. */
 html[data-theme='forge'] [data-fg='writing'] .fg-cover {
-  width: min(100%, 20rem);
+  width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--muted);
@@ -275,7 +275,7 @@ html[data-theme='forge'] [data-fg='custom'] .fg-buttons {
 @media (min-width: 64em) {
   html[data-theme='forge'] [data-fg='custom'][data-pic] > .fg-text,
   html[data-theme='forge'] [data-fg='custom'][data-pic] > .fg-buttons {
-    grid-column: 5 / span 4;
+    grid-column: 4 / span 5;
   }
   html[data-theme='forge'] [data-fg='custom'][data-pic] > .fg-figure {
     grid-column: 9 / -1;

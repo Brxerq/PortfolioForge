@@ -1,6 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { ArrowUpRightIcon, BoxIcon } from 'lucide-react';
+import { ArrowUpRightIcon } from 'lucide-react';
 import { Lightbox, ShowMore, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
@@ -21,7 +21,8 @@ export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings 
     <ul className="forge-work">
       {group.map(({ project, index, cover, gallery }) => (
         <li key={project.id} data-pf-item={index} className="forge-proj">
-          <div className="forge-proj-cover">{cover ?? <BoxIcon className="forge-proj-none" aria-hidden />}</div>
+          {/* No picture: the project is a text row, not an empty frame. */}
+          {cover ? <div className="forge-proj-cover">{cover}</div> : null}
           <div className="forge-proj-text">
             <h3 dir="auto">{project.title}</h3>
             {project.role ? <p className="forge-label">{project.role}</p> : null}
@@ -51,7 +52,7 @@ export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings 
   return (
     <>
       {list(more ? main : main.slice(0, MAX))}
-      {main.length > MAX ? <ShowMore open={more} onToggle={() => setMore(!more)} /> : null}
+      {main.length > MAX ? <ShowMore className="forge-showmore" open={more} onToggle={() => setMore(!more)} /> : null}
       {clients.length ? (
         <>
           <h3 className="forge-label forge-clients-head">{t.forClients}</h3>

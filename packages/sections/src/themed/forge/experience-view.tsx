@@ -98,7 +98,7 @@ export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t:
   return (
     <>
       {rail(open ? main : main.slice(0, MAX))}
-      {main.length > MAX ? <ShowMore open={open} onToggle={() => setOpen(!open)} /> : null}
+      {main.length > MAX ? <ShowMore className="forge-showmore" open={open} onToggle={() => setOpen(!open)} /> : null}
       {side.length ? (
         <>
           <h3 className="forge-label forge-sub">{t.partTime}</h3>
