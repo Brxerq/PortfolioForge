@@ -14,25 +14,31 @@ const control =
 /**
  * The browser's own modal dialog for a set of pictures: Esc and the backdrop close it, the arrow keys and
  * buttons move through the pictures, and the focus goes back to the control that opened it.
- * Shared by the gallery section and the project rows.
+ * Shared by the gallery section and the project rows. `onIndex` hears each move, so a carousel can follow.
  */
 export function Lightbox({
   label,
   shots,
   open,
-  onClose
+  onClose,
+  onIndex
 }: {
   label: string;
   shots: LightboxShot[];
   open: LightboxOpen | null;
   onClose: () => void;
+  onIndex?: (index: number) => void;
 }) {
   const strings = useStrings();
   const dialog = useRef<HTMLDialogElement>(null);
   const [at, setAt] = useState(0);
   const from = useRef<HTMLElement | null>(null);
   const many = shots.length > 1;
-  const move = (by: number) => setAt((i) => (i + by + shots.length) % shots.length);
+  const move = (by: number) => {
+    const next = (at + by + shots.length) % shots.length;
+    setAt(next);
+    onIndex?.(next);
+  };
   const shot = shots[at];
 
   useEffect(() => {
