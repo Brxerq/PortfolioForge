@@ -1891,9 +1891,9 @@ html[data-theme='forge'] .forge-all {
   }
 }
 
-/* Writing: a card without a picture beside one with a picture would leave a hole; then the cards stack. */
+/* Writing: mixed cards (a cover beside none) would leave a hole, so with any cover the cards stack. :has() does not nest. */
 @media (min-width: 48em) {
-  html[data-theme='forge'] [data-fg='writing'] .forge-rows:has(> li:not(:has(.fg-cover))) {
+  html[data-theme='forge'] [data-fg='writing'] .forge-rows:has(.fg-cover) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
