@@ -106,6 +106,8 @@ describe('Studio right to left', () => {
     };
     const html = renderToStaticMarkup(createElement(Page, { config, registry }));
     expect(html).toContain('id="x-title"');
+    // The section's own words (heading, labels, alt text) come in Arabic: <html dir> is the site layout's.
+    expect(html.slice(html.indexOf('<section'), html.lastIndexOf('</section>'))).toMatch(/[؀-ۿ]/);
     // The section's own words are on the page, not just an empty band.
     const words = JSON.stringify(demoContent(kind)).match(
       /"(?:company|title|school|label|text|name)":"([^"&<>']{4,})"/

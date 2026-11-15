@@ -14,6 +14,8 @@ const en = {
   now: 'Now',
   /** The big line of the closing contact tile. */
   letsTalk: "Let's talk",
+  /** The button that stops and starts the skills marquee (it says whether it is pressed). */
+  pauseMarquee: 'Pause the moving names',
   ...tier2.en
 };
 
@@ -21,11 +23,60 @@ export type Words = typeof en;
 
 export const words: ThemeWords<Words> = {
   en,
-  ur: { menu: 'مینو', closeMenu: 'مینو بند کریں', now: 'ابھی', letsTalk: 'آئیے بات کریں', ...tier2.ur },
-  ar: { menu: 'القائمة', closeMenu: 'إغلاق القائمة', now: 'الآن', letsTalk: 'لنتحدث', ...tier2.ar },
-  es: { menu: 'Menú', closeMenu: 'Cerrar menú', now: 'Ahora', letsTalk: 'Hablemos', ...tier2.es },
-  fr: { menu: 'Menu', closeMenu: 'Fermer le menu', now: 'En cours', letsTalk: 'Parlons-en', ...tier2.fr },
-  de: { menu: 'Menü', closeMenu: 'Menü schließen', now: 'Jetzt', letsTalk: 'Lass uns reden', ...tier2.de },
-  'zh-Hans': { menu: '菜单', closeMenu: '关闭菜单', now: '现在', letsTalk: '聊聊吧', ...tier2['zh-Hans'] },
-  'zh-Hant': { menu: '選單', closeMenu: '關閉選單', now: '現在', letsTalk: '聊聊吧', ...tier2['zh-Hant'] }
+  ur: {
+    menu: 'مینو',
+    closeMenu: 'مینو بند کریں',
+    now: 'ابھی',
+    letsTalk: 'آئیے بات کریں',
+    pauseMarquee: 'چلتے نام روکیں',
+    ...tier2.ur
+  },
+  ar: {
+    menu: 'القائمة',
+    closeMenu: 'إغلاق القائمة',
+    now: 'الآن',
+    letsTalk: 'لنتحدث',
+    pauseMarquee: 'إيقاف الأسماء المتحركة',
+    ...tier2.ar
+  },
+  es: {
+    menu: 'Menú',
+    closeMenu: 'Cerrar menú',
+    now: 'Ahora',
+    letsTalk: 'Hablemos',
+    pauseMarquee: 'Pausar los nombres en movimiento',
+    ...tier2.es
+  },
+  fr: {
+    menu: 'Menu',
+    closeMenu: 'Fermer le menu',
+    now: 'En cours',
+    letsTalk: 'Parlons-en',
+    pauseMarquee: 'Mettre en pause les noms qui défilent',
+    ...tier2.fr
+  },
+  de: {
+    menu: 'Menü',
+    closeMenu: 'Menü schließen',
+    now: 'Jetzt',
+    letsTalk: 'Lass uns reden',
+    pauseMarquee: 'Laufende Namen anhalten',
+    ...tier2.de
+  },
+  'zh-Hans': {
+    menu: '菜单',
+    closeMenu: '关闭菜单',
+    now: '现在',
+    letsTalk: '聊聊吧',
+    pauseMarquee: '暂停滚动的名称',
+    ...tier2['zh-Hans']
+  },
+  'zh-Hant': {
+    menu: '選單',
+    closeMenu: '關閉選單',
+    now: '現在',
+    letsTalk: '聊聊吧',
+    pauseMarquee: '暫停捲動的名稱',
+    ...tier2['zh-Hant']
+  }
 };
