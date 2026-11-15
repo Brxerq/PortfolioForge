@@ -1463,9 +1463,6 @@ html[data-theme='paper'] [data-paper] .pp-letter-form label {
   html[data-theme='paper'] [data-paper] .p2-gallery[data-layout='grid'] > li:first-child {
     grid-row: span 2;
   }
-  html[data-theme='paper'] [data-paper] .p2-gallery[data-layout='grid'] > li:nth-child(3) {
-    margin-inline-start: 2rem;
-  }
 }
 
 /* Education: the certificates as footnotes, no box. */
@@ -1594,4 +1591,20 @@ html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='cent
 }
 html[data-theme='paper'] [data-paper] .pp-factbox {
   text-wrap: balance;
+}
+
+/* r8. On a phone the links sit three to a row, so no link is left alone on the last row. */
+@media (max-width: 47.99rem) {
+  html[data-theme='paper'] [data-paper] .pp-dotted {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+  }
+}
+/* r8. Latin tags keep the Latin comma on an Arabic, Urdu or Persian page. */
+html[data-theme='paper'][data-tag='mono']:is([lang|='ar'], [lang|='ur'], [lang|='fa'])
+  [data-paper]
+  .pp-runin[data-latin]
+  > li
+  + li::before {
+  content: ', ';
 }

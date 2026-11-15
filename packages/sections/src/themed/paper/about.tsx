@@ -5,18 +5,17 @@ import { dropCap, PaperPanel } from './kit';
 
 /**
  * The editor's letter: the bio set in the column grid with a drop cap, the about lines as margin notes on the
- * end side, and the place, email and availability as an italic sign-off.
+ * end side, and the email as an italic sign-off (the place
+ * is in the top bar and the availability in the hero, so they are not repeated).
  */
 export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
   const { profile } = ctx;
   const signOff = [
-    content.showLocation && profile.location ? <span key="l">{profile.location}</span> : null,
     content.showEmail && profile.email ? (
       <a key="e" href={`mailto:${profile.email}`}>
         {profile.email}
       </a>
-    ) : null,
-    content.showAvailability && profile.availability ? <span key="a">{profile.availability}</span> : null
+    ) : null
   ].filter(Boolean);
   return (
     <PaperPanel className="pp-letter">

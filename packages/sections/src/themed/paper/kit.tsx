@@ -68,7 +68,12 @@ export function Years({ start, end, present }: { start?: string; end?: string; p
 export function RunIn({ items, className }: { items: string[]; className?: string }) {
   if (!items.length) return null;
   return (
-    <ul dir="auto" className={cn('pp-runin', className)}>
+    // data-latin: Latin-script tags keep the Latin comma on an RTL page.
+    <ul
+      dir="auto"
+      className={cn('pp-runin', className)}
+      data-latin={items.every((t) => !/[^\p{Script=Latin}\p{N}\p{P}\p{S}\s]/u.test(t)) ? '' : undefined}
+    >
       {items.map((item) => (
         <li key={item}>
           <span data-slot="tag">{item}</span>
