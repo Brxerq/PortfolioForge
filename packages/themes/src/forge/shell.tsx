@@ -1,33 +1,74 @@
 'use client';
-import { useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  AwardIcon,
+  BarChart3Icon,
+  BriefcaseBusinessIcon,
+  CodeXmlIcon,
+  FolderGit2Icon,
+  GlobeIcon,
+  GraduationCapIcon,
+  HandshakeIcon,
+  HashIcon,
+  ImagesIcon,
+  LayersIcon,
+  MailIcon,
+  MessageSquareQuoteIcon,
+  MoonStarIcon,
+  NewspaperIcon,
+  SparklesIcon,
+  SunMediumIcon,
+  WrenchIcon
+} from 'lucide-react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
-import { StringsContext, socialLabel, useStrings } from '../classic/strings';
+import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
 import { modeSwitch } from '../classic/lens-switch';
 import { setMode, useDark, useSyncDark } from '../classic/mode';
 import { PaletteOptions, apply, paletteOption, useActivePalette } from '../classic/palette-switch';
 import { PointerFx } from '../classic/pointer-fx';
-import { StripeSeparator } from '../classic/separator';
-import { socialIcon } from '../classic/social-icons';
 import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
 import { FORGE_PALETTES } from './palettes';
+import type { Words } from './strings';
 
-/** Panels without a visible heading: not listed in the nav or the menu. */
+/** Sections without a visible heading: not in the dock or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
 const OPTIONS = FORGE_PALETTES.map(paletteOption);
+/** Section icons the dock shows on a wide screen when it has over 8; the rest open the command menu ("…"). */
+const MAX = 7;
+
+const ICONS: Partial<Record<SectionKind, ReactNode>> = {
+  experience: <BriefcaseBusinessIcon />,
+  projects: <FolderGit2Icon />,
+  skills: <LayersIcon />,
+  education: <GraduationCapIcon />,
+  testimonials: <MessageSquareQuoteIcon />,
+  clients: <GlobeIcon />,
+  'open-source': <CodeXmlIcon />,
+  showcase: <SparklesIcon />,
+  writing: <NewspaperIcon />,
+  services: <WrenchIcon />,
+  stats: <BarChart3Icon />,
+  certificates: <AwardIcon />,
+  contact: <MailIcon />,
+  gallery: <ImagesIcon />,
+  custom: <HandshakeIcon />
+};
 
 const MENU_SKIN: Partial<CommandMenuSkin> = {
-  trigger:
-    'inline-flex h-9 items-center gap-2 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground',
-  kbd: 'ms-1 hidden rounded border border-line px-1 text-[0.625rem] md:inline',
+  trigger: 'forge-slot',
+  kbd: 'hidden',
   panel:
     'relative mx-auto mt-16 w-[min(32rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-line bg-popover text-popover-foreground shadow-2xl',
   item: 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-[selected=true]:bg-muted data-[selected=true]:text-[var(--link-color)]'
 };
+
+/** Opens the command menu, as ⌘K does. */
+const openMenu = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
 
 function ModeToggle() {
   const dark = useDark();
@@ -45,133 +86,148 @@ function ModeToggle() {
         );
       }}
       data-mode-toggle
-      // The name starts with the visible word (WCAG 2.5.3), then says where a press goes.
       aria-label={dark ? `${s.day}: ${s.toLight}` : `${s.night}: ${s.toDark}`}
-      className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground"
+      className="forge-slot"
     >
-      {dark ? s.day : s.night}
+      {dark ? <SunMediumIcon /> : <MoonStarIcon />}
     </button>
   );
 }
 
-/** The colour dock: one swatch per palette, in the corner. Hidden with own colours. */
-function ForgeDock() {
+/** The palette switch: a colour chip that goes to the next palette. Hidden with own colours. */
+function PaletteChip() {
   const active = useActivePalette();
   const s = useStrings();
   if (active === 'custom') return null;
-  const current = OPTIONS.some((o) => o.id === active) ? active : OPTIONS[0]?.id;
+  const at = Math.max(
+    0,
+    OPTIONS.findIndex((o) => o.id === active)
+  );
+  const next = OPTIONS[(at + 1) % OPTIONS.length]!;
   return (
-    <nav className="forge-dock" aria-label={s.colours}>
-      {OPTIONS.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          aria-label={o.name}
-          title={o.name}
-          aria-pressed={current === o.id}
-          style={{ ['--swatch' as string]: o.darkAccent }}
-          onClick={() => apply(o.id)}
-        />
-      ))}
-    </nav>
+    <button
+      type="button"
+      className="forge-slot forge-chip"
+      aria-label={`${s.colours}: ${next.name}`}
+      title={next.name}
+      style={{ ['--swatch' as string]: OPTIONS[at]!.darkAccent }}
+      onClick={() => apply(next.id)}
+    >
+      <span aria-hidden />
+    </button>
   );
 }
 
-/** The Forge page: a dark film frame, a pixel name for a top bar, the shared framed column and sparks. */
-export function ForgeShell({ name, socials, sections, rails, footer, dock, strings, children }: ShellProps) {
+/** The id of the section in the middle of the window, for the lit dot in the dock. */
+function useCurrent(ids: string[]) {
+  const [current, setCurrent] = useState<string | null>(null);
+  const key = ids.join(' ');
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setCurrent(entry.target.id);
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    for (const id of key.split(' ')) {
+      const el = id && document.getElementById(id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, [key]);
+  return current;
+}
+
+/**
+ * The Midnight page: a dark stage with no top bar. Each section is a full-bleed scene lit from above (forge.css);
+ * a floating dock holds the sections and the controls. `chrome.nav` places the dock: `floating` bottom centre,
+ * `rail` on the start edge, `top` and `pill` top centre. A phone always has it at the bottom.
+ */
+export function ForgeShell({ name, socials, sections, footer, dock, chrome, strings, words, children }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
+  const w = words as Words;
   useSyncDark();
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
-  useReveal(root, '[data-heat]', key, 0.3);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
+  const current = useCurrent(titled.map((s) => s.id));
+  const at = chrome.nav === 'rail' ? 'rail' : chrome.nav === 'floating' ? 'floating' : 'top';
+  const menu = (
+    <CommandMenu
+      skin={MENU_SKIN}
+      socials={socials}
+      sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
+    />
+  );
 
   return (
     <StringsContext.Provider value={strings}>
       <PaletteOptions.Provider value={OPTIONS}>
-        <div
-          data-classic
-          data-forge
-          className="group/layout relative isolate min-h-screen bg-background text-foreground"
-        >
+        <div data-classic data-forge data-dock-at={dock ? at : 'none'} className="forge-root">
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
           >
             {strings.skipToContent}
           </a>
-          <div className="forge-frame" aria-hidden />
-          <div className="forge-grain" aria-hidden />
-          <header className="sticky top-0 z-50 max-w-[100vw] border-b border-line bg-background/80 px-2 backdrop-blur-md">
-            <div className="site-frame mx-auto flex h-[var(--header-height)] items-center gap-4 px-2 md:max-w-[max(var(--content-width,48rem),48rem)]">
-              <a href="#main" aria-label={strings.home} className="forge-mark shrink-0 text-foreground no-underline">
+          <div className="forge-stage" aria-hidden />
+          <main id="main" tabIndex={-1} className="forge-main">
+            <div ref={root}>{children}</div>
+          </main>
+          {footer ? (
+            <footer className="forge-footer">
+              <p className="forge-footer-name" aria-hidden>
                 {name}
-              </a>
-              <nav
-                aria-label={strings.sections}
-                className="forge-nav hidden min-w-0 flex-1 items-center gap-x-4 md:flex"
-              >
+              </p>
+              {/* A static page built last year shows the build's year until it hydrates. */}
+              <p suppressHydrationWarning>
+                © {new Date().getFullYear()} {name}
+              </p>
+            </footer>
+          ) : null}
+          {dock ? (
+            <div className="forge-dock" data-more={titled.length > MAX + 1 ? '' : undefined}>
+              <nav aria-label={strings.sections} className="forge-nav">
                 {titled.map((s) => (
                   <a
                     key={s.id}
                     href={`#${s.id}`}
-                    className="whitespace-nowrap text-xs text-muted-foreground no-underline hover:text-foreground"
+                    className="forge-slot"
+                    aria-label={s.title}
+                    title={s.title}
+                    aria-current={current === s.id ? 'location' : undefined}
                   >
-                    {s.title}
+                    {ICONS[s.kind] ?? <HashIcon />}
                   </a>
                 ))}
               </nav>
-              <div className="ms-auto flex shrink-0 items-center gap-2">
-                <CommandMenu
-                  skin={MENU_SKIN}
-                  socials={socials}
-                  sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
-                />
-                <ModeToggle />
-                <ThemeSwitch className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground" />
-                <LanguageSwitch
-                  className="h-9 rounded-full border border-line px-3 text-xs text-muted-foreground hover:text-foreground"
-                  menuClassName="rounded-lg"
-                />
-              </div>
-            </div>
-          </header>
-          <main id="main" tabIndex={-1} className="max-w-[100vw] overflow-x-clip px-2 outline-none">
-            <div ref={root} className="relative [--separator-height:2.5rem]">
-              {rails ? (
-                <>
-                  <div className="guide-rails" aria-hidden />
-                  <div className="guide-rails guide-rails-top" aria-hidden />
-                </>
+              {titled.length > MAX + 1 ? (
+                <button
+                  type="button"
+                  className="forge-slot forge-more"
+                  aria-label={w.moreSections}
+                  title={w.moreSections}
+                  onClick={openMenu}
+                >
+                  <span aria-hidden>…</span>
+                </button>
               ) : null}
-              <div className="site-frame mx-auto md:max-w-[var(--content-width,48rem)]">{children}</div>
+              <span className="forge-dock-rule" aria-hidden />
+              <ModeToggle />
+              <PaletteChip />
+              <ThemeSwitch className="forge-slot" />
+              <LanguageSwitch className="forge-slot" menuClassName="forge-menu" />
+              {menu}
             </div>
-          </main>
-          {footer ? (
-            <footer className="max-w-[100vw] px-2">
-              <div className="site-frame mx-auto flex flex-wrap items-center justify-between gap-3 border-t border-line px-2 py-5 text-xs text-muted-foreground md:max-w-[max(var(--content-width,48rem),48rem)]">
-                <p>
-                  © {new Date().getFullYear()} {name}
-                </p>
-                <ul className="flex items-center gap-1">
-                  {socials.map((sc) => (
-                    <li key={sc.href}>
-                      <a
-                        href={sc.href}
-                        target={sc.kind === 'email' ? undefined : '_blank'}
-                        rel={sc.kind === 'email' ? undefined : 'noopener noreferrer'}
-                        aria-label={socialLabel(strings, sc.kind)}
-                        className="inline-flex size-9 items-center justify-center rounded-full text-base text-muted-foreground no-underline hover:text-foreground"
-                      >
-                        {socialIcon(sc.kind)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </footer>
-          ) : null}
-          {dock ? <ForgeDock /> : null}
+          ) : (
+            // chrome.dock "none": no sections, but the menu and the switches a visitor needs stay (and ⌘K).
+            <div className="forge-dock" data-min="">
+              <ModeToggle />
+              <ThemeSwitch className="forge-slot" />
+              <LanguageSwitch className="forge-slot" menuClassName="forge-menu" />
+              {menu}
+            </div>
+          )}
           <CanvasFx />
           <PointerFx />
         </div>
@@ -180,5 +236,13 @@ export function ForgeShell({ name, socials, sections, rails, footer, dock, strin
   );
 }
 
-/** The forge's divider: Classic's stripe, drawn as a seam by forge.css. */
-export const SeamDivider = StripeSeparator;
+/** The rule between two scenes: a glowing line that throws sparks (forge.css; `look.themeOptions.forge.sparks`). */
+export function SeamDivider() {
+  return (
+    <div className="forge-seam" aria-hidden>
+      {Array.from({ length: 10 }, (_, i) => (
+        <span key={i} className="forge-spark" style={{ ['--i' as string]: i }} />
+      ))}
+    </div>
+  );
+}
