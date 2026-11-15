@@ -40,7 +40,7 @@ export function PaperHeading({ ctx, kind }: { ctx: SectionContext; kind: Section
 export function RunIn({ items, className }: { items: string[]; className?: string }) {
   if (!items.length) return null;
   return (
-    <ul className={cn('pp-runin', className)}>
+    <ul dir="auto" className={cn('pp-runin', className)}>
       {items.map((item) => (
         <li key={item}>
           <span data-slot="tag">{item}</span>

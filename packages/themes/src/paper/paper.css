@@ -234,12 +234,21 @@ html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='zh
 html[data-theme='paper'][dir='rtl'] [data-paper] :is(.pp-name, .pp-colophon-name)[data-latin] > bdi {
   padding-inline-end: 0.05em;
 }
-/* paper.rule: the one rule under the name, hair, medium or heavy. */
+/* paper.rule under the name: 'hair' (the default) leaves space only; 'medium' and 'heavy' draw a 3 or 6 px rule. */
 html[data-theme='paper'] [data-paper] .pp-rule-thick {
   position: relative;
   height: var(--pp-rule-w);
   margin-block-start: clamp(1rem, 2.5cqi, 2rem);
   background: var(--foreground);
+}
+html[data-theme='paper']:not([data-opt-rule='medium'], [data-opt-rule='heavy']) [data-paper] .pp-rule-thick {
+  background: none;
+}
+html[data-theme='paper']:not([data-opt-rule='medium'], [data-opt-rule='heavy'])
+  [data-paper]
+  .pp-rule-thick
+  .rail-nodes {
+  display: none;
 }
 /* look.style.nodes: a mark at each end of the rule, as Classic's rails draw them. */
 html[data-theme='paper'] [data-paper] .pp-rule-thick .rail-nodes {
@@ -309,6 +318,16 @@ html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title'] a:hover
    is dir auto, so the stop follows its own script's end, also on a right-to-left page. */
 html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title']::after {
   content: '.' / '';
+}
+/* A right-to-left page: no full stop; Arabic-script heads one step smaller and in the fallback face's boldest weight,
+   so a system naskh holds its own beside the Latin serif. */
+html[data-theme='paper'][dir='rtl'] [data-paper] .pp-head [data-slot='panel-title']::after {
+  content: none;
+}
+html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa']) [data-paper] .pp-head [data-slot='panel-title'] {
+  font-size: var(--step-3);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 /* Text with dir auto aligns to the page's start edge, whatever its own script. */
 html[data-theme='paper'] [data-paper] [dir='auto'] {
@@ -557,37 +576,38 @@ html[data-theme='paper']:is([data-card='bordered'], [data-card='shadow'], [data-
 }
 
 /* List markers: look.style.nodes. */
+/* The marker is inline, so it stays at the start edge of its own text, whatever the page's direction. */
 html[data-theme='paper'] [data-paper] .pp-list > li {
   position: relative;
-  padding-inline-start: 1.25em;
 }
 html[data-theme='paper'] [data-paper] .pp-list > li + li {
   margin-block-start: 0.25rem;
 }
 html[data-theme='paper'] [data-paper] .pp-list > li::before {
-  position: absolute;
-  inset-inline-start: 0.125em;
+  display: inline-block;
+  min-width: 1.25rem;
+  /* Its own start edge, not the page's: the gap stays between the marker and the text. */
+  text-align: start;
   content: '■';
   content: '■' / '';
   color: var(--pp-spot);
   font-size: 0.7em;
-  line-height: 2.2;
+  vertical-align: 0.15em;
 }
 html[data-theme='paper'][data-nodes='dot'] [data-paper] .pp-list > li::before {
   content: '•' / '';
+  min-width: 0.875rem;
   font-size: 1em;
-  line-height: 1.55;
+  vertical-align: 0;
 }
 html[data-theme='paper'][data-nodes='ring'] [data-paper] .pp-list > li::before {
   content: '○' / '';
 }
 html[data-theme='paper'][data-nodes='plus'] [data-paper] .pp-list > li::before {
   content: '+' / '';
+  min-width: 0.875rem;
   font-size: 1em;
-  line-height: 1.55;
-}
-html[data-theme='paper'][data-nodes='none'] [data-paper] .pp-list > li {
-  padding-inline-start: 0;
+  vertical-align: 0;
 }
 html[data-theme='paper'][data-nodes='none'] [data-paper] .pp-list > li::before {
   content: none;
@@ -665,7 +685,40 @@ html[data-theme='paper'][data-button='classic'] [data-paper] .pf-btn {
 html[data-theme='paper'] [data-paper] .pf-btn::after {
   display: none;
 }
+/* 'classic' (Paper's default): the hero's first button and the form's send button are filled with ink, square; the
+   others stay underlined words. */
+html[data-theme='paper'][data-button='classic']
+  [data-paper]
+  :is(.pp-ctas > .pf-btn:first-child, .pp-letter-form button[type='submit']) {
+  width: auto;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.125rem;
+  color: var(--background);
+  background: var(--foreground);
+  border-radius: 0;
+  text-decoration-line: none;
+}
+html[data-theme='paper'][data-button='classic'][data-button-hover='sheen']
+  [data-paper]
+  :is(.pp-ctas > .pf-btn:first-child, .pp-letter-form button[type='submit']):hover {
+  background: var(--link-color);
+}
+/* The send button at the form's start edge at every width. */
+html[data-theme='paper'] [data-paper] .pp-letter-form form > div:has(> button[type='submit']) {
+  flex-direction: row;
+  justify-content: flex-start;
+}
 
+/* The untitled opening (hero, socials, about) reads as one block: little space between its sections. */
+html[data-theme='paper'] [data-paper] .pf-section[data-kind='hero'] {
+  padding-block-end: 0;
+}
+html[data-theme='paper'] [data-paper] .pf-section[data-kind='socials'] {
+  padding-block: 1rem 0;
+}
+html[data-theme='paper'] [data-paper] .pf-section[data-kind='about'] {
+  padding-block-start: 2rem;
+}
 /* Hero: the cover under the name. The game first, across the sheet; then the statement on the spine. */
 html[data-theme='paper'] [data-paper] .pp-puzzle {
   margin-block-end: 2.5rem;
@@ -728,7 +781,7 @@ html[data-theme='paper'] [data-paper] .pp-ctas {
   margin-block-start: 0.5rem;
 }
 html[data-theme='paper'] [data-paper] .pp-portrait {
-  width: min(100%, 13rem);
+  width: min(100%, 11rem);
 }
 @media (max-width: 63.99rem) {
   html[data-theme='paper'] [data-paper] .pp-cover:not([data-cover='plate']) .pp-portrait {
@@ -881,6 +934,12 @@ html[data-theme='paper'] [data-paper] .pp-cv-dates {
 html[data-theme='paper'] [data-paper] .pp-cv-company > .pp-cv-dates ~ .pp-cv-dates,
 html[data-theme='paper'] [data-paper] .pp-cv-company > .pp-position ~ .pp-position {
   margin-block-start: 1rem;
+}
+/* One column: a role's dates stay on its title, the space goes above the dates. */
+@media (max-width: 39.99rem) {
+  html[data-theme='paper'] [data-paper] .pp-cv-company > .pp-position ~ .pp-position {
+    margin-block-start: 0;
+  }
 }
 html[data-theme='paper'] [data-paper] .pp-cv-company {
   padding-block: 1.75rem;

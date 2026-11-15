@@ -248,6 +248,9 @@ html[data-theme='paper'] [data-paper] .p2-ledger-name {
   }
   html[data-theme='paper'] [data-paper] .p2-ledger-head {
     padding: 0 1rem 0.5rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+    opacity: 1;
   }
 }
 

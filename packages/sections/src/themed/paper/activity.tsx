@@ -28,7 +28,7 @@ export default function PaperActivity({ content, ctx }: VariantProps<ActivityCon
   return (
     <PaperPanel>
       <PaperHeading ctx={ctx} kind="activity" />
-      <p className="pp-standfirst p2-total">
+      <p dir="auto" className="pp-standfirst p2-total">
         {fill(t.contributionsTotal, {
           count: number.format(total),
           from: date.format(utc(days[0]!.date)),
