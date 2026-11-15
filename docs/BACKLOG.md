@@ -56,15 +56,15 @@ Answered 2026-11-15, all yes:
 
 ### Workstreams
 
-| Workstream                   | Branch                          | State                               | Next step                       |
-| ---------------------------- | ------------------------------- | ----------------------------------- | ------------------------------- |
-| Wave 0 audit and design      | none                            | done                                | none                            |
-| Wave 1 and 1b mechanism      | `run/themes-base`               | merged (`37fd8da`), all gates green | none                            |
-| Wave 2 Terminal tier 1 and 2 | `run/themes-terminal-t1`, `-t2` | working                             | review, gates, merge t1 then t2 |
-| Wave 2 Midnight tier 1 and 2 | `run/themes-forge-t1`, `-t2`    | merged (`ebd4b26`), all gates green | Wave 3 review                   |
-| Wave 2 Paper tier 1 and 2    | `run/themes-paper-t1`, `-t2`    | working                             | review, gates, merge t1 then t2 |
-| Wave 2 Studio tier 1 and 2   | `run/themes-studio-t1`, `-t2`   | working                             | review, gates, merge t1 then t2 |
-| Wave 3 review and polish     | none                            | not started                         | waits for Wave 2                |
+| Workstream                   | Branch                          | State                                                                                                                | Next step                       |
+| ---------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Wave 0 audit and design      | none                            | done                                                                                                                 | none                            |
+| Wave 1 and 1b mechanism      | `run/themes-base`               | merged (`37fd8da`), all gates green                                                                                  | none                            |
+| Wave 2 Terminal tier 1 and 2 | `run/themes-terminal-t1`, `-t2` | merged (`0604d3a`) with the Midnight review fixes and the style-parts browser test, all gates green (e2e 362 passed) | Wave 3 review                   |
+| Wave 2 Midnight tier 1 and 2 | `run/themes-forge-t1`, `-t2`    | merged (`ebd4b26`); Wave 3 review fixes merged with Terminal (`0604d3a`)                                             | none                            |
+| Wave 2 Paper tier 1 and 2    | `run/themes-paper-t1`, `-t2`    | working                                                                                                              | review, gates, merge t1 then t2 |
+| Wave 2 Studio tier 1 and 2   | `run/themes-studio-t1`, `-t2`   | working                                                                                                              | review, gates, merge t1 then t2 |
+| Wave 3 review and polish     | none                            | not started                                                                                                          | waits for Wave 2                |
 
 ## Next run
 

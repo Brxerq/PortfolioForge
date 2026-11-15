@@ -1,2 +1,301 @@
 /* Terminal's Tier 2 rules, imported by terminal.css. Every rule is scoped to html[data-theme='terminal'], so nothing reaches another
-   theme. Tokens only (docs/tokens.md). */
+   theme. Tokens only (docs/tokens.md). The layouts are packages/sections/src/themed/terminal/<kind>.tsx: each section is a
+   `$ command` line, a `# Title` line, then its output. Lines, not boxes; one size of type, hierarchy from colour and weight. */
+
+/* The output (the kit's .term-panel): lines apart by look.density. */
+html[data-theme='terminal'] .term2 {
+  --term2-gap: 0.75lh;
+  display: grid;
+  gap: var(--term2-gap);
+  overflow-wrap: anywhere;
+}
+html[data-theme='terminal'][data-density='compact'] .term2 {
+  --term2-gap: 0.5lh;
+}
+html[data-theme='terminal'][data-density='airy'] .term2 {
+  --term2-gap: 1lh;
+}
+
+/* Shared output pieces. */
+html[data-theme='terminal'] .term2-small {
+  font-size: var(--step--1);
+}
+html[data-theme='terminal'] .term2-break {
+  display: block;
+  overflow-wrap: anywhere;
+}
+html[data-theme='terminal'] .term2-name {
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term2-list {
+  display: grid;
+  gap: var(--term2-gap);
+}
+html[data-theme='terminal'] .term2-list-tight {
+  display: grid;
+  gap: 0.5lh;
+}
+html[data-theme='terminal'] .term2-text {
+  max-width: 72ch;
+}
+html[data-theme='terminal'] .term2-line {
+  display: block;
+}
+
+/* A table row: columns in ch, never spaces. Each mirrors with the page direction. */
+html[data-theme='terminal'] .term2-row {
+  display: grid;
+  gap: 0 2ch;
+  align-items: baseline;
+}
+html[data-theme='terminal'] .term2-head {
+  color: var(--muted-foreground);
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term2-repo {
+  grid-template-columns: minmax(0, 24ch) 14ch minmax(0, 1fr);
+}
+html[data-theme='terminal'] .term2-post {
+  grid-template-columns: 10ch minmax(0, 1fr);
+}
+@media (max-width: 40rem) {
+  html[data-theme='terminal'] .term2-repo {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-theme='terminal'] .term2-repo > p {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='terminal'] .term2-head > :last-child {
+    display: none;
+  }
+}
+
+/* open-source: the language's dot, one of four colours by its name. */
+html[data-theme='terminal'] .term2-dot {
+  color: var(--heat-4);
+}
+html[data-theme='terminal'] .term2-dot[data-hue='1'] {
+  color: var(--link-color);
+}
+html[data-theme='terminal'] .term2-dot[data-hue='2'] {
+  color: var(--success, var(--heat-3));
+}
+html[data-theme='terminal'] .term2-dot[data-hue='3'] {
+  color: var(--muted-foreground);
+}
+
+/* Keyboard focus on the thumbs and hops. */
+html[data-theme='terminal'] .term2-thumb:focus-visible,
+html[data-theme='terminal'] .term2-hop:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+html[data-theme='terminal'] .term2-more {
+  justify-self: start;
+}
+
+/* activity: block glyphs on a 53 x 7 grid, months on the first row. Sized to fit the column at any width. */
+html[data-theme='terminal'] .term2-heat {
+  display: grid;
+  gap: 0.5lh;
+  container-type: inline-size;
+}
+html[data-theme='terminal'] .term2-heat-grid {
+  display: grid;
+  grid-template-columns: repeat(53, 1ch);
+  grid-auto-rows: 1.15em;
+  font-size: min(var(--step-0), 2.9cqi);
+  line-height: 1.15;
+  font-family: inherit;
+}
+/* A label spans its weeks (four, or eight when every other month is shown) and is cut there, so it never runs into the next. */
+html[data-theme='terminal'] .term2-heat-month {
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] .term2-heat-cell {
+  color: var(--heat-0);
+}
+html[data-theme='terminal'] .term2-heat-cell[data-level='1'] {
+  color: var(--heat-1);
+}
+html[data-theme='terminal'] .term2-heat-cell[data-level='2'] {
+  color: var(--heat-2);
+}
+html[data-theme='terminal'] .term2-heat-cell[data-level='3'] {
+  color: var(--heat-3);
+}
+html[data-theme='terminal'] .term2-heat-cell[data-level='4'] {
+  color: var(--heat-4);
+}
+
+/* testimonials: a mail reply. One `>` per line down the start edge, however the quote wraps. */
+html[data-theme='terminal'] .term2-quote {
+  position: relative;
+  display: grid;
+  gap: 0.5lh;
+  overflow: hidden;
+  padding-inline-start: 2ch;
+}
+html[data-theme='terminal'] .term2-quote::before {
+  content: '>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A>\A' /
+    '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  white-space: pre;
+  color: var(--link-color);
+}
+
+/* clients: the flat dotted map, then the hop list. The map's font fits its 72 columns to the column width. */
+html[data-theme='terminal'] .term2-hops {
+  display: grid;
+  gap: 1lh;
+}
+html[data-theme='terminal'] .term2-map-box {
+  display: grid;
+  gap: 0.5lh;
+  container-type: inline-size;
+}
+html[data-theme='terminal'] .term2-map {
+  width: max-content;
+  font-size: min(var(--step-0), 2.3cqi);
+  line-height: 1.2;
+  white-space: pre;
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] .term2-at {
+  color: var(--link-color);
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term2-at[data-home] {
+  color: var(--foreground);
+}
+html[data-theme='terminal'] .term2-at[data-on] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+html[data-theme='terminal'] .term2-hop {
+  grid-template-columns: 3ch minmax(0, 1fr) auto;
+  width: 100%;
+  padding: 0 1ch;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+html[data-theme='terminal'] button.term2-hop {
+  cursor: pointer;
+}
+html[data-theme='terminal'] button.term2-hop:hover,
+html[data-theme='terminal'] button.term2-hop[aria-pressed='true'] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+html[data-theme='terminal'] button.term2-hop:is(:hover, [aria-pressed='true']) .term-dim {
+  color: inherit;
+}
+html[data-theme='terminal'] .term2-num {
+  color: var(--muted-foreground);
+  text-align: end;
+}
+
+/* showcase: response headers as a two-column list. */
+html[data-theme='terminal'] .term2-headers {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 1ch;
+}
+html[data-theme='terminal'] .term2-headers dt {
+  color: var(--muted-foreground);
+}
+html[data-theme='terminal'] .term2-body {
+  margin-block-start: 1lh;
+}
+
+/* services: a man page. Caps headings, each entry indented 4ch under its bold name. */
+html[data-theme='terminal'] .term2-man-h {
+  font-weight: 700;
+}
+html[data-theme='terminal'] .term2-man-body {
+  padding-inline-start: 4ch;
+}
+html[data-theme='terminal'] .term2-man-entry {
+  display: grid;
+  gap: 0.25lh;
+}
+
+/* certificates: `pub` and `uid` keys in a fixed column. */
+html[data-theme='terminal'] .term2-key-block {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 2ch;
+}
+html[data-theme='terminal'] .term2-key {
+  color: var(--muted-foreground);
+}
+
+/* Pictures use the kit's .term-dither two-ink look; the lightbox shows the full colour picture. */
+html[data-theme='terminal'] .term2-picture {
+  max-width: 48ch;
+  border: var(--border-width) solid var(--line);
+}
+
+/* gallery: `ls` thumbs in a grid, in columns, or one at a time. */
+html[data-theme='terminal'] .term2-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18ch), 1fr));
+  gap: 1lh 2ch;
+}
+html[data-theme='terminal'] .term2-gallery[data-layout='masonry'] {
+  display: block;
+  columns: 18ch;
+  column-gap: 2ch;
+}
+html[data-theme='terminal'] .term2-gallery[data-layout='masonry'] > li {
+  break-inside: avoid;
+  margin-block-end: 1lh;
+}
+html[data-theme='terminal'] .term2-gallery[data-layout='carousel'] {
+  grid-template-columns: minmax(0, 48ch);
+}
+html[data-theme='terminal'] .term2-gallery > li[hidden] {
+  display: none;
+}
+html[data-theme='terminal'] .term2-thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: var(--border-width) solid var(--line);
+  cursor: zoom-in;
+}
+html[data-theme='terminal'] .term2-gallery:not([data-layout='masonry']) .term2-thumb img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+html[data-theme='terminal'] .term2-pager {
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+}
+/* The arrows point the way the pictures move: mirrored right to left. */
+html[data-theme='terminal'] .term2-pager:dir(rtl) .term2-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+html[data-theme='terminal'] .term2-gallery:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* The nav keeps 0.3rem of room on every side of a link, so a focused link scrolled in from the hidden row shows whole
+   with its ring (2px, 2px away). The negative margin keeps the prompt line's height. `nav.` outweighs terminal.css. */
+html[data-theme='terminal'] nav.term-nav {
+  height: 2.1rem;
+  margin-block: -0.1rem;
+  padding: 0.3rem;
+  scroll-padding-inline: 0.3rem;
+}
