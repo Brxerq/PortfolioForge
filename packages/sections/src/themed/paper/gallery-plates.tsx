@@ -1,0 +1,88 @@
+'use client';
+import { useState, type ReactNode } from 'react';
+import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
+import type { SectionStrings } from '@portfolioforge/themes';
+import { fill } from '../../fill';
+import type { GalleryContent } from '../../gallery/schema';
+
+type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
+
+export function GalleryPlates({
+  title,
+  layout,
+  entries,
+  t,
+  plate,
+  previous,
+  next
+}: {
+  title: string;
+  layout: GalleryContent['layout'];
+  entries: Entry[];
+  t: SectionStrings;
+  plate: string;
+  previous: string;
+  next: string;
+}) {
+  const [open, setOpen] = useState<LightboxOpen | null>(null);
+  // The carousel shows one plate; every plate stays in the list (hidden), so each keeps its data-pf-item.
+  const [at, setAt] = useState(0);
+  const carousel = layout === 'carousel';
+  // Plates removed in the builder can leave `at` past the end: show the last one then.
+  const shown = Math.min(at, entries.length - 1);
+  const move = (by: number) => setAt((shown + by + entries.length) % entries.length);
+
+  return (
+    <>
+      <ol className="p2-gallery" data-layout={layout}>
+        {entries.map((item, index) => (
+          <li key={index} data-pf-item={index} hidden={carousel && index !== shown}>
+            <figure className="pp-plate">
+              <button
+                type="button"
+                className="p2-plate-button"
+                aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
+                aria-haspopup="dialog"
+                onClick={(event) => setOpen({ index, from: event.currentTarget })}
+              >
+                {item.thumb}
+              </button>
+              <figcaption className="pp-label" aria-hidden>
+                <bdi dir="ltr" className="p2-plate-n">
+                  {index + 1}
+                </bdi>
+                {item.caption ? <> {item.caption}</> : null}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+
+      {carousel && entries.length > 1 ? (
+        <div className="pp-label p2-carousel-bar">
+          <button type="button" className="p2-turn" onClick={() => move(-1)}>
+            <span aria-hidden className="pp-arrow p2-arrow">
+              ←{' '}
+            </span>
+            {previous}
+          </button>
+          <p aria-live="polite">{fill(plate, { n: shown + 1, count: entries.length })}</p>
+          <button type="button" className="p2-turn" onClick={() => move(1)}>
+            {next}
+            <span aria-hidden className="pp-arrow p2-arrow">
+              {' '}
+              →
+            </span>
+          </button>
+        </div>
+      ) : null}
+
+      <Lightbox
+        label={title}
+        shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
+        open={open}
+        onClose={() => setOpen(null)}
+      />
+    </>
+  );
+}
