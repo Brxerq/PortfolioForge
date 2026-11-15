@@ -1163,7 +1163,7 @@ html[data-theme='paper'] [data-paper] .pp-main > * > .pf-sep:last-child {
 /* Chapter openers (PaperHeading's opener): 'margin' hangs the head in the margin column (above); 'running' sets it
    as a running head across the top, so the margin column is free for notes; 'centred' opens over the whole sheet. */
 html[data-theme='paper'] [data-paper] .pp-head[data-opener='running'] [data-slot='panel-title'] {
-  font-size: var(--step-2);
+  font-size: var(--step-4);
   font-style: italic;
   letter-spacing: 0;
 }
@@ -1363,8 +1363,10 @@ html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='cent
 
 /* Numbers: a newspaper fact box. */
 html[data-theme='paper'] [data-paper] .pp-factbox {
-  padding: 1.5rem 1.75rem;
-  background: var(--muted);
+  display: block;
+  padding: 0;
+  background: none;
+  font-size: var(--step-1);
 }
 
 /* Services: a single-column rate card, the rows on alternate tone steps, the price at the end of each title line. */
@@ -1413,6 +1415,10 @@ html[data-theme='paper'] [data-paper] .p2-exhibit:first-child {
   html[data-theme='paper'] [data-paper] .p2-exhibit:first-child > :not(.pp-title, .pp-label) {
     grid-column: 2;
   }
+  /* The lead description is the standfirst: across both columns, under its title. */
+  html[data-theme='paper'] [data-paper] .p2-exhibit:first-child > p[dir='auto'] {
+    grid-column: 1 / -1;
+  }
 }
 html[data-theme='paper'] [data-paper] .p2-exhibit:first-child .pp-title {
   font-size: var(--step-4);
@@ -1438,6 +1444,10 @@ html[data-theme='paper'] [data-paper] .pp-letter-form {
 html[data-theme='paper'] [data-paper] .pp-letter-form form {
   grid-template-columns: minmax(0, 1fr);
   padding-inline: 0;
+}
+/* The message's col-span-2 would add a second, implicit column: every line spans the one column instead. */
+html[data-theme='paper'] [data-paper] .pp-letter-form form > * {
+  grid-column: 1 / -1;
 }
 html[data-theme='paper'] [data-paper] .pp-letter-form label {
   font-family: var(--pp-serif);
@@ -1500,4 +1510,73 @@ html[data-theme='paper'][data-tag='outline'] [data-paper] .pp-colophon-tag {
 /* A list item keeps its own start edge, so its marker stays at its text in either direction. */
 html[data-theme='paper'] [data-paper] .pp-list > li[dir='auto'] {
   text-align: start;
+}
+
+/* r5. List markers hang inside the text column at every width: the marker sits in the item's own start padding. */
+html[data-theme='paper'] [data-paper] .pp-list > li {
+  padding-inline-start: 1.25rem;
+  text-indent: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-list > li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.35em;
+  min-width: 0;
+}
+html[data-theme='paper'][data-nodes='none'] [data-paper] .pp-list > li {
+  padding-inline-start: 0;
+}
+
+/* r5. Numbers: the first figure large, the rest run in after it as one line of copy. */
+html[data-theme='paper'] [data-paper] .pp-factbox > div {
+  display: inline;
+  margin-inline-end: 1rem;
+}
+html[data-theme='paper'] [data-paper] .pp-factbox > div > :is(dt, dd) {
+  display: inline;
+  margin: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-factbox > div > dd {
+  margin-inline-end: 0.35rem;
+  font-size: var(--step-2);
+}
+html[data-theme='paper'] [data-paper] .pp-factbox > div > dt {
+  font-size: var(--step-0);
+}
+html[data-theme='paper'] [data-paper] .pp-factbox > div:first-child {
+  display: flex;
+  flex-direction: column-reverse;
+  margin-block-end: 1rem;
+}
+html[data-theme='paper'] [data-paper] .pp-factbox > div:first-child > dd {
+  font-size: var(--step-5);
+  line-height: 1;
+}
+
+/* r5. Testimonials: the first quote large, the others short run-in quotes in two columns below. */
+html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem var(--pp-gutter);
+}
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:first-child {
+  grid-column: 1 / -1;
+}
+html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) .p2-quote {
+  max-width: none;
+  text-align: start;
+}
+html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) blockquote {
+  font-size: var(--step-0);
+}
+html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) blockquote::before {
+  content: none;
+}
+html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:not(:first-child) blockquote p::before {
+  content: 'C';
 }

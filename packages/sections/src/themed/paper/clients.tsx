@@ -1,17 +1,14 @@
 import { Fragment } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ClientsContent } from '../../clients/schema';
-import { fill } from '../../fill';
-import { PaperHeading, PaperPanel, paperWords } from './kit';
+import { PaperHeading, PaperPanel } from './kit';
 
-/** Where the work went, set as copy: home first, then one run-on paragraph of places in newspaper columns. */
+/** Where the work went, set as copy: one run-on paragraph of places in newspaper columns. */
 export default function PaperClients({ content, ctx }: VariantProps<ClientsContent>) {
-  const { home, places } = content;
-  const w = paperWords(ctx);
+  const { places } = content;
   return (
     <PaperPanel>
       <PaperHeading ctx={ctx} kind="clients" opener="running" />
-      <p className="pp-label p2-home">{fill(w.clientsHome, { home: home.label })}</p>
       {places.length ? (
         <p className="p2-runon" dir="auto">
           {places.map((p, i) => (
