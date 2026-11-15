@@ -236,13 +236,18 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
   );
 }
 
-/** The rule between two scenes: a glowing line that throws sparks (forge.css; `look.themeOptions.forge.sparks`). */
+/**
+ * The rule between two scenes: a glowing line that throws sparks (forge.css; `look.themeOptions.forge.sparks`). Its two
+ * ends are the grid nodes (look.style.nodes; the shared .rail-nodes rules draw each shape). The nodes come last, so
+ * the sparks' nth-child rules still count sparks only.
+ */
 export function SeamDivider() {
   return (
     <div className="forge-seam" aria-hidden>
       {Array.from({ length: 10 }, (_, i) => (
         <span key={i} className="forge-spark" style={{ ['--i' as string]: i }} />
       ))}
+      <span className="rail-nodes" />
     </div>
   );
 }
