@@ -12,15 +12,17 @@ export function Scene({ layout, className, ...props }: ComponentProps<'div'> & {
   return <div data-slot="panel" data-fg={layout} className={cn('forge-scene', className)} {...props} />;
 }
 
-/** The scene's heading: the person's own section title, labelling the section (`id` is `ctx.headingId`). */
+/**
+ * The scene's heading: the person's own section title, labelling the section (`id` is `ctx.headingId`). Written in two
+ * weights: the leading words soft, the last word in full ink ("Recent **work**"); a one-word title is all ink.
+ */
 export function SceneTitle({ id, title }: { id: string; title: string }) {
-  // The first word gets its own span for look.style.title "highlight"; pixel capitals fit latin text only.
-  const [, first = '', rest = ''] = /^(\S*)(.*)$/su.exec(title) ?? [];
+  const [, lead = '', last = ''] = /^(.*\s)?(\S+)\s*$/su.exec(title) ?? [];
   return (
     <h2 id={id} data-slot="panel-title" className="forge-heading" data-script={latin(title) ? undefined : 'other'}>
       <a href={`#${id.replace(/-title$/, '')}`}>
-        <span className="forge-first">{first}</span>
-        {rest}
+        {lead ? <span className="forge-first">{lead}</span> : null}
+        <span className="forge-last">{last || title}</span>
       </a>
     </h2>
   );

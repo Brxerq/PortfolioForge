@@ -4,7 +4,7 @@ import type { Theme } from '../types';
 import { FORGE_PALETTES } from './palettes';
 import { ForgeShell, SeamDivider } from './shell';
 
-/** A dark room with one light: the name as a lit pixel sign across the top, calm sections on a 12-column grid after it. */
+/** A night desk: one clean column, a pixel nameplate, raised bevelled controls, mono meta, light only where it means something. */
 export const forge: Theme = {
   // People see "Midnight"; the id stays `forge`, so saved configs keep loading.
   id: 'forge',
@@ -25,9 +25,9 @@ export const forge: Theme = {
   defaults: {
     look: { mode: 'dark', radius: 'round', density: 'airy', width: 'standard' },
     decor: { frame: { variant: 'none', intensity: 50, color: 'accent' } },
-    // `nav` places the dock (floating: bottom centre). look.style is left alone: a default here would replace the
+    // `nav` places the bar (top: across the top; a phone has it at the bottom). look.style is left alone: a default here would replace the
     // person's whole style block, so forge.css draws each part's first option as Midnight's own (spin is a glow).
-    chrome: { nav: 'floating', separator: 'hatch', footer: 'line', dock: 'themed' }
+    chrome: { nav: 'top', separator: 'hatch', footer: 'line', dock: 'themed' }
   },
   // Every palette's rules, so a visitor can switch without a reload.
   css: FORGE_PALETTES.map(paletteCss).join(''),

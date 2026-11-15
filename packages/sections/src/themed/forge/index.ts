@@ -17,21 +17,21 @@ import { tier2, tier2Exempt } from './tier2';
  */
 export const forge: ThemedLayouts = {
   ...tier2,
-  // One room, four arrangements of it (data-stage): the name as a sign as wide as the room in each.
+  // Four arrangements of the nameplate (data-stage).
   hero: {
-    centered: { label: 'Centred sign', Component: ForgeHero },
-    split: { label: 'Sign on the floor', Component: ForgeSplitHero },
-    editorial: { label: 'Cut sign', Component: ForgeEditorialHero },
-    classic: { label: 'Sign', Component: ForgeStageHero }
+    centered: { label: 'Centred', Component: ForgeHero },
+    split: { label: 'Picture at the end', Component: ForgeSplitHero },
+    editorial: { label: 'Lit sign', Component: ForgeEditorialHero },
+    classic: { label: 'Nameplate', Component: ForgeStageHero }
   },
-  about: { classic: { label: 'Statement', Component: ForgeAbout } },
-  socials: { classic: { label: 'Links', Component: ForgeSocials } },
-  experience: { classic: { label: 'Rows', Component: ForgeExperience } },
-  projects: { classic: { label: 'Large work', Component: ForgeProjects } },
-  skills: { classic: { label: 'Word lines', Component: ForgeSkills } },
+  about: { classic: { label: 'Two-tone bio', Component: ForgeAbout } },
+  socials: { classic: { label: 'Chips', Component: ForgeSocials } },
+  experience: { classic: { label: 'Rail', Component: ForgeExperience } },
+  projects: { classic: { label: 'Bracket cards', Component: ForgeProjects } },
+  skills: { classic: { label: 'Chips', Component: ForgeSkills } },
   education: { classic: { label: 'Rows', Component: ForgeEducation } },
   contact: { classic: { label: 'Large email', Component: ForgeContact } },
-  stats: { classic: { label: 'Pixel numbers', Component: ForgeStats } }
+  stats: { classic: { label: 'Wired tiles', Component: ForgeStats } }
 };
 
 /** Kinds this theme leaves to the kind's own variant, each with its reason (`themed.test.ts` reads it). */

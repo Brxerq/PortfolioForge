@@ -12,7 +12,7 @@ const MAX = 5;
 type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 
-/** The work, large: each project its picture across seven columns and its words beside it, sides taking turns. */
+/** The work as cards in two columns, each with bracket corners: its picture, then its name with the link beside it. */
 export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings }) {
   const [more, setMore] = useState(false);
   const main = entries.filter((e) => !e.project.client);
@@ -24,7 +24,20 @@ export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings 
           {/* No picture: the project is a text row, not an empty frame. */}
           {cover ? <div className="forge-proj-cover">{cover}</div> : null}
           <div className="forge-proj-text">
-            <h3 dir="auto">{project.title}</h3>
+            <div className="forge-proj-head">
+              <h3 dir="auto">{project.title}</h3>
+              {project.link ? (
+                <a
+                  className="forge-ghost"
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={fill(t.openProject, { title: project.title })}
+                >
+                  {t.openSite} <ArrowUpRightIcon aria-hidden className="inline size-4 rtl:-scale-x-100" />
+                </a>
+              ) : null}
+            </div>
             {project.role ? <p className="forge-label">{project.role}</p> : null}
             {project.description ? (
               <p className="forge-body" dir="auto">
@@ -33,17 +46,6 @@ export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings 
             ) : null}
             {gallery.length ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
             <Tags items={project.skills} />
-            {project.link ? (
-              <a
-                className="forge-ghost"
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={fill(t.openProject, { title: project.title })}
-              >
-                {t.openSite} <ArrowUpRightIcon aria-hidden className="inline size-4 rtl:-scale-x-100" />
-              </a>
-            ) : null}
           </div>
         </li>
       ))}

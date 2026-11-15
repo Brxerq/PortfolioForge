@@ -139,10 +139,9 @@ function useCurrent(ids: string[]) {
 }
 
 /**
- * The Midnight page: a dark room with one light, over the name on the first screen (forge.css). One bar holds the
- * name, the sections and the controls; `chrome.nav` places it: `top` and `pill` a plain bar across the top with the
- * section names, `floating` an icon dock at the bottom centre, `rail` an icon dock on the start edge. A phone always
- * has the sections at the bottom.
+ * The Midnight page: one column on a night ground (forge.css). One bar holds the name, the sections and the controls;
+ * `chrome.nav` places it: `top` and `pill` a bar across the top with the section names, `floating` a bracketed dock at
+ * the bottom centre, `rail` the same on the start edge. A phone always has the sections at the bottom.
  */
 export function ForgeShell({ name, socials, sections, footer, dock, chrome, strings, words, children }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -249,7 +248,7 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
   );
 }
 
-/** The gap between two sections: space only. Sections are told apart by space and their headings, not by rules. */
+/** The gap between two sections: none of its own; each section opens with its own rule (forge.css). */
 export function SeamDivider() {
   return <div className="forge-seam" aria-hidden />;
 }

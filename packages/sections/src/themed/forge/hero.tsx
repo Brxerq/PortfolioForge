@@ -28,22 +28,22 @@ const SPARKS: [number, number, number][] = [
 ];
 
 /**
- * Midnight's hero, for all four hero variants: the name as a sign as wide as the room, under its one light
- * (look.themeOptions.forge.nameplate, spotlight, sparks). The headline, the availability and the buttons sit in
- * the corners around it; the game, when there is one, comes first over the full width.
+ * Midnight's hero, for all four hero variants: a nameplate, not a poster. The picture as a raised tile, the
+ * availability as a lit status line, the name in pixels (look.themeOptions.forge.nameplate, sparks) under the one
+ * light (spotlight), the headline and the raised buttons under it. The game, when there is one, comes first.
  */
 export default function ForgeHero(props: HeroProps) {
   return <Stage {...props} layout="centered" />;
 }
-/** The sign across the top of the room; the picture, headline and buttons in the bottom corners. */
+/** The nameplate row: the picture tile, the status and the name beside it; the headline and buttons under them. */
 export function ForgeStageHero(props: HeroProps) {
   return <Stage {...props} layout="stage" />;
 }
-/** The name at the bottom of the room; the picture large at the end, the headline and buttons at the start. */
+/** The words at the start, the picture large at the end. */
 export function ForgeSplitHero(props: HeroProps) {
   return <Stage {...props} layout="split" />;
 }
-/** The name on one line, cut by the end edge; the headline and buttons above it. */
+/** The name as a lit sign across the column, the rest under it. */
 export function ForgeEditorialHero(props: HeroProps) {
   return <Stage {...props} layout="editorial" />;
 }
@@ -103,6 +103,12 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
             ))}
           </span>
         </h1>
+        {content.showAvailability && profile.availability ? (
+          <p className="forge-onair" dir="auto">
+            <span className="forge-lamp" aria-hidden />
+            {profile.availability}
+          </p>
+        ) : null}
         {avatar ? (
           <div className="pf-avatar forge-avatar">
             <Picture
@@ -115,21 +121,13 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
             />
           </div>
         ) : null}
-        <div className="forge-intro">
-          {lines.length > 1 ? (
-            <FlipSentences className="forge-headline">{lines}</FlipSentences>
-          ) : lines.length ? (
-            <p className="forge-headline" dir="auto">
-              {lines[0]}
-            </p>
-          ) : null}
-          {content.showAvailability && profile.availability ? (
-            <p className="forge-onair" dir="auto">
-              <span className="forge-lamp" aria-hidden />
-              {profile.availability}
-            </p>
-          ) : null}
-        </div>
+        {lines.length > 1 ? (
+          <FlipSentences className="forge-headline">{lines}</FlipSentences>
+        ) : lines.length ? (
+          <p className="forge-headline" dir="auto">
+            {lines[0]}
+          </p>
+        ) : null}
         {first ? (
           <div className="forge-ctas">
             <a
