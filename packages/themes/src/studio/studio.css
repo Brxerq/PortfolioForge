@@ -649,12 +649,17 @@ html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-her
   flex-direction: column;
   justify-content: space-between;
   gap: var(--st-gap);
-  min-height: calc(100svh - var(--st-bar));
   padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 2.5vw, 2rem);
+}
+/* The first screen is the poster on a wide screen; on a phone the name follows the words with no gap. */
+@media (min-width: 48rem) {
+  html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-hero {
+    min-height: calc(100svh - var(--st-bar));
+  }
 }
 html[data-theme='studio'] .st-name {
   margin: 0;
-  font: 800 min(calc(100cqi / (var(--st-chars, 8) * 0.58)), 42svh) / 0.84 var(--st-display);
+  font: 800 min(calc(100cqi / (var(--st-chars, 8) * 0.545)), 46svh) / 0.84 var(--st-display);
   letter-spacing: -0.05em;
   overflow-wrap: normal;
 }
@@ -664,7 +669,7 @@ html[data-theme='studio']:lang(fa) .st-name,
 html[data-theme='studio']:lang(he) .st-name,
 html[data-theme='studio']:lang(zh) .st-name {
   /* No negative tracking here, so the name is wider for the same size. */
-  font-size: min(calc(100cqi / (var(--st-chars, 8) * 0.64)), 42svh);
+  font-size: min(calc(100cqi / (var(--st-chars, 8) * 0.6)), 46svh);
   letter-spacing: 0;
   line-height: 1.1;
 }
@@ -1510,4 +1515,119 @@ html[data-theme='studio'][data-tag] [data-studio] .pf-section:nth-of-type(n) .st
   border: 0;
   background: none;
   color: var(--st-on);
+}
+
+/* ---- Open source and AI demos: tiles of unequal width, three columns, the last filling its row ---- */
+@media (min-width: 64rem) {
+  html[data-theme='studio'] [data-kind='open-source'] .st-rows,
+  html[data-theme='studio'] .st-works.st-works-text {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:nth-child(4n + 1),
+  html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:nth-child(4n),
+  html[data-theme='studio'] .st-works.st-works-text > .st-work:nth-child(4n + 1),
+  html[data-theme='studio'] .st-works.st-works-text > .st-work:nth-child(4n) {
+    grid-column: span 2;
+  }
+  html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:last-child,
+  html[data-theme='studio'] .st-works.st-works-text > .st-work:last-child {
+    grid-column-end: -1;
+  }
+  html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:nth-child(4n + 1) .st-row-title,
+  html[data-theme='studio'] .st-works.st-works-text > .st-work:nth-child(4n + 1) .st-row-title {
+    font-size: clamp(3rem, 1.5rem + 4vw, 6rem);
+  }
+
+  /* Contact: the address across the page, the place and links beside the form under it. */
+  html[data-theme='studio'] .st-contact {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--st-gap);
+  }
+  html[data-theme='studio'] .st-contact > * {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='studio'] .st-contact > .st-contact-foot {
+    grid-column: 1;
+    align-self: start;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  html[data-theme='studio'] .st-contact > .st-form {
+    grid-column: 2;
+  }
+}
+
+/* ---- Stats: two to a row, each number as wide as half the page ---- */
+html[data-theme='studio'] .st-figures {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem) var(--st-gap);
+}
+html[data-theme='studio'] .st-figure dd {
+  font-size: clamp(5rem, 15vw, 15rem);
+  line-height: 0.82;
+}
+
+/* ---- Writing: each post's title large, the date over it, the cover beside ---- */
+html[data-theme='studio'] .st-post .st-pos-title {
+  font: 800 clamp(1.75rem, 1rem + 2.6vw, 3.5rem) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
+}
+
+/* ---- Services: the name large and the price right under it, in the same block ---- */
+html[data-theme='studio'] .st-service {
+  grid-template-areas: 'lead' 'price' 'body';
+}
+html[data-theme='studio'] .st-service > .st-row-title {
+  grid-area: lead;
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.5rem);
+}
+html[data-theme='studio'] .st-service > .st-price {
+  grid-area: price;
+  margin: 0;
+  font-size: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
+}
+html[data-theme='studio'] .st-service > .st-row-body {
+  grid-area: body;
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-service {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'lead body' 'price body';
+  }
+  html[data-theme='studio'] .st-service > :is(.st-row-title, .st-price, .st-row-body) {
+    grid-column: auto;
+    justify-self: start;
+  }
+}
+
+/* ---- Certificates: the names as large type ---- */
+html[data-theme='studio'] .st-cert .st-pos-title {
+  font: 800 clamp(1.75rem, 1rem + 2.4vw, 3.25rem) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
+}
+
+/* ---- Gallery: the pictures run to the field's edges, two to a row ---- */
+html[data-theme='studio'] .sb-pics {
+  margin-inline: calc(max(var(--st-m), (100vw - var(--st-max)) / 2) * -1 + var(--st-m));
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .sb-pics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Arabic, Urdu, Persian: the system face at its heaviest for display type ---- */
+html[data-theme='studio']:lang(ar) :is([data-st-head], .st-name, .st-row-title, .st-big-years),
+html[data-theme='studio']:lang(ur) :is([data-st-head], .st-name, .st-row-title, .st-big-years),
+html[data-theme='studio']:lang(fa) :is([data-st-head], .st-name, .st-row-title, .st-big-years) {
+  font-weight: 900;
+}
+/* "Show more" at the start of its line, like the rest of the text. */
+html[data-theme='studio'] .st-after > div:has(> .pf-btn) {
+  justify-content: flex-start;
+}
+/* A title's arrow stays with its last word. */
+html[data-theme='studio'] .st-row-title .st-arrow {
+  display: inline;
+  white-space: nowrap;
 }

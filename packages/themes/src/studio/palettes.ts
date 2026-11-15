@@ -10,31 +10,31 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
     id: 'poster',
     name: 'Poster',
     source: 'PortfolioForge',
-    note: 'Tomato, sun, mint, sky, lilac and ink on cream; dark is the same set, deeper, on near-black.',
-    accent: ramp('#ff6247', '#fbf6ea', '#12110f'),
+    note: 'Vermilion, cobalt, yellow, pink, steel and ink on cool newsprint; dark is the same set, deeper, on near-black.',
+    accent: ramp('#ff4a1c', '#eef0f2', '#0f1012'),
     light: {
-      background: '#fbf6ea',
-      foreground: '#17140f',
-      border: '#d9d0bd',
-      muted: '#f1e9d6',
-      mutedForeground: '#5a5246',
-      popover: '#fffdf7',
-      popoverForeground: '#17140f',
-      info: '#a14a07',
-      link: '#b4321c',
-      linkHover: '#7d200f'
+      background: '#eef0f2',
+      foreground: '#111214',
+      border: '#c9ced6',
+      muted: '#e1e5ea',
+      mutedForeground: '#4a505a',
+      popover: '#f8f9fb',
+      popoverForeground: '#111214',
+      info: '#1f45c7',
+      link: '#b8290f',
+      linkHover: '#7e1a08'
     },
     dark: {
-      background: '#12110f',
-      foreground: '#f6f0e2',
-      border: '#3a352c',
-      muted: '#1f1c18',
-      mutedForeground: '#b9ae9a',
-      popover: '#1a1814',
-      popoverForeground: '#f6f0e2',
-      info: '#ffc933',
-      link: '#ff8a70',
-      linkHover: '#ffb3a1'
+      background: '#0f1012',
+      foreground: '#eef0f2',
+      border: '#33373e',
+      muted: '#1b1d21',
+      mutedForeground: '#a9b0bb',
+      popover: '#17191c',
+      popoverForeground: '#eef0f2',
+      info: '#ffd400',
+      link: '#ff8366',
+      linkHover: '#ffb4a3'
     }
   },
   {
@@ -135,8 +135,8 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
 /** Six tile fills per palette and mode, before `tiles()` picks each one's text colour. */
 const FILLS: Record<string, { light: string[]; dark: string[] }> = {
   poster: {
-    light: ['#ff6247', '#ffc933', '#5fd3a6', '#62b6ff', '#b79cff', '#17140f'],
-    dark: ['#c2391f', '#e0a91c', '#1e9e72', '#2f7fd6', '#7d5cd6', '#f6f0e2']
+    light: ['#ff4a1c', '#2f5bff', '#ffd400', '#ff9fb4', '#9fb3c8', '#111214'],
+    dark: ['#c2310f', '#2747c9', '#d9b400', '#c45f78', '#5d7290', '#eef0f2']
   },
   riso: {
     light: ['#ff48b0', '#0078bf', '#ffe800', '#00a3a0', '#ff6c2f', '#1b1a2e'],

@@ -74,13 +74,12 @@ describe('the field kit', () => {
     expect(period('Spring term', 'en')).toBe('Spring term');
   });
 
-  it('leaves out the marquee when themeOptions.studio.marquee is off', () => {
-    const on = renderSection('studio', 'skills', 'classic').section;
-    expect(on).toContain('st-marquee');
-    const off = { ...visitorConfig(demoConfig, themes.studio!) };
-    off.look = { ...off.look, themeOptions: { studio: { marquee: false } } };
-    off.sections = [{ id: 'x', kind: 'skills', variant: 'classic', enabled: true, content: demoContent('skills') }];
-    expect(renderToStaticMarkup(createElement(Page, { config: off, registry }))).not.toContain('st-marquee');
+  it('shows the marquee only when themeOptions.studio.marquee is on (off by default)', () => {
+    expect(renderSection('studio', 'skills', 'classic').section).not.toContain('st-marquee');
+    const on = { ...visitorConfig(demoConfig, themes.studio!) };
+    on.look = { ...on.look, themeOptions: { studio: { marquee: true } } };
+    on.sections = [{ id: 'x', kind: 'skills', variant: 'classic', enabled: true, content: demoContent('skills') }];
+    expect(renderToStaticMarkup(createElement(Page, { config: on, registry }))).toContain('st-marquee');
   });
 });
 
