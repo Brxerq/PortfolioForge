@@ -11,6 +11,7 @@ html[data-theme='terminal'] {
   --font-inter:
     'JetBrains Mono', ui-monospace, 'Noto Sans Mono', 'Noto Naskh Arabic', 'Segoe UI', Tahoma,
     var(--font-cjk, monospace), monospace;
+  /* The sticky bar's height: section links scroll to below it (classic.css). Two rows on a phone. */
   --header-height: 3.75rem;
   /* The type: small tags, meta and headings, body, the name (the root is 18px on a desktop, classic.css). */
   --t-xs: 0.6875rem;
@@ -51,6 +52,11 @@ html[data-theme='terminal'] [data-terminal] {
   font-family: var(--font-inter);
   font-size: var(--t-md);
   line-height: 1.6;
+}
+@media (max-width: 47.99em) {
+  html[data-theme='terminal'] {
+    --header-height: 6rem;
+  }
 }
 @media (max-width: 40em) {
   html[data-theme='terminal'] {
@@ -115,7 +121,7 @@ html[data-theme='terminal'] .term-bar {
   align-items: center;
   gap: 0.5rem 1rem;
   width: min(100%, var(--term-width));
-  min-height: var(--header-height);
+  min-height: 3.75rem;
   margin-inline: auto;
   padding: 0.625rem var(--term-pad);
   font-size: var(--t-sm);
@@ -771,9 +777,23 @@ html[data-theme='terminal'] [data-terminal] .term-stamp-in {
   text-transform: uppercase;
   text-shadow: var(--term-glow);
 }
-/* On a phone the portrait sits on top, at the start, and the stamp over its top end corner. */
+/* On a phone the portrait sits on top, at the start, and the stamp over its top end corner. Without a portrait, or with
+   the centred one, the stamp sits in the flow under the buttons. */
 @media (max-width: 47.99em) {
-  html[data-theme='terminal'] [data-terminal] .term-hero-out:has(.term-avatar) .term-stamp {
+  html[data-theme='terminal'] [data-terminal] .term-stamp {
+    position: static;
+    justify-self: start;
+    margin-inline-start: 0.5rem;
+  }
+  html[data-theme='terminal'] [data-terminal] [data-arrange='centered'] .term-stamp {
+    justify-self: center;
+  }
+  html[data-theme='terminal']
+    [data-terminal]
+    :not([data-arrange='centered'])
+    > .term-hero-out:has(.term-avatar)
+    .term-stamp {
+    position: absolute;
     inset-block-start: 1rem;
     inset-inline-start: 8.5rem;
     inset-inline-end: auto;
@@ -1262,21 +1282,21 @@ html[data-theme='terminal'] [data-terminal] .term-group-name {
 
 /* ---------- Stats: plain rows, the number in its colour at the start, the label dim after it. ---------- */
 
-html[data-theme='terminal'] [data-terminal] .term-nums {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
-  gap: 1.25rem 2rem;
-}
 html[data-theme='terminal'] [data-terminal] .term-num-row {
   display: flex;
-  flex-direction: column-reverse;
-  gap: 0.125rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.5ch;
+}
+html[data-theme='terminal'] [data-terminal] .term-num-row::before {
+  content: '▸' / '';
+  order: -2;
+  color: var(--link-color);
 }
 html[data-theme='terminal'] [data-terminal] .term-num {
+  order: -1;
   color: var(--term-ink, var(--link-color));
-  font-size: var(--t-name);
   font-weight: 700;
-  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 html[data-theme='terminal'] [data-terminal] .term-num-row:nth-child(4n + 1) {
