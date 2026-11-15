@@ -22,13 +22,11 @@ export default function TerminalTestimonials({ content, ctx }: VariantProps<Test
               </blockquote>
               <figcaption className="term-dim">
                 <span aria-hidden>— </span>
-                <bdi>{item.name}</bdi>
-                {item.company ? (
-                  <>
-                    {', '}
-                    <bdi>{item.company}</bdi>
-                  </>
-                ) : null}
+                {/* Name and company as one isolated run, so the comma stays between them on a right to left page. */}
+                <bdi>
+                  {item.name}
+                  {item.company ? `, ${item.company}` : null}
+                </bdi>
               </figcaption>
             </figure>
           </li>

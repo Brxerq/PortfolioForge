@@ -53,11 +53,6 @@ html[data-theme='terminal'] [data-terminal] {
   font-size: var(--t-md);
   line-height: 1.6;
 }
-@media (max-width: 47.99em) {
-  html[data-theme='terminal'] {
-    --header-height: 6rem;
-  }
-}
 @media (max-width: 40em) {
   html[data-theme='terminal'] {
     --term-pad: 1rem;
@@ -189,14 +184,37 @@ html[data-theme='terminal'] .term-nav a[aria-current] {
 html[data-theme='terminal'] .term-nav-dot {
   color: color-mix(in oklab, var(--link-color) 70%, transparent);
 }
-/* On a phone the links get their own row under the brand: as many whole links as fit, two at 375px. */
+/* On a phone the bar stays one row: the brand, as many whole links as fit (two at 375px), then the switches. */
 @media (max-width: 47.99em) {
-  html[data-theme='terminal'] .term-nav {
-    order: 3;
-    flex-basis: 100%;
-    justify-content: flex-start;
-    margin-inline: -0.3rem;
+  html[data-theme='terminal'] .term-bar {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
   }
+  html[data-theme='terminal'] .term-ps {
+    letter-spacing: 0;
+  }
+  html[data-theme='terminal'] .term-nav {
+    justify-content: flex-start;
+    column-gap: 0.625rem;
+  }
+  html[data-theme='terminal'] .term-controls {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+}
+/* A small phone drops the links' ./ and the search box's frame, so two links fit beside the brand. */
+@media (max-width: 30em) {
+  html[data-theme='terminal'] .term-nav-dot {
+    display: none;
+  }
+  html[data-theme='terminal'] .term-bar .term-search {
+    padding-inline: 0.25rem;
+    border-color: transparent;
+  }
+}
+/* The scheme switch shows in the bar only when the hero has no colors row of its own. */
+html[data-theme='terminal']:has(.term-palettes) .term-palette-token {
+  display: none;
 }
 html[data-theme='terminal'] .term-controls {
   display: flex;
@@ -334,10 +352,6 @@ html[data-theme='terminal'] .term-exit {
   color: var(--muted-foreground);
   font-size: var(--t-sm);
   font-variant-numeric: tabular-nums;
-}
-html[data-theme='terminal'] .term-exit ul {
-  display: flex;
-  gap: 0.25rem;
 }
 html[data-theme='terminal'] .term-exit a {
   display: inline-grid;
@@ -602,7 +616,7 @@ html[data-theme='terminal'] [data-terminal] .term-sub {
 html[data-theme='terminal'] [data-terminal] .term-more-line {
   display: flex;
   justify-content: center;
-  margin-top: 0.25rem;
+  margin-top: -0.75rem;
 }
 /* It keeps .pf-btn (the button part): an option picked in look.style.button draws it, the default leaves the text. */
 html[data-theme='terminal'] [data-terminal] .term-more.pf-btn {
@@ -619,13 +633,20 @@ html[data-theme='terminal'] [data-terminal] .term-more.pf-btn {
 html[data-theme='terminal'] [data-terminal] .term-more.pf-btn:hover {
   color: var(--link-color);
 }
-/* The chevron sits a little low in the mono face: lift it to the middle of the line. */
+/* The chevron, drawn: two strokes of a rotated square, its point on the text's baseline. Up when open. */
 html[data-theme='terminal'] [data-terminal] .term-more-sign {
   display: inline-block;
-  color: var(--link-color);
-  font-size: 1.25em;
-  line-height: 1;
-  translate: 0 -0.2em;
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline-end: 0.6ch;
+  border: solid var(--link-color);
+  border-width: 0 0.12em 0.12em 0;
+  rotate: 45deg;
+  translate: 0 -0.3em;
+}
+html[data-theme='terminal'] [data-terminal] [aria-expanded='true'] > .term-more-sign {
+  rotate: -135deg;
+  translate: 0 0;
 }
 
 /* ---------- Hero: $ ./play (a framed pane over the full width), then the portrait and ~ whoami. ---------- */
@@ -864,9 +885,10 @@ html[data-theme='terminal'] [data-terminal] .term-avatar {
     width: 15.5rem;
   }
 }
-/* spin (the default ring): no frame, only the print's soft phosphor glow. A hexagon keeps Classic's outline glow. */
+/* spin (the default ring) draws no ring, halo or tile: the print sits straight on the screen, as on the author's
+   page, a little brighter, as a lit tube. none leaves it plain. */
 html[data-theme='terminal'][data-avatar-ring='spin']:not([data-avatar='hexagon']) [data-terminal] .term-avatar {
-  filter: drop-shadow(0 0 1.25rem color-mix(in oklab, var(--foreground) 16%, transparent));
+  filter: brightness(1.12);
 }
 /* The avatar clips its layers, not its box: look.style.avatarRing draws around the box. */
 html[data-theme='terminal'] [data-terminal] .term-avatar > * {
@@ -878,17 +900,21 @@ html[data-theme='terminal'] [data-terminal] .term-avatar > * {
 html[data-theme='terminal'][data-avatar='circle'] [data-terminal] .term-avatar > * {
   -webkit-mask:
     radial-gradient(circle, black 0.07rem, transparent 0.11rem) 0 0 / 0.25rem 0.25rem,
-    radial-gradient(closest-side, black 70%, transparent);
+    radial-gradient(closest-side, black 55%, transparent);
   -webkit-mask-composite: source-in;
+  /* The composite sits on the top layer: it says how that layer meets the ones under it. The print fades out before
+     the box's edges, so no square shows. */
   mask:
-    radial-gradient(circle, black 0.07rem, transparent 0.11rem) 0 0 / 0.25rem 0.25rem,
-    radial-gradient(closest-side, black 70%, transparent) intersect;
+    radial-gradient(circle, black 0.07rem, transparent 0.11rem) 0 0 / 0.25rem 0.25rem intersect,
+    radial-gradient(closest-side, black 55%, transparent);
 }
 html[data-theme='terminal'] [data-terminal] :is(.term-avatar, .term-dither) > :first-child {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* The screen behind a see-through picture, so its empty parts print as the screen, not as a tile of dots. */
+  background: var(--background);
   filter: grayscale(1) contrast(1.3);
 }
 html[data-theme='terminal'] [data-terminal] :is(.term-avatar, .term-dither) > :is(.term-ink-a, .term-ink-b) {
@@ -953,11 +979,27 @@ html[data-theme='terminal'] [data-terminal] .term-palettes .palette-row {
   flex-wrap: wrap;
   gap: 0.25rem 1ch;
 }
-html[data-theme='terminal'] [data-terminal] .term-palettes :is(.palette-ring, .palette-dot) {
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-ring {
   display: none;
+}
+/* The scheme's dot as three blocks: its light page, its accent, its dark page (the dot's own two gradients, cut). */
+html[data-theme='terminal'] [data-terminal] .term-palettes .palette-dot {
+  order: -1;
+  rotate: none;
+  scale: none;
+  width: 1.8em;
+  height: 0.6em;
+  margin-inline-end: 0.6ch;
+  border-radius: 0;
+  -webkit-mask: linear-gradient(90deg, black 0 30%, transparent 30% 35%, black 35% 65%, transparent 65% 70%, black 70%);
+  mask: linear-gradient(90deg, black 0 30%, transparent 30% 35%, black 35% 65%, transparent 65% 70%, black 70%);
+}
+html[data-theme='terminal'][dir='rtl'] [data-terminal] .term-palettes .palette-dot {
+  scale: -1 1;
 }
 html[data-theme='terminal'] [data-terminal] .term-palettes .palette-swatch {
   display: inline-flex;
+  align-items: center;
   width: auto;
   height: auto;
   padding: 0.1rem 0.4rem;
@@ -1085,11 +1127,11 @@ html[data-theme='terminal'] [data-terminal] .term-step-title {
   color: var(--term-ink, var(--link-color));
   font-weight: 500;
 }
-html[data-theme='terminal'] [data-terminal] .term-step-title a {
+html[data-theme='terminal'] [data-terminal] .term-step-title a:not(.pf-btn) {
   color: inherit;
   text-decoration: none;
 }
-html[data-theme='terminal'] [data-terminal] .term-step-title a:hover {
+html[data-theme='terminal'] [data-terminal] .term-step-title a:not(.pf-btn):hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -1209,6 +1251,17 @@ html[data-theme='terminal']
 }
 html[data-theme='terminal'] [data-terminal] .term-proj-role {
   font-size: var(--t-sm);
+}
+/* On a phone the tagline wraps under the name, inside the folder's indent. */
+@media (max-width: 40em) {
+  html[data-theme='terminal'] [data-terminal] .term-proj-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 0.5rem;
+  }
+  html[data-theme='terminal'] [data-terminal] .term-proj-role {
+    grid-column: 3;
+  }
 }
 html[data-theme='terminal'] [data-terminal] .term-readme {
   display: grid;
@@ -1611,4 +1664,24 @@ html[data-theme='terminal'][dir='rtl'] [data-terminal] :dir(rtl) > [dir='auto']:
 /* The links section's own rows are drawn in the hero when there is one (themed/terminal/socials.tsx). */
 html[data-theme='terminal'] [data-terminal] .pf-section:has(> .term-in-hero) {
   display: none;
+}
+/* The footer's way back up: `top ↑` at the end of the line. */
+html[data-theme='terminal'] .term-exit .term-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5ch;
+  width: auto;
+  min-height: 1.5rem;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+html[data-theme='terminal'] .term-exit .term-top:hover {
+  color: var(--link-color);
+}
+/* A company in about's lines is a link in its colour, not underlined (the target's), underlined on hover. */
+html[data-theme='terminal'] [data-terminal] .term-lines .term-node a:not(.pf-btn) {
+  text-decoration-color: transparent;
+}
+html[data-theme='terminal'] [data-terminal] .term-lines .term-node a:not(.pf-btn):hover {
+  text-decoration-color: currentColor;
 }

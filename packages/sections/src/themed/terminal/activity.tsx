@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { makeActivity } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
@@ -35,11 +35,21 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
   const wide = starts.some((d) => /^[A-Za-zÀ-ɏ]{1,3}$/.test(month.format(day(d.date))) === false);
   const shown = new Set(starts.filter((_, i) => !wide || i % 2 === 0).map((d) => d.date));
   const span = wide ? 8 : 4;
+  // A phone shows about the last 20 weeks: it starts at the first month label from there, so no name is cut.
+  const lastWeek = Math.floor((days.length - 1 + offset) / 7) + 1;
+  const weekOf = (date: string) => Math.floor((days.findIndex((d) => d.date === date) + offset) / 7) + 1;
+  const cut = ([...shown].map(weekOf).find((w) => w >= lastWeek - 20) ?? 1) - 1;
   return (
     <Output ctx={ctx}>
       <figure className="term2-heat">
         {/* Oldest to newest, left to right, in every language: a timeline axis, as in the shared graph. */}
-        <div role="img" aria-label={fill(t.graph, { label })} className="term2-heat-grid" dir="ltr">
+        <div
+          role="img"
+          aria-label={fill(t.graph, { label })}
+          className="term2-heat-grid"
+          dir="ltr"
+          style={{ '--cut': cut } as CSSProperties}
+        >
           {days.map((d, i) => {
             const at = i + offset;
             const week = Math.floor(at / 7) + 1;
@@ -48,7 +58,8 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
                 {shown.has(d.date) ? (
                   <span
                     className="term2-heat-month"
-                    style={{ gridColumn: `${week} / span ${Math.min(span, 54 - week)}`, gridRow: 1 }}
+                    data-old={week <= cut || undefined}
+                    style={{ '--w': week, '--s': Math.min(span, 54 - week), gridRow: 1 } as CSSProperties}
                   >
                     {month.format(day(d.date))}
                   </span>
@@ -56,7 +67,8 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
                 <span
                   className="term2-heat-cell"
                   data-level={d.level}
-                  style={{ gridColumn: week, gridRow: (at % 7) + 2 }}
+                  data-old={week <= cut || undefined}
+                  style={{ '--w': week, gridRow: (at % 7) + 2 } as CSSProperties}
                 >
                   {GLYPH[d.level]}
                 </span>
@@ -64,6 +76,13 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
             );
           })}
         </div>
+        <p className="term2-heat-legend" aria-hidden>
+          {t.less}
+          {[0, 1, 2, 3, 4].map((level) => (
+            <span key={level} className="term2-heat-cell" data-level={level} />
+          ))}
+          {t.more}
+        </p>
         <figcaption className="term-dim">
           {fill(t.contributionsTotal, {
             count: total.toLocaleString(ctx.language),

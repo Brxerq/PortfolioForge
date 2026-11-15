@@ -110,11 +110,12 @@ function Hero({ content, ctx, tokens, arrange }: HeroProps & { arrange: Arrange 
               <span className="term-arrow" aria-hidden>
                 ▸{' '}
               </span>
-              <bdi>{page.job.title}</bdi> <span aria-hidden>@</span>
-              <span className="sr-only">{ctx.strings.section.at}</span>
-              <strong>
-                <bdi>{page.job.company}</bdi>
-              </strong>
+              <bdi>{page.job.title}</bdi> <span className="sr-only">{ctx.strings.section.at}</span>
+              {/* One isolated run, so "@Company" stays together on a right to left page. */}
+              <bdi>
+                <span aria-hidden>@</span>
+                <strong>{page.job.company}</strong>
+              </bdi>
             </p>
           ) : null}
           {profile.location ? (

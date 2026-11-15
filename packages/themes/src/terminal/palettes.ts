@@ -190,10 +190,21 @@ export const TERMINAL_INKS: Record<string, { light: string[]; dark: string[] }> 
   }
 };
 
-/** The inks as CSS variables, --term-ink-1 to -6, for light and dark. */
+/** The activity graph's three middle steps (screen to lime), where a scheme has its own; others mix them. */
+export const TERMINAL_HEAT: Record<string, { light: string[]; dark: string[] }> = {
+  phosphor: {
+    light: ['#d9e6b8', '#a3c97a', '#5f9a35'],
+    dark: ['#1f4435', '#2f7a52', '#86c95f']
+  }
+};
+
+/** The inks as CSS variables, --term-ink-1 to -6 (and --term-heat-1 to -3), for light and dark. */
 export const inkCss = (id: string) => {
   const inks = TERMINAL_INKS[id];
   if (!inks) return '';
-  const vars = (list: string[]) => list.map((c, i) => `--term-ink-${i + 1}:${c};`).join('');
-  return `html[data-palette='${id}']{${vars(inks.light)}}html[data-palette='${id}'].dark{${vars(inks.dark)}}`;
+  const heat = TERMINAL_HEAT[id];
+  const vars = (list: string[], steps: string[] = []) =>
+    list.map((c, i) => `--term-ink-${i + 1}:${c};`).join('') +
+    steps.map((c, i) => `--term-heat-${i + 1}:${c};`).join('');
+  return `html[data-palette='${id}']{${vars(inks.light, heat?.light)}}html[data-palette='${id}'].dark{${vars(inks.dark, heat?.dark)}}`;
 };

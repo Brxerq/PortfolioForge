@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
-import { StringsContext, socialLabel, useStrings } from '../classic/strings';
+import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
 import { modeSwitch } from '../classic/lens-switch';
@@ -10,11 +10,11 @@ import { LocalTime } from '../classic/local-time';
 import { setMode, useDark, useSyncDark } from '../classic/mode';
 import { apply, PaletteOptions, paletteOption, useActivePalette } from '../classic/palette-switch';
 import { PointerFx } from '../classic/pointer-fx';
-import { socialIcon } from '../classic/social-icons';
 import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
 import { TERMINAL_PALETTES } from './palettes';
+import type { Words } from './strings';
 
 /** Panels without a visible heading: not listed in the nav or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
@@ -141,7 +141,7 @@ function PaletteToken() {
   return (
     <button
       type="button"
-      className={TOKEN}
+      className={`${TOKEN} term-palette-token`}
       aria-label={`${s.colours}: ${OPTIONS[at]!.name}. ${next.name}`}
       onClick={() => apply(next.id)}
     >
@@ -227,6 +227,7 @@ export function TerminalShell({
   decor,
   timeZone,
   themeOptions,
+  words,
   children
 }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -312,20 +313,9 @@ export function TerminalShell({
                     </span>
                   ) : null}
                 </p>
-                <ul>
-                  {socials.map((sc) => (
-                    <li key={sc.href}>
-                      <a
-                        href={sc.href}
-                        target={sc.kind === 'email' ? undefined : '_blank'}
-                        rel={sc.kind === 'email' ? undefined : 'noopener noreferrer'}
-                        aria-label={socialLabel(strings, sc.kind)}
-                      >
-                        {socialIcon(sc.kind)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <a href="#main" className="term-top">
+                  {(words as Words).top} <span aria-hidden>↑</span>
+                </a>
               </footer>
             ) : null}
           </div>

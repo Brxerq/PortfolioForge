@@ -52,12 +52,15 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
             </div>
           </li>
         ))}
-        {content.certifications.length ? (
-          <li className="term-co">
-            <h3 className="term-sub">{t.certifications}</h3>
-            <ul className="term-steps">
-              {content.certifications.map((cert) => (
-                <li key={cert.title} className="term-step">
+      </ol>
+      {content.certifications.length ? (
+        <>
+          {/* Its own list after the schools: the line ends at the last school, the dots take the next colours. */}
+          <h3 className="term-sub">{t.certifications}</h3>
+          <ol className="term-out term-log">
+            {content.certifications.map((cert) => (
+              <li key={cert.title} className="term-co">
+                <div className="term-step">
                   <span className="term-dot rail-nodes" aria-hidden />
                   <div className="term-step-top">
                     <p className="term-step-title">
@@ -73,12 +76,12 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
                       ) : null}
                     </p>
                   </div>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ) : null}
-      </ol>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : null}
     </Screen>
   );
 }
