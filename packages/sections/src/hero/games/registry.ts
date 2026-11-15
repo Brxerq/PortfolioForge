@@ -6,8 +6,10 @@ import { MATCH as CRICKET } from './cricket/config';
 import { MATCH as FOOTBALL, OPPONENT_NAME } from './football/config';
 import { MATCH as VOLLEYBALL } from './volleyball/config';
 import { ANVIL } from './anvil/rules';
-import { BLOCKS } from './blocks/rules';
-import { SHEETS } from './fold/rules';
+import { BREAKER } from './blocks/config';
+import { PLANE } from './fold/config';
+import { RUN } from './runner/config';
+import { SNAKE } from './snake/config';
 
 /** What the frame gives a game. The frame owns the score, the pause and the high score. */
 export type GameProps = {
@@ -120,40 +122,29 @@ export const GAMES: Record<GameId, GameEntry> = {
   runner: {
     phone: '4 / 3',
     theme: 'terminal',
-    keys: [['Space', '↑'], ['↓']],
+    keys: [['↑', 'Space'], ['↓']],
     realtime: true,
     score: 'Score',
+    marks: { lives: RUN.lives },
     load: () => import('./runner/game')
-  },
-  stack: {
-    phone: '4 / 3',
-    theme: 'terminal',
-    keys: [
-      ['↑', '↓'],
-      ['←', 'Space']
-    ],
-    realtime: true,
-    score: 'Score',
-    load: () => import('./stack/game')
   },
   fold: {
     phone: '4 / 3',
     theme: 'paper',
-    keys: [['←', '↑', '→', '↓'], ['Enter']],
-    realtime: false,
-    score: 'Moves',
-    marks: { sheets: SHEETS.length },
+    keys: [['↑'], ['↓']],
+    realtime: true,
+    score: 'Score',
+    marks: { lives: PLANE.lives },
     load: () => import('./fold/game')
   },
   blocks: {
-    // On a phone the two posters stack, target over your own.
+    // Sideways on the strip (paddle on the left); upright on a phone (paddle at the bottom).
     phone: '4 / 3',
     theme: 'studio',
-    keys: [['A', 'D'], ['Space']],
+    keys: [['W', 'S'], ['Space']],
     realtime: true,
     score: 'Score',
-    board: () => ({ score: '0', middle: clock(BLOCKS.time) }),
-    marks: { time: clock(BLOCKS.time) },
+    marks: { balls: BREAKER.balls, blocks: BREAKER.blocks },
     load: () => import('./blocks/game')
   },
   anvil: {
@@ -164,6 +155,16 @@ export const GAMES: Record<GameId, GameEntry> = {
     score: 'Score',
     marks: { lives: ANVIL.lives },
     load: () => import('./anvil/game')
+  },
+  snake: {
+    phone: '4 / 3',
+    theme: 'terminal',
+    keys: [['↑', '←', '↓', '→']],
+    realtime: true,
+    score: 'Score',
+    board: () => ({ score: '0', middle: clock(SNAKE.time) }),
+    marks: { time: clock(SNAKE.time) },
+    load: () => import('./snake/game')
   }
 };
 

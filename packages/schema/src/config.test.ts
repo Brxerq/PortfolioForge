@@ -177,6 +177,17 @@ describe('schema version 3', () => {
     expect(r.ok && r.config.sections.find((s) => s.kind === 'hero')?.content).toMatchObject({ game: 'pairs' });
   });
 
+  it('gives a v16 hero with the removed game stack the snake, once, in game and games', () => {
+    const old = { ...clone(), schemaVersion: 16 };
+    const hero = old.sections.find((s) => s.kind === 'hero')!;
+    Object.assign(hero.content as object, { game: 'stack', games: ['stack', 'snake', 'runner'] });
+    const r = parseConfig(old);
+    expect(r.ok && r.config.sections.find((s) => s.kind === 'hero')?.content).toMatchObject({
+      game: 'snake',
+      games: ['snake', 'runner']
+    });
+  });
+
   it('accepts look.style parts and rejects an unknown option', () => {
     const c = structuredClone(demoConfig);
     c.look.style = { avatar: 'hexagon', nodes: 'plus', background: 'aurora' };

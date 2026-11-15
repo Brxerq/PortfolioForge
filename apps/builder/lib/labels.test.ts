@@ -26,9 +26,10 @@ describe('builder labels', () => {
     expect(pathLabel('')).toBe('');
     expect(hasLabel('sections.projects.content.items.paper-trail.title')).toBe(true);
     expect(hasLabel('sections.projects.content.items.paper-trail')).toBe(false);
-    // A section whose id is also a key with a label (the game "stack") is still named by its id.
-    expect(hasLabel('sections.stack', ['sections', { id: 'stack' }])).toBe(false);
-    expect(hasLabel('sections.stack.title', ['sections', { id: 'stack' }, 'title'])).toBe(true);
+    // A section whose id is also a key with a label (the game "runner") is still named by its id.
+    expect(hasLabel('sections.runner', ['sections', { id: 'runner' }])).toBe(false);
+    expect(hasLabel('sections.runner')).toBe(true);
+    expect(hasLabel('sections.runner.title', ['sections', { id: 'runner' }, 'title'])).toBe(true);
   });
 
   it('gives short or code-like keys a real name', () => {

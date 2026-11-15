@@ -23,7 +23,7 @@ const LAST_KEY = /([^.[\]]+)(?:\[(\d+)\])?$/;
 
 /**
  * True when a path ends in a config key with a name, not in a list item's id ("items.paper-trail"). `at`, the
- * change's steps, tells an id from a key of the same name (the section "stack" and the game "stack").
+ * change's steps, tells an id from a key of the same name (a section "runner" and the game "runner").
  */
 export const hasLabel = (path: string, at?: readonly unknown[]) =>
   typeof at?.at(-1) !== 'object' && Object.hasOwn(messagesNow().labels, LAST_KEY.exec(path)?.[1] ?? '');

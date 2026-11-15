@@ -384,6 +384,27 @@
   gap: var(--space-1);
 }
 
+/* A group stacked in its corner, such as Climb over Dive. */
+.pf-game-pad > span[data-column] {
+  flex-direction: column;
+}
+
+/*
+ * A game that turns on a phone (`phone` in the registry) can show other buttons there: `data-wide` shows only on
+ * the wide strip, `data-narrow` only in the phone shape (the same width as `data-phone` below).
+ */
+@container (width > 33em) {
+  .pf-game-pad [data-narrow] {
+    display: none;
+  }
+}
+
+@container (max-width: 33em) {
+  .pf-game-pad [data-wide] {
+    display: none;
+  }
+}
+
 /* Small keys, so they do not cover the field. */
 .pf-game-pad .pf-button {
   min-height: 2rem;

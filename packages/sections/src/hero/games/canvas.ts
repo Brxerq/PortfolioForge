@@ -22,6 +22,8 @@ export type Ink = {
   success: string;
   mono: string;
   body: string;
+  /** The heading font (`--font-heading`), for big display words such as a name reveal. */
+  display: string;
   /** The page is in dark mode. */
   dark: boolean;
 };
@@ -57,6 +59,8 @@ export function readInk(near: HTMLElement): Ink {
   ink.mono = style.fontFamily || 'monospace';
   probe.style.fontFamily = 'var(--font-body)';
   ink.body = style.fontFamily || 'sans-serif';
+  probe.style.fontFamily = 'var(--font-heading)';
+  ink.display = style.fontFamily || ink.body;
   probe.remove();
   ink.dark = document.documentElement.classList.contains('dark');
   return ink;
@@ -162,7 +166,7 @@ export function useCanvasGame(
   return view;
 }
 
-/** Sets a monospace or body font at `size` units. */
+/** Sets a font (`ink.mono`, `ink.body` or `ink.display`) at `size` units. */
 export const font = (ctx: CanvasRenderingContext2D, family: string, size: number, weight = 400) => {
   ctx.font = `${weight} ${size}px ${family}`;
 };

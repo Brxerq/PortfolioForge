@@ -16,13 +16,30 @@ function dropOldGames(raw: object): object {
   return { ...raw, sections: (sections as Section[]).map(swap) };
 }
 
+/** v17 replaces the 'stack' game with 'snake': in each hero's `game` and `games`, then twice the same game is one. */
+function renameStack(raw: object): object {
+  const sections = (raw as { sections?: unknown }).sections;
+  if (!Array.isArray(sections)) return raw;
+  const rename = (id: unknown) => (id === 'stack' ? 'snake' : id);
+  const swap = (s: Section & { content?: { games?: unknown } }) => {
+    if (s?.kind !== 'hero' || !s.content || typeof s.content !== 'object') return s;
+    const content = { ...s.content };
+    if ('game' in content) content.game = rename(content.game);
+    if (Array.isArray(content.games)) content.games = [...new Set(content.games.map(rename))];
+    return { ...s, content };
+  };
+  return { ...raw, sections: (sections as Section[]).map(swap) };
+}
+
 /** Upgrades an older config to the current version. Add one step per version bump. */
 export function migrate(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
   const version = (raw as { schemaVersion?: unknown }).schemaVersion;
   if (version === SCHEMA_VERSION) return raw;
   // v8 removes two games, so an older file needs this step first.
-  const file = typeof version === 'number' && version < 8 ? dropOldGames(raw) : raw;
+  const older = typeof version === 'number' && version < 8 ? dropOldGames(raw) : raw;
+  // v17 renames a game, so an older file needs this step too.
+  const file = typeof version === 'number' && version < 17 ? renameStack(older) : older;
   // Apart from that, every version only adds things, so an older file is a valid current file once its number is
   // raised. A version that renames or removes something needs its own step here, before this line.
   // v2 only adds choices (social kinds, overview icons) and the optional site.logo.
@@ -41,6 +58,7 @@ export function migrate(raw: unknown): unknown {
   // v14 only adds the optional translations list (more languages of the site, each its own page).
   // v15 only adds look.themeOptions (each theme's own choices).
   // v16 only adds the themed games 'runner', 'stack', 'fold', 'blocks' and 'anvil' to GAME_IDS.
+  // v17 replaces the 'stack' game with 'snake' (renameStack above); 'runner', 'fold' and 'blocks' keep their ids with new games.
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };
