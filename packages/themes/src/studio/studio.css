@@ -2071,3 +2071,64 @@ html[data-theme='studio'] .st-links-band .st-link-row {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   column-gap: 1.5rem;
 }
+
+/* ---- r6 ---- */
+/* Projects: columns of works, each as tall as its own content, so no tile leaves a hole beside it. */
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .st-works:not(.st-works-text) {
+    display: block;
+    columns: 2 20rem;
+    column-gap: var(--st-gap);
+  }
+  html[data-theme='studio'] .st-works:not(.st-works-text) > .st-work {
+    break-inside: avoid;
+    margin-bottom: var(--st-gap);
+  }
+}
+
+/* Socials: the handles never break; on a wide screen the five sit evenly across one row. */
+html[data-theme='studio'] .st-big-link .st-meta {
+  white-space: nowrap;
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-links-band .st-link-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  html[data-theme='studio'] .st-links-band .st-link-row > li {
+    flex: 0 0 auto;
+  }
+}
+
+/* Gallery and writing: each picture at its own shape, whole. */
+html[data-theme='studio'] .sb-pics img,
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img,
+html[data-theme='studio'] .st-rows > .st-post > .st-post-cover,
+html[data-theme='studio'] .st-rows > .st-post > .st-post-cover img {
+  height: auto;
+  max-height: 60vh;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+/* Activity: five far-apart steps of the yellow ink, mixed in oklch so the hue holds on the dark field. */
+html[data-theme='studio'] .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklch,
+    var(--studio-tile-3) calc(8% + round(down, var(--st-h, 0) * 4, 1) * 23%),
+    var(--st-fill)
+  );
+}
+
+/* Arabic, Urdu, Persian: sub-headings and ledes as heavy as the display type. */
+html[data-theme='studio']:lang(ar) :is(.st-lede, .st-sub),
+html[data-theme='studio']:lang(ur) :is(.st-lede, .st-sub),
+html[data-theme='studio']:lang(fa) :is(.st-lede, .st-sub) {
+  -webkit-text-stroke: 0.035em currentColor;
+}
+
+/* The name's first letter sits on the page margin: its own side space pulled back. */
+html[data-theme='studio']:not([dir='rtl']) :is(.st-name, .st-foot-name) {
+  margin-inline-start: -0.07em;
+}
