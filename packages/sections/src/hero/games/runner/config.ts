@@ -23,7 +23,7 @@ export const FEEL = {
   /** Points for a byte. */
   byte: 10,
   /** Seconds the end pose plays (the last hit's tumble and dust) before the result shows. */
-  end: 0.5
+  end: 0.65
 } as const;
 
 /** Dot's box: standing, and low in a slide. Narrower than the drawing, so a near miss is a miss. */

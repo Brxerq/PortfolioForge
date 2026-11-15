@@ -6,40 +6,40 @@ import type { PixelMap } from '../pixels';
  */
 export const BEAD = ['.fff.', 'fffff', 'fffff', 'fffff', '.fff.'];
 export const BAND = ['.aaa.', 'aaaaa', 'aaaaa', 'aaaaa', '.aaa.'];
-/** The head, 8 dots long (1.6 cells) and 9 across, facing right: two big eyes, dark with a bright pupil. */
+/** The head, 8 dots long (1.6 cells) and 9 across, facing right: two big eyes, light with a dark pupil, rimmed. */
 export const HEAD = [
-  '..aaaa..',
-  '.aaaeee.',
-  'aaaaefea',
-  'aaaaeeea',
+  '.aaaaaa.',
+  'aaaafffa',
+  'aaaafefa',
+  'aaaafffa',
   'aaaaaaaa',
-  'aaaaeeea',
-  'aaaaefea',
-  '.aaaeee.',
-  '..aaaa..'
+  'aaaafffa',
+  'aaaafefa',
+  'aaaafffa',
+  '.aaaaaa.'
 ];
 /** Eyes shut and content (time is up), or crossed out after a bite. */
 export const HEAD_DONE = [
-  '..aaaa..',
   '.aaaaaa.',
   'aaaaaaaa',
-  'aaaammma',
+  'aaaafffa',
   'aaaaaaaa',
-  'aaaammma',
   'aaaaaaaa',
-  '.aaaaaa.',
-  '..aaaa..'
+  'aaaaaaaa',
+  'aaaafffa',
+  'aaaaaaaa',
+  '.aaaaaa.'
 ];
 export const HEAD_BIT = [
-  '..aaaa..',
-  '.aaafaf.',
+  '.aaaaaa.',
+  'aaaafafa',
   'aaaaafaa',
   'aaaafafa',
   'aaaaaaaa',
   'aaaafafa',
   'aaaaafaa',
-  '.aaafaf.',
-  '..aaaa..'
+  'aaaafafa',
+  '.aaaaaa.'
 ];
 /** After a bite the snake goes grey; the bands keep a dark core so the stripes still show. */
 const grey = (map: PixelMap): PixelMap => map.map((row) => row.replace(/[af]/g, 'm'));
