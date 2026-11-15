@@ -14,7 +14,7 @@ const RTL = /[֐-ࣿיִ-﷿ﹰ-﻾]/;
 function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge) {
   ctx.fillStyle = ink.bg;
   ctx.fillRect(0, 0, W, H);
-  // The name plate: forged letters in the accent, the lit one in the text colour and underlined, the rest dim.
+  // The name plate: forged letters in the accent, the lit one in the text colour and underlined, the rest muted.
   const n = f.letters.length;
   const size = Math.min(22, (W - 40) / n);
   const rtl = f.letters.some((l) => RTL.test(l));
@@ -23,7 +23,7 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge) {
   f.letters.forEach((letter, i) => {
     const slot = rtl ? n - 1 - i : i;
     const x = W / 2 + (slot - (n - 1) / 2) * size;
-    ctx.fillStyle = i < f.done ? ink.accent : i === f.done ? ink.fg : ink.border;
+    ctx.fillStyle = i < f.done ? ink.accent : i === f.done ? ink.fg : ink.muted;
     ctx.fillText(letter, x, 72);
     if (i === f.done && !f.over) ctx.fillRect(x - size * 0.3, 76, size * 0.6, 1.5);
   });

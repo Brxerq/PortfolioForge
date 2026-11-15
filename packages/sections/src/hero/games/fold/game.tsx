@@ -8,7 +8,7 @@ import { canFold, fold, met, par, sheet, SHEETS, type Edge, type Sheet } from '.
 
 const KEYS: Record<string, Edge> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'top', ArrowDown: 'bottom' };
 // The sheet sits under the scoreboard, in this box of the strip.
-const BOX = { x: 20, y: 40, w: 360, h: 68 };
+const BOX = { x: 20, y: 50, w: 360, h: 60 };
 
 type Play = { round: number; first: Sheet; now: Sheet; best: number };
 const deal = (round: number): Play => {
