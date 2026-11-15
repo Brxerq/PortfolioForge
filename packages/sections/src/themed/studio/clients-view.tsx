@@ -33,7 +33,10 @@ function landDots() {
  * grows and the map tile's caption shows the work there.
  */
 export function ClientsTiles({ home, places, tones, t }: ClientsContent & { tones: number[]; t: SectionStrings }) {
-  const [active, setActive] = useState<number | null>(null);
+  // A click or focus picks a place; a mouse over a tile only previews it, and leaving it goes back to the pick.
+  const [picked, setPicked] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const active = hover ?? picked;
   const chosen = active === null ? null : places[active];
   const base = at(home.lon, home.lat);
   return (
@@ -54,7 +57,7 @@ export function ClientsTiles({ home, places, tones, t }: ClientsContent & { tone
             const pin = at(p.lon, p.lat);
             return (
               <circle
-                key={p.name}
+                key={i}
                 cx={pin.x}
                 cy={pin.y}
                 r={active === i ? 1.3 : 0.8}
@@ -69,26 +72,26 @@ export function ClientsTiles({ home, places, tones, t }: ClientsContent & { tone
           {chosen ? chosen.description : fill(t.basedIn, { home: home.label })}
         </figcaption>
       </figure>
-      <ol className="sb-items" aria-label={t.clientPlaces}>
+      <ol className="sb-items" role="list" aria-label={t.clientPlaces}>
         {places.map((c, i) => (
-          <li key={c.name} data-pf-item={i} data-tile="s" data-tone={tones[i]} className="sb-place-tile">
+          <li key={i} data-pf-item={i} data-tile="s" data-tone={tones[i]} className="sb-place-tile">
             <button
               type="button"
               className="st-cover-link sb-place"
-              aria-pressed={active === i}
+              aria-pressed={picked === i}
               onPointerEnter={(e) => {
-                if (e.pointerType === 'mouse') setActive(i);
+                if (e.pointerType === 'mouse') setHover(i);
               }}
               onPointerLeave={(e) => {
-                if (e.pointerType === 'mouse') setActive(null);
+                if (e.pointerType === 'mouse') setHover(null);
               }}
-              onFocus={() => setActive(i)}
-              onClick={() => setActive(i)}
+              onFocus={() => setPicked(i)}
+              onClick={() => setPicked(i)}
             >
               <span className="sb-num" aria-hidden>
                 {String(i + 1).padStart(2, '0')}
               </span>
-              <span className="sb-place-name">{c.name}</span>
+              <bdi className="sb-place-name">{c.name}</bdi>
             </button>
           </li>
         ))}

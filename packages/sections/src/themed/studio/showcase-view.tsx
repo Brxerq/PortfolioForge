@@ -23,27 +23,37 @@ export function ShowcaseTiles({
   const visible = open ? items : items.slice(0, MAX);
   return (
     <>
-      <ul className="sb-items">
+      <ul className="sb-items" role="list">
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((demo, i) => (
-          <li key={demo.href} data-pf-item={i} data-tile="m" className="sb-demo" data-tone={tones[i]}>
+          <li key={i} data-pf-item={i} data-tile="m" className="sb-demo" data-tone={tones[i]}>
             <Sticker className="sb-corner">
               {demo.kind === 'model' ? <BoxesIcon aria-hidden /> : <SparklesIcon aria-hidden />}
               {kinds[demo.kind]}
             </Sticker>
             <h3 className="st-title sb-big">
               <a href={demo.href} className="st-cover-link" target="_blank" rel="noopener noreferrer">
-                {demo.name}
+                <bdi>{demo.name}</bdi>
                 <span className="sr-only">{newTab}</span>
               </a>
             </h3>
-            {demo.meta ? <p className="sb-meta">{demo.meta}</p> : null}
-            {demo.description ? <p className="sb-clamp">{demo.description}</p> : null}
+            {demo.meta ? (
+              <p className="sb-meta" dir="auto">
+                {demo.meta}
+              </p>
+            ) : null}
+            {demo.description ? (
+              <p className="sb-clamp" dir="auto">
+                {demo.description}
+              </p>
+            ) : null}
             {demo.tags.length ? (
               <ul className="st-stickers sb-row">
                 {demo.tags.map((tag) => (
                   <li key={tag}>
-                    <Sticker>{tag}</Sticker>
+                    <Sticker>
+                      <bdi>{tag}</bdi>
+                    </Sticker>
                   </li>
                 ))}
               </ul>

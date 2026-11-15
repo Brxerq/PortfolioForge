@@ -159,7 +159,6 @@ html[data-theme='studio'] .st-board .sb-quote [data-slot='tag'] {
   flex-direction: column;
   align-items: flex-start;
   margin-inline-start: 1rem;
-  border-radius: 1rem;
 }
 html[data-theme='studio'] .st-board .sb-quote-co {
   font-weight: 400;

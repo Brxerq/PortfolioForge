@@ -11,17 +11,24 @@ import { Sticker } from './tier2-board';
 export type Shape = 'w' | 't' | 'm';
 type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined; shape: Shape };
 
+/** How far an arrow key moves the carousel: on to the next picture the way the arrow points, so right to left flips it. */
+export const stepOf = (key: string, rtl: boolean) =>
+  key === 'ArrowRight' ? (rtl ? -1 : 1) : key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0;
+
 export function GalleryTiles({
   title,
   layout,
   entries,
   t,
+  labelled,
   shell
 }: {
   title: string;
   layout: GalleryContent['layout'];
   entries: Entry[];
   t: SectionStrings;
+  /** Joins the picture's name and its caption, e.g. '{label}: {text}'. */
+  labelled: string;
   shell: { previousPicture: string; nextPicture: string };
 }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
@@ -42,16 +49,17 @@ export function GalleryTiles({
   };
   const move = (by: number, focus = false) => show(Math.min(entries.length - 1, Math.max(0, at.current + by)), focus);
   const onKey = (event: KeyboardEvent<HTMLUListElement>) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const by = stepOf(event.key, getComputedStyle(event.currentTarget).direction === 'rtl');
+    if (!by) return;
     event.preventDefault();
-    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
-    move((event.key === 'ArrowRight') !== rtl ? 1 : -1, true);
+    move(by, true);
   };
 
   const list = (
     <ul
       ref={carousel ? strip : undefined}
       className={carousel ? 'sb-strip' : 'sb-items'}
+      role="list"
       onKeyDown={carousel ? onKey : undefined}
       onScroll={
         carousel
@@ -69,7 +77,14 @@ export function GalleryTiles({
           <button
             type="button"
             className="sb-shot-btn"
-            aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
+            aria-label={
+              item.caption
+                ? fill(labelled, {
+                    label: fill(t.openPicture, { n: index + 1, count: entries.length }),
+                    text: item.caption
+                  })
+                : fill(t.openPicture, { n: index + 1, count: entries.length })
+            }
             aria-haspopup="dialog"
             onClick={(event) => setOpen({ index, from: event.currentTarget })}
             onFocus={carousel ? () => show(index, false) : undefined}

@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import type { Words } from '@portfolioforge/themes/words/studio';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';
 import { GalleryTiles, type Shape } from './gallery-view';
@@ -24,6 +25,7 @@ export default function StudioGallery({ content, ctx }: VariantProps<GalleryCont
         title={title}
         layout={content.layout}
         t={ctx.strings.section}
+        labelled={(ctx.words as Words).labelled}
         shell={{ previousPicture: ctx.strings.shell.previousPicture, nextPicture: ctx.strings.shell.nextPicture }}
         entries={content.items.map((item, index) => {
           const a = aspect(item.image.asset, ctx.assets);

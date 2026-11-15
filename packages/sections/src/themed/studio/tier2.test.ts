@@ -8,6 +8,7 @@ import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { demoContent, expectEditHooks } from '../testing';
+import { stepOf } from './gallery-view';
 import { tier2 } from './tier2';
 
 const KINDS: SectionKind[] = [
@@ -57,6 +58,30 @@ describe('Studio Tier 2 layouts', () => {
     );
     for (const english of ['Details', '>App<', 'Mar<', 'Based in', 'Source:', 'Show more'])
       expect(page).not.toContain(english);
+    // Text the person wrote keeps its own direction: blocks get dir="auto", names and tags a <bdi>.
+    const section = (kind: SectionKind) => {
+      const start = page.indexOf(`id="${kind}-title"`);
+      return page.slice(start, page.indexOf('</section>', start));
+    };
+    for (const kind of ['testimonials', 'open-source', 'showcase', 'writing', 'services', 'custom'] as const)
+      expect(section(kind), kind).toContain('dir="auto"');
+    for (const kind of [
+      'testimonials',
+      'open-source',
+      'showcase',
+      'writing',
+      'services',
+      'certificates',
+      'clients'
+    ] as const)
+      expect(section(kind), kind).toContain('<bdi');
+  });
+
+  // In a right-to-left page the right arrow goes back a picture, and the left arrow on.
+  it('carousel arrow keys follow the page direction', () => {
+    expect([stepOf('ArrowRight', false), stepOf('ArrowLeft', false)]).toEqual([1, -1]);
+    expect([stepOf('ArrowRight', true), stepOf('ArrowLeft', true)]).toEqual([-1, 1]);
+    expect(stepOf('Enter', true)).toBe(0);
   });
 
   // Mirroring comes from logical properties and --sb-dir, so the CSS names no physical side.

@@ -13,21 +13,27 @@ export default function StudioOpenSource({ content, ctx, tokens }: VariantProps<
   const tone = tones(tokens);
   return (
     <Board ctx={ctx} kind="open-source" count={content.items.length}>
-      <ul className="sb-items">
+      <ul className="sb-items" role="list">
         {content.items.map((repo, i) => (
           <li key={i} data-pf-item={i} data-tile="s" className="sb-repo" data-tone={i % 2 ? undefined : tone(i / 2)}>
             <h3 className="st-title">
               <a href={repo.href} className="st-cover-link" target="_blank" rel="noopener noreferrer">
-                {repo.name}
+                <bdi>{repo.name}</bdi>
                 <span className="sr-only">{t.newTab}</span>
               </a>
             </h3>
             <p className="sb-meta" dir="ltr">
               {repoPath(repo.href)}
             </p>
-            {repo.description ? <p className="sb-clamp">{repo.description}</p> : null}
+            {repo.description ? (
+              <p className="sb-clamp" dir="auto">
+                {repo.description}
+              </p>
+            ) : null}
             <div className="sb-row">
-              <Sticker>{repo.language}</Sticker>
+              <Sticker>
+                <bdi>{repo.language}</bdi>
+              </Sticker>
               {repo.page ? (
                 <a
                   href={repo.page}

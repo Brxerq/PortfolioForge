@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/studio';
+import { fill } from '../../fill';
 import type { SERVICE_ICONS, ServicesContent } from '../../services/schema';
 import { Board, Sticker, away, tones } from './tier2-board';
 
@@ -41,7 +42,7 @@ export default function StudioServices({ content, ctx, tokens }: VariantProps<Se
   const tone = tones(tokens);
   return (
     <Board ctx={ctx} kind="services">
-      <ul className="sb-items">
+      <ul className="sb-items" role="list">
         {content.items.map((service, i) => {
           const Icon = service.icon ? ICONS[service.icon] : BriefcaseBusinessIcon;
           return (
@@ -53,13 +54,15 @@ export default function StudioServices({ content, ctx, tokens }: VariantProps<Se
                   {service.price}
                 </Sticker>
               ) : null}
-              <h3 className="st-title sb-big">{service.title}</h3>
-              <p>{service.description}</p>
+              <h3 className="st-title sb-big">
+                <bdi>{service.title}</bdi>
+              </h3>
+              <p dir="auto">{service.description}</p>
               {service.link ? (
                 <a href={service.link} className="pf-btn sb-btn" {...away(service.link)}>
-                  {words.servicesDetails}
+                  <span aria-hidden="true">{words.servicesDetails}</span>
                   <span className="sr-only">
-                    : {service.title}
+                    {fill(words.labelled, { label: words.servicesDetails, text: service.title })}
                     {service.link.startsWith('https://') ? t.newTab : null}
                   </span>
                 </a>

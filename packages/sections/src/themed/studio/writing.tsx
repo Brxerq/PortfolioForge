@@ -14,7 +14,7 @@ export default function StudioWriting({ content, ctx, tokens }: VariantProps<Wri
     .sort((a, b) => b.post.date.localeCompare(a.post.date));
   return (
     <Board ctx={ctx} kind="writing" count={posts.length}>
-      <ul className="sb-items">
+      <ul className="sb-items" role="list">
         {posts.map(({ post, index }, i) => {
           const [year, month, day] = post.date.split('-').map(Number);
           const date = new Date(Date.UTC(year!, month! - 1, day ?? 1));
@@ -28,18 +28,24 @@ export default function StudioWriting({ content, ctx, tokens }: VariantProps<Wri
               <div className="sb-post-text">
                 <h3 className="st-title">
                   <a href={post.link} className="st-cover-link" {...away(post.link)}>
-                    {post.title}
+                    <bdi>{post.title}</bdi>
                     {post.link.startsWith('https://') ? (
                       <span className="sr-only">{ctx.strings.section.newTab}</span>
                     ) : null}
                   </a>
                 </h3>
-                {post.summary ? <p className="sb-clamp">{post.summary}</p> : null}
+                {post.summary ? (
+                  <p className="sb-clamp" dir="auto">
+                    {post.summary}
+                  </p>
+                ) : null}
                 {post.tags.length ? (
                   <ul className="st-stickers sb-row">
                     {post.tags.map((tag) => (
                       <li key={tag}>
-                        <Sticker>{tag}</Sticker>
+                        <Sticker>
+                          <bdi>{tag}</bdi>
+                        </Sticker>
                       </li>
                     ))}
                   </ul>

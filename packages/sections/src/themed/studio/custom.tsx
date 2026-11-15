@@ -13,14 +13,17 @@ export default function StudioCustom({ content, ctx }: VariantProps<CustomConten
     <Board ctx={ctx} kind="custom">
       <div data-tile="l" className="sb-text">
         {paragraphs.map((p, i) => (
-          <p key={i}>{rich(p)}</p>
+          <p key={i} dir="auto">
+            {rich(p)}
+          </p>
         ))}
         {content.buttons.length ? (
           <ul className="sb-row">
             {content.buttons.map((b, i) => (
               <li key={i}>
                 <a href={b.href} className="pf-btn sb-btn" {...away(b.href)}>
-                  {b.label}
+                  <bdi>{b.label}</bdi>
+                  {b.href.startsWith('https://') ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                 </a>
               </li>
             ))}

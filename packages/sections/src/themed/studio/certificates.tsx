@@ -19,7 +19,7 @@ export default function StudioCertificates({ content, ctx, tokens }: VariantProp
   );
   return (
     <Board ctx={ctx} kind="certificates" count={content.items.length}>
-      <ul className="sb-items">
+      <ul className="sb-items" role="list">
         {content.items.map((cert, i) => (
           <li
             key={i}
@@ -40,17 +40,17 @@ export default function StudioCertificates({ content, ctx, tokens }: VariantProp
               <h3 className="st-title">
                 {cert.link ? (
                   <a href={cert.link} className="st-cover-link" {...away(cert.link)}>
-                    {cert.name}
+                    <bdi>{cert.name}</bdi>
                     {cert.link.startsWith('https://') ? (
                       <span className="sr-only">{ctx.strings.section.newTab}</span>
                     ) : null}
                   </a>
                 ) : (
-                  cert.name
+                  <bdi>{cert.name}</bdi>
                 )}
               </h3>
               <p>
-                {cert.issuer}
+                <bdi>{cert.issuer}</bdi>
                 {cert.date ? (
                   <>
                     {' · '}

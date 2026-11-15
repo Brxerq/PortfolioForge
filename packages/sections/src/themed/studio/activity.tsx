@@ -2,7 +2,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { makeActivity } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
-import { Board, Sticker, titleOf } from './tier2-board';
+import { Board, Sticker, away, titleOf } from './tier2-board';
 
 /**
  * One full-width tile of chunky heat cells, a week per column, the source as a sticker in its corner. No total: the
@@ -21,7 +21,7 @@ export default function StudioActivity({ content, ctx }: VariantProps<ActivityCo
           className="sb-heat-scroll"
           dir="ltr"
           tabIndex={0}
-          role="img"
+          role="region"
           aria-label={fill(t.graph, { label: titleOf(ctx, 'activity') })}
         >
           <div className="sb-heat" aria-hidden>
@@ -39,11 +39,12 @@ export default function StudioActivity({ content, ctx }: VariantProps<ActivityCo
             <Sticker className="sb-heat-source">
               {t.source}{' '}
               {content.source.href ? (
-                <a href={content.source.href} target="_blank" rel="noopener">
-                  {content.source.label}
+                <a href={content.source.href} {...away(content.source.href)}>
+                  <bdi>{content.source.label}</bdi>
+                  {content.source.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
                 </a>
               ) : (
-                content.source.label
+                <bdi>{content.source.label}</bdi>
               )}
             </Sticker>
           ) : null}
