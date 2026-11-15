@@ -874,6 +874,18 @@ html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-nameplate 
 html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-letters {
   white-space: nowrap;
 }
+/* A right-to-left page still reads a Latin name from its first letter: cut it at the right edge, as in English. */
+html[data-theme='forge'][dir='rtl'] [data-forge] [data-stage='editorial'] .forge-nameplate:not([data-script='other']) {
+  margin-inline: calc(-1 * var(--forge-edge) - 50vw) 0;
+}
+html[data-theme='forge'][dir='rtl']
+  [data-forge]
+  [data-stage='editorial']
+  .forge-nameplate:not([data-script='other'])
+  .forge-letters {
+  display: block;
+  direction: ltr;
+}
 
 @media (max-width: 47.99em) {
   html[data-theme='forge'] [data-forge] .forge-room {
@@ -1224,7 +1236,7 @@ html[data-theme='forge'][data-tag='mono'] [data-forge] .forge-skillset [data-use
 /* Stats: the numbers in the sign's pixels, a row of four across the column. */
 html[data-theme='forge'] .forge-numerals {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100% / 2 - var(--forge-gap), 12rem), 1fr));
   gap: 2.5rem var(--forge-gap);
   margin: 0;
   container-type: inline-size;
@@ -1321,6 +1333,10 @@ html[data-theme='forge'] .forge-links-row {
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem 2rem;
+}
+/* The visitor's palette switch: its own line under the links, at their start, not adrift at the far edge. */
+html[data-theme='forge'] .forge-links-row > .forge-lamps {
+  flex-basis: 100%;
 }
 html[data-theme='forge'] .forge-logo {
   display: inline-block;

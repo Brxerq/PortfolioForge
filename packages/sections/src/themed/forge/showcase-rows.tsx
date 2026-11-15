@@ -25,12 +25,13 @@ export function ShowcaseRows({
         {visible.map((item, index) => (
           <li key={index} data-pf-item={index} className="forge-row">
             <p className="forge-label forge-when">
+              {/* The kind, then the details on one line; details that start with the kind ("Demo app · search") drop it. */}
               <span>
                 {kinds[item.kind]}
-                {item.meta ? (
+                {detail(item.meta, kinds[item.kind]) ? (
                   <>
-                    <br />
-                    <bdi>{item.meta}</bdi>
+                    {' · '}
+                    <bdi>{detail(item.meta, kinds[item.kind])}</bdi>
                   </>
                 ) : null}
               </span>
@@ -59,4 +60,9 @@ export function ShowcaseRows({
       {items.length > MAX ? <ShowMore open={open} onToggle={() => setOpen((v) => !v)} /> : null}
     </Scene>
   );
+}
+
+function detail(meta: string | undefined, kind: string) {
+  if (!meta) return '';
+  return meta.startsWith(kind) ? meta.slice(kind.length).replace(/^\s*·\s*/, '') : meta;
 }
