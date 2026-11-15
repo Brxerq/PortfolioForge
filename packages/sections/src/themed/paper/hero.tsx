@@ -28,15 +28,19 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
       <div className="pp-cover" data-cover={cover} data-portrait={avatar ? '' : undefined}>
         <div className="pp-cover-text">
           {content.showAvailability && profile.availability ? (
-            <p className="pp-kicker">{profile.availability}</p>
+            <p className="pp-kicker">
+              <bdi>{profile.availability}</bdi>
+            </p>
           ) : null}
-          <p id={headingId} className="pp-standfirst">
+          <p id={headingId} dir="auto" className="pp-standfirst">
             {profile.headline || profile.name}
           </p>
           {bio.length ? (
             <div className="pp-cols pp-cover-bio">
               {bio.map((paragraph, i) => (
-                <p key={i}>{rich(paragraph)}</p>
+                <p key={i} dir="auto">
+                  {rich(paragraph)}
+                </p>
               ))}
             </div>
           ) : null}

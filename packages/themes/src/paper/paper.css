@@ -218,10 +218,10 @@ html[data-theme='paper'] [data-paper] .pp-rule-thick {
   border-block-end: var(--border-width) solid var(--foreground);
 }
 /* look.style.nodes: a terminal at each end of the thick rules, as on a printer's rule. Classic's rules draw each
-   option (square, dot, ring, plus, none); here the top and bottom corners meet in one mark at each end. */
+   option (square, dot, ring, plus, none); here the top and bottom corners meet in one mark at each end, the
+   rule's height, inside its ends. */
 html[data-theme='paper'] [data-paper] .pp-rule-thick .rail-nodes {
-  inset-block: -0.5px;
-  inset-inline: -4px;
+  inset: 0;
   z-index: 1;
 }
 html[data-theme='paper'] [data-paper] .pp-nav ol {
@@ -301,6 +301,10 @@ html[data-theme='paper'][dir='rtl'] [data-paper] .pp-head [data-slot='panel-titl
 }
 html[data-theme='paper'][data-title='plain'] [data-paper] .pp-head [data-slot='panel-title']::before {
   content: none;
+}
+/* The highlighter marks the words, not the column's full width. */
+html[data-theme='paper'][data-title='highlight'] [data-paper] .pp-head [data-slot='panel-title'] {
+  inline-size: fit-content;
 }
 
 /* Rules: between sections (chrome.separator) and inside them (paper.rule). */
@@ -881,11 +885,6 @@ html[data-theme='paper'] [data-paper] .pp-contents .pp-leader {
 html[data-theme='paper'] [data-paper] .pp-contents-title {
   font-size: var(--step-1);
   font-weight: 600;
-}
-html[data-theme='paper'] [data-paper] .pp-leader[aria-pressed='true'] .pp-contents-title {
-  color: var(--link-color);
-  text-decoration: underline;
-  text-decoration-thickness: from-font;
 }
 html[data-theme='paper'] [data-paper] .pp-leader:hover .pp-contents-title {
   text-decoration: underline;
