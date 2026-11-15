@@ -41,6 +41,8 @@ export type Run = {
   ahead: number;
   score: number;
   over: boolean;
+  /** Seconds since the round ended: the world stands still while the end pose plays. */
+  end: number;
   happened: Happening[];
 };
 
@@ -60,6 +62,7 @@ export const start = (ahead = 360): Run => ({
   ahead,
   score: 0,
   over: false,
+  end: 0,
   happened: []
 });
 
@@ -106,10 +109,15 @@ function spawn(r: Run, rnd: () => number) {
   r.next = r.speed * (0.85 + rnd() * 0.9) + 40;
 }
 
-/** One step of `dt` seconds. Returns false once the round is over. */
+/** One step of `dt` seconds. Returns false once the round is over and its end pose has played. */
 export function step(r: Run, input: Input, dt: number, rnd: () => number = Math.random): boolean {
   r.happened = [];
-  if (r.over) return false;
+  if (r.over) {
+    r.end += dt;
+    r.hurt = Math.max(0, r.hurt - dt);
+    for (const th of r.things) if (th.hit) th.t += dt;
+    return r.end < FEEL.end;
+  }
   r.t += dt;
   r.speed = Math.min(FEEL.top, r.speed + FEEL.faster * dt);
   const move = r.speed * dt;
@@ -159,5 +167,5 @@ export function step(r: Run, input: Input, dt: number, rnd: () => number = Math.
   r.things = r.things.filter((th) => th.x > -80 && !(th.hit && (th.kind === 'byte' || th.t > 0.6)));
   r.score = scoreOf(r);
   if (r.lives <= 0) r.over = true;
-  return !r.over;
+  return true;
 }

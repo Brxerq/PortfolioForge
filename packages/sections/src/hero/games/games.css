@@ -126,6 +126,21 @@
   height: 100%;
 }
 
+/* A poster may come in two sizes: the wide strip, and a phone field (drawn bigger). */
+.pf-game-poster svg[data-size='narrow'] {
+  display: none;
+}
+
+@container (max-width: 33em) {
+  .pf-game-poster svg[data-size='wide'] {
+    display: none;
+  }
+
+  .pf-game-poster svg[data-size='narrow'] {
+    display: block;
+  }
+}
+
 /* The scoreboard over the top middle of the field: [name score] [clock] [score other]. */
 .pf-game-board {
   position: absolute;

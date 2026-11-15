@@ -86,7 +86,12 @@ describe('runner', () => {
       step(r, none, STEP);
     }
     expect(r.over).toBe(true);
+    // The end pose plays out, with the world standing still, before the round reports it is over.
+    const dist = r.dist;
+    expect(step(r, none, STEP)).toBe(true);
+    for (let i = 0; i < FEEL.end / STEP; i++) step(r, none, STEP);
     expect(step(r, none, STEP)).toBe(false);
+    expect(r.dist).toBe(dist);
     const far = start();
     far.dist = 412 * FEEL.metre + 1;
     expect(metres(far)).toBe(412);

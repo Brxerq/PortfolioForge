@@ -11,22 +11,15 @@ import {
 } from '../pixels';
 import { sprite } from '../runner/draw';
 import { BUG_FRAMES } from '../runner/sprites';
-import { BAND, BAND_GREY, BEAD, BEAD_GREY, HEAD, HEAD_BIT_GREY as HEAD_GREY, HEAD_DONE } from './sprites';
-import { FEEL } from './config';
 import type { Cell, Snake } from './rules';
-
-/** The grid on this field: cells across and down, the cell size and the top left, in units. */
-export function grid({ w, h, top }: View) {
-  const cell = w >= 400 ? FEEL.cell : w / FEEL.phoneCols;
-  // A little room at the sides.
-  const cols = Math.floor((w - 6) / cell);
-  const rows = Math.max(4, Math.floor((h - top - 2) / cell));
-  return { cols, rows, cell, x: (w - cols * cell) / 2, y: h - rows * cell - Math.max(0, (h - top - rows * cell) / 2) };
-}
+import { decor, grid, LEVELS } from './scene';
+import { BAND, BAND_GREY, BEAD, BEAD_GREY, HEAD, HEAD_BIT_GREY, HEAD_DONE } from './sprites';
 
 /** The effects around the rules: bursts, pop-ups, a shake. Draw-only. Particle places are in cells. */
 export type Fx = { bits: Particle[]; pops: { x: number; y: number; life: number }[]; shake: Shake; flash: number };
 export const fx = (): Fx => ({ bits: [], pops: [], shake: { time: 0, amp: 0 }, flash: 0 });
+/** How long a bite flashes the field. */
+const FLASH = 0.2;
 
 export function react(f: Fx, s: Snake, ink: Ink | null, dt: number) {
   stepParticles(f.bits, dt, 0);
@@ -45,9 +38,10 @@ export function react(f: Fx, s: Snake, ink: Ink | null, dt: number) {
   }
   const h = s.body[0]!;
   if (s.happened.includes('bite')) {
-    burst(f.bits, h.x + 0.5, h.y + 0.5, ink.danger, { n: 12, speed: 6, life: 0.7 });
+    burst(f.bits, h.x + 0.5, h.y + 0.5, ink.danger, { n: 16, speed: 7, life: 0.7 });
+    burst(f.bits, h.x + 0.5, h.y + 0.5, ink.fg, { n: 8, speed: 4, life: 0.5 });
     shake(f.shake, 2, 0.2);
-    f.flash = 0.35;
+    f.flash = FLASH;
   }
   // Time is up: sparks from the head and the tail end.
   if (s.happened.includes('time'))
@@ -61,16 +55,8 @@ function slide(from: Cell, to: Cell, p: number) {
   return { x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p };
 }
 
-export function paint(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, view: View, still: boolean) {
-  const { w, h } = view;
-  const g = grid(view);
-  const c = g.cell;
-  ctx.fillStyle = ink.bg;
-  ctx.fillRect(0, 0, w, h);
-  const sh = still ? { x: 0, y: 0 } : shakeOffset(f.shake);
-  ctx.save();
-  ctx.translate(g.x + sh.x, g.y + sh.y);
-  // The board: every other cell shaded, a dot in each cell, a brighter one every 5 cells, and a thin frame.
+/** The board under the game: every other cell shaded, a dot in each cell, and the dim decor of a terminal. */
+function board(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, c: number) {
   ctx.fillStyle = ink.muted;
   ctx.globalAlpha = ink.dark ? 0.06 : 0.08;
   for (let y = 0; y < s.rows; y++) for (let x = y % 2; x < s.cols; x += 2) ctx.fillRect(x * c, y * c, c, c);
@@ -81,13 +67,31 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, 
       const d = major ? 1.2 : 0.8;
       ctx.fillRect((x + 0.5) * c - d / 2, (y + 0.5) * c - d / 2, d, d);
     }
-  ctx.globalAlpha = 0.7;
-  ctx.strokeStyle = ink.border;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(0, 0, s.cols * c, s.rows * c);
+  const { lines, chips } = decor(s.cols, s.rows);
+  ctx.fillStyle = ink.fg;
+  for (const [x, y, len, level] of lines) {
+    ctx.globalAlpha = LEVELS[level as 0]!;
+    ctx.fillRect(x * c + c * 0.15, (y + 0.42) * c, len * c - c * 0.3, c * 0.16);
+  }
+  // A chip: a square with three pins a side.
+  ctx.strokeStyle = ink.fg;
+  ctx.lineWidth = Math.max(0.8, c * 0.08);
+  for (const [x, y, level] of chips) {
+    ctx.globalAlpha = LEVELS[level as 0]!;
+    ctx.strokeRect((x + 0.25) * c, (y + 0.25) * c, c * 0.5, c * 0.5);
+    for (let i = 0; i < 3; i++) {
+      const o = (x + 0.33 + i * 0.17) * c;
+      ctx.fillRect(o, (y + 0.1) * c, c * 0.06, c * 0.15);
+      ctx.fillRect(o, (y + 0.75) * c, c * 0.06, c * 0.15);
+    }
+  }
   ctx.globalAlpha = 1;
+}
 
-  // The bugs: scuttling on the spot, with a shadow, kept inside the board.
+/** Everything on the board, at its cells: the bugs, the snake, the bursts and pop-ups. */
+function world(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, c: number, still: boolean) {
+  board(ctx, ink, s, c);
+  // The bugs: scuttling on the spot and wiggling, with a shadow, kept inside the board.
   const t = s.t;
   const bp = c / 7;
   const bw = BUG_FRAMES[0]![0]!.length * bp;
@@ -102,23 +106,27 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, 
     ctx.ellipse(x + bw / 2, y + bh + bob, bw * 0.4, bp, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
-    sprite(ctx, ink, BUG_FRAMES[(Math.floor(t * 8) + i) % 2]!, x, y, bp);
+    ctx.save();
+    ctx.translate(x + bw / 2, y + bh / 2);
+    ctx.rotate(0.2 * Math.sin(t * 14 + i * 2));
+    sprite(ctx, ink, BUG_FRAMES[(Math.floor(t * 8) + i) % 2]!, -bw / 2, -bh / 2, bp);
+    ctx.restore();
   });
 
-  // The snake, tail first so the head is on top: a bead of dots a cell, sliding from cell to cell.
+  // The snake, tail first so the head is on top: a bead of dots a cell, every second one in the accent colour.
   const p = still ? 1 : Math.max(0, Math.min(1, 1 - s.wait / s.every));
   const n = s.body.length;
   const px = c / 5;
   const at = s.body.map((b, i) => slide(i === n - 1 ? s.was : s.body[i + 1]!, b, p));
   for (let i = n - 1; i >= 1; i--) {
     const a = at[i]!;
-    const band = i % 3 === 2;
+    const band = i % 2 === 1;
     const map = s.bit ? (band ? BAND_GREY : BEAD_GREY) : band ? BAND : BEAD;
     // The tail end tapers.
     const k = i >= n - 2 ? 0.7 + 0.15 * (n - 1 - i) : 1;
     sprite(ctx, ink, map, (a.x + 0.5) * c - 2.5 * px * k, (a.y + 0.5) * c - 2.5 * px * k, px * k);
   }
-  // The head, turned the way it goes, with its tongue always out and flicking.
+  // The head, 1.6 cells long, turned the way it goes, with its tongue always out and flicking.
   const hd = at[0]!;
   ctx.save();
   ctx.translate((hd.x + 0.5) * c, (hd.y + 0.5) * c);
@@ -126,12 +134,12 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, 
   if (!s.bit) {
     const len = 2 + Math.round(1 + Math.sin(t * 14));
     ctx.fillStyle = ink.danger;
-    for (let i = 0; i < len; i++) ctx.fillRect(3.5 * px + i * px * 0.8, -px * 0.25, px * 0.7, px * 0.5);
-    const tip = 3.5 * px + len * px * 0.8;
+    for (let i = 0; i < len; i++) ctx.fillRect(4 * px + i * px * 0.8, -px * 0.25, px * 0.7, px * 0.5);
+    const tip = 4 * px + len * px * 0.8;
     ctx.fillRect(tip, -px * 0.9, px * 0.6, px * 0.5);
     ctx.fillRect(tip, px * 0.4, px * 0.6, px * 0.5);
   }
-  sprite(ctx, ink, s.bit ? HEAD_GREY : s.over ? HEAD_DONE : HEAD, -3.5 * px, -3.5 * px, px);
+  sprite(ctx, ink, s.bit ? HEAD_BIT_GREY : s.over ? HEAD_DONE : HEAD, -4 * px, -4.5 * px, px);
   ctx.restore();
 
   // Bursts and "+1" pop-ups in the full accent colour.
@@ -139,7 +147,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, 
   ctx.scale(c, c);
   drawParticles(ctx, f.bits, 0.25);
   ctx.restore();
-  font(ctx, ink.mono, Math.max(10, c * 1.5), 700);
+  font(ctx, ink.mono, Math.max(10, c * 1.3), 700);
   ctx.textAlign = 'center';
   ctx.fillStyle = ink.accent;
   for (const pop of f.pops) {
@@ -147,10 +155,68 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, 
     ctx.fillText('+1', pop.x * c, Math.max(c * 1.2, pop.y * c));
   }
   ctx.globalAlpha = 1;
+}
+
+/**
+ * Cells the board is turned by at the end, so the head comes to rest left of the result and Play again in the
+ * middle. The edges wrap, so a turned board is the same board.
+ */
+function turned(s: Snake) {
+  if (!s.over) return 0;
+  const target = Math.round(s.cols * 0.15);
+  let d = (((target - s.body[0]!.x) % s.cols) + s.cols) % s.cols;
+  if (d > s.cols / 2) d -= s.cols;
+  const e = Math.min(1, s.end / 0.35);
+  return d * (1 - (1 - e) * (1 - e));
+}
+
+export function paint(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, view: View, still: boolean) {
+  const { w, h } = view;
+  const g = grid(view);
+  const c = g.cell;
+  ctx.fillStyle = ink.bg;
+  ctx.fillRect(0, 0, w, h);
+  const sh = still ? { x: 0, y: 0 } : shakeOffset(f.shake);
+  ctx.save();
+  ctx.translate(g.x + sh.x, g.y + sh.y);
+  const bw = s.cols * c;
+  const bh = s.rows * c;
+  // A terminal window's title bar over the board, where there is room: three dots on the left.
+  if (g.y >= 9) {
+    ctx.globalAlpha = ink.dark ? 0.3 : 0.4;
+    ctx.fillStyle = ink.border;
+    ctx.fillRect(0, -8, bw, 8);
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = ink.muted;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(5 + i * 5, -4, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, bw, bh);
+  ctx.clip();
+  const ox = turned(s) * c;
+  // A turned board shows its wrapped part on the other side too.
+  for (const o of ox ? [ox - bw, ox, ox + bw] : [0]) {
+    ctx.save();
+    ctx.translate(o, 0);
+    world(ctx, ink, s, f, c, still);
+    ctx.restore();
+  }
   ctx.restore();
-  // A bite flashes the field in the danger colour.
-  if (f.flash > 0) {
-    ctx.globalAlpha = 0.2 * (f.flash / 0.35);
+  ctx.globalAlpha = 0.7;
+  ctx.strokeStyle = ink.border;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0, 0, bw, bh);
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  // A bite flashes the field in the danger colour, briefly; never on a still frame (paused or over).
+  if (f.flash > 0 && !still) {
+    ctx.globalAlpha = 0.2 * (f.flash / FLASH);
     ctx.fillStyle = ink.danger;
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;

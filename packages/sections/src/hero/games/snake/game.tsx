@@ -5,7 +5,8 @@ import { Board } from '../board';
 import { H, SCALE, useCanvasGame, W, type Ink } from '../canvas';
 import { useGameKeys } from '../keys';
 import { clock, type GameProps } from '../registry';
-import { fx, grid, paint, react } from './draw';
+import { fx, paint, react } from './draw';
+import { grid } from './scene';
 import { start, step, timeLeft, turn, turnBy, type Dir } from './rules';
 
 const KEYS: Record<string, Dir> = {

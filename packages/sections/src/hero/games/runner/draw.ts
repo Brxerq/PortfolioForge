@@ -14,6 +14,7 @@ import {
 } from '../pixels';
 import { FEEL, RUN, THINGS } from './config';
 import { onFloor, type Run, type Thing } from './rules';
+import { clouds, deck, hash, layout, moon, poles, stars, towers, waiting, type Rect } from './scene';
 import {
   BUG_FRAMES,
   BYTE_FRAMES,
@@ -31,15 +32,6 @@ import {
 const PX = 1.5;
 const HEART = ['.dd.dd.', 'ddddddd', 'ddddddd', '.ddddd.', '..ddd..', '...d...'];
 
-/** Where the field is drawn: the floor line, Dot's place, and the zoom of the world (more on a tall phone field). */
-export function layout({ w, h, top }: View) {
-  const k = Math.max(1, Math.min(1.8, (h - top) / 96));
-  // On a phone Dot stays near the left edge, clear of Play and the result line in the middle.
-  const dotX = w < 400 ? 30 : Math.max(40, w * 0.15);
-  // On a tall field the floor sits higher, with a deeper deck under it.
-  return { k, floor: h - (k > 1.2 ? 22 : 13) * k, dotX, ahead: (w - dotX) / k + 24 };
-}
-
 /** The effects around the rules: bursts, dust, a shake, pop-ups. Draw-only; the rules never read them. */
 export type Fx = {
   bits: Particle[];
@@ -49,13 +41,18 @@ export type Fx = {
   squash: number;
   /** The run frame the last footfall puff was made on. */
   step: number;
+  /** Seconds left of the red flash after a hit. */
+  flash: number;
 };
-export const fx = (): Fx => ({ bits: [], pops: [], shake: { time: 0, amp: 0 }, squash: 0, step: -1 });
+export const fx = (): Fx => ({ bits: [], pops: [], shake: { time: 0, amp: 0 }, squash: 0, step: -1, flash: 0 });
+/** How long a hit flashes the field. */
+const FLASH = 0.2;
 
 /** Turns what happened in the rules' last step into effects. Particles live in world units, y upwards negated (down is +). */
 export function react(f: Fx, r: Run, ink: Ink | null, dt: number) {
   stepParticles(f.bits, dt, 160);
   stepShake(f.shake, dt);
+  f.flash = Math.max(0, f.flash - dt);
   f.squash = f.squash > 0 ? Math.max(0, f.squash - dt) : Math.min(0, f.squash + dt);
   for (const p of f.pops) {
     p.life -= dt;
@@ -85,6 +82,7 @@ export function react(f: Fx, r: Run, ink: Ink | null, dt: number) {
     } else if (h.kind === 'hit') {
       burst(f.bits, h.x, -h.y, ink.danger, { n: 8, speed: 70, life: 0.5 });
       shake(f.shake, 2, 0.2);
+      f.flash = FLASH;
     } else if (h.kind === 'byte') {
       burst(f.bits, h.x, -h.y, ink.accent, { n: 8, speed: 50, life: 0.4 });
       // Pop-ups close together stack upwards instead of on top of each other.
@@ -139,91 +137,54 @@ export function sprite(ctx: CanvasRenderingContext2D, ink: Ink, map: PixelMap, x
   if (c) ctx.drawImage(c, x - pad, y - pad, w + pad * 2, h + pad * 2);
 }
 
-/** A number from 0 to 1 for an index, the same every frame: the skyline and the poles do not flicker. */
-const hash = (i: number) => {
-  const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
+const fillRects = (ctx: CanvasRenderingContext2D, rects: Rect[]) => {
+  for (const [x, y, w, h] of rects) ctx.fillRect(x, y, w, h);
 };
 
-/** The three layers behind the floor: far towers (0.2x), mid poles and cables (0.5x), the floor itself (1x). */
+/** The layers behind the floor (see scene.ts): sky, far towers (0.2x), mid poles and cables (0.5x), the floor (1x). */
 function backdrop(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, w: number, floor: number, k: number) {
   const d = r.dist * k;
   ctx.save();
-  // The sky: a dot-matrix moon, high on the right, and slow clouds of dots (0.1x).
-  const mx = w * 0.82;
-  const my = floor - 82 * k;
+  const m = moon(w, floor, k);
   ctx.globalAlpha = ink.dark ? 0.12 : 0.18;
   ctx.fillStyle = ink.fg;
   ctx.beginPath();
-  ctx.arc(mx, my, 16 * k, 0, Math.PI * 2);
+  ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = ink.dark ? 0.75 : 0.55;
-  for (let y = -10; y <= 10; y += 2.5)
-    for (let x = -10; x <= 10; x += 2.5)
-      if (x * x + y * y <= 100 && (x + 4) * (x + 4) + (y - 2) * (y - 2) > 30)
-        ctx.fillRect(mx + x * k, my + y * k, 1.4 * k, 1.4 * k);
-  const cloudShift = d * 0.1;
-  const cw = 150 * k;
+  fillRects(ctx, m.dots);
   ctx.globalAlpha = ink.dark ? 0.22 : 0.3;
   ctx.fillStyle = ink.muted;
-  for (let i = Math.floor(cloudShift / cw) - 1; i * cw - cloudShift < w + cw; i++) {
-    const cx = i * cw - cloudShift + hash(i + 90) * 60 * k;
-    const cy = floor - (60 + hash(i + 91) * 26) * k;
-    for (let y = 0; y < 3; y++)
-      for (let x = -4 + y * 1.5; x < 5 - y * 1.5 + hash(i + y) * 3; x++)
-        ctx.fillRect(cx + x * 3 * k, cy - y * 3 * k, 1.6 * k, 1.6 * k);
-  }
-  ctx.restore();
-  // Far: a row of towers with lit windows, faint; a few windows lit in the accent colour.
-  const far = d * 0.2;
-  const tw = 30 * k;
-  ctx.save();
-  for (let i = Math.floor(far / tw) - 1; i * tw - far < w + tw; i++) {
-    const x = i * tw - far;
-    const th = (16 + hash(i) * 38) * k;
-    const bw = (12 + hash(i + 50) * 14) * k;
-    ctx.globalAlpha = ink.dark ? 0.45 : 0.55;
-    ctx.fillStyle = ink.border;
-    ctx.fillRect(x, floor - th, bw, th);
-    ctx.globalAlpha = ink.dark ? 0.35 : 0.45;
-    ctx.fillStyle = ink.muted;
-    for (let wy = floor - th + 4 * k; wy < floor - 4 * k; wy += 5 * k)
-      for (let wx = x + 3 * k; wx < x + bw - 2 * k; wx += 4 * k)
-        if (hash(i * 31 + wx * 0.37 + wy * 0.11) > 0.62) {
-          const lit = hash(i * 7 + wx * 0.21 + wy * 0.43) > 0.86;
-          ctx.fillStyle = lit ? ink.accent : ink.muted;
-          ctx.globalAlpha = lit ? (ink.dark ? 0.8 : 0.9) : ink.dark ? 0.35 : 0.45;
-          ctx.fillRect(wx, wy, 1.4 * k, 1.4 * k);
-        }
-    // A roof edge and an antenna on the taller towers, so they read as buildings, not boxes.
-    ctx.globalAlpha = ink.dark ? 0.6 : 0.7;
-    ctx.fillStyle = ink.border;
-    ctx.fillRect(x - 1 * k, floor - th - 1.5 * k, bw + 2 * k, 1.5 * k);
-    if (th > 38 * k) ctx.fillRect(x + bw / 2, floor - th - 9 * k, 1 * k, 8 * k);
-  }
-  // Mid: poles carrying a sagging cable, with a lamp on each.
-  const mid = d * 0.5;
-  const gap = 96 * k;
-  const ph = 46 * k;
+  fillRects(ctx, clouds(w, floor, k, d));
+  const t = towers(w, floor, k, d);
+  ctx.globalAlpha = ink.dark ? 0.45 : 0.55;
+  ctx.fillStyle = ink.border;
+  fillRects(ctx, t.bodies);
+  ctx.globalAlpha = ink.dark ? 0.6 : 0.7;
+  fillRects(ctx, t.roofs);
+  ctx.globalAlpha = ink.dark ? 0.35 : 0.45;
+  ctx.fillStyle = ink.muted;
+  fillRects(ctx, t.windows);
+  ctx.globalAlpha = ink.dark ? 0.8 : 0.9;
+  ctx.fillStyle = ink.accent;
+  fillRects(ctx, t.lit);
+  // Poles carrying a sagging cable, with a lamp on each.
+  const p = poles(w, floor, k, d);
   ctx.globalAlpha = ink.dark ? 0.5 : 0.6;
   ctx.strokeStyle = ink.muted;
   ctx.lineWidth = 1;
-  for (let i = Math.floor(mid / gap) - 1; i * gap - mid < w + gap; i++) {
-    const x = i * gap - mid + hash(i + 7) * 10 * k;
-    const nx = (i + 1) * gap - mid + hash(i + 8) * 10 * k;
+  for (const { i, x, nx } of p.list) {
     ctx.beginPath();
     ctx.moveTo(x, floor);
-    ctx.lineTo(x, floor - ph);
-    ctx.moveTo(x - 5 * k, floor - ph + 3 * k);
-    ctx.lineTo(x + 5 * k, floor - ph + 3 * k);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x + 4 * k, floor - ph + 3 * k);
-    ctx.quadraticCurveTo((x + nx) / 2, floor - ph + 14 * k, nx - 4 * k, floor - ph + 3 * k);
+    ctx.lineTo(x, p.top);
+    ctx.moveTo(x - 5 * k, p.top + 3 * k);
+    ctx.lineTo(x + 5 * k, p.top + 3 * k);
+    ctx.moveTo(x + 4 * k, p.top + 3 * k);
+    ctx.quadraticCurveTo((x + nx) / 2, p.top + 14 * k, nx - 4 * k, p.top + 3 * k);
     ctx.stroke();
     ctx.fillStyle = ink.accent;
     ctx.globalAlpha = (ink.dark ? 0.7 : 0.8) * (0.6 + 0.4 * Math.sin(r.t * 3 + i));
-    ctx.fillRect(x - 1 * k, floor - ph - 2 * k, 2 * k, 2 * k);
+    ctx.fillRect(x - 1 * k, p.top - 2 * k, 2 * k, 2 * k);
     ctx.globalAlpha = ink.dark ? 0.5 : 0.6;
   }
   ctx.restore();
@@ -232,13 +193,11 @@ function backdrop(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, w: number, fl
   ctx.fillRect(0, floor, w, 1.2 * k);
   ctx.save();
   ctx.fillStyle = ink.muted;
-  const tick = 24 * k;
-  for (let x = -(d % tick); x < w; x += tick) {
-    ctx.globalAlpha = 0.8;
-    ctx.fillRect(x, floor + 2.5 * k, 6 * k, 1 * k);
-    ctx.globalAlpha = 0.4;
-    for (let j = 1; j < 4; j++) ctx.fillRect(x + 12 * k - j * 2 * k, floor + (3 + j * 2.6) * k, 1 * k, 1 * k);
-  }
+  const dk = deck(w, floor, k, d);
+  ctx.globalAlpha = 0.8;
+  fillRects(ctx, dk.ticks);
+  ctx.globalAlpha = 0.4;
+  fillRects(ctx, dk.dots);
   ctx.restore();
 }
 
@@ -281,9 +240,9 @@ function dot(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, still: bool
   const w = map[0]!.length * PX;
   const h = map.length * PX;
   groundShadow(ctx, r.slide ? 3 : 0, 0.5, Math.max(6, 18 * (1 - r.y / 70)), ink.fg, ink.dark ? 0.25 : 0.2);
-  // Blinks while it cannot be hurt.
-  if (r.safe > 0 && r.hurt <= 0 && Math.floor(r.safe * 12) % 2 === 0 && !r.over) return;
   ctx.save();
+  // Blinks (faint, never gone) while it cannot be hurt.
+  if (r.safe > 0 && r.hurt <= 0 && Math.floor(r.safe * 12) % 2 === 0 && !r.over) ctx.globalAlpha = 0.4;
   ctx.translate(0, -r.y);
   const s = f.squash > 0 ? 1 - (f.squash / 0.12) * 0.2 : f.squash < 0 ? 1 + (-f.squash / 0.1) * 0.15 : 1;
   ctx.scale(1 / Math.sqrt(s), s);
@@ -336,10 +295,10 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, vi
   ctx.translate(sh.x, sh.y);
   // A few still pixels in the sky, twinkling.
   ctx.fillStyle = ink.muted;
-  for (let i = 0; i < 16; i++) {
+  stars(w, top, floor).forEach(([x, y, sw, sh], i) => {
     ctx.globalAlpha = 0.25 + 0.25 * Math.sin(r.t * 2 + i * 1.7);
-    ctx.fillRect(hash(i + 40) * w, top + hash(i + 60) * (floor - top) * 0.55, 1, 1);
-  }
+    ctx.fillRect(x, y, sw, sh);
+  });
   ctx.globalAlpha = 1;
   backdrop(ctx, ink, r, w, floor, k);
   speedLines(ctx, ink, r, w, floor, k);
@@ -349,10 +308,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, vi
   for (const th of r.things) thing(ctx, ink, th, r.t);
   // Before the first step: a byte, a bug and a drone wait ahead, right of Play, so the picture says what to do.
   if (still && r.t === 0) {
-    const end = (w - dotX) / k;
-    thing(ctx, ink, { kind: 'byte', x: end - 108, y: 34, t: 0, hit: false }, 0);
-    thing(ctx, ink, { kind: 'bug', x: end - 76, y: 0, t: 0, hit: false }, 0);
-    thing(ctx, ink, { kind: 'drone', x: end - 30, y: THINGS.drone.y, t: 0, hit: false }, 0);
+    for (const th of waiting((w - dotX) / k, w < 400)) thing(ctx, ink, { ...th, t: 0, hit: false }, 0);
   }
   dot(ctx, ink, r, f, still);
   drawParticles(ctx, f.bits, 1.6);
@@ -366,10 +322,10 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, vi
   ctx.globalAlpha = 1;
   ctx.restore();
   ctx.restore();
-  // A hit flashes the field in the danger colour.
-  if (r.hurt > 0) {
+  // A hit flashes the field in the danger colour, briefly; never on a still frame (paused or over).
+  if (f.flash > 0 && !still) {
     ctx.save();
-    ctx.globalAlpha = 0.16 * (r.hurt / FEEL.hurt);
+    ctx.globalAlpha = 0.16 * (f.flash / FLASH);
     ctx.fillStyle = ink.danger;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();

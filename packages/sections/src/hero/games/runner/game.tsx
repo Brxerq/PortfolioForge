@@ -4,7 +4,8 @@ import { fill } from '../../../fill';
 import { H, SCALE, useCanvasGame, W, type Ink } from '../canvas';
 import { useGameKeys } from '../keys';
 import type { GameProps } from '../registry';
-import { fx, layout, paint, react } from './draw';
+import { fx, paint, react } from './draw';
+import { layout } from './scene';
 import { metres, start, step } from './rules';
 
 type Action = 'jump' | 'slide';

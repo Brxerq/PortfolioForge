@@ -12,7 +12,9 @@ export const FEEL = {
   faster: 0.003,
   /** A bite does not count before this second, so no round ends in its first 3 seconds. */
   grace: 3.2,
-  /** Cells across on a narrow (phone) field, and the cell size in units on the wide strip. */
-  phoneCols: 24,
-  cell: 8
+  /** Cells across on a narrow (phone) field, and the cell size in units on the wide strip (about 35 by 8 cells). */
+  phoneCols: 18,
+  cell: 11,
+  /** Seconds the end pose plays (the bite's burst, the board turning) before the result shows. */
+  end: 0.5
 } as const;

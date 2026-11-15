@@ -24,8 +24,9 @@ describe('snake', () => {
     ];
     for (const each of turns)
       for (const [cols, rows] of [
+        [35, 8],
+        [18, 10],
         [50, 10],
-        [24, 15],
         [5, 4]
       ] as const) {
         const s = start(cols, rows);
@@ -33,13 +34,14 @@ describe('snake', () => {
         expect(run(s, 3, (i) => (each(s, i), (s.bugs = [{ x: (s.body[0]!.x + 1) % cols, y: s.body[0]!.y }])))).toBe(
           true
         );
+        expect(s.over).toBe(false);
       }
   });
 
   it('starts 8 long in an S with 3 bugs off the snake, the first ahead of the head', () => {
     for (const [cols, rows] of [
-      [49, 10],
-      [24, 15]
+      [35, 8],
+      [18, 10]
     ] as const) {
       const s = start(cols, rows);
       expect(s.body).toHaveLength(FEEL.length);
@@ -112,8 +114,11 @@ describe('snake', () => {
     };
     expect(step(coil(0), STEP)).toBe(true);
     const late = coil(FEEL.grace);
-    expect(step(late, STEP)).toBe(false);
+    // The bite ends the round; the end pose plays before the round reports it is over.
+    expect(step(late, STEP)).toBe(true);
     expect(late.bit).toBe(true);
+    expect(late.over).toBe(true);
+    expect(run(late, FEEL.end + STEP)).toBe(false);
   });
 
   it('moving into the cell the tail leaves is not a bite', () => {
@@ -134,7 +139,9 @@ describe('snake', () => {
   it('ends when the time is up', () => {
     const s = start(50, 10);
     s.t = SNAKE.time - STEP / 2;
-    expect(step(s, STEP)).toBe(false);
+    expect(step(s, STEP)).toBe(true);
+    expect(s.over).toBe(true);
     expect(s.bit).toBe(false);
+    expect(run(s, FEEL.end + STEP)).toBe(false);
   });
 });

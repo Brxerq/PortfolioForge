@@ -38,6 +38,8 @@ export type Snake = {
   eatenAt: Cell | null;
   bit: boolean;
   over: boolean;
+  /** Seconds since the round ended: the snake stands still while the end pose plays. */
+  end: number;
   /** What happened in the last step, for the effects and the live text. */
   happened: ('move' | 'eat' | 'bite' | 'time')[];
 };
@@ -70,7 +72,7 @@ export function placeBug(s: Snake, rnd: () => number): Cell {
   return { x: 0, y: 0 };
 }
 
-export function start(cols = 49, rows = 10, rnd: () => number = Math.random): Snake {
+export function start(cols = 35, rows = 8, rnd: () => number = Math.random): Snake {
   const y = Math.max(0, Math.floor(rows / 2) - 2);
   const x = Math.min(cols - 1, Math.max(5, Math.floor(cols / 5)));
   const wrap = (c: Cell) => ({ x: (c.x + cols) % cols, y: (c.y + rows) % rows });
@@ -92,6 +94,7 @@ export function start(cols = 49, rows = 10, rnd: () => number = Math.random): Sn
     eatenAt: null,
     bit: false,
     over: false,
+    end: 0,
     happened: []
   };
   // The first bug sits on the head's row, a little way ahead, so the first meal is easy to see.
@@ -146,20 +149,23 @@ function move(s: Snake, rnd: () => number) {
   }
 }
 
-/** One step of `dt` seconds. Returns false once the round is over. */
+/** One step of `dt` seconds. Returns false once the round is over and its end pose has played. */
 export function step(s: Snake, dt: number, rnd: () => number = Math.random): boolean {
   s.happened = [];
-  if (s.over) return false;
+  if (s.over) {
+    s.end += dt;
+    return s.end < FEEL.end;
+  }
   s.t += dt;
   if (s.t >= SNAKE.time) {
     s.over = true;
     s.happened.push('time');
-    return false;
+    return true;
   }
   s.wait -= dt;
   while (s.wait <= 0 && !s.over) {
     s.wait += s.every;
     move(s, rnd);
   }
-  return !s.over;
+  return true;
 }

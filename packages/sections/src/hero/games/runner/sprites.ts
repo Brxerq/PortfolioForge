@@ -35,13 +35,13 @@ const swap = (body: string[]) =>
   );
 
 // Half a stride: contact, down, passing. The other half is the same with the legs and arms the other way round.
-// The body is 8 across; arms swing out beside it; shoes are in the accent colour.
+// The body is 8 across; arms of 3 dots swing out beside it; shoes are in the accent colour.
 const STRIDE = [
   [
     '...ffffffff...',
-    '..ffffffffffm.',
-    '.f.mfffffff..m',
-    'f..mfffffff...',
+    '..fmfffffffm..',
+    '.f.mfffffff.m.',
+    'f..mfffffff..m',
     '....mm..ff....',
     '...mm....ff...',
     '..mm......ff..',
@@ -50,9 +50,9 @@ const STRIDE = [
   ],
   [
     '...ffffffff...',
-    '..fffffffffm..',
+    '..fmfffffffm..',
     '..fmfffffff.m.',
-    '...mfffffff...',
+    '.f.mfffffff.m.',
     '....mmfff.....',
     '...mm..ff.....',
     'ammm....ff....',
@@ -61,7 +61,7 @@ const STRIDE = [
   ],
   [
     '...ffffffff...',
-    '...ffffffff...',
+    '..fmfffffffm..',
     '..fmfffffffm..',
     '..fmfffffffm..',
     '.....mfff.....',

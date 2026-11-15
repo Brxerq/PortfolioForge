@@ -21,7 +21,9 @@ export const FEEL = {
   /** Drones fly from this second on. */
   drones: 6,
   /** Points for a byte. */
-  byte: 10
+  byte: 10,
+  /** Seconds the end pose plays (the last hit's tumble and dust) before the result shows. */
+  end: 0.5
 } as const;
 
 /** Dot's box: standing, and low in a slide. Narrower than the drawing, so a near miss is a miss. */
