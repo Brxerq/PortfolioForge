@@ -13,7 +13,8 @@ const repoPath = (href: string) => (URL.canParse(href) ? new URL(href).pathname.
 
 export function Shelf({ id, title, items, t }: OpenSourceContent & { id: string; title: string; t: SectionStrings }) {
   // The lifted spine: the last one hovered or focused.
-  const [on, setOn] = useState(0);
+  const [picked, setOn] = useState(0);
+  const on = Math.min(picked, items.length - 1);
   const repo = items[on];
   return (
     <Scene layout="open-source">
@@ -21,7 +22,7 @@ export function Shelf({ id, title, items, t }: OpenSourceContent & { id: string;
       <ul className="fg-shelf" aria-label={title}>
         {items.map((r, i) => (
           <li
-            key={r.href}
+            key={i}
             data-pf-item={i}
             data-on={on === i ? '' : undefined}
             data-script={latin(r.name) ? undefined : 'other'}

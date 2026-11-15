@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { GLOBE_SIZE, useGlobe } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
@@ -15,6 +15,8 @@ export function Planet({
 }: ClientsContent & { id: string; title: string; t: SectionStrings }) {
   const { canvas, aim } = useGlobe(home, places);
   const [active, setActive] = useState<number | null>(null);
+  // The pointer of the last pointerdown on a place: 'mouse', 'touch' or 'pen'.
+  const pointer = useRef('');
   const choose = (i: number | null) => {
     setActive(i);
     aim(i === null ? null : (places[i] ?? null));
@@ -49,20 +51,26 @@ export function Planet({
       </figure>
       <ol className="fg-places" aria-label={t.clientPlaces}>
         {places.map((c, i) => (
-          <li key={c.name} data-pf-item={i}>
+          <li key={i} data-pf-item={i}>
             <button
               type="button"
               aria-pressed={active === i}
+              onPointerDown={(e) => {
+                pointer.current = e.pointerType;
+              }}
               onPointerEnter={(e) => {
                 if (e.pointerType === 'mouse') choose(i);
               }}
               onPointerLeave={(e) => {
                 if (e.pointerType === 'mouse') choose(null);
               }}
-              // a mouse already chose this place on hover, so its click keeps it; a tap or a key toggles it
-              onClick={(e) =>
-                choose(active === i && (e.nativeEvent as PointerEvent).pointerType !== 'mouse' ? null : i)
-              }
+              // a mouse already chose this place on hover, so its click keeps it; a tap or a key toggles it.
+              // The type comes from pointerdown: some browsers fire click as a MouseEvent with no pointerType.
+              onClick={(e) => {
+                const mouse = e.detail > 0 && pointer.current === 'mouse';
+                pointer.current = '';
+                choose(active === i && !mouse ? null : i);
+              }}
             >
               <span className="fg-dot" aria-hidden />
               {c.name}

@@ -9,6 +9,9 @@ import { Scene, SceneTitle } from './tier2-scene';
 
 type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
 
+/** The carousel step of an arrow key: the strip runs the other way when the page reads from the end. */
+export const stepFor = (key: string, rtl: boolean) => ({ ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 })[key];
+
 export function GalleryStage({
   id,
   title,
@@ -26,7 +29,8 @@ export function GalleryStage({
 }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
   // The carousel's picture nearest the middle of the strip: lit and full size, the rest dim.
-  const [on, setOn] = useState(0);
+  const [picked, setOn] = useState(0);
+  const on = Math.min(picked, Math.max(0, entries.length - 1));
   const strip = useRef<HTMLUListElement>(null);
   const carousel = layout === 'carousel';
 
@@ -69,7 +73,7 @@ export function GalleryStage({
               'aria-label': title,
               onKeyDown: (e: KeyboardEvent) => {
                 const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
-                const by = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+                const by = stepFor(e.key, rtl);
                 if (by && e.target === e.currentTarget) {
                   e.preventDefault();
                   go(by);

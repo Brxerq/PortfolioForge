@@ -23,7 +23,7 @@ export function ShowcaseWall({
       <ul className="fg-wall">
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((item, index) => (
-          <li key={item.href} data-pf-item={index} className="fg-hung">
+          <li key={index} data-pf-item={index} className="fg-hung">
             <p className="forge-label">
               <span aria-hidden className="fg-kind-icon">
                 {item.kind === 'model' ? <BoxesIcon /> : <SparklesIcon />}

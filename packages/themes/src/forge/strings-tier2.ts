@@ -8,18 +8,16 @@ const en = {
   /** The showcase label of an item of kind `model`. */
   kindModel: 'Model',
   /** The showcase label of an item of kind `app`. */
-  kindApp: 'Demo app',
-  /** The BCP 47 tag dates are written in (Intl.DateTimeFormat), never shown. */
-  locale: 'en'
+  kindApp: 'Demo app'
 };
 
 export const tier2: ThemeWords<typeof en> = {
   en,
-  ur: { kindModel: 'ماڈل', kindApp: 'ڈیمو ایپ', locale: 'ur' },
-  ar: { kindModel: 'نموذج', kindApp: 'تطبيق تجريبي', locale: 'ar' },
-  es: { kindModel: 'Modelo', kindApp: 'App de demostración', locale: 'es' },
-  fr: { kindModel: 'Modèle', kindApp: 'App de démo', locale: 'fr' },
-  de: { kindModel: 'Modell', kindApp: 'Demo-App', locale: 'de' },
-  'zh-Hans': { kindModel: '模型', kindApp: '演示应用', locale: 'zh-Hans' },
-  'zh-Hant': { kindModel: '模型', kindApp: '示範應用', locale: 'zh-Hant' }
+  ur: { kindModel: 'ماڈل', kindApp: 'ڈیمو ایپ' },
+  ar: { kindModel: 'نموذج', kindApp: 'تطبيق تجريبي' },
+  es: { kindModel: 'Modelo', kindApp: 'App de demostración' },
+  fr: { kindModel: 'Modèle', kindApp: 'App de démo' },
+  de: { kindModel: 'Modell', kindApp: 'Demo-App' },
+  'zh-Hans': { kindModel: '模型', kindApp: '演示应用' },
+  'zh-Hant': { kindModel: '模型', kindApp: '示範應用' }
 };

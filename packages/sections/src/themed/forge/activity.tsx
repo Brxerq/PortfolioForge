@@ -15,7 +15,13 @@ export default function ForgeActivity({ content, ctx }: VariantProps<ActivityCon
         {label}
       </h2>
       <div className="fg-floor">
-        <ActivityGraph days={days} label={label} source={content.source} t={ctx.strings.section} />
+        <ActivityGraph
+          days={days}
+          label={label}
+          source={content.source}
+          t={ctx.strings.section}
+          language={ctx.language}
+        />
         <ActivityMirror days={days} />
       </div>
     </Scene>

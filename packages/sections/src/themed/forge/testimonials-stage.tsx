@@ -11,7 +11,9 @@ export function QuoteStage({
   whoSaidIt,
   hold
 }: TestimonialsContent & { id: string; title: string; whoSaidIt: string; hold: { pause: string; resume: string } }) {
-  const [active, setActive] = useState(0);
+  const [picked, setActive] = useState(0);
+  // The builder can remove quotes: never point past the last one.
+  const active = Math.min(picked, items.length - 1);
   // The quotes turn by themselves (tier2.css runs the timer with lively motion only, paused on hover and focus)
   // until a lamp is pressed.
   const [auto, setAuto] = useState(true);
@@ -25,7 +27,7 @@ export function QuoteStage({
       <div className="fg-quotes" aria-live={auto ? 'off' : 'polite'}>
         {items.map((q, i) => (
           <figure
-            key={q.name}
+            key={i}
             data-pf-item={i}
             data-on={active === i ? '' : undefined}
             aria-hidden={active !== i}
@@ -42,7 +44,7 @@ export function QuoteStage({
       {items.length > 1 ? (
         <ol className="fg-lamps" aria-label={whoSaidIt} data-paused={paused ? '' : undefined}>
           {items.map((q, i) => (
-            <li key={q.name} data-pf-item={i}>
+            <li key={i} data-pf-item={i}>
               <button
                 type="button"
                 aria-pressed={active === i}

@@ -4,13 +4,16 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import { Page, visitorConfig } from '@portfolioforge/engine';
+import { Page, htmlAttributes, visitorConfig } from '@portfolioforge/engine';
 import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { words } from '@portfolioforge/themes/words/forge';
 import { registry } from '../../index';
 import { demoContent, expectEditHooks } from '../testing';
 import { tier2 } from './tier2';
+import type { TestimonialsContent } from '../../testimonials/schema';
+import { stepFor } from './gallery-stage';
+import { QuoteStage } from './testimonials-stage';
 import { longDate } from './writing';
 
 const KINDS: SectionKind[] = [
@@ -70,6 +73,7 @@ describe('Midnight Tier 2 layouts', () => {
     const page = renderToStaticMarkup(createElement(Page, { config, registry }));
     for (const kind of KINDS) expect(page, kind).toContain(`data-fg="${kind === 'gallery' ? 'gallery-grid' : kind}"`);
     // Real Arabic content: the showcase kinds, a section name and a post date from the page's language.
+    expect(htmlAttributes(config)).toMatchObject({ lang: 'ar', dir: 'rtl' });
     expect(page).toContain(words.ar.kindApp);
     expect(page).toContain('الخدمات');
     expect(page).toContain(longDate('2026-03-14', 'ar'));
@@ -77,9 +81,26 @@ describe('Midnight Tier 2 layouts', () => {
   });
 
   it('writes post dates in the page language', () => {
-    expect(longDate('2026-03-14', words.en.locale)).toBe('March 14, 2026');
-    expect(longDate('2025-11', words.de.locale)).toBe('November 2025');
-    expect(longDate('2025-11', words.ar.locale)).not.toMatch(/November|2025-11/);
+    expect(longDate('2026-03-14', 'en')).toBe('March 14, 2026');
+    expect(longDate('2025-11', 'de')).toBe('November 2025');
+    expect(longDate('2025-11', 'ar')).not.toMatch(/November|2025-11/);
+  });
+
+  it('moves the carousel the other way on a right-to-left page', () => {
+    expect([stepFor('ArrowRight', false), stepFor('ArrowLeft', false)]).toEqual([1, -1]);
+    expect([stepFor('ArrowRight', true), stepFor('ArrowLeft', true)]).toEqual([-1, 1]);
+    expect(stepFor('Enter', false)).toBeUndefined();
+  });
+
+  it('gives the turning quotes a visible pause in the page words', () => {
+    const quotes = demoContent('testimonials') as TestimonialsContent;
+    const hold = { pause: 'إيقاف مؤقت', resume: 'متابعة' };
+    const html = renderToStaticMarkup(
+      createElement(QuoteStage, { ...quotes, id: 't', title: 'T', whoSaidIt: 'W', hold })
+    );
+    expect(quotes.items.length).toBeGreaterThan(1);
+    expect(html).toMatch(/<button type="button" class="fg-hold" aria-pressed="false">.*إيقاف مؤقت<\/button>/);
+    expect(html).toContain('class="fg-timer"');
   });
 
   it('scopes every rule of tier2.css to Midnight', () => {

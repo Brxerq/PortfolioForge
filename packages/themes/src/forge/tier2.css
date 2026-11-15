@@ -148,7 +148,7 @@ html[data-theme='forge'] [data-fg] :is(.fg-lamps button, .fg-dot)::before {
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 999px;
-  background: var(--border);
+  background: var(--muted-foreground);
 }
 html[data-theme='forge'] [data-fg] .fg-lamps button[aria-pressed='true']::before,
 html[data-theme='forge'] [data-fg] [aria-pressed='true'] .fg-dot::before {

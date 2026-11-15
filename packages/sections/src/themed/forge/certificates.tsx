@@ -1,6 +1,7 @@
 import { AwardIcon } from 'lucide-react';
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { CertificatesContent } from '../../certificates/schema';
+import { MedalRow } from './medal-row';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
 /** Round medals hanging on short cords from one long glowing rule: the logo in the medal, a tag with the rest. */
@@ -8,8 +9,7 @@ export default function ForgeCertificates({ content, ctx }: VariantProps<Certifi
   return (
     <Scene layout="certificates">
       <SceneTitle id={ctx.headingId} title={titleOf(ctx, 'certificates')} />
-      {/* On a phone the row scrolls sideways, so it takes focus (a medal without a link has none). */}
-      <ul className="fg-medals" tabIndex={0} aria-label={titleOf(ctx, 'certificates')}>
+      <MedalRow label={titleOf(ctx, 'certificates')}>
         {content.items.map((cert, index) => {
           const external = cert.link?.startsWith('https://');
           return (
@@ -45,7 +45,7 @@ export default function ForgeCertificates({ content, ctx }: VariantProps<Certifi
             </li>
           );
         })}
-      </ul>
+      </MedalRow>
     </Scene>
   );
 }

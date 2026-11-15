@@ -33,6 +33,7 @@ export default function ForgeCustom({ content, ctx }: VariantProps<CustomContent
                 {...(b.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 {b.label}
+                {b.href.startsWith('https://') ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
               </a>
             </li>
           ))}
