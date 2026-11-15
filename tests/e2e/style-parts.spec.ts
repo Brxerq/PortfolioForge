@@ -169,6 +169,8 @@ for (const [id, label] of THEMES) {
       const name = attr(part);
       if (part === 'modeSwitch') {
         const base = await switchEffect(page, frame!, first);
+        // Control: the default again (the other way, dark to light) must record the same, or a pass means nothing.
+        if ((await switchEffect(page, frame!, first)) !== base) problems.push(`${id}/${part}: default not stable`);
         for (const option of others)
           if ((await switchEffect(page, frame!, option)) === base)
             problems.push(`${id}/${part}/${option} changes nothing`);
@@ -185,7 +187,9 @@ for (const [id, label] of THEMES) {
       for (const option of others)
         if ((await read(frame!, name, option, selector)).sig === base.sig)
           problems.push(`${id}/${part}/${option} changes nothing`);
-      await read(frame!, name, first, selector);
+      // Control: the default read again must match, or a pass means nothing.
+      if ((await read(frame!, name, first, selector)).sig !== base.sig)
+        problems.push(`${id}/${part}: default not stable`);
       if (hover) await page.mouse.move(0, 0);
     }
     expect(problems, problems.join('\n')).toEqual([]);
