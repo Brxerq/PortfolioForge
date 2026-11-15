@@ -1,17 +1,23 @@
 import type { SectionContext } from '@portfolioforge/engine';
 
 /**
- * A section's heading: the person's title, a link to its own section, in two tones. The words before the last are
- * soft (.forge-first, which look.style.title "highlight" lights), the last word full ink.
+ * A section's heading: the person's title, a link to its own section, in ink. A title of exactly two words is
+ * written in two weights, the first soft ("Live **sites**"). The first word has its own span (.forge-first), which
+ * look.style.title "highlight" lights.
  */
 export function Heading({ ctx }: { ctx: SectionContext }) {
   const title = ctx.title ?? '';
-  const space = title.lastIndexOf(' ');
+  const space = title.indexOf(' ');
   return (
-    <h2 id={ctx.headingId} data-slot="panel-title" className="forge-heading">
+    <h2
+      id={ctx.headingId}
+      data-slot="panel-title"
+      className="forge-heading"
+      data-two={title.trim().split(/\s+/).length === 2 ? '' : undefined}
+    >
       <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>
-        {space > 0 ? <span className="forge-first">{title.slice(0, space + 1)}</span> : null}
-        <span className="forge-last">{space > 0 ? title.slice(space + 1) : title}</span>
+        <span className="forge-first">{space > 0 ? title.slice(0, space + 1) : title}</span>
+        {space > 0 ? <span className="forge-last">{title.slice(space + 1)}</span> : null}
       </a>
     </h2>
   );

@@ -31,6 +31,7 @@ import { PaletteOptions, apply, paletteOption, useActivePalette } from '../class
 import { PointerFx } from '../classic/pointer-fx';
 import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
+import { LocalTime } from '../classic/local-time';
 import { useReveal } from '../classic/use-reveal';
 import { FORGE_PALETTES } from './palettes';
 import type { Words } from './strings';
@@ -60,8 +61,8 @@ const ICONS: Partial<Record<SectionKind, ReactNode>> = {
 };
 
 const MENU_SKIN: Partial<CommandMenuSkin> = {
-  trigger: 'forge-slot',
-  kbd: 'hidden',
+  trigger: 'forge-slot forge-search',
+  kbd: 'forge-kbd',
   panel:
     'relative mx-auto mt-16 w-[min(32rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-line bg-popover text-popover-foreground shadow-2xl',
   item: 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-[selected=true]:bg-muted data-[selected=true]:text-[var(--link-color)]'
@@ -143,7 +144,19 @@ function useCurrent(ids: string[]) {
  * `chrome.nav` places it: `top` and `pill` a bar across the top with the section names, `floating` a bracketed dock at
  * the bottom centre, `rail` the same on the start edge. A phone always has the sections at the bottom.
  */
-export function ForgeShell({ name, socials, sections, footer, dock, chrome, strings, words, children }: ShellProps) {
+export function ForgeShell({
+  name,
+  location,
+  timeZone,
+  socials,
+  sections,
+  footer,
+  dock,
+  chrome,
+  strings,
+  words,
+  children
+}: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
   const w = words as Words;
   useSyncDark();
@@ -227,13 +240,16 @@ export function ForgeShell({ name, socials, sections, footer, dock, chrome, stri
           </main>
           {footer ? (
             <footer className="forge-footer">
-              <p
-                className="forge-footer-name"
-                aria-hidden
-                style={{ ['--forge-foot-len' as string]: Math.max(4, [...name].length) }}
-              >
+              <p className="forge-footer-name" aria-hidden>
                 <bdi>{name}</bdi>
               </p>
+              {location || timeZone ? (
+                <p dir="auto">
+                  {location}
+                  {location && timeZone ? ' · ' : null}
+                  {timeZone ? <LocalTime timeZone={timeZone} /> : null}
+                </p>
+              ) : null}
               {/* A static page built last year shows the build's year until it hydrates. */}
               <p suppressHydrationWarning>
                 © {new Date().getFullYear()} {name}

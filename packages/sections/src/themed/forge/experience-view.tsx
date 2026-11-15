@@ -8,23 +8,27 @@ import { Tags } from './parts';
 
 /** As Classic: the first 3 main roles, the rest behind "Show more", side work apart under "Part-time". */
 const MAX = 3;
+/** The track (a wide screen) has a stop for each of the first 12 main roles; forge.css pairs stop n with row n. */
+const STOPS = 12;
 type Entry = { item: ExperienceItemData; index: number; logo: ReactNode };
 
 export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t: SectionStrings }) {
   const [open, setOpen] = useState(false);
   const main = entries.filter((e) => !e.item.side);
   const side = entries.filter((e) => e.item.side);
-  const rail = (group: Entry[]) => (
+  const rail = (group: Entry[], extra = Infinity) => (
     <ol className="forge-rows">
-      {group.map(({ item, index, logo }) => {
+      {group.map(({ item, index, logo }, n) => {
         const first = item.positions[0];
         const last = item.positions[item.positions.length - 1];
         return (
           <li
             key={item.id}
             id={`${id}-${item.id}`}
-            data-pf-item={index}
+            // A row behind "Show more" is marked only once open, as Classic marks only the rows it draws.
+            data-pf-item={n >= extra && !open ? undefined : index}
             data-current={item.current || undefined}
+            data-more={n >= extra ? '' : undefined}
             className="forge-row forge-job"
           >
             {/* The whole span at the company, newest end first; each role has its own dates below. */}
@@ -95,9 +99,37 @@ export function ForgeRail({ id, entries, t }: { id: string; entries: Entry[]; t:
       })}
     </ol>
   );
+  const stops = main.slice(0, STOPS);
   return (
     <>
-      {rail(open ? main : main.slice(0, MAX))}
+      {/*
+       * A wide screen: the roles as stops on a track, a radio group that shows one role's row below (forge.css, no
+       * script). The rows stay in the page, so a narrow screen, a reader and the print show them all as a list.
+       */}
+      {stops.length > 1 ? (
+        <div className="forge-track" role="radiogroup" aria-labelledby={`${id}-title`}>
+          {stops.map(({ item, logo }, n) => {
+            const first = item.positions[0];
+            const last = item.positions[item.positions.length - 1];
+            return (
+              <label key={item.id} className="forge-stop" data-current={item.current || undefined}>
+                <input type="radio" name={`${id}-stop`} defaultChecked={n === 0} className="sr-only" />
+                <span className="forge-knob" aria-hidden />
+                {logo ? <span className="forge-logo">{logo}</span> : null}
+                <span className="forge-stop-name">
+                  <bdi>{item.company}</bdi>
+                </span>
+                <span className="forge-label">
+                  <bdi>{last?.start}</bdi> – <bdi>{first?.end ?? t.present}</bdi>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      ) : null}
+      <div className="forge-rail" data-open={open ? '' : undefined} data-stops={stops.length > 1 ? '' : undefined}>
+        {rail(main, MAX)}
+      </div>
       {main.length > MAX ? <ShowMore className="forge-showmore" open={open} onToggle={() => setOpen(!open)} /> : null}
       {side.length ? (
         <>

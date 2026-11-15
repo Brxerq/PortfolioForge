@@ -2,7 +2,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialsContent } from '../../socials/schema';
 
-/** The links in one row of words, each with its mark and the handle; the palette switch at the end. */
+/** The links as one row of raised chips, each its mark and the service's name; the palette switch at the row's end. */
 export default function ForgeSocials({ content, tokens, ctx }: VariantProps<SocialsContent>) {
   return (
     <div className="forge-scene forge-socials" data-slot="panel">
@@ -20,8 +20,10 @@ export default function ForgeSocials({ content, tokens, ctx }: VariantProps<Soci
               >
                 {socialIcon(item.kind)}
                 <span>
-                  <span className="sr-only">{socialTitle(item.kind)}: </span>
-                  <bdi>{item.handle}</bdi>
+                  {socialTitle(item.kind)}
+                  <span className="sr-only">
+                    : <bdi>{item.handle}</bdi>
+                  </span>
                 </span>
                 {item.kind === 'email' ? null : <span className="sr-only">{ctx.strings.section.newTab}</span>}
               </a>

@@ -72,11 +72,16 @@ const ICONS: Record<AboutContent['items'][number]['icon'], ReactNode> = {
 };
 
 /**
- * No visible heading: the bio as a statement over the first eight columns (its first paragraph large), the person's
- * lines (with their icons) beside it in the last four.
+ * No visible heading: the bio in two tones, the person's lines under it in mono. The status and the email are left out
+ * when the hero and the socials already show them.
  */
 export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>) {
   const { profile, strings } = ctx;
+  // What the page already shows above: the hero's status line and an email link among the socials.
+  const hero = ctx.sections.find((s) => s.kind === 'hero')?.content as { showAvailability?: boolean } | undefined;
+  const statusShown = Boolean(hero?.showAvailability);
+  const emailShown =
+    ctx.sections.some((s) => s.kind === 'socials') && profile.socials.some((item) => item.kind === 'email');
   const fact = (key: string, icon: ReactNode, text: ReactNode, index?: number) => (
     <li key={key} data-pf-item={index}>
       <span aria-hidden>{icon}</span>
@@ -123,10 +128,10 @@ export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>)
           )
         )}
         {content.showLocation && profile.location ? fact('location', <MapPinIcon />, profile.location) : null}
-        {content.showEmail && profile.email
+        {content.showEmail && profile.email && !emailShown
           ? fact('email', <MailIcon />, <a href={`mailto:${profile.email}`}>{profile.email}</a>)
           : null}
-        {content.showAvailability && profile.availability
+        {content.showAvailability && profile.availability && !statusShown
           ? fact('availability', <RadioIcon />, profile.availability)
           : null}
       </ul>
