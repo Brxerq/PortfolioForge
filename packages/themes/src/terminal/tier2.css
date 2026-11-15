@@ -290,3 +290,12 @@ html[data-theme='terminal'] .term2-gallery:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
+
+/* The nav keeps 0.3rem of room on every side of a link, so a focused link scrolled in from the hidden row shows whole
+   with its ring (2px, 2px away). The negative margin keeps the prompt line's height. `nav.` outweighs terminal.css. */
+html[data-theme='terminal'] nav.term-nav {
+  height: 2.1rem;
+  margin-block: -0.1rem;
+  padding: 0.3rem;
+  scroll-padding-inline: 0.3rem;
+}
