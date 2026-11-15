@@ -17,8 +17,14 @@ export function tones(tokens: Look) {
   return (n: number) => (n % count) + 1;
 }
 
-export function Board({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="panel" className={className ? `st-board ${className}` : 'st-board'} {...props} />;
+export function Board({ className, children, ...props }: ComponentProps<'div'>) {
+  return (
+    <div data-slot="panel" className={className ? `st-board ${className}` : 'st-board'} {...props}>
+      {children}
+      {/* Crop marks on the board's corners: Classic's grid nodes, so look.style.nodes draws them. */}
+      <span className="rail-nodes" aria-hidden />
+    </div>
+  );
 }
 
 /** The section's heading: the person's own, else the kind's name in the site's language. */

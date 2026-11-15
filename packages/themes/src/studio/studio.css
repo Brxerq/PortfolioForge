@@ -244,6 +244,19 @@ html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'] {
   box-shadow: none;
   backdrop-filter: none;
 }
+/* Lines (look.style.card): a thin rule over each board, as on a printed sheet; the tiles go thin too (below). */
+html[data-theme='studio'][data-card='lines'] [data-classic][data-studio] [data-slot='panel'].st-board {
+  padding-block-start: var(--st-gap);
+  border-block-start: var(--border-width) solid var(--st-ink);
+}
+/* The grid nodes (look.style.nodes) as crop marks just outside the board's corners. */
+html[data-theme='studio'] .st-board {
+  position: relative;
+}
+html[data-theme='studio'] [data-classic] .st-board > .rail-nodes {
+  inset: calc(-4px - 0.25rem);
+  z-index: 0;
+}
 html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::before,
 html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::after {
   content: none;
@@ -529,23 +542,25 @@ html[data-theme='studio'][data-background='wash'] [data-classic] {
   );
 }
 
-/* ---- The avatar tile's outline (look.style.avatarRing); Classic's ring on the picture is reset below ---- */
-html[data-theme='studio'][data-avatar-ring='solid'] .st-avatar-tile {
+/* ---- The avatar ring (look.style.avatarRing): a thick line on the picture itself ---- */
+html[data-theme='studio'][data-avatar-ring='solid'] [data-studio] .st-avatar.pf-avatar {
   border-style: solid;
-  border-color: var(--st-ink);
 }
-html[data-theme='studio'][data-avatar-ring='dashed'] .st-avatar-tile,
-html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-tile {
+html[data-theme='studio'][data-avatar-ring='dashed'] [data-studio] .st-avatar.pf-avatar {
   border-style: dashed;
 }
-html[data-theme='studio'][data-avatar-ring='glow'] .st-avatar-tile {
+/* Spin: a dashed line in a tile colour, and a turning sticker on the tile's corner. */
+html[data-theme='studio'][data-avatar-ring='spin'] [data-studio] .st-avatar.pf-avatar {
+  border-style: dashed;
+  border-color: var(--studio-tile-2);
+}
+html[data-theme='studio'][data-avatar-ring='glow'] [data-studio] .st-avatar.pf-avatar {
   box-shadow:
     0 0 0 0.375rem color-mix(in oklab, var(--colors-accent-400) 45%, transparent),
     0 0 2.5rem color-mix(in oklab, var(--colors-accent-400) 55%, transparent);
 }
-html[data-theme='studio'][data-avatar-ring='none'] .st-avatar-tile {
-  border-color: transparent;
-  box-shadow: none;
+html[data-theme='studio'][data-avatar-ring='none'] [data-studio] .st-avatar.pf-avatar {
+  border-width: 0;
 }
 /* "spin": a dashed ring sticker on the tile's corner, turning while motion is on. */
 html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-tile::after {
@@ -562,9 +577,6 @@ html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-tile::after {
 
 /* ---- Motion: tiles pop in one after another; the marquee scrolls; cards lean; stickers wobble ---- */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-theme='studio'][data-entrance='blur'] [data-classic] [data-seen] {
-    animation-name: classic-reveal;
-  }
   html[data-theme='studio'] [data-slot='panel'] > [data-seen]:nth-child(2) {
     animation-delay: 60ms;
   }
@@ -721,7 +733,9 @@ html[data-theme='studio'] .st-name {
   overflow-wrap: anywhere;
 }
 html[data-theme='studio'] .st-avatar-tile {
-  padding: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--st-pad) * 0.75);
 }
 /* The other hero arrangements: one poster tile (centred, split), or a masthead over the full board. */
 html[data-theme='studio'] .st-poster {
@@ -751,10 +765,8 @@ html[data-theme='studio'] .st-avatar-badge {
   border-radius: var(--st-r);
   overflow: hidden;
 }
-html[data-theme='studio'] [data-studio] .st-avatar-badge .st-avatar.pf-avatar {
-  min-height: 0;
+html[data-theme='studio'] .st-avatar-badge.st-avatar-tile {
   padding: 0.5rem;
-  aspect-ratio: 1;
 }
 html[data-theme='studio'] .st-strip {
   display: flex;
@@ -782,18 +794,21 @@ html[data-theme='studio'] .st-masthead .st-name {
   font-size: clamp(3.5rem, 15vw, 16rem);
 }
 /*
- * The picture is cropped inside its tile by look.style.avatar; the ring is the tile's outline. Classic's own
- * shape, ring shadow, hexagon drop shadow and dashed ::after on .pf-avatar are reset here: this selector outranks
- * Classic's ring rules (html:not([...])[...] :is(.pf-avatar, ...)).
+ * The picture is cropped by look.style.avatar and ringed by look.style.avatarRing on .pf-avatar itself, so the
+ * picks act on the hooked element. Classic's ring shadow and dashed ::after are replaced here: this selector
+ * outranks Classic's ring rules (html:not([...])[...] :is(.pf-avatar, ...)).
  */
 html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  min-height: 14rem;
-  padding: calc(var(--st-pad) * 0.75);
-  border-radius: 0;
+  position: relative;
+  display: block;
+  width: min(100%, 24rem);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: var(--st-line) solid var(--st-ink);
+  border-radius: 50%;
   box-shadow: none;
   filter: none;
 }
@@ -801,25 +816,30 @@ html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar::after {
   content: none;
 }
 html[data-theme='studio'] .st-avatar > * {
-  width: min(100%, 24rem);
-  height: auto;
-  aspect-ratio: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  overflow: hidden;
-  border-radius: 50%;
 }
-html[data-theme='studio'][data-avatar='rounded'] .st-avatar > * {
+html[data-theme='studio'][data-avatar='rounded'] [data-studio] .st-avatar.pf-avatar {
   border-radius: 28%;
 }
-html[data-theme='studio'][data-avatar='square'] .st-avatar > * {
+html[data-theme='studio'][data-avatar='square'] [data-studio] .st-avatar.pf-avatar {
   border-radius: calc(var(--st-r) / 3);
 }
-html[data-theme='studio'][data-avatar='blob'] .st-avatar > * {
+html[data-theme='studio'][data-avatar='blob'] [data-studio] .st-avatar.pf-avatar {
   border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
 }
-/* Classic clips the hexagon with clip-path on the same child. */
-html[data-theme='studio'][data-avatar='hexagon'] .st-avatar > * {
+/* Classic clips the hexagon on the picture inside; its ring is a drop shadow, which follows the clipped shape. */
+html[data-theme='studio'][data-avatar='hexagon'] [data-studio] .st-avatar.pf-avatar {
+  overflow: visible;
+  border-width: 0;
   border-radius: 0;
+  box-shadow: none;
+}
+html[data-theme='studio'][data-avatar='hexagon']:not([data-avatar-ring='none']) [data-studio] .st-avatar.pf-avatar {
+  filter: drop-shadow(0.25rem 0 0 var(--st-ink)) drop-shadow(-0.25rem 0 0 var(--st-ink))
+    drop-shadow(0 0.25rem 0 var(--st-ink)) drop-shadow(0 -0.25rem 0 var(--st-ink));
 }
 html[data-theme='studio'] .st-status-tile {
   display: grid;

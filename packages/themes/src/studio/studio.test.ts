@@ -44,19 +44,21 @@ describe('Studio draws every look.style option', () => {
     return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
   };
 
-  it('crops the picture inside its tile for every look.style.avatar option, not with Classic’s rule', () => {
-    expect(rule("html[data-theme='studio'] .st-avatar > *")).toContain('border-radius: 50%');
+  // The crop and the ring sit on .pf-avatar itself, the element the builder outlines and the e2e style-parts spec reads.
+  const avatar = '[data-studio] .st-avatar.pf-avatar';
+  it('crops the picture on .pf-avatar for every look.style.avatar option', () => {
+    expect(rule(`html[data-theme='studio'] ${avatar}`)).toContain('border-radius: 50%');
     for (const o of STYLE_OPTIONS.avatar.slice(1))
-      expect(rule(`html[data-theme='studio'][data-avatar='${o}'] .st-avatar > *`), o).toContain('border-radius:');
+      expect(rule(`html[data-theme='studio'][data-avatar='${o}'] ${avatar}`), o).toContain('border-radius:');
   });
 
-  it('resets Classic’s ring on the picture, so each avatarRing option is the tile’s outline only', () => {
+  it('draws each avatarRing option on .pf-avatar, over Classic’s ring', () => {
     // [data-studio] .st-avatar.pf-avatar outranks Classic's html:not([..])[..] :is(.pf-avatar, ..).
-    const reset = rule("html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar");
-    for (const d of ['border-radius: 0', 'box-shadow: none', 'filter: none']) expect(reset).toContain(d);
-    expect(rule("html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar::after")).toContain('content: none');
+    const base = rule(`html[data-theme='studio'] ${avatar}`);
+    for (const d of ['border: var(--st-line) solid', 'box-shadow: none', 'filter: none']) expect(base).toContain(d);
+    expect(rule(`html[data-theme='studio'] ${avatar}::after`)).toContain('content: none');
     for (const o of STYLE_OPTIONS.avatarRing)
-      expect(css, o).toMatch(new RegExp(String.raw`\[data-avatar-ring='${o}'\] \.st-avatar-tile[ ,:]`));
+      expect(rule(`html[data-theme='studio'][data-avatar-ring='${o}'] ${avatar}`), o).not.toBe('');
   });
 });
 
