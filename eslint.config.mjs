@@ -13,6 +13,8 @@ export default tseslint.config(
       'test-results/**',
       // The builder's default export folder, not packages/export.
       'export/**',
+      // Agent worktrees and notes.
+      '.claude/**',
       '**/next-env.d.ts'
     ]
   },
