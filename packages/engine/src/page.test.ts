@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
-import { partColorCss, themes, type Palette } from '@portfolioforge/themes';
+import { partColorCss, SHELL_EN, themes, type Palette } from '@portfolioforge/themes';
 import { buildTokenCss, htmlAttributes, layoutsFor, Page, renderIssues, resolveLayout, visitorConfig } from './index';
 
 const paths = (c: PortfolioConfig) => renderIssues(c, registry).map((i) => i.path);
@@ -351,4 +351,20 @@ describe('page.css', () => {
     // Two attribute selectors and the root beat a theme's own `[data-classic] [data-wait] { opacity: 0 }`.
     expect(css).toMatch(/html\[data-motion='none'\] \[data-wait\] \{\s*opacity: 1;\s*\}/);
   });
+});
+
+describe('a page in another language', () => {
+  // The shell's own words come from site.language in every theme, not fixed English.
+  for (const [id, theme] of Object.entries(themes))
+    it(`${id}: an Arabic page has no English shell words`, () => {
+      const c = structuredClone(demoConfig);
+      c.site.language = 'ar';
+      c.look = { ...c.look, ...theme!.defaults.look, theme: theme!.id };
+      c.look.palette = theme!.palettes[0].id;
+      c.look.fonts = theme!.fonts[0].id;
+      for (const s of c.sections) s.enabled = true;
+      const html = renderToStaticMarkup(createElement(Page, { config: c, registry }));
+      for (const word of [SHELL_EN.showMore, SHELL_EN.skipToContent, SHELL_EN.search, 'Contents', 'Back to top'])
+        expect(html, word).not.toContain(word);
+    });
 });
