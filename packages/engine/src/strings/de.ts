@@ -212,6 +212,76 @@ export const de: Strings = {
         touch: 'Tippe ◀ ▶ zum Zielen, tippe Schlagen oder Hoch',
         venue: '{opponent} wirft / {overs} Overs',
         rules: '{wickets} Wickets'
+      },
+      runner: {
+        label: 'Glyphenläufer',
+        tab: 'Läufer',
+        help: 'Spring mit der Leertaste oder Hoch und duck dich mit Runter; Runter im Sprung lässt dich früher landen. Auf dem Handy tippst du zum Springen aufs Feld oder nutzt die Knöpfe. Spring über die Pfosten # und |, duck dich unter den Balken = durch und lauf so weit du kannst. Sammle unterwegs die Buchstaben, um den Befehl am Prompt zu tippen: Jeder getippte Befehl bringt 20.',
+        keys: ['Springen', 'Ducken'],
+        touch: 'Tippe zum Springen, halte Ducken zum Ducken',
+        venue: '$ run / Solo',
+        rules: 'Ein Leben',
+        duck: 'Ducken',
+        over: '{n} m gelaufen',
+        typed: '{command} getippt.'
+      },
+      stack: {
+        label: 'Befehlspacker',
+        tab: 'Packer',
+        help: 'Shell-Wörter gleiten von rechts die Zeilen entlang. Beweg ein Wort mit Hoch und Runter und schieb es mit Links oder der Leertaste an seinen Platz. Auf dem Handy nutzt du die Knöpfe. Ergeben die Wörter einer Zeile einen ganzen Befehl, etwa git und dann push, läuft die Zeile und verschwindet. Eine Zeile, die keinen Befehl mehr ergeben kann, bleibt. Die Runde endet, wenn ein neues Wort in keiner Zeile Platz hat.',
+        keys: ['Bewegen', 'Schieben'],
+        touch: 'Tippe ▲ ▼ zum Bewegen oder Schieben',
+        venue: '$ pack / Solo',
+        rules: 'Ein ganzer Befehl leert seine Zeile',
+        up: 'Nach oben',
+        down: 'Nach unten',
+        push: 'Schieben',
+        cleared: '{command} lief. {n} insgesamt.',
+        over: '{n} Befehle ausgeführt'
+      },
+      fold: {
+        label: 'Papierfalten',
+        tab: 'Falten',
+        help: 'Falte das linierte Blatt, bis sich seine zwei Tintenpunkte treffen, mit so wenigen Faltungen wie möglich. Wähle eine Kante mit den Pfeiltasten und falte sie mit Enter oder der Leertaste, oder tippe nahe an eine Kante. Drei Blätter sind eine Runde.',
+        keys: ['Kante wählen', 'Falten'],
+        touch: 'Tippe nahe an eine Kante, um sie zu falten',
+        venue: 'Liniertes Blatt / Solo',
+        rules: '{sheets} Blätter',
+        edges: { left: 'Linke Kante', right: 'Rechte Kante', top: 'Obere Kante', bottom: 'Untere Kante' },
+        picked: '{edge} gewählt.',
+        folded: '{edge} gefaltet. {n} Faltungen.',
+        sheet: 'Blatt {n} von {total}, Bestwert {par} Faltungen.',
+        met: 'Die Punkte treffen sich.',
+        over: 'Alle Blätter in {n} Faltungen'
+      },
+      blocks: {
+        label: 'Plakatblöcke',
+        tab: 'Blöcke',
+        help: 'Bau das Plakat rechts wie das links nach, bevor die Zeit abläuft. Beweg die Platte mit A und D oder den Pfeiltasten und lass sie mit der Leertaste fallen. Eine Platte, die nicht passt, kostet Zeit. Auf dem Handy nutzt du die Knöpfe.',
+        keys: ['Bewegen', 'Fallen lassen'],
+        touch: 'Tippe ◀ ▶ zum Bewegen, dann Fallen lassen',
+        venue: 'Plakat / Solo',
+        rules: 'Nachbauen in {time}',
+        left: 'Nach links',
+        right: 'Nach rechts',
+        drop: 'Fallen lassen',
+        wrong: 'Passt hier nicht: {n} Sekunden weniger.',
+        done: 'Plakat fertig, {n} s übrig',
+        timeUp: 'Zeit um: {n} von {total} Platten'
+      },
+      anvil: {
+        label: 'Namensschmiede',
+        tab: 'Schmiede',
+        help: 'Funken laufen den Balken entlang. Schlag mit der Leertaste oder einem Tippen zu, wenn ein Funke die Marke kreuzt, um den leuchtenden Buchstaben des Namens zu schmieden. Ein Funke, der durchkommt, kostet eines von 3 Leben.',
+        keys: ['Schlagen'],
+        touch: 'Tippe, wenn ein Funke die Marke kreuzt',
+        venue: 'Der Amboss / Solo',
+        rules: '{lives} Leben',
+        strike: 'Schlagen',
+        forged: '{letter} geschmiedet.',
+        missed: 'Verfehlt. Noch {n} Leben.',
+        done: 'Name geschmiedet, Punkte {n}',
+        lost: '{n} von {total} Buchstaben geschmiedet'
       }
     }
   }

@@ -212,6 +212,76 @@ export const GAME_EN = {
       touch: 'Tap ◀ ▶ to aim, tap Swing or Loft',
       venue: '{opponent} bowls / {overs} overs',
       rules: '{wickets} wickets'
+    },
+    runner: {
+      label: 'Glyph runner',
+      tab: 'Runner',
+      help: 'Jump with Space or Up and duck with Down; Down in a jump lands you sooner. On a phone, tap the field to jump or use the buttons. Jump the # and | posts, duck under the = bars, and run as far as you can. Pick up the letters on the way to type the command at the prompt: each command typed scores 20.',
+      keys: ['Jump', 'Duck'],
+      touch: 'Tap to jump, hold Duck to duck',
+      venue: '$ run / Solo',
+      rules: 'One life',
+      duck: 'Duck',
+      over: 'Ran {n} m',
+      typed: '{command} typed.'
+    },
+    stack: {
+      label: 'Command packer',
+      tab: 'Packer',
+      help: 'Shell words slide in from the right along the lines. Move a word with Up and Down and push it home with Left or Space. On a phone, use the buttons. When the words on a line make a whole command, such as git then push, the line runs and clears. A line that cannot make one any more stays. The round ends when a new word has room on no line.',
+      keys: ['Move', 'Push'],
+      touch: 'Tap ▲ ▼ to move, or Push',
+      venue: '$ pack / Solo',
+      rules: 'A whole command clears its line',
+      up: 'Move up',
+      down: 'Move down',
+      push: 'Push',
+      cleared: '{command} ran. {n} in all.',
+      over: '{n} commands run'
+    },
+    fold: {
+      label: 'Paper fold',
+      tab: 'Fold',
+      help: 'Fold the ruled sheet until its two ink marks meet, in as few folds as you can. Pick an edge with the arrow keys and fold it with Enter or Space, or tap near an edge. Three sheets make a round.',
+      keys: ['Pick an edge', 'Fold'],
+      touch: 'Tap near an edge to fold it',
+      venue: 'Ruled sheet / Solo',
+      rules: '{sheets} sheets',
+      edges: { left: 'Left edge', right: 'Right edge', top: 'Top edge', bottom: 'Bottom edge' },
+      picked: '{edge} picked.',
+      folded: '{edge} folded. {n} folds.',
+      sheet: 'Sheet {n} of {total}, best {par} folds.',
+      met: 'The marks meet.',
+      over: 'All sheets in {n} folds'
+    },
+    blocks: {
+      label: 'Poster blocks',
+      tab: 'Blocks',
+      help: 'Build the poster on the right to match the one on the left before the clock runs out. Move the slab with A and D or the arrow keys and drop it with Space. A slab that does not fit costs time. On a phone, use the buttons.',
+      keys: ['Move', 'Drop'],
+      touch: 'Tap ◀ ▶ to move, Drop to drop',
+      venue: 'Poster / Solo',
+      rules: 'Match in {time}',
+      left: 'Move left',
+      right: 'Move right',
+      drop: 'Drop',
+      wrong: 'Does not fit here: {n} seconds off.',
+      done: 'Poster done with {n} s left',
+      timeUp: 'Time up: {n} of {total} slabs'
+    },
+    anvil: {
+      label: 'Name forge',
+      tab: 'Forge',
+      help: 'Sparks run along the bar. Strike with Space or a tap as a spark crosses the mark, to forge the lit letter of the name. A spark that gets past costs one of 3 lives.',
+      keys: ['Strike'],
+      touch: 'Tap as a spark crosses the mark',
+      venue: 'The anvil / Solo',
+      rules: '{lives} lives',
+      strike: 'Strike',
+      forged: '{letter} forged.',
+      missed: 'Missed. {n} lives left.',
+      done: 'Name forged, score {n}',
+      lost: '{n} of {total} letters forged'
     }
   }
 };

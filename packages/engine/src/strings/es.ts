@@ -212,6 +212,76 @@ export const es: Strings = {
         touch: 'Toca ◀ ▶ para apuntar, toca Batear o Elevar',
         venue: 'Lanza {opponent} / {overs} overs',
         rules: '{wickets} wickets'
+      },
+      runner: {
+        label: 'Corredor de glifos',
+        tab: 'Corredor',
+        help: 'Salta con Espacio o Arriba y agáchate con Abajo; Abajo en un salto te hace caer antes. En el móvil, toca el campo para saltar o usa los botones. Salta los postes # y |, agáchate bajo las barras = y corre lo más lejos que puedas. Recoge las letras por el camino para escribir el comando del prompt: cada comando escrito suma 20.',
+        keys: ['Saltar', 'Agacharse'],
+        touch: 'Toca para saltar, mantén Agacharse para agacharte',
+        venue: '$ run / Solo',
+        rules: 'Una vida',
+        duck: 'Agacharse',
+        over: 'Recorriste {n} m',
+        typed: 'Escrito: {command}.'
+      },
+      stack: {
+        label: 'Empaquetador de comandos',
+        tab: 'Empaquetador',
+        help: 'Las palabras de la terminal entran por la derecha a lo largo de las líneas. Mueve una palabra con Arriba y Abajo y empújala a su sitio con Izquierda o Espacio. En el móvil, usa los botones. Cuando las palabras de una línea forman un comando completo, como git y luego push, la línea se ejecuta y se borra. Una línea que ya no puede formar uno se queda. La ronda acaba cuando una palabra nueva no cabe en ninguna línea.',
+        keys: ['Mover', 'Empujar'],
+        touch: 'Toca ▲ ▼ para mover, o Empujar',
+        venue: '$ pack / Solo',
+        rules: 'Un comando completo borra su línea',
+        up: 'Mover arriba',
+        down: 'Mover abajo',
+        push: 'Empujar',
+        cleared: 'Se ejecutó {command}. {n} en total.',
+        over: '{n} comandos ejecutados'
+      },
+      fold: {
+        label: 'Pliegue de papel',
+        tab: 'Pliegue',
+        help: 'Dobla la hoja rayada hasta que sus dos marcas de tinta se toquen, en el menor número de pliegues. Elige un borde con las flechas y dóblalo con Intro o Espacio, o toca cerca de un borde. Tres hojas forman una ronda.',
+        keys: ['Elegir un borde', 'Doblar'],
+        touch: 'Toca cerca de un borde para doblarlo',
+        venue: 'Hoja rayada / Solo',
+        rules: '{sheets} hojas',
+        edges: { left: 'Borde izquierdo', right: 'Borde derecho', top: 'Borde superior', bottom: 'Borde inferior' },
+        picked: '{edge} elegido.',
+        folded: '{edge} doblado. {n} pliegues.',
+        sheet: 'Hoja {n} de {total}, mejor {par} pliegues.',
+        met: 'Las marcas se tocan.',
+        over: 'Todas las hojas en {n} pliegues'
+      },
+      blocks: {
+        label: 'Bloques de cartel',
+        tab: 'Bloques',
+        help: 'Construye el cartel de la derecha igual que el de la izquierda antes de que se acabe el tiempo. Mueve la losa con A y D o las flechas y suéltala con Espacio. Una losa que no encaja cuesta tiempo. En el móvil, usa los botones.',
+        keys: ['Mover', 'Soltar'],
+        touch: 'Toca ◀ ▶ para mover, Soltar para soltar',
+        venue: 'Cartel / Solo',
+        rules: 'Iguálalo en {time}',
+        left: 'Mover a la izquierda',
+        right: 'Mover a la derecha',
+        drop: 'Soltar',
+        wrong: 'No encaja aquí: {n} segundos menos.',
+        done: 'Cartel hecho con {n} s de sobra',
+        timeUp: 'Se acabó el tiempo: {n} de {total} losas'
+      },
+      anvil: {
+        label: 'Forja de nombre',
+        tab: 'Forja',
+        help: 'Las chispas recorren la barra. Golpea con Espacio o un toque cuando una chispa cruce la marca, para forjar la letra encendida del nombre. Una chispa que pasa cuesta una de 3 vidas.',
+        keys: ['Golpear'],
+        touch: 'Toca cuando una chispa cruce la marca',
+        venue: 'El yunque / Solo',
+        rules: '{lives} vidas',
+        strike: 'Golpear',
+        forged: '{letter} forjada.',
+        missed: 'Fallo. Quedan {n} vidas.',
+        done: 'Nombre forjado, puntuación {n}',
+        lost: '{n} de {total} letras forjadas'
       }
     }
   }

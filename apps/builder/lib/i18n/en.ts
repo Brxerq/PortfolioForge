@@ -245,6 +245,11 @@ export const en = {
     content: 'Content',
     cover: 'Cover',
     cricket: 'Cricket',
+    anvil: 'Name forge',
+    blocks: 'Poster blocks',
+    fold: 'Paper fold',
+    runner: 'Glyph runner',
+    stack: 'Command packer',
     data: 'Data',
     date: 'Date',
     decor: 'Decor',
@@ -473,7 +478,8 @@ export const en = {
     noGame: 'None',
     tabs: 'Games as tabs',
     tabsHint: 'Pick 2 or more to show tabs. The Game above opens first.',
-    tabsMax: 'At most {max} games. Untick one to pick another.'
+    tabsMax: 'At most {max} games. Untick one to pick another.',
+    gamesOf: '{theme} games'
   },
   /** The welcome wizard's first step (wizard-name.tsx). */
   wizardName: {

@@ -239,6 +239,11 @@ export const zhHans: Messages = {
     content: '内容',
     cover: '封面',
     cricket: '板球',
+    anvil: '名字锻造',
+    blocks: '海报积木',
+    fold: '折纸',
+    runner: '字符跑酷',
+    stack: '命令装箱',
     data: '数据',
     date: '日期',
     decor: '装饰',
@@ -458,7 +463,8 @@ export const zhHans: Messages = {
     noGame: '无',
     tabs: '以标签页显示游戏',
     tabsHint: '选择 2 个或更多即显示标签页。上方选择的游戏最先打开。',
-    tabsMax: '最多 {max} 个游戏。取消勾选一个才能选择其他游戏。'
+    tabsMax: '最多 {max} 个游戏。取消勾选一个才能选择其他游戏。',
+    gamesOf: '{theme} 游戏'
   },
   wizardName: {
     name: '姓名',

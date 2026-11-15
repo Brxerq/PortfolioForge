@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -11,7 +11,17 @@ const DecorColor = z.union([z.enum(['border', 'accent']), HexColor]);
  * Hero games (hero content `game`). Added in schema version 4. A new id is a schema change: raise
  * SCHEMA_VERSION and add a line to `migrate`. Each id needs a module in packages/sections/src/hero/games/.
  */
-export const GAME_IDS = ['pairs', 'football', 'volleyball', 'cricket'] as const;
+export const GAME_IDS = [
+  'pairs',
+  'football',
+  'volleyball',
+  'cricket',
+  'runner',
+  'stack',
+  'fold',
+  'blocks',
+  'anvil'
+] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
 export const THEME_IDS = ['classic', 'terminal', 'forge', 'paper', 'studio'] as const;

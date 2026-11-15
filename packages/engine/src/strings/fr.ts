@@ -212,6 +212,76 @@ export const fr: Strings = {
         touch: 'Touchez ◀ ▶ pour viser, touchez Frapper ou Lever',
         venue: '{opponent} lance / {overs} overs',
         rules: '{wickets} wickets'
+      },
+      runner: {
+        label: 'Coureur de glyphes',
+        tab: 'Coureur',
+        help: 'Sautez avec Espace ou Haut et baissez-vous avec Bas ; Bas pendant un saut vous fait atterrir plus tôt. Sur un téléphone, touchez le terrain pour sauter ou utilisez les boutons. Sautez les poteaux # et |, passez sous les barres = et courez le plus loin possible. Ramassez les lettres en chemin pour taper la commande à l’invite : chaque commande tapée rapporte 20.',
+        keys: ['Sauter', 'Se baisser'],
+        touch: 'Touchez pour sauter, maintenez Se baisser pour vous baisser',
+        venue: '$ run / Solo',
+        rules: 'Une vie',
+        duck: 'Se baisser',
+        over: '{n} m parcourus',
+        typed: 'Tapé : {command}.'
+      },
+      stack: {
+        label: 'Rangeur de commandes',
+        tab: 'Rangeur',
+        help: 'Les mots du terminal arrivent par la droite le long des lignes. Déplacez un mot avec Haut et Bas et poussez-le en place avec Gauche ou Espace. Sur un téléphone, utilisez les boutons. Quand les mots d’une ligne forment une commande entière, comme git puis push, la ligne s’exécute et disparaît. Une ligne qui ne peut plus en former une reste. La manche se termine quand un nouveau mot n’a de place sur aucune ligne.',
+        keys: ['Bouger', 'Pousser'],
+        touch: 'Touchez ▲ ▼ pour bouger, ou Pousser',
+        venue: '$ pack / Solo',
+        rules: 'Une commande entière efface sa ligne',
+        up: 'Monter',
+        down: 'Descendre',
+        push: 'Pousser',
+        cleared: '{command} exécutée. {n} en tout.',
+        over: '{n} commandes exécutées'
+      },
+      fold: {
+        label: 'Pliage de papier',
+        tab: 'Pliage',
+        help: 'Pliez la feuille lignée jusqu’à ce que ses deux marques d’encre se rejoignent, en un minimum de plis. Choisissez un bord avec les flèches et pliez-le avec Entrée ou Espace, ou touchez près d’un bord. Trois feuilles font une manche.',
+        keys: ['Choisir un bord', 'Plier'],
+        touch: 'Touchez près d’un bord pour le plier',
+        venue: 'Feuille lignée / Solo',
+        rules: '{sheets} feuilles',
+        edges: { left: 'Bord gauche', right: 'Bord droit', top: 'Bord haut', bottom: 'Bord bas' },
+        picked: '{edge} choisi.',
+        folded: '{edge} plié. {n} plis.',
+        sheet: 'Feuille {n} sur {total}, record {par} plis.',
+        met: 'Les marques se rejoignent.',
+        over: 'Toutes les feuilles en {n} plis'
+      },
+      blocks: {
+        label: 'Blocs d’affiche',
+        tab: 'Blocs',
+        help: 'Construisez l’affiche de droite comme celle de gauche avant la fin du temps. Déplacez la dalle avec A et D ou les flèches et lâchez-la avec Espace. Une dalle qui ne va pas coûte du temps. Sur un téléphone, utilisez les boutons.',
+        keys: ['Bouger', 'Lâcher'],
+        touch: 'Touchez ◀ ▶ pour bouger, Lâcher pour lâcher',
+        venue: 'Affiche / Solo',
+        rules: 'Reproduire en {time}',
+        left: 'Aller à gauche',
+        right: 'Aller à droite',
+        drop: 'Lâcher',
+        wrong: 'Ne va pas ici : {n} secondes en moins.',
+        done: 'Affiche finie, {n} s restantes',
+        timeUp: 'Temps écoulé : {n} dalles sur {total}'
+      },
+      anvil: {
+        label: 'Forge du nom',
+        tab: 'Forge',
+        help: 'Des étincelles parcourent la barre. Frappez avec Espace ou un appui quand une étincelle croise la marque, pour forger la lettre allumée du nom. Une étincelle qui passe coûte une de vos 3 vies.',
+        keys: ['Frapper'],
+        touch: 'Touchez quand une étincelle croise la marque',
+        venue: 'L’enclume / Solo',
+        rules: '{lives} vies',
+        strike: 'Frapper',
+        forged: '{letter} forgée.',
+        missed: 'Raté. Encore {n} vies.',
+        done: 'Nom forgé, score {n}',
+        lost: '{n} lettres forgées sur {total}'
       }
     }
   }

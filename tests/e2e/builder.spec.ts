@@ -723,7 +723,12 @@ const GAME_PLAY = [
   { id: 'pairs', label: 'Pixel pairs', keys: [] },
   { id: 'football', label: 'Pixel football', keys: ['ArrowRight', ' ', 'ArrowUp'] },
   { id: 'volleyball', label: 'Beach volleyball', keys: ['ArrowLeft', 'ArrowUp', ' '] },
-  { id: 'cricket', label: 'Pixel cricket', keys: ['KeyA', ' ', 'ArrowRight'] }
+  { id: 'cricket', label: 'Pixel cricket', keys: ['KeyA', ' ', 'ArrowRight'] },
+  { id: 'runner', label: 'Glyph runner', keys: ['ArrowUp', ' ', 'ArrowDown'] },
+  { id: 'stack', label: 'Command packer', keys: ['ArrowUp', 'ArrowDown', 'ArrowLeft'] },
+  { id: 'fold', label: 'Paper fold', keys: ['ArrowRight', 'Enter'] },
+  { id: 'blocks', label: 'Poster blocks', keys: ['KeyA', ' ', 'ArrowRight'] },
+  { id: 'anvil', label: 'Name forge', keys: [' ', 'Enter'] }
 ] as const;
 for (const g of GAME_PLAY) {
   test(`hero game ${g.id}: picked, loaded on Play, played by keyboard, paused`, async ({ page, isMobile }) => {

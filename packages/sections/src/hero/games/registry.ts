@@ -1,10 +1,13 @@
 import type { ComponentType } from 'react';
-import type { GameId } from '@portfolioforge/schema';
+import type { GameId, ThemeId } from '@portfolioforge/schema';
 import type { GameStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import { MATCH as CRICKET } from './cricket/config';
 import { MATCH as FOOTBALL, OPPONENT_NAME } from './football/config';
 import { MATCH as VOLLEYBALL } from './volleyball/config';
+import { ANVIL } from './anvil/rules';
+import { BLOCKS } from './blocks/rules';
+import { SHEETS } from './fold/rules';
 
 /** What the frame gives a game. The frame owns the score, the pause and the high score. */
 export type GameProps = {
@@ -31,6 +34,8 @@ export type GameProps = {
 export type BoardText = { score?: string; middle: string; otherScore?: string; other?: string };
 
 export type GameEntry = {
+  /** The theme whose world the game belongs to. The builder lists the page's own theme's games first. */
+  theme: ThemeId;
   /**
    * The keys as key caps in the bar under the field, on a mouse or trackpad: one list per name in the game's
    * `keys` text (site strings `game.games.<id>`).
@@ -49,6 +54,11 @@ export type GameEntry = {
   marks?: Record<string, string | number>;
   /** Plays on a field half as tall as it is wide (2:1) instead of the wide strip, like a pitch popped out. */
   tall?: boolean;
+  /**
+   * The field's shape on a narrow game (a phone), as a CSS aspect ratio such as '4 / 3', instead of the wide strip.
+   * The game then draws to the canvas's own size (canvas.ts `View`) and keeps its play below the scoreboard.
+   */
+  phone?: string;
   load: () => Promise<{ default: ComponentType<GameProps> }>;
 };
 
@@ -62,12 +72,14 @@ export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(
  */
 export const GAMES: Record<GameId, GameEntry> = {
   pairs: {
+    theme: 'classic',
     keys: [['Tab'], ['Enter', 'Space']],
     realtime: false,
     score: 'Moves',
     load: () => import('./pairs')
   },
   football: {
+    theme: 'classic',
     keys: [['A', 'D'], ['W'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
@@ -77,6 +89,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./football/game')
   },
   volleyball: {
+    theme: 'classic',
     keys: [['A', 'D'], ['W'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
@@ -91,6 +104,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     load: () => import('./volleyball/game')
   },
   cricket: {
+    theme: 'classic',
     keys: [['A', 'W', 'D'], ['Space'], ['S']],
     realtime: true,
     score: 'Score',
@@ -102,6 +116,54 @@ export const GAMES: Record<GameId, GameEntry> = {
     marks: { opponent: OPPONENT_NAME, overs: CRICKET.overs, wickets: CRICKET.wickets },
     tall: true,
     load: () => import('./cricket/game')
+  },
+  runner: {
+    phone: '4 / 3',
+    theme: 'terminal',
+    keys: [['Space', '↑'], ['↓']],
+    realtime: true,
+    score: 'Score',
+    load: () => import('./runner/game')
+  },
+  stack: {
+    phone: '4 / 3',
+    theme: 'terminal',
+    keys: [
+      ['↑', '↓'],
+      ['←', 'Space']
+    ],
+    realtime: true,
+    score: 'Score',
+    load: () => import('./stack/game')
+  },
+  fold: {
+    phone: '4 / 3',
+    theme: 'paper',
+    keys: [['←', '↑', '→', '↓'], ['Enter']],
+    realtime: false,
+    score: 'Moves',
+    marks: { sheets: SHEETS.length },
+    load: () => import('./fold/game')
+  },
+  blocks: {
+    // On a phone the two posters stack, target over your own.
+    phone: '4 / 3',
+    theme: 'studio',
+    keys: [['A', 'D'], ['Space']],
+    realtime: true,
+    score: 'Score',
+    board: () => ({ score: '0', middle: clock(BLOCKS.time) }),
+    marks: { time: clock(BLOCKS.time) },
+    load: () => import('./blocks/game')
+  },
+  anvil: {
+    phone: '4 / 3',
+    theme: 'forge',
+    keys: [['Space']],
+    realtime: true,
+    score: 'Score',
+    marks: { lives: ANVIL.lives },
+    load: () => import('./anvil/game')
   }
 };
 
