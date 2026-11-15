@@ -1,31 +1,36 @@
+import { Fragment } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ClientsContent } from '../../clients/schema';
 import { fill } from '../../fill';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
 
-/** Where the work went: home first, then each place by name with its line. Words, not a map. */
+/** Where the work went, set as copy: home first, then one run-on paragraph of places in newspaper columns. */
 export default function PaperClients({ content, ctx }: VariantProps<ClientsContent>) {
   const { home, places } = content;
   const w = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} kind="clients" />
+      <PaperHeading ctx={ctx} kind="clients" opener="running" />
       <p className="pp-label p2-home">{fill(w.clientsHome, { home: home.label })}</p>
       {places.length ? (
-        <ul className="p2-places" aria-label={ctx.strings.section.clientPlaces}>
+        <p className="p2-runon" dir="auto">
           {places.map((p, i) => (
-            <li key={i} data-pf-item={i} className="p2-place">
-              <h3 className="pp-title">
-                <bdi>{p.name}</bdi>
-              </h3>
-              {p.description ? (
-                <p dir="auto" className="pp-note">
-                  {p.description}
-                </p>
-              ) : null}
-            </li>
+            <Fragment key={i}>
+              {i ? ' ' : null}
+              <span data-pf-item={i} className="p2-place">
+                <strong className="p2-place-name">
+                  <bdi>{p.name}</bdi>
+                </strong>
+                {p.description ? (
+                  <>
+                    {' '}
+                    <bdi>{p.description}</bdi>
+                  </>
+                ) : null}
+              </span>
+            </Fragment>
           ))}
-        </ul>
+        </p>
       ) : null}
     </PaperPanel>
   );

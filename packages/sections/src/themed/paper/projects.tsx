@@ -4,12 +4,12 @@ import type { ProjectsContent } from '../../projects/schema';
 import { PaperHeading, PaperPanel } from './kit';
 import { Feature } from './projects-feature';
 
-/** A feature article for one project, then a list of the others' titles. */
+/** A feature spread for one project across the sheet, then the others as a two-column index. */
 export default function Magazine({ content, ctx }: VariantProps<ProjectsContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath, fallbackAlt: '' };
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} kind="projects" />
+      <PaperHeading ctx={ctx} kind="projects" opener="running" />
       <Feature
         id={ctx.headingId.replace(/-title$/, '')}
         t={ctx.strings.section}

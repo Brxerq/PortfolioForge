@@ -4,25 +4,14 @@
 
 html[data-theme='paper']
   [data-paper]
-  :is(
-    .p2-quotes,
-    .p2-rates,
-    .p2-ledger,
-    .p2-classifieds,
-    .p2-plates,
-    .p2-briefs,
-    .p2-places,
-    .p2-links,
-    .p2-gallery,
-    .p2-months
-  ) {
+  :is(.p2-quotes, .p2-rates, .p2-ledger, .p2-classifieds, .p2-plates, .p2-briefs, .p2-links, .p2-gallery, .p2-months) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 html[data-theme='paper']
   [data-paper]
-  :is(.p2-quotes, .p2-rates, .p2-ledger, .p2-classifieds, .p2-plates, .p2-briefs, .p2-places, .p2-gallery)
+  :is(.p2-quotes, .p2-rates, .p2-ledger, .p2-classifieds, .p2-plates, .p2-briefs, .p2-gallery)
   > li,
 html[data-theme='paper'] [data-paper] .p2-lead {
   min-width: 0;
@@ -74,28 +63,30 @@ html[data-theme='paper'] [data-paper] .p2-quote .p2-name {
   letter-spacing: 0;
 }
 
-/* Clients: home, then the places in two columns. */
+/* Clients: home, then one run-on paragraph of places in newspaper columns, each name a bold run-in head. */
 html[data-theme='paper'] [data-paper] .p2-home {
-  margin-block-end: 1.5rem;
-  color: var(--foreground);
+  margin-block-end: 1rem;
+  font-style: italic;
 }
-html[data-theme='paper'] [data-paper] .p2-places {
-  display: grid;
-  gap: 1.75rem var(--pp-gutter);
+html[data-theme='paper'] [data-paper] .p2-runon {
+  font-size: var(--step-1);
+  line-height: 1.5;
 }
-@media (min-width: 40rem) {
-  html[data-theme='paper'] [data-paper] .p2-places {
-    grid-template-columns: 1fr 1fr;
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper] .p2-runon {
+    columns: 2;
+    column-gap: calc(var(--pp-gutter) * 1.5);
   }
 }
-html[data-theme='paper'] [data-paper] .p2-place {
-  display: grid;
-  gap: 0.25rem;
-  align-content: start;
+html[data-theme='paper'] [data-paper] .p2-place-name {
+  font-weight: 600;
 }
-html[data-theme='paper'] [data-paper] .p2-place .pp-title {
-  font-size: var(--step-2);
-  font-weight: 400;
+html[data-theme='paper'] [data-paper] .p2-place::after {
+  content: ' ·' / '';
+  color: var(--pp-spot);
+}
+html[data-theme='paper'] [data-paper] .p2-place:last-child::after {
+  content: none;
 }
 
 /* Open source: the repos in two columns, each with its language and stars. */
@@ -147,10 +138,7 @@ html[data-theme='paper'] [data-paper] .p2-more {
 }
 /* Two-column lists: an odd last item takes the whole row, so no half row is left empty. */
 @media (min-width: 40rem) {
-  html[data-theme='paper']
-    [data-paper]
-    :is(.p2-classifieds, .p2-plates, .p2-rates, .p2-places)
-    > li:last-child:nth-child(odd) {
+  html[data-theme='paper'] [data-paper] :is(.p2-classifieds, .p2-plates) > li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }

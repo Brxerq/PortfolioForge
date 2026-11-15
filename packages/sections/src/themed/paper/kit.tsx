@@ -23,16 +23,44 @@ export function PaperPanel({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /**
- * A section heading: its number (01, 02 in page order, a CSS counter so it matches the contents row) above the
- * person's title in the serif. The title links to its own section.
+ * How a chapter opens: its head hung in the margin column (margin, the default), a running head across the top that
+ * leaves the margin free for notes (running), or a centred opener over the whole sheet (centred).
  */
-export function PaperHeading({ ctx, kind }: { ctx: SectionContext; kind: SectionKind }) {
+export type Opener = 'margin' | 'running' | 'centred';
+
+/** A section heading: the person's title in the serif, linked to its own section. */
+export function PaperHeading({
+  ctx,
+  kind,
+  opener = 'margin'
+}: {
+  ctx: SectionContext;
+  kind: SectionKind;
+  opener?: Opener;
+}) {
   return (
-    <header className="pp-head">
+    <header className="pp-head" data-opener={opener}>
       <h2 id={ctx.headingId} data-slot="panel-title" dir="auto">
         <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>{ctx.title ?? ctx.strings.sections[kind]}</a>
       </h2>
     </header>
+  );
+}
+
+/** The year of a date as the config writes it ("03.2023", "2023-03", "2023"); anything else as it is. */
+export const yearOf = (date: string) => date.match(/\d{4}/)?.[0] ?? date;
+
+/** A span of years for the margin, `2019–2023`, in old-style figures: the range reads left to right on any page. */
+export function Years({ start, end, present }: { start?: string; end?: string; present: string }) {
+  if (!start && !end) return null;
+  const from = start ? yearOf(start) : undefined;
+  const to = end ? yearOf(end) : present;
+  return (
+    <span className="pp-years" dir="auto">
+      {from ? <bdi dir="ltr">{from}</bdi> : null}
+      {from && to !== from ? '–' : ''}
+      {to !== from ? end ? <bdi dir="ltr">{to}</bdi> : to : null}
+    </span>
   );
 }
 

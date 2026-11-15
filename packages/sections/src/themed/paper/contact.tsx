@@ -11,7 +11,7 @@ export default function Letters({ content, ctx }: VariantProps<ContactContent>) 
   const words = paperWords(ctx);
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} kind="contact" />
+      <PaperHeading ctx={ctx} kind="contact" opener="centred" />
       <div className="pp-letters">
         {email ? (
           // Sized from its length to fit the column; a break, if one is needed, comes after the "@".
