@@ -22,10 +22,10 @@ export default function PaperOpenSource({ content, ctx }: VariantProps<OpenSourc
               </a>
             </h3>
             <RunIn items={[repo.language]} className="p2-lang" />
-            <bdi dir="ltr" className="pp-label p2-path">
-              {repoPath(repo.href)}
-            </bdi>
-            {repo.description ? <p>{repo.description}</p> : null}
+            <p className="pp-label p2-path">
+              <bdi dir="ltr">{repoPath(repo.href)}</bdi>
+            </p>
+            {repo.description ? <p dir="auto">{repo.description}</p> : null}
             {repo.page ? (
               <p className="pp-label">
                 <a href={repo.page} {...outside(repo.page)}>

@@ -28,13 +28,15 @@ export function GalleryPlates({
   // The carousel shows one plate; every plate stays in the list (hidden), so each keeps its data-pf-item.
   const [at, setAt] = useState(0);
   const carousel = layout === 'carousel';
-  const move = (by: number) => setAt((i) => (i + by + entries.length) % entries.length);
+  // Plates removed in the builder can leave `at` past the end: show the last one then.
+  const shown = Math.min(at, entries.length - 1);
+  const move = (by: number) => setAt((shown + by + entries.length) % entries.length);
 
   return (
     <>
       <ol className="p2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
-          <li key={index} data-pf-item={index} hidden={carousel && index !== at}>
+          <li key={index} data-pf-item={index} hidden={carousel && index !== shown}>
             <figure className="pp-plate">
               <button
                 type="button"
@@ -64,7 +66,7 @@ export function GalleryPlates({
             </span>
             {previous}
           </button>
-          <p aria-live="polite">{fill(plate, { n: at + 1, count: entries.length })}</p>
+          <p aria-live="polite">{fill(plate, { n: shown + 1, count: entries.length })}</p>
           <button type="button" className="p2-turn" onClick={() => move(1)}>
             {next}
             <span aria-hidden className="pp-arrow p2-arrow">

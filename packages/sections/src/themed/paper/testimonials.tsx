@@ -12,11 +12,16 @@ export default function PaperTestimonials({ content, ctx }: VariantProps<Testimo
           <li key={i} data-pf-item={i}>
             <figure className="p2-quote">
               <blockquote>
-                <p>{t.quote}</p>
+                <p dir="auto">{t.quote}</p>
               </blockquote>
               <figcaption>
-                <span className="pp-caps p2-name">{t.name}</span>
-                {t.company ? <span className="pp-label"> {t.company}</span> : null}
+                <bdi className="pp-caps p2-name">{t.name}</bdi>
+                {t.company ? (
+                  <>
+                    {' '}
+                    <bdi className="pp-label">{t.company}</bdi>
+                  </>
+                ) : null}
               </figcaption>
             </figure>
           </li>

@@ -22,7 +22,7 @@ export default function PaperServices({ content, ctx }: VariantProps<ServicesCon
                 </p>
               ) : null}
             </div>
-            <p>{s.description}</p>
+            <p dir="auto">{s.description}</p>
             {s.link ? (
               <p className="pp-label">
                 <a href={s.link} {...outside(s.link)}>

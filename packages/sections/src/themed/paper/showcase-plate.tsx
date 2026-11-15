@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ShowMore } from '@portfolioforge/themes/classic';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { RunIn } from './kit';
+import { outside } from './tier2-kit';
 
 // As in Classic: the plate starts with three entries and a "Show more" button.
 const MAX = 3;
@@ -22,13 +23,13 @@ export function ShowcasePlate({
           <li key={index} data-pf-item={index} className="p2-exhibit">
             <p className="pp-kicker">{kinds[demo.kind]}</p>
             <h3 className="pp-title">
-              <a href={demo.href} className="pp-plain" target="_blank" rel="noopener noreferrer">
+              <a href={demo.href} className="pp-plain" {...outside(demo.href)}>
                 {demo.name}
-                <span className="sr-only">{newTab}</span>
+                {outside(demo.href).target ? <span className="sr-only">{newTab}</span> : null}
               </a>
             </h3>
             {demo.meta ? <p className="pp-label">{demo.meta}</p> : null}
-            {demo.description ? <p>{demo.description}</p> : null}
+            {demo.description ? <p dir="auto">{demo.description}</p> : null}
             <RunIn items={demo.tags} />
           </li>
         ))}

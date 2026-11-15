@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -57,8 +59,38 @@ describe('Paper Tier 2 layouts', () => {
     const places = (demoContent(kind) as { places?: unknown[] }).places;
     const count = kind === 'showcase' ? Math.min(3, items!.length) : (items ?? places ?? []).length;
     expect(new Set(html.match(/data-pf-item="\d+"/g) ?? []).size).toBe(count);
-    // Physical left and right never set the layout: the CSS uses logical properties.
-    expect(html).not.toMatch(/class="[^"]*\b(ml|mr|pl|pr|left|right)-/);
+  });
+
+  it('lays out with logical properties only, so right to left mirrors it', () => {
+    const css = readFileSync(fileURLToPath(new URL('../../../../themes/src/paper/tier2.css', import.meta.url)), 'utf8');
+    expect(css).not.toMatch(/\b(margin|padding|border)-(left|right)\b/);
+    expect(css).not.toMatch(/(^|[\s;{])(left|right)\s*:/m);
+    expect(css).not.toMatch(/text-align:\s*(left|right)/);
+  });
+
+  it('lets text the person wrote take its own direction', () => {
+    // A quote or summary in a Latin script on an Arabic page keeps its full stop at its own end.
+    for (const kind of ['testimonials', 'writing', 'open-source', 'services', 'showcase', 'custom'] as const) {
+      expect(page(kind, 'ar'), kind).toContain('dir="auto"');
+    }
+    expect(page('testimonials', 'ar')).toContain('<bdi class="pp-caps p2-name">');
+  });
+
+  it('shows one carousel plate at a time and keeps every plate in the list', () => {
+    const content = { ...(demoContent('gallery') as { items: unknown[] }), layout: 'carousel' };
+    const html = page('gallery', 'en', content);
+    const n = content.items.length;
+    expect(html.match(/<li[^>]*data-pf-item="\d+"/g)?.length).toBe(n);
+    expect(html.match(/<li[^>]*hidden=""/g)?.length).toBe(n - 1);
+    expect(html).toMatch(/<p aria-live="polite">[^<]+<\/p>/);
+  });
+
+  it('opens a new tab only for a web link in the showcase', () => {
+    const base = demoContent('showcase') as { items: { href: string }[] };
+    const html = page('showcase', 'en', { ...base, items: base.items.map((d) => ({ ...d, href: '#contact' })) });
+    const section = html.slice(html.indexOf('<section id="x"'), html.indexOf('</section>'));
+    expect(section).toContain('href="#contact"');
+    expect(section).not.toContain('target="_blank"');
   });
 
   it('shows Arabic words in Arabic', () => {

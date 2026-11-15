@@ -2,7 +2,7 @@ import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { rich } from '../../hero/rich';
 import type { CustomContent } from '../../custom/schema';
 import { PaperHeading, PaperPanel } from './kit';
-import { Arrow, kindName, outside } from './tier2-kit';
+import { Arrow, NewTab, kindName, outside } from './tier2-kit';
 
 /** An article: text in the column grid with a drop cap, the picture as a plate, buttons as underlined links. */
 export default function PaperCustom({ content, ctx }: VariantProps<CustomContent>) {
@@ -22,7 +22,7 @@ export default function PaperCustom({ content, ctx }: VariantProps<CustomContent
         ) : null}
         <div className="pp-cols">
           {paragraphs.map((p, i) => (
-            <p key={i} className={i === 0 ? 'pp-drop' : undefined}>
+            <p key={i} dir="auto" className={i === 0 ? 'pp-drop' : undefined}>
               {rich(p)}
             </p>
           ))}
@@ -33,6 +33,7 @@ export default function PaperCustom({ content, ctx }: VariantProps<CustomContent
               <li key={i}>
                 <a href={b.href} className="pf-btn" {...outside(b.href)}>
                   {b.label}
+                  <NewTab href={b.href} ctx={ctx} />
                   <Arrow />
                 </a>
               </li>

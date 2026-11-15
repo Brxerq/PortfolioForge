@@ -95,6 +95,15 @@ html[data-theme='paper'] [data-paper] .p2-map-pin {
   font-size: 0.5rem;
   font-weight: 600;
 }
+/* On a phone the map is drawn near 1:1, so the pins and their numbers grow to stay readable. */
+@media (max-width: 47.99rem) {
+  html[data-theme='paper'] [data-paper] .p2-map-pin {
+    font-size: 0.75rem;
+  }
+  html[data-theme='paper'] [data-paper] .p2-map-pin circle {
+    r: 3.5;
+  }
+}
 html[data-theme='paper'] [data-paper] .p2-map-home {
   fill: var(--foreground);
 }

@@ -48,7 +48,11 @@ export default function PaperWriting({ content, ctx }: VariantProps<WritingConte
               <Picture image={lead.post.cover} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" />
             </figure>
           ) : null}
-          {lead.post.summary ? <p className="pp-standfirst">{lead.post.summary}</p> : null}
+          {lead.post.summary ? (
+            <p dir="auto" className="pp-standfirst">
+              {lead.post.summary}
+            </p>
+          ) : null}
           <RunIn items={lead.post.tags} />
         </article>
       ) : null}
@@ -60,7 +64,12 @@ export default function PaperWriting({ content, ctx }: VariantProps<WritingConte
                 <Headline post={post} ctx={ctx} />
               </h3>
               <Dateline date={post.date} language={ctx.language} />
-              {post.summary ? <p className="p2-clamp">{post.summary}</p> : null}
+              {/* Briefs keep two lines of the summary, not one: a single line cut most demo summaries mid-phrase. */}
+              {post.summary ? (
+                <p dir="auto" className="p2-clamp">
+                  {post.summary}
+                </p>
+              ) : null}
               <RunIn items={post.tags} />
             </li>
           ))}

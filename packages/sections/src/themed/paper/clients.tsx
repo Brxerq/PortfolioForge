@@ -45,7 +45,10 @@ export default function PaperClients({ content, ctx }: VariantProps<ClientsConte
             viewBox="0 0 360 180"
             direction="ltr"
             role="img"
-            aria-label={fill(w.clientsMap, { count: places.length, home: home.label })}
+            aria-label={fill(w.clientsMap, {
+              count: new Intl.NumberFormat(ctx.language).format(places.length),
+              home: home.label
+            })}
             className="p2-map"
           >
             <rect x="0" y="0" width="360" height="180" className="p2-map-frame" />
