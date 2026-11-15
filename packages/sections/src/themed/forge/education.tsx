@@ -63,7 +63,7 @@ export default function ForgeEducation({ content, ctx }: VariantProps<EducationC
                   <strong>{cert.title}</strong>
                   <span className="forge-label">
                     {' '}
-                    {cert.by} · <bdi>{cert.date}</bdi>
+                    <bdi>{cert.by}</bdi> · <bdi>{cert.date}</bdi>
                   </span>
                 </span>
               </li>

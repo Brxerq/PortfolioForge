@@ -2,9 +2,12 @@ import { paletteCss } from '../classic/palettes';
 import { contractTokens, customClassicPalette } from '../classic/theme';
 import type { Theme } from '../types';
 import { inkCss, TERMINAL_PALETTES } from './palettes';
-import { PromptDivider, TerminalShell } from './shell';
+import { BlankLine, TerminalShell } from './shell';
 
-/** A terminal on a desktop: mono type, a prompt for a nav, phosphor colours and a faint tube. */
+/**
+ * One terminal window: a prompt line for a nav, each section a command and its output, a status bar at the foot,
+ * mono type, phosphor colours and a faint tube. Its own choices: look.themeOptions.terminal (prompt, cursor).
+ */
 export const terminal: Theme = {
   id: 'terminal',
   label: 'Terminal',
@@ -19,9 +22,15 @@ export const terminal: Theme = {
     { id: 'default', label: 'JetBrains Mono' },
     { id: 'cascadia', label: 'Cascadia Code' }
   ],
+  // The window frame (decor.frame), the line gutter (decor.rulers left) and the tube (decor.texture scanlines) are on;
+  // the dock is the status bar.
   defaults: {
     look: { mode: 'dark', radius: 'sharp', density: 'comfortable', width: 'standard' },
-    decor: { frame: { variant: 'none', intensity: 50, color: 'accent' } },
+    decor: {
+      frame: { variant: 'outline', intensity: 50, color: 'accent' },
+      rulers: { variant: 'left', unit: 'px', intensity: 50, color: 'border' },
+      texture: { variant: 'scanlines', intensity: 30 }
+    },
     chrome: { separator: 'hatch', footer: 'line', dock: 'themed' }
   },
   // Every scheme's rules, so a visitor can switch without a reload.
@@ -34,6 +43,5 @@ export const terminal: Theme = {
     };
   },
   Shell: TerminalShell,
-  Divider: PromptDivider,
-  joined: ['about', 'activity']
+  Divider: BlankLine
 };
