@@ -54,9 +54,11 @@ export function react(f: Fx, r: Run, ink: Ink | null, dt: number) {
   stepShake(f.shake, dt);
   f.flash = Math.max(0, f.flash - dt);
   f.squash = f.squash > 0 ? Math.max(0, f.squash - dt) : Math.min(0, f.squash + dt);
+  // Pop-ups ride along with the street, so each stays by its own byte and they never pile up.
   for (const p of f.pops) {
     p.life -= dt;
-    p.y -= 28 * dt;
+    p.x -= r.speed * dt;
+    p.y -= 16 * dt;
   }
   f.pops = f.pops.filter((p) => p.life > 0);
   if (!ink) return;
@@ -85,9 +87,8 @@ export function react(f: Fx, r: Run, ink: Ink | null, dt: number) {
       f.flash = FLASH;
     } else if (h.kind === 'byte') {
       burst(f.bits, h.x, -h.y, ink.accent, { n: 8, speed: 50, life: 0.4 });
-      // Pop-ups close together stack upwards instead of on top of each other.
-      const near = f.pops.filter((p) => Math.abs(p.x - h.x) < 30).map((p) => p.y - 11);
-      f.pops.push({ x: h.x, y: Math.min(-h.y - 8, ...near), text: `+${FEEL.byte}`, life: 0.7 });
+      // Every other one a line higher, so pop-ups of bytes in a row do not touch.
+      f.pops.push({ x: h.x, y: -h.y - (r.bytes % 2) * 9, text: `+${FEEL.byte}`, life: 0.7 });
     }
   }
   // A small puff at each footfall.
@@ -305,13 +306,7 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, vi
   ctx.save();
   ctx.translate(dotX, floor);
   ctx.scale(k, k);
-  for (const th of r.things) thing(ctx, ink, th, r.t);
-  // Before the first step: a byte, a bug and a drone wait ahead, right of Play, so the picture says what to do.
-  if (still && r.t === 0) {
-    for (const th of waiting((w - dotX) / k, w < 400)) thing(ctx, ink, { ...th, t: 0, hit: false }, 0);
-  }
-  dot(ctx, ink, r, f, still);
-  drawParticles(ctx, f.bits, 1.6);
+  // "+10" pop-ups behind the hazards, so a bug or a drone always reads.
   font(ctx, ink.mono, 8, 700);
   ctx.textAlign = 'center';
   ctx.fillStyle = ink.accent;
@@ -320,6 +315,13 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, vi
     ctx.fillText(p.text, p.x, p.y);
   }
   ctx.globalAlpha = 1;
+  for (const th of r.things) thing(ctx, ink, th, r.t);
+  // Before the first step: a byte, a bug and a drone wait ahead, right of Play, so the picture says what to do.
+  if (still && r.t === 0) {
+    for (const th of waiting((w - dotX) / k, w < 400)) thing(ctx, ink, { ...th, t: 0, hit: false }, 0);
+  }
+  dot(ctx, ink, r, f, still);
+  drawParticles(ctx, f.bits, 1.6);
   ctx.restore();
   ctx.restore();
   // A hit flashes the field in the danger colour, briefly; never on a still frame (paused or over).
@@ -330,11 +332,13 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, r: Run, f: Fx, vi
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
-  // Hearts, top left under the scoreboard's line: full while left, faint once lost.
+  // Hearts, top left under the scoreboard's line: full while left, faint once lost. On a phone they sit right of
+  // Dot's column, clear of the top of a jump.
+  const hx = w < 400 ? dotX + 30 : 8;
   for (let i = 0; i < RUN.lives; i++) {
     ctx.save();
     if (i >= r.lives) ctx.globalAlpha = 0.25;
-    drawPixels(ctx, HEART, { d: i < r.lives ? ink.danger : ink.muted }, 8 + i * 13, top + 2, { size: 1.5 });
+    drawPixels(ctx, HEART, { d: i < r.lives ? ink.danger : ink.muted }, hx + i * 13, top + 2, { size: 1.5 });
     ctx.restore();
   }
 }

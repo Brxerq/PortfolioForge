@@ -11,12 +11,19 @@ import {
 } from '../pixels';
 import { sprite } from '../runner/draw';
 import { BUG_FRAMES } from '../runner/sprites';
+import { FEEL } from './config';
 import type { Cell, Snake } from './rules';
 import { decor, grid, LEVELS } from './scene';
 import { BAND, BAND_GREY, BEAD, BEAD_GREY, HEAD, HEAD_BIT_GREY, HEAD_DONE } from './sprites';
 
 /** The effects around the rules: bursts, pop-ups, a shake. Draw-only. Particle places are in cells. */
-export type Fx = { bits: Particle[]; pops: { x: number; y: number; life: number }[]; shake: Shake; flash: number };
+export type Fx = {
+  bits: Particle[];
+  /** "+1" pop-ups: their baseline in cells, drifting `dy` cells a second. */
+  pops: { x: number; y: number; dy: number; life: number }[];
+  shake: Shake;
+  flash: number;
+};
 export const fx = (): Fx => ({ bits: [], pops: [], shake: { time: 0, amp: 0 }, flash: 0 });
 /** How long a bite flashes the field. */
 const FLASH = 0.2;
@@ -27,14 +34,16 @@ export function react(f: Fx, s: Snake, ink: Ink | null, dt: number) {
   f.flash = Math.max(0, f.flash - dt);
   for (const p of f.pops) {
     p.life -= dt;
-    p.y -= 2.2 * dt;
+    p.y += p.dy * dt;
   }
   f.pops = f.pops.filter((p) => p.life > 0);
   if (!ink) return;
   const at = s.eatenAt;
   if (s.happened.includes('eat') && at) {
     burst(f.bits, at.x + 0.5, at.y + 0.5, ink.danger, { n: 8, speed: 4, life: 0.45 });
-    f.pops.push({ x: at.x + 0.5, y: at.y - 0.3, life: 0.8 });
+    // One cell above the head (it is about 1.8 cells tall), rising; on the top rows, one cell under it, sinking.
+    const up = at.y >= 3;
+    f.pops.push({ x: at.x + 0.5, y: up ? at.y - 1.4 : at.y + 3.7, dy: up ? -1.2 : 1.2, life: 0.8 });
   }
   const h = s.body[0]!;
   if (s.happened.includes('bite')) {
@@ -94,11 +103,20 @@ function world(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, c: numb
   // The bugs: scuttling on the spot and wiggling, with a shadow, kept inside the board.
   const t = s.t;
   const bp = c / 7;
+  // At the end the bugs scuttle out of the middle, where the result and Play again show (wider on a phone).
+  const e = s.over ? Math.min(1, s.end / 0.35) : 0;
+  const half = s.cols * (s.cols <= FEEL.phoneCols ? 0.34 : 0.14);
+  const turn = turned(s);
+  const aside = (bx: number) => {
+    const off = ((((bx + turn) % s.cols) + s.cols) % s.cols) - s.cols / 2;
+    if (!e || Math.abs(off) >= half) return 0;
+    return ((off < 0 ? -half : half) - off) * e;
+  };
   const bw = BUG_FRAMES[0]![0]!.length * bp;
   const bh = BUG_FRAMES[0]!.length * bp;
   s.bugs.forEach((b, i) => {
     const bob = Math.abs(Math.sin(t * 9 + i * 2)) * bp * 0.8;
-    const x = Math.max(0, Math.min(s.cols * c - bw, (b.x + 0.5) * c - bw / 2));
+    const x = Math.max(0, Math.min(s.cols * c - bw, (b.x + aside(b.x) + 0.5) * c - bw / 2));
     const y = Math.max(bp, Math.min(s.rows * c - bh - bp, (b.y + 0.5) * c - bh / 2)) - bob;
     ctx.globalAlpha = ink.dark ? 0.2 : 0.14;
     ctx.fillStyle = ink.fg;
@@ -152,7 +170,7 @@ function world(ctx: CanvasRenderingContext2D, ink: Ink, s: Snake, f: Fx, c: numb
   ctx.fillStyle = ink.accent;
   for (const pop of f.pops) {
     ctx.globalAlpha = Math.min(1, pop.life / 0.25);
-    ctx.fillText('+1', pop.x * c, Math.max(c * 1.2, pop.y * c));
+    ctx.fillText('+1', pop.x * c, pop.y * c);
   }
   ctx.globalAlpha = 1;
 }

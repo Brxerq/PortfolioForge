@@ -32,13 +32,13 @@ export const HEAD_DONE = [
 ];
 export const HEAD_BIT = [
   '.aaaaaa.',
-  'aaaafafa',
-  'aaaaafaa',
-  'aaaafafa',
+  'aaaaefea',
+  'aaaafefa',
+  'aaaaefea',
   'aaaaaaaa',
-  'aaaafafa',
-  'aaaaafaa',
-  'aaaafafa',
+  'aaaaefea',
+  'aaaafefa',
+  'aaaaefea',
   '.aaaaaa.'
 ];
 /** After a bite the snake goes grey; the bands keep a dark core so the stripes still show. */
@@ -47,4 +47,5 @@ export const BEAD_GREY = grey(BEAD);
 export const BAND_GREY = grey(BAND).map((row, y) =>
   y >= 1 && y <= 3 ? `m${row.slice(1, 4).replace(/m/g, 'e')}m` : row
 );
+/** The bitten head keeps its shape and its light eyes, each crossed out in the background colour. */
 export const HEAD_BIT_GREY = HEAD_BIT.map((row) => row.replace(/a/g, 'm'));

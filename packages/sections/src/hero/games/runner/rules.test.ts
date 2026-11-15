@@ -92,6 +92,16 @@ describe('runner', () => {
     for (let i = 0; i < FEEL.end / STEP; i++) step(r, none, STEP);
     expect(step(r, none, STEP)).toBe(false);
     expect(r.dist).toBe(dist);
+    // Knocked out at the top of a jump, Dot lands before the end pose holds.
+    const high = start();
+    high.y = 47;
+    high.vy = 0;
+    high.lives = 0;
+    high.over = true;
+    let on = true;
+    for (let i = 0; i < 300 && on; i++) on = step(high, none, STEP);
+    expect(on).toBe(false);
+    expect(high.y).toBe(0);
     const far = start();
     far.dist = 412 * FEEL.metre + 1;
     expect(metres(far)).toBe(412);

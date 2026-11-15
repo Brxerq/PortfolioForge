@@ -75,8 +75,8 @@ export const RUN_FRAMES: PixelMap[] = [...STRIDE, ...STRIDE.map(swap)].map((body
 /** How far down Dot sits in each run frame, in cells: low as a foot takes the weight. */
 export const RUN_BOB = [0, 1, 0, 0, 1, 0];
 
-/** Arms thrown up beside the head. */
-const UP = { 8: 'm.aaaaaaaaa..f' };
+/** Arms thrown up beside the head: three dots each, with the first body row. */
+const UP = { 7: 'm.mfffffffff.f', 8: 'm.aaaaaaaaa..f' };
 export const JUMP_FRAMES: PixelMap[] = [
   // Up: knees tucked, arms thrown up.
   pose(

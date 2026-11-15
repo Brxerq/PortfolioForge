@@ -116,7 +116,13 @@ export function step(r: Run, input: Input, dt: number, rnd: () => number = Math.
     r.end += dt;
     r.hurt = Math.max(0, r.hurt - dt);
     for (const th of r.things) if (th.hit) th.t += dt;
-    return r.end < FEEL.end;
+    // Dot comes down to the floor before the end pose holds.
+    if (r.y > 0 || r.vy > 0) {
+      r.vy -= FEEL.gravity * dt;
+      r.y = Math.max(0, r.y + r.vy * dt);
+      if (r.y === 0) r.vy = 0;
+    }
+    return r.end < FEEL.end || r.y > 0;
   }
   r.t += dt;
   r.speed = Math.min(FEEL.top, r.speed + FEEL.faster * dt);
