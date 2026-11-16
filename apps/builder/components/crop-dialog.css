@@ -46,9 +46,19 @@ dialog.pf-wizard.pf-crop {
   box-sizing: border-box;
   border: 2px solid var(--bg);
   outline: 1px solid var(--fg);
-  /* Shades everything outside the box. */
-  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--fg) 55%, transparent);
+  /* Darkens everything outside the box in both modes: the text colour in light, the page colour in dark. */
+  --pf-crop-shade: var(--fg);
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--pf-crop-shade) 60%, transparent);
   cursor: move;
+}
+/* The same dark switch as the tokens (engine/src/tokens.ts). light-dark() is not used: the CSS build rewrites it. */
+:root[data-mode='dark'] .pf-crop-box {
+  --pf-crop-shade: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) .pf-crop-box {
+    --pf-crop-shade: var(--bg);
+  }
 }
 .pf-crop-box:focus-visible {
   outline: 3px solid var(--focus);
