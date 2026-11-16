@@ -15,8 +15,7 @@ dialog.pf-wizard.pf-crop {
   border: 0;
 }
 .pf-crop-ratios legend {
-  float: inline-start;
-  margin-inline-end: var(--space-2);
+  margin-block-end: var(--space-1);
   padding: 0;
   font-weight: 600;
 }
