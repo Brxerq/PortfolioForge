@@ -112,7 +112,9 @@ export const es: Strings = {
     sending: 'Enviando…',
     sent: 'Enviado. Gracias.',
     sendFailed: 'No se pudo enviar el mensaje.',
-    writeByMail: 'Escribir por correo en su lugar'
+    writeByMail: 'Escribir por correo en su lugar',
+    cv: 'Descargar CV',
+    notFound: 'Página no encontrada'
   },
   game: {
     play: 'Jugar',

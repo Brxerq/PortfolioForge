@@ -2,6 +2,7 @@ import path from 'node:path';
 import { readBody, send } from '../../../lib/body';
 import { MAX_BYTES, inspectImage, stripGifMeta } from '../../../lib/image-bytes';
 import { refuse } from '../../../lib/guard';
+import { isPdf } from '../../../lib/pdf-bytes';
 import { hashName, uploadsDir, writeAtomic } from '../../../lib/site-files';
 
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,12 @@ export async function POST(req: Request) {
   if (no) return no;
   const raw = await readBody(req, MAX_BYTES);
   if (!raw) return send({ error: 'Use a picture under 5 MB' }, 413);
+  // The CV: a PDF, told by its first bytes like a picture is, stored as it is under its hash name.
+  if (isPdf(raw)) {
+    const name = hashName(raw, 'pdf');
+    await writeAtomic(path.join(uploadsDir(), name), raw);
+    return send({ path: `uploads/${name}`, bytes: raw.length });
+  }
   const info = inspectImage(raw);
   // A GIF is stored as it is (canvas would drop its frames), so its comment and app blocks are cut here.
   const bytes = info?.ext === 'gif' ? stripGifMeta(raw) : raw;

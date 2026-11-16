@@ -3,6 +3,7 @@ import { LocalTime, socialIcon, socialTitle } from '@portfolioforge/themes/class
 import type { ContactContent } from '../../contact/schema';
 import { ForgeReach } from './contact-door';
 import { Heading } from './parts';
+import { CvButton } from '../../cv-button';
 
 /** The email as one large line (and the form behind a button); where the person is and their links under it. */
 export default function ForgeContact({ content, ctx }: VariantProps<ContactContent>) {
@@ -10,6 +11,7 @@ export default function ForgeContact({ content, ctx }: VariantProps<ContactConte
   return (
     <div className="forge-scene forge-contact" data-slot="panel">
       <Heading ctx={ctx} />
+      <CvButton ctx={ctx} className="pf-btn forge-btn" />
       <ForgeReach
         email={email}
         form={content.showForm}

@@ -400,7 +400,6 @@ export const en = {
     date: 'Like 2026-01-31',
     year: 'Like 03.2024 or 2024',
     slug: 'Lowercase letters, numbers and dashes',
-    cvPath: 'A PDF in uploads, like uploads/my-cv.pdf',
     https:
       'Start with https://. Works with Formspree, Web3Forms and Getform. Put a key in the address, like ?access_key=…'
   },
@@ -832,6 +831,10 @@ export const en = {
     apply: 'Crop',
     skip: 'Skip',
     cancel: 'Cancel'
+  },
+  cvFile: {
+    label: 'CV file (PDF)',
+    bad: 'Use a PDF under 5 MB'
   }
 };
 

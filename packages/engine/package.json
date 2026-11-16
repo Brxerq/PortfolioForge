@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./page.css": "./src/page.css"
+    "./page.css": "./src/page.css",
+    "./print.css": "./src/print.css"
   },
   "dependencies": {
     "@portfolioforge/schema": "workspace:*",

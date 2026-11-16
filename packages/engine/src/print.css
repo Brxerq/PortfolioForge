@@ -1,0 +1,95 @@
+/* Print: the page as a plain CV. Dark text on white, no chrome, no motion, links written out. Tokens only. */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
+
+  /* Colour and fill off, so every theme and palette prints the same. Borders keep their own colour. */
+  main *,
+  footer * {
+    background: transparent !important;
+    color: CanvasText !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Navigation, docks, games, canvases and decoration have no place on paper. */
+  nav,
+  canvas,
+  header:not([data-slot]),
+  footer button,
+  .pf-skip,
+  .pf-layer,
+  .pf-sep,
+  .stripe-divider,
+  .guide-rails,
+  .rail-nodes,
+  .pf-game,
+  .pf-hero-scene,
+  .pf-cv,
+  .pf-hero-ctas,
+  .forge-dock,
+  .forge-game,
+  .forge-sparks,
+  .term-dock,
+  .term-promptline,
+  .st-bar,
+  .st-game,
+  .st-marquee,
+  .pp-nav,
+  .pp-grain,
+  [data-pf-languages] {
+    display: none !important;
+  }
+
+  /* No motion, and nothing waiting to be revealed. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  main * {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pf-section {
+    padding-block: var(--space-5);
+  }
+
+  [data-pf-item],
+  [data-slot='panel'],
+  article,
+  figure,
+  li,
+  tr,
+  img {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  /* A link on paper shows where it goes. */
+  main a[href^='https:']:not(:has(svg))::after {
+    content: ' (' attr(href) ')';
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+}

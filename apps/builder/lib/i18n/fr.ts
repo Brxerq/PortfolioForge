@@ -395,7 +395,6 @@ export const fr: Messages = {
     date: 'Comme 2026-01-31',
     year: 'Comme 03.2024 ou 2024',
     slug: 'Minuscules, chiffres et tirets',
-    cvPath: 'Un PDF dans uploads, comme uploads/my-cv.pdf',
     https:
       'Commence par https://. Fonctionne avec Formspree, Web3Forms et Getform. Mets la clé dans l’adresse, comme ?access_key=…'
   },
@@ -820,5 +819,9 @@ export const fr: Messages = {
     apply: 'Recadrer',
     skip: 'Passer',
     cancel: 'Annuler'
+  },
+  cvFile: {
+    label: 'Fichier du CV (PDF)',
+    bad: 'Utilisez un PDF de moins de 5 Mo'
   }
 };

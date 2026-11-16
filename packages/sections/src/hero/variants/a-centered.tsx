@@ -1,4 +1,5 @@
 import { Avatar, Ctas, HeroMedia, Status, type HeroProps } from '../parts';
+import { CvButton } from '../../cv-button';
 
 export default function Centered(props: HeroProps) {
   const { profile, headingId } = props.ctx;
@@ -12,6 +13,7 @@ export default function Centered(props: HeroProps) {
       </h1>
       {profile.headline && <p className="pf-hero-headline">{profile.headline}</p>}
       <Ctas {...props} />
+      <CvButton ctx={props.ctx} />
     </div>
   );
 }

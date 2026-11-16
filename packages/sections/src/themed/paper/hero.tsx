@@ -2,6 +2,7 @@ import { Picture } from '@portfolioforge/engine';
 import { heroGames } from '../../hero/games/registry';
 import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { rich } from '../../hero/rich';
+import { CvButton } from '../../cv-button';
 import { dropCap } from './kit';
 
 type Cover = 'after' | 'plate' | 'centred' | 'inset';
@@ -73,6 +74,7 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
               ))}
             </div>
           ) : null}
+          <CvButton ctx={ctx} className="pf-btn" />
         </div>
       </div>
     </div>

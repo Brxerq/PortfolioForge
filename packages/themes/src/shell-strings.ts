@@ -106,7 +106,9 @@ export const SECTION_EN = {
   sending: 'Sending…',
   sent: 'Sent. Thank you.',
   sendFailed: 'Could not send the message.',
-  writeByMail: 'Write by email instead'
+  writeByMail: 'Write by email instead',
+  cv: 'Download CV',
+  notFound: 'Page not found'
 };
 
 /**

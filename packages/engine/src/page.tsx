@@ -227,6 +227,7 @@ function drawSections(
                   profile: config.profile,
                   assets: config.assets,
                   basePath,
+                  cv: config.site.cv?.path,
                   strings,
                   words,
                   language: config.site.language,

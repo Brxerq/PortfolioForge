@@ -395,7 +395,6 @@ export const ur: Messages = {
     date: 'جیسے 2026-01-31',
     year: 'جیسے 03.2024 یا 2024',
     slug: 'انگریزی کے چھوٹے حروف، اعداد اور ڈیش',
-    cvPath: 'uploads میں ایک PDF، جیسے uploads/my-cv.pdf',
     https:
       'https:// سے شروع کریں۔ Formspree، Web3Forms اور Getform کے ساتھ کام کرتا ہے۔ کلید پتے میں رکھیں، جیسے ?access_key=…'
   },
@@ -812,5 +811,9 @@ export const ur: Messages = {
     apply: 'کاٹیں',
     skip: 'چھوڑیں',
     cancel: 'منسوخ کریں'
+  },
+  cvFile: {
+    label: 'سی وی فائل (PDF)',
+    bad: '5 MB سے چھوٹی PDF استعمال کریں'
   }
 };

@@ -112,7 +112,9 @@ export const zhHans: Strings = {
     sending: '正在发送…',
     sent: '已发送，谢谢。',
     sendFailed: '消息发送失败。',
-    writeByMail: '改用电子邮件发送'
+    writeByMail: '改用电子邮件发送',
+    cv: '下载简历',
+    notFound: '页面未找到'
   },
   game: {
     play: '开始',

@@ -2,6 +2,7 @@ import { Picture, type SectionContext } from '@portfolioforge/engine';
 import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialKind } from '@portfolioforge/schema';
 import { rich } from '../../hero/rich';
+import { CvButton } from '../../cv-button';
 import { heroGames } from '../../hero/games/registry';
 import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { Command, Key, Screen, wordsOf } from './kit';
@@ -165,6 +166,7 @@ function Hero({ content, ctx, tokens, arrange }: HeroProps & { arrange: Arrange 
               ))}
             </div>
           ) : null}
+          <CvButton ctx={ctx} className="pf-btn" />
           {/* Own colours have no scheme to pick: a visitor's pick could never come back to them. */}
           {page.palette && typeof tokens.palette === 'string' ? (
             <div className="term-palettes">

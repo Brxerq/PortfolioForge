@@ -393,7 +393,6 @@ export const zhHant: Messages = {
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
     slug: '小寫英文字母、數字和連字號',
-    cvPath: 'uploads 中的 PDF，例如 uploads/my-cv.pdf',
     https: '以 https:// 開頭。適用於 Formspree、Web3Forms 和 Getform。金鑰放在網址裡，如 ?access_key=…'
   },
   bar: {
@@ -789,5 +788,9 @@ export const zhHant: Messages = {
     apply: '裁切',
     skip: '略過',
     cancel: '取消'
+  },
+  cvFile: {
+    label: '履歷檔案（PDF）',
+    bad: '請使用小於 5 MB 的 PDF'
   }
 };

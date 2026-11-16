@@ -8,7 +8,7 @@ export const siteDir = () =>
 export const configFile = () => path.join(siteDir(), 'portfolio.config.json');
 export const uploadsDir = () => path.join(siteDir(), 'public', 'uploads');
 
-export const NAME = /^[a-f0-9]{16}\.(webp|png|jpg|gif)$/;
+export const NAME = /^[a-f0-9]{16}\.(webp|png|jpg|gif|pdf)$/;
 
 export const hashName = (bytes: Uint8Array, ext: string) =>
   `${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.${ext}`;

@@ -1,4 +1,5 @@
 import { Avatar, Ctas, HeroMedia, Status, type HeroProps } from '../parts';
+import { CvButton } from '../../cv-button';
 
 export default function Split(props: HeroProps) {
   const { profile, headingId } = props.ctx;
@@ -13,6 +14,7 @@ export default function Split(props: HeroProps) {
         {profile.headline && <p className="pf-hero-headline">{profile.headline}</p>}
         {profile.location && <p className="pf-hero-meta">{profile.location}</p>}
         <Ctas {...props} />
+        <CvButton ctx={props.ctx} />
       </div>
       <div className="pf-hero-split-frame">
         <Avatar {...props} className="pf-hero-split-avatar" />

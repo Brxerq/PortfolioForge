@@ -112,7 +112,9 @@ export const zhHant: Strings = {
     sending: '傳送中…',
     sent: '已傳送，謝謝。',
     sendFailed: '訊息傳送失敗。',
-    writeByMail: '改用電子郵件傳送'
+    writeByMail: '改用電子郵件傳送',
+    cv: '下載履歷',
+    notFound: '找不到頁面'
   },
   game: {
     play: '開始',

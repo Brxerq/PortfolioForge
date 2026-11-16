@@ -393,7 +393,6 @@ export const zhHans: Messages = {
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
     slug: '小写字母、数字和短横线',
-    cvPath: 'uploads 中的 PDF，例如 uploads/my-cv.pdf',
     https: '以 https:// 开头。适用于 Formspree、Web3Forms 和 Getform。密钥放在地址里，如 ?access_key=…'
   },
   bar: {
@@ -796,5 +795,9 @@ export const zhHans: Messages = {
     apply: '裁剪',
     skip: '跳过',
     cancel: '取消'
+  },
+  cvFile: {
+    label: '简历文件（PDF）',
+    bad: '请使用小于 5 MB 的 PDF'
   }
 };

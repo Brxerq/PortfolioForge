@@ -112,7 +112,9 @@ export const de: Strings = {
     sending: 'Wird gesendet …',
     sent: 'Gesendet. Danke dir.',
     sendFailed: 'Die Nachricht konnte nicht gesendet werden.',
-    writeByMail: 'Stattdessen per E-Mail schreiben'
+    writeByMail: 'Stattdessen per E-Mail schreiben',
+    cv: 'Lebenslauf herunterladen',
+    notFound: 'Seite nicht gefunden'
   },
   game: {
     play: 'Spielen',

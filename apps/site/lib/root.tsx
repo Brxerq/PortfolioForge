@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { buildTokenCss, htmlAttributes, PREPAINT_SCRIPT, translateConfig } from '@portfolioforge/engine';
 import '@portfolioforge/engine/page.css';
+import '@portfolioforge/engine/print.css';
 import '@portfolioforge/decor/decor.css';
 import '@portfolioforge/themes/themes.css';
 import '@portfolioforge/themes/classic.css';
