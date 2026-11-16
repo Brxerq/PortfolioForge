@@ -395,7 +395,6 @@ export const fr: Messages = {
     date: 'Comme 2026-01-31',
     year: 'Comme 03.2024 ou 2024',
     slug: 'Minuscules, chiffres et tirets',
-    cvPath: 'Un PDF dans uploads, comme uploads/my-cv.pdf',
     https: 'Commence par https://'
   },
   bar: {

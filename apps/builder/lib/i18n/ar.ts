@@ -393,7 +393,6 @@ export const ar: Messages = {
     date: 'مثل 2026-01-31',
     year: 'مثل 03.2024 أو 2024',
     slug: 'أحرف إنجليزية صغيرة وأرقام وشرطات',
-    cvPath: 'ملف PDF في uploads، مثل uploads/my-cv.pdf',
     https: 'ابدأ بـ https://'
   },
   bar: {

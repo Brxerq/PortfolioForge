@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { noSavedSite, open } from './helpers';
 
@@ -33,4 +34,9 @@ test('the Site step has a CV file field that stores the PDF and fills the path',
     .getByLabel('CV file (PDF)')
     .setInputFiles({ name: 'x.pdf', mimeType: 'application/pdf', buffer: Buffer.from('PK not a pdf') });
   await expect(page.locator('p[role="alert"]')).toHaveText('Use a PDF under 5 MB');
+  const results = await new AxeBuilder({ page })
+    .include('.pf-field:has(input[type="file"])')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations).toEqual([]);
 });

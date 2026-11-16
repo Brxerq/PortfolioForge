@@ -396,7 +396,6 @@ export const de: Messages = {
     date: 'Wie 2026-01-31',
     year: 'Wie 03.2024 oder 2024',
     slug: 'Kleinbuchstaben, Ziffern und Bindestriche',
-    cvPath: 'Eine PDF in uploads, etwa uploads/my-cv.pdf',
     https: 'Beginne mit https://'
   },
   bar: {

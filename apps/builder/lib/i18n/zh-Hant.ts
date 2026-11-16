@@ -393,7 +393,6 @@ export const zhHant: Messages = {
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
     slug: '小寫英文字母、數字和連字號',
-    cvPath: 'uploads 中的 PDF，例如 uploads/my-cv.pdf',
     https: '以 https:// 開頭'
   },
   bar: {

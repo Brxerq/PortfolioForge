@@ -68,3 +68,13 @@ test('prints as a plain page: no nav, dock, games or canvas, dark text on white,
   const after = await link.evaluate((a) => getComputedStyle(a, '::after').content);
   expect(after).toContain('https://');
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the 404 page passes axe, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/no-such-page/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(results.violations).toEqual([]);
+  });
+}

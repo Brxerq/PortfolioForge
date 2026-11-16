@@ -400,7 +400,6 @@ export const en = {
     date: 'Like 2026-01-31',
     year: 'Like 03.2024 or 2024',
     slug: 'Lowercase letters, numbers and dashes',
-    cvPath: 'A PDF in uploads, like uploads/my-cv.pdf',
     https: 'Start with https://'
   },
   /** The top bar, the notices under it and the panel tabs (builder.tsx). */

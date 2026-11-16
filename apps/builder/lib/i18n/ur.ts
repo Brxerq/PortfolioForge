@@ -395,7 +395,6 @@ export const ur: Messages = {
     date: 'جیسے 2026-01-31',
     year: 'جیسے 03.2024 یا 2024',
     slug: 'انگریزی کے چھوٹے حروف، اعداد اور ڈیش',
-    cvPath: 'uploads میں ایک PDF، جیسے uploads/my-cv.pdf',
     https: 'https:// سے شروع کریں'
   },
   bar: {
