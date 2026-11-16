@@ -43,7 +43,8 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
   const n = f.letters.length;
   const size = Math.min(30, (w - 40) / n, (bar.y - top) * 0.55);
   const rtl = f.letters.some((l) => RTL.test(l));
-  const row = top + (bar.y - top) * 0.55;
+  // At the end the plate moves up under the scoreboard, clear of the result and Play again in the middle.
+  const row = f.over ? top + size : top + (bar.y - top) * 0.55;
   font(ctx, ink.body, size * 0.85, 700);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
