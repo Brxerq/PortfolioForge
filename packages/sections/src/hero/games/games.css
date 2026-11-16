@@ -607,6 +607,8 @@
 }
 /* The finished poster shrinks under the scoreboard, so the result and Play again sit under it, not over it. */
 .pf-game-puzzle[data-over] {
+  /* Full colour: the round is over, not paused. */
+  opacity: 1;
   transform: scale(0.55);
   transform-origin: 50% calc(2 * var(--space-2) + 2rem);
 }
