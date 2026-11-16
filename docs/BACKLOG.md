@@ -14,21 +14,24 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 
 ### Workstreams
 
-| Id  | Work                                                                                 | Branch               | State       | Next step                 |
-| --- | ------------------------------------------------------------------------------------ | -------------------- | ----------- | ------------------------- |
-| W0  | Baseline: gates, weight trace, choice table, pictures                                | (read-only)          | working     | results into this section |
-| W1  | CI green, gate list, pages.yml, launch.json, `builder.tsx`, schema v19, preview test | `run/launch-ci`      | working     | review and merge          |
-| A   | Site weight                                                                          | `run/launch-weight`  | not started | Wave 2                    |
-| B   | Builder polish                                                                       | `run/launch-builder` | not started | Wave 2                    |
-| C   | Crop and resize                                                                      | `run/launch-crop`    | not started | Wave 2                    |
-| D   | 404, CV download, print                                                              | `run/launch-cv`      | not started | Wave 2                    |
-| E   | Contact form                                                                         | `run/launch-contact` | not started | Wave 2                    |
-| F   | Starter scripts                                                                      | `run/launch-starter` | not started | Wave 2                    |
-| G   | Every choice draws                                                                   | `run/launch-decor`   | not started | Wave 3                    |
-| H   | `chrome.nav`, `footer`, `dock` in every theme, nav section picker                    | `run/launch-chrome`  | not started | Wave 3                    |
-| I   | Themes look                                                                          | `run/launch-themes`  | not started | Wave 3                    |
-| J   | Hero games                                                                           | `run/launch-games`   | not started | Wave 3                    |
-| K   | Built site quality                                                                   | `run/launch-seo`     | not started | Wave 3                    |
+| Id   | Work                                                                                 | Branch                                    | State                   | Next step                                     |
+| ---- | ------------------------------------------------------------------------------------ | ----------------------------------------- | ----------------------- | --------------------------------------------- |
+| W0   | Baseline: gates, weight trace, choice table, pictures                                | (read-only)                               | done                    | -                                             |
+| W1   | CI green, gate list, pages.yml, launch.json, `builder.tsx`, schema v19, preview test | `run/launch-ci`                           | merged                  | check CI on GitHub                            |
+| A    | Site weight (games on first Play, unused theme CSS dropped)                          | `run/launch-weight`                       | merged 437ea56          | -                                             |
+| A2   | Site weight 2 (framer-motion, command menu off the first load)                       | `run/launch-weight2`                      | merged                  | visitor-theme shells still in the first chunk |
+| B    | Builder polish                                                                       | `run/launch-builder`                      | merged 437ea56          | -                                             |
+| C    | Crop and resize                                                                      | `run/launch-crop`                         | merged 3fc514c          | -                                             |
+| D    | 404, CV download, print                                                              | `run/launch-cv`                           | merged 437ea56          | -                                             |
+| E    | Contact form                                                                         | `run/launch-contact`                      | merged 2374af7          | test with real form services                  |
+| F    | Starter scripts                                                                      | `run/launch-starter`                      | merged 2ca8db6          | run on macOS and Linux                        |
+| G    | Every choice draws                                                                   | `run/launch-decor`                        | merged 8f7d2d3          | -                                             |
+| H    | `chrome.nav`, `footer`, `dock` in every theme, nav section picker                    | `run/launch-chrome`                       | merged                  | -                                             |
+| I    | Themes look                                                                          | `run/launch-themes`, `run/launch-themes2` | merged 0f7436e, 21f6dc0 | RTL in shared cards                           |
+| J    | Hero games                                                                           | `run/launch-games`                        | merged 5051ae6          | -                                             |
+| K    | Built site quality (JSON-LD, head tags)                                              | `run/launch-seo`                          | merged 22ebbe1          | Lighthouse on a quiet machine                 |
+| fix  | Wave 2 review fixes                                                                  | `run/launch-fix`                          | merged                  | -                                             |
+| fix2 | Wave 3 review fixes                                                                  | `run/launch-fix2`                         | working                 | review and merge                              |
 
 ### Wave 0 results
 
@@ -75,6 +78,20 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       The e2e at `3fc514c` found the contact form spec failing on the phone project; `run/launch-fix` fixes it.
 - [x] Flakes under load, written down: `cli.test.ts` "time limit kills it", `builder.spec.ts:76` (wizard within 5 s).
 - [x] H moves up beside G ("should finish"): drawing the `chrome` choices is goal 3 work.
+- [x] Blocks game keeps its best score under a new key (`pf-game-best-blocks-loop`): a round is now 5 to 7 swaps, so
+      an old stored best of 3 would block every new best.
+- [x] A press inside the contact form no longer picks the contact section in the builder preview. On a phone the pick
+      switched to the Edit pane and broke the form.
+- [x] `chrome.navSections: []` shows no nav links. Unset shows the theme's own links.
+- [x] Studio's default `decor.frame` is `none` (was `{}`, which took the page's rails).
+- [x] Rail and floating nav and the shared docks show only at 80rem and wider.
+- [x] Size budgets in `tests/e2e/site-weight.spec.ts` lowered to about 10% above the new sizes (JS 300, CSS 24,
+      index.html 73 KB gzipped).
+- [x] Paper footer `line` keeps the colophon (the old footer checkbox wrote `line` in every theme), and a theme switch
+      resets `decor.texture` to the new theme's own, so a page does not carry Terminal scanlines or Paper grain into
+      another theme. No migrate step: existing files that already carry such a texture now draw it. Backup:
+      `backup/launch-saved-look-1107`.
+- [x] Backup of `run/launch` before the Wave 3 merges: `backup/launch-pre-wave3-1050` (`0f7436e`).
 
 ### Needs the author
 

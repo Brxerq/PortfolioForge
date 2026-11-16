@@ -1,6 +1,8 @@
 # PortfolioForge
 
-A portfolio site from one config file. Clone it, fill in `apps/site/portfolio.config.json` (or use the builder), and build a static site you can host anywhere. No tracking, no third-party requests.
+A portfolio site from one config file. Clone it, fill in `apps/site/portfolio.config.json` (or use the builder), and build a static site you can host anywhere. No tracking, no third-party requests, except the contact form's one POST to the address you set.
+
+No coding? See [Start without coding](docs/start-without-coding.md).
 
 You need Node 22.12 or newer and pnpm 12.
 

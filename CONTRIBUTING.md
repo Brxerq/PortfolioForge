@@ -33,6 +33,8 @@ pnpm test:e2e
 
 `pnpm test:e2e` builds nothing itself: run both builds first. It serves the site on port 4173 and the builder on port 4174.
 
+`tests/e2e/game-previews.spec.ts` compares each hero game's still frame with stored Windows pictures (it skips on Linux CI). Never update those pictures to make a change pass: a change there is a change to what visitors see.
+
 ## Rules for every change
 
 - **Demo data only.** The demo person is called `Hassaan` (first name only). Use `hassaan@example.com`, `https://example.com/...` and invented companies such as Acme Labs or Northwind. Never add a real person, company, handle, address, phone number or photo.

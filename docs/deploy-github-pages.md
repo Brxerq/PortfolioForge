@@ -46,3 +46,5 @@ To build for a sub-path yourself, set the variable to the repo name, for example
 A site with `translations` has one page per language: the main language at the root, each other language in its own folder (`/<repo>/ar/` for example). Each page links to the others for search engines, and the sitemap lists every page. Nothing extra is needed to host them.
 
 Search engines read `robots.txt` only at the root of a host. Under a sub-path the file is still written, but it has no effect; the sitemap still works when you submit its address yourself.
+
+The build writes its own `404.html`. GitHub Pages shows it for any address that has no page.
