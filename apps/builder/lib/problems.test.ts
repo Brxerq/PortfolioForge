@@ -26,6 +26,13 @@ describe('problemsOf', () => {
     ]);
   });
 
+  it('names the item by its first list index, also for a field in a nested list', () => {
+    const at = demoConfig.sections.findIndex((s) => s.kind === 'projects');
+    const path = `sections[${at}].content.items[1].links[0].href`;
+    const [p] = problemsOf(demoConfig, [{ path, message: 'Invalid' }]);
+    expect(p!.where).toMatch(/^[^·]+ · item 2 · Link$/);
+  });
+
   it('an empty page has no problems', () => {
     expect(check({ ...demoConfig, sections: [] }).issues).toEqual([]);
   });

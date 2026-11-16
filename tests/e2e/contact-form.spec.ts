@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { closeWizard, preview } from './helpers';
+import { closeWizard, preview, showPane } from './helpers';
 
 // The contact form posts to the address in `form.action`, in every theme. The endpoint is answered by
-// page.route(): no real service is called.
+// page.route(): no real service is called. A press in the form stays in the preview, also on a phone; Forge's
+// "message" button outside it opens the Edit pane there, so that test goes back to the Preview pane.
 
 const ACTION = 'https://forms.example.com/f/demo?access_key=demo-key';
 
@@ -27,7 +28,7 @@ async function withForm(page: Page, theme: keyof typeof PALETTE) {
 }
 
 for (const theme of ['classic', 'terminal', 'forge', 'paper', 'studio'] as const) {
-  test(`contact form posts to its address in ${theme}`, async ({ page }) => {
+  test(`contact form posts to its address in ${theme}`, async ({ page, isMobile }) => {
     await withForm(page, theme);
     const seen: { url: string; body: string; accept?: string }[] = [];
     await page.route('https://forms.example.com/**', (route) => {
@@ -37,7 +38,10 @@ for (const theme of ['classic', 'terminal', 'forge', 'paper', 'studio'] as const
     });
     const frame = preview(page);
     const form = frame.locator('form[data-contact]');
-    if (theme === 'forge') await frame.getByRole('button', { name: /message/i }).click();
+    if (theme === 'forge') {
+      await frame.getByRole('button', { name: /message/i }).click();
+      await showPane(page, isMobile, 'Preview');
+    }
     await form.scrollIntoViewIfNeeded();
     await form.getByLabel('Name', { exact: true }).fill('Ada');
     await form.getByLabel('Email', { exact: true }).fill('ada@example.com');
@@ -84,7 +88,10 @@ test('the honeypot pretends success and sends nothing', async ({ page }) => {
   await form.getByLabel('Name', { exact: true }).fill('Bot');
   await form.getByLabel('Email', { exact: true }).fill('bot@example.com');
   await form.getByLabel('Message', { exact: true }).fill('spam');
-  await form.locator('input[name="website"]').evaluate((el: HTMLInputElement) => (el.value = 'x'));
+  // Hidden from people: a 1 px clipped box, never a field on the page.
+  const trap = (await form.locator('input[name="pf_hp_field"]').locator('..').boundingBox())!;
+  expect(trap.width * trap.height).toBeLessThanOrEqual(1);
+  await form.locator('input[name="pf_hp_field"]').evaluate((el: HTMLInputElement) => (el.value = 'x'));
   await form.getByRole('button', { name: 'Send message' }).click();
   await expect(form.getByRole('status')).toHaveText('Sent. Thank you.');
   expect(posts).toBe(0);

@@ -834,7 +834,8 @@ export const en = {
   },
   cvFile: {
     label: 'CV file (PDF)',
-    bad: 'Use a PDF under 5 MB'
+    bad: 'Use a PDF under 5 MB',
+    hint: 'Remove private details from the PDF first: it is published as it is.'
   },
   /** Save problems, the preview's loading and failed states, and empty lists (problems.tsx, builder.tsx, schema-form.tsx). */
   states: {

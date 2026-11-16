@@ -30,7 +30,7 @@ command -v pnpm >/dev/null 2>&1 || PNPM=(npx pnpm@12.5.1)
 
 if [ ! -d node_modules ]; then
   echo "First run: installing PortfolioForge. This can take a few minutes."
-  "${PNPM[@]}" install || fail "The install failed. Read the lines above. If you cannot fix it, copy them into a new issue on the PortfolioForge GitHub page."
+  "${PNPM[@]}" install --frozen-lockfile || fail "The install failed. Read the lines above. If you cannot fix it, copy them into a new issue on the PortfolioForge GitHub page."
 fi
 
 echo "Starting the builder. A browser tab opens when it is ready."

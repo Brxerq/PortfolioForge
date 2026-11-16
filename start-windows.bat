@@ -29,7 +29,7 @@ set "PNPM=npx pnpm@12.5.1"
 
 if not exist node_modules (
   echo First run: installing PortfolioForge. This can take a few minutes.
-  call %PNPM% install
+  call %PNPM% install --frozen-lockfile
   if errorlevel 1 goto failed
 )
 

@@ -201,7 +201,11 @@ export function PictureField({
             const file = e.target.files?.[0];
             e.target.value = '';
             // A GIF goes as it is, so an animation keeps its frames: no crop.
-            if (file) void canCrop(file).then((yes) => (yes ? setPicked(file) : void upload(file)));
+            if (file)
+              void canCrop(file).then(
+                (yes) => (yes ? setPicked(file) : void upload(file)),
+                () => setProblem(t.notAdded)
+              );
           }}
         />
       </div>

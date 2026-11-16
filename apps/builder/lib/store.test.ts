@@ -47,7 +47,7 @@ afterEach(() => {
 
 describe('the store and the saved site', () => {
   it('a usable draft is the person’s work: the site is not read and Save may write', async () => {
-    const { store, fetch } = await makeStore(serializeConfig(saved));
+    const { store, fetch } = await makeStore(serializeConfig(saved), undefined, { 'pf-builder-at-site': '1' });
     expect(store.get()).toMatchObject({ site: 'ok', restoreFailed: false });
     expect(store.get().history.config.profile.headline).toBe('The page saved in apps/site');
     expect(fetch).not.toHaveBeenCalled();
@@ -163,5 +163,26 @@ describe('unsavedToSite (the warning on leaving)', () => {
     const again = await makeStore(draft, undefined, { 'pf-builder-at-site': '1' });
     expect(unsavedToSite(again.store.get())).toBe(false);
     expect(again.fetch).not.toHaveBeenCalled();
+  });
+
+  it('a draft with no mark is compared with the site, and the draft stays as it is', async () => {
+    const same = await makeStore(serializeConfig(saved), Response.json({ config: saved }));
+    const { unsavedToSite } = await import('./store');
+    await settle();
+    expect(same.fetch).toHaveBeenCalledTimes(1);
+    expect(unsavedToSite(same.store.get())).toBe(false);
+    expect(same.store.get()).toMatchObject({ site: 'ok', loadedOver: false });
+
+    const other = await makeStore(serializeConfig(demoConfig), Response.json({ config: saved }));
+    const again = await import('./store');
+    await settle();
+    expect(again.unsavedToSite(other.store.get())).toBe(true);
+    expect(other.store.get().history.config).toEqual(demoConfig);
+
+    // No saved site: the untouched demo loses nothing.
+    const none = await makeStore(serializeConfig(demoConfig), Response.json({ error: 'none' }, { status: 404 }));
+    const third = await import('./store');
+    await settle();
+    expect(third.unsavedToSite(none.store.get())).toBe(false);
   });
 });

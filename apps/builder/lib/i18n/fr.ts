@@ -822,7 +822,8 @@ export const fr: Messages = {
   },
   cvFile: {
     label: 'Fichier du CV (PDF)',
-    bad: 'Utilisez un PDF de moins de 5 Mo'
+    bad: 'Utilisez un PDF de moins de 5 Mo',
+    hint: 'Retirez d’abord les informations privées du PDF : il est publié tel quel.'
   },
   states: {
     problems: 'Problèmes',

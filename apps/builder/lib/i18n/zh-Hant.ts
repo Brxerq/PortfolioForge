@@ -791,7 +791,8 @@ export const zhHant: Messages = {
   },
   cvFile: {
     label: '履歷檔案（PDF）',
-    bad: '請使用小於 5 MB 的 PDF'
+    bad: '請使用小於 5 MB 的 PDF',
+    hint: '請先刪除 PDF 中的私人資訊：它會原樣發布。'
   },
   states: {
     problems: '問題',

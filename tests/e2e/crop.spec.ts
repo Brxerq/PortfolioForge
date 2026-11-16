@@ -81,10 +81,10 @@ test('the avatar crop starts square, moves and resizes by keyboard, and the stor
     expect(axe.violations, scheme).toEqual([]);
   }
 
-  const box = dialog.getByRole('group', { name: 'Crop area' });
+  const box = dialog.getByRole('application');
   await box.focus();
   await expect(box).toBeFocused();
-  // 2% of 600 px is 12 px a key: two smaller, then moved left (it stops at the edge).
+  // 2% of the 600 px width is 12 px a key: two smaller, then moved left (it stops at the edge).
   await page.keyboard.press('-');
   await page.keyboard.press('Shift+ArrowLeft');
   await expect(status).toHaveText('Saved size: 376 × 376 px');
@@ -109,10 +109,10 @@ test('free, wide, Skip and Cancel', async ({ page, isMobile }) => {
   await expect(status).toHaveText('Saved size: 600 × 338 px');
   await dialog.getByRole('radio', { name: 'Free' }).check();
   await expect(status).toHaveText('Saved size: 600 × 400 px');
-  // Free: Shift with up and down changes only the height.
-  await dialog.getByRole('group', { name: 'Crop area' }).focus();
+  // Free: Shift with up and down changes only the height, by 2% of the 400 px height.
+  await dialog.getByRole('application').focus();
   await page.keyboard.press('Shift+ArrowUp');
-  await expect(status).toHaveText('Saved size: 600 × 388 px');
+  await expect(status).toHaveText('Saved size: 600 × 392 px');
 
   // Escape uploads nothing.
   await page.keyboard.press('Escape');
