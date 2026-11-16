@@ -180,6 +180,11 @@ html[data-theme='forge'] [data-fg='clients'] .fg-name {
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
+/* Right to left: a Latin name and its line sit on the page's start edge (the right), as the other sections' lines. */
+html[data-theme='forge'][dir='rtl'] [data-fg='clients'] .fg-names > li > [dir='auto'] {
+  justify-self: start;
+  text-align: -webkit-match-parent;
+}
 
 /* writing: a post's cover, when it has one, small beside its words. */
 html[data-theme='forge'] [data-fg='writing'] .fg-cover {

@@ -109,3 +109,14 @@ describe('Studio right to left', () => {
     expect(html).not.toMatch(/style="[^"]*(margin|padding|left|right)[-:]/);
   });
 });
+
+// Wave 3: the twelve months were close in total, so a scale from 0 drew them all in one or two shades.
+describe('Studio activity', () => {
+  it('stretches the months from the quietest (0) to the busiest (1)', () => {
+    const { section } = renderSection('studio', 'activity', 'classic');
+    const shades = [...section.matchAll(/--st-h:([\d.]+)/g)].map((m) => Number(m[1]));
+    expect(shades).toHaveLength(12);
+    expect(Math.min(...shades)).toBe(0);
+    expect(Math.max(...shades)).toBe(1);
+  });
+});

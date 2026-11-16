@@ -886,8 +886,8 @@ html[data-theme='terminal'] [data-terminal] .term-avatar {
   }
 }
 /* spin (the default ring) draws no ring, halo or tile: the print sits straight on the screen, as on the author's
-   page, a little brighter, as a lit tube. none leaves it plain. */
-html[data-theme='terminal'][data-avatar-ring='spin']:not([data-avatar='hexagon']) [data-terminal] .term-avatar {
+   page, a little brighter in dark mode, as a lit tube (on a light page brighter washes it out). none leaves it plain. */
+html[data-theme='terminal'].dark[data-avatar-ring='spin']:not([data-avatar='hexagon']) [data-terminal] .term-avatar {
   filter: brightness(1.12);
 }
 /* The avatar clips its layers, not its box: look.style.avatarRing draws around the box. */
@@ -1713,6 +1713,11 @@ html[data-theme='terminal'] [data-terminal] .term-avatar > svg:first-child {
   --surface-2: transparent;
   background: none;
   filter: none;
+}
+/* On a light page the figure's pale parts (skin, a light shirt) printed as pale dots on the pale page and the face
+   all but vanished: the light print is darker and stronger, so every part reads against the page. */
+html[data-theme='terminal']:not(.dark) [data-terminal] .term-avatar > svg:first-child {
+  filter: brightness(0.78) saturate(1.4) contrast(1.25);
 }
 /* The hero's buttons at the target's ~34px, ~35px under the icons. */
 html[data-theme='terminal'] [data-terminal] .term-ctas .pf-btn {

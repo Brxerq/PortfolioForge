@@ -16,7 +16,10 @@ export default function StudioActivity({ content, ctx }: VariantProps<ActivityCo
     months.set(d.date.slice(0, 7), (months.get(d.date.slice(0, 7)) ?? 0) + d.level);
   // The last 12 months; the first one is only a few days of the year.
   const bars = [...months].slice(-12);
-  const top = Math.max(1, ...bars.map(([, n]) => n));
+  // The quietest month to the busiest, stretched over the whole scale: months are close in total, so a scale from 0
+  // drew twelve blocks of one shade.
+  const low = Math.min(...bars.map(([, n]) => n));
+  const span = Math.max(1, Math.max(...bars.map(([, n]) => n)) - low);
   const name = (month: string) =>
     new Intl.DateTimeFormat(ctx.language, { month: 'short', timeZone: 'UTC' }).format(
       new Date(`${month}-01T00:00:00Z`)
@@ -27,7 +30,7 @@ export default function StudioActivity({ content, ctx }: VariantProps<ActivityCo
         {/* Oldest first, left to right in every language: the months are a timeline. One picture, so no list. */}
         <div className="st-bars" dir="ltr" role="img" aria-label={fill(t.graph, { label: titleOf(ctx, 'activity') })}>
           {bars.map(([month, n]) => (
-            <span key={month} className="st-month" style={{ '--st-h': n / top } as CSSProperties}>
+            <span key={month} className="st-month" style={{ '--st-h': (n - low) / span } as CSSProperties}>
               <span className="st-bar-fill" />
               <span className="st-bar-name">{name(month)}</span>
             </span>
