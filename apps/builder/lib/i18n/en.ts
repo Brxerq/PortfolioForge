@@ -819,6 +819,15 @@ export const en = {
         'apps/site/{name} exists. The site build reads it by itself and could put its values in the public site. Move it out of apps/site, then export again.',
       failed: 'The site build failed. Run pnpm build:site in a terminal to see why.'
     }
+  },
+  /** Save problems, the preview's loading and failed states, and empty lists (problems.tsx, builder.tsx, schema-form.tsx). */
+  states: {
+    problems: 'Problems',
+    more: '{n} more',
+    previewLoading: 'Loading the preview…',
+    previewFailed: 'The preview did not load.',
+    noSections: 'No sections yet.',
+    emptyList: 'None yet.'
   }
 };
 

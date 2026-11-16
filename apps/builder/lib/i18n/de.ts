@@ -805,5 +805,13 @@ export const de: Messages = {
       failed:
         'Der Website-Build ist fehlgeschlagen. Führe pnpm build:site in einem Terminal aus, um den Grund zu sehen.'
     }
+  },
+  states: {
+    problems: 'Probleme',
+    more: '{n} weitere',
+    previewLoading: 'Vorschau wird geladen…',
+    previewFailed: 'Die Vorschau wurde nicht geladen.',
+    noSections: 'Noch keine Abschnitte.',
+    emptyList: 'Noch nichts.'
   }
 };

@@ -805,5 +805,13 @@ export const es: Messages = {
         'Existe apps/site/{name}. La compilación del sitio lo lee por sí sola y podría poner sus valores en el sitio público. Sácalo de apps/site y vuelve a exportar.',
       failed: 'La compilación del sitio falló. Ejecuta pnpm build:site en una terminal para ver por qué.'
     }
+  },
+  states: {
+    problems: 'Problemas',
+    more: '{n} más',
+    previewLoading: 'Cargando la vista previa…',
+    previewFailed: 'La vista previa no se cargó.',
+    noSections: 'Aún no hay secciones.',
+    emptyList: 'Nada todavía.'
   }
 };

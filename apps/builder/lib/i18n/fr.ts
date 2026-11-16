@@ -808,5 +808,13 @@ export const fr: Messages = {
         "apps/site/{name} existe. La construction du site le lit d'elle-même et pourrait mettre ses valeurs dans le site public. Sortez-le de apps/site, puis exportez à nouveau.",
       failed: 'La construction du site a échoué. Lancez pnpm build:site dans un terminal pour voir pourquoi.'
     }
+  },
+  states: {
+    problems: 'Problèmes',
+    more: '{n} de plus',
+    previewLoading: 'Chargement de l’aperçu…',
+    previewFailed: 'L’aperçu ne s’est pas chargé.',
+    noSections: 'Aucune section pour l’instant.',
+    emptyList: 'Rien pour l’instant.'
   }
 };

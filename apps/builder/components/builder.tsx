@@ -25,7 +25,7 @@ import { addSection, duplicateSection, moveSection, removeSection, updateSection
 import type { FromPreview, ToPreview } from '../lib/messages';
 import { setPreviewLanguage, usePreviewLanguage } from '../lib/preview-language';
 import { loadFromSite, saveToSite } from '../lib/site-api';
-import { useBuilder, type Store } from '../lib/store';
+import { unsavedToSite, useBuilder, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
 import type { ScopeId, Target } from '../lib/ai/scopes';
@@ -33,12 +33,14 @@ import { listKey } from '../lib/ai/scopes/section';
 import { focusEditorHeading } from '../lib/focus';
 import { withProfile } from '../lib/site-title';
 import { focusAt, stepFor } from '../lib/score/go';
+import { sectionLabel } from '../lib/problems';
 import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
 import { AiEdit, AskAi } from './ai-edit';
 import { DesignForm, PART_LABELS } from './design-form';
 import { LanguageSwitch } from './language-switch';
 import { ModeSwitch } from './mode-switch';
+import { Problems } from './problems';
 import { SchemaForm } from './schema-form';
 import { BAR_ACTIONS } from './slots/bar-actions';
 import { RAIL_STEPS } from './slots/rail-steps';
@@ -78,8 +80,6 @@ export function issuesUnder(issues: Issue[], prefix: string): Record<string, str
   return out;
 }
 
-const sectionLabel = (s: PortfolioConfig['sections'][number]) => s.title || registry[s.kind]?.label || s.kind;
-
 export function Builder() {
   const t = useT();
   // Undo and Redo point the way the text runs.
@@ -113,6 +113,17 @@ export function Builder() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, [store]);
+
+  // Leaving with edits that apps/site does not hold yet asks first. The browser shows its own words.
+  useEffect(() => {
+    const onLeave = (e: BeforeUnloadEvent) => {
+      if (!unsavedToSite(store.get())) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onLeave);
+    return () => window.removeEventListener('beforeunload', onLeave);
   }, [store]);
 
   const select = (s: Selection) => {
@@ -244,7 +255,7 @@ export function Builder() {
     setBusy(false);
     if (r.ok) {
       store.change('load-site', () => r.config);
-      store.siteKnown();
+      store.siteKnown(r.config);
       setSelection({ step: 'profile' });
     }
     tell(r.ok, r.ok ? messagesNow().bar.loadedFromSite : r.message);
@@ -351,7 +362,7 @@ export function Builder() {
             <button type="button" className="pf-link-button" disabled={busy} onClick={loadSite}>
               {t.bar.tryAgain}
             </button>
-            <button type="button" className="pf-link-button" onClick={store.siteKnown}>
+            <button type="button" className="pf-link-button" onClick={() => store.siteKnown()}>
               {t.bar.allowSaving}
             </button>
           </p>
@@ -365,6 +376,7 @@ export function Builder() {
           </p>
         )}
         {snap.restoreFailed && <p role="alert">{t.bar.restoreFailed}</p>}
+        <Problems config={config} issues={snap.issues} go={go} />
         {siteNote && (
           <p className="pf-site-note" data-ok={siteNote.ok}>
             {/* The live region already reads this text out. */}
@@ -538,6 +550,7 @@ function Rail({
       <h2 className="pf-rail-heading">
         {t.bar.sections} <span>{config.sections.length}</span>
       </h2>
+      {!config.sections.length && <p className="pf-empty">{t.states.noSections}</p>}
       <ol className="pf-section-list">
         {config.sections.map((s, i) => {
           const label = sectionLabel(s);
@@ -690,6 +703,19 @@ function PreviewFrame({
   const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
   const language = usePreviewLanguage();
+  // The page says `ready` once it runs. None soon after it loads (an error page), or none at all: it failed.
+  // A late `ready` still wins, since a busy computer can be slow.
+  const [load, setLoad] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
+  const loadedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    const timer = setTimeout(() => setLoad(fail), 30_000);
+    return () => (clearTimeout(timer), clearTimeout(loadedTimer.current));
+  }, [attempt]);
+  const retry = () => {
+    setLoad('loading');
+    setAttempt((a) => a + 1);
+  };
   const latest = useRef({ config, selected, changed, onPick, language });
   latest.current = { config, selected, changed, onPick, language };
 
@@ -709,7 +735,10 @@ function PreviewFrame({
   useEffect(() => {
     const onMessage = (e: MessageEvent<FromPreview>) => {
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
-      if (e.data?.type === 'ready') send();
+      if (e.data?.type === 'ready') {
+        setLoad('ready');
+        send();
+      }
       if (e.data?.type === 'language') {
         const { tag } = e.data;
         const { config } = latest.current;
@@ -761,9 +790,14 @@ function PreviewFrame({
   const scale = size.w ? Math.min(1, size.w / width) : 1;
 
   return (
-    <div ref={box} className="pf-viewport">
+    <div ref={box} className="pf-viewport" aria-busy={load === 'loading'}>
       <iframe
+        key={attempt}
         ref={frame}
+        onLoad={() => {
+          clearTimeout(loadedTimer.current);
+          loadedTimer.current = setTimeout(() => setLoad(fail), 5_000);
+        }}
         src="/preview"
         title={t.bar.previewTitle}
         className="pf-frame"
@@ -774,11 +808,26 @@ function PreviewFrame({
           transform: scale < 1 ? `scale(${scale})` : undefined
         }}
       />
+      {load !== 'ready' && (
+        <div className="pf-frame-state">
+          {load === 'loading' ? (
+            <p>{t.states.previewLoading}</p>
+          ) : (
+            <>
+              <p role="alert">{t.states.previewFailed}</p>
+              <button type="button" className="pf-button" onClick={retry}>
+                {t.bar.tryAgain}
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 const DEVICE_WIDTH: Record<Device, number> = { desktop: 1280, phone: 390 };
+const fail = (l: 'loading' | 'ready' | 'failed') => (l === 'loading' ? 'failed' : l);
 
 /** The right-click menu: the same actions as the top bar. Arrows move, Esc, Tab or a click away closes it. */
 function PickMenu({

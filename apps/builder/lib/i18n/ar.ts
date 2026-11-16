@@ -791,5 +791,13 @@ export const ar: Messages = {
         'الملف apps/site/{name} موجود. يقرؤه بناء الموقع تلقائيًا وقد يضع قيمه في الموقع العام. انقله خارج apps/site ثم صدّر مرة أخرى.',
       failed: 'فشل بناء الموقع. شغّل pnpm build:site في الطرفية لمعرفة السبب.'
     }
+  },
+  states: {
+    problems: 'المشكلات',
+    more: '{n} أخرى',
+    previewLoading: 'جارٍ تحميل المعاينة…',
+    previewFailed: 'لم يتم تحميل المعاينة.',
+    noSections: 'لا توجد أقسام بعد.',
+    emptyList: 'لا شيء بعد.'
   }
 };

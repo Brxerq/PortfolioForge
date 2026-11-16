@@ -9,6 +9,8 @@ import { edit, redo, start, undo, type History } from './history';
 const CONFIG_KEY = 'pf-builder-config';
 const HISTORY_KEY = 'pf-builder-history';
 const SEEN_KEY = 'pf-builder-seen';
+/** '1' while the saved draft is the same as the config in apps/site, so a reload knows without reading the site. */
+const AT_SITE_KEY = 'pf-builder-at-site';
 const SAVE_DELAY_MS = 300;
 
 /** saved: on disk. pending: about to save. invalid: not saved until problems are fixed. full/blocked: storage failed. */
@@ -32,7 +34,12 @@ export type Snapshot = {
   siteError: string;
   /** Edits made while the site was first read were replaced by it; Undo brings them back. Shown until dismissed. */
   loadedOver: boolean;
+  /** The config apps/site holds, serialized, when known; or the demo the builder started from, which loses nothing. */
+  atSite?: string;
 };
+
+/** True when leaving would lose edits that are not saved to apps/site (or not even saved in this browser). */
+export const unsavedToSite = (snap: Snapshot) => snap.issues.length > 0 || serializeConfig(snap.valid) !== snap.atSite;
 
 const read = (storage: Storage, key: string) => {
   try {
@@ -68,7 +75,8 @@ function load(): Snapshot {
     // With none (or one that cannot be read) the builder shows the demo, so the site must be read first.
     site: restored === null ? 'reading' : 'ok',
     siteError: '',
-    loadedOver: false
+    loadedOver: false,
+    atSite: restored === null || read(localStorage, AT_SITE_KEY) === '1' ? serializeConfig(config) : undefined
   };
 }
 
@@ -82,7 +90,10 @@ function createStore() {
   const persist = () => {
     if (snap.issues.length) return;
     try {
-      localStorage.setItem(CONFIG_KEY, serializeConfig(snap.valid));
+      const text = serializeConfig(snap.valid);
+      localStorage.setItem(CONFIG_KEY, text);
+      if (text === snap.atSite) localStorage.setItem(AT_SITE_KEY, '1');
+      else localStorage.removeItem(AT_SITE_KEY);
       snap = { ...snap, save: 'saved' };
     } catch (e) {
       snap = { ...snap, save: e instanceof DOMException && e.name === 'QuotaExceededError' ? 'full' : 'blocked' };
@@ -117,7 +128,7 @@ function createStore() {
       }
       // A site that is still the shipped demo keeps the welcome wizard; anything else is already someone's page.
       const isDemo = serializeConfig(r.config) === serializeConfig(demoConfig);
-      snap = { ...snap, site: 'ok', firstRun: snap.firstRun && isDemo };
+      snap = { ...snap, site: 'ok', firstRun: snap.firstRun && isDemo, atSite: serializeConfig(r.config) };
       if (snap.history.config === first && !snap.history.past.length)
         snap = { ...snap, history: start(r.config), valid: r.config };
       // Edited while the read ran: the saved site still wins (those edits started from the demo), the notice
@@ -143,9 +154,9 @@ function createStore() {
     stage: (id: string, meta: AssetMeta) => {
       staged = { ...staged, [id]: meta };
     },
-    /** The site was read by hand, or the person chose to save over a site that cannot be read. */
-    siteKnown: () => {
-      snap = { ...snap, site: 'ok', siteError: '' };
+    /** The site was read by hand (`config`: what it holds), or the person chose to save over a site that cannot be read. */
+    siteKnown: (config?: PortfolioConfig) => {
+      snap = { ...snap, site: 'ok', siteError: '', ...(config ? { atSite: serializeConfig(config) } : {}) };
       emit();
     },
     dismissLoadedOver: () => {
@@ -158,12 +169,13 @@ function createStore() {
      * and edits made while the save ran stay.
      */
     saved: (sent: PortfolioConfig, kept: PortfolioConfig) => {
+      snap = { ...snap, atSite: serializeConfig(kept) };
       const config = snap.history.config;
       const used = pruneAssets(config).assets;
       const gone = Object.keys(sent.assets).filter(
         (id) => !(id in kept.assets) && id in config.assets && !(id in used)
       );
-      if (!gone.length) return;
+      if (!gone.length) return persist();
       const strip = (c: PortfolioConfig): PortfolioConfig => ({
         ...c,
         assets: Object.fromEntries(Object.entries(c.assets).filter(([id]) => !gone.includes(id)))

@@ -27,9 +27,9 @@ const storage = (start: Record<string, string> = {}) => {
 };
 
 /** A fresh store. `site` is the reply to GET /api/site; resolve it later with the returned `answer`. */
-async function makeStore(draft: string | null, site?: Response) {
+async function makeStore(draft: string | null, site?: Response, more: Record<string, string> = {}) {
   vi.resetModules();
-  vi.stubGlobal('localStorage', storage(draft === null ? {} : { 'pf-builder-config': draft }));
+  vi.stubGlobal('localStorage', storage(draft === null ? more : { 'pf-builder-config': draft, ...more }));
   vi.stubGlobal('sessionStorage', storage());
   let answer: (r: Response) => void = () => undefined;
   const reply = new Promise<Response>((resolve) => (answer = resolve));
@@ -122,5 +122,46 @@ describe('saved', () => {
     store.change('avatar', (c) => setProfile(c, { avatar: { asset: 'aaaaaaaaaaaaaaaa' } }));
     store.saved(withLoose, { ...withLoose, assets: {} });
     expect(Object.keys(store.get().history.config.assets)).toEqual(['aaaaaaaaaaaaaaaa']);
+  });
+});
+
+describe('unsavedToSite (the warning on leaving)', () => {
+  it('the untouched demo loses nothing; an edit does', async () => {
+    const { store, answer } = await makeStore(null);
+    const { unsavedToSite } = await import('./store');
+    answer(Response.json({ error: 'No saved config yet' }, { status: 404 }));
+    await settle();
+    expect(unsavedToSite(store.get())).toBe(false);
+    store.change('profile', (c) => setProfile(c, { headline: 'New' }));
+    expect(unsavedToSite(store.get())).toBe(true);
+  });
+
+  it('the page read from the site is saved; a problem is never saved', async () => {
+    const { store } = await makeStore(null, Response.json({ config: saved }));
+    const { unsavedToSite } = await import('./store');
+    await settle();
+    expect(unsavedToSite(store.get())).toBe(false);
+    store.change('profile', (c) => setProfile(c, { name: '' }));
+    expect(store.get().issues.length).toBeGreaterThan(0);
+    expect(unsavedToSite(store.get())).toBe(true);
+  });
+
+  it('after Save to site, and after a reload of that draft, nothing is unsaved', async () => {
+    vi.useFakeTimers();
+    const { store } = await makeStore(serializeConfig(demoConfig));
+    const { unsavedToSite } = await import('./store');
+    // A draft with no mark may differ from the site.
+    expect(unsavedToSite(store.get())).toBe(true);
+    store.change('profile', (c) => setProfile(c, { headline: 'Saved now' }));
+    const sent = store.get().valid;
+    store.saved(sent, sent);
+    expect(unsavedToSite(store.get())).toBe(false);
+    vi.runAllTimers();
+    const draft = localStorage.getItem('pf-builder-config')!;
+    expect(localStorage.getItem('pf-builder-at-site')).toBe('1');
+    // The same draft read again, with its mark: still saved, and the site is not read.
+    const again = await makeStore(draft, undefined, { 'pf-builder-at-site': '1' });
+    expect(unsavedToSite(again.store.get())).toBe(false);
+    expect(again.fetch).not.toHaveBeenCalled();
   });
 });

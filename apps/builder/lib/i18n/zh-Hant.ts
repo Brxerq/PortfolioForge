@@ -778,5 +778,13 @@ export const zhHant: Messages = {
         'apps/site/{name} 存在。網站建置會自動讀取它，並可能把其中的值放進公開網站。請將它移出 apps/site，然後再匯出一次。',
       failed: '網站建置失敗。請在終端機中執行 pnpm build:site 查看原因。'
     }
+  },
+  states: {
+    problems: '問題',
+    more: '還有 {n} 個',
+    previewLoading: '正在載入預覽…',
+    previewFailed: '預覽未能載入。',
+    noSections: '還沒有區塊。',
+    emptyList: '還沒有內容。'
   }
 };
