@@ -1510,6 +1510,11 @@ html[data-theme='forge'] .forge-form {
   width: 100%;
   max-width: 36rem;
 }
+/* The form's Send button is not a .forge-btn: give it the raised face, so its light text reads. */
+html[data-theme='forge'] [data-forge] .forge-form .pf-btn {
+  background: var(--forge-raise);
+  box-shadow: var(--forge-raise-edge);
+}
 
 /* A plain list: a name and its note on one line, wrapping on a phone (certifications). */
 html[data-theme='forge'] .forge-certs {

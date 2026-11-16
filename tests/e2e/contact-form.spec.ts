@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { themes } from '@portfolioforge/themes';
+import { readFileSync } from 'node:fs';
 import { closeWizard, preview } from './helpers';
 
 // The contact form posts to the address in `form.action`, in every theme. The endpoint is answered by
@@ -9,14 +9,16 @@ import { closeWizard, preview } from './helpers';
 const ACTION = 'https://forms.example.com/f/demo?access_key=demo-key';
 
 /** The saved demo with a form address and another theme, so the preview draws that theme's contact form. */
-async function withForm(page: Page, theme: keyof typeof themes) {
+const PALETTE = { classic: 'default', terminal: 'phosphor', forge: 'ember', paper: 'ivory', studio: 'poster' };
+
+async function withForm(page: Page, theme: keyof typeof PALETTE) {
   await page.route('**/api/site', async (route) => {
     if (route.request().method() !== 'GET') return route.continue();
-    const { config } = (await (await route.fetch()).json()) as {
-      config: { look: object; sections: { kind: string; content: unknown }[] };
+    const config = JSON.parse(readFileSync('apps/site/portfolio.config.json', 'utf8')) as {
+      look: object;
+      sections: { kind: string; content: unknown }[];
     };
-    const t = themes[theme]!;
-    config.look = { ...config.look, theme, palette: t.palettes[0].id, fonts: t.fonts[0].id, mode: 'light' };
+    config.look = { ...config.look, theme, palette: PALETTE[theme], fonts: 'default', mode: 'light' };
     for (const s of config.sections) if (s.kind === 'contact') s.content = { showForm: true, form: { action: ACTION } };
     return route.fulfill({ json: { config } });
   });
@@ -35,8 +37,8 @@ for (const theme of ['classic', 'terminal', 'forge', 'paper', 'studio'] as const
     });
     const frame = preview(page);
     const form = frame.locator('form[data-contact]');
-    await form.scrollIntoViewIfNeeded();
     if (theme === 'forge') await frame.getByRole('button', { name: /message/i }).click();
+    await form.scrollIntoViewIfNeeded();
     await form.getByLabel('Name', { exact: true }).fill('Ada');
     await form.getByLabel('Email', { exact: true }).fill('ada@example.com');
     await form.getByLabel('Message', { exact: true }).fill('Hello there');
@@ -48,8 +50,12 @@ for (const theme of ['classic', 'terminal', 'forge', 'paper', 'studio'] as const
     expect(seen[0]!.body).toContain('demo-key');
     expect(seen[0]!.body).toContain('Hello there');
     expect(seen[0]!.url).not.toContain('Ada');
-    const violations = (await new AxeBuilder({ page }).include('iframe.pf-frame').analyze()).violations;
-    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .exclude('.pf-theme-thumb iframe')
+      .analyze();
+    expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 120)}`)).toEqual([]);
   });
 }
 
