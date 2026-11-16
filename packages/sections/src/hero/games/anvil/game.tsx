@@ -104,7 +104,8 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
     font(ctx, ink.body, 12, 700);
     ctx.fillStyle = ink.fg;
     ctx.textBaseline = 'middle';
-    ctx.fillText(cold, mark + 8, bar.y - 9);
+    // A longer word in another language is narrowed to the room right of the mark.
+    ctx.fillText(cold, mark + 8, bar.y - 9, w - mark - 12);
   }
   // The sparks: a glowing dot with a fading trail.
   for (const s of f.sparks) {
