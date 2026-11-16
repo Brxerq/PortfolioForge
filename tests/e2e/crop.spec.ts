@@ -144,3 +144,17 @@ test('a GIF skips the crop step', async ({ page, isMobile }) => {
   await expect(page.getByRole('dialog', { name: 'Crop the picture' })).toHaveCount(0);
   expect(sent[0]!.equals(GIF)).toBe(true);
 });
+
+test('a file that is not a picture opens no crop and says so', async ({ page, isMobile }) => {
+  const sent = await stubAssets(page);
+  await open(page);
+  await showPane(page, isMobile, 'Edit');
+  await page
+    .getByLabel('Upload a picture')
+    .setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'This file is not a picture the browser can read' })
+  ).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Crop the picture' })).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+});

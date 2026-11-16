@@ -115,7 +115,16 @@ export function CropDialog({
         dir="ltr"
         style={size ? ({ '--pf-crop-ratio': size.W / size.H } as CSSProperties) : undefined}
       >
-        {url && <img src={url} alt="" draggable={false} onLoad={(e) => loaded(e.currentTarget)} />}
+        {url && (
+          <img
+            src={url}
+            alt=""
+            draggable={false}
+            onLoad={(e) => loaded(e.currentTarget)}
+            // Not a picture the browser can read: the upload says so at once.
+            onError={() => finish(() => onDone(null))}
+          />
+        )}
         {crop && size && (
           <div
             className="pf-crop-box"
@@ -130,6 +139,8 @@ export function CropDialog({
               height: pct(crop.h, size.H)
             }}
             onKeyDown={(e) => {
+              // Ctrl, Cmd or Alt keys stay the browser's (zoom, back).
+              if (e.ctrlKey || e.metaKey || e.altKey) return;
               const next = keyCrop(crop, e.key, e.shiftKey, size.W, size.H, r);
               if (!next) return;
               e.preventDefault();
