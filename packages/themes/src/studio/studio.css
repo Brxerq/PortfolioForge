@@ -820,6 +820,11 @@ html[data-theme='studio'] .st-avatar-frame {
   position: relative;
   flex-shrink: 0;
 }
+/* Every ring but none draws up to 0.75rem outside the picture: the frame keeps that room, so the ring never runs
+   past the field's edge or into its corner marks (it did on a phone). */
+html[data-theme='studio']:not([data-avatar-ring='none']) .st-avatar-frame {
+  padding: 0.75rem;
+}
 html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar {
   position: relative;
   display: block;
@@ -869,7 +874,7 @@ html[data-theme='studio'][data-avatar-ring='spin'] [data-studio] .st-avatar.pf-a
 html[data-theme='studio'][data-avatar-ring='spin']:not([data-avatar='hexagon']) .st-avatar-frame::after {
   content: '';
   position: absolute;
-  inset: -0.75rem;
+  inset: 0;
   border: 0.25rem solid var(--st-on);
   border-block-start-color: transparent;
   border-radius: 50%;
