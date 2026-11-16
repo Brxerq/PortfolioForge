@@ -101,7 +101,11 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 
 ### Needs the author
 
-- (none yet)
+- Keep or drop `chrome.navSections` before `main`.
+- Check the decisions above, in particular the theme switch that resets an old default `look.mode` to `system`.
+- Whether saved files that carry Paper `dock: themed`, or Terminal scanlines or Paper grain in another theme, need a
+  migrate step (today they draw the new look).
+- Check CI on GitHub, the starters on macOS and Linux, and a real form service (Formspree, Web3Forms or Getform).
 
 ## Themes run
 
