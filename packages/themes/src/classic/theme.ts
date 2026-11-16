@@ -161,7 +161,7 @@ export const classic: Theme = {
   defaults: {
     look: { radius: 'soft', density: 'comfortable', width: 'standard' },
     decor: { frame: { variant: 'rails', intensity: 50, color: 'accent' } },
-    chrome: { separator: 'hatch', dock: 'themed' }
+    chrome: { separator: 'hatch', footer: 'line', dock: 'themed' }
   },
   // Every palette's rules, so a visitor can switch without a reload.
   css: PALETTES.map(paletteCss).join(''),

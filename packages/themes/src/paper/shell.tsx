@@ -196,7 +196,8 @@ export function PaperShell({
               </div>
             </main>
           </div>
-          {chrome.footer === 'columns' ? (
+          {/* 'line' too: the old builder footer switch wrote 'line' in every theme, and Paper drew its colophon for it. */}
+          {chrome.footer === 'columns' || chrome.footer === 'line' ? (
             <footer className="pp-colophon">
               <div className="pp-colophon-top">
                 {linked.length ? contents(strings.onThisSite) : null}

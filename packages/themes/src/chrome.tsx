@@ -4,6 +4,7 @@ import type { Chrome } from '@portfolioforge/schema';
 import type { ShellProps } from './types';
 import { socialLabel } from './classic/strings';
 import { socialIcon } from './classic/social-icons';
+import { useIsMac } from './classic/is-mac';
 
 /**
  * The chrome parts each theme draws for the values that are not its own today (chrome.nav, footer and dock). The
@@ -131,6 +132,7 @@ export function ChromeDock({
   links: Link[];
   strings: ShellProps['strings'];
 }) {
+  const isMac = useIsMac();
   if (variant === 'themed')
     return links.length ? (
       <nav aria-label={strings.navigate} className="pf-chrome pf-dock" data-dock={variant}>
@@ -153,7 +155,7 @@ export function ChromeDock({
       {variant === 'command' ? (
         <>
           <span className="pf-dock-text">{strings.search}</span>
-          <kbd aria-hidden>⌘K</kbd>
+          <kbd aria-hidden>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
         </>
       ) : null}
     </button>

@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Chrome, type PortfolioConfig } from '@portfolioforge/schema';
 import { FieldGroup } from '@portfolioforge/ui';
 import { fill, useT } from '../lib/i18n';
@@ -57,6 +57,21 @@ export function ChromeControls({ config, store }: Props) {
   const picked = (chrome.navSections ?? []).filter((id) => byId.has(id));
   const free = config.sections.filter((s) => s.enabled && !picked.includes(s.id));
   const [toAdd, setToAdd] = useState('');
+  const listRef = useRef<HTMLDivElement>(null);
+  // Up, Down and Remove change the rows under the focused button: the focus goes where the next press is useful.
+  const refocus = useRef<{ id: string; action: 'up' | 'down' } | 'add' | null>(null);
+  useEffect(() => {
+    const r = refocus.current;
+    refocus.current = null;
+    if (!r || !listRef.current) return;
+    if (r === 'add') return document.getElementById(pickId)?.focus();
+    const row = listRef.current.querySelector(`[data-nav-section="${CSS.escape(r.id)}"]`);
+    // The same action on the moved row, or its other move button once the row is at the end.
+    (
+      row?.querySelector<HTMLButtonElement>(`[data-action="${r.action}"]:not(:disabled)`) ??
+      row?.querySelector<HTMLButtonElement>('button:not(:disabled)')
+    )?.focus();
+  });
   const adding = free.some((s) => s.id === toAdd) ? toAdd : (free[0]?.id ?? '');
   const setPicked = (ids: string[]) =>
     store.change('chrome:navSections', (c) => {
@@ -66,6 +81,7 @@ export function ChromeControls({ config, store }: Props) {
       return { ...c, chrome: next };
     });
   const move = (i: number, by: number) => {
+    refocus.current = { id: picked[i]!, action: by < 0 ? 'up' : 'down' };
     const ids = [...picked];
     [ids[i], ids[i + by]] = [ids[i + by]!, ids[i]!];
     setPicked(ids);
@@ -93,7 +109,7 @@ export function ChromeControls({ config, store }: Props) {
         onChange={(v) => set('dock', v)}
       />
       <p className="pf-field-hint">{w.wide}</p>
-      <div className="pf-list" role="group" aria-label={list} aria-describedby={hintId}>
+      <div ref={listRef} className="pf-list" role="group" aria-label={list} aria-describedby={hintId}>
         <p className="pf-list-label">
           {list}{' '}
           <span>
@@ -113,6 +129,7 @@ export function ChromeControls({ config, store }: Props) {
                 <button
                   type="button"
                   className="pf-button"
+                  data-action="up"
                   disabled={i === 0}
                   onClick={() => move(i, -1)}
                   aria-label={fill(t.form.moveUp, { name })}
@@ -122,6 +139,7 @@ export function ChromeControls({ config, store }: Props) {
                 <button
                   type="button"
                   className="pf-button"
+                  data-action="down"
                   disabled={i === picked.length - 1}
                   onClick={() => move(i, 1)}
                   aria-label={fill(t.form.moveDown, { name })}
@@ -131,7 +149,10 @@ export function ChromeControls({ config, store }: Props) {
                 <button
                   type="button"
                   className="pf-button"
-                  onClick={() => setPicked(picked.filter((x) => x !== id))}
+                  onClick={() => {
+                    refocus.current = 'add';
+                    setPicked(picked.filter((x) => x !== id));
+                  }}
                   aria-label={fill(t.form.remove, { name })}
                 >
                   {t.form.removeButton}

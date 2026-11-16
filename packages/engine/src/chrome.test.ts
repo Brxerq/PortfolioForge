@@ -48,7 +48,11 @@ describe('chrome.nav, footer and dock', () => {
   it.each(ALL.map((t) => t.id))('%s: each value draws something different', (id) => {
     for (const [axis, values] of Object.entries(AXES)) {
       const drawn = values.map((v) => plain(draw(look(id, { [axis]: v }))));
-      expect(new Set(drawn).size, axis).toBe(values.length);
+      // Paper draws its colophon for footer 'line' as for 'columns' on purpose: saved Paper pages hold 'line' from the
+      // old builder footer switch, and drew the colophon then.
+      const same = id === 'paper' && axis === 'footer' ? 1 : 0;
+      expect(new Set(drawn).size, axis).toBe(values.length - same);
+      if (same) expect(drawn[0]).toBe(drawn[1]);
     }
   });
 
@@ -59,7 +63,7 @@ describe('chrome.nav, footer and dock', () => {
   });
 
   it('a rail or floating nav, a footer and a dock of the shared kind each have a unique name', () => {
-    const html = draw(look('paper', { nav: 'rail', footer: 'line', dock: 'themed' }));
+    const html = draw(look('paper', { nav: 'rail', footer: 'signature', dock: 'themed' }));
     const labels = [...html.matchAll(/<nav\b[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
     // The masthead's contents and the rail share "Sections": one shows on a wide screen, the other on a small one.
     expect(labels.filter((l) => l !== 'Sections')).toEqual([...new Set(labels.filter((l) => l !== 'Sections'))]);

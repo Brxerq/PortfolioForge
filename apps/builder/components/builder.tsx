@@ -707,12 +707,17 @@ function PreviewFrame({
   const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
   const language = usePreviewLanguage();
-  // The page says `ready` once it runs. None within 10 s of its load (an error page): it failed. The clock
+  // The page says `ready` once it runs. None within 10 s of its load (an error page): it failed. That clock
   // starts at load, not at mount, so a slow first `next dev` compile is not a failure. A late `ready` still wins.
   const [load, setLoad] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
   const loadedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(loadedTimer.current), [attempt]);
+  // A /preview request that never loads (a hung server) fails too, after 120 s from mount, so Try again shows.
+  useEffect(() => {
+    const id = setTimeout(() => setLoad(fail), 120_000);
+    return () => clearTimeout(id);
+  }, [attempt]);
   const retry = () => {
     setLoad('loading');
     setAttempt((a) => a + 1);

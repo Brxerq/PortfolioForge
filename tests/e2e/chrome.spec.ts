@@ -37,6 +37,8 @@ test('the nav section picker sets the links of the nav, in order', async ({ page
   await second.getByRole('button', { name: /up$/i }).focus();
   await page.keyboard.press('Enter');
   await expect.poll(links).toEqual(['#education', '#contact']);
+  // Up is off on the first row now: the focus stays on the moved row, on its Down button.
+  await expect(second.getByRole('button', { name: /down$/i })).toBeFocused();
 
   // The last one out: the theme's own links come back.
   await group

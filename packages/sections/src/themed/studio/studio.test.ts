@@ -7,6 +7,7 @@ import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { registry } from '../../index';
 import { demoContent, expectEditHooks, renderSection } from '../testing';
+import { barHeight } from './activity';
 import { studio } from './index';
 import { fitChars, period, startsRtl } from './kit';
 
@@ -112,11 +113,17 @@ describe('Studio right to left', () => {
 
 // Wave 3: the twelve months were close in total, so a scale from 0 drew them all in one or two shades.
 describe('Studio activity', () => {
-  it('stretches the months from the quietest (0) to the busiest (1)', () => {
+  it('stretches the months from the quietest (0.15, never an empty bar) to the busiest (1)', () => {
     const { section } = renderSection('studio', 'activity', 'classic');
     const shades = [...section.matchAll(/--st-h:([\d.]+)/g)].map((m) => Number(m[1]));
     expect(shades).toHaveLength(12);
-    expect(Math.min(...shades)).toBe(0);
+    expect(Math.min(...shades)).toBe(0.15);
     expect(Math.max(...shades)).toBe(1);
+  });
+
+  it('draws twelve equal months full, and a month with no activity empty', () => {
+    expect(barHeight(5, 5, 5)).toBe(1);
+    expect(barHeight(0, 0, 0)).toBe(0);
+    expect(barHeight(0, 0, 9)).toBe(0);
   });
 });

@@ -74,6 +74,16 @@ describe('theme picker', () => {
     expect(parseConfig(back).ok).toBe(true);
   });
 
+  it("takes the new theme's texture, or none, so scan lines or grain do not follow the page", () => {
+    const toTerminal = switchTheme(base, terminal);
+    expect(toTerminal.decor.texture).toEqual(terminal.defaults.decor!.texture);
+    for (const id of ['classic', 'forge', 'studio'] as const) {
+      expect(switchTheme(toTerminal, themes[id]!).decor.texture.variant, id).toBe('none');
+      expect(switchTheme(switchTheme(base, themes.paper!), themes[id]!).decor.texture.variant, id).toBe('none');
+    }
+    expect(switchTheme(toTerminal, themes.paper!).decor.texture).toEqual(themes.paper!.defaults.decor!.texture);
+  });
+
   it('keeps own colours on a theme that can draw them', () => {
     const own = { kind: 'custom' as const, base: '#2d6a4f', accent: '#e76f51' };
     const out = switchTheme({ ...base, look: { ...base.look, palette: own } }, terminal);
