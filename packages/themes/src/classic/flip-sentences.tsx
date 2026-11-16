@@ -6,7 +6,12 @@ import { useInView } from './in-view';
 export const LINE = 'min-w-0 w-full font-mono text-sm text-balance text-muted-foreground';
 
 // framer-motion loads once the lines show, before the first turn: the page draws the first line without it.
-const FlipMotion = lazy(() => import('./flip-motion'));
+// A failed fetch (offline, an old page after a redeploy) keeps the lines turning without motion.
+const FlipMotion = lazy(() =>
+  import('./flip-motion').catch(() => ({
+    default: ({ line }: { line: string; index: number }) => <p className={LINE}>{line}</p>
+  }))
+);
 
 export function FlipSentences({
   children,

@@ -1093,6 +1093,9 @@ html[data-lens]::view-transition-new(theme-dock) {
     inset-inline-start: 1.5rem;
     width: 10rem;
     translate: 0 -50%;
+    /* Every titled section can be a link: a long list scrolls inside the rail instead of passing the screen. */
+    max-height: calc(100dvh - 3rem);
+    overflow-y: auto;
     padding: 0.25rem;
     border-radius: var(--radius-lg);
   }

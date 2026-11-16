@@ -1,12 +1,15 @@
 'use client';
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SearchIcon } from 'lucide-react';
 import type { Profile, SectionKind } from '@portfolioforge/schema';
+import { useIsMac } from './is-mac';
 import { useStrings } from './strings';
 
 // The menu itself (cmdk) loads on the first open: the page needs only the button.
-const loadPanel = () => import('./command-panel');
+// A failed fetch (offline, an old page after a redeploy) closes the menu instead of breaking the page.
+const loadPanel = () =>
+  import('./command-panel').catch(() => ({ default: Unloaded as unknown as typeof import('./command-panel').default }));
 const CommandPanel = lazy(loadPanel);
 
 /** Class names per part of the menu; a theme passes its own to re-skin it. */
@@ -51,7 +54,10 @@ export type CommandMenuProps = {
   showMode?: boolean;
 };
 
-const noopSubscribe = () => () => {};
+function Unloaded({ close }: { close: () => void }) {
+  useEffect(() => close(), [close]);
+  return null;
+}
 
 export function CommandMenu({ skin, sections, socials, showMode = true }: CommandMenuProps) {
   const t = useStrings();
@@ -60,12 +66,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
   // goes to <body> to cover them. A themed menu stays put: its colours come from variables on its page.
   const withPortal = (menu: ReactNode) => (skin ? menu : createPortal(menu, document.body));
   const [open, setOpen] = useState(false);
-  // False on the server and during hydration, then the real platform.
-  const isMac = useSyncExternalStore(
-    noopSubscribe,
-    () => /Mac|iPhone|iPad/.test(navigator.platform),
-    () => false
-  );
+  const isMac = useIsMac();
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 

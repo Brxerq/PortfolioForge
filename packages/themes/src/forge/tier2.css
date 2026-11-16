@@ -184,6 +184,7 @@ html[data-theme='forge'] [data-fg='clients'] .fg-name {
 html[data-theme='forge'][dir='rtl'] [data-fg='clients'] .fg-names > li > [dir='auto'] {
   justify-self: start;
   text-align: -webkit-match-parent;
+  text-align: match-parent;
 }
 
 /* writing: a post's cover, when it has one, small beside its words. */

@@ -26,6 +26,9 @@ test('the Site step has a CV file field that stores the PDF and fills the path',
   await open(page);
   await page.getByRole('button', { name: 'Site', exact: true }).click();
   await page.getByRole('button', { name: /Add CV/i }).click();
+  // No file yet: no pattern error, and the acronym keeps its capitals.
+  await expect(page.locator('.pf-field:has(input[type="file"]) [role="alert"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Remove CV', exact: true })).toBeVisible();
   await page
     .getByLabel('CV file (PDF)')
     .setInputFiles({ name: 'resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') });

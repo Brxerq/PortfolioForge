@@ -90,10 +90,10 @@ const ltrField = (name: string, s: Json) =>
   LINK_KEYS.has(name) || name === 'url' || name === 'email' || (name === 'language' && !!s.pattern);
 const isPicture = (s: Json) => s.type === 'object' && Object.keys(s.properties ?? {}).join() === 'asset';
 
-/** A label inside a sentence starts small, except in German, where nouns keep their capital. */
+/** A label inside a sentence starts small, except in German, where nouns keep their capital, and an acronym ("CV"). */
 const useLower = () => {
   const lang = useLang();
-  return (label: string) => (lang === 'de' ? label : label.toLocaleLowerCase(lang));
+  return (label: string) => (lang === 'de' || /^\p{Lu}{2}/u.test(label) ? label : label.toLocaleLowerCase(lang));
 };
 
 function Field({ name, schema: s, required, value, path, errors, onChange }: FieldProps) {

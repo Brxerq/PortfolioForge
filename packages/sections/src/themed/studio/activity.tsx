@@ -5,6 +5,10 @@ import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
 import { Board, away, titleOf } from './tier2-board';
 
+/** A bar's height from 0 to 1: the quietest month keeps a floor, twelve equal months are full, no activity is empty. */
+export const barHeight = (n: number, low: number, high: number) =>
+  n <= 0 ? 0 : high === low ? 1 : 0.15 + (0.85 * (n - low)) / (high - low);
+
 /**
  * The year as twelve bars, one a month, each as tall as that month's activity, the month's name under it. No numbers:
  * the graph is drawn from a seed, so a count would be an invented fact.
@@ -19,7 +23,7 @@ export default function StudioActivity({ content, ctx }: VariantProps<ActivityCo
   // The quietest month to the busiest, stretched over the whole scale: months are close in total, so a scale from 0
   // drew twelve blocks of one shade.
   const low = Math.min(...bars.map(([, n]) => n));
-  const span = Math.max(1, Math.max(...bars.map(([, n]) => n)) - low);
+  const high = Math.max(...bars.map(([, n]) => n));
   const name = (month: string) =>
     new Intl.DateTimeFormat(ctx.language, { month: 'short', timeZone: 'UTC' }).format(
       new Date(`${month}-01T00:00:00Z`)
@@ -30,7 +34,7 @@ export default function StudioActivity({ content, ctx }: VariantProps<ActivityCo
         {/* Oldest first, left to right in every language: the months are a timeline. One picture, so no list. */}
         <div className="st-bars" dir="ltr" role="img" aria-label={fill(t.graph, { label: titleOf(ctx, 'activity') })}>
           {bars.map(([month, n]) => (
-            <span key={month} className="st-month" style={{ '--st-h': (n - low) / span } as CSSProperties}>
+            <span key={month} className="st-month" style={{ '--st-h': barHeight(n, low, high) } as CSSProperties}>
               <span className="st-bar-fill" />
               <span className="st-bar-name">{name(month)}</span>
             </span>

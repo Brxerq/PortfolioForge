@@ -29,7 +29,8 @@ export function CvField({
     else setProblem(res.message);
   }
 
-  const shown = problem ?? error;
+  // No file yet: the empty path's pattern error says nothing a person can use; the field itself asks for the file.
+  const shown = problem ?? (value ? error : undefined);
   return (
     <div className="pf-field">
       <label htmlFor={id}>{t.label}</label>
