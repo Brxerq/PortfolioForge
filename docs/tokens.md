@@ -97,11 +97,12 @@ A theme's own section layout (`packages/sections/src/themed/<theme>/<kind>.tsx`)
 
 A layout also reads `ctx.language`, the BCP 47 tag the page draws in (a translation page's own, such as `ar` on `/ar/`), and `ctx.dir` (`ltr` or `rtl`). Format dates and numbers with `Intl` and `ctx.language`, for example `new Intl.DateTimeFormat(ctx.language, { month: 'short', year: 'numeric' })`, not a fixed locale.
 
-## The only two inline blocks
+## The only inline blocks
 
-The generated page has exactly two inline blocks in `<head>`, both made by `packages/engine/src/tokens.ts`:
+The generated page has exactly two inline blocks in `<head>` made by `packages/engine/src/tokens.ts`, and one JSON-LD block:
 
 1. `<style>`: the token CSS, built only from curated palette values and schema-validated values (enums and `#hex` colours).
 2. `<script>`: a fixed string with no user data. It applies a visitor's saved theme (only one in `data-visitor-looks`), palette and light/dark choice before the first paint.
+3. `<script type="application/ld+json">`: the schema.org Person from `personJsonLd` (`apps/site/lib/site-files.ts`): the name, headline and https social links, `JSON.stringify`d with `<` escaped.
 
 No other `dangerouslySetInnerHTML` is allowed, except the sanitised rich-text renderer.

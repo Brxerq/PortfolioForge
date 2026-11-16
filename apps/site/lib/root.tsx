@@ -15,7 +15,7 @@ import '@portfolioforge/themes/paper-fonts';
 import '@portfolioforge/themes/studio-fonts';
 import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 import { basePath } from './base-path';
-import { defaultFavicon, files } from './site-files';
+import { defaultFavicon, files, personJsonLd } from './site-files';
 import { registry } from '@portfolioforge/sections';
 
 // Uploads are files in /uploads. An icon or share image that is a built-in picture has no file, so it is skipped.
@@ -86,6 +86,8 @@ export function RootLayout({
         {/* The two allowed inline blocks (docs/tokens.md): token CSS built from validated values, and a fixed script. */}
         <style dangerouslySetInnerHTML={{ __html: buildTokenCss(config) }} />
         <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
+        {/* Third inline block: the Person as JSON-LD, built by personJsonLd (docs/tokens.md). */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd(config) }} />
       </head>
       <body>{children}</body>
     </html>
