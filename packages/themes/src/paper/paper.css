@@ -64,6 +64,21 @@ html[data-theme='paper'][data-density='compact'] {
 html[data-theme='paper'][data-density='airy'] {
   --pp-gutter: 3rem;
 }
+/* A section's own frame (sections[].style.frame) in the paper's rules: a double hairline, square corners. */
+html[data-theme='paper'] [data-paper] .pf-section[data-frame='hairline']::after {
+  border: 3px double var(--pf-frame-line);
+  border-radius: 0;
+}
+/* A section's own spacing (sections[].style.density): the same steps inside that section. */
+html[data-theme='paper'] .pf-section[data-density='compact'] {
+  --pp-gutter: 1.5rem;
+}
+html[data-theme='paper'] .pf-section[data-density='comfortable'] {
+  --pp-gutter: 2rem;
+}
+html[data-theme='paper'] .pf-section[data-density='airy'] {
+  --pp-gutter: 3rem;
+}
 html[data-theme='paper'][data-opt-columns='one'] {
   --pp-cols: 1;
 }
@@ -110,6 +125,11 @@ html[data-theme='paper'] [data-paper] .pp-grain {
   pointer-events: none;
   opacity: calc(var(--pp-grain, 0.15) * 0.35);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* The grain above is the sheet's own decor.texture grain; noise and scan lines are the engine's texture layer instead. */
+html[data-theme='paper'] .pf-texture-grain,
+html[data-theme='paper']:not([data-decor-texture='grain']) [data-paper] .pp-grain {
+  display: none;
 }
 html[data-theme='paper'].dark [data-paper] img {
   filter: grayscale(0.15);

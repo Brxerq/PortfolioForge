@@ -1,7 +1,7 @@
-import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { ImageRef, Issue, PortfolioConfig, SectionInstance } from '@portfolioforge/schema';
 import { explain, PortfolioConfig as ConfigSchema, toIssues } from '@portfolioforge/schema';
-import { DecorLayers, GridLayer, Separator } from '@portfolioforge/decor';
+import { DecorLayers, Separator } from '@portfolioforge/decor';
 import { getTheme, themes } from '@portfolioforge/themes';
 import { LanguagesProvider, StringsProvider, VisitorShell } from '@portfolioforge/themes/visitor-shell';
 import { BUILTINS } from './builtins';
@@ -185,6 +185,13 @@ function languageLinks(config: PortfolioConfig, current: string, basePath = '') 
   }));
 }
 
+/** The page's background picture (decor.background image), when one is set. */
+function backdrop(config: PortfolioConfig, basePath: string) {
+  const image = config.decor.background.image;
+  if (config.decor.background.variant !== 'image' || !image) return undefined;
+  return <Picture image={image} assets={config.assets} basePath={basePath} fallbackAlt="" className="pf-bg-picture" />;
+}
+
 /** The sections of a config, with the separators between them, drawn for the config's own theme. */
 function drawSections(
   config: PortfolioConfig,
@@ -216,8 +223,10 @@ function drawSections(
               data-variant={variant}
               data-align={instance.style?.align}
               data-density={instance.style?.density}
+              data-frame={instance.style?.frame}
+              // Its colours are in the token CSS (sectionAccentCss), readable in light and dark.
+              data-accent={instance.style?.accent ? '' : undefined}
               aria-labelledby={headingId}
-              style={instance.style?.accent ? ({ '--accent': instance.style.accent } as CSSProperties) : undefined}
             >
               <Component
                 content={content}
@@ -305,7 +314,7 @@ function Body({
       const drawn = drawSections(c, prepared, basePath, titleOf);
       return (
         <>
-          <GridLayer grid={c.decor.grid} />
+          <DecorLayers decor={c.decor} image={backdrop(c, basePath)} />
           {drawn.body}
           {prepared.length > 0 && drawn.separator}
         </>
@@ -346,7 +355,7 @@ function Body({
       <a className="pf-skip" href="#main">
         {strings.shell.skipToContent}
       </a>
-      <DecorLayers decor={config.decor} />
+      <DecorLayers decor={config.decor} image={backdrop(config, basePath)} />
       <main id="main" tabIndex={-1} className="pf-column">
         {body}
       </main>

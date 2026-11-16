@@ -60,7 +60,7 @@ export const studio: Theme = {
         background: 'flat'
       }
     },
-    decor: {},
+    decor: { frame: { variant: 'none', intensity: 50, color: 'accent' } },
     chrome: { footer: 'none', dock: 'none', separator: 'none' }
   },
   // Every palette's rules and tiles, so a visitor can switch without a reload.

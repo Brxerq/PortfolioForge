@@ -29,6 +29,8 @@ export function PointerFx() {
       layer.current!.dataset.kind = kind;
       trail.current!.hidden = !on || kind !== 'trail';
       if (!on) return;
+      // decor.pointer.intensity: 50 is the strength each effect was drawn at.
+      const k = Number(html.getAttribute('data-pointer-strength') ?? 50) / 50;
 
       const dots: { x: number; y: number; a: number }[] = [];
       const ctx = trail.current!.getContext('2d');
@@ -45,8 +47,8 @@ export function PointerFx() {
           pulled = el;
           if (el) {
             const r = el.getBoundingClientRect();
-            const dx = (e.clientX - (r.left + r.width / 2)) * 0.25;
-            const dy = (e.clientY - (r.top + r.height / 2)) * 0.25;
+            const dx = (e.clientX - (r.left + r.width / 2)) * 0.25 * k;
+            const dy = (e.clientY - (r.top + r.height / 2)) * 0.25 * k;
             el.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
           }
         }
@@ -67,7 +69,7 @@ export function PointerFx() {
           ctx.fillStyle = color;
           for (const d of dots) {
             d.a -= 0.04;
-            ctx.globalAlpha = Math.max(d.a, 0) * 0.6;
+            ctx.globalAlpha = Math.min(1, Math.max(d.a, 0) * 0.6 * k);
             ctx.beginPath();
             ctx.arc(d.x, d.y, 3 * d.a + 1, 0, Math.PI * 2);
             ctx.fill();
@@ -92,7 +94,10 @@ export function PointerFx() {
 
     start();
     const watch = new MutationObserver(start);
-    watch.observe(html, { attributes: true, attributeFilter: ['data-pointer', 'data-motion'] });
+    watch.observe(html, {
+      attributes: true,
+      attributeFilter: ['data-pointer', 'data-pointer-strength', 'data-motion']
+    });
     fine.addEventListener('change', start);
     reduce.addEventListener('change', start);
     return () => {

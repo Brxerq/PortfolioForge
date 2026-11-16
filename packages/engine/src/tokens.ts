@@ -1,9 +1,18 @@
-import { STYLE_OPTIONS, STYLE_PARTS, themeOptionValues, type Look, type PortfolioConfig } from '@portfolioforge/schema';
+import {
+  STYLE_OPTIONS,
+  STYLE_PARTS,
+  themeOptionValues,
+  type Decor,
+  type Look,
+  type PortfolioConfig
+} from '@portfolioforge/schema';
+import { decorColor } from '@portfolioforge/decor';
 import { dirFor } from './strings';
 import {
   COLOR_TOKENS,
   getTheme,
   partColorCss,
+  sectionAccentCss,
   themes,
   type ColorTokens,
   type Palette,
@@ -71,6 +80,19 @@ const shapeOf = (look: Look) => {
   return `--radius-sm:${sm};--radius-md:${md};--radius-lg:${lg};--section-gap:${GAP[look.density]};--content-width:${WIDTH[look.width]}`;
 };
 
+/**
+ * The decor values the shells' own drawings read (Classic's rails, Terminal's window and ruler, the cursor effects):
+ * colour and strength (0 to 1) of the frame and the rulers, and the cursor's strength.
+ */
+const decorOf = (d: Decor) =>
+  `;--frame-c:${decorColor(d.frame.color)};--frame-i:${d.frame.intensity / 100}` +
+  `;--rulers-c:${decorColor(d.rulers.color)};--rulers-i:${d.rulers.intensity / 100}` +
+  `;--pointer-i:${d.pointer.intensity / 100}`;
+
+/** `accent-50`: the colour kind and intensity a theme's own drawing was made for keeps that drawing exactly. */
+const tintOf = (part: { color: Decor['frame']['color']; intensity: number }) =>
+  `${part.color.startsWith('#') ? 'own' : part.color}-${part.intensity}`;
+
 /** A palette's contract colours under `root`: light, dark with data-mode, and dark when the system asks for it. */
 const modeBlocks = (root: string, head: string, p: Palette) =>
   `${root}{${head};${colorBlock(p.light)};color-scheme:light}` +
@@ -90,7 +112,7 @@ export function buildTokenCss(config: PortfolioConfig): string {
   // The person's own moving background colour (a validated #rrggbb), the same in light and dark.
   const canvas = look.colors?.canvas ? `;--canvas-color:${look.colors.canvas}` : '';
   return (
-    modeBlocks(':root', `${STATIC_TOKENS};${shapeOf(look)}${canvas}`, p) +
+    modeBlocks(':root', `${STATIC_TOKENS};${shapeOf(look)}${decorOf(config.decor)}${canvas}`, p) +
     (theme.css ?? '') +
     (customPalette(config)?.css ?? '') +
     // Each theme a visitor may switch to: its shape and colours keyed on data-theme, and its palettes' rules.
@@ -98,8 +120,11 @@ export function buildTokenCss(config: PortfolioConfig): string {
     extras
       .map(
         (t) =>
-          modeBlocks(`:root[data-theme='${t.id}']`, shapeOf(visitorConfig(config, t).look), t.palettes[0]) +
-          (t.css ?? '')
+          modeBlocks(
+            `:root[data-theme='${t.id}']`,
+            shapeOf(visitorConfig(config, t).look) + decorOf(visitorConfig(config, t).decor),
+            t.palettes[0]
+          ) + (t.css ?? '')
       )
       .join('') +
     // Own part colours, checked against every palette the visitor can switch to (only the own one with own
@@ -109,7 +134,18 @@ export function buildTokenCss(config: PortfolioConfig): string {
           ...(typeof look.palette === 'string' ? theme.palettes : [resolvePalette(config)]),
           ...extras.flatMap((t) => t.palettes)
         ] as [Palette, ...Palette[]])
-      : '')
+      : '') +
+    // A section's own accent (sections[].style.accent), readable on every palette the visitor can switch to.
+    config.sections
+      .filter((s) => s.enabled && s.style?.accent)
+      .map((s) =>
+        sectionAccentCss(s.id, s.style!.accent!, [
+          resolvePalette(config),
+          ...(typeof look.palette === 'string' ? theme.palettes : []),
+          ...extras.flatMap((t) => t.palettes)
+        ] as [Palette, ...Palette[]])
+      )
+      .join('')
   );
 }
 
@@ -126,6 +162,14 @@ function lookAttributes(config: PortfolioConfig): Record<string, string> {
     'data-radius': look.radius,
     'data-density': look.density,
     'data-pointer': config.decor.pointer.variant,
+    'data-pointer-strength': String(config.decor.pointer.intensity),
+    // The decor layers each theme draws in its own CSS (packages/decor, the themes' tier2.css).
+    'data-decor-frame': config.decor.frame.variant,
+    'data-decor-frame-tint': tintOf(config.decor.frame),
+    'data-decor-rulers': config.decor.rulers.variant,
+    'data-decor-rulers-unit': config.decor.rulers.unit,
+    'data-decor-rulers-tint': tintOf(config.decor.rulers),
+    'data-decor-texture': config.decor.texture.variant,
     // Every part is always set (default = first option), so a preview that reuses <html> never keeps a stale one.
     // modeSwitch is the exception: left out when unset, so each theme keeps its own switch (Classic: lens, Terminal
     // and Forge: instant) and an explicit 'lens' is the lens everywhere.

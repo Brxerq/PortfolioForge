@@ -42,6 +42,7 @@ import { LanguageSwitch } from './language-switch';
 import { ModeSwitch } from './mode-switch';
 import { Problems } from './problems';
 import { SchemaForm } from './schema-form';
+import { SectionStyleControls } from './section-style-controls';
 import { BAR_ACTIONS } from './slots/bar-actions';
 import { RAIL_STEPS } from './slots/rail-steps';
 import { SITE_KIT } from './slots/site-kit';
@@ -999,6 +1000,7 @@ function SectionInspector({
         value={section.title ?? ''}
         onChange={(v) => store.change(`title:${id}`, (c) => updateSection(c, id, { title: v || undefined }))}
       />
+      <SectionStyleControls config={config} id={id} store={store} />
       {section.kind === 'hero' && (
         <button type="button" className="pf-button" onClick={onProfile}>
           {t.heroText}

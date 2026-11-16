@@ -19,6 +19,7 @@ import { fill, messagesNow, useT } from '../lib/i18n';
 import { labelFor } from '../lib/labels';
 import { applyPreset, PRESETS, setThemeOption, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
+import { DecorControls } from './decor-controls';
 import { ThemeCards } from './theme-cards';
 import { ChromeControls } from './chrome-controls';
 
@@ -30,12 +31,6 @@ const separators = (m: Design) =>
   Object.fromEntries(
     Chrome.shape.separator.options.map((o) => [o, (m.separators satisfies Record<typeof o, string>)[o]])
   ) as Record<PortfolioConfig['chrome']['separator'], string>;
-const gridSizes = (m: Design) => {
-  const names: Record<PortfolioConfig['decor']['grid']['size'], string> = { 24: m.small, 32: m.medium, 48: m.large };
-  return Object.fromEntries(
-    Decor.shape.grid.shape.size.options.map(({ value }) => [String(value), `${names[value]} (${value} px)`])
-  );
-};
 
 /** For the top bar (builder.tsx): each name is read when used, so it follows the builder's language. */
 export const PART_LABELS = Object.defineProperties(
@@ -71,8 +66,6 @@ export function DesignForm({ config, store }: Props) {
   const limitId = useId();
   const setLook = (key: string, patch: Partial<PortfolioConfig['look']>) =>
     store.change(`look:${key}`, (c) => ({ ...c, look: { ...c.look, ...patch } }));
-  const setGrid = (key: string, patch: Partial<PortfolioConfig['decor']['grid']>) =>
-    store.change(`grid:${key}`, (c) => ({ ...c, decor: { ...c.decor, grid: { ...c.decor.grid, ...patch } } }));
   const setChrome = (key: string, patch: Partial<PortfolioConfig['chrome']>) =>
     store.change(`chrome:${key}`, (c) => ({ ...c, chrome: { ...c.chrome, ...patch } }));
   const presets = PRESETS.filter((p) => p.theme === theme.id);
@@ -305,44 +298,8 @@ export function DesignForm({ config, store }: Props) {
           </Fragment>
         ))}
       </FieldGroup>
-      <FieldGroup legend={m.grid}>
-        <Choice
-          label={m.pattern}
-          value={decor.grid.variant === 'dots' || decor.grid.variant === 'lines' ? decor.grid.variant : 'none'}
-          options={{ none: all.none, lines: m.lines, dots: m.dots }}
-          onChange={(variant) => setGrid('variant', { variant })}
-        />
-        {decor.grid.variant !== 'none' && (
-          <>
-            <Choice
-              label={m.cellSize}
-              value={String(decor.grid.size)}
-              options={gridSizes(m)}
-              onChange={(s) => setGrid('size', { size: Number(s) as 24 | 32 | 48 })}
-            />
-            <TextField
-              label={m.strength}
-              type="number"
-              hint={m.strengthHint}
-              value={String(decor.grid.intensity)}
-              onChange={(t) =>
-                setGrid('intensity', { intensity: Math.min(100, Math.max(0, Math.round(Number(t) || 0))) })
-              }
-            />
-          </>
-        )}
-      </FieldGroup>
+      <DecorControls config={config} store={store} />
       <FieldGroup legend={m.frame}>
-        <CheckField
-          label={m.rails}
-          checked={decor.frame.variant === 'rails'}
-          onChange={(on) =>
-            store.change('frame', (c) => ({
-              ...c,
-              decor: { ...c.decor, frame: { ...c.decor.frame, variant: on ? 'rails' : 'none' } }
-            }))
-          }
-        />
         <Choice
           label={m.between}
           value={chrome.separator}
@@ -428,7 +385,7 @@ function ThemeOptionsGroup({ config, store }: Props) {
 }
 
 /** One row of toggle chips: every option stays visible, so the choice is one click. */
-function Chips({
+export function Chips({
   part,
   label,
   value,
@@ -462,7 +419,15 @@ function Chips({
 }
 
 /** A colour picker with its hex value beside it. The schema only takes #rrggbb, which the picker gives. */
-function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+export function ColorField({
+  label,
+  value,
+  onChange
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
   const id = useId();
   return (
     <div className="pf-field">
