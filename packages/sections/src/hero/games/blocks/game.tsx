@@ -24,6 +24,7 @@ export default function PosterPuzzle({ running, onScore, onOver, label, helpId, 
         aria-label={label}
         aria-describedby={helpId}
         data-paused={running ? undefined : ''}
+        data-over={game.over ? '' : undefined}
       >
         {game.tiles.map((tile, i) => (
           <button

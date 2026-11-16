@@ -605,6 +605,18 @@
   max-inline-size: 30rem;
   margin-inline: auto;
 }
+/* The finished poster shrinks under the scoreboard, so the result and Play again sit under it, not over it. */
+.pf-game-puzzle[data-over] {
+  transform: scale(0.55);
+  transform-origin: 50% calc(2 * var(--space-2) + 2rem);
+}
+
+.pf-game-field:has(.pf-game-puzzle[data-over]) .pf-game-cta {
+  top: auto;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+}
+
 .pf-poster-tile {
   position: relative;
   padding: 0;
