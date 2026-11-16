@@ -269,7 +269,12 @@ function ProjectItem({
       <div id={text} className="site-text">
         <div className="min-h-0 overflow-hidden">
           <div className="space-y-4 border-t border-line p-4">
-            {project.description ? <p className="text-sm text-muted-foreground">{project.description}</p> : null}
+            {/* bdi: a Latin sentence on a right-to-left page keeps its full stop at its end. */}
+            {project.description ? (
+              <p className="text-sm text-muted-foreground">
+                <bdi>{project.description}</bdi>
+              </p>
+            ) : null}
             {gallery.length > 0 ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
             {project.skills.length > 0 ? (
               <ul className="flex flex-wrap gap-1.5">

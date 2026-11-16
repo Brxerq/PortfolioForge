@@ -344,7 +344,24 @@ export const ContributionGraphCalendar = ({
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollLeft = el.scrollWidth;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth;
+    // A month name the scroller's edge would cut is hidden, at the start, while scrolling and after a resize.
+    // Measured, not computed: the names have other widths in other languages.
+    const fit = () => {
+      const box = el.getBoundingClientRect();
+      for (const text of el.querySelectorAll<SVGTextElement>('[data-slot=month-labels] text')) {
+        const r = text.getBoundingClientRect();
+        text.style.visibility = r.left < box.left - 0.5 || r.right > box.right + 0.5 ? 'hidden' : '';
+      }
+    };
+    fit();
+    el.addEventListener('scroll', fit, { passive: true });
+    window.addEventListener('resize', fit);
+    return () => {
+      el.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
   }, [weeks]);
 
   return (

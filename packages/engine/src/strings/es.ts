@@ -273,7 +273,7 @@ export const es: Strings = {
       anvil: {
         label: 'Forja de nombre',
         tab: 'Forja',
-        help: 'Las chispas recorren la barra. Golpea con Espacio o un toque cuando una chispa cruce la marca, para forjar la letra encendida del nombre. Una chispa que pasa cuesta una de 3 vidas.',
+        help: 'Las chispas recorren la barra. Golpea con Espacio o un toque cuando una chispa cruce la marca, para forjar la letra encendida del nombre. Una chispa que pasa cuesta una de 3 vidas. Un golpe sin chispa cerca de la marca enfría el martillo un momento.',
         keys: ['Golpear'],
         touch: 'Toca cuando una chispa cruce la marca',
         venue: 'El yunque / Solo',
@@ -281,6 +281,7 @@ export const es: Strings = {
         strike: 'Golpear',
         forged: '{letter} forjada.',
         missed: 'Fallo. Quedan {n} vidas.',
+        cold: 'Martillo frío',
         done: 'Nombre forjado, puntuación {n}',
         lost: '{n} de {total} letras forjadas'
       }

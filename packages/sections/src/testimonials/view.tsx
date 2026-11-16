@@ -98,7 +98,8 @@ export function TestimonialsView({
                 “
               </span>
               <blockquote className="-mt-2 text-sm leading-relaxed text-pretty sm:text-base sm:leading-relaxed">
-                {t.quote}
+                {/* bdi: a Latin sentence on a right-to-left page keeps its full stop at its end. */}
+                <bdi>{t.quote}</bdi>
               </blockquote>
               <figcaption className="sr-only">
                 {t.name}, {t.company}

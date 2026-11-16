@@ -273,7 +273,7 @@ export const de: Strings = {
       anvil: {
         label: 'Namensschmiede',
         tab: 'Schmiede',
-        help: 'Funken laufen den Balken entlang. Schlag mit der Leertaste oder einem Tippen zu, wenn ein Funke die Marke kreuzt, um den leuchtenden Buchstaben des Namens zu schmieden. Ein Funke, der durchkommt, kostet eines von 3 Leben.',
+        help: 'Funken laufen den Balken entlang. Schlag mit der Leertaste oder einem Tippen zu, wenn ein Funke die Marke kreuzt, um den leuchtenden Buchstaben des Namens zu schmieden. Ein Funke, der durchkommt, kostet eines von 3 Leben. Ein Schlag ohne Funken nahe der Marke kühlt den Hammer kurz ab.',
         keys: ['Schlagen'],
         touch: 'Tippe, wenn ein Funke die Marke kreuzt',
         venue: 'Der Amboss / Solo',
@@ -281,6 +281,7 @@ export const de: Strings = {
         strike: 'Schlagen',
         forged: '{letter} geschmiedet.',
         missed: 'Verfehlt. Noch {n} Leben.',
+        cold: 'Hammer kalt',
         done: 'Name geschmiedet, Punkte {n}',
         lost: '{n} von {total} Buchstaben geschmiedet'
       }

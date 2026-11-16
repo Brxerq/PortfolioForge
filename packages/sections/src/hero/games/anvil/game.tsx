@@ -30,7 +30,7 @@ function glow(ctx: CanvasRenderingContext2D, ink: Ink, x: number, y: number, r: 
   ctx.globalAlpha = 1;
 }
 
-function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }: View) {
+function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }: View, cold: string) {
   const px = w < 400 ? 4.5 : 3.4;
   const bar = { x: 20, w: w - 40, y: h - 9 - ANVIL_ROWS.length * px - 4 };
   const mark = bar.x + bar.w * ANVIL.mark;
@@ -99,6 +99,14 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
   // The mark: dim while the hammer is cold after a strike that missed.
   ctx.fillStyle = f.cool > 0 ? ink.muted : ink.fg;
   ctx.fillRect(mark - 1, bar.y - 14, 2, 16);
+  // And a word beside it, so the pause after a blind strike reads as the hammer cooling, not as a missed key.
+  if (f.cool > 0) {
+    font(ctx, ink.body, 12, 700);
+    ctx.fillStyle = ink.fg;
+    ctx.textBaseline = 'middle';
+    // A longer word in another language is narrowed to the room right of the mark.
+    ctx.fillText(cold, mark + 8, bar.y - 9, w - mark - 12);
+  }
   // The sparks: a glowing dot with a fading trail.
   for (const s of f.sparks) {
     const x = bar.x + bar.w * s;
@@ -139,7 +147,7 @@ export default function Anvil({ running, onScore, onOver, label, helpId, name, t
   useCanvasGame(
     canvas,
     running,
-    (ctx, ink, view) => paint(ctx, ink, f.current, view),
+    (ctx, ink, view) => paint(ctx, ink, f.current, view, latest.current.t.games.anvil.cold),
     (dt) => {
       const g = f.current;
       // A strike can end the round between steps: then end() has run already.
@@ -155,7 +163,10 @@ export default function Anvil({ running, onScore, onOver, label, helpId, name, t
     const g = f.current;
     if (!running || g.over) return;
     const letter = g.letters[g.done];
-    if (!strike(g)) return;
+    if (!strike(g)) {
+      setSaid(t.games.anvil.cold);
+      return;
+    }
     onScore(g.score);
     setSaid(fill(t.games.anvil.forged, { letter: letter ?? '' }));
     if (g.over) end();

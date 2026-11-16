@@ -273,7 +273,7 @@ export const zhHant: Strings = {
       anvil: {
         label: '名字鍛造',
         tab: '鍛造',
-        help: '火花沿著鐵條移動。在火花越過標記時用空白鍵或點按敲擊，鍛造名字中亮起的字母。漏掉的火花會扣掉 3 條命中的一條。',
+        help: '火花沿著鐵條移動。在火花越過標記時用空白鍵或點按敲擊，鍛造名字中亮起的字母。漏掉的火花會扣掉 3 條命中的一條。標記附近沒有火花時敲擊，錘子會冷卻片刻。',
         keys: ['敲擊'],
         touch: '在火花越過標記時點按',
         venue: '鐵砧 / 單人',
@@ -281,6 +281,7 @@ export const zhHant: Strings = {
         strike: '敲擊',
         forged: '{letter} 已鍛造。',
         missed: '沒擊中。剩下 {n} 條命。',
+        cold: '錘子冷了',
         done: '名字鍛造完成，得分 {n}',
         lost: '鍛造了 {n}/{total} 個字母'
       }
