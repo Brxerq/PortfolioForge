@@ -484,7 +484,7 @@ test('add a section, remove it, and turn on grid lines', async ({ page, isMobile
 
   await showPane(page, isMobile, 'Sections');
   await page.getByRole('button', { name: 'Design', exact: true }).click();
-  await page.getByLabel('Pattern').selectOption('lines');
+  await page.getByRole('group', { name: 'Grid lines' }).getByRole('button', { name: 'Lines', exact: true }).click();
   await expect(preview(page).locator('.pf-grid-lines')).toBeAttached();
   await expect(page.getByRole('status')).toHaveText('Saved');
 });
