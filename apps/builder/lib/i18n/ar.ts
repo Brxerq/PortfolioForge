@@ -326,6 +326,10 @@ export const ar: Messages = {
     showAvatar: 'إظهار الصورة',
     showEmail: 'إظهار البريد الإلكتروني',
     showForm: 'إظهار النموذج',
+    action: 'الإجراء',
+    cv: 'السيرة الذاتية',
+    form: 'النموذج',
+    navSections: 'أقسام التنقل',
     showLocation: 'إظهار الموقع',
     showPalette: 'إظهار لوحة الألوان',
     site: 'الموقع',
@@ -388,7 +392,9 @@ export const ar: Messages = {
     dateOrMonth: 'مثل 2026-01-31 أو 2026-01',
     date: 'مثل 2026-01-31',
     year: 'مثل 03.2024 أو 2024',
-    slug: 'أحرف إنجليزية صغيرة وأرقام وشرطات'
+    slug: 'أحرف إنجليزية صغيرة وأرقام وشرطات',
+    cvPath: 'ملف PDF في uploads، مثل uploads/my-cv.pdf',
+    https: 'ابدأ بـ https://'
   },
   bar: {
     steps: { profile: 'الملف الشخصي', site: 'الموقع', design: 'التصميم', ai: 'مساعد الذكاء الاصطناعي' },

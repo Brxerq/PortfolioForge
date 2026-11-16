@@ -39,6 +39,8 @@ export function hintFor(key: string, s: Json): string | undefined {
   if (key === 'language' && s.pattern) return h.language;
   if (key === 'seed') return h.seed;
   if (key === 'where') return h.where;
+  if (key === 'action') return h.https;
+  if (s.pattern?.startsWith('^uploads/') && s.pattern.includes('pdf')) return h.cvPath;
   if (!s.pattern) return undefined;
   if (s.pattern.includes('|\\d{4}-\\d{2})')) return h.dateOrMonth;
   if (s.pattern.includes('\\d{4}-\\d{2}-\\d{2}')) return h.date;

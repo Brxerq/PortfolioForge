@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 18
+      "const": 19
     },
     "profile": {
       "type": "object",
@@ -198,6 +198,19 @@
           },
           "required": [
             "asset"
+          ],
+          "additionalProperties": false
+        },
+        "cv": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^uploads\\/[a-z0-9-]+\\.pdf$"
+            }
+          },
+          "required": [
+            "path"
           ],
           "additionalProperties": false
         }
@@ -924,6 +937,14 @@
             "ruler",
             "none"
           ]
+        },
+        "navSections": {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          }
         }
       },
       "required": [
@@ -2412,6 +2433,20 @@
                   "properties": {
                     "showForm": {
                       "type": "boolean"
+                    },
+                    "form": {
+                      "type": "object",
+                      "properties": {
+                        "action": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [

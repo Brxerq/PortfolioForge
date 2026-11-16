@@ -19,7 +19,8 @@ export default defineConfig({
   fullyParallel: true,
   // shortcut: 8 desktop builders with live motion starve axe past 30 s on a 16-core dev machine; 4 keeps each run
   // near 10 s. Raise it when the preview's continuous animations get cheaper.
-  workers: 4,
+  // On CI, 4 vCPU also run the site and the builder servers: 2 workers keep each test near its time alone.
+  workers: process.env.CI ? 2 : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',

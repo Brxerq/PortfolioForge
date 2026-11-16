@@ -27,19 +27,31 @@ jobs:
           node-version: 22
           cache: pnpm
       # base_path is "/<repo>" for a project site, and empty for a <user>.github.io repo or a custom domain.
+      # Fails when Pages is not enabled for the repo (a private repo on a free plan, or Pages not switched on yet).
+      # Then the rest is skipped, with a notice, so a push does not turn red.
       - id: pages
         uses: actions/configure-pages@v5
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm validate
-      - run: pnpm build:site
+        continue-on-error: true
+      - if: steps.pages.outcome != 'success'
+        run: echo "::notice::GitHub Pages is not enabled for this repo, so nothing is built or deployed. Enable it under Settings, Pages (docs/deploy-github-pages.md)."
+      - if: steps.pages.outcome == 'success'
+        run: pnpm install --frozen-lockfile
+      - if: steps.pages.outcome == 'success'
+        run: pnpm validate
+      - if: steps.pages.outcome == 'success'
+        run: pnpm build:site
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: apps/site/out
+    outputs:
+      enabled: ${{ steps.pages.outcome == 'success' }}
 
   deploy:
     needs: build
+    if: needs.build.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

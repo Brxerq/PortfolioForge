@@ -332,6 +332,10 @@ export const en = {
     showAvatar: 'Show avatar',
     showEmail: 'Show email',
     showForm: 'Show form',
+    action: 'Action',
+    cv: 'CV',
+    form: 'Form',
+    navSections: 'Nav sections',
     showLocation: 'Show location',
     showPalette: 'Show palette',
     site: 'Site',
@@ -395,7 +399,9 @@ export const en = {
     dateOrMonth: 'Like 2026-01-31 or 2026-01',
     date: 'Like 2026-01-31',
     year: 'Like 03.2024 or 2024',
-    slug: 'Lowercase letters, numbers and dashes'
+    slug: 'Lowercase letters, numbers and dashes',
+    cvPath: 'A PDF in uploads, like uploads/my-cv.pdf',
+    https: 'Start with https://'
   },
   /** The top bar, the notices under it and the panel tabs (builder.tsx). */
   bar: {

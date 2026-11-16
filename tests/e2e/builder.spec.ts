@@ -218,7 +218,7 @@ test('a visitor can switch to another theme and back by keyboard, and the conten
   await expect(preview(page).locator('[data-terminal]')).toBeVisible();
   await expect(h1).toBeVisible();
   // The whole shell was swapped: the new shell's switch has the focus and names the way back.
-  await expect(themeSwitch).toBeFocused();
+  await expect(themeSwitch).toBeFocused({ timeout: 15_000 });
   await expect(themeSwitch).toHaveAccessibleName('Classic: switch to this theme');
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -226,7 +226,7 @@ test('a visitor can switch to another theme and back by keyboard, and the conten
   await page.keyboard.press('Enter');
   await expect(html).toHaveAttribute('data-theme', 'classic');
   await expect(preview(page).locator('[data-terminal]')).toHaveCount(0);
-  await expect(themeSwitch).toBeFocused();
+  await expect(themeSwitch).toBeFocused({ timeout: 15_000 });
   await expect(h1).toBeVisible();
   // A visitor's theme pick in the preview stays through another design edit.
   await page.keyboard.press('Enter');

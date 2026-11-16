@@ -328,6 +328,10 @@ export const fr: Messages = {
     showAvatar: "Afficher l'avatar",
     showEmail: "Afficher l'e-mail",
     showForm: 'Afficher le formulaire',
+    action: 'Action',
+    cv: 'CV',
+    form: 'Formulaire',
+    navSections: 'Sections du menu',
     showLocation: 'Afficher le lieu',
     showPalette: 'Afficher la palette',
     site: 'Site',
@@ -390,7 +394,9 @@ export const fr: Messages = {
     dateOrMonth: 'Comme 2026-01-31 ou 2026-01',
     date: 'Comme 2026-01-31',
     year: 'Comme 03.2024 ou 2024',
-    slug: 'Minuscules, chiffres et tirets'
+    slug: 'Minuscules, chiffres et tirets',
+    cvPath: 'Un PDF dans uploads, comme uploads/my-cv.pdf',
+    https: 'Commence par https://'
   },
   bar: {
     steps: { profile: 'Profil', site: 'Site', design: 'Apparence', ai: 'Assistant IA' },

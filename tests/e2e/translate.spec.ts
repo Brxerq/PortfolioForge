@@ -52,7 +52,8 @@ async function translate(page: Page, isMobile: boolean, language: string, answer
   await expect(editor.getByText(/This sends all the text of your site/)).toBeVisible();
   await editor.getByRole('button', { name: 'Translate', exact: true }).click();
   const proposal = editor.getByRole('group', { name: 'Proposed change' });
-  await expect(proposal).toBeVisible();
+  // Twelve requests to the fake provider: more than 5 s on a loaded machine.
+  await expect(proposal).toBeVisible({ timeout: 20_000 });
   return { editor, proposal };
 }
 

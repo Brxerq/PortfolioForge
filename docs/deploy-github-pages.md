@@ -9,7 +9,10 @@ GitHub Pages hosts your portfolio for free. You do not need a domain. The workfl
 3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 4. If you forked the repo, open the **Actions** tab and turn workflows on.
 5. Push a change to `main`. Or open **Actions**, pick **Deploy to GitHub Pages** and click **Run workflow**.
-6. Wait for the run to turn green. It takes a few minutes.
+
+If Pages is not enabled, the run stays green: it prints a notice, builds nothing and deploys nothing. Enable Pages (step 3) and run it again. 6. Wait for the run to turn green. It takes a few minutes.
+
+If Pages is not enabled, the run stays green: it prints a notice, builds nothing and deploys nothing. Enable Pages (step 3) and run it again.
 
 Or use the builder: press **Export** (`pnpm dev:builder`). The folder it writes is a ready repo with no build step, and `DEPLOY.md` in it lists the steps.
 

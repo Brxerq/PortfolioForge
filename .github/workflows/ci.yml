@@ -19,12 +19,15 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Same gates, same order as the list in AGENTS.md and CONTRIBUTING.md.
       - run: pnpm format:check
-      - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: pnpm validate
       # Skips with a notice when no maintainer deny-list is present (it is never committed).
       - run: pnpm check:demo-data
+      - run: pnpm build:site
+      - run: pnpm build:builder
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
