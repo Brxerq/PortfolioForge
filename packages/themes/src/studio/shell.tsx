@@ -115,7 +115,7 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, c
         <div
           data-classic
           data-studio
-          {...chromeAttrs(chrome, 'none')}
+          {...chromeAttrs(chrome, 'themed')}
           className="relative isolate min-h-screen bg-background text-foreground"
         >
           <a href="#main" className="st-skip sr-only focus:not-sr-only">
@@ -202,7 +202,10 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, c
               ) : null}
             </footer>
           )}
-          {chrome.dock !== 'none' ? <ChromeDock variant={chrome.dock} links={sheetLinks} strings={strings} /> : null}
+          {/* No dock of its own: a saved `themed` keeps its old look, none (as before every theme drew the chrome). */}
+          {chrome.dock === 'pill' || chrome.dock === 'command' ? (
+            <ChromeDock variant={chrome.dock} links={sheetLinks} strings={strings} />
+          ) : null}
           <CanvasFx />
           <PointerFx />
         </div>
