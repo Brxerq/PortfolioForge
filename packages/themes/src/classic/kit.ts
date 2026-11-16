@@ -18,4 +18,4 @@ export { ShowMore } from './show-more';
 export { socialIcon, socialLabel, socialTitle } from './social-icons';
 export { Tag } from './tag';
 export { Tooltip } from './tooltip';
-export * as UiTooltip from './ui-tooltip';
+export { GraphTip, type GraphTipShow, type GraphTipState } from './graph-tip';

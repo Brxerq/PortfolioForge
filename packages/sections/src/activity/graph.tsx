@@ -1,4 +1,5 @@
 'use client';
+import { useRef, type PointerEvent } from 'react';
 import {
   ContributionGraph,
   ContributionGraphBlock,
@@ -6,13 +7,13 @@ import {
   ContributionGraphFooter,
   ContributionGraphLegend,
   ContributionGraphTotalCount,
-  UiTooltip
+  GraphTip,
+  type GraphTipShow
 } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../fill';
 import type { Day } from './data';
 
-const { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } = UiTooltip;
 const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /**
@@ -51,6 +52,7 @@ export function ActivityGraph({
   /** The page's language, `ctx.language`. */
   language: string;
 }) {
+  const tip = useRef<GraphTipShow>(() => {});
   const first = days[0];
   // The newest day in the data: it gets the amber "now" edge.
   const today = days[days.length - 1];
@@ -58,86 +60,88 @@ export function ActivityGraph({
   const f = graphFormats(language);
 
   return (
-    <TooltipProvider>
-      <figure>
-        <ContributionGraph
-          className="mx-auto gap-4 py-4"
-          data={days}
-          blockSize={12}
-          blockMargin={2}
-          blockRadius={0}
-          aria-label={fill(t.graph, { label })}
-          labels={{ legend: { less: t.less, more: t.more }, ...(f.months && { months: f.months }) }}
-        >
-          {/* Left to right on purpose, also in a right-to-left language: weeks run oldest to newest like a timeline
+    <figure>
+      <ContributionGraph
+        className="mx-auto gap-4 py-4"
+        data={days}
+        blockSize={12}
+        blockMargin={2}
+        blockRadius={0}
+        aria-label={fill(t.graph, { label })}
+        labels={{ legend: { less: t.less, more: t.more }, ...(f.months && { months: f.months }) }}
+      >
+        {/* Left to right on purpose, also in a right-to-left language: weeks run oldest to newest like a timeline
               axis, and the month names stay where they start. The caption and legend under it follow the page. */}
-          <ContributionGraphCalendar
-            className="px-4 [direction:ltr] [&_[data-slot=month-labels]]:text-muted-foreground"
-            aria-hidden
-            data-heat
-          >
-            {({ activity, dayIndex, weekIndex }) => (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <g>
-                      <ContributionGraphBlock
-                        activity={activity}
-                        dayIndex={dayIndex}
-                        weekIndex={weekIndex}
-                        data-today={activity.date === today.date ? '' : undefined}
-                      />
-                    </g>
-                  }
+        <ContributionGraphCalendar
+          className="px-4 [direction:ltr] [&_[data-slot=month-labels]]:text-muted-foreground"
+          aria-hidden
+          data-heat
+        >
+          {({ activity, dayIndex, weekIndex }) => {
+            const show = (anchor: Element) =>
+              tip.current({
+                anchor,
+                text: fill(activity.count > 1 ? t.contributions : t.contribution, {
+                  count: f.number(activity.count),
+                  date: f.date(activity.date)
+                })
+              });
+            // A mouse or pen, not a finger: a tap shows no tooltip.
+            const enter = (e: PointerEvent<SVGGElement>) => e.pointerType !== 'touch' && show(e.currentTarget);
+            return (
+              <g
+                onPointerEnter={enter}
+                onPointerLeave={(e) => tip.current(null, e)}
+                onFocus={(e) => show(e.currentTarget)}
+                onBlur={() => tip.current(null)}
+              >
+                <ContributionGraphBlock
+                  activity={activity}
+                  dayIndex={dayIndex}
+                  weekIndex={weekIndex}
+                  data-today={activity.date === today.date ? '' : undefined}
                 />
-                <TooltipContent className="font-sans">
-                  <p>
-                    {fill(activity.count > 1 ? t.contributions : t.contribution, {
-                      count: f.number(activity.count),
-                      date: f.date(activity.date)
-                    })}
-                  </p>
-                </TooltipContent>
-              </Tooltip>
+              </g>
+            );
+          }}
+        </ContributionGraphCalendar>
+
+        <ContributionGraphFooter className="px-4 text-sm">
+          <ContributionGraphTotalCount>
+            {({ totalCount }) => (
+              <figcaption className="text-pretty tabular-nums">
+                {fill(t.contributionsTotal, {
+                  count: f.number(totalCount),
+                  from: f.date(first.date),
+                  to: f.date(today.date)
+                })}
+                {source ? (
+                  <>
+                    {' '}
+                    {t.source}{' '}
+                    {source.href ? (
+                      <a
+                        href={source.href}
+                        className="link-underline font-normal text-foreground hover:text-foreground"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        {source.label}
+                      </a>
+                    ) : (
+                      source.label
+                    )}
+                    .
+                  </>
+                ) : null}
+              </figcaption>
             )}
-          </ContributionGraphCalendar>
+          </ContributionGraphTotalCount>
 
-          <ContributionGraphFooter className="px-4 text-sm">
-            <ContributionGraphTotalCount>
-              {({ totalCount }) => (
-                <figcaption className="text-pretty tabular-nums">
-                  {fill(t.contributionsTotal, {
-                    count: f.number(totalCount),
-                    from: f.date(first.date),
-                    to: f.date(today.date)
-                  })}
-                  {source ? (
-                    <>
-                      {' '}
-                      {t.source}{' '}
-                      {source.href ? (
-                        <a
-                          href={source.href}
-                          className="link-underline font-normal text-foreground hover:text-foreground"
-                          target="_blank"
-                          rel="noopener"
-                        >
-                          {source.label}
-                        </a>
-                      ) : (
-                        source.label
-                      )}
-                      .
-                    </>
-                  ) : null}
-                </figcaption>
-              )}
-            </ContributionGraphTotalCount>
-
-            <ContributionGraphLegend aria-hidden />
-          </ContributionGraphFooter>
-        </ContributionGraph>
-      </figure>
-    </TooltipProvider>
+          <ContributionGraphLegend aria-hidden />
+        </ContributionGraphFooter>
+      </ContributionGraph>
+      <GraphTip show={tip} />
+    </figure>
   );
 }
