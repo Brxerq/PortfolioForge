@@ -394,7 +394,7 @@ export const ar: Messages = {
     year: 'مثل 03.2024 أو 2024',
     slug: 'أحرف إنجليزية صغيرة وأرقام وشرطات',
     cvPath: 'ملف PDF في uploads، مثل uploads/my-cv.pdf',
-    https: 'ابدأ بـ https://'
+    https: 'ابدأ بـ https://. يعمل مع Formspree وWeb3Forms وGetform. ضع المفتاح في العنوان، مثل ?access_key=…'
   },
   bar: {
     steps: { profile: 'الملف الشخصي', site: 'الموقع', design: 'التصميم', ai: 'مساعد الذكاء الاصطناعي' },

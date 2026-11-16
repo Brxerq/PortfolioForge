@@ -1,6 +1,6 @@
 'use client';
-// The note opens in the visitor's own mail app, already written. Nothing is sent to any service.
-// shortcut: no "sent" check is possible with mailto; add a form service field to the schema to send in place.
+// With `action` the form posts to that service (Formspree, Web3Forms, Getform), as FormData with
+// Accept: application/json. Without it, or when the post fails, the note opens in the visitor's own mail app.
 import { useState } from 'react';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { cn } from '@portfolioforge/themes/classic';
@@ -11,27 +11,69 @@ const field =
   'w-full rounded-md border border-border bg-popover px-3 py-2.5 text-base font-normal text-foreground outline-none transition-[border-color,box-shadow] duration-150 hover:border-muted-foreground/50 focus-visible:border-[var(--link-color)] focus-visible:ring-2 focus-visible:ring-[color:color-mix(in_oklab,var(--link-color)_25%,transparent)] md:text-sm';
 const label = 'grid gap-1.5 text-sm font-medium';
 
-export function ContactForm({ email, t }: { email: string; t: SectionStrings }) {
-  const [mailto, setMailto] = useState<string>();
+type Status = 'idle' | 'sending' | 'sent' | 'failed';
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+/** The address without its query: a service key such as ?access_key=… goes in the body, never next to the visitor's words. */
+export function splitAction(action: string): { url: string; extra: [string, string][] } {
+  const u = new URL(action);
+  const extra = [...u.searchParams.entries()];
+  u.search = '';
+  return { url: u.toString(), extra };
+}
+
+/** Posts the form to the service. A filled honeypot ("website") is a bot: report "sent" and send nothing. */
+export async function sendForm(action: string, body: FormData): Promise<'sent' | 'failed'> {
+  if (body.get('website')) return 'sent';
+  body.delete('website');
+  const { url, extra } = splitAction(action);
+  for (const [k, v] of extra) body.set(k, v);
+  try {
+    const res = await fetch(url, { method: 'POST', body, headers: { Accept: 'application/json' } });
+    return res.ok ? 'sent' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
+export function ContactForm({ email, t, action }: { email: string; t: SectionStrings; action?: string }) {
+  const [mailto, setMailto] = useState<string>();
+  const [status, setStatus] = useState<Status>('idle');
+
+  const mailtoOf = (d: Record<string, string>) => {
+    const q = (o: Record<string, string>) => new URLSearchParams(o).toString().replace(/\+/g, '%20');
+    return `mailto:${email}?${q({
+      subject: fill(t.mailSubject, { name: d.name ?? '' }),
+      body: `${d.message ?? ''}
+
+${d.name ?? ''} (${d.email ?? ''})`
+    })}`;
+  };
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     if (!form.reportValidity()) return;
-    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const q = (o: Record<string, string>) => new URLSearchParams(o).toString().replace(/\+/g, '%20');
-    const href = `mailto:${email}?${q({
-      subject: fill(t.mailSubject, { name: d.name ?? '' }),
-      body: `${d.message ?? ''}\n\n${d.name ?? ''} (${d.email ?? ''})`
-    })}`;
+    const body = new FormData(form);
+    const d = Object.fromEntries(body) as Record<string, string>;
+    const href = mailtoOf(d);
     setMailto(href);
-    window.location.href = href;
+    if (!action) {
+      window.location.href = href;
+      return;
+    }
+    setStatus('sending');
+    const result = await sendForm(action, body);
+    setStatus(result);
+    if (result === 'sent') form.reset();
   }
 
   return (
     <form
       onSubmit={onSubmit}
-      onInput={() => setMailto(undefined)}
+      onInput={() => {
+        setMailto(undefined);
+        setStatus((v) => (v === 'sent' ? v : 'idle'));
+      }}
       className="grid gap-4 p-4 sm:grid-cols-2"
       data-contact
     >
@@ -71,9 +113,15 @@ export function ContactForm({ email, t }: { email: string; t: SectionStrings }) 
           className={cn(field, 'min-h-28 resize-y')}
         />
       </label>
+      {action ? (
+        <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}>
+          <input name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-x-4 sm:col-span-2 sm:flex-row-reverse">
         <button
           type="submit"
+          disabled={status === 'sending'}
           className="pf-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-foreground px-5 py-2 text-sm font-medium text-background transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] sm:w-auto"
         >
           {t.send}
@@ -84,7 +132,20 @@ export function ContactForm({ email, t }: { email: string; t: SectionStrings }) 
           role="status"
           aria-live="polite"
         >
-          {mailto ? (
+          {action ? (
+            status === 'sending' ? (
+              t.sending
+            ) : status === 'sent' ? (
+              t.sent
+            ) : status === 'failed' ? (
+              <>
+                {t.sendFailed}{' '}
+                <a className="link" href={mailto}>
+                  {t.writeByMail}
+                </a>
+              </>
+            ) : null
+          ) : mailto ? (
             <>
               {t.mailOpens}{' '}
               <a className="link" href={mailto}>

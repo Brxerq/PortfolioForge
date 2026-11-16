@@ -18,6 +18,7 @@ PortfolioForge runs on your own machine and makes a static site. Problems we car
 
 - Script injection through user content, rich text, SVG uploads or links.
 - Generated sites that load third-party resources or leak data.
+- The contact form posts only when the person sets `form.action`: one request to that address, on Send, with the visitor's name, email and message in the body (never in the address). A site with no `form.action` makes no request and opens the visitor's mail app.
 - Image uploads that keep private metadata (for example GPS location).
 - A key or setting that leaves `.portfolioforge.local.json`: in a route reply, a log, an error, the browser's storage, `apps/site` or git.
 - The `claude` or `codex` program reading a file, running a command or using the web during a builder request.

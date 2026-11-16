@@ -397,7 +397,8 @@ export const es: Messages = {
     year: 'Como 03.2024 o 2024',
     slug: 'Minúsculas, números y guiones',
     cvPath: 'Un PDF en uploads, como uploads/my-cv.pdf',
-    https: 'Empieza con https://'
+    https:
+      'Empieza con https://. Funciona con Formspree, Web3Forms y Getform. Pon la clave en la dirección, como ?access_key=…'
   },
   bar: {
     steps: { profile: 'Perfil', site: 'Sitio', design: 'Diseño', ai: 'Asistente de IA' },

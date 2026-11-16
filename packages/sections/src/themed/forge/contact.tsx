@@ -10,7 +10,13 @@ export default function ForgeContact({ content, ctx }: VariantProps<ContactConte
   return (
     <div className="forge-scene forge-contact" data-slot="panel">
       <Heading ctx={ctx} />
-      <ForgeReach email={email} form={content.showForm} t={ctx.strings.section} words={ctx.words} />
+      <ForgeReach
+        email={email}
+        form={content.showForm}
+        action={content.form?.action}
+        t={ctx.strings.section}
+        words={ctx.words}
+      />
       {location ? (
         <p className="forge-label forge-where" dir="auto">
           {location}

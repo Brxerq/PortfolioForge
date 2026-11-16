@@ -109,7 +109,11 @@ export const ur: Strings = {
     writeTo: '، یا {email} پر لکھیں۔',
     logo: '{company} کا لوگو',
     openPage: 'صفحہ کھولیں',
-    openPageOf: '{title} کا صفحہ کھولیں (نئے ٹیب میں کھلتا ہے)'
+    openPageOf: '{title} کا صفحہ کھولیں (نئے ٹیب میں کھلتا ہے)',
+    sending: 'بھیجا جا رہا ہے…',
+    sent: 'بھیج دیا گیا۔ شکریہ۔',
+    sendFailed: 'پیغام نہیں بھیجا جا سکا۔',
+    writeByMail: 'اس کے بجائے ای میل سے لکھیں'
   },
   game: {
     play: 'کھیلیں',

@@ -55,7 +55,7 @@ export default function StudioContact({ content, ctx }: VariantProps<ContactCont
       </div>
       {content.showForm && email ? (
         <div className="st-form">
-          <ContactForm email={email} t={ctx.strings.section} />
+          <ContactForm email={email} t={ctx.strings.section} action={content.form?.action} />
         </div>
       ) : null}
     </Board>

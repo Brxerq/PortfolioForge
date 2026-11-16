@@ -8,11 +8,13 @@ import { ContactForm } from '../../contact/form';
 export function ForgeReach({
   email,
   form,
+  action,
   t,
   words
 }: {
   email?: string;
   form: boolean;
+  action?: string;
   t: SectionStrings;
   words: Record<string, string>;
 }) {
@@ -36,7 +38,7 @@ export function ForgeReach({
             {(words as Words).writeMessage}
           </button>
           <div id={id} className="forge-form" hidden={!open}>
-            <ContactForm email={email} t={t} />
+            <ContactForm email={email} t={t} action={action} />
           </div>
         </>
       ) : null}

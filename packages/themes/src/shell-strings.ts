@@ -102,7 +102,11 @@ export const SECTION_EN = {
   writeTo: ', or write to {email}.',
   logo: '{company} logo',
   openPage: 'Open page',
-  openPageOf: 'Open the {title} page (opens in a new tab)'
+  openPageOf: 'Open the {title} page (opens in a new tab)',
+  sending: 'Sending…',
+  sent: 'Sent. Thank you.',
+  sendFailed: 'Could not send the message.',
+  writeByMail: 'Write by email instead'
 };
 
 /**
