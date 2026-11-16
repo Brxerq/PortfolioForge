@@ -581,6 +581,16 @@ html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
     border-radius: 0;
     background: var(--background);
   }
+  /* chrome.nav pill: the bar as a bracketed capsule a little below the top edge, as wide as the column. */
+  html[data-theme='forge'] [data-nav='pill'][data-dock-at='top'] .forge-dock {
+    top: 0.75rem;
+    width: min(calc(100% - 2rem), calc(var(--forge-col) + 3rem));
+    margin-inline: auto;
+    padding: 0 1.5rem;
+    border: 1px dashed var(--forge-dash);
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--popover) 90%, transparent);
+  }
   html[data-theme='forge'] [data-dock-at='top'] .forge-mark {
     display: block;
     flex: none;
@@ -779,8 +789,30 @@ html[data-theme='forge'] .forge-footer-name {
 html[data-theme='forge'] :is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh']) .forge-footer-name {
   text-transform: none;
 }
+/* chrome.footer columns and signature, and the docks (chrome.tsx): in the column, mono, the name in pixels. */
+html[data-theme='forge'] .pf-foot {
+  width: var(--forge-col);
+  max-width: none;
+  padding-inline: 0;
+  border-top-color: var(--forge-line);
+  font-family: var(--forge-mono);
+}
+html[data-theme='forge'] .pf-foot .pf-foot-sign {
+  font-family: var(--forge-display);
+  font-weight: var(--forge-display-weight);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html[data-theme='forge'] :is(.pf-float-nav, .pf-dock) {
+  border: 1px dashed var(--forge-dash);
+  background: color-mix(in oklab, var(--popover) 90%, transparent);
+}
+html[data-theme='forge'] .pf-dock :is(a, button) {
+  font-family: var(--forge-mono);
+}
 @media (max-width: 47.99em) {
-  html[data-theme='forge'] .forge-footer {
+  html[data-theme='forge'] :is(.forge-footer, .pf-foot) {
     padding-block-end: 5.5rem;
   }
   html[data-theme='forge'] [data-forge] .forge-main:has(+ .forge-footer) {

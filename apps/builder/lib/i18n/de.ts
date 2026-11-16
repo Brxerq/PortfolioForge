@@ -829,5 +829,15 @@ export const de: Messages = {
     previewFailed: 'Die Vorschau wurde nicht geladen.',
     noSections: 'Noch keine Abschnitte.',
     emptyList: 'Noch nichts.'
+  },
+  chrome: {
+    title: 'Navigation, Fußzeile und Dock',
+    navs: { top: 'Leiste oben', pill: 'Kapsel oben', rail: 'Seitenleiste', floating: 'Schwebende Leiste' },
+    footers: { line: 'Eine Zeile', columns: 'Spalten', signature: 'Signatur', none: 'Keine' },
+    docks: { none: 'Keins', pill: 'Kapsel', command: 'Suchleiste', themed: 'Das des Themes' },
+    wide: 'Seitenleiste, schwebende Leiste und Dock erscheinen nur auf breiten Bildschirmen.',
+    sectionsEmpty: 'Nichts gewählt: Das Theme wählt die Links.',
+    sectionsLimit: 'Bis zu 8, in dieser Reihenfolge.',
+    pick: 'Abschnitt zum Hinzufügen'
   }
 };

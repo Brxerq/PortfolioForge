@@ -2,6 +2,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { navSections } from '../nav-sections';
+import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
 import { fill } from '../shell-strings';
 import { StringsContext, socialLabel } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
@@ -86,9 +88,9 @@ export function PaperShell({
   name,
   location,
   decor,
+  chrome,
   socials,
   sections,
-  footer,
   strings,
   words: own,
   children
@@ -114,10 +116,11 @@ export function PaperShell({
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
+  const linked = navSections(sections, chrome, titled);
   const contents = (label: string, id?: string) => (
     <nav id={id} aria-label={label} className="pp-nav" data-open={open || undefined}>
       <ul>
-        {titled.map((s) => (
+        {linked.map((s) => (
           <li key={s.id}>
             <a href={`#${s.id}`} onClick={() => setOpen(false)}>
               {s.title}
@@ -136,7 +139,12 @@ export function PaperShell({
   return (
     <StringsContext.Provider value={strings}>
       <PaletteOptions.Provider value={OPTIONS}>
-        <div data-classic data-paper className="pp-desk group/layout relative isolate min-h-screen text-foreground">
+        <div
+          data-classic
+          data-paper
+          {...chromeAttrs(chrome, 'none')}
+          className="pp-desk group/layout relative isolate min-h-screen text-foreground"
+        >
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
@@ -148,7 +156,7 @@ export function PaperShell({
               <div className="pp-ears">
                 {location ? <p className="pp-edition">{location}</p> : <span />}
                 <div className="pp-controls">
-                  {titled.length ? (
+                  {linked.length ? (
                     <button
                       ref={button}
                       type="button"
@@ -171,7 +179,7 @@ export function PaperShell({
                   />
                 </div>
               </div>
-              {titled.length ? contents(strings.sections, sheet) : null}
+              {linked.length ? contents(strings.sections, sheet) : null}
               <h1 className="pp-name" style={length} data-latin={latin}>
                 <bdi>{name}</bdi>
               </h1>
@@ -179,16 +187,19 @@ export function PaperShell({
                 <span className="rail-nodes" />
               </div>
             </header>
+            {chrome.nav === 'rail' || chrome.nav === 'floating' ? (
+              <FloatNav place={chrome.nav} links={linked} label={strings.sections} />
+            ) : null}
             <main id="main" tabIndex={-1} className="pp-main outline-none">
               <div ref={root} className="relative">
                 {children}
               </div>
             </main>
           </div>
-          {footer ? (
+          {chrome.footer === 'columns' ? (
             <footer className="pp-colophon">
               <div className="pp-colophon-top">
-                {titled.length ? contents(strings.onThisSite) : null}
+                {linked.length ? contents(strings.onThisSite) : null}
                 <ul className="pp-colophon-links">
                   {socials.map((sc) => (
                     <li key={sc.href}>
@@ -220,7 +231,10 @@ export function PaperShell({
                 </a>
               </div>
             </footer>
+          ) : chrome.footer !== 'none' ? (
+            <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
           ) : null}
+          {chrome.dock !== 'none' ? <ChromeDock variant={chrome.dock} links={linked} strings={strings} /> : null}
           {grain ? <div className="pp-grain" aria-hidden style={{ '--pp-grain': grain } as CSSProperties} /> : null}
           <CanvasFx />
           <PointerFx />

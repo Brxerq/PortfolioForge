@@ -829,5 +829,15 @@ export const es: Messages = {
     previewFailed: 'La vista previa no se cargó.',
     noSections: 'Aún no hay secciones.',
     emptyList: 'Nada todavía.'
+  },
+  chrome: {
+    title: 'Navegación, pie y dock',
+    navs: { top: 'Barra arriba', pill: 'Cápsula arriba', rail: 'Riel lateral', floating: 'Barra flotante' },
+    footers: { line: 'Una línea', columns: 'Columnas', signature: 'Firma', none: 'Ninguno' },
+    docks: { none: 'Ninguno', pill: 'Cápsula', command: 'Barra de búsqueda', themed: 'El del tema' },
+    wide: 'El riel, la barra flotante y el dock solo se ven en pantallas anchas.',
+    sectionsEmpty: 'Nada elegido: el tema elige los enlaces.',
+    sectionsLimit: 'Hasta 8, en este orden.',
+    pick: 'Sección para añadir'
   }
 };

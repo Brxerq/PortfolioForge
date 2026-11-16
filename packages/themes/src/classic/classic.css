@@ -1036,6 +1036,229 @@ html[data-lens]::view-transition-new(theme-dock) {
   animation: none;
 }
 
+/*
+ * The chrome a theme draws for a chrome.nav, footer or dock value that is not its own (packages/themes/src/chrome.tsx):
+ * the shared shape, in every theme; each theme skins it in its own CSS. The rail, the floating bar and the docks show
+ * on a wide screen only, beside the column: on a smaller one the top bar and its menu keep every link.
+ */
+[data-classic] :is(.pf-float-nav, .pf-dock) {
+  display: none;
+}
+@media (min-width: 80rem) {
+  [data-classic] :is(.pf-float-nav, .pf-dock) {
+    position: fixed;
+    z-index: 52;
+    display: block;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 1rem 2.5rem -1.25rem color-mix(in oklab, var(--foreground) 45%, transparent);
+  }
+  [data-classic] .pf-float-nav[data-place='floating'] {
+    bottom: 1.5rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.25rem;
+    border-radius: 9999px;
+  }
+  [data-classic] .pf-float-nav[data-place='floating'] {
+    max-width: calc(100vw - 3rem);
+    overflow-x: auto;
+  }
+  /* A dock steps up over a bar at the bottom centre. */
+  [data-classic]:is([data-nav='floating'], [data-dock-at='floating']) .pf-dock {
+    bottom: 5.5rem;
+  }
+  /* The rail keeps its own strip on the start edge: the page sits beside it, never under it. */
+  [data-classic][data-nav='rail']:not([data-forge]) {
+    padding-inline-start: 12rem;
+  }
+  [data-classic] .pf-float-nav[data-place='rail'] {
+    top: 50%;
+    inset-inline-start: 1.5rem;
+    width: 10rem;
+    translate: 0 -50%;
+    padding: 0.25rem;
+    border-radius: var(--radius-lg);
+  }
+  [data-classic] :is(.pf-float-nav, .pf-dock) :is(ul, ol) {
+    display: flex;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [data-classic] .pf-float-nav[data-place='rail'] ul {
+    flex-direction: column;
+  }
+  [data-classic] :is(.pf-float-nav, .pf-dock) :is(a, button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border-radius: inherit;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  [data-classic] .pf-float-nav[data-place='rail'] a {
+    display: block;
+    align-content: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: var(--radius-md);
+  }
+  [data-classic] :is(.pf-float-nav, .pf-dock) :is(a, button):hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  /* Room at the page's end for a bar or dock, so it never covers the last lines or a focused control. */
+  html:has([data-classic]:is([data-nav='floating'], [data-dock])) {
+    scroll-padding-bottom: 5rem;
+  }
+  [data-classic]:is([data-nav='floating'], [data-dock]) {
+    padding-bottom: 5rem;
+  }
+  [data-classic][data-nav='floating'][data-dock] {
+    padding-bottom: 9.5rem;
+  }
+  [data-classic] .pf-dock {
+    bottom: 1.5rem;
+    inset-inline-end: 1.5rem;
+  }
+  [data-classic] .pf-dock {
+    display: flex;
+    padding: 0.25rem;
+    border-radius: 9999px;
+  }
+  [data-classic] .pf-dock svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  [data-classic] .pf-dock[data-dock='command'] button {
+    min-width: 15rem;
+    justify-content: flex-start;
+  }
+  [data-classic] .pf-dock kbd {
+    margin-inline-start: auto;
+    padding: 0 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm, 0.25rem);
+    font: inherit;
+    font-size: 0.75rem;
+  }
+  [data-classic] .pf-dock[data-dock='themed'] a {
+    padding-inline: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+[data-classic] .pf-foot {
+  max-width: var(--content-width, 48rem);
+  margin-inline: auto;
+  padding: 2rem 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+[data-classic] .pf-foot :is(ul, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-classic] .pf-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+[data-classic] .pf-foot a:hover {
+  color: var(--foreground);
+}
+[data-classic] .pf-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+[data-classic] .pf-foot-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+[data-classic] .pf-foot-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  font-size: 1.125rem;
+}
+[data-classic] .pf-foot-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+[data-classic] .pf-foot-cols ul {
+  display: grid;
+  gap: 0.25rem;
+}
+[data-classic] .pf-foot-cols a {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+}
+[data-classic] .pf-foot-cols .pf-foot-social a {
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: inherit;
+}
+[data-classic] .pf-foot .pf-foot-head {
+  margin-bottom: 0.75rem;
+  color: var(--foreground);
+  font-weight: 600;
+}
+[data-classic] .pf-foot .pf-foot-sign {
+  margin-bottom: 1.5rem;
+  color: var(--foreground);
+  font-size: clamp(2.5rem, 9vw, 5.5rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+/* chrome.nav pill in Classic: the top bar as a capsule a little below the top edge. */
+@media (min-width: 48rem) {
+  html[data-theme='classic'] [data-nav='pill'] > header {
+    top: 0.75rem;
+    background: transparent;
+  }
+  html[data-theme='classic'] [data-nav='pill'] > header > div:first-child {
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--background) 88%, transparent);
+    box-shadow: 0 0.75rem 2rem -1.25rem color-mix(in oklab, var(--foreground) 50%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  html[data-theme='classic'] [data-nav='pill'] > header > div:first-child::before,
+  html[data-theme='classic'] [data-nav='pill'] > header > div:first-child::after {
+    display: none;
+  }
+}
+/* The top bar's own section links step aside where the rail or the floating bar shows them. */
+@media (min-width: 80rem) {
+  html[data-theme='classic'] :is([data-nav='rail'], [data-nav='floating']) > header nav,
+  html[data-theme='classic'] :is([data-nav='rail'], [data-nav='floating']) > header nav + span {
+    display: none;
+  }
+}
+
 html[data-lens]::view-transition-old(lens-rim) {
   display: none;
 }

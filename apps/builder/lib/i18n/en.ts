@@ -845,6 +845,17 @@ export const en = {
     previewFailed: 'The preview did not load.',
     noSections: 'No sections yet.',
     emptyList: 'None yet.'
+  },
+  /** The nav, footer and dock, and the sections the nav links to (components/chrome-controls.tsx). */
+  chrome: {
+    title: 'Nav, footer and dock',
+    navs: { top: 'Bar at the top', pill: 'Capsule at the top', rail: 'Rail at the side', floating: 'Floating bar' },
+    footers: { line: 'One line', columns: 'Columns', signature: 'Signature', none: 'None' },
+    docks: { none: 'None', pill: 'Capsule', command: 'Search bar', themed: "The theme's own" },
+    wide: 'The rail, the floating bar and the dock show on wide screens only.',
+    sectionsEmpty: 'None picked: the theme picks the links.',
+    sectionsLimit: 'Up to 8, in this order.',
+    pick: 'Section to add'
   }
 };
 

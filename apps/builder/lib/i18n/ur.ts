@@ -824,5 +824,15 @@ export const ur: Messages = {
     previewFailed: 'پیش منظر لوڈ نہیں ہوا۔',
     noSections: 'ابھی کوئی سیکشن نہیں۔',
     emptyList: 'ابھی کچھ نہیں۔'
+  },
+  chrome: {
+    title: 'نیویگیشن، فوٹر اور ڈاک',
+    navs: { top: 'اوپر پٹی', pill: 'اوپر کیپسول', rail: 'سائیڈ ریل', floating: 'تیرتی پٹی' },
+    footers: { line: 'ایک لائن', columns: 'کالم', signature: 'دستخط', none: 'کوئی نہیں' },
+    docks: { none: 'کوئی نہیں', pill: 'کیپسول', command: 'سرچ بار', themed: 'تھیم کا اپنا' },
+    wide: 'ریل، تیرتی پٹی اور ڈاک صرف چوڑی اسکرینوں پر دکھتے ہیں۔',
+    sectionsEmpty: 'کچھ نہیں چُنا: لنکس تھیم چنتی ہے۔',
+    sectionsLimit: 'زیادہ سے زیادہ 8، اسی ترتیب میں۔',
+    pick: 'شامل کرنے کے لیے سیکشن'
   }
 };

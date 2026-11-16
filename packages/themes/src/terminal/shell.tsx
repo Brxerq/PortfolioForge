@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { navSections } from '../nav-sections';
+import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -221,8 +223,7 @@ export function TerminalShell({
   name,
   socials,
   sections,
-  footer,
-  dock,
+  chrome,
   strings,
   decor,
   timeZone,
@@ -238,6 +239,7 @@ export function TerminalShell({
   useReveal(root, '[data-heat]', key, 0.3);
   useTyping(root, key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
+  const linked = navSections(sections, chrome, titled);
   const current = useCurrent(sections.map((s) => s.id));
   // The brand is the person's own name, `~/hassaan $`, as on the author's page; a prompt picked in the theme's options
   // (look.themeOptions.terminal.prompt) wins.
@@ -251,6 +253,7 @@ export function TerminalShell({
         <div
           data-classic
           data-terminal
+          {...chromeAttrs(chrome, 'themed')}
           data-window={decor.frame.variant !== 'none' || undefined}
           data-gutter={gutter || undefined}
           data-tube={decor.texture.variant === 'scanlines' || undefined}
@@ -273,7 +276,7 @@ export function TerminalShell({
                 </bdi>
               </a>
               <nav aria-label={strings.sections} className="term-nav">
-                {titled.map((s) => (
+                {linked.map((s) => (
                   <a key={s.id} href={`#${s.id}`} aria-current={s.id === current ? 'location' : undefined}>
                     <bdi dir="ltr" className="term-nav-dot" aria-hidden>
                       ./
@@ -295,6 +298,9 @@ export function TerminalShell({
               </div>
             </div>
           </header>
+          {chrome.nav === 'rail' || chrome.nav === 'floating' ? (
+            <FloatNav place={chrome.nav} links={linked} label={strings.sections} />
+          ) : null}
           <div className="term-window">
             {ruler ? <div className="term-ruler" aria-hidden /> : null}
             <main id="main" tabIndex={-1} className="outline-none">
@@ -302,7 +308,7 @@ export function TerminalShell({
                 {children}
               </div>
             </main>
-            {footer ? (
+            {chrome.footer === 'line' ? (
               <footer className="term-exit">
                 <p>
                   © {new Date().getFullYear()} <bdi>{name}</bdi>
@@ -319,9 +325,15 @@ export function TerminalShell({
                   {(words as Words).top} <span aria-hidden>↑</span>
                 </a>
               </footer>
+            ) : chrome.footer !== 'none' ? (
+              <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
             ) : null}
           </div>
-          {dock ? <Dock sections={titled} current={current ?? ''} prompt={prompt} /> : null}
+          {chrome.dock === 'themed' ? (
+            <Dock sections={linked} current={current ?? ''} prompt={prompt} />
+          ) : chrome.dock !== 'none' ? (
+            <ChromeDock variant={chrome.dock} links={linked} strings={strings} />
+          ) : null}
           <div className="term-tube" aria-hidden />
           <CanvasFx />
           <PointerFx />

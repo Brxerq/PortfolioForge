@@ -289,6 +289,59 @@ html[data-theme='paper'] [data-paper] .pp-masthead .pp-nav a {
     flex-direction: column;
   }
 }
+/* chrome.nav pill: the contents always open, one row in a ruled capsule under the top line; no Contents word. */
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper][data-nav='pill'] .pp-masthead .pp-nav {
+    display: block;
+    width: fit-content;
+    margin: 0.5rem auto 0;
+    padding: 0.25rem 1.5rem;
+    border: var(--border-width, 1px) solid var(--foreground);
+    border-radius: 9999px;
+    background: none;
+  }
+  html[data-theme='paper'] [data-paper][data-nav='pill'] .pp-masthead .pp-nav a {
+    font-size: var(--step-0);
+  }
+  html[data-theme='paper'] [data-paper][data-nav='pill'] .pp-contents-button {
+    display: none;
+  }
+}
+/* chrome.nav rail and floating show the contents themselves on a wide screen (chrome.tsx). */
+@media (min-width: 80rem) {
+  html[data-theme='paper'] [data-paper]:is([data-nav='rail'], [data-nav='floating']) .pp-contents-button {
+    display: none;
+  }
+}
+/* The rail, the floating bar and the docks: set in the serif, ruled in ink, no rounding; the numbered dock is a folio. */
+html[data-theme='paper'] [data-paper] :is(.pf-float-nav, .pf-dock) {
+  border-color: var(--foreground);
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-theme='paper'] [data-paper] :is(.pf-float-nav, .pf-dock) :is(a, button) {
+  border-radius: 0;
+  color: var(--foreground);
+  font-family: var(--pp-serif);
+  font-size: var(--step-0);
+}
+html[data-theme='paper'] [data-paper] :is(.pf-float-nav, .pf-dock) :is(a, button):hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+html[data-theme='paper'] [data-paper] .pf-dock[data-dock='themed'] {
+  border-width: 3px 0 1px;
+  border-style: double solid;
+}
+html[data-theme='paper'] [data-paper] .pf-dock[data-dock='themed'] a {
+  gap: 0;
+  font-style: italic;
+}
+html[data-theme='paper'] [data-paper] .pf-dock[data-dock='themed'] a::before {
+  content: '§';
+  color: var(--muted-foreground);
+}
 
 /* Sections: a chapter each. On wide screens the heading hangs in the margin column, the text beside it. */
 html[data-theme='paper'] [data-paper] .pf-section {
@@ -1082,6 +1135,26 @@ html[data-theme='paper'] [data-paper] .pp-colophon {
   html[data-theme='paper'] [data-paper] .pp-colophon {
     padding-inline: var(--pp-gutter);
   }
+}
+/* chrome.footer line and signature (chrome.tsx): under a double rule across the desk, in the serif. */
+html[data-theme='paper'] [data-paper] .pf-foot {
+  max-width: none;
+  margin-block-start: calc(var(--pp-gutter) * 2);
+  padding: 1.5rem 1rem;
+  border-top: 3px double var(--foreground);
+  color: var(--foreground);
+  font-family: var(--pp-serif);
+  font-size: var(--step-0);
+}
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper] .pf-foot {
+    padding-inline: var(--pp-gutter);
+  }
+}
+html[data-theme='paper'] [data-paper] .pf-foot .pf-foot-sign {
+  font-size: clamp(3rem, 11vw, 8rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 html[data-theme='paper'] [data-paper] .pp-colophon :focus-visible {
   outline-color: currentColor;

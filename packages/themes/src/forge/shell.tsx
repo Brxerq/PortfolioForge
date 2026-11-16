@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { navSections } from '../nav-sections';
+import { ChromeDock, ChromeFooter, chromeAttrs } from '../chrome';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -150,7 +152,6 @@ export function ForgeShell({
   timeZone,
   socials,
   sections,
-  footer,
   dock,
   chrome,
   strings,
@@ -163,7 +164,8 @@ export function ForgeShell({
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
-  const current = useCurrent(titled.map((s) => s.id));
+  const linked = navSections(sections, chrome, titled);
+  const current = useCurrent(linked.map((s) => s.id));
   const at = chrome.nav === 'rail' ? 'rail' : chrome.nav === 'floating' ? 'floating' : 'top';
   const menu = (
     <CommandMenu
@@ -176,7 +178,13 @@ export function ForgeShell({
   return (
     <StringsContext.Provider value={strings}>
       <PaletteOptions.Provider value={OPTIONS}>
-        <div data-classic data-forge data-dock-at={dock ? at : 'none'} className="forge-root">
+        <div
+          data-classic
+          data-forge
+          data-dock-at={dock ? at : 'none'}
+          {...chromeAttrs(chrome, 'themed')}
+          className="forge-root"
+        >
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
@@ -187,12 +195,12 @@ export function ForgeShell({
           <div className="forge-stage" aria-hidden />
           {/* Fixed on screen; first in the page after the skip link, so a keyboard reaches it before the content. */}
           {dock ? (
-            <div className="forge-dock" data-more={titled.length > MAX + 1 ? '' : undefined}>
+            <div className="forge-dock" data-more={linked.length > MAX + 1 ? '' : undefined}>
               <a href="#main" className="forge-mark">
                 <bdi>{name}</bdi>
               </a>
               <nav aria-label={strings.sections} className="forge-nav">
-                {titled.map((s) => (
+                {linked.map((s) => (
                   <a
                     key={s.id}
                     href={`#${s.id}`}
@@ -208,7 +216,7 @@ export function ForgeShell({
                   </a>
                 ))}
               </nav>
-              {titled.length > MAX + 1 ? (
+              {linked.length > MAX + 1 ? (
                 <button
                   type="button"
                   className="forge-slot forge-more"
@@ -238,7 +246,7 @@ export function ForgeShell({
           <main id="main" tabIndex={-1} className="forge-main">
             <div ref={root}>{children}</div>
           </main>
-          {footer ? (
+          {chrome.footer === 'line' ? (
             <footer className="forge-footer">
               <p className="forge-footer-name" aria-hidden>
                 <bdi>{name}</bdi>
@@ -255,6 +263,11 @@ export function ForgeShell({
                 © {new Date().getFullYear()} {name}
               </p>
             </footer>
+          ) : chrome.footer !== 'none' ? (
+            <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
+          ) : null}
+          {chrome.dock === 'pill' || chrome.dock === 'command' ? (
+            <ChromeDock variant={chrome.dock} links={linked} strings={strings} />
           ) : null}
           <CanvasFx />
           <PointerFx />
