@@ -30,6 +30,22 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 | J   | Hero games                                                                           | `run/launch-games`   | not started | Wave 3                    |
 | K   | Built site quality                                                                   | `run/launch-seo`     | not started | Wave 3                    |
 
+### Wave 0 results
+
+- [x] Gates at `3bdcef3`: all pass but `format:check` (`docs/assets.md`). e2e 404 passed, 23 skipped; racy:
+      `builder.spec.ts:196` (visitor theme switch by keyboard) and `translate.spec.ts:60`; near the 30 s limit:
+      `mode-switch.spec.ts:75`, `:84`, `:94`, `builder.spec.ts:1058`, `style-parts.spec.ts:151`.
+- [x] Site weight cause: `hero/parts.tsx` (server) imports `games/registry.ts`, whose `load: () => import(...)` lines
+      point at `'use client'` files, so Next ships all nine games with every page. A prototype (loaders only in
+      `frame.tsx`, unused theme CSS aliased away) cut first-load JS from 1074 to 328 KB gzipped and CSS from 53 to 21 KB.
+- [x] Choices with no reader: `decor.frame` outline and brackets (and color, intensity), `decor.grid` blueprint and
+      crosshair, all of `decor.background`, all of `decor.nodes`, `decor.pointer.intensity`, `decor.rulers` unit,
+      intensity and color, `SectionStyle.frame`. Some themes only: `decor.rulers` (Terminal), `decor.texture` (Terminal
+      scanlines, Paper one grain for all), `chrome.nav` (Forge; pill is top), `chrome.footer` and `chrome.dock` (drawn
+      as on or off only). `SectionStyle` has no builder control.
+- [x] Baseline pictures: 280, in `.claude/worktrees/launch-notes/baseline/` (every theme, light and dark, desktop and
+      phone, each game's preview before Play, experience, projects, skills, contact).
+
 ### Field names (schema v19)
 
 - `contact.content.form`: `{ "action": "https://..." }`.
