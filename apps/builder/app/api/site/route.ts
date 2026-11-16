@@ -4,6 +4,7 @@ import { serializeConfig } from '@portfolioforge/schema';
 import { readJson, send } from '../../../lib/body';
 import { check, pruneAssets } from '../../../lib/check';
 import { refuse } from '../../../lib/guard';
+import { en } from '../../../lib/i18n/en';
 import { configFile, NAME, readText, siteDir, uploadsDir, writeAtomic } from '../../../lib/site-files';
 
 export const dynamic = 'force-dynamic';
@@ -43,14 +44,15 @@ export async function PUT(req: Request) {
   const { config, issues } = check(body.value);
   if (!config) return send({ issues }, 422);
   const pruned = pruneAssets(config);
-  const missing: string[] = [];
+  let cv = false;
   if (pruned.site.cv) {
     try {
       await access(path.join(siteDir(), 'public', pruned.site.cv.path));
     } catch {
-      missing.push('CV');
+      cv = true;
     }
   }
+  const missing: string[] = [];
   for (const [id, meta] of Object.entries(pruned.assets)) {
     try {
       await access(path.join(siteDir(), 'public', meta.path));
@@ -58,7 +60,11 @@ export async function PUT(req: Request) {
       missing.push(id);
     }
   }
-  if (missing.length) return send({ error: `Missing image files: ${missing.join(', ')}` }, 422);
+  // `cv` and `missing` (picture ids) let the builder say it in its own language (lib/site-api.ts).
+  if (cv || missing.length) {
+    const list = [...(cv ? [en.cvFile.label] : []), ...missing].join(', ');
+    return send({ error: en.bar.missingFiles.replace('{list}', list), cv, missing }, 422);
+  }
   await writeAtomic(configFile(), serializeConfig(pruned));
   // Pictures the page no longer uses must not ship with it. Only files this builder named are touched.
   const keep = new Set(Object.values(pruned.assets).map((a) => path.basename(a.path)));

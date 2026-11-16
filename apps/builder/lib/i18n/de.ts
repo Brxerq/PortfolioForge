@@ -396,6 +396,7 @@ export const de: Messages = {
     date: 'Wie 2026-01-31',
     year: 'Wie 03.2024 oder 2024',
     slug: 'Kleinbuchstaben, Ziffern und Bindestriche',
+    pdf: 'Wähle eine PDF-Datei',
     https:
       'Beginne mit https://. Funktioniert mit Formspree, Web3Forms und Getform. Einen Schlüssel setzt du in die Adresse, z. B. ?access_key=…'
   },
@@ -423,6 +424,7 @@ export const de: Messages = {
     editWithAi: 'Mit KI bearbeiten',
     savedToSite: 'In apps/site gespeichert. Mit pnpm build:site veröffentlichen.',
     loadedFromSite: 'Aus apps/site geladen. Rückgängig holt deine Änderungen zurück.',
+    missingFiles: 'Diese Dateien fehlen in apps/site/public: {list}. Lade sie erneut hoch.',
     selected: 'Ausgewählt: {name}',
     previewSize: 'Vorschaugröße',
     desktop: 'Desktop',
@@ -831,7 +833,7 @@ export const de: Messages = {
     dim: 'Abdunkeln',
     blueprint: 'Blaupause',
     crosshair: 'Fadenkreuze',
-    frameLines: 'Rahmenlinien',
+    frameLines: 'Seitenrand',
     outline: 'Umriss',
     brackets: 'Eckwinkel',
     colour: 'Farbe',

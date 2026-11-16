@@ -393,6 +393,7 @@ export const zhHans: Messages = {
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
     slug: '小写字母、数字和短横线',
+    pdf: '请选择 PDF 文件',
     https: '以 https:// 开头。适用于 Formspree、Web3Forms 和 Getform。密钥放在地址里，如 ?access_key=…'
   },
   bar: {
@@ -419,6 +420,7 @@ export const zhHans: Messages = {
     editWithAi: '用 AI 编辑',
     savedToSite: '已保存到 apps/site。运行 pnpm build:site 即可发布。',
     loadedFromSite: '已从 apps/site 加载。撤销可找回你的编辑。',
+    missingFiles: 'apps/site/public 中缺少这些文件：{list}。请重新上传。',
     selected: '已选中：{name}',
     previewSize: '预览尺寸',
     desktop: '桌面',
@@ -810,7 +812,7 @@ export const zhHans: Messages = {
     dim: '调暗',
     blueprint: '蓝图',
     crosshair: '十字标记',
-    frameLines: '边框线',
+    frameLines: '页面边框',
     outline: '轮廓',
     brackets: '角标',
     colour: '颜色',

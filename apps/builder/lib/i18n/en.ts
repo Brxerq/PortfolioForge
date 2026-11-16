@@ -400,6 +400,7 @@ export const en = {
     date: 'Like 2026-01-31',
     year: 'Like 03.2024 or 2024',
     slug: 'Lowercase letters, numbers and dashes',
+    pdf: 'Pick a PDF file',
     https:
       'Start with https://. Works with Formspree, Web3Forms and Getform. Put a key in the address, like ?access_key=…'
   },
@@ -429,6 +430,7 @@ export const en = {
     editWithAi: 'Edit with AI',
     savedToSite: 'Saved to apps/site. Run pnpm build:site to publish.',
     loadedFromSite: 'Loaded from apps/site. Undo brings your edits back.',
+    missingFiles: 'These files are missing from apps/site/public: {list}. Upload them again.',
     selected: 'Selected: {name}',
     previewSize: 'Preview size',
     desktop: 'Desktop',
@@ -847,7 +849,7 @@ export const en = {
     dim: 'Dim',
     blueprint: 'Blueprint',
     crosshair: 'Crosshairs',
-    frameLines: 'Frame lines',
+    frameLines: 'Page border',
     outline: 'Outline',
     brackets: 'Corner brackets',
     colour: 'Colour',

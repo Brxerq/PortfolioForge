@@ -1,4 +1,5 @@
 import { parseConfig, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
+import { fill, messagesNow } from './i18n';
 
 /** `none`: there is no saved site yet (the only failure that is safe to save over). */
 export type SiteResult = { ok: true; config: PortfolioConfig } | { ok: false; message: string; none?: boolean };
@@ -6,7 +7,7 @@ export type SiteResult = { ok: true; config: PortfolioConfig } | { ok: false; me
 const FAIL = 'The builder could not reach the site folder. Run it on your own computer with pnpm dev:builder.';
 
 async function reply(res: Response): Promise<SiteResult> {
-  let body: { config?: unknown; issues?: Issue[]; error?: string } = {};
+  let body: { config?: unknown; issues?: Issue[]; error?: string; cv?: boolean; missing?: string[] } = {};
   try {
     body = await res.json();
   } catch {
@@ -19,6 +20,11 @@ async function reply(res: Response): Promise<SiteResult> {
   if (body.issues?.length) {
     const first = body.issues[0]!;
     return { ok: false, message: `${first.path}: ${first.message}` };
+  }
+  if (body.cv || body.missing?.length) {
+    const m = messagesNow();
+    const list = [...(body.cv ? [m.cvFile.label] : []), ...(body.missing ?? [])].join(', ');
+    return { ok: false, message: fill(m.bar.missingFiles, { list }) };
   }
   return { ok: false, message: body.error ?? FAIL, none: res.status === 404 };
 }

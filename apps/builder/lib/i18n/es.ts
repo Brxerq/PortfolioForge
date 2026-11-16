@@ -396,6 +396,7 @@ export const es: Messages = {
     date: 'Como 2026-01-31',
     year: 'Como 03.2024 o 2024',
     slug: 'Minúsculas, números y guiones',
+    pdf: 'Elige un archivo PDF',
     https:
       'Empieza con https://. Funciona con Formspree, Web3Forms y Getform. Pon la clave en la dirección, como ?access_key=…'
   },
@@ -423,6 +424,7 @@ export const es: Messages = {
     editWithAi: 'Editar con IA',
     savedToSite: 'Guardado en apps/site. Ejecuta pnpm build:site para publicar.',
     loadedFromSite: 'Cargado desde apps/site. Deshacer recupera tus cambios.',
+    missingFiles: 'Faltan estos archivos en apps/site/public: {list}. Vuelve a subirlos.',
     selected: 'Seleccionado: {name}',
     previewSize: 'Tamaño de la vista previa',
     desktop: 'Escritorio',
@@ -831,7 +833,7 @@ export const es: Messages = {
     dim: 'Atenuar',
     blueprint: 'Plano',
     crosshair: 'Cruces',
-    frameLines: 'Líneas del marco',
+    frameLines: 'Borde de la página',
     outline: 'Contorno',
     brackets: 'Esquinas',
     colour: 'Color',

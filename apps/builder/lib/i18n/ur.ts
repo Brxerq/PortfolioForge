@@ -395,6 +395,7 @@ export const ur: Messages = {
     date: 'جیسے 2026-01-31',
     year: 'جیسے 03.2024 یا 2024',
     slug: 'انگریزی کے چھوٹے حروف، اعداد اور ڈیش',
+    pdf: 'PDF فائل منتخب کریں',
     https:
       'https:// سے شروع کریں۔ Formspree، Web3Forms اور Getform کے ساتھ کام کرتا ہے۔ کلید پتے میں رکھیں، جیسے ?access_key=…'
   },
@@ -422,6 +423,7 @@ export const ur: Messages = {
     editWithAi: 'اے آئی سے ترمیم',
     savedToSite: 'apps/site میں محفوظ ہو گیا۔ شائع کرنے کے لیے pnpm build:site چلائیں۔',
     loadedFromSite: 'apps/site سے لوڈ ہو گیا۔ واپس لیں آپ کی تبدیلیاں لوٹا دیتا ہے۔',
+    missingFiles: 'یہ فائلیں apps/site/public میں نہیں ہیں: {list}۔ انہیں دوبارہ اپ لوڈ کریں۔',
     selected: 'منتخب: {name}',
     previewSize: 'پیش منظر کا سائز',
     desktop: 'ڈیسک ٹاپ',
@@ -826,7 +828,7 @@ export const ur: Messages = {
     dim: 'مدھم',
     blueprint: 'نقشہ',
     crosshair: 'کراس نشان',
-    frameLines: 'فریم کی لکیریں',
+    frameLines: 'صفحے کا بارڈر',
     outline: 'خاکہ',
     brackets: 'کونوں کے نشان',
     colour: 'رنگ',

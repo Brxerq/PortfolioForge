@@ -45,5 +45,6 @@ export function hintFor(key: string, s: Json): string | undefined {
   if (s.pattern.includes('\\d{4}-\\d{2}-\\d{2}')) return h.date;
   if (s.pattern.includes('\\d{4}')) return h.year;
   if (s.pattern.startsWith('^[a-z')) return h.slug;
+  if (s.pattern.endsWith('\\.pdf$')) return h.pdf;
   return undefined;
 }

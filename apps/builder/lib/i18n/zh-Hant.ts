@@ -393,6 +393,7 @@ export const zhHant: Messages = {
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
     slug: '小寫英文字母、數字和連字號',
+    pdf: '請選擇 PDF 檔案',
     https: '以 https:// 開頭。適用於 Formspree、Web3Forms 和 Getform。金鑰放在網址裡，如 ?access_key=…'
   },
   bar: {
@@ -419,6 +420,7 @@ export const zhHant: Messages = {
     editWithAi: '用 AI 編輯',
     savedToSite: '已儲存至 apps/site。執行 pnpm build:site 即可發布。',
     loadedFromSite: '已從 apps/site 載入。按復原可找回你的編輯。',
+    missingFiles: 'apps/site/public 中缺少這些檔案：{list}。請重新上傳。',
     selected: '已選取：{name}',
     previewSize: '預覽大小',
     desktop: '桌機',
@@ -803,7 +805,7 @@ export const zhHant: Messages = {
     dim: '調暗',
     blueprint: '藍圖',
     crosshair: '十字標記',
-    frameLines: '邊框線',
+    frameLines: '頁面邊框',
     outline: '輪廓',
     brackets: '角標',
     colour: '顏色',
