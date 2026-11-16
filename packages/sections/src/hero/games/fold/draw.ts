@@ -390,6 +390,13 @@ export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Flight, fx: Fx
   font(ctx, ink.mono, 10 * k, 700);
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
+  // A paper tag behind the count, so it stays readable over a clipping that passes under it.
+  const tw = ctx.measureText(`×${f.clips}`).width;
+  ctx.fillStyle = ink.bg;
+  ctx.strokeStyle = ink.fg;
+  ctx.lineWidth = 1;
+  ctx.fillRect(w - tw - 22 * k, hud - 8 * k, tw + 18 * k, 16 * k);
+  ctx.strokeRect(w - tw - 22 * k, hud - 8 * k, tw + 18 * k, 16 * k);
   ctx.fillStyle = ink.fg;
   ctx.fillText(`×${f.clips}`, w - 8 * k, hud);
   clipMark(ctx, ink, w - 8 * k - ctx.measureText(`×${f.clips}`).width - 7 * k, hud, 4.5 * k);
