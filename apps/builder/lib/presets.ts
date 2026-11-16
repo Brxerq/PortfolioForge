@@ -150,8 +150,9 @@ export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
  * Picks another theme. Its defaults apply; a palette or font it does not have falls back to its first.
  * Sections, profile, pictures and part choices are kept. The new theme leaves the list visitors can switch to.
  * The new theme's part defaults (look.style) fill only the parts the person has not picked; a part still at the
- * old theme's default is not their pick, so it does not follow them to the next theme. decor.texture takes the new
- * theme's own, or none.
+ * old theme's default is not their pick, so it does not follow them to the next theme. decor.texture and
+ * decor.frame take the new theme's own, or none. look.mode takes the new theme's own; one still at the old theme's
+ * own goes back to system when the new theme has none.
  */
 export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
   const { visitorThemes, style: had, ...look } = c.look;
@@ -162,10 +163,12 @@ export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
   const oldDefaults: Record<string, unknown> = themes[c.look.theme]?.defaults.look.style ?? {};
   const own = Object.fromEntries(Object.entries(had ?? {}).filter(([part, v]) => oldDefaults[part] !== v));
   const style = { ...theme.defaults.look.style, ...own };
+  const oldMode = themes[c.look.theme]?.defaults.look.mode;
   return {
     ...c,
     look: {
       ...look,
+      ...(oldMode && look.mode === oldMode && { mode: 'system' as const }),
       ...theme.defaults.look,
       ...(Object.keys(style).length ? { style } : {}),
       theme: theme.id,
@@ -173,8 +176,14 @@ export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
       fonts: theme.fonts.some((f) => f.id === fonts) ? fonts : theme.fonts[0].id,
       ...(others?.length && { visitorThemes: others })
     },
-    // A texture is a theme's own (Terminal's scan lines, Paper's grain): it does not follow the page to a theme without one.
-    decor: { ...c.decor, texture: { ...c.decor.texture, variant: 'none' }, ...theme.defaults.decor },
+    // A texture and a frame are a theme's own (Terminal's scan lines, Paper's grain, Classic's rails): they do not
+    // follow the page to a theme without one.
+    decor: {
+      ...c.decor,
+      texture: { ...c.decor.texture, variant: 'none' },
+      frame: { ...c.decor.frame, variant: 'none' },
+      ...theme.defaults.decor
+    },
     chrome: { ...c.chrome, ...theme.defaults.chrome }
   };
 }

@@ -84,6 +84,21 @@ describe('theme picker', () => {
     expect(switchTheme(toTerminal, themes.paper!).decor.texture).toEqual(themes.paper!.defaults.decor!.texture);
   });
 
+  it("takes the new theme's frame and mode, so Classic's rails and Terminal's dark do not follow the page", () => {
+    const toPaper = switchTheme(
+      { ...base, decor: { ...base.decor, frame: { ...base.decor.frame, variant: 'rails' } } },
+      themes.paper!
+    );
+    expect(toPaper.decor.frame.variant).toBe('none');
+    expect(switchTheme(toPaper, classic).decor.frame.variant).toBe('rails');
+    const dark = switchTheme({ ...base, look: { ...base.look, mode: 'light' } }, terminal);
+    expect(dark.look.mode).toBe('dark');
+    expect(switchTheme(dark, classic).look.mode).toBe('system');
+    expect(switchTheme({ ...dark, look: { ...dark.look, mode: 'light' } }, classic).look.mode).toBe('light');
+    expect(switchTheme(dark, themes.paper!).look.mode).toBe('light');
+    expect(switchTheme(dark, themes.paper!).chrome.footer).toBe('columns');
+  });
+
   it('keeps own colours on a theme that can draw them', () => {
     const own = { kind: 'custom' as const, base: '#2d6a4f', accent: '#e76f51' };
     const out = switchTheme({ ...base, look: { ...base.look, palette: own } }, terminal);
