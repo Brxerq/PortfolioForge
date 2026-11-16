@@ -113,7 +113,7 @@ export const ur: Strings = {
     sending: 'بھیجا جا رہا ہے…',
     sent: 'بھیج دیا گیا۔ شکریہ۔',
     sendFailed: 'پیغام نہیں بھیجا جا سکا۔',
-    writeByMail: 'اس کے بجائے ای میل سے لکھیں',
+    writeByMail: 'اس کے بجائے ای میل کریں',
     cv: 'سی وی ڈاؤن لوڈ کریں',
     notFound: 'صفحہ نہیں ملا'
   },

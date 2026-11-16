@@ -326,7 +326,7 @@ export const ar: Messages = {
     showAvatar: 'إظهار الصورة',
     showEmail: 'إظهار البريد الإلكتروني',
     showForm: 'إظهار النموذج',
-    action: 'الإجراء',
+    action: 'رابط النموذج',
     cv: 'السيرة الذاتية',
     form: 'النموذج',
     navSections: 'أقسام التنقل',
@@ -394,7 +394,7 @@ export const ar: Messages = {
     year: 'مثل 03.2024 أو 2024',
     slug: 'أحرف إنجليزية صغيرة وأرقام وشرطات',
     pdf: 'اختر ملف PDF',
-    https: 'ابدأ بـ https://. يعمل مع Formspree وWeb3Forms وGetform. ضع المفتاح في العنوان، مثل ?access_key=…'
+    https: 'ابدأ بـ https://. يعمل مع Formspree وWeb3Forms وGetform. ضع المفتاح في الرابط، مثل ?access_key=…'
   },
   bar: {
     steps: { profile: 'الملف الشخصي', site: 'الموقع', design: 'التصميم', ai: 'مساعد الذكاء الاصطناعي' },
@@ -806,7 +806,7 @@ export const ar: Messages = {
   },
   cvFile: {
     label: 'ملف السيرة الذاتية (PDF)',
-    bad: 'استخدم ملف PDF أقل من 5 ميغابايت',
+    bad: 'استخدم ملف PDF أصغر من 5 ميغابايت',
     hint: 'احذف التفاصيل الخاصة من ملف PDF أولًا: يُنشر كما هو.'
   },
   decor: {
@@ -816,7 +816,7 @@ export const ar: Messages = {
     blur: 'التمويه',
     blurHint: 'من 0 إلى 40 بكسل',
     dim: 'التعتيم',
-    blueprint: 'مخطط هندسي',
+    blueprint: 'المخطط',
     crosshair: 'علامات تقاطع',
     frameLines: 'حدود الصفحة',
     outline: 'إطار خارجي',
@@ -824,9 +824,9 @@ export const ar: Messages = {
     colour: 'اللون',
     colours: { border: 'الخطوط', accent: 'لون التمييز', own: 'لون خاص' },
     rulers: 'المساطر',
-    top: 'أعلى',
-    side: 'جانب',
-    both: 'أعلى وجانب',
+    top: 'في الأعلى',
+    side: 'على الجانب',
+    both: 'في الأعلى وعلى الجانب',
     unit: 'الوحدة',
     px: 'بكسل',
     cm: 'سنتيمتر',
@@ -851,18 +851,18 @@ export const ar: Messages = {
     problems: 'المشكلات',
     more: '{n} أخرى',
     previewLoading: 'جارٍ تحميل المعاينة…',
-    previewFailed: 'لم يتم تحميل المعاينة.',
+    previewFailed: 'تعذّر تحميل المعاينة.',
     noSections: 'لا توجد أقسام بعد.',
     emptyList: 'لا شيء بعد.'
   },
   chrome: {
-    title: 'التنقل والتذييل والرصيف',
+    title: 'التنقل والتذييل والشريط السفلي',
     navs: { top: 'شريط في الأعلى', pill: 'كبسولة في الأعلى', rail: 'شريط جانبي', floating: 'شريط عائم' },
-    footers: { line: 'سطر واحد', columns: 'أعمدة', signature: 'توقيع', none: 'بلا' },
-    docks: { none: 'بلا', pill: 'كبسولة', command: 'شريط بحث', themed: 'الخاص بالسمة' },
-    wide: 'يظهر الشريط الجانبي والشريط العائم والرصيف على الشاشات العريضة فقط.',
+    footers: { line: 'سطر واحد', columns: 'أعمدة', signature: 'توقيع', none: 'لا شيء' },
+    docks: { none: 'لا شيء', pill: 'كبسولة', command: 'شريط بحث', themed: 'الخاص بالسمة' },
+    wide: 'يظهر الشريط الجانبي والشريط العائم والشريط السفلي على الشاشات العريضة فقط.',
     sectionsEmpty: 'لم يُختر شيء: تختار السمة الروابط.',
     sectionsLimit: 'حتى 8، بهذا الترتيب.',
-    pick: 'قسم لإضافته'
+    pick: 'القسم المراد إضافته'
   }
 };

@@ -328,10 +328,10 @@ export const fr: Messages = {
     showAvatar: "Afficher l'avatar",
     showEmail: "Afficher l'e-mail",
     showForm: 'Afficher le formulaire',
-    action: 'Action',
+    action: 'Adresse du formulaire',
     cv: 'CV',
     form: 'Formulaire',
-    navSections: 'Sections du menu',
+    navSections: 'Sections de la navigation',
     showLocation: 'Afficher le lieu',
     showPalette: 'Afficher la palette',
     site: 'Site',
@@ -397,7 +397,7 @@ export const fr: Messages = {
     slug: 'Minuscules, chiffres et tirets',
     pdf: 'Choisissez un fichier PDF',
     https:
-      'Commence par https://. Fonctionne avec Formspree, Web3Forms et Getform. Mets la clé dans l’adresse, comme ?access_key=…'
+      'Commencez par https://. Fonctionne avec Formspree, Web3Forms et Getform. Mettez la clé dans l’adresse, comme ?access_key=…'
   },
   bar: {
     steps: { profile: 'Profil', site: 'Site', design: 'Apparence', ai: 'Assistant IA' },
@@ -828,19 +828,19 @@ export const fr: Messages = {
     hint: 'Retirez d’abord les informations privées du PDF : il est publié tel quel.'
   },
   decor: {
-    background: 'Arrière-plan',
+    background: 'Fond',
     backgrounds: { flat: 'Uni', wash: 'Dégradé', mesh: 'Maillage', image: 'Image' },
-    picture: "Image d'arrière-plan",
+    picture: 'Image de fond',
     blur: 'Flou',
     blurHint: 'De 0 à 40 px',
-    dim: 'Assombrir',
+    dim: 'Assombrissement',
     blueprint: 'Plan',
     crosshair: 'Croix',
     frameLines: 'Bordure de la page',
     outline: 'Contour',
-    brackets: 'Coins',
+    brackets: 'Crochets d’angle',
     colour: 'Couleur',
-    colours: { border: 'Lignes', accent: 'Accent', own: 'Couleur personnelle' },
+    colours: { border: 'Lignes', accent: 'Accent', own: 'Couleur propre' },
     rulers: 'Règles',
     top: 'En haut',
     side: 'Sur le côté',
@@ -867,7 +867,7 @@ export const fr: Messages = {
       hairline: 'Filet',
       open: 'Lignes au-dessus et en dessous',
       header: 'Ligne sous le titre',
-      brackets: 'Coins'
+      brackets: 'Crochets d’angle'
     }
   },
   states: {
@@ -879,11 +879,11 @@ export const fr: Messages = {
     emptyList: 'Rien pour l’instant.'
   },
   chrome: {
-    title: 'Navigation, pied de page et dock',
-    navs: { top: 'Barre en haut', pill: 'Capsule en haut', rail: 'Rail sur le côté', floating: 'Barre flottante' },
+    title: 'Navigation, pied de page et barre du bas',
+    navs: { top: 'Barre en haut', pill: 'Capsule en haut', rail: 'Barre latérale', floating: 'Barre flottante' },
     footers: { line: 'Une ligne', columns: 'Colonnes', signature: 'Signature', none: 'Aucun' },
-    docks: { none: 'Aucun', pill: 'Capsule', command: 'Barre de recherche', themed: 'Celui du thème' },
-    wide: 'Le rail, la barre flottante et le dock ne s’affichent que sur les grands écrans.',
+    docks: { none: 'Aucune', pill: 'Capsule', command: 'Barre de recherche', themed: 'Celle du thème' },
+    wide: 'La barre latérale, la barre flottante et la barre du bas ne s’affichent que sur les écrans larges.',
     sectionsEmpty: 'Rien de choisi : le thème choisit les liens.',
     sectionsLimit: 'Jusqu’à 8, dans cet ordre.',
     pick: 'Section à ajouter'
