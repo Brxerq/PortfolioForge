@@ -62,6 +62,10 @@ describe('chrome.nav, footer and dock', () => {
     expect(html).not.toMatch(/data-nav=|data-dock="/);
   });
 
+  it('the command dock shows Ctrl K until the platform is known, as the menu button does', () => {
+    expect(draw(look('classic', { dock: 'command' }))).toContain('<kbd aria-hidden="true">Ctrl K</kbd>');
+  });
+
   it('a rail or floating nav, a footer and a dock of the shared kind each have a unique name', () => {
     const html = draw(look('paper', { nav: 'rail', footer: 'signature', dock: 'themed' }));
     const labels = [...html.matchAll(/<nav\b[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
