@@ -99,6 +99,10 @@ main:focus {
   scroll-margin-top: var(--space-6);
 }
 
+.pf-section[data-density='comfortable'] {
+  padding-block: var(--space-10);
+}
+
 .pf-section[data-density='compact'] {
   padding-block: calc(var(--section-gap) * 0.6);
 }
