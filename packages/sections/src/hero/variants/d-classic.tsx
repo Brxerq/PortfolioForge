@@ -78,7 +78,10 @@ export default function Classic({ content, ctx }: HeroProps) {
         )}
       >
         {profile.bio.map((paragraph, index) => (
-          <p key={index}>{rich(paragraph, 'font-medium text-foreground')}</p>
+          <p key={index}>
+            {/* bdi: a Latin sentence on a right-to-left page keeps its full stop at its end. */}
+            <bdi>{rich(paragraph, 'font-medium text-foreground')}</bdi>
+          </p>
         ))}
         {content.ctas.length > 0 ? (
           <div className="flex flex-wrap gap-2 pt-1">

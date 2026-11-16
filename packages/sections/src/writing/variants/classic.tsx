@@ -36,7 +36,11 @@ export default function Classic({ content, ctx }: VariantProps<WritingContent>) 
                     <time dateTime={post.date}>{post.date}</time>
                   </p>
                 </div>
-                {post.summary ? <p className="text-sm text-pretty text-muted-foreground">{post.summary}</p> : null}
+                {post.summary ? (
+                  <p className="text-sm text-pretty text-muted-foreground">
+                    <bdi>{post.summary}</bdi>
+                  </p>
+                ) : null}
                 {post.tags.length > 0 ? (
                   <ul className="flex flex-wrap gap-1.5">
                     {post.tags.map((tag) => (
