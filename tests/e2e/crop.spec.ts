@@ -60,6 +60,8 @@ async function pick(page: Page, isMobile: boolean, w: number, h: number) {
   await page.getByLabel('Upload a picture').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png(w, h) });
   const dialog = page.getByRole('dialog', { name: 'Crop the picture' });
   await expect(dialog).toBeVisible();
+  // Read once, not waited for: the saved size is there as soon as the dialog shows.
+  expect(await dialog.getByRole('status').textContent()).toMatch(/^Saved size: \d+ × \d+ px$/);
   return dialog;
 }
 
