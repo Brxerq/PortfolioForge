@@ -24,7 +24,13 @@ test.beforeAll(async () => {
     const rel = url.startsWith(`${LANGS_BASE}/`) ? url.slice(LANGS_BASE.length) : null;
     const file = rel === null ? null : path.join(LANGS_OUT, rel);
     const found = file && [file, path.join(file, 'index.html')].find((f) => existsSync(f) && statSync(f).isFile());
-    if (!found || !path.resolve(found).startsWith(LANGS_OUT)) return res.writeHead(404).end('Not found');
+    if (!found || !path.resolve(found).startsWith(LANGS_OUT)) {
+      // As the host does: the one 404 file, with the 404 status.
+      const missing = path.join(LANGS_OUT, '404.html');
+      if (rel === null || !existsSync(missing)) return res.writeHead(404).end('Not found');
+      res.writeHead(404, { 'content-type': TYPES['.html']! });
+      return createReadStream(missing).pipe(res);
+    }
     res.writeHead(200, { 'content-type': TYPES[path.extname(found)] ?? 'application/octet-stream' });
     createReadStream(found).pipe(res);
   });
@@ -83,3 +89,16 @@ for (const colorScheme of ['light', 'dark'] as const)
     const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(axe.violations).toEqual([]);
   });
+
+test('the 404 page speaks the language of the path it was asked for, and its home link stays in that language', async ({
+  page
+}) => {
+  await page.goto(`${origin}${LANGS_BASE}/ar/nothing-here`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', { level: 1, name: 'الصفحة غير موجودة' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', `${LANGS_BASE}/ar/`);
+  await page.goto(`${origin}${LANGS_BASE}/nothing-here`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', `${LANGS_BASE}/`);
+});

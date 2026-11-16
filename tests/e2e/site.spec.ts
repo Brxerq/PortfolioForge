@@ -46,4 +46,25 @@ test('writes only the files this config needs, and a 404 page in the site langua
   expect(res?.status()).toBe(404);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page).toHaveTitle('Hassaan - Full-stack developer');
+  // The 404 page wears the site's look and leads home.
+  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', /w+/);
+  await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('prints as a plain page: no nav, dock, games or canvas, dark text on white, links written out', async ({
+  page
+}) => {
+  await page.emulateMedia({ media: 'print' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Hassaan' })).toBeVisible();
+  for (const hidden of ['nav', 'canvas', '.pf-game', '.pf-layer']) {
+    for (const el of await page.locator(hidden).all()) await expect(el).toBeHidden();
+  }
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(0, 0, 0)');
+  const link = page.locator('main a[href^="https:"]').first();
+  const after = await link.evaluate((a) => getComputedStyle(a, '::after').content);
+  expect(after).toContain('https://');
 });
