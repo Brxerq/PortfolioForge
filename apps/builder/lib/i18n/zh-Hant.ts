@@ -805,7 +805,7 @@ export const zhHant: Messages = {
     dim: '調暗',
     blueprint: '藍圖',
     crosshair: '十字標記',
-    frameLines: '頁面邊框',
+    frameLines: '頁面裝飾線',
     outline: '輪廓',
     brackets: '角標',
     colour: '顏色',

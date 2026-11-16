@@ -40,6 +40,7 @@ export function hintFor(key: string, s: Json): string | undefined {
   if (key === 'seed') return h.seed;
   if (key === 'where') return h.where;
   if (key === 'action') return h.https;
+  if (key === 'prompt') return h.prompt;
   if (!s.pattern) return undefined;
   if (s.pattern.includes('|\\d{4}-\\d{2})')) return h.dateOrMonth;
   if (s.pattern.includes('\\d{4}-\\d{2}-\\d{2}')) return h.date;

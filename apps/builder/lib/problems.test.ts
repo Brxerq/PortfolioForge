@@ -39,6 +39,14 @@ describe('problemsOf', () => {
     const said = problemsOf(demoConfig, check({ ...demoConfig, site }).issues);
     expect(said.find((p) => p.path === 'site.cv.path')?.message).toBe(en.hints.pdf);
     expect(said.find((p) => p.path === 'site.language')?.message).toBe(en.hints.language);
+    const prompt = check({
+      ...demoConfig,
+      look: { ...demoConfig.look, themeOptions: { terminal: { prompt: 'No Way' } } }
+    }).issues;
+    expect(problemsOf(demoConfig, prompt)[0]).toMatchObject({
+      path: expect.stringMatching(/prompt$/),
+      message: en.hints.prompt
+    });
     const odd = [{ path: 'profile.name', message: 'Invalid string: must match pattern /^x$/' }];
     expect(problemsOf(demoConfig, odd)[0]!.message).toBe(odd[0]!.message);
   });

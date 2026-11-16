@@ -812,7 +812,7 @@ export const zhHans: Messages = {
     dim: '调暗',
     blueprint: '蓝图',
     crosshair: '十字标记',
-    frameLines: '页面边框',
+    frameLines: '页面装饰线',
     outline: '轮廓',
     brackets: '角标',
     colour: '颜色',

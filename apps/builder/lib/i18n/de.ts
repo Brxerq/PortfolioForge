@@ -833,7 +833,7 @@ export const de: Messages = {
     dim: 'Abdunkeln',
     blueprint: 'Blaupause',
     crosshair: 'Fadenkreuze',
-    frameLines: 'Seitenrand',
+    frameLines: 'Seitenumrandung',
     outline: 'Umriss',
     brackets: 'Eckwinkel',
     colour: 'Farbe',
