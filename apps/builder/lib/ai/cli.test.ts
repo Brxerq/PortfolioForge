@@ -81,6 +81,11 @@ process.stdin.on('end', () => {
     console.log(JSON.stringify({ type: 'result', subtype: 'error', is_error: true, result: 'Not logged in. Usage limit reached.' }));
     process.exit(1);
   }
+  if (mode === 'auth-expired') {
+    // Claude Code 2.1: an expired sign-in is an API error on stdout, written by the program.
+    console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: true, terminal_reason: 'api_error', result: 'Failed to authenticate: OAuth session expired and could not be refreshed' }));
+    process.exit(1);
+  }
   if (mode === 'big-reply') {
     fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], 'x'.repeat(2_100_000));
     return;
@@ -488,6 +493,15 @@ describe('a run', () => {
       ok: false,
       status: 502,
       message: /stopped with an error \(exit 1\)/
+    });
+  });
+
+  it('an expired sign-in that Claude reports as an API error says to sign in', async () => {
+    setMode('auth-expired');
+    expect(await claude.ask(request, settings, never)).toMatchObject({
+      ok: false,
+      status: 401,
+      message: /not signed in/
     });
   });
 

@@ -123,9 +123,15 @@ export function helpAliases(help: string): string[] {
   return [...part.matchAll(/'([a-z][\w.-]*)'/g)].map((m) => m[1]!);
 }
 
-/** `{ result }` of `--output-format json`, or why there is none. */
-export function claudeText(stdout: string): { ok: true; text: string } | { ok: false; message: string } {
-  let out: { is_error?: unknown; subtype?: unknown; result?: unknown };
+/**
+ * `{ result }` of `--output-format json`, or why there is none. `apiError` is the program's own words when it set
+ * `terminal_reason: "api_error"` (for example an expired sign-in): the program writes that field, not the model,
+ * and with an API error no model reply exists.
+ */
+export function claudeText(
+  stdout: string
+): { ok: true; text: string } | { ok: false; message: string; apiError?: string } {
+  let out: { is_error?: unknown; subtype?: unknown; result?: unknown; terminal_reason?: unknown };
   try {
     out = JSON.parse(stdout);
   } catch {
@@ -133,7 +139,7 @@ export function claudeText(stdout: string): { ok: true; text: string } | { ok: f
   }
   const result = typeof out.result === 'string' ? out.result : '';
   if (out.is_error === true || (out.subtype !== undefined && out.subtype !== 'success'))
-    return { ok: false, message: '' };
+    return { ok: false, message: '', ...(out.terminal_reason === 'api_error' && { apiError: result }) };
   return result ? { ok: true, text: result } : { ok: false, message: 'The AI reply was empty.' };
 }
 
@@ -164,6 +170,17 @@ export const claude: Provider = {
     const text = claudeText(r.stdout);
     if (text.ok) return jsonReply(text);
     if (text.message && r.code === 0) return { ok: false, status: 502, message: text.message };
+    // An API error (an expired sign-in, a usage limit) comes on stdout, not stderr: read it like stderr.
+    if (!text.ok && text.apiError)
+      return cliFailure(
+        {
+          ...r,
+          stderr: `${r.stderr}
+${text.apiError}`
+        },
+        LABEL,
+        PROGRAM
+      );
     return cliFailure(r, LABEL, PROGRAM);
   }
 };
