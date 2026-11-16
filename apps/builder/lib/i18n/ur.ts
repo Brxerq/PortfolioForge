@@ -328,6 +328,10 @@ export const ur: Messages = {
     showAvatar: 'تصویر دکھائیں',
     showEmail: 'ای میل دکھائیں',
     showForm: 'فارم دکھائیں',
+    action: 'ایکشن',
+    cv: 'سی وی',
+    form: 'فارم',
+    navSections: 'نیویگیشن حصے',
     showLocation: 'مقام دکھائیں',
     showPalette: 'رنگوں کا انتخاب دکھائیں',
     site: 'سائٹ',
@@ -390,7 +394,9 @@ export const ur: Messages = {
     dateOrMonth: 'جیسے 2026-01-31 یا 2026-01',
     date: 'جیسے 2026-01-31',
     year: 'جیسے 03.2024 یا 2024',
-    slug: 'انگریزی کے چھوٹے حروف، اعداد اور ڈیش'
+    slug: 'انگریزی کے چھوٹے حروف، اعداد اور ڈیش',
+    cvPath: 'uploads میں ایک PDF، جیسے uploads/my-cv.pdf',
+    https: 'https:// سے شروع کریں'
   },
   bar: {
     steps: { profile: 'پروفائل', site: 'سائٹ', design: 'ڈیزائن', ai: 'اے آئی مددگار' },

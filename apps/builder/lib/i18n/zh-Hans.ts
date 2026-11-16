@@ -326,6 +326,10 @@ export const zhHans: Messages = {
     showAvatar: '显示头像',
     showEmail: '显示电子邮件',
     showForm: '显示表单',
+    action: '提交地址',
+    cv: '简历',
+    form: '表单',
+    navSections: '导航栏分区',
     showLocation: '显示所在地',
     showPalette: '显示调色板',
     site: '网站',
@@ -388,7 +392,9 @@ export const zhHans: Messages = {
     dateOrMonth: '例如 2026-01-31 或 2026-01',
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
-    slug: '小写字母、数字和短横线'
+    slug: '小写字母、数字和短横线',
+    cvPath: 'uploads 中的 PDF，例如 uploads/my-cv.pdf',
+    https: '以 https:// 开头'
   },
   bar: {
     steps: { profile: '个人资料', site: '网站', design: '设计', ai: 'AI 助手' },

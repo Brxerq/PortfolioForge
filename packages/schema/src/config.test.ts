@@ -197,6 +197,32 @@ describe('schema version 3', () => {
   });
 });
 
+describe('schema version 19', () => {
+  it('reads a version 18 file and takes site.cv', () => {
+    const old = { ...clone(), schemaVersion: 18 };
+    expect(parseConfig(old).ok).toBe(true);
+    const c = clone();
+    c.site.cv = { path: 'uploads/my-cv.pdf' };
+    expect(parseConfig(c).ok).toBe(true);
+    for (const path of ['uploads/cv.docx', 'uploads/CV.pdf', 'cv.pdf', 'uploads/a/b.pdf']) {
+      c.site.cv = { path };
+      expect(parseConfig(c).ok).toBe(false);
+    }
+  });
+});
+
+describe('chrome.navSections', () => {
+  it('takes up to 8 unique ids and refuses the rest', () => {
+    const c = clone();
+    c.chrome.navSections = ['about', 'my-work'];
+    expect(parseConfig(c).ok).toBe(true);
+    for (const ids of [['a', 'a'], ['Bad'], ['1x'], Array.from({ length: 9 }, (_, i) => `s${i}`)]) {
+      c.chrome.navSections = ids;
+      expect(parseConfig(c).ok).toBe(false);
+    }
+  });
+});
+
 describe('schema version 15', () => {
   it.each([
     ['classic', 'default'],

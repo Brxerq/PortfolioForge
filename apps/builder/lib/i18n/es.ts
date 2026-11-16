@@ -329,6 +329,10 @@ export const es: Messages = {
     showAvatar: 'Mostrar avatar',
     showEmail: 'Mostrar correo',
     showForm: 'Mostrar formulario',
+    action: 'Acción',
+    cv: 'CV',
+    form: 'Formulario',
+    navSections: 'Secciones del menú',
     showLocation: 'Mostrar ubicación',
     showPalette: 'Mostrar paleta',
     site: 'Sitio',
@@ -391,7 +395,9 @@ export const es: Messages = {
     dateOrMonth: 'Como 2026-01-31 o 2026-01',
     date: 'Como 2026-01-31',
     year: 'Como 03.2024 o 2024',
-    slug: 'Minúsculas, números y guiones'
+    slug: 'Minúsculas, números y guiones',
+    cvPath: 'Un PDF en uploads, como uploads/my-cv.pdf',
+    https: 'Empieza con https://'
   },
   bar: {
     steps: { profile: 'Perfil', site: 'Sitio', design: 'Diseño', ai: 'Asistente de IA' },

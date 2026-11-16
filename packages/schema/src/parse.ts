@@ -60,6 +60,7 @@ export function migrate(raw: unknown): unknown {
   // v16 only adds the themed games 'runner', 'stack', 'fold', 'blocks' and 'anvil' to GAME_IDS.
   // v17 replaces the 'stack' game with 'snake' (renameStack above); 'runner', 'fold' and 'blocks' keep their ids with new games.
   // v18 only adds the optional hero `scene`: a still picture in place of the saved games.
+  // v19 only adds the optional contact `form` (an https action address), the optional site.cv (a PDF upload) and the optional chrome.navSections (section ids for the nav).
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };

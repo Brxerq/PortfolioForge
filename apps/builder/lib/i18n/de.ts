@@ -329,6 +329,10 @@ export const de: Messages = {
     showAvatar: 'Avatar zeigen',
     showEmail: 'E-Mail zeigen',
     showForm: 'Formular zeigen',
+    action: 'Aktion',
+    cv: 'Lebenslauf',
+    form: 'Formular',
+    navSections: 'Navigationsbereiche',
     showLocation: 'Ort zeigen',
     showPalette: 'Palette zeigen',
     site: 'Website',
@@ -391,7 +395,9 @@ export const de: Messages = {
     dateOrMonth: 'Wie 2026-01-31 oder 2026-01',
     date: 'Wie 2026-01-31',
     year: 'Wie 03.2024 oder 2024',
-    slug: 'Kleinbuchstaben, Ziffern und Bindestriche'
+    slug: 'Kleinbuchstaben, Ziffern und Bindestriche',
+    cvPath: 'Eine PDF in uploads, etwa uploads/my-cv.pdf',
+    https: 'Beginne mit https://'
   },
   bar: {
     steps: { profile: 'Profil', site: 'Website', design: 'Design', ai: 'KI-Helfer' },

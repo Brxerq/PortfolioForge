@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -265,7 +265,13 @@ export const Chrome = z.strictObject({
   nav: z.enum(['top', 'pill', 'rail', 'floating']),
   footer: z.enum(['line', 'columns', 'signature', 'none']),
   dock: z.enum(['none', 'pill', 'command', 'themed']),
-  separator: z.enum(['hatch', 'line', 'dotted', 'ruler', 'none'])
+  separator: z.enum(['hatch', 'line', 'dotted', 'ruler', 'none']),
+  /** Section ids shown in the nav, in order. Unset: the shell's own four. Unknown or disabled ids are skipped. Added in schema version 19. */
+  navSections: z
+    .array(z.string().regex(/^[a-z][a-z0-9-]{0,63}$/))
+    .max(8)
+    .refine((ids) => new Set(ids).size === ids.length, { message: 'Each id once' })
+    .optional()
 });
 
 export const SectionStyle = z.strictObject({
@@ -324,7 +330,9 @@ export const Site = z.strictObject({
   ogImage: ImageRef.optional(),
   favicon: ImageRef.optional(),
   /** Shown in the top bar instead of the avatar. Added in schema version 2. */
-  logo: ImageRef.optional()
+  logo: ImageRef.optional(),
+  /** A PDF CV uploaded to apps/site/public/uploads. Added in schema version 19. */
+  cv: z.strictObject({ path: z.string().regex(/^uploads\/[a-z0-9-]+\.pdf$/) }).optional()
 });
 
 export const AssetMeta = z

@@ -326,6 +326,10 @@ export const zhHant: Messages = {
     showAvatar: '顯示頭像',
     showEmail: '顯示電子郵件',
     showForm: '顯示表單',
+    action: '提交位址',
+    cv: '履歷',
+    form: '表單',
+    navSections: '導覽列分區',
     showLocation: '顯示所在地',
     showPalette: '顯示色盤',
     site: '網站',
@@ -388,7 +392,9 @@ export const zhHant: Messages = {
     dateOrMonth: '例如 2026-01-31 或 2026-01',
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
-    slug: '小寫英文字母、數字和連字號'
+    slug: '小寫英文字母、數字和連字號',
+    cvPath: 'uploads 中的 PDF，例如 uploads/my-cv.pdf',
+    https: '以 https:// 開頭'
   },
   bar: {
     steps: { profile: '個人資料', site: '網站', design: '設計', ai: 'AI 助手' },
