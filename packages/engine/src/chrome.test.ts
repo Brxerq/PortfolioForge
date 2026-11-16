@@ -35,3 +35,34 @@ describe('chrome.navSections', () => {
     expect(firstNav(draw(look('classic', { navSections: ['about'] })))).toEqual(['about']);
   });
 });
+
+const AXES = {
+  nav: ['top', 'pill', 'rail', 'floating'],
+  footer: ['line', 'columns', 'signature', 'none'],
+  dock: ['none', 'pill', 'command', 'themed']
+} as const;
+// React's useId differs with the tree's shape; the rest of the markup is what a visitor gets.
+const plain = (html: string) => html.replace(/_R_[A-Za-z0-9]+_/g, 'ID');
+
+describe('chrome.nav, footer and dock', () => {
+  it.each(ALL.map((t) => t.id))('%s: each value draws something different', (id) => {
+    for (const [axis, values] of Object.entries(AXES)) {
+      const drawn = values.map((v) => plain(draw(look(id, { [axis]: v }))));
+      expect(new Set(drawn).size, axis).toBe(values.length);
+    }
+  });
+
+  it.each(ALL.map((t) => t.id))('%s: its own values draw its own chrome only, as before', (id) => {
+    const html = draw(look(id));
+    expect(html).not.toContain('pf-chrome');
+    expect(html).not.toMatch(/data-nav=|data-dock="/);
+  });
+
+  it('a rail or floating nav, a footer and a dock of the shared kind each have a unique name', () => {
+    const html = draw(look('paper', { nav: 'rail', footer: 'line', dock: 'themed' }));
+    const labels = [...html.matchAll(/<nav\b[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
+    // The masthead's contents and the rail share "Sections": one shows on a wide screen, the other on a small one.
+    expect(labels.filter((l) => l !== 'Sections')).toEqual([...new Set(labels.filter((l) => l !== 'Sections'))]);
+    expect(html).toContain('data-dock="themed"');
+  });
+});

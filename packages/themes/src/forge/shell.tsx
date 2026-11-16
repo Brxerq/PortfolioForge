@@ -23,6 +23,7 @@ import {
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
+import { ChromeDock, ChromeFooter, chromeAttrs } from '../chrome';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -151,7 +152,6 @@ export function ForgeShell({
   timeZone,
   socials,
   sections,
-  footer,
   dock,
   chrome,
   strings,
@@ -178,7 +178,13 @@ export function ForgeShell({
   return (
     <StringsContext.Provider value={strings}>
       <PaletteOptions.Provider value={OPTIONS}>
-        <div data-classic data-forge data-dock-at={dock ? at : 'none'} className="forge-root">
+        <div
+          data-classic
+          data-forge
+          data-dock-at={dock ? at : 'none'}
+          {...chromeAttrs(chrome, 'themed')}
+          className="forge-root"
+        >
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
@@ -240,7 +246,7 @@ export function ForgeShell({
           <main id="main" tabIndex={-1} className="forge-main">
             <div ref={root}>{children}</div>
           </main>
-          {footer ? (
+          {chrome.footer === 'line' ? (
             <footer className="forge-footer">
               <p className="forge-footer-name" aria-hidden>
                 <bdi>{name}</bdi>
@@ -257,6 +263,11 @@ export function ForgeShell({
                 © {new Date().getFullYear()} {name}
               </p>
             </footer>
+          ) : chrome.footer !== 'none' ? (
+            <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
+          ) : null}
+          {chrome.dock === 'pill' || chrome.dock === 'command' ? (
+            <ChromeDock variant={chrome.dock} links={linked} strings={strings} />
           ) : null}
           <CanvasFx />
           <PointerFx />

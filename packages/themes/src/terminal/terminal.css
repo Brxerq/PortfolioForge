@@ -396,6 +396,69 @@ html[data-theme='terminal'] .term-dock {
     animation: term-dock-in 0.5s var(--ease-out) 0.6s backwards;
   }
 }
+/*
+ * The chrome values Terminal has no drawing of its own for (chrome.tsx): square boxes, ./ links, a $ before each list,
+ * the name as a prompt with its cursor. chrome.nav pill: the top bar boxed, a little below the top edge.
+ */
+@media (min-width: 48em) {
+  html[data-theme='terminal'] [data-nav='pill'] .term-promptline {
+    top: 0.75rem;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+  html[data-theme='terminal'] [data-nav='pill'] .term-bar {
+    border: var(--border-width) solid var(--border);
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--background) 88%, transparent);
+    backdrop-filter: blur(12px);
+  }
+}
+@media (min-width: 48em) and (max-width: 79.99em) {
+  html[data-theme='terminal'] [data-nav='pill'] .term-bar {
+    width: calc(100% - 2rem);
+  }
+}
+/* The bar's ./links step aside where the rail or the floating bar shows them. */
+@media (min-width: 80em) {
+  html[data-theme='terminal'] :is([data-nav='rail'], [data-nav='floating']) .term-nav {
+    display: none;
+  }
+}
+html[data-theme='terminal'] [data-terminal] :is(.pf-float-nav, .pf-dock) {
+  border-radius: 2px;
+}
+html[data-theme='terminal'] :is(.pf-float-nav, .pf-dock) :is(a, button) {
+  border-radius: 0;
+  font-size: var(--t-xs);
+}
+html[data-theme='terminal'] .pf-float-nav a {
+  gap: 0;
+}
+html[data-theme='terminal'] :is(.pf-float-nav, .pf-dock) :is(a, button):hover {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+html[data-theme='terminal'] .pf-float-nav a::before {
+  content: './';
+  opacity: 0.6;
+}
+html[data-theme='terminal'] .pf-foot {
+  border-top-style: dashed;
+}
+html[data-theme='terminal'] .pf-foot-head::before {
+  content: '$ ';
+  color: var(--link-color);
+}
+html[data-theme='terminal'] .pf-foot .pf-foot-sign {
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html[data-theme='terminal'] .pf-foot-sign::after {
+  content: '_';
+  color: var(--link-color);
+}
 @keyframes term-dock-in {
   from {
     opacity: 0;

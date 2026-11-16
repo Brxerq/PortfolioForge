@@ -4,6 +4,7 @@ import { MenuIcon, XIcon } from 'lucide-react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
+import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -93,7 +94,7 @@ function useCurrent(ids: string[]) {
  * The Studio page: a plain bar (the name, a few links, the switches) over a run of fields, every other one a flat
  * ink. The name closes the page again, as wide as it.
  */
-export function StudioShell({ name, socials, sections, footer, chrome, strings, words, children }: ShellProps) {
+export function StudioShell({ name, socials, sections, chrome, strings, words, children }: ShellProps) {
   const w = words as Words;
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -111,7 +112,12 @@ export function StudioShell({ name, socials, sections, footer, chrome, strings, 
   return (
     <StringsContext.Provider value={strings}>
       <PaletteOptions.Provider value={OPTIONS}>
-        <div data-classic data-studio className="relative isolate min-h-screen bg-background text-foreground">
+        <div
+          data-classic
+          data-studio
+          {...chromeAttrs(chrome, 'none')}
+          className="relative isolate min-h-screen bg-background text-foreground"
+        >
           <a href="#main" className="st-skip sr-only focus:not-sr-only">
             {strings.skipToContent}
           </a>
@@ -173,22 +179,30 @@ export function StudioShell({ name, socials, sections, footer, chrome, strings, 
             </div>
           </dialog>
 
+          {chrome.nav === 'rail' || chrome.nav === 'floating' ? (
+            <FloatNav place={chrome.nav} links={sheetLinks} label={strings.sections} />
+          ) : null}
           <main id="main" tabIndex={-1} className="max-w-[100vw] overflow-x-clip outline-none">
             <div ref={root} className="st-page">
               {children}
             </div>
           </main>
-          {/* The close: the name again, as wide as the page, on the ink. */}
-          <footer className="st-foot">
-            <p className="st-foot-name" aria-hidden style={{ '--st-chars': fitChars(name) } as CSSProperties}>
-              <bdi>{name}</bdi>
-            </p>
-            {footer ? (
-              <p className="st-copy">
-                © {new Date().getFullYear()} <bdi>{name}</bdi>
+          {/* The close: the name again, as wide as the page, on the ink (chrome.footer none and line). */}
+          {chrome.footer === 'columns' || chrome.footer === 'signature' ? (
+            <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
+          ) : (
+            <footer className="st-foot">
+              <p className="st-foot-name" aria-hidden style={{ '--st-chars': fitChars(name) } as CSSProperties}>
+                <bdi>{name}</bdi>
               </p>
-            ) : null}
-          </footer>
+              {chrome.footer === 'line' ? (
+                <p className="st-copy">
+                  © {new Date().getFullYear()} <bdi>{name}</bdi>
+                </p>
+              ) : null}
+            </footer>
+          )}
+          {chrome.dock !== 'none' ? <ChromeDock variant={chrome.dock} links={sheetLinks} strings={strings} /> : null}
           <CanvasFx />
           <PointerFx />
         </div>
