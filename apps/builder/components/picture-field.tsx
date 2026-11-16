@@ -86,6 +86,8 @@ export function PictureField({
   const [logoDecorative, setLogoDecorative] = useState(false);
   const [logoNote, setLogoNote] = useState('');
   const [looking, setLooking] = useState(false);
+  // The path of an upload whose file is gone from apps/site/public (its picture did not load).
+  const [gone, setGone] = useState('');
   const getButton = useRef<HTMLButtonElement>(null);
   const assets = snap.history.config.assets;
   const current = value?.asset ?? '';
@@ -299,12 +301,19 @@ export function PictureField({
       )}
       {meta && (
         <div className="pf-picture-meta">
-          <img
-            src={`/${meta.path}`}
-            alt=""
-            width={64}
-            height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
-          />
+          {gone === meta.path ? (
+            <p className="pf-field-error" role="alert">
+              {fill(all.bar.missingFiles, { list: label })}
+            </p>
+          ) : (
+            <img
+              src={`/${meta.path}`}
+              alt=""
+              width={64}
+              height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
+              onError={() => setGone(meta.path)}
+            />
+          )}
           {/* A decorative picture is skipped by screen readers: it needs no words. */}
           {!meta.decorative && (
             <TextField

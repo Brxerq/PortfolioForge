@@ -413,7 +413,9 @@ svg.lucide {
 }
 
 /* ---------- Panes ---------- */
+/* relative: a hidden (absolute) helper text then sits in its pane, not past the page bottom. */
 .pf-pane {
+  position: relative;
   overflow: auto;
   min-height: 0;
   min-width: 0;
