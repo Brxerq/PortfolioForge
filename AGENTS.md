@@ -12,7 +12,7 @@ The whole site comes from one file: `apps/site/portfolio.config.json`. Its schem
 2. Edit only `apps/site/portfolio.config.json`. For pictures, use a built-in one such as `builtin:pixel-dev`. For the person's own photo, tell them to run `pnpm dev:builder`, click "Load from site", use "Upload a picture", then "Save to site". That writes `apps/site/public/uploads` and the `assets` entry for you; do not write image entries by hand.
 3. After each edit, run `pnpm validate`. It lists every problem with its path and the allowed values, for example `look.radius: Invalid option: expected one of "sharp"|"soft"|"round"|"pill"`. Fix them all. Then run `pnpm format:config` to write the file in its standard layout.
 4. Run `pnpm dev` and open the URL it prints (normally `http://localhost:3100`). Show the person the result.
-5. When they are happy, run `pnpm build:site`. The static site is in `apps/site/out`. The build also writes `robots.txt`, `site.webmanifest`, `sitemap.xml` (only when `site.url` is set) and `apple-touch-icon.png` (a copy of a PNG favicon, not resized). To host it free on GitHub Pages, follow `docs/deploy-github-pages.md`.
+5. When they are happy, run `pnpm build:site`. The static site is in `apps/site/out`. The build also writes `robots.txt`, `site.webmanifest`, `favicon.ico` (a PNG favicon inside an ICO, or a dot in the accent colour without one), `sitemap.xml` (only when `site.url` is set) and `apple-touch-icon.png` (a copy of a PNG favicon, not resized). To host it free on GitHub Pages, follow `docs/deploy-github-pages.md`.
 
 Rules for the config:
 

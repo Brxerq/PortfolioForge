@@ -90,6 +90,23 @@ for (const colorScheme of ['light', 'dark'] as const)
     expect(axe.violations).toEqual([]);
   });
 
+test('the built page ships its visitor theme: the switch draws Terminal and goes back', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${LANGS_BASE}/`);
+  const html = page.locator('html');
+  const themeSwitch = page.getByRole('button', { name: /: switch to this theme$/ }).first();
+  await expect(themeSwitch).toHaveAccessibleName('Terminal: switch to this theme');
+  await themeSwitch.click();
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await expect(page.locator('[data-terminal]')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Hassaan' })).toBeVisible();
+  await page.getByRole('button', { name: 'Classic: switch to this theme' }).first().click();
+  await expect(html).toHaveAttribute('data-theme', 'classic');
+  await expect(page.locator('[data-terminal]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('the 404 page speaks the language of the path it was asked for, and its home link stays in that language', async ({
   page
 }) => {
