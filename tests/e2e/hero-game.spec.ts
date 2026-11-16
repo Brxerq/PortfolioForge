@@ -171,7 +171,11 @@ test('poster puzzle is untimed, works with reduced motion, pauses and can be sol
   page,
   isMobile
 }) => {
-  await page.addInitScript(() => localStorage.setItem('pf-game-best-blocks', '1'));
+  // Bests of older puzzles, kept under their own keys, are not this puzzle's best.
+  await page.addInitScript(() => {
+    localStorage.setItem('pf-game-best-blocks', '1');
+    localStorage.setItem('pf-game-best-blocks-puzzle', '3');
+  });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   await preview(page).locator('section[data-kind="hero"]').click();
@@ -181,7 +185,7 @@ test('poster puzzle is untimed, works with reduced motion, pauses and can be sol
   await game.getByRole('button', { name: 'Play', exact: true }).click();
   const tiles = game.locator('.pf-game-tile');
   await expect(tiles).toHaveCount(9);
-  await expect(game.locator('.pf-game-rules')).not.toContainText('Best 1');
+  await expect(game.locator('.pf-game-rules')).not.toContainText('Best');
   if (isMobile) {
     const box = (await tiles.first().boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
