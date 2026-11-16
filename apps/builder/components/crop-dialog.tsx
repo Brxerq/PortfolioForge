@@ -128,9 +128,11 @@ export function CropDialog({
         {crop && size && (
           <div
             className="pf-crop-box"
-            role="group"
+            // An application, so a screen reader passes the arrow keys through instead of reading on.
+            role="application"
+            aria-roledescription={t.box}
             tabIndex={0}
-            aria-label={t.box}
+            aria-label={t.title}
             aria-describedby={`${keysId} ${sizeId}`}
             style={{
               left: pct(crop.x, size.W),

@@ -5,10 +5,10 @@ const inside = (c: { x: number; y: number; w: number; h: number }, W: number, H:
   c.x >= 0 && c.y >= 0 && c.x + c.w <= W && c.y + c.h <= H;
 
 describe('crop maths', () => {
-  it('starts square for faces and icons, wide for covers and scenes, free elsewhere', () => {
-    expect(['avatar', 'logo', 'favicon'].map(defaultRatio)).toEqual(['1:1', '1:1', '1:1']);
+  it('starts square for faces and the favicon, wide for covers and scenes, free elsewhere (logos too)', () => {
+    expect(['avatar', 'favicon'].map(defaultRatio)).toEqual(['1:1', '1:1']);
     expect(['cover', 'scene', 'ogImage'].map(defaultRatio)).toEqual(['16:9', '16:9', '16:9']);
-    expect([undefined, 'image', 'gallery'].map(defaultRatio)).toEqual(['free', 'free', 'free']);
+    expect([undefined, 'image', 'gallery', 'logo'].map(defaultRatio)).toEqual(['free', 'free', 'free', 'free']);
   });
 
   it('starts with the largest centred crop of the ratio, or the whole picture', () => {
@@ -29,11 +29,10 @@ describe('crop maths', () => {
     expect(Math.abs(wide.w / wide.h - 16 / 9)).toBeLessThan(0.01);
   });
 
-  it('moves and resizes by key in 2% steps, never past the edge', () => {
+  it('moves and resizes by key in 2% steps of each side, never past the edge', () => {
     const W = 1000;
     const H = 500;
-    expect(keyStep(W, H)).toBe(20);
-    expect(keyStep(10, 10)).toBe(1);
+    expect([keyStep(W), keyStep(H), keyStep(10)]).toEqual([20, 10, 1]);
     const c = startCrop(W, H, 1); // 500 x 500 at x 250
     expect(keyCrop(c, 'ArrowRight', false, W, H, 1)).toEqual({ ...c, x: 270 });
     expect(keyCrop(c, 'ArrowUp', false, W, H, 1)).toEqual(c);
@@ -45,7 +44,8 @@ describe('crop maths', () => {
     // Free: Shift with left and right is the width, with up and down the height.
     const f = { x: 100, y: 100, w: 200, h: 200 };
     expect(keyCrop(f, 'ArrowRight', true, W, H, null)).toEqual({ x: 90, y: 100, w: 220, h: 200 });
-    expect(keyCrop(f, 'ArrowUp', true, W, H, null)).toEqual({ x: 100, y: 110, w: 200, h: 180 });
+    expect(keyCrop(f, 'ArrowUp', true, W, H, null)).toEqual({ x: 100, y: 105, w: 200, h: 190 });
+    expect(keyCrop(f, 'ArrowDown', false, W, H, null)).toEqual({ ...f, y: 110 });
     let far = f;
     for (let i = 0; i < 100; i++) far = keyCrop(far, 'ArrowDown', false, W, H, null)!;
     expect(far).toEqual({ x: 100, y: 300, w: 200, h: 200 });

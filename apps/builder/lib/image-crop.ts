@@ -5,10 +5,11 @@ export type Crop = { x: number; y: number; w: number; h: number };
 export const RATIOS = { free: null, '1:1': 1, '4:3': 4 / 3, '16:9': 16 / 9 } as const;
 export type RatioId = keyof typeof RATIOS;
 
-const SQUARE = new Set(['avatar', 'logo', 'favicon']);
+// Logos (a company's, or `site.logo`) are often wide, so they start free.
+const SQUARE = new Set(['avatar', 'favicon']);
 const WIDE = new Set(['cover', 'scene', 'ogImage']);
 
-/** The shape a field starts with: square for faces and icons, wide for covers and scenes. */
+/** The shape a field starts with: square for faces and the favicon, wide for covers and scenes. */
 export const defaultRatio = (name?: string): RatioId =>
   name && SQUARE.has(name) ? '1:1' : name && WIDE.has(name) ? '16:9' : 'free';
 
@@ -49,8 +50,8 @@ export function resizeTo(c: Crop, w: number, h: number, W: number, H: number, r:
   return fit({ x: c.x, y: c.y, w: cw, h: Math.min(h, H - c.y) }, W, H, r);
 }
 
-/** One key press: 2% of the picture's longer side, at least 1 px. */
-export const keyStep = (W: number, H: number) => Math.max(1, Math.round(Math.max(W, H) / 50));
+/** One key press along one side: 2% of that side's length, at least 1 px. */
+export const keyStep = (side: number) => Math.max(1, Math.round(side / 50));
 
 const MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -64,15 +65,17 @@ const MOVES: Record<string, [number, number]> = {
  * or with a ratio both (right and down grow); + or = grows, - or _ shrinks. Other keys give null.
  */
 export function keyCrop(c: Crop, key: string, shift: boolean, W: number, H: number, r: number | null): Crop | null {
-  const s = keyStep(W, H);
-  if (key === '+' || key === '=') return resizeBy(c, s, s, W, H, r);
-  if (key === '-' || key === '_') return resizeBy(c, -s, -s, W, H, r);
+  const sx = keyStep(W);
+  const sy = keyStep(H);
+  if (key === '+' || key === '=') return resizeBy(c, sx, sy, W, H, r);
+  if (key === '-' || key === '_') return resizeBy(c, -sx, -sy, W, H, r);
   const move = MOVES[key];
   if (!move) return null;
   const [dx, dy] = move;
-  if (!shift) return fit({ ...c, x: c.x + dx * s, y: c.y + dy * s }, W, H, r);
-  if (r) return resizeBy(c, (dx + dy) * s, 0, W, H, r);
-  return resizeBy(c, dx * s, dy * s, W, H, r);
+  if (!shift) return fit({ ...c, x: c.x + dx * sx, y: c.y + dy * sy }, W, H, r);
+  // With a ratio the width leads, so the step is the width's.
+  if (r) return resizeBy(c, (dx + dy) * sx, 0, W, H, r);
+  return resizeBy(c, dx * sx, dy * sy, W, H, r);
 }
 
 /** The saved size: at most `maxSide` on the longer side; a square stays square. */
