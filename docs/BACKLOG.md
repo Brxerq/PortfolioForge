@@ -31,7 +31,7 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 | J    | Hero games                                                                           | `run/launch-games`                        | merged 5051ae6          | -                                             |
 | K    | Built site quality (JSON-LD, head tags)                                              | `run/launch-seo`                          | merged 22ebbe1          | Lighthouse on a quiet machine                 |
 | fix  | Wave 2 review fixes                                                                  | `run/launch-fix`                          | merged                  | -                                             |
-| fix2 | Wave 3 review fixes                                                                  | `run/launch-fix2`                         | working                 | review and merge                              |
+| fix2 | Wave 3 review fixes                                                                  | `run/launch-fix2`                         | merged                  | -                                             |
 
 ### Wave 0 results
 
