@@ -5,9 +5,9 @@ import { expect, test } from '@playwright/test';
 
 // The weight of the built demo site (apps/site/out, from `pnpm build:site`), read from disk: no page is opened.
 // Sizes are gzip level 9 bytes. First-load JS is every <script src> in index.html but the noModule polyfill.
-// The budgets sit about 10% above the sizes when they were set (JS 320 KB, CSS 21 KB, index.html 66 KB): raise one
+// The budgets sit about 10% above the sizes when they were set (JS 271 KB, CSS 21 KB, index.html 66 KB): raise one
 // only for a change that needs the weight, and say why.
-const BUDGET_KB = { js: 360, css: 26, html: 76 };
+const BUDGET_KB = { js: 300, css: 24, html: 73 };
 
 const OUT = path.resolve('apps', 'site', 'out');
 test.skip(({ isMobile }) => isMobile, 'Files on disk: once is enough');

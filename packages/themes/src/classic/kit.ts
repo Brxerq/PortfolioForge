@@ -4,6 +4,7 @@ export { cn } from './cn';
 export * from './contribution-graph';
 export { earthMask } from './earth';
 export { FlipSentences } from './flip-sentences';
+export { useInView } from './in-view';
 export { GLOBE_SIZE, useGlobe, type GlobePlace } from './globe';
 export { IconTile } from './icon-tile';
 export { IntroItem, IntroItemContent, IntroItemIcon, IntroItemLink } from './intro-item';

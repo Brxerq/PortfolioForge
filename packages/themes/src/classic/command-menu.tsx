@@ -1,44 +1,13 @@
 'use client';
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Command } from 'cmdk';
-import {
-  BotIcon,
-  BriefcaseBusinessIcon,
-  FolderGit2Icon,
-  GlobeIcon,
-  GraduationCapIcon,
-  HashIcon,
-  HomeIcon,
-  LayersIcon,
-  MailIcon,
-  MessageSquareQuoteIcon,
-  MoonStarIcon,
-  type LucideIcon,
-  SearchIcon,
-  SunMediumIcon,
-  CodeXmlIcon
-} from 'lucide-react';
+import { SearchIcon } from 'lucide-react';
 import type { Profile, SectionKind } from '@portfolioforge/schema';
-import { cn } from './cn';
-import { modeSwitch } from './lens-switch';
-import { setMode } from './mode';
-import { socialLabel, useStrings } from './strings';
+import { useStrings } from './strings';
 
-const PAGE_LINKS = [{ title: 'Home', href: '#main', shortcut: 'GH', icon: HomeIcon, external: false }];
-
-/** The icon beside a section's link; a kind without one gets the hash. */
-const SECTION_ICONS: Partial<Record<SectionKind, LucideIcon>> = {
-  experience: BriefcaseBusinessIcon,
-  clients: GlobeIcon,
-  testimonials: MessageSquareQuoteIcon,
-  projects: FolderGit2Icon,
-  'open-source': CodeXmlIcon,
-  showcase: BotIcon,
-  skills: LayersIcon,
-  education: GraduationCapIcon,
-  contact: MailIcon
-};
+// The menu itself (cmdk) loads on the first open: the page needs only the button.
+const loadPanel = () => import('./command-panel');
+const CommandPanel = lazy(loadPanel);
 
 /** Class names per part of the menu; a theme passes its own to re-skin it. */
 export type CommandMenuSkin = {
@@ -90,7 +59,6 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
   // The main site's menu sits in the sticky header, which is its own layer under the page's rails, so it
   // goes to <body> to cover them. A themed menu stays put: its colours come from variables on its page.
   const withPortal = (menu: ReactNode) => (skin ? menu : createPortal(menu, document.body));
-  const iconClass = cn('size-4', s.icon);
   const [open, setOpen] = useState(false);
   // False on the server and during hydration, then the real platform.
   const isMac = useSyncExternalStore(
@@ -169,6 +137,9 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
           rememberFocus();
           setOpen(true);
         }}
+        // A pointer on the button or the focus on it fetches the menu, so it opens at once.
+        onPointerEnter={loadPanel}
+        onFocus={loadPanel}
         className={s.trigger}
         aria-label={t.openCommandMenu}
       >
@@ -187,109 +158,21 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                 onClick={() => setOpen(false)}
               />
               <div ref={panelRef} role="dialog" aria-modal="true" aria-label={t.commandMenu} className={s.panel}>
-                <Command label={t.commandMenu} className="flex flex-col outline-none">
-                  <div className={s.inputRow}>
-                    <SearchIcon className="size-4 opacity-50" />
-                    <Command.Input autoFocus placeholder={t.searchPlaceholder} className={s.input} />
-                  </div>
-                  <Command.List className={s.list}>
-                    <Command.Empty className={s.empty}>{t.noResults}</Command.Empty>
-
-                    <Command.Group heading={t.pages} className={s.group}>
-                      {PAGE_LINKS.map((link) => (
-                        <CommandItem
-                          className={s.item}
-                          key={link.href + link.title}
-                          onSelect={() => go(link.href, link.external)}
-                        >
-                          <link.icon className={iconClass} />
-                          <span>{t.home}</span>
-                          {link.shortcut ? (
-                            <span className="ms-auto font-mono text-xs text-muted-foreground">{link.shortcut}</span>
-                          ) : null}
-                        </CommandItem>
-                      ))}
-                    </Command.Group>
-
-                    <Command.Group heading={t.onThisSite} className={s.group}>
-                      {sections.map((link) => {
-                        const Icon = SECTION_ICONS[link.kind] ?? HashIcon;
-                        return (
-                          <CommandItem className={s.item} key={link.href} onSelect={() => go(link.href)}>
-                            <Icon className={iconClass} />
-                            <span>{link.title}</span>
-                          </CommandItem>
-                        );
-                      })}
-                    </Command.Group>
-
-                    <Command.Group heading={t.social} className={s.group}>
-                      {socials.map((item) => (
-                        <CommandItem
-                          className={s.item}
-                          key={item.href}
-                          onSelect={() => go(item.href, item.kind !== 'email')}
-                        >
-                          <span className={iconClass}>↗</span>
-                          <span>{socialLabel(t, item.kind)}</span>
-                        </CommandItem>
-                      ))}
-                    </Command.Group>
-
-                    {showMode ? (
-                      <Command.Group heading={t.mode} className={s.group}>
-                        <CommandItem
-                          className={s.item}
-                          onSelect={() => {
-                            setOpen(false);
-                            // Unset: the lens in every theme, as this menu always did.
-                            void modeSwitch(() => setMode('light'));
-                          }}
-                        >
-                          <SunMediumIcon className={iconClass} />
-                          <span>{t.light}</span>
-                        </CommandItem>
-                        <CommandItem
-                          className={s.item}
-                          onSelect={() => {
-                            setOpen(false);
-                            void modeSwitch(() => setMode('dark'));
-                          }}
-                        >
-                          <MoonStarIcon className={iconClass} />
-                          <span>{t.dark}</span>
-                        </CommandItem>
-                      </Command.Group>
-                    ) : null}
-                  </Command.List>
-                  <div className={s.footer}>
-                    <span>{t.navigate}</span>
-                    <span>{t.enterToSelect}</span>
-                  </div>
-                </Command>
+                <Suspense fallback={null}>
+                  <CommandPanel
+                    s={s}
+                    sections={sections}
+                    socials={socials}
+                    showMode={showMode}
+                    go={go}
+                    close={() => setOpen(false)}
+                  />
+                </Suspense>
               </div>
             </div>
           )
         : null}
     </>
-  );
-}
-
-function CommandItem({
-  children,
-  onSelect,
-  keywords,
-  className
-}: {
-  children: React.ReactNode;
-  onSelect: () => void;
-  keywords?: string[];
-  className: string;
-}) {
-  return (
-    <Command.Item onSelect={onSelect} keywords={keywords} className={className}>
-      {children}
-    </Command.Item>
   );
 }
 

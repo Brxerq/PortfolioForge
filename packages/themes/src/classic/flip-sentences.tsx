@@ -1,28 +1,12 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } from 'framer-motion';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { cn } from './cn';
+import { useInView } from './in-view';
 
-const defaultVariants: Variants = {
-  initial: { y: '-20%', opacity: 0, filter: 'blur(1px)' },
-  animate: {
-    y: '0%',
-    opacity: 1,
-    filter: 'blur(0px)'
-  },
-  exit: {
-    y: '40%',
-    opacity: 0,
-    filter: 'blur(1px)',
-    transition: { ease: 'easeOut' }
-  }
-};
+export const LINE = 'min-w-0 w-full font-mono text-sm text-balance text-muted-foreground';
 
-const reducedVariants: Variants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 }
-};
+// framer-motion loads once the lines show, before the first turn: the page draws the first line without it.
+const FlipMotion = lazy(() => import('./flip-motion'));
 
 export function FlipSentences({
   children,
@@ -31,34 +15,31 @@ export function FlipSentences({
 }: Omit<React.ComponentProps<'div'>, 'children'> & { children: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref);
-  const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const [animate, setAnimate] = useState(false);
+  const turns = children.length > 1;
 
   useEffect(() => {
-    if (!isInView || children.length < 2) {
+    if (!isInView || !turns) {
       return;
     }
+    setAnimate(true);
     const id = window.setInterval(() => {
       setIndex((current) => (current + 1) % children.length);
     }, 3000);
     return () => window.clearInterval(id);
-  }, [isInView, children.length]);
+  }, [isInView, turns, children.length]);
 
+  const still = <p className={LINE}>{children[index]}</p>;
   return (
     <div ref={ref} className={cn('flex items-center overflow-hidden', className)} {...props}>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.p
-          key={index}
-          className="min-w-0 w-full font-mono text-sm text-balance text-muted-foreground"
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          transition={{ duration: 0.3 }}
-          variants={reducedMotion ? reducedVariants : defaultVariants}
-        >
-          {children[index]}
-        </motion.p>
-      </AnimatePresence>
+      {animate ? (
+        <Suspense fallback={still}>
+          <FlipMotion line={children[index]!} index={index} />
+        </Suspense>
+      ) : (
+        still
+      )}
     </div>
   );
 }

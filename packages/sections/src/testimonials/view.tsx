@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useInView } from 'framer-motion';
-import { cn, Panel, PanelHeading } from '@portfolioforge/themes/classic';
+import { cn, Panel, PanelHeading, useInView } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { TestimonialsContent } from './schema';
 
