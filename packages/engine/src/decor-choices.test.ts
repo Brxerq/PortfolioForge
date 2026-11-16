@@ -71,8 +71,11 @@ type Choice = {
   values: readonly (string | number)[];
   /** The page with this value (and the part switched on, for a part's own settings). */
   set: (c: PortfolioConfig, v: string | number) => void;
-  /** CSS hooks the value is drawn by; any one that reaches the theme and is not off there counts. */
-  hooks?: (v: string | number) => string[];
+  /**
+   * CSS hooks the value is drawn by; any one that reaches the theme and is not off there counts. A pair is a
+   * selector part and a text the rule's body must use, for a setting a layer passes on as a variable.
+   */
+  hooks?: (v: string | number) => (string | [string, string])[];
   /** Values that draw nothing new on purpose. */
   baseline?: readonly (string | number)[];
 };
@@ -99,11 +102,25 @@ const variant = <K extends keyof DecorConfig>(part: K, cls: string, attr?: strin
   hooks: (v) => [`.${cls}-${v}`, ...(attr ? [`[${attr}='${v}']`] : [])],
   baseline: ['none', 'flat']
 });
-const setting = <K extends keyof DecorConfig>(part: K, key: string, values: readonly (string | number)[]): Choice => ({
+const setting = <K extends keyof DecorConfig>(
+  part: K,
+  key: string,
+  values: readonly (string | number)[],
+  uses: [string, string][]
+): Choice => ({
   name: `decor.${part}.${key}`,
   values,
-  set: (c, v) => decor(part, { ...on[part], [key]: v } as Partial<DecorConfig[K]>)(c)
+  set: (c, v) => decor(part, { ...on[part], [key]: v } as Partial<DecorConfig[K]>)(c),
+  hooks: () => uses
 });
+const strength = (cls: string, own?: string): [string, string][] => [
+  [cls, 'var(--decor-strength'],
+  ...(own ? [['', `var(--${own}-i`] as [string, string]] : [])
+];
+const colour = (cls: string, own?: string): [string, string][] => [
+  [cls, 'var(--decor-color'],
+  ...(own ? [['', `var(--${own}-c`] as [string, string]] : [])
+];
 const style = (key: 'accent' | 'align' | 'density' | 'frame', values: readonly string[], hooks: Choice['hooks']) =>
   ({
     name: `sections[].style.${key}`,
@@ -119,30 +136,31 @@ const styleOptions = (key: 'align' | 'density' | 'frame') =>
 
 const CHOICES: Choice[] = [
   variant('frame', 'pf-frame', 'data-decor-frame'),
-  setting('frame', 'intensity', [20, 50, 90]),
-  setting('frame', 'color', ['border', 'accent', '#2d6a4f']),
+  setting('frame', 'intensity', [20, 50, 90], strength('.pf-frame-', 'frame')),
+  setting('frame', 'color', ['border', 'accent', '#2d6a4f'], colour('.pf-frame-', 'frame')),
   variant('grid', 'pf-grid'),
-  setting('grid', 'size', [24, 32, 48]),
-  setting('grid', 'intensity', [20, 50, 90]),
-  setting('grid', 'color', ['border', 'accent', '#2d6a4f']),
+  setting('grid', 'size', [24, 32, 48], [['.pf-grid', 'var(--grid-size']]),
+  setting('grid', 'intensity', [20, 50, 90], strength('.pf-grid')),
+  setting('grid', 'color', ['border', 'accent', '#2d6a4f'], colour('.pf-grid')),
   variant('rulers', 'pf-rulers', 'data-decor-rulers'),
   {
-    ...setting('rulers', 'unit', ['px', 'cm']),
+    ...setting('rulers', 'unit', ['px', 'cm'], []),
     hooks: (v) => [`[data-unit='${v}']`, `[data-decor-rulers-unit='${v}']`],
     baseline: ['px']
   },
-  setting('rulers', 'intensity', [20, 50, 90]),
-  setting('rulers', 'color', ['border', 'accent', '#2d6a4f']),
+  setting('rulers', 'intensity', [20, 50, 90], strength('.pf-rulers', 'rulers')),
+  setting('rulers', 'color', ['border', 'accent', '#2d6a4f'], colour('.pf-rulers', 'rulers')),
   variant('texture', 'pf-texture', 'data-decor-texture'),
-  setting('texture', 'intensity', [20, 50, 90]),
+  setting('texture', 'intensity', [20, 50, 90], strength('.pf-texture')),
   variant('nodes', 'pf-nodes'),
-  setting('nodes', 'intensity', [20, 50, 90]),
-  setting('nodes', 'color', ['border', 'accent', '#2d6a4f']),
-  setting('pointer', 'intensity', [20, 50, 90]),
+  setting('nodes', 'intensity', [20, 50, 90], strength('.pf-nodes')),
+  setting('nodes', 'color', ['border', 'accent', '#2d6a4f'], colour('.pf-nodes')),
+  // pointer-fx.tsx reads data-pointer-strength for the magnetic pull and the trail; the spotlight is CSS.
+  setting('pointer', 'intensity', [20, 50, 90], [['', 'var(--pointer-i']]),
   variant('background', 'pf-bg'),
-  setting('background', 'blur', [0, 12]),
-  setting('background', 'dim', [0, 40]),
-  setting('background', 'intensity', [20, 50, 90]),
+  setting('background', 'blur', [0, 12], [['.pf-bg', 'var(--bg-blur']]),
+  setting('background', 'dim', [0, 40], [['.pf-bg', 'var(--bg-dim']]),
+  setting('background', 'intensity', [20, 50, 90], strength('.pf-bg')),
   // Its colours are in the token CSS (sectionAccentCss); the first half checks they reach the page.
   style('accent', ['#e11d48', '#0e7490'], undefined),
   style('align', styleOptions('align'), (v) => [`[data-align='${v}']`]),
@@ -185,9 +203,11 @@ for (const theme of Object.values(themes)) {
     buildTokenCss(c) +
     renderToStaticMarkup(createElement(Page, { config: c, registry }));
   /** The hook has a rule that reaches the theme, and the theme does not switch it off (or draws it again itself). */
-  const draws = (hook: string) => {
+  const none = (body: string) => /^\s*display:\s*none;?\s*$/.test(body);
+  const draws = (hook: string | [string, string]) => {
+    // A setting's variable needs a rule that reads it; whether its part shows is the variant's own check.
+    if (typeof hook !== 'string') return rules.some(([s, body]) => s.includes(hook[0]) && body.includes(hook[1]));
     const hits = rules.filter(([s]) => s.includes(hook));
-    const none = (body: string) => /^\s*display:\s*none;?\s*$/.test(body);
     const own = hits.filter(([s]) => s.includes(`data-theme='${id}'`));
     if (own.some(([, body]) => none(body))) return own.some(([, body]) => !none(body));
     return hits.some(([, body]) => !none(body));
