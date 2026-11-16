@@ -52,8 +52,9 @@ export default function Pairs({ running, onScore, onOver, label, name, t }: Game
   }, [open]);
 
   const turn = (i: number) => {
-    if (!running || open.length === 2 || open.includes(i) || found.has(tiles[i]!)) return;
-    if (open.length === 0) return setOpen([i]);
+    if (!running || open.includes(i) || found.has(tiles[i]!)) return;
+    // A third tile during the look turns the two back at once: no wait before the next move.
+    if (open.length !== 1) return setOpen([i]);
     setMoves(moves + 1);
     onScore(moves + 1);
     if (tiles[open[0]!] !== tiles[i]) return setOpen([open[0]!, i]);
