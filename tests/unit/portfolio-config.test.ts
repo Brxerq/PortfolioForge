@@ -1,5 +1,5 @@
 // `pnpm validate` runs this file: it checks apps/site/portfolio.config.json and lists each problem with its path.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { renderIssues } from '@portfolioforge/engine';
@@ -19,4 +19,13 @@ it('apps/site/portfolio.config.json is valid', () => {
   const issues = result.ok ? renderIssues(result.config, registry) : result.issues;
   // One line per problem, so the output reads like a list of fixes.
   expect(issues.map((i) => `${i.path}: ${i.message}`)).toEqual([]);
+});
+
+it('the CV file named by site.cv exists', () => {
+  const config = JSON.parse(readFileSync(CONFIG_FILE, 'utf8')) as { site?: { cv?: { path?: string } } };
+  const cv = config.site?.cv?.path;
+  if (cv)
+    expect(existsSync(resolve(CONFIG_FILE, '../public', cv)), `site.cv.path: no file apps/site/public/${cv}`).toBe(
+      true
+    );
 });

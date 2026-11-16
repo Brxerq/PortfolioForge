@@ -819,6 +819,10 @@ export const en = {
         'apps/site/{name} exists. The site build reads it by itself and could put its values in the public site. Move it out of apps/site, then export again.',
       failed: 'The site build failed. Run pnpm build:site in a terminal to see why.'
     }
+  },
+  cvFile: {
+    label: 'CV file (PDF)',
+    bad: 'Use a PDF under 5 MB'
   }
 };
 

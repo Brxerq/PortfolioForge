@@ -805,5 +805,9 @@ export const de: Messages = {
       failed:
         'Der Website-Build ist fehlgeschlagen. Führe pnpm build:site in einem Terminal aus, um den Grund zu sehen.'
     }
+  },
+  cvFile: {
+    label: 'Lebenslauf (PDF)',
+    bad: 'Nimm ein PDF unter 5 MB'
   }
 };

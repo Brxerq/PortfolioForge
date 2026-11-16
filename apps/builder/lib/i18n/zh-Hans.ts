@@ -785,5 +785,9 @@ export const zhHans: Messages = {
         'apps/site/{name} 存在。网站构建会自动读取它，并可能把其中的值放进公开网站。请将其移出 apps/site，然后重新导出。',
       failed: '网站构建失败。请在终端中运行 pnpm build:site 查看原因。'
     }
+  },
+  cvFile: {
+    label: '简历文件（PDF）',
+    bad: '请使用小于 5 MB 的 PDF'
   }
 };

@@ -8,6 +8,7 @@ import { fill, useLang, useT } from '../lib/i18n';
 import type { Limits } from '../lib/image';
 import type { Json } from '../lib/json-schema';
 import { hintFor, labelFor, LINK_KEYS } from '../lib/labels';
+import { CvField } from './cv-field';
 import { PictureField } from './picture-field';
 import { Hint } from './said';
 
@@ -101,6 +102,8 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
   const lower = useLower();
   const label = labelFor(name);
   const error = errors[path];
+  if (name === 'path' && s.pattern?.includes('pdf'))
+    return <CvField value={typeof value === 'string' ? value : ''} error={error} onChange={onChange} />;
   if (isPicture(s))
     return (
       <PictureField

@@ -778,5 +778,9 @@ export const zhHant: Messages = {
         'apps/site/{name} 存在。網站建置會自動讀取它，並可能把其中的值放進公開網站。請將它移出 apps/site，然後再匯出一次。',
       failed: '網站建置失敗。請在終端機中執行 pnpm build:site 查看原因。'
     }
+  },
+  cvFile: {
+    label: '履歷檔案（PDF）',
+    bad: '請使用小於 5 MB 的 PDF'
   }
 };

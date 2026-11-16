@@ -805,5 +805,9 @@ export const es: Messages = {
         'Existe apps/site/{name}. La compilación del sitio lo lee por sí sola y podría poner sus valores en el sitio público. Sácalo de apps/site y vuelve a exportar.',
       failed: 'La compilación del sitio falló. Ejecuta pnpm build:site en una terminal para ver por qué.'
     }
+  },
+  cvFile: {
+    label: 'Archivo del CV (PDF)',
+    bad: 'Usa un PDF de menos de 5 MB'
   }
 };

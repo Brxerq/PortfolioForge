@@ -44,6 +44,13 @@ export async function PUT(req: Request) {
   if (!config) return send({ issues }, 422);
   const pruned = pruneAssets(config);
   const missing: string[] = [];
+  if (pruned.site.cv) {
+    try {
+      await access(path.join(siteDir(), 'public', pruned.site.cv.path));
+    } catch {
+      missing.push('CV');
+    }
+  }
   for (const [id, meta] of Object.entries(pruned.assets)) {
     try {
       await access(path.join(siteDir(), 'public', meta.path));
@@ -55,6 +62,7 @@ export async function PUT(req: Request) {
   await writeAtomic(configFile(), serializeConfig(pruned));
   // Pictures the page no longer uses must not ship with it. Only files this builder named are touched.
   const keep = new Set(Object.values(pruned.assets).map((a) => path.basename(a.path)));
+  if (pruned.site.cv) keep.add(path.basename(pruned.site.cv.path));
   for (const file of await readdir(uploadsDir()).catch(() => [] as string[]))
     if (NAME.test(file) && !keep.has(file)) await rm(path.join(uploadsDir(), file), { force: true });
   return send({ config: pruned });
