@@ -10,7 +10,13 @@ import { basePath } from './lib/base-path';
  * The config is the one lib/config.ts imports, beside this file.
  */
 function unusedThemeCss(): Record<string, string> {
-  const look = JSON.parse(readFileSync(new URL('./portfolio.config.json', import.meta.url), 'utf8')).look ?? {};
+  let look: { theme?: string; visitorThemes?: string[] };
+  try {
+    look = JSON.parse(readFileSync(new URL('./portfolio.config.json', import.meta.url), 'utf8')).look ?? {};
+  } catch {
+    // A broken config: ship every theme, and let lib/config.ts fail the build with its readable problems.
+    return {};
+  }
   const used = new Set<string>([look.theme ?? 'classic', ...(look.visitorThemes ?? [])]);
   const alias: Record<string, string> = {};
   for (const id of ['terminal', 'forge', 'paper', 'studio'])
