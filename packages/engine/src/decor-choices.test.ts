@@ -77,7 +77,7 @@ type Choice = {
   baseline?: readonly (string | number)[];
 };
 
-const on: Record<string, Partial<Decor[keyof Decor]>> = {
+const on: Record<string, Partial<DecorConfig[keyof DecorConfig]>> = {
   frame: { variant: 'outline' },
   grid: { variant: 'lines' },
   rulers: { variant: 'both' },
@@ -86,23 +86,23 @@ const on: Record<string, Partial<Decor[keyof Decor]>> = {
   pointer: { variant: 'spotlight' },
   background: { variant: 'image', image: { asset: 'builtin:pixel-scene-alpine-lake' } }
 };
-type Decor = PortfolioConfig['decor'];
+type DecorConfig = PortfolioConfig['decor'];
 const decor =
-  <K extends keyof Decor>(part: K, patch: Partial<Decor[K]>) =>
+  <K extends keyof DecorConfig>(part: K, patch: Partial<DecorConfig[K]>) =>
   (c: PortfolioConfig) => {
     c.decor[part] = { ...c.decor[part], ...patch };
   };
-const variant = <K extends keyof Decor>(part: K, cls: string, attr?: string): Choice => ({
+const variant = <K extends keyof DecorConfig>(part: K, cls: string, attr?: string): Choice => ({
   name: `decor.${part}.variant`,
   values: (Decor.shape[part].shape.variant as { options: readonly string[] }).options,
-  set: (c, v) => decor(part, { variant: v, ...(v === 'image' && on.background) } as Partial<Decor[K]>)(c),
+  set: (c, v) => decor(part, { variant: v, ...(v === 'image' && on.background) } as Partial<DecorConfig[K]>)(c),
   hooks: (v) => [`.${cls}-${v}`, ...(attr ? [`[${attr}='${v}']`] : [])],
   baseline: ['none', 'flat']
 });
-const setting = <K extends keyof Decor>(part: K, key: string, values: readonly (string | number)[]): Choice => ({
+const setting = <K extends keyof DecorConfig>(part: K, key: string, values: readonly (string | number)[]): Choice => ({
   name: `decor.${part}.${key}`,
   values,
-  set: (c, v) => decor(part, { ...on[part], [key]: v } as Partial<Decor[K]>)(c)
+  set: (c, v) => decor(part, { ...on[part], [key]: v } as Partial<DecorConfig[K]>)(c)
 });
 const style = (key: 'accent' | 'align' | 'density' | 'frame', values: readonly string[], hooks: Choice['hooks']) =>
   ({
