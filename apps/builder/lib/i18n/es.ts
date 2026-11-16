@@ -835,7 +835,7 @@ export const es: Messages = {
     crosshair: 'Cruces',
     frameLines: 'Borde de la página',
     outline: 'Contorno',
-    brackets: 'Marcas de esquina',
+    brackets: 'Corchetes de esquina',
     colour: 'Color',
     colours: { border: 'Líneas', accent: 'Acento', own: 'Color propio' },
     rulers: 'Reglas',
@@ -864,7 +864,7 @@ export const es: Messages = {
       hairline: 'Línea fina',
       open: 'Líneas arriba y abajo',
       header: 'Línea bajo el título',
-      brackets: 'Marcas de esquina'
+      brackets: 'Corchetes de esquina'
     }
   },
   states: {

@@ -326,7 +326,7 @@ export const ar: Messages = {
     showAvatar: 'إظهار الصورة',
     showEmail: 'إظهار البريد الإلكتروني',
     showForm: 'إظهار النموذج',
-    action: 'عنوان النموذج',
+    action: 'رابط النموذج',
     cv: 'السيرة الذاتية',
     form: 'النموذج',
     navSections: 'أقسام التنقل',
@@ -394,7 +394,7 @@ export const ar: Messages = {
     year: 'مثل 03.2024 أو 2024',
     slug: 'أحرف إنجليزية صغيرة وأرقام وشرطات',
     pdf: 'اختر ملف PDF',
-    https: 'ابدأ بـ https://. يعمل مع Formspree وWeb3Forms وGetform. ضع المفتاح في العنوان، مثل ?access_key=…'
+    https: 'ابدأ بـ https://. يعمل مع Formspree وWeb3Forms وGetform. ضع المفتاح في الرابط، مثل ?access_key=…'
   },
   bar: {
     steps: { profile: 'الملف الشخصي', site: 'الموقع', design: 'التصميم', ai: 'مساعد الذكاء الاصطناعي' },
