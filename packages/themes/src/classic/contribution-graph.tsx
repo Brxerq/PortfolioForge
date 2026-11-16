@@ -13,18 +13,6 @@ import {
   type HTMLAttributes,
   type ReactNode
 } from 'react';
-import type { Day as WeekDay } from 'date-fns';
-import {
-  differenceInCalendarDays,
-  eachDayOfInterval,
-  formatISO,
-  getDay,
-  getMonth,
-  getYear,
-  nextDay,
-  parseISO,
-  subWeeks
-} from 'date-fns';
 
 import { cn } from './cn';
 
@@ -35,6 +23,13 @@ export type Activity = {
 };
 
 type Week = Array<Activity | undefined>;
+/** 0 is Sunday, as `Date.getDay`. */
+type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+// The days are calendar dates (`2026-03-05`), so they are counted in UTC: no time zone or clock change moves one.
+const DAY_MS = 86_400_000;
+const utcDay = (date: string) => Date.parse(`${date}T00:00:00Z`);
+const monthOf = (date: string) => Number(date.slice(5, 7)) - 1;
 
 export type Labels = {
   months?: string[];
@@ -127,12 +122,12 @@ const fillHoles = (activities: Activity[]): Activity[] => {
     return [];
   }
 
-  return eachDayOfInterval({
-    start: parseISO(firstActivity.date),
-    end: parseISO(lastActivity.date)
-  }).map((day) => {
-    const date = formatISO(day, { representation: 'date' });
+  const days: string[] = [];
+  for (let t = utcDay(firstActivity.date); t <= utcDay(lastActivity.date); t += DAY_MS) {
+    days.push(new Date(t).toISOString().slice(0, 10));
+  }
 
+  return days.map((date) => {
     if (calendar.has(date)) {
       return calendar.get(date) as Activity;
     }
@@ -145,20 +140,17 @@ const fillHoles = (activities: Activity[]): Activity[] => {
   });
 };
 
-const groupByWeeks = (activities: Activity[], weekStart: WeekDay = 0): Week[] => {
+export const groupByWeeks = (activities: Activity[], weekStart: WeekDay = 0): Week[] => {
   if (activities.length === 0) {
     return [];
   }
 
   const normalizedActivities = fillHoles(activities);
   const firstActivity = normalizedActivities[0] as Activity;
-  const firstDate = parseISO(firstActivity.date);
-  const firstCalendarDate = getDay(firstDate) === weekStart ? firstDate : subWeeks(nextDay(firstDate, weekStart), 1);
+  // The days before the first one in its week, back to `weekStart`.
+  const padding = (new Date(utcDay(firstActivity.date)).getUTCDay() - weekStart + 7) % 7;
 
-  const paddedActivities = [
-    ...(new Array(differenceInCalendarDays(firstDate, firstCalendarDate)).fill(undefined) as Activity[]),
-    ...normalizedActivities
-  ];
+  const paddedActivities = [...(new Array(padding).fill(undefined) as Activity[]), ...normalizedActivities];
 
   const numberOfWeeks = Math.ceil(paddedActivities.length / 7);
 
@@ -167,7 +159,7 @@ const groupByWeeks = (activities: Activity[], weekStart: WeekDay = 0): Week[] =>
     .map((_, weekIndex) => paddedActivities.slice(weekIndex * 7, weekIndex * 7 + 7));
 };
 
-const getMonthLabels = (weeks: Week[], monthNames: string[] = DEFAULT_MONTH_LABELS): MonthLabel[] => {
+export const getMonthLabels = (weeks: Week[], monthNames: string[] = DEFAULT_MONTH_LABELS): MonthLabel[] => {
   return weeks
     .reduce<MonthLabel[]>((labels, week, weekIndex) => {
       const firstActivity = week.find((activity) => activity !== undefined);
@@ -176,7 +168,7 @@ const getMonthLabels = (weeks: Week[], monthNames: string[] = DEFAULT_MONTH_LABE
         throw new Error(`Unexpected error: Week ${weekIndex + 1} is empty: [${week}].`);
       }
 
-      const month = monthNames[getMonth(parseISO(firstActivity.date))];
+      const month = monthNames[monthOf(firstActivity.date)];
 
       if (!month) {
         const monthName = new Date(firstActivity.date).toLocaleString('en-US', {
@@ -244,7 +236,7 @@ export const ContributionGraph = ({
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const labelHeight = fontSize + LABEL_MARGIN;
 
-  const year = data.length > 0 ? getYear(parseISO(data[0]!.date)) : new Date().getFullYear();
+  const year = data.length > 0 ? Number(data[0]!.date.slice(0, 4)) : new Date().getFullYear();
 
   const totalCount =
     typeof totalCountProp === 'number' ? totalCountProp : data.reduce((sum, activity) => sum + activity.count, 0);

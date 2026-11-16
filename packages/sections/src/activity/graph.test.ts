@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { format, parseISO } from 'date-fns';
 import { stringsFor } from '@portfolioforge/engine';
 import { makeActivity } from './data';
 import { ActivityGraph, graphFormats } from './graph';
@@ -32,5 +33,16 @@ describe('the activity graph in the page language', () => {
     expect(html).toContain(f.date(days[0]!.date));
     expect(html).toContain(f.date('2026-01-31'));
     expect(html).not.toContain('Feb');
+  });
+});
+
+describe('the English graph date', () => {
+  // It once came from date-fns `format(parseISO(iso), 'd MMM yyyy')`: the same text for every day of 2023 to 2026.
+  it.each(['en', 'en-US', 'en-GB'])('%s writes what date-fns wrote', (language) => {
+    const f = graphFormats(language);
+    for (let t = Date.UTC(2023, 0, 1); t <= Date.UTC(2026, 11, 31); t += 86_400_000) {
+      const iso = new Date(t).toISOString().slice(0, 10);
+      expect(f.date(iso)).toBe(format(parseISO(iso), 'd MMM yyyy'));
+    }
   });
 });

@@ -1,6 +1,5 @@
 'use client';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { differenceInMonths, parse } from 'date-fns';
 import { BriefcaseBusinessIcon, InfinityIcon } from 'lucide-react';
 import { IconTile, Panel, PanelHeading, ShowMore, Tag, VerticalDivider } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
@@ -227,7 +226,7 @@ export function formatDuration(
   const startDate = parsePeriodDate(start, 'first');
   if (!end && !now) return '';
   const endDate = end ? parsePeriodDate(end, 'last') : now!;
-  const totalMonths = differenceInMonths(endDate, startDate) + 1;
+  const totalMonths = monthsSince(startDate, endDate) + 1;
   if (totalMonths <= 0) {
     return '';
   }
@@ -239,9 +238,25 @@ export function formatDuration(
   return months === 0 ? y(years) : `${y(years)} ${m(months)}`;
 }
 
+/** `03.2024` or `2024` (the schema's Period) as the first day of that month, at local midnight. */
 function parsePeriodDate(str: string, fallbackMonth: 'first' | 'last'): Date {
-  if (str.includes('.')) {
-    return parse(str, 'MM.yyyy', new Date());
-  }
-  return parse(`${fallbackMonth === 'last' ? '12' : '01'}.${str}`, 'MM.yyyy', new Date());
+  const [month, year] = str.includes('.') ? str.split('.') : [fallbackMonth === 'last' ? '12' : '01', str];
+  const date = new Date(0);
+  // setFullYear, as `new Date(y, m)` reads a year under 100 as 19xx.
+  date.setFullYear(Number(year), Number(month) - 1, 1);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+/**
+ * Whole months from `start` (the 1st, at midnight) to `later`, as date-fns `differenceInMonths` counts them: a
+ * `later` before `start` that is not itself the 1st at midnight counts one month fewer back.
+ */
+function monthsSince(start: Date, later: Date): number {
+  const months = (later.getFullYear() - start.getFullYear()) * 12 + later.getMonth() - start.getMonth();
+  if (later >= start) return months;
+  const monthStart = new Date(later);
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  return later.getTime() === monthStart.getTime() ? months : months + 1;
 }
