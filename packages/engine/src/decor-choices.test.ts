@@ -163,6 +163,17 @@ const SHELL: Record<string, Record<string, string>> = {
   paper: { 'decor.texture.variant=grain': 'pp-grain' }
 };
 
+/*
+ * Values a theme holds on purpose: they draw nothing there, and a rule must switch them off. Rails drew only in
+ * Classic (its guide rails) and Terminal (its window) before every theme drew the decor; elsewhere the full-height
+ * hatch runs through the full-width type, so a saved rails keeps its old look there: none.
+ */
+const HELD: Record<string, Record<string, string>> = {
+  forge: { 'decor.frame.variant=rails': '.pf-frame-rails' },
+  paper: { 'decor.frame.variant=rails': '.pf-frame-rails' },
+  studio: { 'decor.frame.variant=rails': '.pf-frame-rails' }
+};
+
 for (const theme of Object.values(themes)) {
   const id = theme!.id;
   const base = visitorConfig(demoConfig, theme!);
@@ -194,6 +205,8 @@ for (const theme of Object.values(themes)) {
         if (!choice.hooks) return;
         choice.values.forEach((v, i) => {
           if (choice.baseline?.includes(v)) return;
+          const held = HELD[id]?.[`${choice.name}=${v}`];
+          if (held) return void expect(draws(held), `${v}: held, switched off in ${id}`).toBe(false);
           const shell = SHELL[id]?.[`${choice.name}=${v}`];
           if (shell) return void expect(pages[i], `${v}: drawn by the shell`).toContain(shell);
           const hooks = choice.hooks!(v);

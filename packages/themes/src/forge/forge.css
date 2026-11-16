@@ -84,6 +84,11 @@ html[data-theme='forge'][data-density='comfortable'] {
 html[data-theme='forge'][data-density='compact'] {
   --forge-pad: 3.75rem;
 }
+/* decor.frame rails: the full-height hatch runs through this theme's full-width type, and before the rails drew
+   in every theme it drew nothing here, so a saved rails keeps that look. Outline and brackets draw. */
+html[data-theme='forge'] .pf-frame-rails {
+  display: none;
+}
 /* A section's own frame (sections[].style.frame) sits around the one column, not the screen. */
 html[data-theme='forge'] [data-forge] .pf-section[data-frame]::after {
   inset-inline: max(var(--space-2), (100% - var(--forge-col)) / 2 - 1.5rem);

@@ -58,7 +58,7 @@ export function visitorThemes(config: PortfolioConfig): Theme[] {
 
 /**
  * The page as a visitor sees it after a switch to `theme`: the theme's defaults, first palette and first font
- * pair, as when the builder picks a theme. Own colours (look.palette kind "custom") stay on the page's own theme.
+ * pair, its texture and frame or none, as when the builder picks a theme. Own colours (look.palette kind "custom") stay on the page's own theme.
  */
 export function visitorConfig(config: PortfolioConfig, theme: Theme): PortfolioConfig {
   return {
@@ -70,7 +70,13 @@ export function visitorConfig(config: PortfolioConfig, theme: Theme): PortfolioC
       palette: theme.palettes[0].id,
       fonts: theme.fonts[0].id
     },
-    decor: { ...config.decor, ...theme.defaults.decor },
+    // Texture and frame are the theme's own, or none, as when the builder picks a theme.
+    decor: {
+      ...config.decor,
+      texture: { ...config.decor.texture, variant: 'none' },
+      frame: { ...config.decor.frame, variant: 'none' },
+      ...theme.defaults.decor
+    },
     chrome: { ...config.chrome, ...theme.defaults.chrome }
   };
 }

@@ -319,6 +319,22 @@ describe('what a shell and a layout can read', () => {
     expect(looks[1]).toMatchObject({ id: 'terminal', chrome: t.chrome, decor: t.decor, words: {} });
   });
 
+  it('gives a visitor theme its own texture and frame, or none', () => {
+    const c = structuredClone(demoConfig);
+    c.decor.frame.variant = 'rails';
+    c.decor.texture.variant = 'grain';
+    expect(visitorConfig(c, themes.paper!).decor).toMatchObject({
+      frame: { variant: 'none' },
+      texture: { variant: 'grain' }
+    });
+    expect(visitorConfig(c, themes.forge!).decor).toMatchObject({
+      frame: { variant: 'none' },
+      texture: { variant: 'none' }
+    });
+    expect(visitorConfig(c, themes.terminal!).decor.texture.variant).toBe('scanlines');
+    expect(visitorConfig(visitorConfig(c, themes.paper!), themes.classic!).decor.frame.variant).toBe('rails');
+  });
+
   it("lets a layout read the other sections' content", () => {
     const skills = registry.skills!;
     const fake: typeof registry = {
