@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { faviconSvg, resolvePalette } from '@portfolioforge/engine';
 import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
+import { dotPng, icoFromPng } from './ico';
 
 /** The site address with no slash at the end, or '' without one. */
 export const siteUrl = (config: PortfolioConfig) => siteAddress(config.site.url);
@@ -12,14 +13,16 @@ export const faviconFile = (config: PortfolioConfig) => {
   return (id && config.assets[id]) || null;
 };
 
+/** The palette's colours in the mode the manifest uses: light unless the look is dark. */
+const faviconTokens = (config: PortfolioConfig) =>
+  resolvePalette(config)[config.look.mode === 'dark' ? 'dark' : 'light'];
+
 /**
  * The favicon without site.favicon: the builder's first favicon design (the initials on a circle) in the accent of
- * the palette, light unless the look is dark (as the manifest). Inline, so it needs no file, and a browser that has
- * an icon link asks for no /favicon.ico.
- * shortcut: SVG only, as no PNG or ICO can be made without an image library; a direct /favicon.ico request still 404s.
+ * the palette. Inline, so it needs no file. /favicon.ico (`faviconIco`) is a plain accent dot: an ICO holds no SVG.
  */
 export const defaultFavicon = (config: PortfolioConfig) => {
-  const t = resolvePalette(config)[config.look.mode === 'dark' ? 'dark' : 'light'];
+  const t = faviconTokens(config);
   const svg = faviconSvg('circle', config.profile.name, { accent: t.accent, accentFg: t['accent-fg'] });
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 };
@@ -27,17 +30,32 @@ export const defaultFavicon = (config: PortfolioConfig) => {
 /** Whether an upload's file is in public/ (the build runs in apps/site). */
 const inPublic = (file: string) => existsSync(path.join(process.cwd(), 'public', file));
 
+/** The favicon upload's path when it is a PNG whose file is there, or null. */
+const pngFavicon = (config: PortfolioConfig, exists: (file: string) => boolean) => {
+  const icon = faviconFile(config)?.path;
+  return icon?.endsWith('.png') && exists(icon) ? icon : null;
+};
+
+/**
+ * /favicon.ico, which browsers and crawlers ask for whatever the page links: the PNG favicon inside an ICO, or else
+ * a 32 px dot in the accent of the default favicon. `read` gives a file of public/.
+ */
+export const faviconIco = (config: PortfolioConfig, read: (file: string) => Uint8Array, exists = inPublic) => {
+  const png = pngFavicon(config, exists);
+  return icoFromPng(png ? read(png) : dotPng(faviconTokens(config).accent));
+};
+
 /**
  * The files the site writes beside index.html, by `app/[file]/route.ts`. `site.webmanifest` is always there
- * (Next needs at least one); the sitemap needs the site address, and the home-screen icon a PNG favicon
+ * (Next needs at least one), and so is `favicon.ico`; the sitemap needs the site address, and the home-screen icon a PNG favicon
  * whose file is there.
  */
 export function files(config: PortfolioConfig, exists = inPublic): string[] {
-  const icon = faviconFile(config)?.path;
   return [
     'site.webmanifest',
+    'favicon.ico',
     ...(siteUrl(config) ? ['sitemap.xml'] : []),
-    ...(icon?.endsWith('.png') && exists(icon) ? ['apple-touch-icon.png'] : [])
+    ...(pngFavicon(config, exists) ? ['apple-touch-icon.png'] : [])
   ];
 }
 
