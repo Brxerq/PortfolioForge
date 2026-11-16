@@ -30,6 +30,10 @@
   footer button,
   .pf-skip,
   .pf-layer,
+  .pf-sep,
+  .stripe-divider,
+  .guide-rails,
+  .rail-nodes,
   .pf-game,
   .pf-hero-scene,
   .pf-cv,
@@ -83,7 +87,7 @@
   }
 
   /* A link on paper shows where it goes. */
-  main a[href^='https:']::after {
+  main a[href^='https:']:not(:has(svg))::after {
     content: ' (' attr(href) ')';
     font-size: var(--step--1);
     overflow-wrap: anywhere;

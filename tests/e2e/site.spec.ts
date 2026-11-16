@@ -49,7 +49,7 @@ test('writes only the files this config needs, and a 404 page in the site langua
   // The 404 page wears the site's look and leads home.
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', /w+/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'classic');
   await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
@@ -64,7 +64,7 @@ test('prints as a plain page: no nav, dock, games or canvas, dark text on white,
   }
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('body')).toHaveCSS('color', 'rgb(0, 0, 0)');
-  const link = page.locator('main a[href^="https:"]').first();
+  const link = page.locator('main a[href^="https:"]:not(:has(svg))').first();
   const after = await link.evaluate((a) => getComputedStyle(a, '::after').content);
   expect(after).toContain('https://');
 });

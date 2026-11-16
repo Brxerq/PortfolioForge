@@ -172,6 +172,7 @@ html[dir='rtl'] {
 
 .pf-not-found {
   display: grid;
+  align-content: start;
   justify-items: start;
   gap: var(--space-5);
   padding-block: var(--section-gap);
@@ -185,4 +186,8 @@ html[dir='rtl'] {
 
 .pf-hero-centered .pf-cv {
   justify-content: center;
+}
+
+.pf-not-found h1 {
+  font-size: var(--step-4);
 }

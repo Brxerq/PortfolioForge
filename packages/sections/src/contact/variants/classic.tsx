@@ -21,6 +21,7 @@ export default function Classic({ content, ctx }: VariantProps<ContactContent>) 
       <PanelHeading id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? 'Contact'} />
       <CvButton
         ctx={ctx}
+        boxClassName="pf-cv px-4 pt-3"
         className="pf-btn prism prism-sheen inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-foreground no-underline"
       />
 
