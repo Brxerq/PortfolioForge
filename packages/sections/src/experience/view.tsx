@@ -151,13 +151,22 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
 
       {position.where || position.description || position.highlights.length ? (
         <div className="space-y-2 pt-3 ps-9 text-sm text-muted-foreground">
-          {position.where ? <p className="font-mono text-xs">{position.where}</p> : null}
-          {position.description ? <p className="text-pretty">{position.description}</p> : null}
+          {/* bdi: a Latin sentence on a right-to-left page keeps its full stop at its end. */}
+          {position.where ? (
+            <p className="font-mono text-xs">
+              <bdi>{position.where}</bdi>
+            </p>
+          ) : null}
+          {position.description ? (
+            <p className="text-pretty">
+              <bdi>{position.description}</bdi>
+            </p>
+          ) : null}
           {position.highlights.length ? (
             <ul className="list-[square] space-y-1 ps-4 marker:text-[var(--node)]">
               {position.highlights.map((item) => (
                 <li key={item} className="text-pretty">
-                  {item}
+                  <bdi>{item}</bdi>
                 </li>
               ))}
             </ul>

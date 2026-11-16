@@ -52,7 +52,10 @@ export function LinkRow({ icon, title, meta, href, description, tags, page, t = 
             </Tooltip>
           ) : null}
         </div>
-        <p className="text-sm text-pretty text-muted-foreground">{description}</p>
+        {/* bdi: a Latin sentence on a right-to-left page keeps its full stop at its end. */}
+        <p className="text-sm text-pretty text-muted-foreground">
+          <bdi>{description}</bdi>
+        </p>
         <ul className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
             <li key={tag} className="flex">
