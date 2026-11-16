@@ -66,6 +66,12 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       are not checked against the sections: a shell skips an unknown or hidden id, so deleting a section never breaks
       Save. Backup: `backup/launch-chrome-fields-0632`.
 
+- [x] A theme switch in the builder keeps what the person picked by hand. `decor.texture`, `decor.frame`,
+      `decor.rulers` and `chrome.nav` go back to none (the default nav) only when they are still the old theme's own
+      value; the new theme's own value wins over both. A visitor's theme switch always shows the theme's own. Why:
+      losing a person's own edit is worse than carrying one value over. Backup:
+      `backup/launch-theme-switch-reset-0012`.
+
 ### Decisions taken by the lead
 
 - [x] `site.cv` is `{ path }`, not an asset entry: an asset needs a width and a height and an image type.
@@ -94,9 +100,11 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       `backup/launch-saved-look-1107`.
 - [x] `decor.frame` `rails` draws nothing in Forge, Paper and Studio, as before this run (it cut through Paper's
       name); `outline` and `brackets` draw there. Backup: `backup/launch-rails-1159`.
-- [x] A theme switch in the builder, and a visitor theme, reset `decor.frame` and `decor.texture` to the new theme's
-      own. A `look.mode` still at the old theme's own default becomes `system` when the new theme sets none (a dark
-      mode picked by hand on Terminal is lost on a switch to Classic: the two cannot be told apart).
+- [x] A visitor theme resets `decor.frame`, `decor.texture`, `decor.rulers` and `chrome.nav` to that theme's own. In
+      the builder, a `look.mode` still at the old theme's own default becomes `system` when the new theme sets none
+      (a dark mode picked by hand on Terminal is lost on a switch to Classic: the two cannot be told apart).
+- [x] The Design group "Frame lines" is now "Page border" in all 8 languages: it clashed with the group "Frame".
+- [x] The site build ships only `look.theme` and the `look.visitorThemes` themes; JS budget lowered to 277 KB.
 - [x] Backup of `run/launch` before the Wave 3 merges: `backup/launch-pre-wave3-1050` (`0f7436e`).
 
 ### Needs the author

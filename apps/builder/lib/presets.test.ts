@@ -99,8 +99,8 @@ describe('theme picker', () => {
     expect(switchTheme(dark, themes.paper!).chrome.footer).toBe('columns');
   });
 
-  it("takes the new theme's rulers and nav place, or none and the default, so they do not follow the page", () => {
-    const own = switchTheme(
+  it("drops the old theme's own rulers and nav place, and keeps the ones the person picked", () => {
+    const picked = switchTheme(
       {
         ...base,
         decor: { ...base.decor, rulers: { ...base.decor.rulers, variant: 'both' } },
@@ -108,13 +108,15 @@ describe('theme picker', () => {
       },
       themes.paper!
     );
-    expect(own.decor.rulers.variant).toBe('none');
-    expect(own.chrome.nav).toBe(defaultChrome.nav);
+    expect(picked.decor.rulers.variant).toBe('both');
+    expect(picked.chrome.nav).toBe('floating');
     const forge = switchTheme({ ...base, chrome: { ...base.chrome, nav: 'pill' } }, themes.forge!);
     expect(forge.chrome.nav).toBe(themes.forge!.defaults.chrome!.nav);
-    expect(switchTheme({ ...forge, chrome: { ...forge.chrome, nav: 'rail' } }, classic).chrome.nav).toBe(
-      defaultChrome.nav
-    );
+    expect(switchTheme(forge, classic).chrome.nav).toBe(defaultChrome.nav);
+    const toTerminal = switchTheme(base, terminal);
+    expect(switchTheme(toTerminal, classic).decor.rulers.variant).toBe('none');
+    const grain = { ...base, decor: { ...base.decor, texture: { ...base.decor.texture, variant: 'grain' as const } } };
+    expect(switchTheme(grain, themes.forge!).decor.texture.variant).toBe('grain');
   });
 
   it('keeps own colours on a theme that can draw them', () => {

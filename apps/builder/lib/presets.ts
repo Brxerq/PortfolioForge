@@ -150,9 +150,10 @@ export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
  * Picks another theme. Its defaults apply; a palette or font it does not have falls back to its first.
  * Sections, profile, pictures and part choices are kept. The new theme leaves the list visitors can switch to.
  * The new theme's part defaults (look.style) fill only the parts the person has not picked; a part still at the
- * old theme's default is not their pick, so it does not follow them to the next theme. decor.texture,
- * decor.frame and decor.rulers take the new theme's own, or none; chrome.nav the new theme's own, or the default. look.mode takes the new theme's own; one still at the old theme's
- * own goes back to system when the new theme has none.
+ * old theme's default is not their pick, so it does not follow them to the next theme. The same holds for
+ * decor.texture, decor.frame, decor.rulers and chrome.nav: one still at the old theme's own goes back to none (the
+ * default nav), one the person picked stays; the new theme's own wins over both. look.mode takes the new theme's
+ * own; one still at the old theme's own goes back to system when the new theme has none.
  */
 export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
   const { visitorThemes, style: had, ...look } = c.look;
@@ -164,6 +165,7 @@ export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
   const own = Object.fromEntries(Object.entries(had ?? {}).filter(([part, v]) => oldDefaults[part] !== v));
   const style = { ...theme.defaults.look.style, ...own };
   const oldMode = themes[c.look.theme]?.defaults.look.mode;
+  const was = themes[c.look.theme]?.defaults;
   return {
     ...c,
     look: {
@@ -176,16 +178,26 @@ export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
       fonts: theme.fonts.some((f) => f.id === fonts) ? fonts : theme.fonts[0].id,
       ...(others?.length && { visitorThemes: others })
     },
-    // A texture, a frame, rulers and a nav place are a theme's own (Terminal's scan lines, Paper's grain, Classic's
-    // rails, Forge's nav): they do not follow the page to a theme without one.
+    // A texture, a frame, rulers and a nav place still at the old theme's own (Terminal's scan lines, Paper's grain,
+    // Classic's rails, Forge's nav) do not follow the page to a theme without one. One the person picked does.
     decor: {
       ...c.decor,
-      texture: { ...c.decor.texture, variant: 'none' },
-      frame: { ...c.decor.frame, variant: 'none' },
-      rulers: { ...c.decor.rulers, variant: 'none' },
+      ...(c.decor.texture.variant === was?.decor?.texture?.variant && {
+        texture: { ...c.decor.texture, variant: 'none' as const }
+      }),
+      ...(c.decor.frame.variant === was?.decor?.frame?.variant && {
+        frame: { ...c.decor.frame, variant: 'none' as const }
+      }),
+      ...(c.decor.rulers.variant === was?.decor?.rulers?.variant && {
+        rulers: { ...c.decor.rulers, variant: 'none' as const }
+      }),
       ...theme.defaults.decor
     },
-    chrome: { ...c.chrome, nav: defaultChrome.nav, ...theme.defaults.chrome }
+    chrome: {
+      ...c.chrome,
+      ...(c.chrome.nav === was?.chrome?.nav && { nav: defaultChrome.nav }),
+      ...theme.defaults.chrome
+    }
   };
 }
 
