@@ -3,6 +3,59 @@
 One line per item: what is wrong or missing, where, how we know it is fixed. Grouped by phase, most visible first.
 `[x]` done, `[ ]` open, `[!]` blocked.
 
+## Launch run
+
+Goal: green CI, a light site, every config choice drawing, new features (crop, 404, CV download and print, chrome
+variants with a nav section picker, contact form), polish, and a double-click start for non-coders.
+
+Integration branch `run/launch` (worktree `.claude/worktrees/launch`, from `main` at `3bdcef3`). Worker branches
+`run/launch-<name>` start from `run/launch`. Not merged into `main`, not pushed. Started 2026-11-16 06:26 (+05:00).
+Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
+
+### Workstreams
+
+| Id  | Work                                                                                 | Branch               | State       | Next step                 |
+| --- | ------------------------------------------------------------------------------------ | -------------------- | ----------- | ------------------------- |
+| W0  | Baseline: gates, weight trace, choice table, pictures                                | (read-only)          | working     | results into this section |
+| W1  | CI green, gate list, pages.yml, launch.json, `builder.tsx`, schema v19, preview test | `run/launch-ci`      | working     | review and merge          |
+| A   | Site weight                                                                          | `run/launch-weight`  | not started | Wave 2                    |
+| B   | Builder polish                                                                       | `run/launch-builder` | not started | Wave 2                    |
+| C   | Crop and resize                                                                      | `run/launch-crop`    | not started | Wave 2                    |
+| D   | 404, CV download, print                                                              | `run/launch-cv`      | not started | Wave 2                    |
+| E   | Contact form                                                                         | `run/launch-contact` | not started | Wave 2                    |
+| F   | Starter scripts                                                                      | `run/launch-starter` | not started | Wave 2                    |
+| G   | Every choice draws                                                                   | `run/launch-decor`   | not started | Wave 3                    |
+| H   | `chrome.nav`, `footer`, `dock` in every theme, nav section picker                    | `run/launch-chrome`  | not started | Wave 3                    |
+| I   | Themes look                                                                          | `run/launch-themes`  | not started | Wave 3                    |
+| J   | Hero games                                                                           | `run/launch-games`   | not started | Wave 3                    |
+| K   | Built site quality                                                                   | `run/launch-seo`     | not started | Wave 3                    |
+
+### Field names (schema v19)
+
+- `contact.content.form`: `{ "action": "https://..." }`.
+- `site.cv`: `{ "path": "uploads/<name>.pdf" }`.
+- `chrome.navSections`: up to 8 unique section ids; unset is today's four kinds.
+
+### Decisions taken on the author's behalf
+
+- [x] No `look.style.nav`, `look.style.footer`, `look.style.dock`. `chrome.nav` (top, pill, rail, floating),
+      `chrome.footer` (line, columns, signature, none) and `chrome.dock` (none, pill, command, themed) already exist;
+      two fields for one thing would confuse people. H makes the `chrome` choices draw in every theme, and the values
+      already saved keep today's look. Backup: `backup/launch-chrome-fields-0632`.
+- [x] `chrome.nav.sections` cannot exist (`chrome.nav` is an enum), so the picker field is `chrome.navSections`. Ids
+      are not checked against the sections: a shell skips an unknown or hidden id, so deleting a section never breaks
+      Save. Backup: `backup/launch-chrome-fields-0632`.
+
+### Decisions taken by the lead
+
+- [x] `site.cv` is `{ path }`, not an asset entry: an asset needs a width and a height and an image type.
+- [x] Wave 1 ran beside Wave 0: they touch different things, and it saves about an hour.
+- [x] H moves up beside G ("should finish"): drawing the `chrome` choices is goal 3 work.
+
+### Needs the author
+
+- (none yet)
+
 ## Themes run
 
 Goal: Terminal, Midnight (`forge`), Paper and Studio each get their own page design (structure, section layouts,
@@ -791,10 +844,10 @@ Size: S small, M medium, L large.
 - [ ] No CV download and no print stylesheet. (M)
 - [x] The first-run wizard asks only for name and headline. (M)
 - [ ] The writing section has links only; no posts on the site itself. (L)
-- [ ] `paper` and `studio` theme ids are accepted but show Classic with no warning. (S)
+- [x] `paper` and `studio` theme ids are accepted but show Classic with no warning. (S) Done: both are built themes.
 - [ ] "Not saved: fix the problems" does not point to the field with the problem. (S)
 - [ ] No cropping for uploaded pictures. (M)
-- [ ] A picture that is too big is refused, not made smaller. (S)
-- [ ] Editing in the builder on a phone is not checked end to end. (M)
-- [ ] The site's own words (buttons, labels) are English only. (M)
+- [x] A picture that is too big is refused, not made smaller. (S) Done: photos are made smaller; only files over 5 MB are refused.
+- [x] Editing in the builder on a phone is not checked end to end. (M) Done: the builder-phone e2e project runs every builder spec.
+- [x] The site's own words (buttons, labels) are English only. (M) Done: eight page languages.
 - [ ] No warning when the builder tab closes with edits not saved to the site. (S)
