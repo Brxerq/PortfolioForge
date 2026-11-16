@@ -120,7 +120,8 @@ export function Builder() {
     const onLeave = (e: BeforeUnloadEvent) => {
       if (!unsavedToSite(store.get())) return;
       e.preventDefault();
-      e.returnValue = '';
+      // Some browsers still ask only when this is truthy; they show their own words, not this one.
+      e.returnValue = 'unsaved';
     };
     window.addEventListener('beforeunload', onLeave);
     return () => window.removeEventListener('beforeunload', onLeave);
@@ -551,77 +552,79 @@ function Rail({
         {t.bar.sections} <span>{config.sections.length}</span>
       </h2>
       {!config.sections.length && <p className="pf-empty">{t.states.noSections}</p>}
-      <ol className="pf-section-list">
-        {config.sections.map((s, i) => {
-          const label = sectionLabel(s);
-          return (
-            // Drag to reorder with a mouse; the arrow buttons do the same from the keyboard.
-            <li
-              key={s.id}
-              data-enabled={s.enabled}
-              data-drop={drop === i || undefined}
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('text/plain', s.id);
-                setDrag(i);
-              }}
-              onDragOver={(e) => {
-                if (drag === null) return;
-                e.preventDefault();
-                setDrop(i);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (drag !== null) {
-                  const id = config.sections[drag]!.id;
-                  store.change(`move:${id}`, (c) => moveSection(c, id, i - drag));
-                }
-                setDrag(null);
-                setDrop(null);
-              }}
-              onDragEnd={() => (setDrag(null), setDrop(null))}
-            >
-              <GripVertical className="pf-grip" aria-hidden />
-              <button
-                type="button"
-                className="pf-step"
-                aria-current={(selection.step === 'section' && selection.id === s.id) || undefined}
-                onClick={() => onSelect({ step: 'section', id: s.id })}
+      {config.sections.length > 0 && (
+        <ol className="pf-section-list">
+          {config.sections.map((s, i) => {
+            const label = sectionLabel(s);
+            return (
+              // Drag to reorder with a mouse; the arrow buttons do the same from the keyboard.
+              <li
+                key={s.id}
+                data-enabled={s.enabled}
+                data-drop={drop === i || undefined}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', s.id);
+                  setDrag(i);
+                }}
+                onDragOver={(e) => {
+                  if (drag === null) return;
+                  e.preventDefault();
+                  setDrop(i);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (drag !== null) {
+                    const id = config.sections[drag]!.id;
+                    store.change(`move:${id}`, (c) => moveSection(c, id, i - drag));
+                  }
+                  setDrag(null);
+                  setDrop(null);
+                }}
+                onDragEnd={() => (setDrag(null), setDrop(null))}
               >
-                {label}
-              </button>
-              <input
-                type="checkbox"
-                className="pf-show"
-                aria-label={fill(t.section.show, { label })}
-                checked={s.enabled}
-                onChange={(e) =>
-                  store.change(`show:${s.id}`, (c) => updateSection(c, s.id, { enabled: e.target.checked }))
-                }
-              />
-              <button
-                type="button"
-                className="pf-icon-button"
-                aria-label={fill(t.section.moveUp, { label })}
-                disabled={i === 0}
-                onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, -1))}
-              >
-                <ChevronUp aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="pf-icon-button"
-                aria-label={fill(t.section.moveDown, { label })}
-                disabled={i === last}
-                onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, 1))}
-              >
-                <ChevronDown aria-hidden />
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+                <GripVertical className="pf-grip" aria-hidden />
+                <button
+                  type="button"
+                  className="pf-step"
+                  aria-current={(selection.step === 'section' && selection.id === s.id) || undefined}
+                  onClick={() => onSelect({ step: 'section', id: s.id })}
+                >
+                  {label}
+                </button>
+                <input
+                  type="checkbox"
+                  className="pf-show"
+                  aria-label={fill(t.section.show, { label })}
+                  checked={s.enabled}
+                  onChange={(e) =>
+                    store.change(`show:${s.id}`, (c) => updateSection(c, s.id, { enabled: e.target.checked }))
+                  }
+                />
+                <button
+                  type="button"
+                  className="pf-icon-button"
+                  aria-label={fill(t.section.moveUp, { label })}
+                  disabled={i === 0}
+                  onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, -1))}
+                >
+                  <ChevronUp aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="pf-icon-button"
+                  aria-label={fill(t.section.moveDown, { label })}
+                  disabled={i === last}
+                  onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, 1))}
+                >
+                  <ChevronDown aria-hidden />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
       <AddSection store={store} onAdded={(id) => onSelect({ step: 'section', id })} />
       <button
         type="button"
@@ -703,15 +706,12 @@ function PreviewFrame({
   const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
   const language = usePreviewLanguage();
-  // The page says `ready` once it runs. None soon after it loads (an error page), or none at all: it failed.
-  // A late `ready` still wins, since a busy computer can be slow.
+  // The page says `ready` once it runs. None within 10 s of its load (an error page): it failed. The clock
+  // starts at load, not at mount, so a slow first `next dev` compile is not a failure. A late `ready` still wins.
   const [load, setLoad] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
   const loadedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => {
-    const timer = setTimeout(() => setLoad(fail), 30_000);
-    return () => (clearTimeout(timer), clearTimeout(loadedTimer.current));
-  }, [attempt]);
+  useEffect(() => () => clearTimeout(loadedTimer.current), [attempt]);
   const retry = () => {
     setLoad('loading');
     setAttempt((a) => a + 1);
@@ -796,8 +796,11 @@ function PreviewFrame({
         ref={frame}
         onLoad={() => {
           clearTimeout(loadedTimer.current);
-          loadedTimer.current = setTimeout(() => setLoad(fail), 5_000);
+          loadedTimer.current = setTimeout(() => setLoad(fail), 10_000);
         }}
+        // Under the loading or failed cover it takes no clicks or focus.
+        inert={load !== 'ready'}
+        tabIndex={load === 'ready' ? undefined : -1}
         src="/preview"
         title={t.bar.previewTitle}
         className="pf-frame"

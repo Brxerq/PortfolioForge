@@ -28,9 +28,9 @@ export function problemsOf(config: PortfolioConfig, issues: Issue[], m = message
           : s
             ? sectionLabel(s)
             : '';
-    // The item a field sits in ("items[1].company" is item 2), when the path has one below the step.
+    // The item a field sits in: the first list index below the step ("items[1].links[0].href" is item 2).
     const inner = section ? path.slice(section[0].length) : path.slice(head.length);
-    const item = /\[(\d+)\]\.[^.[\]]+$/.exec(inner);
+    const item = /\[(\d+)\]\./.exec(inner);
     const field = /^\[\d+\]$/.test(inner) || !inner ? '' : pathLabel(path);
     // A path no step shows (an upload entry) stays as it is: no label would be clearer.
     const where = step

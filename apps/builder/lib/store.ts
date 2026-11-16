@@ -92,9 +92,14 @@ function createStore() {
     try {
       const text = serializeConfig(snap.valid);
       localStorage.setItem(CONFIG_KEY, text);
-      if (text === snap.atSite) localStorage.setItem(AT_SITE_KEY, '1');
-      else localStorage.removeItem(AT_SITE_KEY);
       snap = { ...snap, save: 'saved' };
+      // Only a hint for the next reload: when it cannot be written, the draft above is still saved.
+      try {
+        if (text === snap.atSite) localStorage.setItem(AT_SITE_KEY, '1');
+        else localStorage.removeItem(AT_SITE_KEY);
+      } catch {
+        // Without it the next reload reads the site to compare.
+      }
     } catch (e) {
       snap = { ...snap, save: e instanceof DOMException && e.name === 'QuotaExceededError' ? 'full' : 'blocked' };
     }
@@ -115,6 +120,16 @@ function createStore() {
     if (!issues.length) timer = setTimeout(persist, SAVE_DELAY_MS);
     emit();
   };
+
+  // A draft without the at-site mark (an older builder, or the mark could not be written): read the site only to
+  // compare, so leaving warns only when the draft differs from it. The draft itself stays as it is.
+  if (snap.site === 'ok' && snap.atSite === undefined) {
+    void loadFromSite().then((r) => {
+      if (!r.ok || snap.atSite !== undefined) return;
+      snap = { ...snap, atSite: serializeConfig(r.config) };
+      emit();
+    });
+  }
 
   // With no draft in this browser, start from what is saved in apps/site, so a first Save cannot overwrite it with the demo.
   if (snap.site === 'reading') {
