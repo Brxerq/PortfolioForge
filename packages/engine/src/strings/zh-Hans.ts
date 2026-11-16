@@ -108,7 +108,11 @@ export const zhHans: Strings = {
     writeTo: '，或发送邮件至 {email}。',
     logo: '{company} 标志',
     openPage: '打开页面',
-    openPageOf: '打开 {title} 页面（在新标签页中打开）'
+    openPageOf: '打开 {title} 页面（在新标签页中打开）',
+    sending: '正在发送…',
+    sent: '已发送，谢谢。',
+    sendFailed: '消息发送失败。',
+    writeByMail: '改用电子邮件发送'
   },
   game: {
     play: '开始',

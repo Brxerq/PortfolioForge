@@ -396,7 +396,8 @@ export const ur: Messages = {
     year: 'جیسے 03.2024 یا 2024',
     slug: 'انگریزی کے چھوٹے حروف، اعداد اور ڈیش',
     cvPath: 'uploads میں ایک PDF، جیسے uploads/my-cv.pdf',
-    https: 'https:// سے شروع کریں'
+    https:
+      'https:// سے شروع کریں۔ Formspree، Web3Forms اور Getform کے ساتھ کام کرتا ہے۔ کلید پتے میں رکھیں، جیسے ?access_key=…'
   },
   bar: {
     steps: { profile: 'پروفائل', site: 'سائٹ', design: 'ڈیزائن', ai: 'اے آئی مددگار' },

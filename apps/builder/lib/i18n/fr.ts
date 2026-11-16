@@ -396,7 +396,8 @@ export const fr: Messages = {
     year: 'Comme 03.2024 ou 2024',
     slug: 'Minuscules, chiffres et tirets',
     cvPath: 'Un PDF dans uploads, comme uploads/my-cv.pdf',
-    https: 'Commence par https://'
+    https:
+      'Commence par https://. Fonctionne avec Formspree, Web3Forms et Getform. Mets la clé dans l’adresse, comme ?access_key=…'
   },
   bar: {
     steps: { profile: 'Profil', site: 'Site', design: 'Apparence', ai: 'Assistant IA' },

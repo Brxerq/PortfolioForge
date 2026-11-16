@@ -108,7 +108,11 @@ export const ar: Strings = {
     writeTo: '، أو اكتب إلى {email}.',
     logo: 'شعار {company}',
     openPage: 'فتح الصفحة',
-    openPageOf: 'فتح صفحة {title} (يفتح في علامة تبويب جديدة)'
+    openPageOf: 'فتح صفحة {title} (يفتح في علامة تبويب جديدة)',
+    sending: 'جارٍ الإرسال…',
+    sent: 'تم الإرسال. شكرًا لك.',
+    sendFailed: 'تعذّر إرسال الرسالة.',
+    writeByMail: 'اكتب بالبريد الإلكتروني بدلًا من ذلك'
   },
   game: {
     play: 'العب',

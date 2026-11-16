@@ -397,7 +397,8 @@ export const de: Messages = {
     year: 'Wie 03.2024 oder 2024',
     slug: 'Kleinbuchstaben, Ziffern und Bindestriche',
     cvPath: 'Eine PDF in uploads, etwa uploads/my-cv.pdf',
-    https: 'Beginne mit https://'
+    https:
+      'Beginne mit https://. Funktioniert mit Formspree, Web3Forms und Getform. Einen Schlüssel setzt du in die Adresse, z. B. ?access_key=…'
   },
   bar: {
     steps: { profile: 'Profil', site: 'Website', design: 'Design', ai: 'KI-Helfer' },

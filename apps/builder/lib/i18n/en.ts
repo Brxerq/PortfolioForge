@@ -401,7 +401,8 @@ export const en = {
     year: 'Like 03.2024 or 2024',
     slug: 'Lowercase letters, numbers and dashes',
     cvPath: 'A PDF in uploads, like uploads/my-cv.pdf',
-    https: 'Start with https://'
+    https:
+      'Start with https://. Works with Formspree, Web3Forms and Getform. Put a key in the address, like ?access_key=…'
   },
   /** The top bar, the notices under it and the panel tabs (builder.tsx). */
   bar: {

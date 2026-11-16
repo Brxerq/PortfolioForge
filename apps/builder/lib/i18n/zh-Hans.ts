@@ -394,7 +394,7 @@ export const zhHans: Messages = {
     year: '例如 03.2024 或 2024',
     slug: '小写字母、数字和短横线',
     cvPath: 'uploads 中的 PDF，例如 uploads/my-cv.pdf',
-    https: '以 https:// 开头'
+    https: '以 https:// 开头。适用于 Formspree、Web3Forms 和 Getform。密钥放在地址里，如 ?access_key=…'
   },
   bar: {
     steps: { profile: '个人资料', site: '网站', design: '设计', ai: 'AI 助手' },

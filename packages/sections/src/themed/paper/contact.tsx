@@ -39,7 +39,7 @@ export default function Letters({ content, ctx }: VariantProps<ContactContent>) 
             <p className="pp-label pp-to">
               {words.to}: <bdi dir="ltr">{email}</bdi>
             </p>
-            <ContactForm email={email} t={ctx.strings.section} />
+            <ContactForm email={email} t={ctx.strings.section} action={content.form?.action} />
           </div>
         ) : null}
       </div>

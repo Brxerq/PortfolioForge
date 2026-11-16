@@ -108,7 +108,11 @@ export const fr: Strings = {
     writeTo: ', ou écrivez à {email}.',
     logo: 'Logo de {company}',
     openPage: 'Ouvrir la page',
-    openPageOf: 'Ouvrir la page de {title} (s’ouvre dans un nouvel onglet)'
+    openPageOf: 'Ouvrir la page de {title} (s’ouvre dans un nouvel onglet)',
+    sending: 'Envoi en cours…',
+    sent: 'Envoyé. Merci.',
+    sendFailed: 'Le message n’a pas pu être envoyé.',
+    writeByMail: 'Écrire par e-mail à la place'
   },
   game: {
     play: 'Jouer',
