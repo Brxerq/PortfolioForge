@@ -1,5 +1,4 @@
 'use client';
-import { format, parseISO } from 'date-fns';
 import {
   ContributionGraph,
   ContributionGraphBlock,
@@ -14,6 +13,7 @@ import { fill } from '../fill';
 import type { Day } from './data';
 
 const { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } = UiTooltip;
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /**
  * Dates, month names and numbers in the page's language (`ctx.language`). English keeps its own `5 Mar 2026`,
@@ -22,7 +22,7 @@ const { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } = UiTooltip;
 export function graphFormats(language: string) {
   if (language.split('-')[0]!.toLowerCase() === 'en')
     return {
-      date: (iso: string) => format(parseISO(iso), 'd MMM yyyy'),
+      date: (iso: string) => `${Number(iso.slice(8, 10))} ${EN_MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`,
       number: (n: number) => n.toLocaleString('en-US'),
       months: undefined
     };
