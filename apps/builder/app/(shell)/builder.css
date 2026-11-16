@@ -234,6 +234,7 @@ svg.lucide {
 }
 .pf-save::before {
   content: '';
+  flex: none;
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: 50%;
@@ -261,6 +262,33 @@ svg.lucide {
 }
 .pf-notice:empty {
   display: none;
+}
+/* Why the draft is not saved; each field name opens its field. */
+.pf-problems {
+  color: var(--danger);
+}
+.pf-problems ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-problems li {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.pf-problems .pf-link-button {
+  text-align: start;
+}
+/* An empty list or page: one quiet line above its Add action. */
+.pf-empty {
+  margin: 0;
+  color: var(--fg-muted);
+}
+.pf-rail > .pf-empty {
+  margin: 0 var(--space-2);
 }
 .pf-site-note {
   display: flex;
@@ -562,6 +590,7 @@ svg.lucide {
 
 /* ---------- Middle: the live page ---------- */
 .pf-viewport {
+  position: relative;
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -578,6 +607,27 @@ svg.lucide {
   box-shadow:
     0 0 0 var(--border-width) var(--border),
     0 8px 24px -8px color-mix(in srgb, var(--fg) 25%, transparent);
+}
+
+/* Over the page until it runs: loading, or failed with Try again. */
+.pf-frame-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--fg-muted);
+  background: var(--surface-2);
+}
+.pf-frame-state p {
+  margin: 0;
+}
+.pf-frame-state [role='alert'] {
+  color: var(--fg);
 }
 
 /* ---------- Right: the editor ---------- */
@@ -780,8 +830,18 @@ svg.lucide {
   .pf-brand {
     order: -3;
   }
+  /* A long save state (German, Spanish) wraps inside row 1 instead of pushing the language to a row of its own. */
   .pf-save {
     order: -2;
+    display: block;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    text-align: end;
+    white-space: normal;
+  }
+  .pf-save::before {
+    display: inline-block;
+    margin-inline-end: var(--space-2);
   }
   /* The language as its short code, on row 1 beside the save state: row 2 has no room for it. The select lies
      over the code, see-through, so a tap opens the full list. */
@@ -817,6 +877,13 @@ svg.lucide {
   @media (pointer: coarse) {
     .pf-bar {
       --control: 2.5rem;
+    }
+  }
+  /* 360 to 384px phones: 2.375rem (38px) and a narrower edge keep the eight on one row. */
+  @media (pointer: coarse) and (max-width: 24rem) {
+    .pf-bar {
+      --control: 2.375rem;
+      padding-inline: var(--space-2);
     }
   }
   .pf-bar .pf-button {

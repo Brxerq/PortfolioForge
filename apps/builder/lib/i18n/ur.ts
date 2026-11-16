@@ -815,5 +815,13 @@ export const ur: Messages = {
   cvFile: {
     label: 'سی وی فائل (PDF)',
     bad: '5 MB سے چھوٹی PDF استعمال کریں'
+  },
+  states: {
+    problems: 'مسائل',
+    more: '{n} مزید',
+    previewLoading: 'پیش منظر لوڈ ہو رہا ہے…',
+    previewFailed: 'پیش منظر لوڈ نہیں ہوا۔',
+    noSections: 'ابھی کوئی سیکشن نہیں۔',
+    emptyList: 'ابھی کچھ نہیں۔'
   }
 };

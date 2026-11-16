@@ -835,6 +835,15 @@ export const en = {
   cvFile: {
     label: 'CV file (PDF)',
     bad: 'Use a PDF under 5 MB'
+  },
+  /** Save problems, the preview's loading and failed states, and empty lists (problems.tsx, builder.tsx, schema-form.tsx). */
+  states: {
+    problems: 'Problems',
+    more: '{n} more',
+    previewLoading: 'Loading the preview…',
+    previewFailed: 'The preview did not load.',
+    noSections: 'No sections yet.',
+    emptyList: 'None yet.'
   }
 };
 

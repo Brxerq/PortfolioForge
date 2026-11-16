@@ -805,5 +805,13 @@ export const ar: Messages = {
   cvFile: {
     label: 'ملف السيرة الذاتية (PDF)',
     bad: 'استخدم ملف PDF أقل من 5 ميغابايت'
+  },
+  states: {
+    problems: 'المشكلات',
+    more: '{n} أخرى',
+    previewLoading: 'جارٍ تحميل المعاينة…',
+    previewFailed: 'لم يتم تحميل المعاينة.',
+    noSections: 'لا توجد أقسام بعد.',
+    emptyList: 'لا شيء بعد.'
   }
 };

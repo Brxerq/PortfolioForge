@@ -823,5 +823,13 @@ export const fr: Messages = {
   cvFile: {
     label: 'Fichier du CV (PDF)',
     bad: 'Utilisez un PDF de moins de 5 Mo'
+  },
+  states: {
+    problems: 'Problèmes',
+    more: '{n} de plus',
+    previewLoading: 'Chargement de l’aperçu…',
+    previewFailed: 'L’aperçu ne s’est pas chargé.',
+    noSections: 'Aucune section pour l’instant.',
+    emptyList: 'Rien pour l’instant.'
   }
 };

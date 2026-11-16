@@ -799,5 +799,13 @@ export const zhHans: Messages = {
   cvFile: {
     label: '简历文件（PDF）',
     bad: '请使用小于 5 MB 的 PDF'
+  },
+  states: {
+    problems: '问题',
+    more: '还有 {n} 个',
+    previewLoading: '正在加载预览…',
+    previewFailed: '预览未能加载。',
+    noSections: '还没有版块。',
+    emptyList: '还没有内容。'
   }
 };

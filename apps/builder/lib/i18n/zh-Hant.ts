@@ -792,5 +792,13 @@ export const zhHant: Messages = {
   cvFile: {
     label: '履歷檔案（PDF）',
     bad: '請使用小於 5 MB 的 PDF'
+  },
+  states: {
+    problems: '問題',
+    more: '還有 {n} 個',
+    previewLoading: '正在載入預覽…',
+    previewFailed: '預覽未能載入。',
+    noSections: '還沒有區塊。',
+    emptyList: '還沒有內容。'
   }
 };

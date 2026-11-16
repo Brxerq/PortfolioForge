@@ -820,5 +820,13 @@ export const es: Messages = {
   cvFile: {
     label: 'Archivo del CV (PDF)',
     bad: 'Usa un PDF de menos de 5 MB'
+  },
+  states: {
+    problems: 'Problemas',
+    more: '{n} más',
+    previewLoading: 'Cargando la vista previa…',
+    previewFailed: 'La vista previa no se cargó.',
+    noSections: 'Aún no hay secciones.',
+    emptyList: 'Nada todavía.'
   }
 };

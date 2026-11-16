@@ -820,5 +820,13 @@ export const de: Messages = {
   cvFile: {
     label: 'Lebenslauf (PDF)',
     bad: 'Nimm ein PDF unter 5 MB'
+  },
+  states: {
+    problems: 'Probleme',
+    more: '{n} weitere',
+    previewLoading: 'Vorschau wird geladen…',
+    previewFailed: 'Die Vorschau wurde nicht geladen.',
+    noSections: 'Noch keine Abschnitte.',
+    emptyList: 'Noch nichts.'
   }
 };

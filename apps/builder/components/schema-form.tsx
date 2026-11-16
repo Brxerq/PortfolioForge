@@ -300,7 +300,8 @@ function ListField({
   errors: Record<string, string>;
   onChange: (v: unknown[]) => void;
 }) {
-  const t = useT().form;
+  const m = useT();
+  const t = m.form;
   const lower = useLower();
   const item = s.items!;
   const max = s.maxItems ?? Infinity;
@@ -336,6 +337,7 @@ function ListField({
           {Number.isFinite(max) ? fill(t.of, { max }) : ''})
         </span>
       </p>
+      {!value.length && <p className="pf-empty">{m.states.emptyList}</p>}
       {value.map((v, i) => {
         const at = `${path}[${i}]`;
         const broken = Object.keys(errors).some((k) => k === at || k.startsWith(`${at}.`) || k.startsWith(`${at}[`));
