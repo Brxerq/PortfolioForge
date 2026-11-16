@@ -813,5 +813,15 @@ export const ar: Messages = {
     previewFailed: 'لم يتم تحميل المعاينة.',
     noSections: 'لا توجد أقسام بعد.',
     emptyList: 'لا شيء بعد.'
+  },
+  chrome: {
+    title: 'التنقل والتذييل والرصيف',
+    navs: { top: 'شريط في الأعلى', pill: 'كبسولة في الأعلى', rail: 'شريط جانبي', floating: 'شريط عائم' },
+    footers: { line: 'سطر واحد', columns: 'أعمدة', signature: 'توقيع', none: 'بلا' },
+    docks: { none: 'بلا', pill: 'كبسولة', command: 'شريط بحث', themed: 'الخاص بالسمة' },
+    wide: 'يظهر الشريط الجانبي والشريط العائم والرصيف على الشاشات العريضة فقط.',
+    sectionsEmpty: 'لم يُختر شيء: تختار السمة الروابط.',
+    sectionsLimit: 'حتى 8، بهذا الترتيب.',
+    pick: 'قسم لإضافته'
   }
 };

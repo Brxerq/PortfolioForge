@@ -831,5 +831,15 @@ export const fr: Messages = {
     previewFailed: 'L’aperçu ne s’est pas chargé.',
     noSections: 'Aucune section pour l’instant.',
     emptyList: 'Rien pour l’instant.'
+  },
+  chrome: {
+    title: 'Navigation, pied de page et dock',
+    navs: { top: 'Barre en haut', pill: 'Capsule en haut', rail: 'Rail sur le côté', floating: 'Barre flottante' },
+    footers: { line: 'Une ligne', columns: 'Colonnes', signature: 'Signature', none: 'Aucun' },
+    docks: { none: 'Aucun', pill: 'Capsule', command: 'Barre de recherche', themed: 'Celui du thème' },
+    wide: 'Le rail, la barre flottante et le dock ne s’affichent que sur les grands écrans.',
+    sectionsEmpty: 'Rien de choisi : le thème choisit les liens.',
+    sectionsLimit: 'Jusqu’à 8, dans cet ordre.',
+    pick: 'Section à ajouter'
   }
 };

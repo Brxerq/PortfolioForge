@@ -20,6 +20,7 @@ import { labelFor } from '../lib/labels';
 import { applyPreset, PRESETS, setThemeOption, switchTheme } from '../lib/presets';
 import type { Store } from '../lib/store';
 import { ThemeCards } from './theme-cards';
+import { ChromeControls } from './chrome-controls';
 
 type Props = { config: PortfolioConfig; store: Store };
 
@@ -348,12 +349,8 @@ export function DesignForm({ config, store }: Props) {
           options={separators(m)}
           onChange={(separator) => setChrome('separator', { separator })}
         />
-        <CheckField
-          label={m.footer}
-          checked={chrome.footer !== 'none'}
-          onChange={(on) => setChrome('footer', { footer: on ? 'line' : 'none' })}
-        />
       </FieldGroup>
+      <ChromeControls config={config} store={store} />
     </div>
   );
 }

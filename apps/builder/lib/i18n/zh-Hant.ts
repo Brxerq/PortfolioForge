@@ -800,5 +800,15 @@ export const zhHant: Messages = {
     previewFailed: '預覽未能載入。',
     noSections: '還沒有區塊。',
     emptyList: '還沒有內容。'
+  },
+  chrome: {
+    title: '導覽、頁尾和停駐列',
+    navs: { top: '頂部橫列', pill: '頂部膠囊', rail: '側邊欄', floating: '浮動列' },
+    footers: { line: '單行', columns: '分欄', signature: '簽名', none: '無' },
+    docks: { none: '無', pill: '膠囊', command: '搜尋列', themed: '主題自帶' },
+    wide: '側邊欄、浮動列和停駐列只在寬螢幕上顯示。',
+    sectionsEmpty: '未選擇：由主題選擇連結。',
+    sectionsLimit: '最多 8 個，依此順序。',
+    pick: '要加入的區塊'
   }
 };

@@ -807,5 +807,15 @@ export const zhHans: Messages = {
     previewFailed: '预览未能加载。',
     noSections: '还没有版块。',
     emptyList: '还没有内容。'
+  },
+  chrome: {
+    title: '导航、页脚和停靠栏',
+    navs: { top: '顶部横栏', pill: '顶部胶囊', rail: '侧边栏', floating: '浮动栏' },
+    footers: { line: '单行', columns: '分栏', signature: '签名', none: '无' },
+    docks: { none: '无', pill: '胶囊', command: '搜索栏', themed: '主题自带' },
+    wide: '侧边栏、浮动栏和停靠栏仅在宽屏上显示。',
+    sectionsEmpty: '未选择：由主题选择链接。',
+    sectionsLimit: '最多 8 个，按此顺序。',
+    pick: '要添加的版块'
   }
 };
