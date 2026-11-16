@@ -805,5 +805,16 @@ export const es: Messages = {
         'Existe apps/site/{name}. La compilación del sitio lo lee por sí sola y podría poner sus valores en el sitio público. Sácalo de apps/site y vuelve a exportar.',
       failed: 'La compilación del sitio falló. Ejecuta pnpm build:site en una terminal para ver por qué.'
     }
+  },
+  crop: {
+    title: 'Recortar la imagen',
+    ratio: 'Forma',
+    free: 'Libre',
+    box: 'Área de recorte',
+    keys: 'Las flechas mueven el área. Mayús con una flecha, o + y -, cambia su tamaño.',
+    size: 'Tamaño guardado: {w} × {h} px',
+    apply: 'Recortar',
+    skip: 'Omitir',
+    cancel: 'Cancelar'
   }
 };

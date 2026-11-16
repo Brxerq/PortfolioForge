@@ -778,5 +778,16 @@ export const zhHant: Messages = {
         'apps/site/{name} 存在。網站建置會自動讀取它，並可能把其中的值放進公開網站。請將它移出 apps/site，然後再匯出一次。',
       failed: '網站建置失敗。請在終端機中執行 pnpm build:site 查看原因。'
     }
+  },
+  crop: {
+    title: '裁切圖片',
+    ratio: '形狀',
+    free: '自由',
+    box: '裁切區域',
+    keys: '方向鍵移動區域。Shift 加方向鍵，或 + 和 -，可改變其大小。',
+    size: '儲存尺寸：{w} × {h} 像素',
+    apply: '裁切',
+    skip: '略過',
+    cancel: '取消'
   }
 };

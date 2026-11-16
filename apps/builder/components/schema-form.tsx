@@ -109,6 +109,7 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
         required={required}
         // "Get logo" is for a company in a list (a job, a school, a certificate, a project), not the site's own logo.
         logo={/\]\.logo$/.test(path)}
+        name={name}
         onChange={onChange}
         {...(name in PICTURE_LIMITS ? { uploadsOnly: true, limits: PICTURE_LIMITS[name] } : {})}
       />

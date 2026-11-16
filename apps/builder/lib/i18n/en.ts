@@ -819,6 +819,18 @@ export const en = {
         'apps/site/{name} exists. The site build reads it by itself and could put its values in the public site. Move it out of apps/site, then export again.',
       failed: 'The site build failed. Run pnpm build:site in a terminal to see why.'
     }
+  },
+  /** The crop step after picking a picture to upload (components/crop-dialog.tsx). */
+  crop: {
+    title: 'Crop the picture',
+    ratio: 'Shape',
+    free: 'Free',
+    box: 'Crop area',
+    keys: 'Arrow keys move the area. Shift with an arrow key, or + and -, changes its size.',
+    size: 'Saved size: {w} × {h} px',
+    apply: 'Crop',
+    skip: 'Skip',
+    cancel: 'Cancel'
   }
 };
 

@@ -81,6 +81,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
       </div>
       <PictureField
         label={t.scene}
+        name="scene"
         value={value.scene}
         required={false}
         onChange={(scene) => {

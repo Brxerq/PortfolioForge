@@ -808,5 +808,16 @@ export const fr: Messages = {
         "apps/site/{name} existe. La construction du site le lit d'elle-même et pourrait mettre ses valeurs dans le site public. Sortez-le de apps/site, puis exportez à nouveau.",
       failed: 'La construction du site a échoué. Lancez pnpm build:site dans un terminal pour voir pourquoi.'
     }
+  },
+  crop: {
+    title: 'Recadrer l’image',
+    ratio: 'Format',
+    free: 'Libre',
+    box: 'Zone de recadrage',
+    keys: 'Les flèches déplacent la zone. Maj avec une flèche, ou + et -, change sa taille.',
+    size: 'Taille enregistrée : {w} × {h} px',
+    apply: 'Recadrer',
+    skip: 'Passer',
+    cancel: 'Annuler'
   }
 };
