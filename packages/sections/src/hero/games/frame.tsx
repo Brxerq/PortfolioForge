@@ -12,6 +12,7 @@ import type { GameId } from '@portfolioforge/schema';
 import type { GameStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import { Board } from './board';
+import { LOAD } from './loaders';
 import { GAMES, gameText, type GameProps } from './registry';
 import { play as sound, setSoundOn, soundOn } from './sound';
 
@@ -132,7 +133,7 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
 
   const play = async () => {
     if (!Game) {
-      const mod = await game.load();
+      const mod = await LOAD[id]();
       if (!alive.current) return;
       setGame(() => mod.default);
     }

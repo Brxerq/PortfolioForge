@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import raw from '../portfolio.config.json';
-import { files, manifest, sitemap } from './site-files';
+import { defaultFavicon, files, manifest, sitemap } from './site-files';
 
 const parsed = parseConfig(raw);
 if (!parsed.ok) throw new Error('The demo config does not load');
@@ -13,6 +13,15 @@ const icon = (path: string): PortfolioConfig => ({
 });
 
 describe('site files', () => {
+  it('draws the default favicon from the initials, in the palette, as an inline SVG', () => {
+    const url = defaultFavicon(demo);
+    expect(url).toMatch(/^data:image\/svg\+xml,/);
+    const svg = decodeURIComponent(url);
+    expect(svg).toContain('>H</text>');
+    expect(svg).not.toContain('var(');
+    expect(defaultFavicon({ ...demo, look: { ...demo.look, mode: 'dark' } })).not.toBe(url);
+  });
+
   it('writes the sitemap only with a site address', () => {
     expect(files({ ...demo, site: { ...demo.site, url: undefined } })).toEqual(['site.webmanifest']);
     expect(files({ ...demo, site: { ...demo.site, url: 'https://example.com/' } })).toContain('sitemap.xml');

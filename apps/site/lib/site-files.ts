@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { resolvePalette } from '@portfolioforge/engine';
+import { faviconSvg, resolvePalette } from '@portfolioforge/engine';
 import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 
 /** The site address with no slash at the end, or '' without one. */
@@ -10,6 +10,18 @@ export const siteUrl = (config: PortfolioConfig) => siteAddress(config.site.url)
 export const faviconFile = (config: PortfolioConfig) => {
   const id = config.site.favicon?.asset;
   return (id && config.assets[id]) || null;
+};
+
+/**
+ * The favicon without site.favicon: the builder's first favicon design (the initials on a circle) in the accent of
+ * the palette, light unless the look is dark (as the manifest). Inline, so it needs no file, and a browser that has
+ * an icon link asks for no /favicon.ico.
+ * shortcut: SVG only, as no PNG or ICO can be made without an image library; a direct /favicon.ico request still 404s.
+ */
+export const defaultFavicon = (config: PortfolioConfig) => {
+  const t = resolvePalette(config)[config.look.mode === 'dark' ? 'dark' : 'light'];
+  const svg = faviconSvg('circle', config.profile.name, { accent: t.accent, accentFg: t['accent-fg'] });
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 };
 
 /** Whether an upload's file is in public/ (the build runs in apps/site). */

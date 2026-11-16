@@ -14,7 +14,7 @@ import '@portfolioforge/themes/paper-fonts';
 import '@portfolioforge/themes/studio-fonts';
 import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 import { basePath } from './base-path';
-import { files } from './site-files';
+import { defaultFavicon, files } from './site-files';
 import { registry } from '@portfolioforge/sections';
 
 // Uploads are files in /uploads. An icon or share image that is a built-in picture has no file, so it is skipped.
@@ -52,9 +52,11 @@ export function metadataFor(main: PortfolioConfig, language = main.site.language
       alternates: { canonical: pathOf(main, site.language), ...(languages && { languages }) }
     }),
     // Next adds the base path to its own files only. The share image gets it from the site address instead.
-    ...(icon && {
-      icons: { icon: `${basePath}${icon.url}`, ...(apple && { apple: `${basePath}/apple-touch-icon.png` }) }
-    }),
+    icons: icon
+      ? { icon: `${basePath}${icon.url}`, ...(apple && { apple: `${basePath}/apple-touch-icon.png` }) }
+      : site.favicon
+        ? undefined
+        : { icon: { url: defaultFavicon(config), type: 'image/svg+xml' } },
     manifest: `${basePath}/site.webmanifest`,
     openGraph: { type: 'website', title: site.title, description: site.description, ...(share && { images: [share] }) },
     twitter: {
