@@ -40,6 +40,10 @@ test('writes only the files this config needs, and a 404 page in the site langua
   // The demo has no site address and no PNG favicon: their routes answer 410 at build time, so no file is written.
   expect((await request.get('/site.webmanifest')).status()).toBe(200);
   expect((await request.get('/robots.txt')).status()).toBe(200);
+  // Always there: without a PNG favicon, a dot in the accent colour inside an ICO.
+  const ico = await request.get('/favicon.ico');
+  expect(ico.status()).toBe(200);
+  expect([...(await ico.body()).subarray(0, 4)]).toEqual([0, 0, 1, 0]);
   expect((await request.get('/sitemap.xml')).status()).toBe(404);
   expect((await request.get('/apple-touch-icon.png')).status()).toBe(404);
   const res = await page.goto('/no-such-page/');
