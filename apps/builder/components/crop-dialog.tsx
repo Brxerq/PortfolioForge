@@ -1,5 +1,13 @@
 'use client';
-import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent
+} from 'react';
 import { fill, useT } from '../lib/i18n';
 import { fit, keyCrop, outSize, RATIOS, resizeTo, startCrop, type Crop, type RatioId } from '../lib/image-crop';
 import './crop-dialog.css';
@@ -37,7 +45,6 @@ export function CropDialog({
   useEffect(() => {
     const u = URL.createObjectURL(file);
     setUrl(u);
-    dialog.current?.showModal();
     return () => URL.revokeObjectURL(u);
   }, [file]);
 
@@ -54,6 +61,10 @@ export function CropDialog({
     setSize({ W, H });
     setCrop(startCrop(W, H, r));
   };
+  // It opens once the picture is read and drawn with its box, so the saved size is there from the start.
+  useLayoutEffect(() => {
+    if (crop && !dialog.current?.open) dialog.current?.showModal();
+  }, [crop]);
 
   const pick = (id: RatioId) => {
     setRatio(id);

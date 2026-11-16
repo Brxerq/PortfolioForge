@@ -1,7 +1,7 @@
 import type { Issue, PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { fill, messagesNow } from './i18n';
-import { pathLabel } from './labels';
+import { hintFor, pathLabel } from './labels';
 import { stepFor } from './score/go';
 
 /** A section's name as the rail shows it. */
@@ -36,6 +36,17 @@ export function problemsOf(config: PortfolioConfig, issues: Issue[], m = message
     const where = step
       ? [step, item && fill(m.bar.item, { n: Number(item[1]) + 1 }), field].filter(Boolean).join(' · ')
       : path;
-    return [{ path, where, message: i.message, opens: stepFor(config, path) !== null }];
+    return [{ path, where, message: plain(path, i.message), opens: stepFor(config, path) !== null }];
   });
+}
+
+/** A "must match pattern /…/" check in the words of the field's form hint ("Like 2026-01-31"), when it has one. */
+function plain(path: string, message: string) {
+  const pattern = /must match pattern \/(.+)\/$/.exec(message)?.[1];
+  const key =
+    path
+      .replace(/\[\d+\]$/, '')
+      .split('.')
+      .pop() ?? '';
+  return (pattern && hintFor(key, { pattern })) || message;
 }

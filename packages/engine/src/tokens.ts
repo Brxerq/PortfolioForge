@@ -1,4 +1,5 @@
 import {
+  defaultChrome,
   STYLE_OPTIONS,
   STYLE_PARTS,
   themeOptionValues,
@@ -58,7 +59,7 @@ export function visitorThemes(config: PortfolioConfig): Theme[] {
 
 /**
  * The page as a visitor sees it after a switch to `theme`: the theme's defaults, first palette and first font
- * pair, its texture and frame or none, as when the builder picks a theme. Own colours (look.palette kind "custom") stay on the page's own theme.
+ * pair, its texture, frame and rulers or none, its nav place or the default, as when the builder picks a theme. Own colours (look.palette kind "custom") stay on the page's own theme.
  */
 export function visitorConfig(config: PortfolioConfig, theme: Theme): PortfolioConfig {
   return {
@@ -70,14 +71,15 @@ export function visitorConfig(config: PortfolioConfig, theme: Theme): PortfolioC
       palette: theme.palettes[0].id,
       fonts: theme.fonts[0].id
     },
-    // Texture and frame are the theme's own, or none, as when the builder picks a theme.
+    // Texture, frame, rulers and nav place are the theme's own, or none (the default nav), as the builder does.
     decor: {
       ...config.decor,
       texture: { ...config.decor.texture, variant: 'none' },
       frame: { ...config.decor.frame, variant: 'none' },
+      rulers: { ...config.decor.rulers, variant: 'none' },
       ...theme.defaults.decor
     },
-    chrome: { ...config.chrome, ...theme.defaults.chrome }
+    chrome: { ...config.chrome, nav: defaultChrome.nav, ...theme.defaults.chrome }
   };
 }
 

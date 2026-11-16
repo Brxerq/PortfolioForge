@@ -3,7 +3,7 @@ import { createElement, Fragment, type ReactElement, type ReactNode } from 'reac
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import { defaultChrome, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { partColorCss, SHELL_EN, themes, type Palette } from '@portfolioforge/themes';
 import { buildTokenCss, htmlAttributes, layoutsFor, Page, renderIssues, resolveLayout, visitorConfig } from './index';
@@ -333,6 +333,16 @@ describe('what a shell and a layout can read', () => {
     });
     expect(visitorConfig(c, themes.terminal!).decor.texture.variant).toBe('scanlines');
     expect(visitorConfig(visitorConfig(c, themes.paper!), themes.classic!).decor.frame.variant).toBe('rails');
+  });
+
+  it('gives a visitor theme its own rulers and nav place, or none and the default', () => {
+    const c = structuredClone(demoConfig);
+    c.decor.rulers.variant = 'both';
+    c.chrome.nav = 'floating';
+    const paper = visitorConfig(c, themes.paper!);
+    expect(paper.decor.rulers.variant).toBe('none');
+    expect(paper.chrome.nav).toBe(defaultChrome.nav);
+    expect(visitorConfig(c, themes.forge!).chrome.nav).toBe(themes.forge!.defaults.chrome!.nav);
   });
 
   it("lets a layout read the other sections' content", () => {

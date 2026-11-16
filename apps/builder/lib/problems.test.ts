@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { problemsOf } from './problems';
 import { check } from './check';
+import { en } from './i18n/en';
 
 describe('problemsOf', () => {
   it('names each problem by its step, item and field label, and says which ones a step opens', () => {
@@ -31,6 +32,23 @@ describe('problemsOf', () => {
     const path = `sections[${at}].content.items[1].links[0].href`;
     const [p] = problemsOf(demoConfig, [{ path, message: 'Invalid' }]);
     expect(p!.where).toMatch(/^[^·]+ · item 2 · Link$/);
+  });
+
+  it('says a pattern check in plain words: the field hint, or the check as it is when there is none', () => {
+    const site = { ...demoConfig.site, cv: { path: '' }, language: 'x y' };
+    const said = problemsOf(demoConfig, check({ ...demoConfig, site }).issues);
+    expect(said.find((p) => p.path === 'site.cv.path')?.message).toBe(en.hints.pdf);
+    expect(said.find((p) => p.path === 'site.language')?.message).toBe(en.hints.language);
+    const prompt = check({
+      ...demoConfig,
+      look: { ...demoConfig.look, themeOptions: { terminal: { prompt: 'No Way' } } }
+    }).issues;
+    expect(problemsOf(demoConfig, prompt)[0]).toMatchObject({
+      path: expect.stringMatching(/prompt$/),
+      message: en.hints.prompt
+    });
+    const odd = [{ path: 'profile.name', message: 'Invalid string: must match pattern /^x$/' }];
+    expect(problemsOf(demoConfig, odd)[0]!.message).toBe(odd[0]!.message);
   });
 
   it('an empty page has no problems', () => {

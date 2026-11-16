@@ -59,12 +59,20 @@ export function ChromeControls({ config, store }: Props) {
   const [toAdd, setToAdd] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   // Up, Down and Remove change the rows under the focused button: the focus goes where the next press is useful.
-  const refocus = useRef<{ id: string; action: 'up' | 'down' } | 'add' | null>(null);
+  const refocus = useRef<{ id: string; action: 'up' | 'down' } | { removed: number } | null>(null);
   useEffect(() => {
     const r = refocus.current;
     refocus.current = null;
     if (!r || !listRef.current) return;
-    if (r === 'add') return document.getElementById(pickId)?.focus();
+    if ('removed' in r) {
+      // The add picker; without one (nothing left to add), the row before, or the group's first control.
+      const rows = listRef.current.querySelectorAll('[data-nav-section]');
+      return (
+        document.getElementById(pickId) ??
+        rows[Math.max(0, r.removed - 1)]?.querySelector<HTMLElement>('[data-action="remove"]') ??
+        listRef.current.closest('fieldset')?.querySelector<HTMLElement>('select, button')
+      )?.focus();
+    }
     const row = listRef.current.querySelector(`[data-nav-section="${CSS.escape(r.id)}"]`);
     // The same action on the moved row, or its other move button once the row is at the end.
     (
@@ -149,8 +157,9 @@ export function ChromeControls({ config, store }: Props) {
                 <button
                   type="button"
                   className="pf-button"
+                  data-action="remove"
                   onClick={() => {
-                    refocus.current = 'add';
+                    refocus.current = { removed: i };
                     setPicked(picked.filter((x) => x !== id));
                   }}
                   aria-label={fill(t.form.remove, { name })}

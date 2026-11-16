@@ -393,6 +393,7 @@ export const ar: Messages = {
     date: 'مثل 2026-01-31',
     year: 'مثل 03.2024 أو 2024',
     slug: 'أحرف إنجليزية صغيرة وأرقام وشرطات',
+    pdf: 'اختر ملف PDF',
     https: 'ابدأ بـ https://. يعمل مع Formspree وWeb3Forms وGetform. ضع المفتاح في العنوان، مثل ?access_key=…'
   },
   bar: {
@@ -419,6 +420,7 @@ export const ar: Messages = {
     editWithAi: 'تحرير بالذكاء الاصطناعي',
     savedToSite: 'حُفظ في apps/site. شغّل pnpm build:site للنشر.',
     loadedFromSite: 'حُمّل من apps/site. التراجع يعيد تعديلاتك.',
+    missingFiles: 'هذه الملفات غير موجودة في apps/site/public: {list}. ارفعها من جديد.',
     selected: 'المحدد: {name}',
     previewSize: 'حجم المعاينة',
     desktop: 'سطح المكتب',
@@ -816,7 +818,7 @@ export const ar: Messages = {
     dim: 'التعتيم',
     blueprint: 'مخطط هندسي',
     crosshair: 'علامات تقاطع',
-    frameLines: 'خطوط الإطار',
+    frameLines: 'حدود الصفحة',
     outline: 'إطار خارجي',
     brackets: 'أقواس الزوايا',
     colour: 'اللون',
