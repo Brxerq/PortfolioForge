@@ -12,3 +12,4 @@ BUILD_PROMPT.md
 portfolio.config.json
 # Written by `pnpm gen:schema`; a test compares its exact bytes.
 portfolio.config.schema.json
+.claude/worktrees

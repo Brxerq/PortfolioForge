@@ -74,6 +74,7 @@ Read `CONTRIBUTING.md` and `docs/tokens.md` first. A fresh checkout needs `pnpm 
 Before you say a change is done, run all of these. All must pass:
 
 ```bash
+pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test

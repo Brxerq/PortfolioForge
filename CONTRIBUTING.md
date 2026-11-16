@@ -20,6 +20,7 @@ All scripts are Node scripts, so they run the same on Windows, macOS and Linux.
 Every change must pass all of these:
 
 ```bash
+pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test
