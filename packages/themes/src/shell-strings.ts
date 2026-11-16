@@ -273,7 +273,7 @@ export const GAME_EN = {
     anvil: {
       label: 'Name forge',
       tab: 'Forge',
-      help: 'Sparks run along the bar. Strike with Space or a tap as a spark crosses the mark, to forge the lit letter of the name. A spark that gets past costs one of 3 lives.',
+      help: 'Sparks run along the bar. Strike with Space or a tap as a spark crosses the mark, to forge the lit letter of the name. A spark that gets past costs one of 3 lives. A strike with no spark near the mark cools the hammer for a moment.',
       keys: ['Strike'],
       touch: 'Tap as a spark crosses the mark',
       venue: 'The anvil / Solo',
@@ -281,6 +281,7 @@ export const GAME_EN = {
       strike: 'Strike',
       forged: '{letter} forged.',
       missed: 'Missed. {n} lives left.',
+      cold: 'Hammer cold',
       done: 'Name forged, score {n}',
       lost: '{n} of {total} letters forged'
     }

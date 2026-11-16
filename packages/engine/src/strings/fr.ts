@@ -273,7 +273,7 @@ export const fr: Strings = {
       anvil: {
         label: 'Forge du nom',
         tab: 'Forge',
-        help: 'Des étincelles parcourent la barre. Frappez avec Espace ou un appui quand une étincelle croise la marque, pour forger la lettre allumée du nom. Une étincelle qui passe coûte une de vos 3 vies.',
+        help: 'Des étincelles parcourent la barre. Frappez avec Espace ou un appui quand une étincelle croise la marque, pour forger la lettre allumée du nom. Une étincelle qui passe coûte une de vos 3 vies. Une frappe sans étincelle près de la marque refroidit le marteau un instant.',
         keys: ['Frapper'],
         touch: 'Touchez quand une étincelle croise la marque',
         venue: 'L’enclume / Solo',
@@ -281,6 +281,7 @@ export const fr: Strings = {
         strike: 'Frapper',
         forged: '{letter} forgée.',
         missed: 'Raté. Encore {n} vies.',
+        cold: 'Marteau froid',
         done: 'Nom forgé, score {n}',
         lost: '{n} lettres forgées sur {total}'
       }
