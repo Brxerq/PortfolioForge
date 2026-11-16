@@ -20,6 +20,8 @@ PortfolioForge runs on your own machine and makes a static site. Problems we car
 - Generated sites that load third-party resources or leak data.
 - The contact form posts only when the person sets `form.action`: one request to that address, on Send, with the visitor's name, email and message in the body (never in the address). A site with no `form.action` makes no request and opens the visitor's mail app.
 - Image uploads that keep private metadata (for example GPS location).
+- The CV PDF is published byte for byte, so its document metadata (author, software, dates) ships with it: remove what you do not want to share before you upload it.
+- The start files (`start-windows.bat`, `start-mac.command`, `start-linux.sh`) may install pnpm for the whole computer, with corepack or `npm install -g`.
 - A key or setting that leaves `.portfolioforge.local.json`: in a route reply, a log, an error, the browser's storage, `apps/site` or git.
 - The `claude` or `codex` program reading a file, running a command or using the web during a builder request.
 - Export writing, replacing or deleting a file outside its folder, inside `.git`, or a file the person changed.

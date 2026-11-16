@@ -814,7 +814,8 @@ export const ur: Messages = {
   },
   cvFile: {
     label: 'سی وی فائل (PDF)',
-    bad: '5 MB سے چھوٹی PDF استعمال کریں'
+    bad: '5 MB سے چھوٹی PDF استعمال کریں',
+    hint: 'پہلے PDF سے نجی تفصیلات ہٹا دیں: یہ جیسی ہے ویسی ہی شائع ہوتی ہے۔'
   },
   states: {
     problems: 'مسائل',

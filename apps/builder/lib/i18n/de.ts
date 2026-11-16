@@ -819,7 +819,8 @@ export const de: Messages = {
   },
   cvFile: {
     label: 'Lebenslauf (PDF)',
-    bad: 'Nimm ein PDF unter 5 MB'
+    bad: 'Nimm ein PDF unter 5 MB',
+    hint: 'Entferne zuerst private Angaben aus dem PDF: Es wird so veröffentlicht, wie es ist.'
   },
   states: {
     problems: 'Probleme',

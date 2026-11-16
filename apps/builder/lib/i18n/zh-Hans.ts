@@ -798,7 +798,8 @@ export const zhHans: Messages = {
   },
   cvFile: {
     label: '简历文件（PDF）',
-    bad: '请使用小于 5 MB 的 PDF'
+    bad: '请使用小于 5 MB 的 PDF',
+    hint: '请先删除 PDF 中的私人信息：它会原样发布。'
   },
   states: {
     problems: '问题',

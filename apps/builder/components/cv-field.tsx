@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { useT } from '../lib/i18n';
 import { PDF_MAX_BYTES } from '../lib/pdf-bytes';
 import { uploadImage } from '../lib/site-api';
+import { Hint } from './said';
 
 /** The CV file of `site.cv`: pick a PDF, the server stores it in uploads and the field takes its path. */
 export function CvField({
@@ -37,11 +38,15 @@ export function CvField({
         type="file"
         accept="application/pdf,.pdf"
         aria-invalid={shown ? true : undefined}
+        aria-describedby={`${id}-hint`}
         onChange={(e) => {
           void pick(e.target.files?.[0]);
           e.target.value = '';
         }}
       />
+      <p id={`${id}-hint`} className="pf-field-hint">
+        <Hint text={t.hint} />
+      </p>
       {value ? <p dir="ltr">{value}</p> : null}
       {shown ? <p role="alert">{shown}</p> : null}
     </div>
