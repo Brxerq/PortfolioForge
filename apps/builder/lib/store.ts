@@ -185,8 +185,9 @@ function createStore() {
       const keep = (list: PortfolioConfig[]) => list.map(strip).filter((c) => check(c).config !== null);
       const { past, future } = snap.history;
       const history = { ...snap.history, config: next, past: keep(past), future: keep(future) };
-      const { issues } = check(next);
-      snap = { ...snap, history, issues, valid: issues.length ? snap.valid : next };
+      // The parsed config, as everywhere else, so it compares with what the site holds.
+      const { config: parsed, issues } = check(next);
+      snap = { ...snap, history, issues, valid: parsed ?? snap.valid };
       if (issues.length) emit();
       else persist();
     },
