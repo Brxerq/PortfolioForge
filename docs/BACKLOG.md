@@ -91,6 +91,11 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       resets `decor.texture` to the new theme's own, so a page does not carry Terminal scanlines or Paper grain into
       another theme. No migrate step: existing files that already carry such a texture now draw it. Backup:
       `backup/launch-saved-look-1107`.
+- [x] `decor.frame` `rails` draws nothing in Forge, Paper and Studio, as before this run (it cut through Paper's
+      name); `outline` and `brackets` draw there. Backup: `backup/launch-rails-1159`.
+- [x] A theme switch in the builder, and a visitor theme, reset `decor.frame` and `decor.texture` to the new theme's
+      own. A `look.mode` still at the old theme's own default becomes `system` when the new theme sets none (a dark
+      mode picked by hand on Terminal is lost on a switch to Classic: the two cannot be told apart).
 - [x] Backup of `run/launch` before the Wave 3 merges: `backup/launch-pre-wave3-1050` (`0f7436e`).
 
 ### Needs the author

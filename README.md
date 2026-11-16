@@ -4,6 +4,12 @@ A portfolio site from one config file. Clone it, fill in `apps/site/portfolio.co
 
 No coding? See [Start without coding](docs/start-without-coding.md).
 
+|                                                                          |                                                                               |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| ![Classic theme, dark mode](docs/screenshots/classic.png)                | ![Terminal theme, Phosphor palette, dark mode](docs/screenshots/terminal.png) |
+| ![Midnight theme, Ember palette, dark mode](docs/screenshots/forge.png)  | ![Paper theme, Ivory palette, light mode](docs/screenshots/paper.png)         |
+| ![Studio theme, Poster palette, light mode](docs/screenshots/studio.png) |                                                                               |
+
 You need Node 22.12 or newer and pnpm 12.
 
 ```bash
