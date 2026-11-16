@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_IDS } from '@portfolioforge/schema';
 import { contrast, GAME_EN as t, themes } from '@portfolioforge/themes';
 import { HeroGame, HeroGames } from './frame';
+import { LOAD } from './loaders';
 import { GAMES, gameText, heroGames } from './registry';
 import { play, TUNES } from './sound';
 
@@ -14,15 +15,21 @@ describe('hero games', () => {
     expect(Object.keys(GAMES).sort()).toEqual([...GAME_IDS].sort());
   });
 
+  it('keeps every game module out of registry.ts, which the server hero reads', () => {
+    // An import() there makes each 'use client' game a client reference: Next then ships all games with the page.
+    const src = readFileSync(fileURLToPath(new URL('./registry.ts', import.meta.url)), 'utf8');
+    expect(src).not.toMatch(/import\(/);
+  });
+
   it.each([...GAME_IDS])('%s: its module loads a component', async (id) => {
-    const mod = await GAMES[id].load();
+    const mod = await LOAD[id]();
     expect(typeof mod.default).toBe('function');
   });
 
   it.each(GAME_IDS.filter((id) => GAMES[id].realtime))(
     '%s: the play area takes keys as an application, described by how to play',
     async (id) => {
-      const { default: Game } = await GAMES[id].load();
+      const { default: Game } = await LOAD[id]();
       const props = {
         running: false,
         onScore: () => {},

@@ -69,14 +69,13 @@ export type GameEntry = {
    * the game. It gets the person's name (profile.name). Without one the field shows a plain grid of dots.
    */
   poster?: ComponentType<{ name: string }>;
-  load: () => Promise<{ default: ComponentType<GameProps> }>;
 };
 
 /** "1:00" for 60 seconds. */
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
- * The hero games (hero content `game`). Each module is loaded only when the visitor presses Play. Their text
+ * The hero games (hero content `game`). Each module is loaded only when the visitor presses Play (`LOAD` in loaders.ts). Their text
  * (name, tab, how to play, the bar) is in the site strings, `game.games.<id>`, in each language.
  * Every id in GAME_IDS (packages/schema) has one entry; `games.test.ts` checks it.
  */
@@ -85,8 +84,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     theme: 'classic',
     keys: [['Tab'], ['Enter', 'Space']],
     realtime: false,
-    score: 'Moves',
-    load: () => import('./pairs')
+    score: 'Moves'
   },
   football: {
     theme: 'classic',
@@ -95,8 +93,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     score: 'Score',
     board: () => ({ score: '0', middle: clock(FOOTBALL.duration), otherScore: '0', other: OPPONENT_NAME }),
     marks: { time: clock(FOOTBALL.duration) },
-    tall: true,
-    load: () => import('./football/game')
+    tall: true
   },
   volleyball: {
     theme: 'classic',
@@ -110,8 +107,7 @@ export const GAMES: Record<GameId, GameEntry> = {
       other: OPPONENT_NAME
     }),
     marks: { n: VOLLEYBALL.target },
-    tall: true,
-    load: () => import('./volleyball/game')
+    tall: true
   },
   cricket: {
     theme: 'classic',
@@ -124,8 +120,7 @@ export const GAMES: Record<GameId, GameEntry> = {
       other: OPPONENT_NAME
     }),
     marks: { opponent: OPPONENT_NAME, overs: CRICKET.overs, wickets: CRICKET.wickets },
-    tall: true,
-    load: () => import('./cricket/game')
+    tall: true
   },
   runner: {
     phone: '4 / 3',
@@ -134,8 +129,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     realtime: true,
     score: 'Score',
     marks: { lives: RUN.lives },
-    poster: RunnerPoster,
-    load: () => import('./runner/game')
+    poster: RunnerPoster
   },
   fold: {
     phone: '4 / 3',
@@ -145,8 +139,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     realtime: true,
     score: 'Score',
     marks: { lives: PLANE.lives },
-    poster: FoldPoster,
-    load: () => import('./fold/game')
+    poster: FoldPoster
   },
   blocks: {
     phone: '4 / 3',
@@ -156,8 +149,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     realtime: false,
     score: 'Moves',
     marks: { tiles: PUZZLE.tiles },
-    poster: BlocksPoster,
-    load: () => import('./blocks/game')
+    poster: BlocksPoster
   },
   anvil: {
     phone: '4 / 3',
@@ -165,8 +157,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     keys: [['Space']],
     realtime: true,
     score: 'Score',
-    marks: { lives: ANVIL.lives },
-    load: () => import('./anvil/game')
+    marks: { lives: ANVIL.lives }
   },
   snake: {
     phone: '4 / 3',
@@ -174,8 +165,7 @@ export const GAMES: Record<GameId, GameEntry> = {
     keys: [['↑', '←', '↓', '→']],
     realtime: true,
     score: 'Score',
-    poster: SnakePoster,
-    load: () => import('./snake/game')
+    poster: SnakePoster
   }
 };
 
