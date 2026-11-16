@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig as base } from '@portfolioforge/demo-data';
-import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
+import { defaultChrome, parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { applyPreset, PRESETS, setThemeOption, switchTheme } from './presets';
 
@@ -97,6 +97,24 @@ describe('theme picker', () => {
     expect(switchTheme({ ...dark, look: { ...dark.look, mode: 'light' } }, classic).look.mode).toBe('light');
     expect(switchTheme(dark, themes.paper!).look.mode).toBe('light');
     expect(switchTheme(dark, themes.paper!).chrome.footer).toBe('columns');
+  });
+
+  it("takes the new theme's rulers and nav place, or none and the default, so they do not follow the page", () => {
+    const own = switchTheme(
+      {
+        ...base,
+        decor: { ...base.decor, rulers: { ...base.decor.rulers, variant: 'both' } },
+        chrome: { ...base.chrome, nav: 'floating' }
+      },
+      themes.paper!
+    );
+    expect(own.decor.rulers.variant).toBe('none');
+    expect(own.chrome.nav).toBe(defaultChrome.nav);
+    const forge = switchTheme({ ...base, chrome: { ...base.chrome, nav: 'pill' } }, themes.forge!);
+    expect(forge.chrome.nav).toBe(themes.forge!.defaults.chrome!.nav);
+    expect(switchTheme({ ...forge, chrome: { ...forge.chrome, nav: 'rail' } }, classic).chrome.nav).toBe(
+      defaultChrome.nav
+    );
   });
 
   it('keeps own colours on a theme that can draw them', () => {

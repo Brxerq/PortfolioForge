@@ -1,4 +1,4 @@
-import { THEME_OPTION_DEFAULTS, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
+import { defaultChrome, THEME_OPTION_DEFAULTS, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
 import { themes, type Theme } from '@portfolioforge/themes';
 import { messagesNow } from './i18n';
 
@@ -150,8 +150,8 @@ export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
  * Picks another theme. Its defaults apply; a palette or font it does not have falls back to its first.
  * Sections, profile, pictures and part choices are kept. The new theme leaves the list visitors can switch to.
  * The new theme's part defaults (look.style) fill only the parts the person has not picked; a part still at the
- * old theme's default is not their pick, so it does not follow them to the next theme. decor.texture and
- * decor.frame take the new theme's own, or none. look.mode takes the new theme's own; one still at the old theme's
+ * old theme's default is not their pick, so it does not follow them to the next theme. decor.texture,
+ * decor.frame and decor.rulers take the new theme's own, or none; chrome.nav the new theme's own, or the default. look.mode takes the new theme's own; one still at the old theme's
  * own goes back to system when the new theme has none.
  */
 export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
@@ -176,15 +176,16 @@ export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
       fonts: theme.fonts.some((f) => f.id === fonts) ? fonts : theme.fonts[0].id,
       ...(others?.length && { visitorThemes: others })
     },
-    // A texture and a frame are a theme's own (Terminal's scan lines, Paper's grain, Classic's rails): they do not
-    // follow the page to a theme without one.
+    // A texture, a frame, rulers and a nav place are a theme's own (Terminal's scan lines, Paper's grain, Classic's
+    // rails, Forge's nav): they do not follow the page to a theme without one.
     decor: {
       ...c.decor,
       texture: { ...c.decor.texture, variant: 'none' },
       frame: { ...c.decor.frame, variant: 'none' },
+      rulers: { ...c.decor.rulers, variant: 'none' },
       ...theme.defaults.decor
     },
-    chrome: { ...c.chrome, ...theme.defaults.chrome }
+    chrome: { ...c.chrome, nav: defaultChrome.nav, ...theme.defaults.chrome }
   };
 }
 
