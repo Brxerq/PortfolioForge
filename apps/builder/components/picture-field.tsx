@@ -4,9 +4,11 @@ import { BUILTIN_GROUPS, BUILTINS, builtinSvg } from '@portfolioforge/engine';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { fill, messagesNow, useT } from '../lib/i18n';
-import { forUpload, type Limits } from '../lib/image';
+import { canCrop, forUpload, LIMITS, type Limits } from '../lib/image';
+import { defaultRatio, type Crop } from '../lib/image-crop';
 import { uploadImage } from '../lib/site-api';
 import { useBuilder } from '../lib/store';
+import { CropDialog } from './crop-dialog';
 import { Hint } from './said';
 import './picture-field.css';
 
@@ -52,6 +54,7 @@ export function PictureField({
   uploadsOnly = false,
   limits,
   logo = false,
+  name,
   onChange
 }: {
   label: string;
@@ -63,6 +66,8 @@ export function PictureField({
   limits?: Limits;
   /** Offer "Get logo": a company's own icon from its website (logo fields of section items). */
   logo?: boolean;
+  /** The config key, which picks the crop's first shape (square for an avatar, wide for a cover). */
+  name?: string;
   onChange: (v: unknown) => void;
 }) {
   const [snap, store] = useBuilder();
@@ -71,6 +76,8 @@ export function PictureField({
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [fresh, setFresh] = useState('');
+  // A picked picture waits here for the crop step.
+  const [picked, setPicked] = useState<File | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const fileId = useId();
   const [domain, setDomain] = useState('');
@@ -98,12 +105,12 @@ export function PictureField({
   }, [found]);
 
   /** `words`: alt text already written for it (a logo is accepted only with them). */
-  const upload = async (file: File | undefined, words?: { alt: string; decorative: boolean }) => {
+  const upload = async (file: File | undefined, words?: { alt: string; decorative: boolean }, crop?: Crop) => {
     if (!file) return false;
     setBusy(true);
     setProblem('');
     try {
-      const sent = await uploadImage(await forUpload(file, limits));
+      const sent = await uploadImage(await forUpload(file, limits, crop));
       if (!sent.ok) throw new Error(sent.message);
       const { path, width, height, bytes } = sent.upload;
       const id = path.replace(/^uploads\//, '').replace(/\.\w+$/, '');
@@ -191,11 +198,25 @@ export function PictureField({
           accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
           disabled={busy}
           onChange={(e) => {
-            void upload(e.target.files?.[0]);
+            const file = e.target.files?.[0];
             e.target.value = '';
+            // A GIF goes as it is, so an animation keeps its frames: no crop.
+            if (file) void canCrop(file).then((yes) => (yes ? setPicked(file) : void upload(file)));
           }}
         />
       </div>
+      {picked && (
+        <CropDialog
+          file={picked}
+          ratio={defaultRatio(name)}
+          maxSide={(limits ?? LIMITS).maxSide}
+          onDone={(crop) => {
+            setPicked(null);
+            void upload(picked, undefined, crop ?? undefined);
+          }}
+          onCancel={() => setPicked(null)}
+        />
+      )}
       {logo && (
         <div className="pf-logo" role="group" aria-label={fill(t.fromSite, { label })}>
           {/* Enter in the domain runs Get logo; a <form> cannot be used here, the editor may sit in one. */}

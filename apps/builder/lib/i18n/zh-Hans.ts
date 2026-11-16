@@ -785,5 +785,16 @@ export const zhHans: Messages = {
         'apps/site/{name} 存在。网站构建会自动读取它，并可能把其中的值放进公开网站。请将其移出 apps/site，然后重新导出。',
       failed: '网站构建失败。请在终端中运行 pnpm build:site 查看原因。'
     }
+  },
+  crop: {
+    title: '裁剪图片',
+    ratio: '形状',
+    free: '自由',
+    box: '裁剪区域',
+    keys: '方向键移动区域。Shift 加方向键，或 + 和 -，可改变其大小。',
+    size: '保存尺寸：{w} × {h} 像素',
+    apply: '裁剪',
+    skip: '跳过',
+    cancel: '取消'
   }
 };

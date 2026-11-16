@@ -806,5 +806,16 @@ export const de: Messages = {
       failed:
         'Der Website-Build ist fehlgeschlagen. Führe pnpm build:site in einem Terminal aus, um den Grund zu sehen.'
     }
+  },
+  crop: {
+    title: 'Bild zuschneiden',
+    ratio: 'Form',
+    free: 'Frei',
+    box: 'Zuschnittbereich',
+    keys: 'Pfeiltasten verschieben den Bereich. Umschalt mit einer Pfeiltaste oder + und - ändert seine Größe.',
+    size: 'Gespeicherte Größe: {w} × {h} px',
+    apply: 'Zuschneiden',
+    skip: 'Überspringen',
+    cancel: 'Abbrechen'
   }
 };

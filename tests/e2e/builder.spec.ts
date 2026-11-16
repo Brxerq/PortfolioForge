@@ -597,6 +597,8 @@ test('save to site writes a checked config and load reads it back', async ({ pag
     mimeType: 'image/png',
     buffer: Buffer.from(PNG, 'base64')
   });
+  // Skip the crop step: the whole picture goes.
+  await page.getByRole('dialog', { name: 'Crop the picture' }).getByRole('button', { name: 'Skip' }).click();
   const alt = page.getByLabel('Alt text');
   await expect(alt).toBeFocused();
   await expect(page.getByRole('status')).toHaveText('Not saved: fix the problems');
