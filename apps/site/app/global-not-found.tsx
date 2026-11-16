@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { dirFor, stringsFor } from '@portfolioforge/engine';
+import { dirFor, stringsFor, visitorThemes } from '@portfolioforge/engine';
+import { getTheme } from '@portfolioforge/themes';
 import { basePath } from '../lib/base-path';
 import { config } from '../lib/config';
 import { NotFoundBody } from '../lib/not-found-body';
@@ -13,11 +14,15 @@ export const metadata: Metadata = { title, icons, manifest };
 export default function NotFound() {
   const texts = [config.site.language, ...(config.translations ?? []).map((t) => t.language)].map((tag) => {
     const s = stringsFor(tag);
-    return { tag, dir: dirFor(tag), title: s.section.notFound, home: s.shell.home };
+    return { tag, dir: dirFor(tag), title: s.section.notFound, home: s.shell.home, shell: s.shell };
   });
+  // The page's own theme first, as on the page; one theme alone draws no switch.
+  const extras = visitorThemes(config);
+  const themes =
+    extras.length > 0 ? [getTheme(config.look.theme), ...extras].map(({ id, label }) => ({ id, label })) : [];
   return (
     <RootLayout config={config}>
-      <NotFoundBody texts={texts} basePath={basePath} />
+      <NotFoundBody texts={texts} basePath={basePath} themes={themes} />
     </RootLayout>
   );
 }

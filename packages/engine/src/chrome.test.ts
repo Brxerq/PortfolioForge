@@ -36,6 +36,7 @@ describe('chrome.navSections', () => {
   });
 });
 
+const HELD_DOCK = ['paper', 'studio'];
 const AXES = {
   nav: ['top', 'pill', 'rail', 'floating'],
   footer: ['line', 'columns', 'signature', 'none'],
@@ -51,9 +52,21 @@ describe('chrome.nav, footer and dock', () => {
       // Paper draws its colophon for footer 'line' as for 'columns' on purpose: saved Paper pages hold 'line' from the
       // old builder footer switch, and drew the colophon then.
       const same = id === 'paper' && axis === 'footer' ? 1 : 0;
-      expect(new Set(drawn).size, axis).toBe(values.length - same);
+      // Paper and Studio hold dock 'themed' (see below): it draws as 'none'.
+      const held = HELD_DOCK.includes(id) && axis === 'dock' ? 1 : 0;
+      expect(new Set(drawn).size, axis).toBe(values.length - same - held);
       if (same) expect(drawn[0]).toBe(drawn[1]);
+      if (held) expect(drawn[3]).toBe(drawn[0]);
     }
+  });
+
+  // Held on purpose: Paper and Studio drew no dock before every theme drew the chrome, and saved pages hold dock
+  // 'themed' (the demo value, and what an old theme switch left), so it keeps that look: no dock. Pill and command draw.
+  it.each(HELD_DOCK)('%s: dock themed draws no dock, as before; pill and command do', (id) => {
+    const html = draw(look(id, { dock: 'themed' }));
+    expect(html).not.toContain('pf-dock');
+    expect(html).not.toContain('data-dock=');
+    for (const dock of ['pill', 'command'] as const) expect(draw(look(id, { dock }))).toContain(`data-dock="${dock}"`);
   });
 
   it.each(ALL.map((t) => t.id))('%s: its own values draw its own chrome only, as before', (id) => {
@@ -67,10 +80,10 @@ describe('chrome.nav, footer and dock', () => {
   });
 
   it('a rail or floating nav, a footer and a dock of the shared kind each have a unique name', () => {
-    const html = draw(look('paper', { nav: 'rail', footer: 'signature', dock: 'themed' }));
+    const html = draw(look('paper', { nav: 'rail', footer: 'signature', dock: 'pill' }));
     const labels = [...html.matchAll(/<nav\b[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
     // The masthead's contents and the rail share "Sections": one shows on a wide screen, the other on a small one.
     expect(labels.filter((l) => l !== 'Sections')).toEqual([...new Set(labels.filter((l) => l !== 'Sections'))]);
-    expect(html).toContain('data-dock="themed"');
+    expect(html).toContain('data-dock="pill"');
   });
 });

@@ -142,7 +142,7 @@ export function PaperShell({
         <div
           data-classic
           data-paper
-          {...chromeAttrs(chrome, 'none')}
+          {...chromeAttrs(chrome, 'themed')}
           className="pp-desk group/layout relative isolate min-h-screen text-foreground"
         >
           <a
@@ -235,7 +235,10 @@ export function PaperShell({
           ) : chrome.footer !== 'none' ? (
             <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
           ) : null}
-          {chrome.dock !== 'none' ? <ChromeDock variant={chrome.dock} links={linked} strings={strings} /> : null}
+          {/* No dock of its own: a saved `themed` keeps its old look, none (as before every theme drew the chrome). */}
+          {chrome.dock === 'pill' || chrome.dock === 'command' ? (
+            <ChromeDock variant={chrome.dock} links={linked} strings={strings} />
+          ) : null}
           {grain ? <div className="pp-grain" aria-hidden style={{ '--pp-grain': grain } as CSSProperties} /> : null}
           <CanvasFx />
           <PointerFx />

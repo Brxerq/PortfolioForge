@@ -316,16 +316,20 @@
   display: none;
 }
 
+/* Rules and buttons keep one row while they fit; a long language (German) wraps them inside the field. */
 .pf-game-side {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .pf-game-rules {
   color: var(--fg);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* Sound and Pause: small, so the bar stays one row. */

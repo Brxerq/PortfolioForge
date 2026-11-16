@@ -119,3 +119,19 @@ test('the 404 page speaks the language of the path it was asked for, and its hom
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', `${LANGS_BASE}/`);
 });
+
+test('the 404 page keeps the theme a visitor switched to, and offers the same switch back', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${LANGS_BASE}/`);
+  await page.getByRole('button', { name: 'Terminal: switch to this theme' }).first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'terminal');
+  await page.goto(`${origin}${LANGS_BASE}/nothing-here`);
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'terminal');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Classic: switch to this theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'classic');
+  await expect(page.getByRole('button', { name: 'Terminal: switch to this theme' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
