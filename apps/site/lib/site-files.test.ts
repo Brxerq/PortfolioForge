@@ -76,7 +76,7 @@ describe('site files', () => {
     expect(person.url).toBe('https://example.com/');
     expect(person.sameAs.every((u: string) => u.startsWith('https://'))).toBe(true);
     expect(personJsonLd(withUrl)).not.toContain('@example');
-    expect(JSON.parse(personJsonLd(demo)).url).toBeUndefined();
+    expect(JSON.parse(personJsonLd({ ...demo, site: { ...demo.site, url: undefined } })).url).toBeUndefined();
   });
 
   it('keeps text from closing the script', () => {
