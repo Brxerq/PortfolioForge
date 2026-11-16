@@ -186,13 +186,14 @@ export default function Volleyball({ running, onScore, onOver, label, helpId, na
         other={OPPONENT_NAME}
         timeLeft={t.timeLeft}
       />
+      {/* The arrows end in U+FE0E: drawn as text, not as a colour emoji (Windows does that to ◀ and ▶). */}
       <div className="pf-game-pad">
         <span>
           <button type="button" className="pf-button" aria-label={t.runLeft} disabled={!running} {...hold('left')}>
-            ◀
+            {'◀︎'}
           </button>
           <button type="button" className="pf-button" aria-label={t.runRight} disabled={!running} {...hold('right')}>
-            ▶
+            {'▶︎'}
           </button>
         </span>
         <span>

@@ -190,6 +190,7 @@ export default function Cricket({ running, onScore, onOver, label, helpId, name,
         other={board.need}
         timeLeft={t.timeLeft}
       />
+      {/* The arrows end in U+FE0E: drawn as text, not as a colour emoji (Windows does that to ◀ and ▶). */}
       <div className="pf-game-pad">
         <span>
           <button
@@ -199,7 +200,7 @@ export default function Cricket({ running, onScore, onOver, label, helpId, name,
             disabled={!running}
             onClick={() => turn(-1)}
           >
-            ◀
+            {'◀︎'}
           </button>
           <button
             type="button"
@@ -208,7 +209,7 @@ export default function Cricket({ running, onScore, onOver, label, helpId, name,
             disabled={!running}
             onClick={() => turn(1)}
           >
-            ▶
+            {'▶︎'}
           </button>
         </span>
         <span>
