@@ -70,6 +70,14 @@ export function GraphTip({ show }: { show: RefObject<GraphTipShow> }) {
   const shown = tip ?? last;
 
   const hide = useRef(0);
+  const over = useRef(false);
+  const drop = useRef(() => {
+    window.clearTimeout(hide.current);
+    over.current = false;
+    if (open.current) closed.current = performance.now();
+    open.current = null;
+    setTip(null);
+  }).current;
   const set = useRef<GraphTipShow>((next, leave) => {
     window.clearTimeout(hide.current);
     if (!next && leave) {
@@ -86,11 +94,7 @@ export function GraphTip({ show }: { show: RefObject<GraphTipShow> }) {
     }
     // A close waits for the end of the task: the pointer may be on its way into the tooltip, or back to the cell.
     if (!next) {
-      hide.current = window.setTimeout(() => {
-        if (open.current) closed.current = performance.now();
-        open.current = null;
-        setTip(null);
-      }, 0);
+      hide.current = window.setTimeout(() => !over.current && drop(), 0);
       return;
     }
     if (open.current?.anchor === next.anchor) return;
@@ -118,6 +122,27 @@ export function GraphTip({ show }: { show: RefObject<GraphTipShow> }) {
     update();
     return () => cancelAnimationFrame(frame);
   }, [shown]);
+
+  // While it shows: Escape, or a press on the cell, closes it. A tooltip shown again just as its
+  // fade ended keeps its node, so the hide below is undone.
+  useLayoutEffect(() => {
+    if (!tip) return;
+    positioner.current?.style.removeProperty('display');
+    // At once, with no fade, as base-ui's went.
+    const dismiss = () => {
+      drop();
+      setLast(null);
+      setPos(null);
+    };
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && dismiss();
+    const press = (e: Event) => tip.anchor.contains(e.target as Node) && dismiss();
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', press, true);
+    return () => {
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('pointerdown', press, true);
+    };
+  }, [tip, drop]);
 
   // Closing: the fade plays, then the tooltip goes. Hidden at once in the same task, so no frame shows it whole
   // again between the end of the fade and its removal.
@@ -177,8 +202,12 @@ export function GraphTip({ show }: { show: RefObject<GraphTipShow> }) {
             'font-sans'
           )}
           // The pointer may rest on the tooltip itself, as on base-ui's.
-          onPointerEnter={() => window.clearTimeout(hide.current)}
-          onPointerLeave={() => set(null)}
+          // A flag, not a cancel: React fires this enter before the graph's own leave event.
+          onPointerEnter={() => (over.current = true)}
+          onPointerLeave={() => {
+            over.current = false;
+            set(null);
+          }}
         >
           <p>{shown.text}</p>
           <div
