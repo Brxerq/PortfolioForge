@@ -134,7 +134,11 @@ export function ProposalView({
           ))}
         </ul>
       ) : (
-        <p className="pf-field-hint">{t.nothing}</p>
+        <p className="pf-field-hint">
+          {t.nothing}
+          {/* A wish like "make it red" sent to a section: colours are the Design step's. */}
+          {proposal.scope && proposal.scope.id !== 'look' && ` ${t.nothingDesign}`}
+        </p>
       )}
       {merged.ok && ticked < list.length && (
         <p className="pf-field-hint">

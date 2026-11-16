@@ -605,6 +605,7 @@ export const en = {
     addAfter: 'Add {to} after {from}',
     nothing:
       "The AI changed nothing. It can change this part's text, choices and layout, but it cannot make a new kind of layout or chart.",
+    nothingDesign: 'To change colours, fonts or the theme, use Edit with AI in the Design step.',
     acceptWrites: 'Accept writes {ticked} of {count} changes: the ticked ones.',
     acceptWritesOne: 'Accept writes {ticked} of {count} change: the ticked one.',
     accept: 'Accept',

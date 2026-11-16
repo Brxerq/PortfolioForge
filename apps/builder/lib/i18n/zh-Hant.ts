@@ -583,6 +583,7 @@ export const zhHant: Messages = {
     replaceWith: '將 {from} 替換為 {to}',
     addAfter: '在 {from} 之後新增 {to}',
     nothing: 'AI 沒有做任何變更。它可以變更這部分的文字、選項和版面，但不能建立新的版面或圖表。',
+    nothingDesign: '要變更顏色、字型或主題，請在「設計」步驟中使用「用 AI 編輯」。',
     acceptWrites: '「接受」會寫入 {count} 項變更中已勾選的 {ticked} 項。',
     acceptWritesOne: '「接受」會寫入 {count} 項變更中已勾選的 {ticked} 項。',
     accept: '接受',

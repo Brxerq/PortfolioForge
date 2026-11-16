@@ -594,6 +594,7 @@ export const de: Messages = {
     addAfter: '{to} nach {from} hinzufügen',
     nothing:
       'Die KI hat nichts geändert. Sie kann Text, Auswahl und Layout dieses Teils ändern, aber kein neues Layout und kein neues Diagramm erstellen.',
+    nothingDesign: 'Farben, Schriften oder das Theme änderst du mit „Mit KI bearbeiten“ im Schritt Design.',
     acceptWrites: 'Annehmen schreibt {ticked} von {count} Änderungen: die angehakten.',
     acceptWritesOne: 'Annehmen schreibt {ticked} von {count} Änderung: die angehakte.',
     accept: 'Annehmen',
