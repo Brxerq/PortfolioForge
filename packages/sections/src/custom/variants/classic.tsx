@@ -24,7 +24,8 @@ export default function Classic({ content, ctx }: VariantProps<CustomContent>) {
         ) : null}
         {paragraphs.map((p, i) => (
           <p key={i} className="text-balance">
-            {rich(p)}
+            {/* bdi: a Latin sentence on a right-to-left page keeps its full stop at its end. */}
+            <bdi>{rich(p)}</bdi>
           </p>
         ))}
         {content.buttons.length ? (

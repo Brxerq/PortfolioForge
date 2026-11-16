@@ -72,7 +72,9 @@ export default function Classic({ content, ctx }: VariantProps<ServicesContent>)
                     </p>
                   ) : null}
                 </div>
-                <p className="text-sm text-pretty text-muted-foreground">{service.description}</p>
+                <p className="text-sm text-pretty text-muted-foreground">
+                  <bdi>{service.description}</bdi>
+                </p>
               </div>
             </li>
           );
