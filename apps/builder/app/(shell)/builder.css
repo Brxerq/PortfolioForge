@@ -234,6 +234,7 @@ svg.lucide {
 }
 .pf-save::before {
   content: '';
+  flex: none;
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: 50%;
@@ -829,8 +830,18 @@ svg.lucide {
   .pf-brand {
     order: -3;
   }
+  /* A long save state (German, Spanish) wraps inside row 1 instead of pushing the language to a row of its own. */
   .pf-save {
     order: -2;
+    display: block;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    text-align: end;
+    white-space: normal;
+  }
+  .pf-save::before {
+    display: inline-block;
+    margin-inline-end: var(--space-2);
   }
   /* The language as its short code, on row 1 beside the save state: row 2 has no room for it. The select lies
      over the code, see-through, so a tap opens the full list. */
@@ -866,6 +877,13 @@ svg.lucide {
   @media (pointer: coarse) {
     .pf-bar {
       --control: 2.5rem;
+    }
+  }
+  /* 360 to 384px phones: 2.375rem (38px) and a narrower edge keep the eight on one row. */
+  @media (pointer: coarse) and (max-width: 24rem) {
+    .pf-bar {
+      --control: 2.375rem;
+      padding-inline: var(--space-2);
     }
   }
   .pf-bar .pf-button {
