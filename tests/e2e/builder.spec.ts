@@ -779,6 +779,13 @@ for (const g of GAME_PLAY) {
       await game.getByRole('button', { name: /^Tile 1, / }).click();
       await game.getByRole('button', { name: /^Tile 2, / }).click();
       await expect(game.getByText('Moves 1')).toBeVisible();
+      // In pairs, a third tile turns at once, also while a wrong pair is still shown.
+      if (g.id === 'pairs') {
+        await game.getByRole('button', { name: /^Tile 3, / }).click();
+        await expect(game.getByRole('button', { name: /^Tile 3, / })).not.toHaveAccessibleName(/hidden/, {
+          timeout: 500
+        });
+      }
       // Tiles a finger can hit on a phone.
       const tile = (await game.locator('.pf-game-tile').first().boundingBox())!;
       if (isMobile) expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);

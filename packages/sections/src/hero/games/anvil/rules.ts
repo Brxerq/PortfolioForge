@@ -14,6 +14,8 @@ export const ANVIL = {
   faster: 1.03,
   /** Seconds between sparks. */
   gap: 1.1,
+  /** Seconds the hammer is cold after a strike with no spark near the mark; a strike in that time starts it again. */
+  cool: 0.8,
   /** At most this many letters of a long name. */
   letters: 12
 } as const;
@@ -27,6 +29,8 @@ export type Forge = {
   wait: number;
   speed: number;
   lives: number;
+  /** Seconds the hammer stays cold after a strike that missed: a strike now does nothing. */
+  cool: number;
   score: number;
   /** Set for one step by a spark that got past (for the live text). */
   missed: boolean;
@@ -48,19 +52,30 @@ export const start = (name: string): Forge => ({
   wait: 0,
   speed: ANVIL.speed,
   lives: ANVIL.lives,
+  cool: 0,
   score: 0,
   missed: false,
   over: false
 });
 
-/** A strike. Returns the points it made: 0 when no spark was near the mark. */
+/**
+ * A strike. Returns the points it made: 0 when no spark was near the mark. Such a strike cools the hammer, so
+ * striking over and over misses the sparks instead of forging the name.
+ */
 export function strike(f: Forge): number {
   if (f.over) return 0;
+  if (f.cool > 0) {
+    f.cool = ANVIL.cool;
+    return 0;
+  }
   let best = -1;
   for (let i = 0; i < f.sparks.length; i++)
     if (best < 0 || Math.abs(f.sparks[i]! - ANVIL.mark) < Math.abs(f.sparks[best]! - ANVIL.mark)) best = i;
   const d = best < 0 ? 1 : Math.abs(f.sparks[best]! - ANVIL.mark);
-  if (d > ANVIL.good) return 0;
+  if (d > ANVIL.good) {
+    f.cool = ANVIL.cool;
+    return 0;
+  }
   f.sparks.splice(best, 1);
   const points = d <= ANVIL.perfect ? 2 : 1;
   f.score += points;
@@ -74,6 +89,7 @@ export function strike(f: Forge): number {
 export function step(f: Forge, dt: number): boolean {
   if (f.over) return false;
   f.missed = false;
+  f.cool = Math.max(0, f.cool - dt);
   f.wait -= dt;
   if (f.wait <= 0) {
     f.sparks.push(0);

@@ -171,7 +171,11 @@ test('poster puzzle is untimed, works with reduced motion, pauses and can be sol
   page,
   isMobile
 }) => {
-  await page.addInitScript(() => localStorage.setItem('pf-game-best-blocks', '1'));
+  // Bests of older puzzles, kept under their own keys, are not this puzzle's best.
+  await page.addInitScript(() => {
+    localStorage.setItem('pf-game-best-blocks', '1');
+    localStorage.setItem('pf-game-best-blocks-puzzle', '3');
+  });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   await preview(page).locator('section[data-kind="hero"]').click();
@@ -181,7 +185,7 @@ test('poster puzzle is untimed, works with reduced motion, pauses and can be sol
   await game.getByRole('button', { name: 'Play', exact: true }).click();
   const tiles = game.locator('.pf-game-tile');
   await expect(tiles).toHaveCount(9);
-  await expect(game.locator('.pf-game-rules')).not.toContainText('Best 1');
+  await expect(game.locator('.pf-game-rules')).not.toContainText('Best');
   if (isMobile) {
     const box = (await tiles.first().boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
@@ -197,6 +201,8 @@ test('poster puzzle is untimed, works with reduced motion, pauses and can be sol
   await game.getByRole('button', { name: 'Pause', exact: true }).click();
   for (const tile of await tiles.all()) await expect(tile).toBeDisabled();
   await game.getByRole('button', { name: 'Resume', exact: true }).click();
+  // The puzzle takes 5 to 7 swaps: one each, putting tile 1, then 2 and so on in place.
+  let swaps = 0;
   for (let i = 0; i < 9; i++) {
     const labels = await tiles.evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')!));
     const values = labels.map((label) => Number(label.match(/ (\d+)$/)![1]));
@@ -206,9 +212,11 @@ test('poster puzzle is untimed, works with reduced motion, pauses and can be sol
     await expect(tiles.nth(i)).toHaveAttribute('aria-pressed', 'true');
     await tiles.nth(values.indexOf(i + 1)).focus();
     await page.keyboard.press('Space');
+    swaps++;
   }
-  await expect(game.getByText('Hassaan rebuilt the poster in 3 swaps')).toBeVisible();
+  expect(swaps).toBeGreaterThanOrEqual(5);
+  await expect(game.getByText(`Hassaan rebuilt the poster in ${swaps} swaps`)).toBeVisible();
   await expect(game.getByRole('button', { name: 'Play again' })).toBeFocused();
-  await expect(game.getByText('Moves 3', { exact: true })).toBeVisible();
-  await expect(game.locator('.pf-game-rules')).toContainText('Best 3');
+  await expect(game.getByText(`Moves ${swaps}`, { exact: true })).toBeVisible();
+  await expect(game.locator('.pf-game-rules')).toContainText(`Best ${swaps}`);
 });

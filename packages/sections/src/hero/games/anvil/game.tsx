@@ -43,7 +43,8 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
   const n = f.letters.length;
   const size = Math.min(30, (w - 40) / n, (bar.y - top) * 0.55);
   const rtl = f.letters.some((l) => RTL.test(l));
-  const row = top + (bar.y - top) * 0.55;
+  // At the end the plate moves up under the scoreboard, clear of the result and Play again in the middle.
+  const row = f.over ? top + size * 0.7 : top + (bar.y - top) * 0.55;
   font(ctx, ink.body, size * 0.85, 700);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
@@ -95,8 +96,8 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
   // The anvil's face, lit by the forge.
   ctx.fillStyle = ink.accent;
   ctx.fillRect(left + 2 * px, bar.y + 5, (ANVIL_ROWS[0]!.length - 2) * px, px);
-  // The mark.
-  ctx.fillStyle = ink.fg;
+  // The mark: dim while the hammer is cold after a strike that missed.
+  ctx.fillStyle = f.cool > 0 ? ink.muted : ink.fg;
   ctx.fillRect(mark - 1, bar.y - 14, 2, 16);
   // The sparks: a glowing dot with a fading trail.
   for (const s of f.sparks) {
