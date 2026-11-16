@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { closeWizard, preview } from './helpers';
+import { closeWizard, preview, showPane } from './helpers';
 
 // The contact form posts to the address in `form.action`, in every theme. The endpoint is answered by
-// page.route(): no real service is called.
+// page.route(): no real service is called. On a phone a click in the preview opens that part in the Edit pane,
+// so the test goes back to the Preview pane after each click.
 
 const ACTION = 'https://forms.example.com/f/demo?access_key=demo-key';
 
@@ -27,7 +28,7 @@ async function withForm(page: Page, theme: keyof typeof PALETTE) {
 }
 
 for (const theme of ['classic', 'terminal', 'forge', 'paper', 'studio'] as const) {
-  test(`contact form posts to its address in ${theme}`, async ({ page }) => {
+  test(`contact form posts to its address in ${theme}`, async ({ page, isMobile }) => {
     await withForm(page, theme);
     const seen: { url: string; body: string; accept?: string }[] = [];
     await page.route('https://forms.example.com/**', (route) => {
@@ -37,12 +38,16 @@ for (const theme of ['classic', 'terminal', 'forge', 'paper', 'studio'] as const
     });
     const frame = preview(page);
     const form = frame.locator('form[data-contact]');
-    if (theme === 'forge') await frame.getByRole('button', { name: /message/i }).click();
+    if (theme === 'forge') {
+      await frame.getByRole('button', { name: /message/i }).click();
+      await showPane(page, isMobile, 'Preview');
+    }
     await form.scrollIntoViewIfNeeded();
     await form.getByLabel('Name', { exact: true }).fill('Ada');
     await form.getByLabel('Email', { exact: true }).fill('ada@example.com');
     await form.getByLabel('Message', { exact: true }).fill('Hello there');
     await form.getByRole('button', { name: 'Send message' }).click();
+    await showPane(page, isMobile, 'Preview');
     await expect(form.getByRole('status')).toHaveText('Sent. Thank you.');
     expect(seen).toHaveLength(1);
     expect(seen[0]!.url).toBe('https://forms.example.com/f/demo');
@@ -59,7 +64,7 @@ for (const theme of ['classic', 'terminal', 'forge', 'paper', 'studio'] as const
   });
 }
 
-test('a failed post says so and offers the mail app', async ({ page }) => {
+test('a failed post says so and offers the mail app', async ({ page, isMobile }) => {
   await withForm(page, 'classic');
   await page.route('https://forms.example.com/**', (route) => route.abort());
   const form = preview(page).locator('form[data-contact]');
@@ -68,11 +73,12 @@ test('a failed post says so and offers the mail app', async ({ page }) => {
   await form.getByLabel('Email', { exact: true }).fill('ada@example.com');
   await form.getByLabel('Message', { exact: true }).fill('Hi');
   await form.getByRole('button', { name: 'Send message' }).click();
+  await showPane(page, isMobile, 'Preview');
   await expect(form.getByRole('status')).toContainText('Could not send the message.');
   await expect(form.getByRole('link', { name: 'Write by email instead' })).toHaveAttribute('href', /^mailto:/);
 });
 
-test('the honeypot pretends success and sends nothing', async ({ page }) => {
+test('the honeypot pretends success and sends nothing', async ({ page, isMobile }) => {
   await withForm(page, 'classic');
   let posts = 0;
   await page.route('https://forms.example.com/**', (route) => {
@@ -84,8 +90,9 @@ test('the honeypot pretends success and sends nothing', async ({ page }) => {
   await form.getByLabel('Name', { exact: true }).fill('Bot');
   await form.getByLabel('Email', { exact: true }).fill('bot@example.com');
   await form.getByLabel('Message', { exact: true }).fill('spam');
-  await form.locator('input[name="website"]').evaluate((el: HTMLInputElement) => (el.value = 'x'));
+  await form.locator('input[name="pf_hp_field"]').evaluate((el: HTMLInputElement) => (el.value = 'x'));
   await form.getByRole('button', { name: 'Send message' }).click();
+  await showPane(page, isMobile, 'Preview');
   await expect(form.getByRole('status')).toHaveText('Sent. Thank you.');
   expect(posts).toBe(0);
 });

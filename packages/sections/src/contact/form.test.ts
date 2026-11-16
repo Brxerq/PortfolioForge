@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SECTION_EN } from '@portfolioforge/themes';
-import { ContactForm, sendForm, splitAction } from './form';
+import { ContactForm, HONEYPOT, sendForm, splitAction } from './form';
 
 const data = (o: Record<string, string>) => {
   const f = new FormData();
@@ -38,7 +38,19 @@ describe('contact form post', () => {
   });
   it('pretends success for a filled honeypot and sends nothing', async () => {
     const fn = mock(async () => ({ ok: true }));
-    expect(await sendForm('https://formspree.io/f/abc', data({ website: 'spam' }))).toBe('sent');
+    expect(await sendForm('https://formspree.io/f/abc', data({ [HONEYPOT]: 'spam' }))).toBe('sent');
+    expect(fn).not.toHaveBeenCalled();
+  });
+  it('a query parameter never replaces a visitor field', async () => {
+    const fn = mock(async () => ({ ok: true }));
+    await sendForm('https://getform.io/f/abc?name=Owner&key=k', data({ name: 'Ann' }));
+    const body = (fn.mock.calls[0] as unknown as [string, RequestInit])[1].body as FormData;
+    expect(body.get('name')).toBe('Ann');
+    expect(body.get('key')).toBe('k');
+  });
+  it('a bad address is a failed send, not an error', async () => {
+    const fn = mock(async () => ({ ok: true }));
+    expect(await sendForm('not a url', data({ name: 'A' }))).toBe('failed');
     expect(fn).not.toHaveBeenCalled();
   });
   it('keeps visitor words out of the address', () => {
@@ -50,10 +62,10 @@ describe('contact form markup', () => {
   const html = (action?: string) =>
     renderToStaticMarkup(createElement(ContactForm, { email: 'me@example.com', t: SECTION_EN, action }));
   it('has a hidden honeypot only with an action', () => {
-    expect(html('https://formspree.io/f/abc')).toMatch(
-      /name="website"[^>]*tabindex="-1"[^>]*autoComplete="off"|tabindex="-1"/i
-    );
-    expect(html()).not.toContain('name="website"');
+    const input = /<input[^>]*name="pf_hp_field"[^>]*>/.exec(html('https://formspree.io/f/abc'))?.[0] ?? '';
+    expect(input).toContain('tabindex="-1"');
+    expect(input).toContain('autoComplete="off"');
+    expect(html()).not.toContain(`name="${HONEYPOT}"`);
   });
   it('labels every input and has a live region', () => {
     const h = html('https://formspree.io/f/abc');

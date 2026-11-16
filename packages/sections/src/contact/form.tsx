@@ -21,13 +21,18 @@ export function splitAction(action: string): { url: string; extra: [string, stri
   return { url: u.toString(), extra };
 }
 
-/** Posts the form to the service. A filled honeypot ("website") is a bot: report "sent" and send nothing. */
+/** The honeypot's name: no autofill knows it, so it stays empty for people and only bots fill it. */
+export const HONEYPOT = 'pf_hp_field';
+/** The visitor's own fields: a query parameter of the same name never replaces them. */
+const VISITOR = new Set(['name', 'email', 'message']);
+
+/** Posts the form to the service. A filled honeypot is a bot: report "sent" and send nothing. */
 export async function sendForm(action: string, body: FormData): Promise<'sent' | 'failed'> {
-  if (body.get('website')) return 'sent';
-  body.delete('website');
-  const { url, extra } = splitAction(action);
-  for (const [k, v] of extra) body.set(k, v);
+  if (body.get(HONEYPOT)) return 'sent';
+  body.delete(HONEYPOT);
   try {
+    const { url, extra } = splitAction(action);
+    for (const [k, v] of extra) if (!VISITOR.has(k)) body.set(k, v);
     const res = await fetch(url, { method: 'POST', body, headers: { Accept: 'application/json' } });
     return res.ok ? 'sent' : 'failed';
   } catch {
@@ -114,8 +119,8 @@ ${d.name ?? ''} (${d.email ?? ''})`
         />
       </label>
       {action ? (
-        <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}>
-          <input name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        <div aria-hidden="true" className="sr-only">
+          <input name={HONEYPOT} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-x-4 sm:col-span-2 sm:flex-row-reverse">
