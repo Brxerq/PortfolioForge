@@ -1142,6 +1142,10 @@ html[data-theme='terminal'] [data-terminal] .term-when {
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
 }
+/* Each part of the date line breaks whole: `On site` split across two lines read as `On … site` right to left. */
+html[data-theme='terminal'] [data-terminal] .term-when bdi {
+  white-space: nowrap;
+}
 html[data-theme='terminal'] [data-terminal] .term-step-text {
   margin-top: 0.125rem;
   color: var(--foreground);
