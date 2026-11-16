@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import raw from '../portfolio.config.json';
-import { defaultFavicon, files, manifest, sitemap } from './site-files';
+import { defaultFavicon, files, manifest, personJsonLd, sitemap } from './site-files';
 
 const parsed = parseConfig(raw);
 if (!parsed.ok) throw new Error('The demo config does not load');
@@ -67,5 +67,21 @@ describe('site files', () => {
     expect(m.theme_color).toMatch(/^#[0-9a-f]{6}$/i);
     const dark = manifest({ ...demo, look: { ...demo.look, mode: 'dark' } });
     expect(dark.theme_color).not.toBe(manifest({ ...demo, look: { ...demo.look, mode: 'light' } }).theme_color);
+  });
+
+  it('writes a Person with the headline, the address and https social links only', () => {
+    const withUrl = { ...demo, site: { ...demo.site, url: 'https://example.com/' } };
+    const person = JSON.parse(personJsonLd(withUrl));
+    expect(person).toMatchObject({ '@type': 'Person', name: demo.profile.name, jobTitle: demo.profile.headline });
+    expect(person.url).toBe('https://example.com/');
+    expect(person.sameAs.every((u: string) => u.startsWith('https://'))).toBe(true);
+    expect(personJsonLd(withUrl)).not.toContain('@example');
+    expect(JSON.parse(personJsonLd({ ...demo, site: { ...demo.site, url: undefined } })).url).toBeUndefined();
+  });
+
+  it('keeps text from closing the script', () => {
+    const evil = { ...demo, profile: { ...demo.profile, name: '</script><b>' } };
+    expect(personJsonLd(evil)).not.toContain('<');
+    expect(JSON.parse(personJsonLd(evil)).name).toBe('</script><b>');
   });
 });

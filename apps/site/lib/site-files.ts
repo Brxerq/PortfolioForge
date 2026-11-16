@@ -85,3 +85,23 @@ export function manifest(config: PortfolioConfig, exists = inPublic) {
         : []
   };
 }
+
+/**
+ * The schema.org Person of the page, as the text of a JSON-LD block. `<` is escaped so no text can close the script.
+ * No email: a crawler would read it as an invitation the person did not make. sameAs holds the https social links only.
+ */
+export const personJsonLd = (config: PortfolioConfig) => {
+  const { name, headline, socials } = config.profile;
+  const url = siteUrl(config);
+  const person = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name,
+    ...(headline && { jobTitle: headline }),
+    ...(url && { url: `${url}/` }),
+    ...(socials.some((s) => s.href.startsWith('https://')) && {
+      sameAs: socials.filter((s) => s.href.startsWith('https://')).map((s) => s.href)
+    })
+  };
+  return JSON.stringify(person).replace(/</g, '\\u003c');
+};
