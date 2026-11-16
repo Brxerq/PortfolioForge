@@ -1,10 +1,21 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { StringsProvider, ThemeSwitch, VisitorThemes } from '@portfolioforge/themes/visitor-shell';
+import type { ShellStrings } from '@portfolioforge/themes';
 
-export type NotFoundText = { tag: string; dir: 'ltr' | 'rtl'; title: string; home: string };
+export type NotFoundText = { tag: string; dir: 'ltr' | 'rtl'; title: string; home: string; shell: ShellStrings };
 
 // A static export has one 404 file, so the language comes from the first path segment once the page is in the browser.
-export function NotFoundBody({ texts, basePath }: { texts: NotFoundText[]; basePath: string }) {
+// The visitor's saved theme is already on <html> (the pre-paint script); `themes` offers the same switch as the page.
+export function NotFoundBody({
+  texts,
+  basePath,
+  themes
+}: {
+  texts: NotFoundText[];
+  basePath: string;
+  themes: { id: string; label: string }[];
+}) {
   const [text, setText] = useState(texts[0]!);
   useEffect(() => {
     const first = location.pathname.slice(basePath.length).split('/')[1];
@@ -16,11 +27,16 @@ export function NotFoundBody({ texts, basePath }: { texts: NotFoundText[]; baseP
   }, [texts, basePath]);
   const home = text === texts[0] ? `${basePath}/` : `${basePath}/${text.tag}/`;
   return (
-    <main id="main" className="pf-column pf-not-found">
-      <h1>{text.title}</h1>
-      <a className="pf-button" data-primary="" href={home}>
-        {text.home}
-      </a>
-    </main>
+    <StringsProvider value={text.shell}>
+      <VisitorThemes.Provider value={themes}>
+        <main id="main" className="pf-column pf-not-found">
+          <h1>{text.title}</h1>
+          <a className="pf-button" data-primary="" href={home}>
+            {text.home}
+          </a>
+          <ThemeSwitch className="pf-button" />
+        </main>
+      </VisitorThemes.Provider>
+    </StringsProvider>
   );
 }

@@ -8,6 +8,7 @@ import type { ShellProps } from './types';
 // The engine reaches the client-side strings provider through this entry point.
 export { StringsProvider } from './classic/strings';
 export { LanguagesProvider, VisitorLanguages } from './classic/language-switch';
+export { ThemeSwitch, VisitorThemes } from './classic/theme-switch';
 
 type ShellChrome = Pick<ShellProps, 'rails' | 'footer' | 'dock' | 'words' | 'decor' | 'chrome'>;
 /** One theme a visitor can see: its id, its decor and chrome (its defaults applied) and its own words. */
