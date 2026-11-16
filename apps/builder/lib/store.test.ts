@@ -178,5 +178,11 @@ describe('unsavedToSite (the warning on leaving)', () => {
     await settle();
     expect(again.unsavedToSite(other.store.get())).toBe(true);
     expect(other.store.get().history.config).toEqual(demoConfig);
+
+    // No saved site: the untouched demo loses nothing.
+    const none = await makeStore(serializeConfig(demoConfig), Response.json({ error: 'none' }, { status: 404 }));
+    const third = await import('./store');
+    await settle();
+    expect(third.unsavedToSite(none.store.get())).toBe(false);
   });
 });

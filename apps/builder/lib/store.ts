@@ -125,8 +125,9 @@ function createStore() {
   // compare, so leaving warns only when the draft differs from it. The draft itself stays as it is.
   if (snap.site === 'ok' && snap.atSite === undefined) {
     void loadFromSite().then((r) => {
-      if (!r.ok || snap.atSite !== undefined) return;
-      snap = { ...snap, atSite: serializeConfig(r.config) };
+      if (snap.atSite !== undefined || (!r.ok && !r.none)) return;
+      // No saved site: as at a first start, the demo is what leaving would not lose.
+      snap = { ...snap, atSite: serializeConfig(r.ok ? r.config : demoConfig) };
       emit();
     });
   }
