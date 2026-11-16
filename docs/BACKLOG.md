@@ -71,6 +71,9 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       value; the new theme's own value wins over both. A visitor's theme switch always shows the theme's own. Why:
       losing a person's own edit is worse than carrying one value over. Backup:
       `backup/launch-theme-switch-reset-0012`.
+- [x] Paper and Studio `chrome.dock: themed` draws no dock, as before this run (it drew a numbered dock). The numbered
+      dock code stays, unused: `packages/themes/src/chrome.tsx`, `classic.css` (about line 1173), `paper.css` (358 to
+      370), `studio.css` (433 to 456). Backup: `backup/launch-paper-dock-0051`.
 
 ### Decisions taken by the lead
 
@@ -106,13 +109,20 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 - [x] The Design group "Frame lines" is now "Page border" in all 8 languages: it clashed with the group "Frame".
 - [x] The site build ships only `look.theme` and the `look.visitorThemes` themes; JS budget lowered to 277 KB.
 - [x] Backup of `run/launch` before the Wave 3 merges: `backup/launch-pre-wave3-1050` (`0f7436e`).
+- [x] The new translations (96 entries in 7 languages) had a model review, not a review by a speaker.
+- [x] The game bar wraps at 360 px (German "Ton" ran past the field edge), and the 404 page offers the visitor themes.
+- [x] Edit with AI: an expired `claude` sign-in comes on stdout as `terminal_reason: "api_error"`; the builder now says
+      "not signed in" in place of "exit 1".
+- [x] Builder: `.pf-pane` is `position: relative`, so the hidden live text in the Site step no longer makes the page
+      scroll past the app. A picture field whose upload file is gone says so in place of a broken image.
 
 ### Needs the author
 
 - Keep or drop `chrome.navSections` before `main`.
 - Check the decisions above, in particular the theme switch that resets an old default `look.mode` to `system`.
-- Whether saved files that carry Paper `dock: themed`, or Terminal scanlines or Paper grain in another theme, need a
-  migrate step (today they draw the new look).
+- Whether saved files that carry Terminal scanlines or Paper grain in another theme need a migrate step (today they
+  draw the new look).
+- A speaker check of the new translations.
 - Check CI on GitHub, the starters on macOS and Linux, and a real form service (Formspree, Web3Forms or Getform).
 
 ## Themes run
