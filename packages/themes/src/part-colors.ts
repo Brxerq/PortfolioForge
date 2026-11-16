@@ -90,3 +90,28 @@ export function partColorCss(colors: Partial<Record<ColorPart, string>>, palette
   }
   return css;
 }
+
+/**
+ * A section's own accent (sections[].style.accent): the accent steps and the link and accent inks inside that one
+ * section, readable (AA) on every palette given, as for a part's own colour. `--section-fill` and
+ * `--section-fill-on` are the pick itself and its readable letters, for a theme that fills a section (Studio).
+ * The selector carries no weight (`:where`), so a theme's own rule on the section still wins where it must.
+ */
+export function sectionAccentCss(id: string, pick: string, palettes: [Palette, ...Palette[]]) {
+  const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((s) => `colors-accent-${s}`);
+  const fill = long(pick);
+  const on = contrast('#000000', fill) >= contrast('#ffffff', fill) ? '#000000' : '#ffffff';
+  const sel = `.pf-section:where(#${id})`;
+  const vars = (mode: 'light' | 'dark') => {
+    const ink = partInk(pick, palettes, mode);
+    const inkOn = contrast('#000000', ink) >= contrast('#ffffff', ink) ? '#000000' : '#ffffff';
+    return (
+      scaleOf(pick, palettes, mode)
+        .map((c, i) => `--${STEPS[i]}:${c};`)
+        .join('') +
+      `--accent:${ink};--accent-fg:${inkOn};--link:${ink};--link-color:${ink};--link-hover-color:${ink};` +
+      `--section-fill:${fill};--section-fill-on:${on}`
+    );
+  };
+  return `${sel}{${vars('light')}}.dark ${sel}{${vars('dark')}}`;
+}

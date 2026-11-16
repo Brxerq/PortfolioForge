@@ -816,6 +816,21 @@ a.nav-link:hover {
 }
 
 /*
+ * decor.frame in Classic: the rails above are the shell's own, so the engine's copy stays off. A frame colour or
+ * intensity of its own tints the hatch (accent at 50 is the hatch above, unchanged).
+ */
+html[data-theme='classic'] .pf-frame-rails {
+  display: none;
+}
+html[data-theme='classic']:not([data-decor-frame-tint='accent-50']) .guide-rails {
+  --hatch: color-mix(in oklab, var(--frame-c) calc(var(--frame-i) * 26%), transparent);
+}
+html[data-theme='classic']:not([data-decor-frame-tint='accent-50']) .guide-rails::before,
+html[data-theme='classic']:not([data-decor-frame-tint='accent-50']) .guide-rails::after {
+  border-color: color-mix(in oklab, var(--frame-c) calc(var(--frame-i) * 100%), var(--line));
+}
+
+/*
  * Classic frame details (components/portfolio/panel.tsx, separator.tsx). The joints of the frame get
  * pixel nodes, and each section header carries its index in mono, like the numbered rows elsewhere.
  */
@@ -1510,16 +1525,21 @@ html:is([data-canvas='particles'], [data-canvas='stars'], [data-canvas='waves'],
   background: color-mix(in srgb, var(--background) 82%, transparent);
 }
 
-/* Cursor effects (decor.pointer): pointer-fx.tsx sets --px and --py on <html>. */
+/* A background picture (decor.background image): the column stays readable over it. */
+[data-classic]:has(.pf-bg-image) .site-frame {
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+}
+
+/* Cursor effects (decor.pointer): pointer-fx.tsx sets --px and --py on <html>; --pointer-i is the intensity (0 to 1). */
 .pf-pointer[data-kind='spotlight'] {
   background: radial-gradient(
     18rem circle at var(--px, -50rem) var(--py, -50rem),
-    color-mix(in srgb, var(--colors-accent-400) 14%, transparent),
+    color-mix(in srgb, var(--colors-accent-400) calc(var(--pointer-i, 0.5) * 28%), transparent),
     transparent 70%
   );
 }
 .pf-pointer[data-kind='crosshair'] {
-  --c: color-mix(in srgb, var(--colors-accent-400) 35%, transparent);
+  --c: color-mix(in srgb, var(--colors-accent-400) calc(var(--pointer-i, 0.5) * 70%), transparent);
   background:
     linear-gradient(var(--c), var(--c)) var(--px, -10rem) 0 / 1px 100% no-repeat,
     linear-gradient(var(--c), var(--c)) 0 var(--py, -10rem) / 100% 1px no-repeat;
@@ -1582,6 +1602,24 @@ html[data-density='airy'] [data-classic] [data-slot='field'] {
   padding-block: 0.875rem;
 }
 html[data-density='airy'] [data-classic] [data-slot='panel-body'] {
+  padding: 1.75rem 1.5rem;
+}
+/* A section's own spacing (sections[].style.density) wins inside that section. */
+html[data-theme='classic'] .pf-section[data-density] {
+  /* The panels touch, so the column lines run on: the spacing is inside each panel. */
+  padding-block: 0;
+}
+/* A centred section (sections[].style.align): its rows and heading centre too, not only the text. */
+html[data-theme='classic'] .pf-section[data-align='center'] :is(.flex, [data-slot='panel-header']) {
+  justify-content: center;
+}
+[data-classic] .pf-section[data-density='compact'] [data-slot='panel-body'] {
+  padding: 0.625rem 0.75rem;
+}
+[data-classic] .pf-section[data-density='comfortable'] [data-slot='panel-body'] {
+  padding: 1rem;
+}
+[data-classic] .pf-section[data-density='airy'] [data-slot='panel-body'] {
   padding: 1.75rem 1.5rem;
 }
 

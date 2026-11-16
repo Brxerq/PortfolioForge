@@ -41,6 +41,19 @@ html[data-theme='studio'][data-density='airy'] {
   --st-block: clamp(6rem, 12vw, 11rem);
   --st-gap: clamp(3rem, 6vw, 5.5rem);
 }
+/* A section's own spacing (sections[].style.density): the same steps inside that section. */
+html[data-theme='studio'] .pf-section[data-density='compact'] {
+  --st-block: clamp(3.5rem, 6vw, 5.5rem);
+  --st-gap: clamp(1.75rem, 3vw, 2.75rem);
+}
+html[data-theme='studio'] .pf-section[data-density='comfortable'] {
+  --st-block: clamp(4.5rem, 9vw, 8.5rem);
+  --st-gap: clamp(2.25rem, 4.5vw, 4rem);
+}
+html[data-theme='studio'] .pf-section[data-density='airy'] {
+  --st-block: clamp(6rem, 12vw, 11rem);
+  --st-gap: clamp(3rem, 6vw, 5.5rem);
+}
 html[data-theme='studio'][data-radius='soft'] {
   --st-r: var(--radius-sm);
 }
@@ -93,6 +106,32 @@ html[data-theme='studio'] [data-studio] .pf-section[data-kind='contact'][id][ari
   --st-fill: var(--st-ink);
   --st-on: var(--st-bg);
   --st-off: var(--st-ink);
+}
+/*
+ * Decor (decor.grid, nodes, background) is overprinted on the fields, as on a riso poster: over the inks,
+ * multiplied on paper (screened in the dark), so the fields do not hide it.
+ */
+html[data-theme='studio'] :is(.pf-grid, .pf-nodes, .pf-bg) {
+  z-index: 1;
+  mix-blend-mode: multiply;
+}
+html[data-theme='studio'].dark :is(.pf-grid, .pf-nodes, .pf-bg) {
+  mix-blend-mode: screen;
+}
+html[data-theme='studio'] .pf-bg {
+  opacity: 0.7;
+}
+/* A section's own accent (sections[].style.accent) is its field's ink, with readable letters on it. */
+html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(n)[data-accent][id][aria-labelledby] {
+  --st-fill: var(--section-fill);
+  --st-on: var(--section-fill-on);
+  --st-off: var(--section-fill);
+}
+/* A section's own frame (sections[].style.frame) in the field's letters, poster-thick. */
+html[data-theme='studio'] [data-studio] .pf-section[data-frame] {
+  --pf-frame-line: var(--st-on);
+  --pf-frame-bar: 3px;
+  --accent: var(--st-on);
 }
 html[data-theme='studio'] .st-gap {
   height: 0;

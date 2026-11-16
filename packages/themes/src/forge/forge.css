@@ -84,6 +84,20 @@ html[data-theme='forge'][data-density='comfortable'] {
 html[data-theme='forge'][data-density='compact'] {
   --forge-pad: 3.75rem;
 }
+/* A section's own frame (sections[].style.frame) sits around the one column, not the screen. */
+html[data-theme='forge'] [data-forge] .pf-section[data-frame]::after {
+  inset-inline: max(var(--space-2), (100% - var(--forge-col)) / 2 - 1.5rem);
+}
+/* A section's own spacing (sections[].style.density): the same steps inside that section. */
+html[data-theme='forge'] .pf-section[data-density='compact'] {
+  --forge-pad: 3.75rem;
+}
+html[data-theme='forge'] .pf-section[data-density='comfortable'] {
+  --forge-pad: 5.5rem;
+}
+html[data-theme='forge'] .pf-section[data-density='airy'] {
+  --forge-pad: 8rem;
+}
 html[data-theme='forge'][data-fonts='inter'] {
   --font-inter: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
 }

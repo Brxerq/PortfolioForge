@@ -55,6 +55,218 @@
   background-image: radial-gradient(circle, var(--grid) 1.5px, transparent 0);
 }
 
+/* Blueprint: faint lines every cell and a stronger line every fourth, as on drafting paper. */
+.pf-grid-blueprint {
+  --grid-major: color-mix(in oklab, var(--decor-color) calc(var(--decor-strength) * 1.6), transparent);
+  --grid-minor: color-mix(in oklab, var(--decor-color) calc(var(--decor-strength) * 0.5), transparent);
+  background-image:
+    linear-gradient(to right, var(--grid-major) var(--border-width), transparent 0),
+    linear-gradient(to bottom, var(--grid-major) var(--border-width), transparent 0),
+    linear-gradient(to right, var(--grid-minor) var(--border-width), transparent 0),
+    linear-gradient(to bottom, var(--grid-minor) var(--border-width), transparent 0);
+  background-size:
+    calc(var(--grid-size) * 4) calc(var(--grid-size) * 4),
+    calc(var(--grid-size) * 4) calc(var(--grid-size) * 4),
+    var(--grid-size) var(--grid-size),
+    var(--grid-size) var(--grid-size);
+}
+
+/* Crosshair: a small plus where the lines would cross, no lines between. */
+.pf-grid-crosshair {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 .75h5M27 .75h5M.75 0v5M.75 27v5' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
+  background: color-mix(in oklab, var(--decor-color) calc(var(--decor-strength) * 1.6), transparent);
+  -webkit-mask: var(--mark) 0 0 / var(--grid-size) var(--grid-size);
+  mask: var(--mark) 0 0 / var(--grid-size) var(--grid-size);
+}
+
+/* Nodes (decor.nodes): marks on a wide lattice behind the page, a pixel, a plus or a dot each. */
+.pf-nodes {
+  inset: 0;
+  z-index: -2;
+  background: color-mix(in oklab, var(--decor-color) var(--decor-strength), transparent);
+  -webkit-mask: var(--node-mark) 0 0 / 8rem 8rem;
+  mask: var(--node-mark) 0 0 / 8rem 8rem;
+}
+
+.pf-nodes-pixels {
+  --node-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' shape-rendering='crispEdges'%3E%3Cpath d='M62 62h4v4h-4zM57 63h2v2h-2zM69 63h2v2h-2z'/%3E%3C/svg%3E");
+}
+
+.pf-nodes-plus {
+  --node-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cpath d='M64 59v10M59 64h10' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+.pf-nodes-dots {
+  --node-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='2'/%3E%3C/svg%3E");
+}
+
+/* Frame outline and brackets: a line or four corners just inside the screen edge, over the page, taking no clicks. */
+.pf-frame-outline,
+.pf-frame-brackets {
+  inset: var(--space-2);
+  /* Over the themes' top bars (z-index 50 to 60), under the skip link. */
+  z-index: 65;
+  --frame: color-mix(in oklab, var(--decor-color) calc(var(--decor-strength) * 1.5), transparent);
+}
+
+.pf-frame-outline {
+  border: var(--border-width) solid var(--frame);
+  border-radius: var(--radius-lg);
+}
+
+.pf-frame-brackets {
+  --arm: var(--space-6);
+  --bar: 2px;
+  background:
+    linear-gradient(var(--frame), var(--frame)) 0 0 / var(--arm) var(--bar),
+    linear-gradient(var(--frame), var(--frame)) 0 0 / var(--bar) var(--arm),
+    linear-gradient(var(--frame), var(--frame)) 100% 0 / var(--arm) var(--bar),
+    linear-gradient(var(--frame), var(--frame)) 100% 0 / var(--bar) var(--arm),
+    linear-gradient(var(--frame), var(--frame)) 0 100% / var(--arm) var(--bar),
+    linear-gradient(var(--frame), var(--frame)) 0 100% / var(--bar) var(--arm),
+    linear-gradient(var(--frame), var(--frame)) 100% 100% / var(--arm) var(--bar),
+    linear-gradient(var(--frame), var(--frame)) 100% 100% / var(--bar) var(--arm);
+  background-repeat: no-repeat;
+}
+
+/*
+ * Rulers (decor.rulers): a thin strip of ticks along the top and/or the start edge, over the page. A short tick
+ * every 10px and a long one every 100px, or every millimetre and centimetre.
+ */
+.pf-rulers {
+  inset: 0;
+  z-index: 66;
+  /* Ticks lean to the text colour, so the faint border colour still reads as a ruler. */
+  --tick: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--decor-color) 55%, var(--fg)) calc(var(--decor-strength) * 1.2),
+    transparent
+  );
+  --minor: 10px;
+  --major: 100px;
+}
+
+.pf-rulers[data-unit='cm'] {
+  --minor: 1mm;
+  --major: 1cm;
+}
+
+.pf-rulers::before,
+.pf-rulers::after {
+  content: '';
+  position: absolute;
+}
+
+.pf-rulers-top::before,
+.pf-rulers-both::before {
+  inset: 0 0 auto;
+  height: var(--space-3);
+  background:
+    linear-gradient(to right, var(--tick) var(--border-width), transparent 0) 0 0 / var(--major) 100% repeat-x,
+    linear-gradient(to right, var(--tick) var(--border-width), transparent 0) 0 0 / var(--minor) 40% repeat-x;
+}
+
+.pf-rulers-left::after,
+.pf-rulers-both::after {
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--space-3);
+  background:
+    linear-gradient(to bottom, var(--tick) var(--border-width), transparent 0) 0 0 / 100% var(--major) repeat-y,
+    linear-gradient(to bottom, var(--tick) var(--border-width), transparent 0) 0 0 / 40% var(--minor) repeat-y;
+}
+
+[dir='rtl'] .pf-rulers-left::after,
+[dir='rtl'] .pf-rulers-both::after {
+  background-position: 100% 0;
+}
+
+/*
+ * Texture (decor.texture) over the page, in the page's own ink, its strength from the intensity: fine noise, a
+ * coarser grain or scan lines.
+ */
+.pf-texture {
+  inset: 0;
+  z-index: 60;
+  background: var(--fg);
+  opacity: calc(var(--decor-strength) * 0.3);
+}
+
+.pf-texture-noise {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask: var(--mark) 0 0 / 128px 128px;
+  mask: var(--mark) 0 0 / 128px 128px;
+}
+
+.pf-texture-grain {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 -1.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  -webkit-mask: var(--mark) 0 0 / 256px 256px;
+  mask: var(--mark) 0 0 / 256px 256px;
+}
+
+.pf-texture-scanlines {
+  background: repeating-linear-gradient(180deg, var(--fg) 0 1px, transparent 1px 3px);
+}
+
+/*
+ * Background (decor.background), behind everything: a wash of the accent from the top, a mesh of soft accent
+ * light, or a picture. Blur softens it; dim lays the page colour over it. Intensity is its strength.
+ */
+.pf-bg {
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+  filter: blur(var(--bg-blur));
+}
+
+.pf-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: var(--bg-dim);
+}
+
+.pf-bg-wash {
+  background: radial-gradient(
+    120% 70% at 50% 0,
+    color-mix(in oklab, var(--accent) calc(var(--decor-strength) * 45%), transparent),
+    transparent 70%
+  );
+}
+
+.pf-bg-mesh {
+  background:
+    radial-gradient(
+      45% 40% at 15% 20%,
+      color-mix(in oklab, var(--accent) calc(var(--decor-strength) * 50%), transparent),
+      transparent
+    ),
+    radial-gradient(
+      40% 45% at 85% 35%,
+      color-mix(in oklab, var(--link) calc(var(--decor-strength) * 40%), transparent),
+      transparent
+    ),
+    radial-gradient(
+      50% 40% at 50% 90%,
+      color-mix(in oklab, var(--focus) calc(var(--decor-strength) * 40%), transparent),
+      transparent
+    );
+}
+
+/* The picture fills the screen; a negative inset keeps blurred edges off the screen edge. */
+.pf-bg-image {
+  inset: calc(var(--bg-blur) * -2);
+}
+
+.pf-bg-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--decor-strength);
+}
+
 /* Dividers between sections. The stripe runs past the column edge to the screen edges. */
 .pf-sep {
   position: relative;

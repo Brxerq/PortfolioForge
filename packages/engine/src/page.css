@@ -111,6 +111,54 @@ main:focus {
   text-align: center;
 }
 
+/*
+ * A section's own frame (sections[].style.frame), drawn over the section so a theme's filled fields do not hide it:
+ * a hairline box just inside, open rules above and below, a rule under the title, or four corner brackets.
+ * Themes thicken or soften it in their own CSS; the section's own density sets the theme's spacing there too.
+ */
+.pf-section[data-frame] {
+  position: relative;
+  --pf-frame-line: var(--border);
+  --pf-frame-bar: var(--border-width);
+}
+
+.pf-section[data-frame]:not([data-frame='header'])::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-2);
+  pointer-events: none;
+}
+
+.pf-section[data-frame='hairline']::after {
+  border: var(--pf-frame-bar) solid var(--pf-frame-line);
+  border-radius: var(--radius-md);
+}
+
+.pf-section[data-frame='open']::after {
+  inset-inline: 0;
+  border-block: var(--pf-frame-bar) solid var(--pf-frame-line);
+}
+
+.pf-section[data-frame='header'] [id$='-title'] {
+  padding-block-end: var(--space-2);
+  border-block-end: calc(var(--pf-frame-bar) * 2) solid var(--accent);
+}
+
+.pf-section[data-frame='brackets']::after {
+  --arm: var(--space-6);
+  --bar: calc(var(--pf-frame-bar) * 2);
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / var(--arm) var(--bar),
+    linear-gradient(var(--accent), var(--accent)) 0 0 / var(--bar) var(--arm),
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / var(--arm) var(--bar),
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / var(--bar) var(--arm),
+    linear-gradient(var(--accent), var(--accent)) 0 100% / var(--arm) var(--bar),
+    linear-gradient(var(--accent), var(--accent)) 0 100% / var(--bar) var(--arm),
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / var(--arm) var(--bar),
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / var(--bar) var(--arm);
+  background-repeat: no-repeat;
+}
+
 /* Shared control look for section buttons and links styled as buttons. */
 .pf-button {
   display: inline-flex;
