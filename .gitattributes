@@ -5,3 +5,7 @@
 *.avif binary
 *.gif binary
 *.woff2 binary
+
+start-windows.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf
