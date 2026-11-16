@@ -95,8 +95,8 @@ function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }:
   // The anvil's face, lit by the forge.
   ctx.fillStyle = ink.accent;
   ctx.fillRect(left + 2 * px, bar.y + 5, (ANVIL_ROWS[0]!.length - 2) * px, px);
-  // The mark.
-  ctx.fillStyle = ink.fg;
+  // The mark: dim while the hammer is cold after a strike that missed.
+  ctx.fillStyle = f.cool > 0 ? ink.muted : ink.fg;
   ctx.fillRect(mark - 1, bar.y - 14, 2, 16);
   // The sparks: a glowing dot with a fading trail.
   for (const s of f.sparks) {

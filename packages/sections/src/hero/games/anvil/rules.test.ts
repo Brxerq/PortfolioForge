@@ -25,6 +25,23 @@ describe('anvil', () => {
     expect(f.done).toBe(1);
   });
 
+  it('cools the hammer after a strike that misses, so striking over and over does not forge the name', () => {
+    const f = anvil.start('Hassaan');
+    expect(anvil.strike(f)).toBe(0);
+    f.sparks = [anvil.ANVIL.mark];
+    expect(anvil.strike(f)).toBe(0);
+    expect(f.done).toBe(0);
+    run(anvil.ANVIL.cool + 0.05, () => ((f.sparks = [anvil.ANVIL.mark]), anvil.step(f, STEP)));
+    f.sparks = [anvil.ANVIL.mark];
+    expect(anvil.strike(f)).toBe(2);
+    for (const every of [0.1, 0.3, 0.5]) {
+      const g = anvil.start('Hassaan');
+      let t = 0;
+      run(60, () => ((t += STEP) % every < STEP && anvil.strike(g), anvil.step(g, STEP)));
+      expect(g.done).toBeLessThan(g.letters.length);
+    }
+  });
+
   it('splits a name into letters, without spaces, and copes with no letters', () => {
     expect(anvil.letters('Ha ssaan')).toEqual(['H', 'a', 's', 's', 'a', 'a', 'n']);
     expect(anvil.letters('حسان')).toHaveLength(4);
