@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { navSections } from '../nav-sections';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -223,6 +224,7 @@ export function TerminalShell({
   sections,
   footer,
   dock,
+  chrome,
   strings,
   decor,
   timeZone,
@@ -238,6 +240,7 @@ export function TerminalShell({
   useReveal(root, '[data-heat]', key, 0.3);
   useTyping(root, key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
+  const linked = navSections(sections, chrome, titled);
   const current = useCurrent(sections.map((s) => s.id));
   // The brand is the person's own name, `~/hassaan $`, as on the author's page; a prompt picked in the theme's options
   // (look.themeOptions.terminal.prompt) wins.
@@ -273,7 +276,7 @@ export function TerminalShell({
                 </bdi>
               </a>
               <nav aria-label={strings.sections} className="term-nav">
-                {titled.map((s) => (
+                {linked.map((s) => (
                   <a key={s.id} href={`#${s.id}`} aria-current={s.id === current ? 'location' : undefined}>
                     <bdi dir="ltr" className="term-nav-dot" aria-hidden>
                       ./
@@ -321,7 +324,7 @@ export function TerminalShell({
               </footer>
             ) : null}
           </div>
-          {dock ? <Dock sections={titled} current={current ?? ''} prompt={prompt} /> : null}
+          {dock ? <Dock sections={linked} current={current ?? ''} prompt={prompt} /> : null}
           <div className="term-tube" aria-hidden />
           <CanvasFx />
           <PointerFx />

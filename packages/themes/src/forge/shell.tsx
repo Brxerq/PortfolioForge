@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { navSections } from '../nav-sections';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -163,7 +164,8 @@ export function ForgeShell({
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
-  const current = useCurrent(titled.map((s) => s.id));
+  const linked = navSections(sections, chrome, titled);
+  const current = useCurrent(linked.map((s) => s.id));
   const at = chrome.nav === 'rail' ? 'rail' : chrome.nav === 'floating' ? 'floating' : 'top';
   const menu = (
     <CommandMenu
@@ -187,12 +189,12 @@ export function ForgeShell({
           <div className="forge-stage" aria-hidden />
           {/* Fixed on screen; first in the page after the skip link, so a keyboard reaches it before the content. */}
           {dock ? (
-            <div className="forge-dock" data-more={titled.length > MAX + 1 ? '' : undefined}>
+            <div className="forge-dock" data-more={linked.length > MAX + 1 ? '' : undefined}>
               <a href="#main" className="forge-mark">
                 <bdi>{name}</bdi>
               </a>
               <nav aria-label={strings.sections} className="forge-nav">
-                {titled.map((s) => (
+                {linked.map((s) => (
                   <a
                     key={s.id}
                     href={`#${s.id}`}
@@ -208,7 +210,7 @@ export function ForgeShell({
                   </a>
                 ))}
               </nav>
-              {titled.length > MAX + 1 ? (
+              {linked.length > MAX + 1 ? (
                 <button
                   type="button"
                   className="forge-slot forge-more"

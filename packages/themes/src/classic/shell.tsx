@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { navSections } from '../nav-sections';
 import { StringsContext } from './strings';
 import { CanvasFx } from './canvas-fx';
 import Footer from './footer';
@@ -18,7 +19,18 @@ const NAV_KINDS: SectionKind[] = ['experience', 'projects', 'open-source', 'cont
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
 
 /** The Classic page around the sections: top bar, guide rails, framed column, footer and the scoreboard dock. */
-export function ClassicShell({ name, avatar, socials, sections, rails, footer, dock, strings, children }: ShellProps) {
+export function ClassicShell({
+  name,
+  avatar,
+  socials,
+  sections,
+  rails,
+  footer,
+  dock,
+  chrome,
+  strings,
+  children
+}: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
   useSyncDark();
   // Runs again when the builder adds, removes or moves a section.
@@ -41,7 +53,11 @@ export function ClassicShell({ name, avatar, socials, sections, rails, footer, d
           </a>
           <TopNav
             avatar={avatar}
-            pageLinks={links((k) => NAV_KINDS.includes(k)).map((s) => ({ name: s.title, path: `#${s.id}` }))}
+            pageLinks={navSections(
+              sections,
+              chrome,
+              links((k) => NAV_KINDS.includes(k))
+            ).map((s) => ({ name: s.title, path: `#${s.id}` }))}
             menu={{
               socials,
               sections: links((k) => !UNTITLED.includes(k)).map((s) => ({

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MenuIcon, XIcon } from 'lucide-react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { navSections } from '../nav-sections';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -92,7 +93,7 @@ function useCurrent(ids: string[]) {
  * The Studio page: a plain bar (the name, a few links, the switches) over a run of fields, every other one a flat
  * ink. The name closes the page again, as wide as it.
  */
-export function StudioShell({ name, socials, sections, footer, strings, words, children }: ShellProps) {
+export function StudioShell({ name, socials, sections, footer, chrome, strings, words, children }: ShellProps) {
   const w = words as Words;
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -101,7 +102,10 @@ export function StudioShell({ name, socials, sections, footer, strings, words, c
   // The heading, then each item of each section rises in as it scrolls into view.
   useReveal(root, '[data-st-head], [data-pf-item], .st-rise', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
-  const current = useCurrent(titled.map((s) => s.id));
+  // The person's own pick shows whole (at most 8); else the first few, the rest in the command menu.
+  const linked = navSections(sections, chrome, titled.slice(0, IN_BAR));
+  const sheetLinks = navSections(sections, chrome, titled);
+  const current = useCurrent(sheetLinks.map((s) => s.id));
   const close = () => sheet.current?.close();
 
   return (
@@ -117,7 +121,7 @@ export function StudioShell({ name, socials, sections, footer, strings, words, c
             </a>
             <nav aria-label={strings.sections} className="st-nav">
               <ul className="st-links">
-                {titled.slice(0, IN_BAR).map((s) => (
+                {linked.map((s) => (
                   <li key={s.id}>
                     <a href={`#${s.id}`} className="st-link" aria-current={current === s.id ? 'location' : undefined}>
                       {s.title}
@@ -156,7 +160,7 @@ export function StudioShell({ name, socials, sections, footer, strings, words, c
               <XIcon aria-hidden className="size-6" />
             </button>
             <ul className="st-sheet-links">
-              {titled.map((s) => (
+              {sheetLinks.map((s) => (
                 <li key={s.id}>
                   <a href={`#${s.id}`} onClick={close}>
                     {s.title}

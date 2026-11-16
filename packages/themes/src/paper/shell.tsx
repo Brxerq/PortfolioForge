@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
+import { navSections } from '../nav-sections';
 import { fill } from '../shell-strings';
 import { StringsContext, socialLabel } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
@@ -86,6 +87,7 @@ export function PaperShell({
   name,
   location,
   decor,
+  chrome,
   socials,
   sections,
   footer,
@@ -114,10 +116,11 @@ export function PaperShell({
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
+  const linked = navSections(sections, chrome, titled);
   const contents = (label: string, id?: string) => (
     <nav id={id} aria-label={label} className="pp-nav" data-open={open || undefined}>
       <ul>
-        {titled.map((s) => (
+        {linked.map((s) => (
           <li key={s.id}>
             <a href={`#${s.id}`} onClick={() => setOpen(false)}>
               {s.title}
@@ -148,7 +151,7 @@ export function PaperShell({
               <div className="pp-ears">
                 {location ? <p className="pp-edition">{location}</p> : <span />}
                 <div className="pp-controls">
-                  {titled.length ? (
+                  {linked.length ? (
                     <button
                       ref={button}
                       type="button"
@@ -171,7 +174,7 @@ export function PaperShell({
                   />
                 </div>
               </div>
-              {titled.length ? contents(strings.sections, sheet) : null}
+              {linked.length ? contents(strings.sections, sheet) : null}
               <h1 className="pp-name" style={length} data-latin={latin}>
                 <bdi>{name}</bdi>
               </h1>
@@ -188,7 +191,7 @@ export function PaperShell({
           {footer ? (
             <footer className="pp-colophon">
               <div className="pp-colophon-top">
-                {titled.length ? contents(strings.onThisSite) : null}
+                {linked.length ? contents(strings.onThisSite) : null}
                 <ul className="pp-colophon-links">
                   {socials.map((sc) => (
                     <li key={sc.href}>
