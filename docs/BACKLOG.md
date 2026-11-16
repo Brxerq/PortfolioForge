@@ -32,6 +32,7 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 | K    | Built site quality (JSON-LD, head tags)                                              | `run/launch-seo`                          | merged 22ebbe1          | Lighthouse on a quiet machine                 |
 | fix  | Wave 2 review fixes                                                                  | `run/launch-fix`                          | merged                  | -                                             |
 | fix2 | Wave 3 review fixes                                                                  | `run/launch-fix2`                         | merged                  | -                                             |
+| fix3 | Wave 4 walk fixes (rails, theme switch carry-over)                                   | `run/launch-fix3`                         | merged                  | -                                             |
 
 ### Wave 0 results
 
