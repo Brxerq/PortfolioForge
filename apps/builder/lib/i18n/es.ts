@@ -329,10 +329,10 @@ export const es: Messages = {
     showAvatar: 'Mostrar avatar',
     showEmail: 'Mostrar correo',
     showForm: 'Mostrar formulario',
-    action: 'Acción',
+    action: 'Dirección del formulario',
     cv: 'CV',
     form: 'Formulario',
-    navSections: 'Secciones del menú',
+    navSections: 'Secciones de la navegación',
     showLocation: 'Mostrar ubicación',
     showPalette: 'Mostrar paleta',
     site: 'Sitio',
@@ -830,12 +830,12 @@ export const es: Messages = {
     picture: 'Imagen de fondo',
     blur: 'Desenfoque',
     blurHint: 'De 0 a 40 px',
-    dim: 'Atenuar',
+    dim: 'Atenuación',
     blueprint: 'Plano',
     crosshair: 'Cruces',
     frameLines: 'Borde de la página',
     outline: 'Contorno',
-    brackets: 'Esquinas',
+    brackets: 'Marcas de esquina',
     colour: 'Color',
     colours: { border: 'Líneas', accent: 'Acento', own: 'Color propio' },
     rulers: 'Reglas',
@@ -864,7 +864,7 @@ export const es: Messages = {
       hairline: 'Línea fina',
       open: 'Líneas arriba y abajo',
       header: 'Línea bajo el título',
-      brackets: 'Esquinas'
+      brackets: 'Marcas de esquina'
     }
   },
   states: {
@@ -873,14 +873,14 @@ export const es: Messages = {
     previewLoading: 'Cargando la vista previa…',
     previewFailed: 'La vista previa no se cargó.',
     noSections: 'Aún no hay secciones.',
-    emptyList: 'Nada todavía.'
+    emptyList: 'Aún no hay nada.'
   },
   chrome: {
-    title: 'Navegación, pie y dock',
-    navs: { top: 'Barra arriba', pill: 'Cápsula arriba', rail: 'Riel lateral', floating: 'Barra flotante' },
+    title: 'Navegación, pie de página y barra inferior',
+    navs: { top: 'Barra arriba', pill: 'Cápsula arriba', rail: 'Barra lateral', floating: 'Barra flotante' },
     footers: { line: 'Una línea', columns: 'Columnas', signature: 'Firma', none: 'Ninguno' },
-    docks: { none: 'Ninguno', pill: 'Cápsula', command: 'Barra de búsqueda', themed: 'El del tema' },
-    wide: 'El riel, la barra flotante y el dock solo se ven en pantallas anchas.',
+    docks: { none: 'Ninguna', pill: 'Cápsula', command: 'Barra de búsqueda', themed: 'La del tema' },
+    wide: 'La barra lateral, la barra flotante y la barra inferior solo se ven en pantallas anchas.',
     sectionsEmpty: 'Nada elegido: el tema elige los enlaces.',
     sectionsLimit: 'Hasta 8, en este orden.',
     pick: 'Sección para añadir'
