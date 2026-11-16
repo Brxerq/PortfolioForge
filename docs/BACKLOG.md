@@ -66,6 +66,11 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 
 - [x] `site.cv` is `{ path }`, not an asset entry: an asset needs a width and a height and an image type.
 - [x] Wave 1 ran beside Wave 0: they touch different things, and it saves about an hour.
+- [x] Wave 2 merges in the order F, A, B, E, D, C, each when ready. When two branches are ready together, both merge
+      and the full e2e runs once (it takes about 20 minutes).
+- [x] CI e2e fix: 2 workers under CI and longer waits on two focus and proposal checks. The cause was CPU load, not
+      racy code (each test passes alone in 5 to 9 s). Not checked on GitHub.
+- [x] The game preview test stores Windows images only; it skips on the Linux CI runner with a reason.
 - [x] H moves up beside G ("should finish"): drawing the `chrome` choices is goal 3 work.
 
 ### Needs the author
