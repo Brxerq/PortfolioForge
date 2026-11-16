@@ -32,6 +32,8 @@ export default function buildLanguagesFixture() {
   symlinkSync(path.join(site, 'node_modules'), path.join(LANGS_DIR, 'node_modules'), 'junction');
   const config = JSON.parse(readFileSync(path.join(site, 'portfolio.config.json'), 'utf8'));
   config.site.url = `https://example.com${LANGS_BASE}/`;
+  // One visitor theme: the build stubs the other themes (lib/theme-alias.ts), and site-languages.spec.ts switches to it.
+  config.look.visitorThemes = ['terminal'];
   config.translations = Object.entries(LANGS_TEXTS).map(([language, texts]) => ({ language, texts }));
   writeFileSync(path.join(LANGS_DIR, 'portfolio.config.json'), JSON.stringify(config, null, 2));
   execFileSync(
