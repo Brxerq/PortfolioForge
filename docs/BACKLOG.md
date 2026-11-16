@@ -71,6 +71,9 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 - [x] CI e2e fix: 2 workers under CI and longer waits on two focus and proposal checks. The cause was CPU load, not
       racy code (each test passes alone in 5 to 9 s). Not checked on GitHub.
 - [x] The game preview test stores Windows images only; it skips on the Linux CI runner with a reason.
+- [x] Wave 3 started at 09:13 from `437ea56` once both builds passed, before the full e2e: it saves about 40 minutes.
+      The e2e at `3fc514c` found the contact form spec failing on the phone project; `run/launch-fix` fixes it.
+- [x] Flakes under load, written down: `cli.test.ts` "time limit kills it", `builder.spec.ts:76` (wizard within 5 s).
 - [x] H moves up beside G ("should finish"): drawing the `chrome` choices is goal 3 work.
 
 ### Needs the author
