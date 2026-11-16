@@ -1,6 +1,7 @@
 import { Picture } from '@portfolioforge/engine';
 import { FlipSentences, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import { rich } from '../../hero/rich';
+import { CvButton } from '../../cv-button';
 import { heroGames } from '../../hero/games/registry';
 import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { latin } from './latin';
@@ -190,6 +191,7 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
             ) : null}
           </div>
         ) : null}
+        <CvButton ctx={ctx} className="pf-btn forge-btn" />
       </div>
     </div>
   );

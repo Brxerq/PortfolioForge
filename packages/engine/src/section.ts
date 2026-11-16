@@ -11,6 +11,8 @@ export type SectionContext = {
   strings: Strings;
   /** The page theme's own fixed words (`packages/themes/src/<theme>/strings.ts`) in the site's language. */
   words: Record<string, string>;
+  /** The CV file under the site (`uploads/<name>.pdf`), when the owner set one. */
+  cv?: string;
   /** The BCP 47 tag the page draws in (a translation page's own), for `Intl` dates and numbers. */
   language: string;
   /** `rtl` for a right-to-left `language`, else `ltr`. */

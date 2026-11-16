@@ -108,7 +108,9 @@ export const ar: Strings = {
     writeTo: '، أو اكتب إلى {email}.',
     logo: 'شعار {company}',
     openPage: 'فتح الصفحة',
-    openPageOf: 'فتح صفحة {title} (يفتح في علامة تبويب جديدة)'
+    openPageOf: 'فتح صفحة {title} (يفتح في علامة تبويب جديدة)',
+    cv: 'تنزيل السيرة الذاتية',
+    notFound: 'الصفحة غير موجودة'
   },
   game: {
     play: 'العب',

@@ -102,7 +102,9 @@ export const SECTION_EN = {
   writeTo: ', or write to {email}.',
   logo: '{company} logo',
   openPage: 'Open page',
-  openPageOf: 'Open the {title} page (opens in a new tab)'
+  openPageOf: 'Open the {title} page (opens in a new tab)',
+  cv: 'Download CV',
+  notFound: 'Page not found'
 };
 
 /**

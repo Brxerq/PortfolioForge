@@ -169,3 +169,20 @@ html[data-motion='none'] [data-wait] {
 html[dir='rtl'] {
   --pf-x: -1;
 }
+
+.pf-not-found {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+  padding-block: var(--section-gap);
+}
+
+.pf-cv {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+.pf-hero-centered .pf-cv {
+  justify-content: center;
+}

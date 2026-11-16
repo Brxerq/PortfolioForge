@@ -3,6 +3,7 @@ import { AvatarFx, cn, FlipSentences, LocalTime } from '@portfolioforge/themes/c
 import { heroGames } from '../games/registry';
 import { HeroMedia, type HeroProps } from '../parts';
 import { rich } from '../rich';
+import { CvButton } from '../../cv-button';
 
 /**
  * The Classic profile header: pixel avatar, name, turning headlines, local time and the bio.
@@ -93,6 +94,10 @@ export default function Classic({ content, ctx }: HeroProps) {
             ))}
           </div>
         ) : null}
+        <CvButton
+          ctx={ctx}
+          className="pf-btn prism prism-sheen inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-foreground no-underline"
+        />
       </div>
     </div>
   );

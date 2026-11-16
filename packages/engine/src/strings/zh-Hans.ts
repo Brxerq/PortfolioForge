@@ -108,7 +108,9 @@ export const zhHans: Strings = {
     writeTo: '，或发送邮件至 {email}。',
     logo: '{company} 标志',
     openPage: '打开页面',
-    openPageOf: '打开 {title} 页面（在新标签页中打开）'
+    openPageOf: '打开 {title} 页面（在新标签页中打开）',
+    cv: '下载简历',
+    notFound: '页面未找到'
   },
   game: {
     play: '开始',

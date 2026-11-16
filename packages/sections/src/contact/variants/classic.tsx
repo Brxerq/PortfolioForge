@@ -12,12 +12,17 @@ import {
 } from '@portfolioforge/themes/classic';
 import { ContactForm } from '../form';
 import type { ContactContent } from '../schema';
+import { CvButton } from '../../cv-button';
 
 export default function Classic({ content, ctx }: VariantProps<ContactContent>) {
   const { email, location, timeZone } = ctx.profile;
   return (
     <Panel>
       <PanelHeading id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? 'Contact'} />
+      <CvButton
+        ctx={ctx}
+        className="pf-btn prism prism-sheen inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-foreground no-underline"
+      />
 
       {email || location ? (
         <PanelContent className="grid gap-y-2.5 border-b border-line">

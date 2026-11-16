@@ -108,7 +108,9 @@ export const zhHant: Strings = {
     writeTo: '，或寫信至 {email}。',
     logo: '{company} 標誌',
     openPage: '開啟頁面',
-    openPageOf: '開啟 {title} 頁面（在新分頁開啟）'
+    openPageOf: '開啟 {title} 頁面（在新分頁開啟）',
+    cv: '下載履歷',
+    notFound: '找不到頁面'
   },
   game: {
     play: '開始',

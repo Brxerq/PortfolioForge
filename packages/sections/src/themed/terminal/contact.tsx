@@ -2,6 +2,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { LocalTime } from '@portfolioforge/themes/classic';
 import { ContactForm } from '../../contact/form';
 import type { ContactContent } from '../../contact/schema';
+import { CvButton } from '../../cv-button';
 import { Head, Key, Screen, wordsOf } from './kit';
 
 /**
@@ -13,6 +14,7 @@ export default function TerminalContact({ content, ctx }: VariantProps<ContactCo
   return (
     <Screen>
       <Head ctx={ctx} />
+      <CvButton ctx={ctx} className="pf-btn" />
       {email ? (
         <p className="term-out">
           <span>

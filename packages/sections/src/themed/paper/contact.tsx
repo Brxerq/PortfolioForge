@@ -3,6 +3,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { LocalTime } from '@portfolioforge/themes/classic';
 import { ContactForm } from '../../contact/form';
 import type { ContactContent } from '../../contact/schema';
+import { CvButton } from '../../cv-button';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
 
 /** The "Letters" box at the end: the address large in the serif, the place; the form as a letter. */
@@ -12,6 +13,7 @@ export default function Letters({ content, ctx }: VariantProps<ContactContent>) 
   return (
     <PaperPanel>
       <PaperHeading ctx={ctx} kind="contact" opener="centred" />
+      <CvButton ctx={ctx} className="pf-btn" />
       <div className="pp-letters">
         {email ? (
           // Sized from its length to fit the column; a break, if one is needed, comes after the "@".

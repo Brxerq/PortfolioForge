@@ -4,6 +4,7 @@ import { Picture } from '@portfolioforge/engine';
 import { socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import { heroGames } from '../../hero/games/registry';
 import { HeroMedia, type HeroProps } from '../../hero/parts';
+import { CvButton } from '../../cv-button';
 import { Headline } from './headline';
 import { Board, away, fitChars } from './kit';
 
@@ -61,16 +62,21 @@ function parts({ content, ctx }: HeroProps) {
         ))}
       </ul>
     ) : null,
-    ctas: content.ctas.length ? (
-      <div className="st-ctas">
-        {content.ctas.map((cta, i) => (
-          <a key={cta.href + i} href={cta.href} className="pf-btn st-cta" {...away(cta.href)}>
-            {cta.label}
-            <ArrowUpRightIcon aria-hidden className="st-flip-x size-5" />
-          </a>
-        ))}
-      </div>
-    ) : null
+    ctas: (
+      <>
+        {content.ctas.length ? (
+          <div className="st-ctas">
+            {content.ctas.map((cta, i) => (
+              <a key={cta.href + i} href={cta.href} className="pf-btn st-cta" {...away(cta.href)}>
+                {cta.label}
+                <ArrowUpRightIcon aria-hidden className="st-flip-x size-5" />
+              </a>
+            ))}
+          </div>
+        ) : null}
+        <CvButton ctx={ctx} className="pf-btn st-cta" />
+      </>
+    )
   };
 }
 

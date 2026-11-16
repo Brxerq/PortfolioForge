@@ -5,6 +5,7 @@ import type { Words } from '@portfolioforge/themes/words/studio';
 import { LocalTime, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import { ContactForm } from '../../contact/form';
 import type { ContactContent } from '../../contact/schema';
+import { CvButton } from '../../cv-button';
 import { Board, HeadTile, away, titleOf } from './kit';
 
 /** The close, on the ink: the email set as display type across the field, the place and the links under it. */
@@ -13,6 +14,7 @@ export default function StudioContact({ content, ctx }: VariantProps<ContactCont
   return (
     <Board className="st-contact">
       <HeadTile ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'contact') }} />
+      <CvButton ctx={ctx} className="pf-btn st-cta" />
       <p className="st-lede st-rise">{(ctx.words as Words).letsTalk}</p>
       {email ? (
         <a

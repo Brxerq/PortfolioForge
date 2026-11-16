@@ -1,4 +1,5 @@
 import { Avatar, Ctas, HeroMedia, Status, type HeroProps } from '../parts';
+import { CvButton } from '../../cv-button';
 
 export default function Editorial(props: HeroProps) {
   const { profile, headingId } = props.ctx;
@@ -16,6 +17,7 @@ export default function Editorial(props: HeroProps) {
         </div>
       </div>
       <Ctas {...props} asLinks />
+      <CvButton ctx={props.ctx} asLink />
     </div>
   );
 }

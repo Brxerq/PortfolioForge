@@ -108,7 +108,9 @@ export const fr: Strings = {
     writeTo: ', ou écrivez à {email}.',
     logo: 'Logo de {company}',
     openPage: 'Ouvrir la page',
-    openPageOf: 'Ouvrir la page de {title} (s’ouvre dans un nouvel onglet)'
+    openPageOf: 'Ouvrir la page de {title} (s’ouvre dans un nouvel onglet)',
+    cv: 'Télécharger le CV',
+    notFound: 'Page introuvable'
   },
   game: {
     play: 'Jouer',

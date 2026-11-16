@@ -108,7 +108,9 @@ export const de: Strings = {
     writeTo: ' oder schreib an {email}.',
     logo: 'Logo von {company}',
     openPage: 'Seite öffnen',
-    openPageOf: 'Seite von {title} öffnen (öffnet in einem neuen Tab)'
+    openPageOf: 'Seite von {title} öffnen (öffnet in einem neuen Tab)',
+    cv: 'Lebenslauf herunterladen',
+    notFound: 'Seite nicht gefunden'
   },
   game: {
     play: 'Spielen',

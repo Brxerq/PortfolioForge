@@ -109,7 +109,9 @@ export const ur: Strings = {
     writeTo: '، یا {email} پر لکھیں۔',
     logo: '{company} کا لوگو',
     openPage: 'صفحہ کھولیں',
-    openPageOf: '{title} کا صفحہ کھولیں (نئے ٹیب میں کھلتا ہے)'
+    openPageOf: '{title} کا صفحہ کھولیں (نئے ٹیب میں کھلتا ہے)',
+    cv: 'سی وی ڈاؤن لوڈ کریں',
+    notFound: 'صفحہ نہیں ملا'
   },
   game: {
     play: 'کھیلیں',
