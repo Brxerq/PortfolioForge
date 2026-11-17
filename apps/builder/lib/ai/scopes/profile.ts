@@ -12,5 +12,5 @@ export const profile: Scope = {
   guide: () =>
     'Who the person is: shown at the top of the page, in the about, socials and contact sections. A good headline ' +
     'is a few words on what the person does. The bio is a list of short paragraphs in their own voice; each may use ' +
-    '**bold**, *italic* and [link](https://…).'
+    '**bold**, *italic*, ==accent colour== (words in the accent colour) and [link](https://…).'
 };

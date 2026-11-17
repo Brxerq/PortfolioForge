@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Profile, type PortfolioConfig } from '@portfolioforge/schema';
+import { plain, Profile, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { cvLinks } from '../cv/links';
 import { addSection, updateSection } from '../history';
@@ -193,7 +193,7 @@ function relinkEmail(config: PortfolioConfig, from: string, to: string): Portfol
 function plainText(markdown: string, max: number): string {
   const text = markdown
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\*+/g, '')
+    .replace(/\*+|==/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
@@ -227,7 +227,7 @@ function aboutFromJobs(before: PortfolioConfig, after: PortfolioConfig): Portfol
   const newJobs = (now.content as Jobs).items ?? [];
   const index = (href?: string) => oldJobs.findIndex((j) => !!j.id && href === `#${was.id}-${j.id}`);
   const same = (a: string | undefined, b: string | undefined) =>
-    !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+    !!a && !!b && plain(a).trim().toLowerCase() === plain(b).trim().toLowerCase();
   let next = after;
   for (const s of after.sections) {
     const content = s.content as About;

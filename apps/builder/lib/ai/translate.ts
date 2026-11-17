@@ -69,6 +69,7 @@ const KEEP: [string, (text: string) => string][] = [
   ['the numbers', (t) => (t.match(/\d+/g) ?? []).join(' ')],
   ['the ** marks', (t) => String(count(t, '**'))],
   ['the * marks', (t) => String(count(t, '*'))],
+  ['the == marks', (t) => String(count(t, '=='))],
   ['the [ marks', (t) => String(count(t, '['))],
   ['the ]( marks', (t) => String(count(t, ']('))]
 ];
@@ -172,7 +173,7 @@ export async function translateSite(input: {
   const system = `You translate the text of a person's portfolio page into ${languageName(language)} (${language}).
 You get a JSON object of texts by key. Return the same keys, every one and no other, each with its text translated.
 Keep the names of people, companies, schools, products and technologies as they are written.
-Keep **bold**, *italic* and [text](link) marks, and keep every link exactly as it is; translate only the words.
+Keep **bold**, *italic*, ==accent colour== and [text](link) marks, and keep every link exactly as it is; translate only the words.
 Keep numbers as they are, in the same digits. Keep each text inside its limit.
 ${RULES}`;
   let acc = config;

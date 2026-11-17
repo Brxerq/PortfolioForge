@@ -22,7 +22,8 @@ export function ProposalView({
   focusRef,
   busy,
   skipped: controlled,
-  onSkipped
+  onSkipped,
+  onOffer
 }: {
   proposal: Proposal;
   onDone: (accepted: boolean) => void;
@@ -31,6 +32,8 @@ export function ProposalView({
   /** The unticked changes by `changeKey`, when the caller keeps them (a follow-up sends them too). */
   skipped?: ReadonlySet<string>;
   onSkipped?: (skipped: ReadonlySet<string>) => void;
+  /** Asks for what the reply's note offers instead; without it the note shows with no button. */
+  onOffer?: () => void;
 }) {
   const t = useT().ai;
   const [snap, store] = useBuilder();
@@ -66,6 +69,12 @@ export function ProposalView({
   const content = useMemo(() => (fresh ? changes({}, fresh.content) : []), [fresh, lang]);
   return (
     <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label={t.proposed}>
+      {/* What the AI could not do, and what it offers instead: its own words, as text. */}
+      {proposal.note && (
+        <p className="pf-ai-note">
+          <Said text={proposal.note} />
+        </p>
+      )}
       {!merged.ok ? (
         <p className="pf-field-error" role="alert">
           <Said text={merged.message} />
@@ -133,11 +142,11 @@ export function ProposalView({
             </li>
           ))}
         </ul>
-      ) : (
+      ) : proposal.note ? null : (
+        // Never "changed nothing" alone: what this part can do comes with it.
         <p className="pf-field-hint">
           {t.nothing}
-          {/* A wish like "make it red" sent to a section: colours are the Design step's. */}
-          {proposal.scope && proposal.scope.id !== 'look' && ` ${t.nothingDesign}`}
+          {proposal.scope?.id === 'section' && ` ${t.nothingDesign}`}
         </p>
       )}
       {merged.ok && ticked < list.length && (
@@ -155,6 +164,11 @@ export function ProposalView({
         {list.length > 0 && (
           <button type="button" className="pf-button" data-primary="" disabled={!ticked || busy} onClick={onAccept}>
             {t.accept}
+          </button>
+        )}
+        {proposal.note && onOffer && (
+          <button type="button" className="pf-button" disabled={busy} onClick={onOffer}>
+            {t.doThat}
           </button>
         )}
         <button type="button" className="pf-button" onClick={() => onDone(false)}>

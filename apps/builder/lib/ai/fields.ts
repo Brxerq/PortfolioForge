@@ -74,7 +74,9 @@ export function fieldList(json: unknown): string {
   const out: string[] = [];
   const walk = (s: S, path: string, optional: boolean) => {
     if (path)
-      out.push(`- ${path}: ${kind(s)}${optional ? ' (optional)' : ''}${s.description ? `. ${s.description}` : ''}`);
+      out.push(
+        `- ${path}: ${kind(s)}${optional ? ' (optional)' : ''}${[s.description, s.items?.description].map((d) => (d ? `. ${d}` : '')).join('')}`
+      );
     if (s.properties)
       for (const [k, v] of Object.entries(s.properties))
         walk(v, path ? `${path}.${k}` : k, !(s.required ?? []).includes(k));

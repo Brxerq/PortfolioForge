@@ -26,7 +26,7 @@ export const INSTRUCTION_MAX = 2000;
 /** What every prompt carries. */
 export const RULES = `Rules:
 - Never invent facts about the person: no employer, date, number, link, skill or claim that is not in the text you are given.
-- Plain text only, no HTML. The bio and other text marked for it may use **bold**, *italic* and [link](https://…).
+- Plain text only, no HTML. The bio may use **bold**, *italic*, ==accent colour== and [link](https://…); a field whose line says it allows marks may use the marks it names. No other field takes marks.
 - Links start with https://, mailto: or tel:, or are an anchor on the page such as #projects.
 - Dates are real calendar dates, in the format the field asks for.
 - Keep every value inside the limits of the fields (lengths, list sizes, patterns, allowed values).

@@ -322,3 +322,13 @@ describe('isRealDate', () => {
     expect(isRealDate(d)).toBe(false)
   );
 });
+
+describe('schema version 20', () => {
+  it('reads a version 19 file as it is: the marks are in the text, so no field changes', () => {
+    const old = { ...clone(), schemaVersion: 19 };
+    old.profile.bio = ['I build ==fast== apps, 2 * 3 * 4.'];
+    const r = parseConfig(old);
+    expect(r.ok && r.config.schemaVersion).toBe(20);
+    expect(r.ok && r.config.profile.bio).toEqual(old.profile.bio);
+  });
+});

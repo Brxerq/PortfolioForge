@@ -385,7 +385,8 @@ export const fr: Messages = {
   hints: {
     prompt: 'Comme guest@portfolio : minuscules, chiffres, . _ ou - de chaque côté de @',
     link: 'https://…, mailto:…, tel:… ou #section',
-    bio: 'Utilisez **gras**, *italique* et [lien](https://…).',
+    bio: "Utilisez **gras**, *italique*, ==couleur d'accent== et [lien](https://…).",
+    marks: "Utilisez **gras**, *italique* et ==couleur d'accent==.",
     timeZone: 'Comme Europe/Paris',
     url: "L'adresse de votre site, comme https://example.com. L'image de partage en a besoin.",
     language: 'Comme fr ou fr-CA',
@@ -595,9 +596,11 @@ export const fr: Messages = {
     addAfter: 'Ajouter {to} après {from}',
     nothing:
       "L'IA n'a rien changé. Elle peut changer le texte, les choix et la mise en page de cette partie, mais pas créer une nouvelle mise en page ni un nouveau graphique.",
-    nothingDesign: "Pour changer les couleurs, les polices ou le thème, utilisez Modifier avec l'IA à l'étape Design.",
+    nothingDesign:
+      "Ici, vous pouvez demander une couleur pour cette section, ou des mots en gras, en italique ou en couleur. Les polices et le thème sont à l'étape Design.",
+    doThat: 'Faire cela à la place',
     designWide:
-      'Les couleurs, les polices et le thème sont le design de toute la page : ce changement se voit dans chaque section.',
+      'Les polices, le thème et le fond de la page sont le design de toute la page : ce changement se voit dans chaque section.',
     acceptWrites: 'Accepter écrit {ticked} modifications sur {count} : celles cochées.',
     acceptWritesOne: 'Accepter écrit {ticked} modification sur {count} : celle cochée.',
     accept: 'Accepter',
@@ -642,7 +645,7 @@ export const fr: Messages = {
     what: 'votre instruction et {main}',
     allFields: 'tous ses champs ({fields})',
     profileShown: 'de votre profil : {fields}',
-    design: '. Quand vous demandez des couleurs, des polices ou le thème, il envoie aussi {design}',
+    design: '. Quand vous demandez des polices, le thème ou un fond de page, il envoie aussi {design}',
     readRest: 'votre bio, thème et titres de section, à lire',
     readProfile: 'votre thème et les titres de section, à lire',
     read: 'votre nom, accroche, bio, thème et titres de section, à lire',

@@ -9,7 +9,8 @@ import { accept, propose } from './propose';
 import { scopes, type ScopeId, type Target } from './scopes';
 import { EDIT_LOOK, type Ask } from './types';
 
-// A colour, font or theme wish sent to a section, the profile or the site goes on to the look in a second request.
+// A font, theme or page background wish sent to a section, the profile or the site goes on to the look in a second
+// request. A colour wish on a section stays on that section (section-style.test.ts).
 // Every request goes to the fake provider: no network, no key.
 
 const ask: Ask = (request, signal) =>
@@ -31,13 +32,13 @@ const run = async (scope: ScopeId, target: Target, reply: unknown) => {
     config: demoConfig,
     scope,
     target,
-    instruction: says('make header red', { reply, design }),
+    instruction: says('a red page background', { reply, design }),
     ask: sent
   });
   return { r, requests: sent.mock.calls.map((c) => c[0]) };
 };
 
-describe('a colour wish handed on to the design', () => {
+describe('a page design wish handed on to the design', () => {
   it('from the hero: a second request on the look, with the hero as the hint; Accept is one Undo step', async () => {
     const { r, requests } = await run('section', heroTarget, {
       ...(scopes.section.read(demoConfig, heroTarget) as object),
@@ -46,11 +47,13 @@ describe('a colour wish handed on to the design', () => {
     if (!r.ok) throw new Error(r.message);
     expect(requests).toHaveLength(2);
     expect(requests[0]!.system).toMatch(/set design to true/);
+    // A colour is the section's own: the prompt keeps it away from the page design.
+    expect(requests[0]!.system).toMatch(/never set design for a colour/);
     expect(requests[1]!.system.startsWith(EDIT_LOOK)).toBe(true);
     // "The header" is the hero unless the person says nav: the look's own prompt says so.
     expect(requests[1]!.system).toMatch(/"The header" means the hero/);
     expect(requests[1]!.user).toContain('clicked this part of it: the hero section');
-    expect(requests[1]!.user).toContain('make header red');
+    expect(requests[1]!.user).toContain('a red page background');
     expect(r.proposal.scope).toEqual({ id: 'look', target: expect.objectContaining({ full: true }) });
     expect(r.proposal.proposed.look.palette).toEqual(red);
     expect(r.proposal.proposed.sections).toEqual(demoConfig.sections);
@@ -71,14 +74,14 @@ describe('a colour wish handed on to the design', () => {
       instruction: 'shorter',
       followUp: {
         previous: value,
-        feedback: says('and make the header red', { reply: { ...value, design: true }, design })
+        feedback: says('and a red page background', { reply: { ...value, design: true }, design })
       },
       ask: sent
     });
     if (!r.ok) throw new Error(r.message);
     const look = sent.mock.calls[1]![0];
     expect(look.system.startsWith(EDIT_LOOK)).toBe(true);
-    expect(look.user).toContain('shorter\n\nand make the header red');
+    expect(look.user).toContain('shorter\n\nand a red page background');
     expect(r.proposal.proposed.look.palette).toEqual(red);
   });
 
@@ -119,14 +122,14 @@ describe('a colour wish handed on to the design', () => {
       ['site', {}]
     ] as const)
       expect(also(scope, target)).toContain(
-        `. When you ask for colours, fonts or the theme, it also sends ${m.consent.lookFull}`
+        `. When you ask for fonts, the theme or a page background, it also sends ${m.consent.lookFull}`
       );
     // One list: the hero's name and headline are named once, not again in what every request reads.
     const hero = also('section', heroTarget);
     expect(hero.split(/\bname\b/)).toHaveLength(2);
     expect(hero.split(/\bheadline\b/)).toHaveLength(2);
     expect(hero).toContain('bio');
-    expect(also('look', full)).not.toContain('when you ask for colours');
-    expect(also('page', {})).not.toContain('when you ask for colours');
+    expect(also('look', full)).not.toContain('When you ask for fonts');
+    expect(also('page', {})).not.toContain('When you ask for fonts');
   });
 });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { layoutsFor } from '@portfolioforge/engine';
-import { Profile, SectionInstance, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
+import { HexColor, Profile, SectionInstance, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { updateSection } from '../../history';
 import type { Scope, Target } from './types';
@@ -16,7 +16,7 @@ const defOf = (config: Config, id?: string) => registry[find(config, id)?.kind a
  * so "a shorter headline" on the hero changes the profile.
  */
 const SHOWS: Partial<Record<string, (keyof Config['profile'])[]>> = {
-  hero: ['name', 'headline', 'flipHeadlines', 'location', 'availability'],
+  hero: ['name', 'headline', 'flipHeadlines', 'bio', 'location', 'availability'],
   socials: ['socials'],
   contact: ['email', 'location']
 };
@@ -52,10 +52,21 @@ function picked(config: Config, { sectionId, item, itemId, group: pinned }: Targ
   return { s, def, key, list, at, group };
 }
 
+/** A section's style with its own colour set, or taken off when `accent` is empty. */
+function withAccent(style: SectionInstance['style'], accent: string): SectionInstance['style'] {
+  const next = { ...style, accent: accent || undefined };
+  if (!accent) delete next.accent;
+  return Object.keys(next).length ? next : undefined;
+}
+
 const withItem = (t: Target) => t.item !== undefined || t.itemId !== undefined;
 
 type Def = NonNullable<(typeof registry)[keyof typeof registry]>;
 const KINDS = Object.keys(registry) as [string, ...string[]];
+
+/** How words are styled, for every request on a section or one item of it. */
+const MARKS_RULE =
+  'Bold, italic or coloured words ("make Acme Labs bold"): only in a field whose line says it allows marks. Wrap the words: **bold**, *italic*, ==accent colour==. Marks nest (**==word==**) and have no space just inside them. Change nothing else of the text. A field that does not allow marks stays plain: say so in note and offer the nearest field that does. There is no font size, font or animation for single words.';
 
 /**
  * A kind's content with its layout (`sectionLayout`, one the theme offers: `layoutsFor`) and title (`sectionTitle`)
@@ -87,6 +98,14 @@ const NewSection = z
   );
 export type NewSection = NonNullable<z.infer<typeof NewSection>>;
 
+/** This section's own colour (`style.accent`), beside its content: a colour wish on a section changes only it. */
+const SectionAccent = z
+  .union([HexColor, z.literal('')])
+  .optional()
+  .describe(
+    "This section's own colour, a hex like #dc2626: its accent (title marks, links, icons, ==accent colour== words; in Studio the section's field). Only this section changes. Empty: the page's colours"
+  );
+
 /** Every kind with what it is for, for the prompt. */
 const kindList = () =>
   Object.values(registry)
@@ -117,6 +136,7 @@ export const section: Scope = {
     const shown = SHOWS[def.kind];
     return withLayout(def, config.look.theme).extend({
       newSection: NewSection,
+      sectionAccent: SectionAccent,
       ...(shown && {
         profile: Profile.pick(
           Object.fromEntries(shown.map((k) => [k, true])) as Partial<Record<keyof Config['profile'], true>>
@@ -143,6 +163,7 @@ export const section: Scope = {
       ...(s.content as object),
       sectionLayout: s.variant,
       sectionTitle: s.title ?? '',
+      sectionAccent: s.style?.accent ?? '',
       ...(profile && { profile })
     };
   },
@@ -167,9 +188,10 @@ export const section: Scope = {
     }
     if (!full) return updateSection(config, sectionId ?? '', { content: value });
     // `newSection` is an ask for a second request, not a value: it is never written.
-    const { sectionLayout, sectionTitle, profile, ...content } = value as Content & {
+    const { sectionLayout, sectionTitle, sectionAccent, profile, ...content } = value as Content & {
       sectionLayout?: string;
       sectionTitle?: string;
+      sectionAccent?: string;
       profile?: Partial<Config['profile']>;
     };
     delete content.newSection;
@@ -177,7 +199,9 @@ export const section: Scope = {
     const next = updateSection(config, sectionId ?? '', {
       content,
       variant: sectionLayout ?? old?.variant,
-      title: sectionTitle === undefined ? old?.title : sectionTitle || undefined
+      title: sectionTitle === undefined ? old?.title : sectionTitle || undefined,
+      // Left out keeps the colour; empty takes it off, and with it a style that holds nothing else.
+      ...(sectionAccent !== undefined && { style: withAccent(old?.style, sectionAccent) })
     });
     const shown = old && SHOWS[old.kind];
     if (!profile || !shown) return next;
@@ -201,6 +225,12 @@ export const section: Scope = {
           ? `You get only the skills of one group in ${name}. Change only these; the other groups stay as they are.`
           : `You get only item ${p.at + 1} of the list in ${name}. Change only this item; the other items stay as they are.`
         : `This is ${name}.`,
+      MARKS_RULE,
+      !p &&
+        target.full &&
+        'A colour wish for this section ("make it red", "make the header red" on the hero): set sectionAccent to that colour as a hex. It colours this section only, never the page. For a colour on some words ("make fast red"): wrap them in ==…== and set sectionAccent to that colour; say in note that the section\'s other accent parts take the colour too.',
+      p &&
+        'You cannot set a colour here: ==…== draws the words in the colour the section has. For another colour, say in note that the person can ask on the whole section.',
       !p &&
         target.full &&
         `When the instruction asks for what this kind cannot show (another kind of section, a chart, a new section), set newSection to the closest kind below instead of changing this one. You cannot make a new kind of section or layout: pick the closest one, and custom for free text. Never make up data about the person to fit a kind. The kinds:\n${kindList()}`

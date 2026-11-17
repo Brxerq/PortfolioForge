@@ -36,7 +36,8 @@ export function consent(
     shown.length && fill(t.profileShown, { fields: words(shown) }),
     // Every request reads these too, each named once: the profile's own request has the name, headline and bio
     // already, and the hero shows the name and headline.
-    scope === 'profile' ? t.readProfile : shown.includes('name') ? t.readRest : t.read
+    // The hero shows the bio too, so it is not named again.
+    scope === 'profile' || shown.includes('bio') ? t.readProfile : shown.includes('name') ? t.readRest : t.read
   ].filter(Boolean);
   // Its own sentence, last: sent only in the second request, when the reply hands a colour, font or theme wish on.
   const design = handsOff(scope, target) ? fill(t.design, { design: t.lookFull }) : '';

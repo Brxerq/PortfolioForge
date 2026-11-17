@@ -386,7 +386,8 @@ export const de: Messages = {
   hints: {
     prompt: 'Wie guest@portfolio: Kleinbuchstaben, Ziffern, . _ oder - auf beiden Seiten von @',
     link: 'https://…, mailto:…, tel:… oder #abschnitt',
-    bio: 'Nutze **fett**, *kursiv* und [Link](https://…).',
+    bio: 'Nutze **fett**, *kursiv*, ==Akzentfarbe== und [Link](https://…).',
+    marks: 'Nutze **fett**, *kursiv* und ==Akzentfarbe==.',
     timeZone: 'Wie Europe/Berlin',
     url: 'Die Adresse deiner Seite, wie https://example.com. Das Vorschaubild braucht sie.',
     language: 'Wie de oder de-AT',
@@ -595,9 +596,11 @@ export const de: Messages = {
     addAfter: '{to} nach {from} hinzufügen',
     nothing:
       'Die KI hat nichts geändert. Sie kann Text, Auswahl und Layout dieses Teils ändern, aber kein neues Layout und kein neues Diagramm erstellen.',
-    nothingDesign: 'Farben, Schriften oder das Theme änderst du mit „Mit KI bearbeiten“ im Schritt Design.',
+    nothingDesign:
+      'Hier kannst du eine Farbe für diesen Abschnitt oder fette, kursive oder farbige Wörter verlangen. Schriften und das Theme sind im Schritt Design.',
+    doThat: 'Stattdessen das tun',
     designWide:
-      'Farben, Schriften und das Theme gelten für die ganze Seite: Diese Änderung zeigt sich in jedem Abschnitt.',
+      'Schriften, das Theme und der Seitenhintergrund gelten für die ganze Seite: Diese Änderung zeigt sich in jedem Abschnitt.',
     acceptWrites: 'Annehmen schreibt {ticked} von {count} Änderungen: die angehakten.',
     acceptWritesOne: 'Annehmen schreibt {ticked} von {count} Änderung: die angehakte.',
     accept: 'Annehmen',
@@ -642,7 +645,7 @@ export const de: Messages = {
     what: 'deine Anweisung und {main}',
     allFields: 'alle seine Felder ({fields})',
     profileShown: 'aus deinem Profil: {fields}',
-    design: '. Wenn du nach Farben, Schriften oder dem Theme fragst, sendet es auch {design}',
+    design: '. Wenn du nach Schriften, dem Theme oder einem Seitenhintergrund fragst, sendet es auch {design}',
     readRest: 'deine Bio, dein Theme und die Abschnittstitel zum Lesen',
     readProfile: 'dein Theme und die Abschnittstitel zum Lesen',
     read: 'deinen Namen, deine Überschrift, Bio, dein Theme und die Abschnittstitel zum Lesen',

@@ -110,7 +110,7 @@ export function AiEdit({
     setFixing(false);
   };
   // A follow-up on the proposal shown: it stays until the new one is there, and stays if that one fails.
-  const revise = async () => {
+  const revise = async (feedback: string) => {
     if (!proposal || busy || !feedback.trim()) return;
     // The same part as the proposal (its pinned target), only while that is still the same item, with the person's
     // unticks taken back.
@@ -176,6 +176,8 @@ export function AiEdit({
           busy={busy}
           skipped={skipped}
           onSkipped={setSkipped}
+          // The offer goes back as the person's follow-up, with the note they read: the reply does not hold it.
+          onOffer={() => void revise(`You said: "${proposal.note}". Yes, do what you offered instead.`)}
           onDone={(accepted) => {
             setProposal(null);
             if (!accepted) return sendButton.current?.focus();
@@ -203,7 +205,7 @@ export function AiEdit({
               type="button"
               className="pf-button"
               aria-disabled={busy || !feedback.trim()}
-              onClick={() => void revise()}
+              onClick={() => void revise(feedback)}
             >
               {revising ? t.revising : t.revise}
             </button>

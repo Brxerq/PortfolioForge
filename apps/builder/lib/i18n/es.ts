@@ -386,7 +386,8 @@ export const es: Messages = {
   hints: {
     prompt: 'Como guest@portfolio: minúsculas, números, . _ o - a cada lado de @',
     link: 'https://…, mailto:…, tel:… o #seccion',
-    bio: 'Usa **negrita**, *cursiva* y [enlace](https://…).',
+    bio: 'Usa **negrita**, *cursiva*, ==color de acento== y [enlace](https://…).',
+    marks: 'Usa **negrita**, *cursiva* y ==color de acento==.',
     timeZone: 'Como Europe/Madrid',
     url: 'La dirección de tu sitio, como https://example.com. La imagen para redes la necesita.',
     language: 'Como es o es-MX',
@@ -595,9 +596,11 @@ export const es: Messages = {
     addAfter: 'Añadir {to} después de {from}',
     nothing:
       'La IA no cambió nada. Puede cambiar el texto, las opciones y el diseño de esta parte, pero no puede crear un nuevo tipo de diseño ni de gráfico.',
-    nothingDesign: 'Para cambiar los colores, las fuentes o el tema, usa «Editar con IA» en el paso Diseño.',
+    nothingDesign:
+      'Aquí puedes pedir un color para esta sección, o palabras en negrita, cursiva o de color. Las fuentes y el tema están en el paso Diseño.',
+    doThat: 'Hacer eso en su lugar',
     designWide:
-      'Los colores, las fuentes y el tema son el diseño de toda la página: este cambio se ve en cada sección.',
+      'Las fuentes, el tema y el fondo de la página son el diseño de toda la página: este cambio se ve en cada sección.',
     acceptWrites: 'Aceptar escribe {ticked} de {count} cambios: los marcados.',
     acceptWritesOne: 'Aceptar escribe {ticked} de {count} cambio: el marcado.',
     accept: 'Aceptar',
@@ -642,7 +645,7 @@ export const es: Messages = {
     what: 'tu instrucción y {main}',
     allFields: 'todos sus campos ({fields})',
     profileShown: 'de tu perfil: {fields}',
-    design: '. Cuando pides colores, fuentes o el tema, también envía {design}',
+    design: '. Cuando pides fuentes, el tema o un fondo de página, también envía {design}',
     readRest: 'tu biografía, tema y títulos de sección para leer',
     readProfile: 'tu tema y los títulos de sección para leer',
     read: 'tu nombre, titular, biografía, tema y títulos de sección para leer',

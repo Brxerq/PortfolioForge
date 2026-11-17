@@ -1,3 +1,4 @@
+import { MARKS } from '@portfolioforge/schema';
 import { messagesNow } from './i18n';
 import type { Json } from './json-schema';
 
@@ -34,6 +35,7 @@ export function hintFor(key: string, s: Json): string | undefined {
   const h = messagesNow().hints;
   if (LINK_KEYS.has(key)) return h.link;
   if (key === 'bio') return h.bio;
+  if (s.description === MARKS) return h.marks;
   if (key === 'timeZone') return h.timeZone;
   if (key === 'url') return h.url;
   if (key === 'language' && s.pattern) return h.language;
