@@ -134,3 +134,20 @@ test('a pick in the rail moves focus to the editor heading', async ({ page, isMo
     page.getByRole('region', { name: 'Editor' }).getByRole('heading', { level: 2, name: 'Profile' })
   ).toBeFocused();
 });
+
+test('another step opens at its top, not where the last one was scrolled to', async ({ page, isMobile }) => {
+  await open(page);
+  const editor = page.getByRole('region', { name: 'Editor' });
+  await step(page, isMobile, 'Design');
+  await showPane(page, isMobile, 'Edit');
+  await editor.evaluate((pane) => pane.scrollTo(0, pane.scrollHeight));
+  expect(await editor.evaluate((pane) => pane.scrollTop)).toBeGreaterThan(0);
+  await step(page, isMobile, 'Score');
+  await expect(editor.getByRole('heading', { level: 2, name: 'Score' })).toBeVisible();
+  expect(await editor.evaluate((pane) => pane.scrollTop)).toBe(0);
+  // A suggestion still scrolls to its field, further down the form it opens.
+  await editor.evaluate((pane) => pane.scrollTo(0, pane.scrollHeight));
+  await editor.getByRole('button', { name: 'Add the web address the site will live at.' }).click();
+  await expect(editor.getByRole('textbox', { name: 'Web address' })).toBeFocused();
+  await expect(editor.getByRole('textbox', { name: 'Web address' })).toBeInViewport();
+});
