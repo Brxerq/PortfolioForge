@@ -79,8 +79,10 @@ export function DesignForm({ config, store }: Props) {
       <h2>{m.title}</h2>
       <ThemeCards
         config={config}
+        pickedMode={store.get().pickedMode}
         onPick={(next) => {
-          if (next.id !== theme.id) store.change(`theme:${next.id}`, (c) => switchTheme(c, next));
+          if (next.id !== theme.id)
+            store.change(`theme:${next.id}`, (c) => switchTheme(c, next, store.get().pickedMode));
         }}
       />
       <FieldGroup legend={m.visitorThemes} describedBy={limitId}>

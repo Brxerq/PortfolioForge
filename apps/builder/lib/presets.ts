@@ -153,9 +153,10 @@ export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
  * old theme's default is not their pick, so it does not follow them to the next theme. The same holds for
  * decor.texture, decor.frame, decor.rulers and chrome.nav: one still at the old theme's own goes back to none (the
  * default nav), one the person picked stays; the new theme's own wins over both. look.mode takes the new theme's
- * own; one still at the old theme's own goes back to system when the new theme has none.
+ * own; one still at the old theme's own goes back to system when the new theme has none. `pickedMode` is the mode the
+ * person set themselves (the builder keeps it next to the draft): while the page has it, it stays, over both.
  */
-export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
+export function switchTheme(c: PortfolioConfig, theme: Theme, pickedMode?: Look['mode']): PortfolioConfig {
   const { visitorThemes, style: had, ...look } = c.look;
   const { palette, fonts } = look;
   const keepPalette =
@@ -165,6 +166,7 @@ export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
   const own = Object.fromEntries(Object.entries(had ?? {}).filter(([part, v]) => oldDefaults[part] !== v));
   const style = { ...theme.defaults.look.style, ...own };
   const oldMode = themes[c.look.theme]?.defaults.look.mode;
+  const picked = pickedMode !== undefined && pickedMode === look.mode;
   const was = themes[c.look.theme]?.defaults;
   return {
     ...c,
@@ -172,6 +174,7 @@ export function switchTheme(c: PortfolioConfig, theme: Theme): PortfolioConfig {
       ...look,
       ...(oldMode && look.mode === oldMode && { mode: 'system' as const }),
       ...theme.defaults.look,
+      ...(picked && { mode: pickedMode }),
       ...(Object.keys(style).length ? { style } : {}),
       theme: theme.id,
       palette: keepPalette ? palette : theme.palettes[0].id,

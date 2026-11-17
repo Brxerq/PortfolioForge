@@ -95,6 +95,41 @@ describe('the store and the saved site', () => {
   });
 });
 
+describe('the mode the person picked', () => {
+  const look = (c: PortfolioConfig, mode: PortfolioConfig['look']['mode']) => ({ ...c, look: { ...c.look, mode } });
+
+  it('is kept next to the draft over a reload, ends with an Undo, and is dropped by Load from site', async () => {
+    vi.useFakeTimers();
+    const { store } = await makeStore(serializeConfig(saved), undefined, { 'pf-builder-at-site': '1' });
+    expect(store.get().pickedMode).toBeUndefined();
+    store.change('look:mode', (c) => look(c, 'dark'));
+    expect(store.get().pickedMode).toBe('dark');
+    // A theme switch is not a pick, even when it changes the mode.
+    store.change('theme:paper', (c) => look({ ...c, look: { ...c.look, theme: 'paper' } }, 'light'));
+    expect(store.get().pickedMode).toBeUndefined();
+    store.undo();
+    // Undo back to the picked dark: the saved pick ended at the switch, so it stays ended.
+    expect(store.get().pickedMode).toBeUndefined();
+    store.change('look:mode', (c) => look(c, 'light'));
+    vi.runAllTimers();
+    expect(localStorage.getItem('pf-builder-picked-mode')).toBe('light');
+    const draft = localStorage.getItem('pf-builder-config')!;
+    const again = await makeStore(draft, undefined, { 'pf-builder-picked-mode': 'light' });
+    expect(again.store.get().pickedMode).toBe('light');
+    again.store.change('load-site', () => saved);
+    expect(again.store.get().pickedMode).toBeUndefined();
+    vi.runAllTimers();
+    expect(localStorage.getItem('pf-builder-picked-mode')).toBeNull();
+  });
+
+  it('a saved pick the draft does not have is no pick', async () => {
+    const { store } = await makeStore(serializeConfig(look(saved, 'system')), undefined, {
+      'pf-builder-picked-mode': 'dark'
+    });
+    expect(store.get().pickedMode).toBeUndefined();
+  });
+});
+
 describe('saved', () => {
   it('drops the uploads the save deleted from the draft and from Undo and Redo', async () => {
     const withLoose = { ...demoConfig, assets: { aaaaaaaaaaaaaaaa: meta('aaaaaaaaaaaaaaaa') } };

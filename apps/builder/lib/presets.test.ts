@@ -99,6 +99,21 @@ describe('theme picker', () => {
     expect(switchTheme(dark, themes.paper!).chrome.footer).toBe('columns');
   });
 
+  it("keeps a mode the person picked, over the old and the new theme's own", () => {
+    // Untouched: Terminal's own dark is not the person's, so Classic's default (system) takes over.
+    const dark = switchTheme(base, terminal);
+    expect(dark.look.mode).toBe('dark');
+    expect(switchTheme(dark, classic, undefined).look.mode).toBe('system');
+    // Picked by hand on Terminal: dark stays on Classic, and over Paper's own light.
+    expect(switchTheme(dark, classic, 'dark').look.mode).toBe('dark');
+    expect(switchTheme(dark, themes.paper!, 'dark').look.mode).toBe('dark');
+    // A light picked on Classic stays over Terminal's own dark.
+    const light = { ...base, look: { ...base.look, mode: 'light' as const } };
+    expect(switchTheme(light, terminal, 'light').look.mode).toBe('light');
+    // A pick the page no longer has (undone) is not a pick.
+    expect(switchTheme(dark, classic, 'light').look.mode).toBe('system');
+  });
+
   it("drops the old theme's own rulers and nav place, and keeps the ones the person picked", () => {
     const picked = switchTheme(
       {
