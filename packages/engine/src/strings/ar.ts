@@ -22,7 +22,9 @@ export const ar: Strings = {
     certificates: 'الشهادات',
     contact: 'تواصل',
     custom: 'المزيد',
-    gallery: 'معرض الصور'
+    gallery: 'معرض الصور',
+    highlights: 'أبرز اللحظات',
+    blog: 'المدونة'
   },
   shell: {
     skipToContent: 'انتقل إلى المحتوى',

@@ -228,6 +228,9 @@ export const ur: Messages = {
     camera: 'کیمرا',
     canvas: 'متحرک پس منظر',
     caption: 'کیپشن',
+    body: 'متن',
+    draft: 'مسودہ (سائٹ پر نہیں)',
+    slug: 'پتہ (slug)',
     card: 'کارڈ',
     carousel: 'سلائیڈ شو',
     certifications: 'سرٹیفکیٹ',
@@ -396,6 +399,7 @@ export const ur: Messages = {
     date: 'جیسے 2026-01-31',
     year: 'جیسے 03.2024 یا 2024',
     slug: 'انگریزی کے چھوٹے حروف، اعداد اور ڈیش',
+    body: 'ہر پیراگراف ایک بلاک ہے، بلاکس کے درمیان ایک خالی سطر۔ "## سرخی"، "### چھوٹی سرخی"، "- آئٹم" یا "1. آئٹم" کی فہرستیں، "> اقتباس"، اور کوڈ دو ``` سطروں کے درمیان۔ متن میں **bold**، *italic*، ==accent colour== اور [link](https://…) چلتے ہیں۔ HTML نہیں۔',
     pdf: 'PDF فائل منتخب کریں',
     https:
       'https:// سے شروع کریں۔ Formspree، Web3Forms اور Getform کے ساتھ کام کرتا ہے۔ کلید پتے میں رکھیں، جیسے ?access_key=…'

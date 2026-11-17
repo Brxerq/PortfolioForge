@@ -22,7 +22,9 @@ export const zhHans: Strings = {
     certificates: '证书',
     contact: '联系',
     custom: '更多',
-    gallery: '图库'
+    gallery: '图库',
+    highlights: '精彩瞬间',
+    blog: '博客'
   },
   shell: {
     skipToContent: '跳到主要内容',

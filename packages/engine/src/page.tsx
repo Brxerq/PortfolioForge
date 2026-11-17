@@ -104,6 +104,23 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
         });
     })
   );
+  // A post's slug is its address (/blog/<slug>/), so two blog sections on the page may not share one. Inside one
+  // section the kind's own schema checks it.
+  const slugs = new Map<string, number>();
+  config.sections.forEach((s, i) => {
+    const items = s.kind === 'blog' && s.enabled ? (s.content as { items?: unknown } | null)?.items : undefined;
+    if (!Array.isArray(items)) return;
+    items.forEach((item: { slug?: unknown } | null, j) => {
+      const slug = item?.slug;
+      if (typeof slug !== 'string') return;
+      if ((slugs.get(slug) ?? i) !== i)
+        issues.push({
+          path: `sections[${i}].content.items[${j}].slug`,
+          message: 'A post in another blog section has this slug'
+        });
+      else slugs.set(slug, i);
+    });
+  });
   return [...issues, ...prepareSections(config, registry).issues, ...translationIssues(config, registry)];
 }
 
@@ -145,21 +162,29 @@ export function Page({
   config: main,
   registry,
   basePath = '',
-  language
+  language,
+  path = '',
+  children
 }: {
   config: PortfolioConfig;
   registry: SectionRegistry;
   basePath?: string;
   /** Which language's page to draw (a tag of `translations`); the main language when left out. */
   language?: string;
+  /** The page's address under its language's page, such as `blog/<slug>/`: the language links keep it. */
+  path?: string;
+  /** Drawn in place of the sections, inside the theme's shell: a page of the site that is not the sections (a blog post). */
+  children?: ReactNode;
 }) {
   const issues = renderIssues(main, registry);
   if (issues.length) throw new ConfigError(issues);
   const config = translateConfig(main, language ?? main.site.language, registry);
-  const languages = languageLinks(main, config.site.language, basePath);
+  const languages = languageLinks(main, config.site.language, basePath, path);
   return (
     <LanguagesProvider value={languages}>
-      <Body config={config} registry={registry} basePath={basePath} />
+      <Body config={config} registry={registry} basePath={basePath} home={homeOf(main, config.site.language, basePath)}>
+        {children}
+      </Body>
     </LanguagesProvider>
   );
 }
@@ -173,14 +198,18 @@ function nativeName(tag: string) {
   }
 }
 
-/** The visitor's language links: the main language at the site root, each other at /<tag>/. None for one language. */
-function languageLinks(config: PortfolioConfig, current: string, basePath = '') {
+/** The address of a language's page: the main language at the site root, each other at /<tag>/. */
+export const homeOf = (main: PortfolioConfig, tag: string, basePath = '') =>
+  tag === main.site.language ? `${basePath}/` : `${basePath}/${tag}/`;
+
+/** The visitor's language links, each to this page (`path`) in that language. None for one language. */
+function languageLinks(config: PortfolioConfig, current: string, basePath = '', path = '') {
   const tags = (config.translations ?? []).map((t) => t.language);
   if (!tags.length) return [];
   return [config.site.language, ...tags].map((tag) => ({
     tag,
     name: nativeName(tag),
-    href: tag === config.site.language ? `${basePath}/` : `${basePath}/${tag}/`,
+    href: `${homeOf(config, tag, basePath)}${path}`,
     current: tag === current
   }));
 }
@@ -197,6 +226,7 @@ function drawSections(
   config: PortfolioConfig,
   sections: PreparedSection[],
   basePath: string,
+  home: string,
   titleOf: (p: PreparedSection) => string
 ) {
   const strings = stringsFor(config.site.language);
@@ -236,6 +266,7 @@ function drawSections(
                   profile: config.profile,
                   assets: config.assets,
                   basePath,
+                  home,
                   cv: config.site.cv?.path,
                   strings,
                   words,
@@ -258,13 +289,20 @@ function drawSections(
 function Body({
   config,
   registry,
-  basePath
+  basePath,
+  home,
+  children
 }: {
   config: PortfolioConfig;
   registry: SectionRegistry;
   basePath: string;
+  home: string;
+  children?: ReactNode;
 }) {
-  const { sections } = prepareSections(config, registry);
+  // A page of its own (`children`) has no sections: the shell's menus list none, so no link points at a part that
+  // is not on this page.
+  const own = children !== undefined && children !== null;
+  const sections = own ? [] : prepareSections(config, registry).sections;
   const strings = stringsFor(config.site.language);
   const theme = getTheme(config.look.theme);
   const { Shell } = theme;
@@ -288,6 +326,7 @@ function Body({
         />
       ),
       logo: Boolean(config.site.logo),
+      own,
       ...(profile.location && { location: profile.location }),
       ...(profile.timeZone && { timeZone: profile.timeZone }),
       language: config.site.language,
@@ -311,7 +350,14 @@ function Body({
     });
     // The page inside the shell for one theme: its layouts, divider, joined kinds and grid.
     const inside = (c: PortfolioConfig, prepared: PreparedSection[]) => {
-      const drawn = drawSections(c, prepared, basePath, titleOf);
+      if (own)
+        return (
+          <>
+            <DecorLayers decor={c.decor} image={backdrop(c, basePath)} />
+            {children}
+          </>
+        );
+      const drawn = drawSections(c, prepared, basePath, home, titleOf);
       return (
         <>
           <DecorLayers decor={c.decor} image={backdrop(c, basePath)} />
@@ -327,7 +373,7 @@ function Body({
       const bodies = Object.fromEntries(
         extras.map((t) => {
           const c = visitorConfig(config, t);
-          return [t.id, inside(c, prepareSections(c, registry).sections)];
+          return [t.id, inside(c, own ? [] : prepareSections(c, registry).sections)];
         })
       );
       return (
@@ -349,7 +395,7 @@ function Body({
       </Shell>
     );
   }
-  const { body } = drawSections(config, sections, basePath, titleOf);
+  const body = own ? children : drawSections(config, sections, basePath, home, titleOf).body;
   return (
     <StringsProvider value={strings.shell}>
       <a className="pf-skip" href="#main">

@@ -20,6 +20,8 @@ import { stats } from './stats';
 import { testimonials } from './testimonials';
 import { writing } from './writing';
 import { themed } from './themed';
+import { highlights } from './highlights';
+import { blog } from './blog';
 
 /** Add a section kind: create its folder and add one line here. */
 export const registry: SectionRegistry = {
@@ -41,7 +43,9 @@ export const registry: SectionRegistry = {
   certificates,
   gallery,
   contact,
-  custom
+  custom,
+  highlights,
+  blog
 };
 
 // Each theme's own layouts (themed/<theme>/) ride on the kind they draw, for the engine's resolveLayout.
@@ -51,3 +55,7 @@ for (const [theme, layouts] of Object.entries(themed))
     if (def) registry[kind as SectionKind] = { ...def, themed: { ...def.themed, [theme as ThemeId]: map } };
   }
 export { GAMES } from './hero/games/registry';
+export { Blocks } from './blog/blocks';
+export { BODY_FORMS, joinBlocks, parseBlock, splitBlocks } from './blog/body';
+export { PostPage } from './blog/post-page';
+export { postPath, posts, type PublishedPost } from './blog/posts';

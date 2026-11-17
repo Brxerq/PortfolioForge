@@ -11,9 +11,53 @@ export const LANGS_OUT = path.join(LANGS_DIR, 'out');
 /** The sub-path the copy is built for. */
 export const LANGS_BASE = '/repo';
 
+/** A post of the copy's blog, with every form of block, and one draft. Demo data only. */
+export const LANGS_POST = {
+  title: 'What I check before I ship',
+  slug: 'before-i-ship',
+  date: '2026-04-02',
+  summary: 'Four checks I run on every change, and why each one earned its place.',
+  tags: ['Process'],
+  body: [
+    'A change is done when someone else can **rely** on it. See the [notes](https://example.com/notes).',
+    '## The list',
+    '- It runs from a clean checkout\n- The tests name what they prove',
+    '> Slow is smooth, smooth is fast.',
+    '```\npnpm lint && pnpm test\n```'
+  ]
+};
+const DRAFT = { title: 'Not ready yet', slug: 'not-ready', date: '2026-05-01', tags: [], draft: true, body: ['Soon.'] };
+/** Two more sections for site-sections.spec.ts: a strip of pictures and a blog. */
+const SECTIONS = [
+  {
+    id: 'highlights',
+    kind: 'highlights',
+    variant: 'classic',
+    enabled: true,
+    content: {
+      items: [
+        { image: { asset: 'builtin:pixel-scene-alpine-lake' }, caption: 'Team week by the lake' },
+        { image: { asset: 'builtin:pixel-scene-rainy-city' }, caption: 'Launch night at Acme Labs' },
+        {
+          image: { asset: 'builtin:scene-coastal-lighthouse' },
+          caption: 'A talk at the Northwind meetup',
+          link: 'https://example.com/talks/northwind'
+        }
+      ]
+    }
+  },
+  { id: 'blog', kind: 'blog', variant: 'classic', enabled: true, content: { items: [DRAFT, LANGS_POST] } }
+];
+
 /** Demo texts in two more languages. Demo data only. */
 export const LANGS_TEXTS = {
-  ar: { 'Full-stack developer': 'مطور متكامل', Experience: 'الخبرة', Projects: 'المشاريع' },
+  ar: {
+    'Full-stack developer': 'مطور متكامل',
+    Experience: 'الخبرة',
+    Projects: 'المشاريع',
+    'What I check before I ship': 'ما أتحقق منه قبل النشر',
+    '## The list': '## القائمة'
+  },
   'zh-Hant': { 'Full-stack developer': '全端開發者', Experience: '經歷', Projects: '專案' }
 };
 
@@ -34,6 +78,7 @@ export default function buildLanguagesFixture() {
   config.site.url = `https://example.com${LANGS_BASE}/`;
   // One visitor theme: the build stubs the other themes (lib/theme-alias.ts), and site-languages.spec.ts switches to it.
   config.look.visitorThemes = ['terminal'];
+  config.sections.push(...SECTIONS);
   config.translations = Object.entries(LANGS_TEXTS).map(([language, texts]) => ({ language, texts }));
   writeFileSync(path.join(LANGS_DIR, 'portfolio.config.json'), JSON.stringify(config, null, 2));
   execFileSync(

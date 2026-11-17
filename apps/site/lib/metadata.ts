@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { translateConfig } from '@portfolioforge/engine';
 import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
-import { registry } from '@portfolioforge/sections';
+import { plain } from '@portfolioforge/schema/marks';
+import { postPath, posts, registry } from '@portfolioforge/sections';
 import { basePath } from './base-path';
 import { defaultFavicon, files } from './site-files';
 
@@ -51,6 +52,53 @@ export function metadataFor(main: PortfolioConfig, language = main.site.language
       card: share ? 'summary_large_image' : 'summary',
       title: site.title,
       description: site.description,
+      ...(share && { images: [share.url] })
+    }
+  };
+}
+
+/**
+ * The metadata of one blog post's page in `language`, over the layout's (`metadataFor`): the post's own title,
+ * description (its summary), canonical address, the same post in each language, and share tags with its cover when
+ * that is an upload. Next replaces `alternates`, `openGraph` and `twitter` whole, so each is complete here.
+ */
+export function postMetadata(main: PortfolioConfig, language: string, slug: string): Metadata {
+  const config = translateConfig(main, language, registry);
+  const post = posts(config).find((p) => p.post.slug === slug)?.post;
+  if (!post) return {};
+  const { site } = config;
+  const title = `${plain(post.title)} · ${site.title}`;
+  const description = post.summary ? plain(post.summary) : site.description;
+  const path = postPath(slug);
+  const tags = (main.translations ?? []).map((t) => t.language);
+  const share = site.url ? (file(config, post.cover) ?? file(config, site.ogImage)) : null;
+  return {
+    title,
+    description,
+    ...(site.url && {
+      alternates: {
+        canonical: `${pathOf(main, language)}${path}`,
+        ...(tags.length && {
+          languages: Object.fromEntries(
+            [main.site.language, ...tags]
+              .map((tag) => [tag, `${pathOf(main, tag)}${path}`])
+              .concat([['x-default', `/${path}`]])
+          )
+        })
+      }
+    }),
+    openGraph: {
+      type: 'article',
+      title,
+      description,
+      // A month alone is no date for a crawler.
+      ...(post.date.length > 7 && { publishedTime: post.date }),
+      ...(share && { images: [share] })
+    },
+    twitter: {
+      card: share ? 'summary_large_image' : 'summary',
+      title,
+      description,
       ...(share && { images: [share.url] })
     }
   };

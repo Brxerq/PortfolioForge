@@ -4,7 +4,9 @@ import Activity from './activity';
 import Certificates from './certificates';
 import Clients from './clients';
 import Custom from './custom';
+import Blog from './blog';
 import Gallery from './gallery';
+import Highlights from './highlights';
 import OpenSource from './open-source';
 import Services from './services';
 import Showcase from './showcase';
@@ -22,7 +24,9 @@ export const tier2: ThemedLayouts = {
   services: { classic: { label: 'Plinths', Component: Services } },
   certificates: { classic: { label: 'Medals', Component: Certificates } },
   custom: { classic: { label: 'Lit scene', Component: Custom } },
-  gallery: { classic: { label: 'Lit wall', Component: Gallery } }
+  gallery: { classic: { label: 'Lit wall', Component: Gallery } },
+  highlights: { classic: { label: 'Lit strip', Component: Highlights } },
+  blog: { classic: { label: 'Billboard', Component: Blog } }
 };
 
 /** Tier 2 kinds left to the kind's own variant, each with its reason; merged into `exempt` in ./index.ts. */

@@ -1,4 +1,6 @@
-import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { Picture, type SectionContext, type VariantProps } from '@portfolioforge/engine';
+import type { SectionKind } from '@portfolioforge/schema';
+import { newestFirst, type Listed } from '../../writing/order';
 import type { WritingContent } from '../../writing/schema';
 import { marks } from '../../hero/rich';
 import { Tag } from '@portfolioforge/themes/classic';
@@ -17,14 +19,24 @@ export const longDate = (date: string, locale: string) => {
 
 /** The posts newest first, each a row: the date at the start, the title large, the summary and tags beside it. */
 export default function ForgeWriting({ content, ctx }: VariantProps<WritingContent>) {
+  return <ForgePosts posts={newestFirst(content.items)} ctx={ctx} />;
+}
+
+/** The list itself, for posts already in order: the blog section draws its posts with it too. */
+export function ForgePosts({
+  posts,
+  ctx,
+  kind = 'writing'
+}: {
+  posts: Listed[];
+  ctx: SectionContext;
+  /** The kind whose name is the heading when the section has no title of its own. */
+  kind?: SectionKind;
+}) {
   const newTab = ctx.strings.section.newTab;
-  // The two date forms sort as text: "2026-03-14" comes after "2026-03". Each post keeps its index in `items`.
-  const posts = content.items
-    .map((post, index) => ({ post, index }))
-    .sort((a, b) => b.post.date.localeCompare(a.post.date));
   return (
     <Scene layout="writing">
-      <SceneTitle id={ctx.headingId} title={titleOf(ctx, 'writing')} />
+      <SceneTitle id={ctx.headingId} title={titleOf(ctx, kind)} />
       <ul className="forge-rows">
         {posts.map(({ post, index }) => {
           const external = post.link.startsWith('https://');

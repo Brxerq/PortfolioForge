@@ -85,6 +85,8 @@ export type ShellProps = {
   socials: Profile['socials'];
   /** The enabled sections in page order, for menus. */
   sections: { id: string; title: string; kind: SectionKind }[];
+  /** True on a page that is not the sections (a blog post). It has its own h1, so the shell draws none. */
+  own?: boolean;
   rails: boolean;
   footer: boolean;
   dock: boolean;

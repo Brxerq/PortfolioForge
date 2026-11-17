@@ -1,17 +1,18 @@
-import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { Picture, type SectionContext, type VariantProps } from '@portfolioforge/engine';
 import { Panel, PanelHeading, Tag } from '@portfolioforge/themes/classic';
 import { marks } from '../../hero/rich';
+import { newestFirst, type Listed } from '../order';
 import type { WritingContent } from '../schema';
 
 export default function Classic({ content, ctx }: VariantProps<WritingContent>) {
-  // The two date forms sort as text: "2026-03-14" comes after "2026-03".
-  // Each post keeps its index in `items` for data-pf-item.
-  const posts = content.items
-    .map((post, index) => ({ post, index }))
-    .sort((a, b) => b.post.date.localeCompare(a.post.date));
+  return <WritingList posts={newestFirst(content.items)} ctx={ctx} />;
+}
+
+/** The list itself, for posts already in order: the blog section draws its posts with it too. */
+export function WritingList({ posts, ctx }: { posts: Listed[]; ctx: SectionContext }) {
   return (
     <Panel>
-      <PanelHeading id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? 'Writing'} sup={posts.length} />
+      <PanelHeading id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? ''} sup={posts.length} />
       <ul>
         {posts.map(({ post, index }) => {
           const external = post.link.startsWith('https://');

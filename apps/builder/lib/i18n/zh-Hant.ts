@@ -226,6 +226,9 @@ export const zhHant: Messages = {
     camera: '相機',
     canvas: '畫布',
     caption: '圖說',
+    body: '內文',
+    draft: '草稿（不在網站上）',
+    slug: '位址（slug）',
     card: '卡片',
     carousel: '輪播',
     certifications: '證照',
@@ -394,6 +397,7 @@ export const zhHant: Messages = {
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
     slug: '小寫英文字母、數字和連字號',
+    body: '每段是一個區塊，區塊之間空一行。「## 標題」「### 小標題」，「- 項目」或「1. 項目」清單，「> 引言」，程式碼放在兩行 ``` 之間。文字可用 **bold**、*italic*、==accent colour== 和 [link](https://…)。不能用 HTML。',
     pdf: '請選擇 PDF 檔案',
     https: '以 https:// 開頭。適用於 Formspree、Web3Forms 和 Getform。金鑰放在網址裡，如 ?access_key=…'
   },

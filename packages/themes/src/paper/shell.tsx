@@ -91,6 +91,7 @@ export function PaperShell({
   chrome,
   socials,
   sections,
+  own: ownPage,
   strings,
   words: own,
   children
@@ -113,6 +114,8 @@ export function PaperShell({
     return () => document.removeEventListener('keydown', onKey);
   }, [open, sheet]);
   useSyncDark();
+  // A post's page has the post's title as its h1.
+  const Name = ownPage ? 'p' : 'h1';
   const key = sections.map((s) => s.id).join(' ');
   useReveal(root, '[data-slot="panel"] > *', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
@@ -180,9 +183,9 @@ export function PaperShell({
                 </div>
               </div>
               {linked.length ? contents(strings.sections, sheet) : null}
-              <h1 className="pp-name" style={length} data-latin={latin}>
+              <Name className="pp-name" style={length} data-latin={latin}>
                 <bdi>{name}</bdi>
-              </h1>
+              </Name>
               <div className="pp-rule-thick" aria-hidden>
                 <span className="rail-nodes" />
               </div>

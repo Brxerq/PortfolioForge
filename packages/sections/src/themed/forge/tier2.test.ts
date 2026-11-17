@@ -26,7 +26,9 @@ const KINDS: SectionKind[] = [
   'services',
   'certificates',
   'custom',
-  'gallery'
+  'gallery',
+  'highlights',
+  'blog'
 ];
 const here = import.meta.dirname;
 const css = readFileSync(join(here, '../../../../themes/src/forge/tier2.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -71,7 +73,10 @@ describe('Midnight Tier 2 layouts', () => {
       sections: KINDS.map((kind) => ({ id: kind, kind, variant: 'classic', enabled: true, content: demoContent(kind) }))
     };
     const page = renderToStaticMarkup(createElement(Page, { config, registry }));
-    for (const kind of KINDS) expect(page, kind).toContain(`data-fg="${kind === 'gallery' ? 'gallery-grid' : kind}"`);
+    for (const kind of KINDS)
+      expect(page, kind).toContain(
+        `data-fg="${kind === 'gallery' ? 'gallery-grid' : kind === 'blog' ? 'writing' : kind}"`
+      );
     // Real Arabic content: the showcase kinds, a section name and a post date from the page's language.
     expect(htmlAttributes(config)).toMatchObject({ lang: 'ar', dir: 'rtl' });
     expect(page).toContain(words.ar.kindApp);

@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react';
 import { config } from '../../lib/config';
 import { metadataFor, RootLayout } from '../../lib/root';
+import { routeOf, routes } from '../../lib/routes';
 
-// One root layout for every language: `/` is the main language (no segment), `/<tag>/` each translation. The
-// list is never empty, as Next's static export needs, and this is the only dynamic segment at the root.
+// One root layout for every page: `/` is the main language (no segment), `/<tag>/` each translation, and a blog
+// post sits under its language at `blog/<slug>/` (lib/routes.ts). The list is never empty, as Next's static export
+// needs, and this is the only dynamic segment at the root.
 export const dynamicParams = false;
-export const generateStaticParams = () => [
-  { lang: [] },
-  ...(config.translations ?? []).map((t) => ({ lang: [t.language] }))
-];
+export const generateStaticParams = () => routes(config).map((lang) => ({ lang }));
 type Props = { params: Promise<{ lang?: string[] }> };
-const languageOf = async (params: Props['params']) => (await params).lang?.[0];
+const languageOf = async (params: Props['params']) => routeOf((await params).lang).language;
 
 export async function generateMetadata({ params }: Props) {
   return metadataFor(config, await languageOf(params));

@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BUILTINS } from '@portfolioforge/engine';
 import { SOCIAL_KINDS, type SocialKind } from '@portfolioforge/schema';
+import { Blocks, joinBlocks, splitBlocks } from '@portfolioforge/sections';
 import { socialTitle } from '@portfolioforge/themes/classic';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { fill, useLang, useT } from '../lib/i18n';
@@ -161,6 +162,16 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
       );
     }
     case 'array':
+      // A blog post's body: one box to write in, not a box per block.
+      if (name === 'body' && s.items?.type === 'string')
+        return (
+          <BodyField
+            label={label}
+            value={(value as string[]) ?? []}
+            error={firstUnder(errors, path)}
+            onChange={onChange}
+          />
+        );
       if (s.items?.type === 'string' && (s.items.maxLength ?? 0) < 200)
         return (
           <TagsField
@@ -281,6 +292,52 @@ function TagsField({
         onChange(parse(t));
       }}
     />
+  );
+}
+
+/**
+ * A blog post's body as one box. An empty line ends a block, and code between two fence lines stays one block
+ * (`splitBlocks`). The post is drawn under the box as the page draws it. Keeps the raw text while typing, so an
+ * empty line just typed is not cut back.
+ */
+function BodyField({
+  label,
+  value,
+  error,
+  onChange
+}: {
+  label: string;
+  value: string[];
+  error: string | undefined;
+  onChange: (v: string[]) => void;
+}) {
+  const t = useT();
+  const [text, setText] = useState(() => joinBlocks(value));
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    // A change from outside (Undo, AI) replaces the text; the echo of what was just typed does not.
+    if (joinBlocks(splitBlocks(text)) !== joinBlocks(value)) setText(joinBlocks(value));
+  }
+  return (
+    <div className="pf-body">
+      <TextField
+        label={label}
+        multiline
+        hint={<Hint text={t.hints.body} />}
+        value={text}
+        error={error}
+        onChange={(x) => {
+          setText(x);
+          onChange(splitBlocks(x));
+        }}
+      />
+      {value.length > 0 && (
+        <div className="pf-body-preview" role="group" aria-label={`${label}: ${t.bar.preview}`}>
+          <Blocks blocks={value} />
+        </div>
+      )}
+    </div>
   );
 }
 

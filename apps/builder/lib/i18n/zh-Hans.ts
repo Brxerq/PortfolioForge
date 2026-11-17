@@ -226,6 +226,9 @@ export const zhHans: Messages = {
     camera: '相机',
     canvas: '画布',
     caption: '说明文字',
+    body: '正文',
+    draft: '草稿（不在网站上）',
+    slug: '地址（slug）',
     card: '卡片',
     carousel: '轮播',
     certifications: '证书',
@@ -394,6 +397,7 @@ export const zhHans: Messages = {
     date: '例如 2026-01-31',
     year: '例如 03.2024 或 2024',
     slug: '小写字母、数字和短横线',
+    body: '每段是一个区块，区块之间空一行。“## 标题”“### 小标题”，“- 项目”或“1. 项目”列表，“> 引用”，代码放在两行 ``` 之间。文字可用 **bold**、*italic*、==accent colour== 和 [link](https://…)。不能用 HTML。',
     pdf: '请选择 PDF 文件',
     https: '以 https:// 开头。适用于 Formspree、Web3Forms 和 Getform。密钥放在地址里，如 ?access_key=…'
   },

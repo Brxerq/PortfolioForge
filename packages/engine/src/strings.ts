@@ -37,7 +37,9 @@ const en = {
     certificates: 'Certificates',
     contact: 'Contact',
     custom: 'More',
-    gallery: 'Gallery'
+    gallery: 'Gallery',
+    highlights: 'Highlights',
+    blog: 'Blog'
   } as Partial<Record<SectionKind, string>>,
   /** What the theme's shell draws: nav, switches, command menu, dock. */
   shell: SHELL_EN,
