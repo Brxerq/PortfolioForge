@@ -377,7 +377,8 @@ export function Builder() {
           </p>
         )}
         {snap.restoreFailed && <p role="alert">{t.bar.restoreFailed}</p>}
-        <Problems config={config} issues={snap.issues} go={go} />
+        {/* Behind the welcome wizard it would only repeat, out of reach, what the wizard's own field says. */}
+        {!snap.firstRun && <Problems config={config} issues={snap.issues} go={go} />}
         {siteNote && (
           <p className="pf-site-note" data-ok={siteNote.ok}>
             {/* The live region already reads this text out. */}
