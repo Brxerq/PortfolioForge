@@ -57,7 +57,7 @@ export function Wizard(props: SlotProps) {
             dialog.current?.close();
           }}
         />
-        <div className="pf-actions">
+        <div className="pf-actions pf-wizard-actions">
           {at > 0 && (
             <button type="button" className="pf-button" onClick={() => setAt(at - 1)}>
               {t.back}

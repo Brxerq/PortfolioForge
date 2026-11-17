@@ -2,3 +2,15 @@
 .pf-wizard.pf-wizard {
   width: min(40rem, calc(100vw - 2 * var(--space-4)));
 }
+/* The title takes focus only so it is read out: no ring, which would make it look like a text field. */
+.pf-wizard h2[tabindex='-1']:focus-visible {
+  outline: none;
+}
+/* Next and Skip stay at the dialog's bottom edge while a long step (Fill from my CV on a phone) scrolls. */
+.pf-wizard-actions {
+  position: sticky;
+  bottom: 0;
+  padding-block: var(--space-3) var(--space-6);
+  margin-block-end: calc(-1 * var(--space-6));
+  background: var(--bg);
+}
