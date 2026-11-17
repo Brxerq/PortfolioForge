@@ -305,8 +305,9 @@ already merged into `main` and deleted). Worker branches `run/themes-<name>` sta
 - [x] Style parts `card`, `title`, `tag`, `entrance` key on `data-slot`; today's part tests check only `classic.css`, so
       a layout that drops the hooks would pass silently. Tests must loop over all themes.
 - [ ] Terminal bugs seen: the projects title reads `$ cat live sites (8).log` (count inside the command); in light
-      mode the dot-mask avatar is nearly unreadable.
-- [ ] Incident: during Wave 0, all of `apps/builder`, `.github/workflows` and `.claude/launch.json` vanished from this
+      mode the dot-mask avatar is nearly unreadable. Partly done: the title now reads `$ ls ~/projects`
+      (`terminal.test.ts`); the light avatar has a darker print (`terminal.css`) but is not checked by eye.
+- [x] Incident: during Wave 0, all of `apps/builder`, `.github/workflows` and `.claude/launch.json` vanished from this
       worktree for about one minute (00:32–00:33) and came back; cause not found. A 0-byte `builder.tsx` in the repo root
       is tracked (commit `5097443` "Create builder.tsx"), not from this run; left as it is.
 
@@ -631,7 +632,7 @@ check:demo-data skipped (no deny-list in the worktree); `pnpm format:check` fail
 - [x] Builder phone width: section "Show" checkboxes are 16x16 px. Owner: base.
 - [x] `next dev` writes an untracked `apps/builder/AGENTS.md`; not in `.gitignore`. Owner: base.
 - [x] Motion "None": a realtime game shows "Motion is off" but still shows the Sound button. Owner: base.
-- [ ] Preview iframe has no loading or failed state; empty section list has no empty state; Save disabled with
+- [x] Preview iframe has no loading or failed state; empty section list has no empty state; Save disabled with
       issues does not point to the field (`components/builder.tsx:582`, `:380`, `:249`). Owner: polish.
 - [x] Uploads without alt show the hash name in the picker (`components/picture-field.tsx:98`). Owner: logos.
 - [x] Body read before the size check in three routes; `writeFile` outside the try leaves a `.tmp` file
@@ -738,9 +739,11 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 
 ### Not built yet
 
-- [ ] Nav, footer and dock variants (5 each, `STYLE_OPTIONS` pattern).
-- [ ] Icon set swap. Frame and grid line colour controls. Background image (`decor.background.image`).
-- [ ] Pick which sections appear in the nav (now fixed to four kinds in `shell.tsx`).
+- [ ] Nav, footer and dock variants (5 each, `STYLE_OPTIONS` pattern). Partly done: 4 each (`chrome` in
+      `packages/schema/src/config.ts`).
+- [ ] Icon set swap. Frame and grid line colour controls. Background image (`decor.background.image`). Partly
+      done: frame and grid colours and the background image are built; the icon set swap is not.
+- [x] Pick which sections appear in the nav (`chrome.navSections`, in the builder's chrome controls).
 - [x] Top bar, footer and guide rails follow the page width (`look.width`), but never go under 48rem: in 40rem
       the bar's links wrap. With `wide` the rails used to run through the content and hide part of the search
       button. Checked by `style-parts.test.ts` and on built sites: `wide` bar, column, footer and rails all 1152
@@ -750,13 +753,16 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       but their nodes stayed at the 40rem column. From md the nodes now move out with the rails (`classic.css`).
       Checked by `style-parts.test.ts` and in the builder preview: nodes within 2 px of the rails' outer line for
       `narrow`, `standard` and `wide` at 1440, 800, 770 and 390 px, light and dark; no node in the bar.
-- [ ] Per-section style (card, title, spacing override).
-- [ ] 3 real layouts for hero, projects, experience, skills, contact.
+- [ ] Per-section style (card, title, spacing override). Partly done: a section's `style` has accent, align,
+      density (spacing) and frame; card and title are not there.
+- [ ] 3 real layouts for hero, projects, experience, skills, contact. Partly done: hero has 4; the others have
+      one layout plus one per theme.
 - [ ] Builder: swatches or tiny previews on option chips, search in the section list, import and export a
-      config file, reset to default per group.
+      config file, reset to default per group. Partly done: palette swatches only.
 - [x] Builder: duplicate a section ("Duplicate section" in the section form; the copy goes just below and is
       selected; Undo removes it). Checked by `history.test.ts` and the e2e test "duplicate a section".
-- [ ] Scroll effects: reading progress, reveal variants, hero parallax. Off with reduced motion.
+- [ ] Scroll effects: reading progress, reveal variants, hero parallax. Off with reduced motion. Partly done:
+      reveal variants (`look.style.entrance`); no reading progress or hero parallax.
 
 ### Gate
 
@@ -882,7 +888,7 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
       e2e presses Pause after the keys). The example id is now `tile-flip` (it named a known game). Its work
       is not merged. Its first e2e run by me failed against its own leftover server on 4174; the re-run with
       free ports passed.
-- [ ] e2e "save to site writes a checked config and load reads it back" failed once in about 13 full runs
+- [x] e2e "save to site writes a checked config and load reads it back" failed once in about 13 full runs
       (desktop): after the storage clear and reload the builder showed the demo and the start dialog, not the
       saved site. Alone it passed 10 of 10 on one worker; the next full run passed. Likely cause, not proven:
       in `apps/builder/lib/store.ts` the site load is dropped when the config changes before `/api/site`
@@ -1039,7 +1045,7 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
       the changes before Apply. "Ask AI" is also in the top bar after a click in the preview, and in its right-click
       menu. Proof: `ai.test.ts` and the e2e test "Ask AI on a section" (route mocked). The open AI forms were not run
       through axe yet.
-- [ ] AI helper, later: a chat with more than one turn. (PDF and Word CVs and changes to the look: done in the all-in-one run.)
+- [ ] AI helper, later: a chat with more than one turn. (PDF and Word CVs and changes to the look: done in the all-in-one run.) Partly done: one follow-up (Revise with a note, "Do that instead"); no thread.
 - [x] More than one theme on one site (schema v11 adds the optional `look.visitorThemes`, up to 3 built themes):
       a visitor theme switch. In Design, under Theme, "Visitors can also switch to" ticks the other themes. The page
       opens with `look.theme`; a button in each theme's top bar, next to the light and dark switch, goes to the next
@@ -1058,17 +1064,17 @@ more than one theme, SVG export, CV upload, component chat, gaps). One piece at 
 
 Size: S small, M medium, L large.
 
-- [ ] Contact form only opens the visitor's mail app (`mailto:`); no way to send without one. (M)
+- [x] Contact form only opens the visitor's mail app (`mailto:`); no way to send without one. (M) Done: `form.action` posts to a form service.
 - [x] No `sitemap.xml` or `robots.txt` in the built site. (S)
 - [x] Canonical link and share tags need `site.url`; nothing warns when it is empty. (S)
-- [ ] No custom 404 page. (S)
-- [ ] No CV download and no print stylesheet. (M)
+- [x] No custom 404 page. (S) Done: `apps/site/app/global-not-found.tsx`.
+- [x] No CV download and no print stylesheet. (M) Done: `site.cv`, `packages/engine/src/print.css`.
 - [x] The first-run wizard asks only for name and headline. (M)
-- [ ] The writing section has links only; no posts on the site itself. (L)
+- [x] The writing section has links only; no posts on the site itself. (L) Done: the `blog` section kind has post pages (extras still open, see "Round 7 decisions").
 - [x] `paper` and `studio` theme ids are accepted but show Classic with no warning. (S) Done: both are built themes.
-- [ ] "Not saved: fix the problems" does not point to the field with the problem. (S)
-- [ ] No cropping for uploaded pictures. (M)
+- [x] "Not saved: fix the problems" does not point to the field with the problem. (S) Done: each problem opens its field (`problems.tsx`).
+- [x] No cropping for uploaded pictures. (M) Done: `crop-dialog.tsx`.
 - [x] A picture that is too big is refused, not made smaller. (S) Done: photos are made smaller; only files over 5 MB are refused.
 - [x] Editing in the builder on a phone is not checked end to end. (M) Done: the builder-phone e2e project runs every builder spec.
 - [x] The site's own words (buttons, labels) are English only. (M) Done: eight page languages.
-- [ ] No warning when the builder tab closes with edits not saved to the site. (S)
+- [x] No warning when the builder tab closes with edits not saved to the site. (S) Done: `beforeunload` in `builder.tsx`.
