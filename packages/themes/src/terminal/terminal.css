@@ -1030,18 +1030,20 @@ html[data-theme='terminal'].dark[data-avatar-ring='spin']:not([data-avatar='hexa
 html[data-theme='terminal'] [data-terminal] .term-avatar > * {
   overflow: hidden;
   border-radius: inherit;
-  -webkit-mask: radial-gradient(circle, black 0.07rem, transparent 0.11rem) 0 0 / 0.25rem 0.25rem;
-  mask: radial-gradient(circle, black 0.07rem, transparent 0.11rem) 0 0 / 0.25rem 0.25rem;
+  -webkit-mask: radial-gradient(circle, black var(--dot, 0.07rem), transparent var(--dot-edge, 0.11rem)) 0 0 / 0.25rem
+    0.25rem;
+  mask: radial-gradient(circle, black var(--dot, 0.07rem), transparent var(--dot-edge, 0.11rem)) 0 0 / 0.25rem 0.25rem;
 }
 html[data-theme='terminal'][data-avatar='circle'] [data-terminal] .term-avatar > * {
   -webkit-mask:
-    radial-gradient(circle, black 0.07rem, transparent 0.11rem) 0 0 / 0.25rem 0.25rem,
+    radial-gradient(circle, black var(--dot, 0.07rem), transparent var(--dot-edge, 0.11rem)) 0 0 / 0.25rem 0.25rem,
     radial-gradient(closest-side, black 55%, transparent);
   -webkit-mask-composite: source-in;
   /* The composite sits on the top layer: it says how that layer meets the ones under it. The print fades out before
      the box's edges, so no square shows. */
   mask:
-    radial-gradient(circle, black 0.07rem, transparent 0.11rem) 0 0 / 0.25rem 0.25rem intersect,
+    radial-gradient(circle, black var(--dot, 0.07rem), transparent var(--dot-edge, 0.11rem)) 0 0 / 0.25rem 0.25rem
+      intersect,
     radial-gradient(closest-side, black 55%, transparent);
 }
 html[data-theme='terminal'] [data-terminal] :is(.term-avatar, .term-dither) > :first-child {
@@ -1841,19 +1843,27 @@ html[data-theme='terminal'] [data-terminal] .term-log + .term-more-line {
 }
 /* A built-in picture is drawn art, not a photo: no ink print (its flat backdrop printed as a disc of dots), and its
    backdrop colour is left out, so the figure sits bare on the screen in its own colours, still in dots. A photo (an
-   img) keeps the two-ink print. */
-html[data-theme='terminal'] [data-terminal] .term-avatar:has(> svg:first-child) > :is(.term-ink-a, .term-ink-b) {
+   img) and a scene (an svg that holds a picture) keep the two-ink print. */
+html[data-theme='terminal']
+  [data-terminal]
+  .term-avatar:has(> svg:first-child:not(:has(image)))
+  > :is(.term-ink-a, .term-ink-b) {
   display: none;
 }
-html[data-theme='terminal'] [data-terminal] .term-avatar > svg:first-child {
+html[data-theme='terminal'] [data-terminal] .term-avatar > svg:first-child:not(:has(image)) {
   --surface-2: transparent;
   background: none;
   filter: none;
 }
 /* On a light page the figure's pale parts (skin, a light shirt) printed as pale dots on the pale page and the face
    all but vanished: the light print is darker and stronger, so every part reads against the page. */
-html[data-theme='terminal']:not(.dark) [data-terminal] .term-avatar > svg:first-child {
+html[data-theme='terminal']:not(.dark) [data-terminal] .term-avatar > svg:first-child:not(:has(image)) {
   filter: brightness(0.78) saturate(1.4) contrast(1.25);
+}
+/* A scene is mostly sky and snow: on a light page its small dots printed it pale, so its dots are bigger. */
+html[data-theme='terminal']:not(.dark) [data-terminal] .term-avatar:has(> svg image) {
+  --dot: 0.1rem;
+  --dot-edge: 0.14rem;
 }
 /* The hero's buttons at the target's ~34px, ~35px under the icons. */
 html[data-theme='terminal'] [data-terminal] .term-ctas .pf-btn {

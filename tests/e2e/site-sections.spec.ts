@@ -131,7 +131,7 @@ test.describe('the highlights strip', () => {
     const box = await strip(page);
     await expect(box).toHaveAttribute('data-highlights', 'still');
     await expect(box.locator('[data-copy]')).toHaveCount(0);
-    await expect(page.locator('#highlights [data-highlights-pause]')).toHaveCount(0);
+    await expect(page.locator('#highlights [data-highlights-pause]')).toBeHidden();
     expect(await moves(page)).toBe(false);
     expect(await box.evaluate((b) => getComputedStyle(b).overflowX)).toBe('auto');
     await expect(box.getByRole('button')).toHaveCount(3);

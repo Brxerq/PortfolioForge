@@ -251,6 +251,14 @@ Checked here: every card loads inside `<img>` in Chromium, light and dark, and t
 6. The missing list is computed from the config, nothing stored: the Score suggestions that say something is absent or still sample (`bio-empty`, `contact-none`, `empty-section`, `project-link`, `demo-*`, `site-url`; never one with a Fix button, which stays under Suggestions), plus the demo or no picture, no headline, no place, no email, no profile link, a hidden and empty section, and a new section's sample items. The extras do not change the score. In the Score step an item shows under "Missing from your page" and not again under Suggestions.
 7. Known limits. The phone number is taken only from the CV's first 15 lines, so a reference's number further down is not taken for the person's. A page like `https://host/@name` on a host with no kind of its own is taken for a Mastodon profile. A section kind the page never had and the CV has nothing for is not listed (nothing in the config says it is wanted). The hidden activity graph is not listed (it has no content to add). A person who wants the demo picture keeps "Add your own photo" until they pick another. An edit to a sample field made between "Read my CV" and Accept makes Accept say the page changed; send again.
 
+### Layout shift under the highlights strip (fixed)
+
+On a phone the highlights Pause button sits in its own row under the strip, and it was drawn only when the script
+started: the page below grew 40 px a moment after load, so a tap on a blog card could land beside it. This was the
+flaky e2e "each language has the post" (4 of 8 runs failed alone). The button is now drawn from the first paint
+and hidden until the strip moves (with reduced motion it stays hidden). The site-sections tests then passed 108 of
+108 (6 runs each, phone and desktop).
+
 ### Morning test gaps (the author picks which to build)
 
 A look-alike of the author's own site was built with the builder's controls only (outside git, `PF_SITE_DIR`). Fixed in `run/launch-morningfix`: the save and load banners name the real folder when `PF_SITE_DIR` is set; a scene as the Classic avatar drew an empty circle (the shipped demo too), because `AvatarFx` copies the SVG into a data URL that cannot load the scene's file, so the avatar now gets the scene's file URL. Left, because each is a design choice, a schema change or a new kind (size S, M or L):
@@ -304,10 +312,12 @@ already merged into `main` and deleted). Worker branches `run/themes-<name>` sta
       `classic`): each theme maps all four.
 - [x] Style parts `card`, `title`, `tag`, `entrance` key on `data-slot`; today's part tests check only `classic.css`, so
       a layout that drops the hooks would pass silently. Tests must loop over all themes.
-- [ ] Terminal bugs seen: the projects title reads `$ cat live sites (8).log` (count inside the command); in light
+- [x] Terminal bugs seen: the projects title reads `$ cat live sites (8).log` (count inside the command); in light
       mode the dot-mask avatar is nearly unreadable. Partly done: the title now reads `$ ls ~/projects`
       (`terminal.test.ts`); the light avatar has a darker print (`terminal.css`). Checked by eye: a figure avatar (`builtin:pixel-dev`) reads
-      well in light mode; a scene avatar (the demo's `builtin:pixel-scene-alpine-lake`) is still washed out.
+      well in light mode. A scene avatar (the demo's `builtin:pixel-scene-alpine-lake`) was washed out: it was printed
+      as drawn art with small dots. Now it keeps the photo's two-ink print, with bigger dots on a light page
+      (`terminal.css`). Checked by eye in the built site, light mode.
 - [x] Incident: during Wave 0, all of `apps/builder`, `.github/workflows` and `.claude/launch.json` vanished from this
       worktree for about one minute (00:32–00:33) and came back; cause not found. A 0-byte `builder.tsx` in the repo root
       is tracked (commit `5097443` "Create builder.tsx"), not from this run; left as it is.

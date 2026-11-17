@@ -216,10 +216,13 @@ export function Strip({ title, entries, t, pause, resume }: StripProps) {
           {flows ? Array.from({ length: copies }, (_, copy) => list(copy)) : null}
         </div>
       </div>
-      {flows ? (
+      {many ? (
         <button
           type="button"
           data-highlights-pause=""
+          // Drawn from the first paint and hidden until the row flows: on a phone its row under the strip would
+          // otherwise appear when the script starts and push the page down under a reader's finger.
+          style={flows ? undefined : { visibility: 'hidden' }}
           // Over the strip's corner; on a phone the pictures are small, so it sits under the strip, at its end.
           className="absolute end-2 top-2 flex size-8 items-center justify-center rounded-full border border-line bg-background text-muted-foreground hover:bg-muted hover:text-foreground max-sm:static max-sm:ms-auto max-sm:mt-2"
           aria-label={stopped ? resume : pause}
