@@ -18,6 +18,10 @@ describe('Terminal draws every look.style option', () => {
   it('its page carries the attribute the part rules key on', () => {
     expect(shell).toMatch(/data-classic\s+data-terminal/);
   });
+  // A separator's stripe (decor.css .pf-sep) is 200vw wide: without the clip the page scrolls sideways.
+  it('its main clips sideways, as Classic does', () => {
+    expect(shell).toMatch(/<main [^>]*overflow-x-clip/);
+  });
   for (const part of STYLE_PARTS) {
     it.each(STYLE_OPTIONS[part].slice(1))(`${part}: %s`, (option) => {
       expect(classicCss).toContain(`[${attr(part)}='${option}']`);

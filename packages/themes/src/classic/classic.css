@@ -1318,9 +1318,9 @@ html[data-lens]::view-transition-new(theme-dock) {
     display: none;
   }
 }
-/* The top bar's own section links step aside where the rail or the floating bar shows them. */
+/* The top bar's own section links step aside where the rail or the floating bar shows them; the language menu, a nav too, stays. */
 @media (min-width: 80rem) {
-  html[data-theme='classic'] :is([data-nav='rail'], [data-nav='floating']) > header nav,
+  html[data-theme='classic'] :is([data-nav='rail'], [data-nav='floating']) > header nav:not([data-pf-languages]),
   html[data-theme='classic'] :is([data-nav='rail'], [data-nav='floating']) > header nav + span {
     display: none;
   }

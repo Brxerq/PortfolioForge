@@ -303,7 +303,7 @@ export function TerminalShell({
           ) : null}
           <div className="term-window">
             {ruler ? <div className="term-ruler" aria-hidden /> : null}
-            <main id="main" tabIndex={-1} className="outline-none">
+            <main id="main" tabIndex={-1} className="max-w-[100vw] overflow-x-clip outline-none">
               <div ref={root} className="term-screen">
                 {children}
               </div>

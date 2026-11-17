@@ -72,6 +72,9 @@ test('the built page ships its visitor theme: the switch draws Terminal and goes
   await expect(html).toHaveAttribute('data-theme', 'terminal');
   await expect(page.locator('[data-terminal]')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Hassaan' })).toBeVisible();
+  // The highlights strip scrolls inside its section: the page gets no sideways scroll from it.
+  await expect(page.locator('#highlights [data-highlights]')).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: 'Classic: switch to this theme' }).first().click();
   await expect(html).toHaveAttribute('data-theme', 'classic');
   await expect(page.locator('[data-terminal]')).toHaveCount(0);

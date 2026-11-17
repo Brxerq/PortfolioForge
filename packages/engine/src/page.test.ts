@@ -95,7 +95,8 @@ describe('look.visitorThemes', () => {
       .map((t) => t.id)
       .filter((id) => id !== theme.id);
     expect(renderIssues(c, registry)).toEqual([]);
-    expect(html(c).match(/: switch to this theme"/g)).toHaveLength(1);
+    // Studio draws it twice: in the bar, and in the phone sheet, where the bar has no room for it.
+    expect(html(c).match(/: switch to this theme"/g)).toHaveLength(theme.id === 'studio' ? 2 : 1);
   });
 });
 

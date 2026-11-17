@@ -30,6 +30,11 @@ html[data-theme='terminal'] .term2-text {
   line-height: 1.625;
 }
 
+/* highlights: the strip scrolls inside the output. An auto column would be as wide as the whole strip, and the page with it. */
+html[data-theme='terminal'] [data-terminal] [data-kind='highlights'] :is(.term2, .term-out) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* testimonials: the quote as plain text, the name dim under it. Open gaps, no boxes. */
 html[data-theme='terminal'] [data-terminal] .term-out.term2-quotes {
   gap: 2rem;

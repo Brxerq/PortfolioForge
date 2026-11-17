@@ -194,7 +194,7 @@ html[data-theme='forge'] [data-fg='writing'] .fg-cover {
   overflow: hidden;
   background: var(--muted);
 }
-html[data-theme='forge'] [data-fg='writing'] .fg-cover img {
+html[data-theme='forge'] [data-fg='writing'] .fg-cover > * {
   width: 100%;
   height: 100%;
   object-fit: cover;
