@@ -31,6 +31,23 @@ function renameStack(raw: object): object {
   return { ...raw, sections: (sections as Section[]).map(swap) };
 }
 
+/**
+ * Before v19 only two themes drew decor.texture, in their shells: Terminal its scan lines (scanlines only) and Paper
+ * its grain (any texture). Since v19 every theme draws every texture, so a texture a page did not draw (one left
+ * from a theme switch, such as Terminal's scan lines on Classic) goes to none, and Paper's noise or scan lines,
+ * which drew as its grain, become grain. The page keeps its old look.
+ */
+function keepOldTexture(raw: object): object {
+  const { look, decor } = raw as { look?: { theme?: unknown }; decor?: { texture?: { variant?: unknown } } };
+  const texture = decor?.texture;
+  const variant = texture?.variant;
+  if (!texture || typeof variant !== 'string' || variant === 'none') return raw;
+  const theme = look?.theme ?? 'classic';
+  const drew = theme === 'paper' ? 'grain' : theme === 'terminal' && variant === 'scanlines' ? variant : 'none';
+  if (drew === variant) return raw;
+  return { ...raw, decor: { ...decor, texture: { ...texture, variant: drew } } };
+}
+
 /** Upgrades an older config to the current version. Add one step per version bump. */
 export function migrate(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
@@ -39,7 +56,9 @@ export function migrate(raw: unknown): unknown {
   // v8 removes two games, so an older file needs this step first.
   const older = typeof version === 'number' && version < 8 ? dropOldGames(raw) : raw;
   // v17 renames a game, so an older file needs this step too.
-  const file = typeof version === 'number' && version < 17 ? renameStack(older) : older;
+  const renamed = typeof version === 'number' && version < 17 ? renameStack(older) : older;
+  // v19 draws decor.texture in every theme, so an older file keeps the texture it drew (keepOldTexture above).
+  const file = typeof version === 'number' && version < 19 ? keepOldTexture(renamed) : renamed;
   // Apart from that, every version only adds things, so an older file is a valid current file once its number is
   // raised. A version that renames or removes something needs its own step here, before this line.
   // v2 only adds choices (social kinds, overview icons) and the optional site.logo.
@@ -60,7 +79,7 @@ export function migrate(raw: unknown): unknown {
   // v16 only adds the themed games 'runner', 'stack', 'fold', 'blocks' and 'anvil' to GAME_IDS.
   // v17 replaces the 'stack' game with 'snake' (renameStack above); 'runner', 'fold' and 'blocks' keep their ids with new games.
   // v18 only adds the optional hero `scene`: a still picture in place of the saved games.
-  // v19 only adds the optional contact `form` (an https action address), the optional site.cv (a PDF upload) and the optional chrome.navSections (section ids for the nav).
+  // v19 only adds the optional contact `form` (an https action address), the optional site.cv (a PDF upload) and the optional chrome.navSections (section ids for the nav); it draws decor.texture in every theme, so an older texture that did not draw becomes none (keepOldTexture above).
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };
