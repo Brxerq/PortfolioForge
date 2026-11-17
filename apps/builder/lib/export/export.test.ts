@@ -16,7 +16,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import { Page } from '@portfolioforge/engine';
+import { Page, SCENE_DATA, sceneFile } from '@portfolioforge/engine';
 import { serializeConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { setProfile } from '../history';
@@ -102,7 +102,14 @@ const fakeBuild =
         ...(url && { 'sitemap.xml': enc('<urlset/>') }),
         '_next/static/chunks/main.js': enc(''),
         'uploads/aaaaaaaaaaaaaaaa.png': new Uint8Array([137, 80, 78, 71]),
-        'uploads/bbbbbbbbbbbbbbbb.png': new Uint8Array([137, 80, 78, 71])
+        'uploads/bbbbbbbbbbbbbbbb.png': new Uint8Array([137, 80, 78, 71]),
+        // The scene files the page links, as the site's scenes/[file] route writes them.
+        ...Object.fromEntries(
+          [...new Set(JSON.stringify(config).match(/builtin:[a-z0-9-]+/g) ?? [])]
+            .map((ref) => ref.slice('builtin:'.length))
+            .filter((id) => SCENE_DATA[id])
+            .map((id) => [sceneFile(id), new Uint8Array([82, 73, 70, 70])])
+        )
       }
     };
   };

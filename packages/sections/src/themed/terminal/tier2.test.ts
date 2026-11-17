@@ -119,7 +119,8 @@ describe('Terminal Tier 2 layouts', () => {
   it.each(KINDS)('%s draws no fake console output', (kind) => {
     const html = page(kind, 'en');
     const at = html.indexOf('<section id="x"');
-    const section = html.slice(at, html.indexOf('</section>', at));
+    // Picture links are not drawn text: a scene's file is named <id>.webp.
+    const section = html.slice(at, html.indexOf('</section>', at)).replace(/ href="[^"]*"/g, '');
     for (const fake of [
       'curl',
       'HTTP/',
