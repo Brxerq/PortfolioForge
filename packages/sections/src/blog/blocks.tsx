@@ -28,12 +28,17 @@ export function Blocks({ blocks }: { blocks: readonly string[] }) {
           case 'ol': {
             const List = block.type;
             return (
-              // One direction for the whole list, from its first words: the markers stay beside their items.
+              // One direction for the whole list, from its first words, and its text at that side: the markers stay
+              // beside their items.
               <List
                 key={i}
                 dir="auto"
                 className="grid gap-2"
-                style={{ listStyle: block.type === 'ul' ? 'disc' : 'decimal', paddingInlineStart: '1.5rem' }}
+                style={{
+                  listStyle: block.type === 'ul' ? 'disc' : 'decimal',
+                  paddingInlineStart: '1.5rem',
+                  textAlign: 'start'
+                }}
               >
                 {block.items.map((item, j) => (
                   <li key={j}>{rich(item)}</li>
