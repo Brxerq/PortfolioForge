@@ -1,6 +1,7 @@
 import { AwardIcon } from 'lucide-react';
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { IconTile, Panel, PanelContent, PanelHeading } from '@portfolioforge/themes/classic';
+import { marks } from '../../hero/rich';
 import type { CertificatesContent } from '../schema';
 
 export default function Classic({ content, ctx }: VariantProps<CertificatesContent>) {
@@ -38,11 +39,11 @@ export default function Classic({ content, ctx }: VariantProps<CertificatesConte
                         className="text-foreground no-underline hover:underline"
                         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       >
-                        {cert.name}
+                        {marks(cert.name)}
                         {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                       </a>
                     ) : (
-                      cert.name
+                      marks(cert.name)
                     )}
                   </h3>
                   <p className="text-sm text-muted-foreground">

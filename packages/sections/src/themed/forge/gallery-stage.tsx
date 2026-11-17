@@ -1,10 +1,12 @@
 'use client';
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { plain } from '@portfolioforge/schema';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';
+import { marks } from '../../hero/rich';
 import { Scene, SceneTitle } from './tier2-scene';
 
 type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
@@ -87,7 +89,7 @@ export function GalleryStage({
             <button
               type="button"
               className="fg-frame"
-              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
+              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${plain(item.caption)}` : ''}`}
               aria-haspopup="dialog"
               onClick={(event) => setOpen({ index, from: event.currentTarget })}
             >
@@ -95,7 +97,7 @@ export function GalleryStage({
             </button>
             {item.caption ? (
               <p className="fg-cap" aria-hidden>
-                {item.caption}
+                {marks(item.caption)}
               </p>
             ) : null}
           </li>
@@ -122,7 +124,7 @@ export function GalleryStage({
       ) : null}
       <Lightbox
         label={title}
-        shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
+        shots={entries.map((e) => ({ full: e.full, caption: e.caption && marks(e.caption) }))}
         open={open}
         onClose={() => setOpen(null)}
       />

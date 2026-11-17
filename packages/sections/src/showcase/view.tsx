@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { BoxesIcon, SparklesIcon } from 'lucide-react';
+import { plain } from '@portfolioforge/schema';
+import { marks } from '../hero/rich';
 import { LinkRow, Panel, PanelHeading, ShowMore } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ShowcaseContent } from './schema';
@@ -26,11 +28,12 @@ export function ShowcaseView({
           <li key={demo.href} data-pf-item={index} className="border-b border-line last:border-b-0">
             <LinkRow
               icon={demo.kind === 'model' ? <BoxesIcon /> : <SparklesIcon />}
-              title={demo.name}
+              title={marks(demo.name)}
+              label={plain(demo.name)}
               meta={demo.meta}
               href={demo.href}
               page={demo.href}
-              description={demo.description}
+              description={marks(demo.description)}
               tags={demo.tags}
               t={t}
             />

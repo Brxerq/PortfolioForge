@@ -3,7 +3,9 @@ import { useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRightIcon, XIcon } from 'lucide-react';
 import { Lightbox, ShowMore, Tag, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
+import { plain } from '@portfolioforge/schema';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import type { ProjectItemData } from '../../projects/schema';
 import { Board, HeadTile } from './kit';
 
@@ -74,7 +76,7 @@ function Work({
           aria-haspopup="dialog"
           onClick={() => dialog.current?.showModal()}
         >
-          <bdi>{project.title}</bdi>
+          <bdi>{marks(project.title)}</bdi>
         </button>
       </h3>
       {project.role ? (
@@ -84,7 +86,7 @@ function Work({
       ) : null}
       {project.description ? (
         <p className="st-clamp" dir="auto">
-          {project.description}
+          {marks(project.description)}
         </p>
       ) : null}
       {project.skills.length ? (
@@ -105,15 +107,15 @@ function Work({
           <XIcon aria-hidden className="size-5" />
         </button>
         <h3 id={label} className="st-row-title">
-          <bdi>{project.title}</bdi>
+          <bdi>{marks(project.title)}</bdi>
         </h3>
         {project.role ? (
           <p className="st-meta" dir="auto">
             {project.role}
           </p>
         ) : null}
-        {project.description ? <p dir="auto">{project.description}</p> : null}
-        {gallery.length ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
+        {project.description ? <p dir="auto">{marks(project.description)}</p> : null}
+        {gallery.length ? <Gallery title={plain(project.title)} shots={gallery} t={t} /> : null}
         {project.skills.length ? (
           <ul className="st-tags">
             {project.skills.map((s) => (
@@ -131,7 +133,7 @@ function Work({
             target="_blank"
             rel="noopener noreferrer"
             className="pf-btn st-cta"
-            aria-label={`${fill(t.openProject, { title: project.title })}${t.newTab}`}
+            aria-label={`${fill(t.openProject, { title: plain(project.title) })}${t.newTab}`}
           >
             {t.openSite}
             <ArrowUpRightIcon aria-hidden className="st-flip-x size-5" />

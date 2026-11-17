@@ -1,5 +1,6 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { EducationContent } from '../../education/schema';
+import { marks } from '../../hero/rich';
 import { Heading, Tags } from './parts';
 
 /**
@@ -40,17 +41,17 @@ export default function ForgeEducation({ content, ctx }: VariantProps<EducationC
                   />
                 </span>
               ) : null}
-              <bdi>{item.school}</bdi>
+              <bdi>{marks(item.school)}</bdi>
             </h3>
             {item.degree ? (
               <p className="forge-body" dir="auto">
                 <span className="sr-only">{t.degree}</span>
-                {item.degree}
+                {marks(item.degree)}
               </p>
             ) : null}
             {item.description ? (
               <p className="forge-label" dir="auto">
-                {item.description}
+                {marks(item.description)}
               </p>
             ) : null}
             <Tags items={item.skills} />
@@ -64,7 +65,7 @@ export default function ForgeEducation({ content, ctx }: VariantProps<EducationC
             {content.certifications.map((cert, i) => (
               <li key={i}>
                 <span className="forge-list-name" dir="auto">
-                  {cert.title}
+                  {marks(cert.title)}
                 </span>
                 <span className="forge-label">
                   <bdi>{cert.by}</bdi> · <bdi>{cert.date}</bdi>

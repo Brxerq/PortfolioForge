@@ -1,9 +1,11 @@
 'use client';
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { plain } from '@portfolioforge/schema';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { GalleryContent } from '../../gallery/schema';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 
 type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
 
@@ -47,7 +49,7 @@ export function GalleryListing({
             <button
               type="button"
               className="term-dither term2-thumb"
-              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
+              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${plain(item.caption)}` : ''}`}
               aria-haspopup="dialog"
               onClick={(event) => setOpen({ index, from: event.currentTarget })}
             >
@@ -57,7 +59,7 @@ export function GalleryListing({
             </button>
             {item.caption ? (
               <p className="term2-small" aria-hidden>
-                {item.caption}
+                {marks(item.caption)}
               </p>
             ) : null}
           </li>
@@ -96,7 +98,7 @@ export function GalleryListing({
       ) : null}
       <Lightbox
         label={title}
-        shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
+        shots={entries.map((e) => ({ full: e.full, caption: e.caption && marks(e.caption) }))}
         open={open}
         onClose={() => {
           setOpen(null);

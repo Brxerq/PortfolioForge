@@ -1,6 +1,8 @@
 import { ArrowUpRightIcon } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema';
 import type { Words } from '@portfolioforge/themes/words/studio';
+import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { ShowcaseList } from './showcase-view';
 import { Board, Sticker } from './tier2-board';
@@ -17,10 +19,10 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
             <h3 className="st-row-title">
               <a href={demo.href} target="_blank" rel="noopener noreferrer">
                 <bdi>
-                  {demo.name.split(' ').slice(0, -1).join(' ')}{' '}
+                  {plain(demo.name).split(' ').slice(0, -1).join(' ')}{' '}
                   {/* The last word and the arrow never part at a line end. */}
                   <span className="whitespace-nowrap">
-                    {demo.name.split(' ').at(-1)}
+                    {plain(demo.name).split(' ').at(-1)}
                     <ArrowUpRightIcon aria-hidden className="st-flip-x st-arrow" />
                   </span>
                 </bdi>
@@ -35,7 +37,7 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
                 .filter((part) => part.toLowerCase() !== kinds[demo.kind].toLowerCase())
                 .map((part) => ` · ${part}`)}
             </p>
-            {demo.description ? <p dir="auto">{demo.description}</p> : null}
+            {demo.description ? <p dir="auto">{marks(demo.description)}</p> : null}
             {demo.tags.length ? (
               <ul className="st-tags">
                 {demo.tags.map((tag) => (

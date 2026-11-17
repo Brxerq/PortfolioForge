@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn, Panel, PanelHeading, useInView } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
+import { marks } from '../hero/rich';
 import type { TestimonialsContent } from './schema';
 
 export function TestimonialsView({
@@ -99,7 +100,7 @@ export function TestimonialsView({
               </span>
               <blockquote className="-mt-2 text-sm leading-relaxed text-pretty sm:text-base sm:leading-relaxed">
                 {/* bdi: a Latin sentence on a right-to-left page keeps its full stop at its end. */}
-                <bdi>{t.quote}</bdi>
+                <bdi>{marks(t.quote)}</bdi>
               </blockquote>
               <figcaption className="sr-only">
                 {t.name}, {t.company}

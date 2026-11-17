@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema';
 import type { GalleryContent } from '../../gallery/schema';
 import { fill } from '../../fill';
 import { GalleryListing } from './gallery-view';
@@ -25,7 +26,7 @@ export default function TerminalGallery({ content, ctx }: VariantProps<GalleryCo
             <Picture
               image={item.image}
               {...picture}
-              fallbackAlt={item.caption ?? fill(ctx.strings.section.picture, { n: index + 1 })}
+              fallbackAlt={(item.caption && plain(item.caption)) ?? fill(ctx.strings.section.picture, { n: index + 1 })}
               className="mx-auto block h-auto max-h-[70vh] w-auto max-w-full object-contain"
               eager
             />

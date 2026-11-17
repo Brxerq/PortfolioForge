@@ -4,6 +4,7 @@ import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react
 import { ChevronsUpDownIcon, GraduationCapIcon, InfinityIcon } from 'lucide-react';
 import { IconTile, Tag, VerticalDivider } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
+import { marks } from '../hero/rich';
 import type { EducationItemData } from './schema';
 
 export function EducationItem({
@@ -39,7 +40,7 @@ export function EducationItem({
           <div className="relative z-[1] mb-1 flex items-start gap-3 text-base">
             {/* A school logo is the full 2:1 mark, so its tile is twice as wide. */}
             <IconTile className={logo ? '!w-12' : undefined}>{logo ?? <GraduationCapIcon />}</IconTile>
-            <h3 className="flex-1 text-lg leading-snug font-medium text-balance">{item.school}</h3>
+            <h3 className="flex-1 text-lg leading-snug font-medium text-balance">{marks(item.school)}</h3>
             {item.description ? <ChevronsUpDownIcon className="size-4 shrink-0 text-muted-foreground" /> : null}
           </div>
 
@@ -63,7 +64,7 @@ export function EducationItem({
                 {start ? <VerticalDivider className="hidden sm:inline-block" /> : null}
                 <span className="min-w-0 text-pretty">
                   <span className="sr-only">{t.degree}</span>
-                  {item.degree}
+                  {marks(item.degree)}
                 </span>
               </>
             ) : null}
@@ -75,7 +76,7 @@ export function EducationItem({
             <div
               className={`min-w-0 whitespace-pre-wrap break-words pt-3 pb-1 ${indent} text-sm text-muted-foreground`}
             >
-              {item.description}
+              {marks(item.description)}
             </div>
           </DisclosurePanel>
         ) : null}

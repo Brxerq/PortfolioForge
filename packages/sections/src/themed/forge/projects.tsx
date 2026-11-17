@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema';
 import { fill } from '../../fill';
 import type { ProjectsContent } from '../../projects/schema';
 import { Heading } from './parts';
@@ -29,7 +30,7 @@ export default function ForgeProjects({ content, ctx }: VariantProps<ProjectsCon
                 <Picture
                   image={image}
                   {...picture}
-                  fallbackAlt={fill(ctx.strings.section.pictureOf, { title: project.title })}
+                  fallbackAlt={fill(ctx.strings.section.pictureOf, { title: plain(project.title) })}
                   className="h-auto max-h-[85vh] w-[min(64rem,90vw)] rounded-md object-contain"
                 />
               )

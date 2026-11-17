@@ -13,8 +13,10 @@ import {
   Tooltip,
   type LightboxOpen
 } from '@portfolioforge/themes/classic';
+import { plain } from '@portfolioforge/schema';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../fill';
+import { marks } from '../hero/rich';
 import type { ProjectItemData } from './schema';
 
 const MAX = 5;
@@ -240,7 +242,7 @@ function ProjectItem({
                   onClick={(event) => onPress(event.currentTarget.closest('.site')!)}
                 >
                   <span className="absolute inset-0" aria-hidden />
-                  {project.title}
+                  {marks(project.title)}
                 </button>
               </h3>
               <p className="font-mono text-xs text-muted-foreground">{project.role}</p>
@@ -253,7 +255,7 @@ function ProjectItem({
                   href={project.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={fill(t.openProject, { title: project.title })}
+                  aria-label={fill(t.openProject, { title: plain(project.title) })}
                 >
                   <ArrowUpRightIcon className="size-4" />
                 </a>
@@ -272,10 +274,10 @@ function ProjectItem({
             {/* bdi: a Latin sentence on a right-to-left page keeps its full stop at its end. */}
             {project.description ? (
               <p className="text-sm text-muted-foreground">
-                <bdi>{project.description}</bdi>
+                <bdi>{marks(project.description)}</bdi>
               </p>
             ) : null}
-            {gallery.length > 0 ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
+            {gallery.length > 0 ? <Gallery title={plain(project.title)} shots={gallery} t={t} /> : null}
             {project.skills.length > 0 ? (
               <ul className="flex flex-wrap gap-1.5">
                 {project.skills.map((skill) => (

@@ -42,6 +42,7 @@ import {
   PanelContent
 } from '@portfolioforge/themes/classic';
 import { EmailItem } from '../email-item';
+import { marks } from '../../hero/rich';
 import type { AboutContent } from '../schema';
 
 const ICONS: Record<AboutContent['items'][number]['icon'], ReactNode> = {
@@ -89,13 +90,13 @@ export default function Classic({ content, ctx }: VariantProps<AboutContent>) {
           <IntroItem key={index} data-pf-item={index}>
             <IntroItemIcon>{ICONS[item.icon]}</IntroItemIcon>
             <IntroItemContent>
-              {item.text}
+              {marks(item.text)}
               {item.at ? (
                 <>
                   {' '}
                   <span aria-label={ctx.strings.section.at}>@</span>
                   <IntroItemLink className="ms-0.5" href={item.at.href}>
-                    {item.at.label}
+                    {marks(item.at.label)}
                   </IntroItemLink>
                 </>
               ) : null}

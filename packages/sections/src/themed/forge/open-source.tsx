@@ -2,6 +2,7 @@ import { ArrowUpRightIcon } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { Tag } from '@portfolioforge/themes/classic';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import type { OpenSourceContent } from '../../open-source/schema';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
@@ -42,7 +43,7 @@ export default function ForgeOpenSource({ content, ctx }: VariantProps<OpenSourc
             </div>
             {r.description ? (
               <p className="forge-body" dir="auto">
-                {r.description}
+                {marks(r.description)}
               </p>
             ) : null}
             <div className="fg-meta-row">

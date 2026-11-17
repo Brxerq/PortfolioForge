@@ -1,4 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import type { TestimonialsContent } from '../../testimonials/schema';
 import { PaperHeading, PaperPanel } from './kit';
 
@@ -12,7 +13,7 @@ export default function PaperTestimonials({ content, ctx }: VariantProps<Testimo
           <li key={i} data-pf-item={i}>
             <figure className="p2-quote">
               <blockquote>
-                <p dir="auto">{t.quote}</p>
+                <p dir="auto">{marks(t.quote)}</p>
               </blockquote>
               <figcaption>
                 <bdi className="pp-caps p2-name">{t.name}</bdi>

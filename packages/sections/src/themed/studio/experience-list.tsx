@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { ShowMore, Tag } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
+import { marks } from '../../hero/rich';
 import type { ExperienceItemData } from '../../experience/schema';
 import { Board, HeadTile, away } from './kit';
 
@@ -100,11 +101,11 @@ function Job({
         <h3 className="st-row-title">
           {item.href ? (
             <a href={item.href} {...away(item.href)}>
-              <bdi>{item.company}</bdi>
+              <bdi>{marks(item.company)}</bdi>
               {item.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
             </a>
           ) : (
-            <bdi>{item.company}</bdi>
+            <bdi>{marks(item.company)}</bdi>
           )}
         </h3>
         {item.current ? <Tag className="st-now">{now}</Tag> : null}
@@ -113,7 +114,7 @@ function Job({
         {item.positions.map((p, i) => (
           <div key={i} className="st-pos">
             <h4 className="st-pos-title" dir="auto">
-              {p.title}
+              {marks(p.title)}
             </h4>
             <p className="st-meta">
               <span className="sr-only">{t.employmentPeriod}: </span>
@@ -125,12 +126,12 @@ function Job({
                 </>
               ) : null}
             </p>
-            {p.description ? <p dir="auto">{p.description}</p> : null}
+            {p.description ? <p dir="auto">{marks(p.description)}</p> : null}
             {p.highlights.length ? (
               <ul className="st-list">
                 {p.highlights.map((h) => (
                   <li key={h} dir="auto">
-                    {h}
+                    {marks(h)}
                   </li>
                 ))}
               </ul>

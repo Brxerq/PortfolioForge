@@ -27,6 +27,7 @@ describe('marks in section text', () => {
     expect(drawn.includes('**') || drawn.includes('=='), 'a mark shows as written').toBe(false);
     // Without the marks' own tags the section is the same as with plain text.
     expect(drawn.replace(DRAWN, '$1')).toBe(plain);
-    if (marked) expect(drawn).toContain('pf-mark');
+    // Classic's gallery shows a caption only in the opened lightbox, which is not in the page until a click.
+    if (marked && !(theme === 'classic' && kind === 'gallery')) expect(drawn).toContain('pf-mark');
   });
 });

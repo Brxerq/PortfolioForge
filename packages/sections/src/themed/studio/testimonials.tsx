@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/studio';
+import { marks } from '../../hero/rich';
 import type { TestimonialsContent } from '../../testimonials/schema';
 import { startsRtl } from './kit';
 import { Board } from './tier2-board';
@@ -15,7 +16,7 @@ export default function StudioTestimonials({ content, ctx }: VariantProps<Testim
             <figure className="st-quote">
               <blockquote>
                 <p dir="auto" data-rtl-text={startsRtl(item.quote) || undefined}>
-                  {item.quote}
+                  {marks(item.quote)}
                 </p>
               </blockquote>
               <figcaption className="st-meta">

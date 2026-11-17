@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ClientsContent } from '../../clients/schema';
+import { marks } from '../../hero/rich';
 import { Output } from './tier2-kit';
 
 /** Where the clients are: home first, then one plain row per place, its name and what was made there. */
@@ -11,11 +12,11 @@ export default function TerminalClients({ content, ctx }: VariantProps<ClientsCo
         {content.places.map((place, i) => (
           <li key={i} data-pf-item={i}>
             <strong className="term2-name">
-              <bdi>{place.name}</bdi>
+              <bdi>{marks(place.name)}</bdi>
             </strong>
             {place.description ? (
               <span className="term-dim" dir="auto">
-                {place.description}
+                {marks(place.description)}
               </span>
             ) : null}
           </li>

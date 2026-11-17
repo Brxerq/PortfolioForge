@@ -3,6 +3,7 @@
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ExperienceContent, ExperienceItemData } from '../../experience/schema';
 import { formatDuration, useNow } from '../../experience/view';
+import { marks } from '../../hero/rich';
 import { ext } from './kit';
 import { More } from './more';
 import { period } from './text';
@@ -33,10 +34,10 @@ export function ExperienceLog({
   const row = (item: ExperienceItemData, index: number) => {
     const company = item.href ? (
       <a href={item.href} {...ext(item.href)}>
-        <bdi>{item.company}</bdi>
+        <bdi>{marks(item.company)}</bdi>
       </a>
     ) : (
-      <bdi>{item.company}</bdi>
+      <bdi>{marks(item.company)}</bdi>
     );
     return (
       <li key={item.id} id={`${id}-${item.id}`} data-pf-item={index} data-slot="panel" className="term-co term-block">
@@ -48,7 +49,7 @@ export function ExperienceLog({
                 <span className="term-dot rail-nodes" aria-hidden />
                 <div className="term-step-top">
                   <h3 className="term-step-title">
-                    <bdi>{p.title}</bdi>
+                    <bdi>{marks(p.title)}</bdi>
                     <span aria-hidden> — </span>
                     <span className="sr-only">, </span>
                     {company}
@@ -70,14 +71,14 @@ export function ExperienceLog({
                 </div>
                 {p.description ? (
                   <p className="term-step-text" dir="auto">
-                    {p.description}
+                    {marks(p.description)}
                   </p>
                 ) : null}
                 {p.highlights.length ? (
                   <ul className="term-step-list">
                     {p.highlights.map((h) => (
                       <li key={h} className="term-dash" dir="auto">
-                        {h}
+                        {marks(h)}
                       </li>
                     ))}
                   </ul>

@@ -1,5 +1,6 @@
 import { FaGithub } from 'react-icons/fa';
 import type { VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import { LinkRow, Panel, PanelHeading } from '@portfolioforge/themes/classic';
 import type { OpenSourceContent } from '../schema';
 
@@ -21,9 +22,10 @@ export default function Classic({ content, ctx }: VariantProps<OpenSourceContent
             <LinkRow
               icon={<FaGithub />}
               title={repo.name}
+              label={repo.name}
               meta={repoPath(repo.href)}
               href={repo.href}
-              description={repo.description}
+              description={marks(repo.description)}
               tags={[repo.language]}
               page={repo.page}
               t={ctx.strings.section}

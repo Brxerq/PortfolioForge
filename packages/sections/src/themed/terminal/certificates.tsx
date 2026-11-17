@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { CertificatesContent } from '../../certificates/schema';
+import { marks } from '../../hero/rich';
 import { Out, Output, Step } from './tier2-kit';
 
 /** Each certificate on the timeline: its name (the proof's link), the issuer and date dim beside it. No logos. */
@@ -14,9 +15,9 @@ export default function TerminalCertificates({ content, ctx }: VariantProps<Cert
             index={index}
             title={
               cert.link ? (
-                <Out href={cert.link} label={<bdi>{cert.name}</bdi>} newTab={t.newTab} />
+                <Out href={cert.link} label={<bdi>{marks(cert.name)}</bdi>} newTab={t.newTab} />
               ) : (
-                <bdi>{cert.name}</bdi>
+                <bdi>{marks(cert.name)}</bdi>
               )
             }
             when={

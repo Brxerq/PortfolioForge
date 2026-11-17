@@ -1,4 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import { countAt } from '../../stats/count';
 import { CountUp } from '../../stats/count-up';
 import type { StatsContent } from '../../stats/schema';
@@ -17,7 +18,7 @@ export default function ForgeStats({ content, tokens, ctx }: VariantProps<StatsC
           // The label comes first for a screen reader and sits under the number on screen.
           <div key={index} data-pf-item={index}>
             <dt className="forge-label" dir="auto">
-              {stat.label}
+              {marks(stat.label)}
             </dt>
             <dd className="forge-num">
               {tokens.motion === 'lively' ? (

@@ -3,7 +3,9 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
+import { plain } from '@portfolioforge/schema';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import type { GalleryContent } from '../../gallery/schema';
 
 /** The tile a masonry picture gets from its shape: wide, tall or mid. */
@@ -81,7 +83,7 @@ export function GalleryTiles({
               item.caption
                 ? fill(labelled, {
                     label: fill(t.openPicture, { n: index + 1, count: entries.length }),
-                    text: item.caption
+                    text: plain(item.caption)
                   })
                 : fill(t.openPicture, { n: index + 1, count: entries.length })
             }
@@ -93,7 +95,7 @@ export function GalleryTiles({
           </button>
           {item.caption ? (
             <p className="st-meta sb-caption" aria-hidden dir="auto">
-              {item.caption}
+              {marks(item.caption)}
             </p>
           ) : null}
         </li>
@@ -127,7 +129,7 @@ export function GalleryTiles({
       )}
       <Lightbox
         label={title}
-        shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
+        shots={entries.map((e) => ({ full: e.full, caption: e.caption === undefined ? undefined : marks(e.caption) }))}
         open={open}
         onClose={() => setOpen(null)}
       />

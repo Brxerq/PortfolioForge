@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';
 import { GalleryStage } from './gallery-stage';
@@ -22,7 +23,7 @@ export default function ForgeGallery({ content, ctx }: VariantProps<GalleryConte
           <Picture
             image={item.image}
             {...picture}
-            fallbackAlt={item.caption ?? fill(ctx.strings.section.picture, { n: index + 1 })}
+            fallbackAlt={(item.caption && plain(item.caption)) ?? fill(ctx.strings.section.picture, { n: index + 1 })}
             className="mx-auto block h-auto max-h-[70vh] w-auto max-w-full rounded-md object-contain"
             eager
           />

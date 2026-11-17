@@ -1,6 +1,8 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import type { ServicesContent } from '../../services/schema';
 import { Board, away } from './tier2-board';
 
@@ -14,15 +16,15 @@ export default function StudioServices({ content, ctx }: VariantProps<ServicesCo
         {content.items.map((service, i) => (
           <li key={i} data-pf-item={i} className="st-row st-service">
             <h3 className="st-row-lead st-row-title">
-              <bdi>{service.title}</bdi>
+              <bdi>{marks(service.title)}</bdi>
             </h3>
             <div className="st-row-body">
-              <p dir="auto">{service.description}</p>
+              <p dir="auto">{marks(service.description)}</p>
               {service.link ? (
                 <a href={service.link} className="st-text-link" {...away(service.link)}>
                   <span aria-hidden="true">{words.servicesDetails}</span>
                   <span className="sr-only">
-                    {fill(words.labelled, { label: words.servicesDetails, text: service.title })}
+                    {fill(words.labelled, { label: words.servicesDetails, text: plain(service.title) })}
                     {service.link.startsWith('https://') ? t.newTab : null}
                   </span>
                 </a>

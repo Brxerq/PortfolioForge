@@ -1,4 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import { CountUp } from '../../stats/count-up';
 import type { StatsContent } from '../../stats/schema';
 import { Board, HeadTile, titleOf } from './kit';
@@ -12,7 +13,7 @@ export default function StudioStats({ content, ctx }: VariantProps<StatsContent>
         {content.items.map((stat, index) => (
           // The label comes first for a screen reader and sits under the number on screen.
           <dl key={index} data-pf-item={index} className="st-figure">
-            <dt dir="auto">{stat.label}</dt>
+            <dt dir="auto">{marks(stat.label)}</dt>
             <dd>
               <CountUp value={stat.number} suffix={stat.suffix} />
             </dd>

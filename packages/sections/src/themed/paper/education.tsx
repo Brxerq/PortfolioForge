@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { EducationContent } from '../../education/schema';
+import { marks } from '../../hero/rich';
 import { PaperHeading, PaperPanel, RunIn, Years } from './kit';
 
 /**
@@ -21,17 +22,17 @@ export default function Ruled({ content, ctx }: VariantProps<EducationContent>) 
               </p>
               <div className="pp-chapter-text">
                 <h3 className="pp-smallcaps">
-                  <bdi>{item.school}</bdi>
+                  <bdi>{marks(item.school)}</bdi>
                 </h3>
                 {item.degree ? (
                   <p className="pp-role">
                     <span className="sr-only">{t.degree}: </span>
-                    <bdi>{item.degree}</bdi>
+                    <bdi>{marks(item.degree)}</bdi>
                   </p>
                 ) : null}
                 {item.description ? (
                   <p dir="auto" className="pp-pre">
-                    {item.description}
+                    {marks(item.description)}
                   </p>
                 ) : null}
                 <RunIn items={item.skills} />
@@ -47,7 +48,7 @@ export default function Ruled({ content, ctx }: VariantProps<EducationContent>) 
             {content.certifications.map((cert, i) => (
               // dir auto: the parts and their commas keep one order, also on a right-to-left page.
               <li key={cert.title + i} className="pp-note" dir="auto">
-                <bdi>{cert.title}</bdi>, <bdi>{cert.by}</bdi>
+                <bdi>{marks(cert.title)}</bdi>, <bdi>{cert.by}</bdi>
                 {cert.date ? (
                   <>
                     {', '}

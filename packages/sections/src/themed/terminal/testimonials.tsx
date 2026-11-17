@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { TestimonialsContent } from '../../testimonials/schema';
+import { marks } from '../../hero/rich';
 import { Output } from './tier2-kit';
 
 /** Each quote as plain text, the person and their company dim under it. All open at once. */
@@ -16,7 +17,7 @@ export default function TerminalTestimonials({ content, ctx }: VariantProps<Test
                   .filter((line) => line.trim())
                   .map((line, i) => (
                     <p key={i} dir="auto">
-                      {line}
+                      {marks(line)}
                     </p>
                   ))}
               </blockquote>

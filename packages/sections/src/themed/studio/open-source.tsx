@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import type { OpenSourceContent } from '../../open-source/schema';
 import { Board, Sticker } from './tier2-board';
 
@@ -26,7 +27,7 @@ export default function StudioOpenSource({ content, ctx }: VariantProps<OpenSour
               </p>
             </div>
             <div className="st-row-body">
-              {repo.description ? <p dir="auto">{repo.description}</p> : null}
+              {repo.description ? <p dir="auto">{marks(repo.description)}</p> : null}
               <div className="st-tags">
                 <Sticker>
                   <bdi>{repo.language}</bdi>

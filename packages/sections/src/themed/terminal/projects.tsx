@@ -1,5 +1,7 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import type { ProjectItemData, ProjectsContent } from '../../projects/schema';
 import { ext, Head, Screen, wordsOf } from './kit';
 import { More } from './more';
@@ -29,7 +31,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
               <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
             </svg>
             <strong className="term-proj-title">
-              <bdi>{p.title}</bdi>
+              <bdi>{marks(p.title)}</bdi>
             </strong>
             {p.role || p.client ? (
               <span className="term-dim term-proj-role">
@@ -49,20 +51,20 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
             ) : null}
             {p.description ? (
               <p className="term-readme-text" dir="auto">
-                {p.description}
+                {marks(p.description)}
               </p>
             ) : null}
             {shots.length ? (
               <Thumbs
-                label={fill(t.picturesOf, { title: p.title })}
-                names={shots.map((_, i) => fill(t.openShot, { n: i + 1, count: shots.length, title: p.title }))}
+                label={fill(t.picturesOf, { title: plain(p.title) })}
+                names={shots.map((_, i) => fill(t.openShot, { n: i + 1, count: shots.length, title: plain(p.title) }))}
                 shots={shots.map((image) => ({
                   thumb: <Picture image={image} {...picture} />,
                   full: (
                     <Picture
                       image={image}
                       {...picture}
-                      fallbackAlt={fill(t.pictureOf, { title: p.title })}
+                      fallbackAlt={fill(t.pictureOf, { title: plain(p.title) })}
                       className="h-auto max-h-[85vh] w-[min(64rem,90vw)] object-contain"
                     />
                   )
@@ -80,7 +82,7 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
             ) : null}
             {p.link ? (
               <p className="term-proj-link">
-                <a href={p.link} {...ext(p.link)} aria-label={fill(t.openProject, { title: p.title })}>
+                <a href={p.link} {...ext(p.link)} aria-label={fill(t.openProject, { title: plain(p.title) })}>
                   <bdi dir="ltr">{p.link.replace(/^https:\/\//, '')}</bdi>
                 </a>
               </p>

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ShowMore, Tag } from '@portfolioforge/themes/classic';
+import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { Scene, SceneTitle } from './tier2-scene';
 
@@ -38,12 +39,12 @@ export function ShowcaseRows({
             </p>
             <h3 className="forge-title">
               <a href={item.href} target="_blank" rel="noopener noreferrer">
-                <bdi>{item.name}</bdi>
+                <bdi>{marks(item.name)}</bdi>
                 <span className="sr-only">{newTab}</span>
               </a>
             </h3>
             <p className="forge-body" dir="auto">
-              {item.description}
+              {marks(item.description)}
             </p>
             {item.tags.length ? (
               <ul className="forge-tags">

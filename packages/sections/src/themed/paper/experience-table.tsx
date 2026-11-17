@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ShowMore } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ExperienceItemData } from '../../experience/schema';
+import { marks } from '../../hero/rich';
 import { Dates, RunIn, Years } from './kit';
 
 /** As in Classic: the first three main jobs, the rest behind "Show more", side work under "Part-time". */
@@ -33,17 +34,17 @@ export function CvTable({ id, entries, t }: { id: string; entries: Entry[]; t: S
               <h3 className="pp-smallcaps">
                 {item.href ? (
                   <a href={item.href} target="_blank" rel="noopener noreferrer" className="pp-plain">
-                    <bdi>{item.company}</bdi>
+                    <bdi>{marks(item.company)}</bdi>
                     <span className="sr-only">{t.newTab}</span>
                   </a>
                 ) : (
-                  <bdi>{item.company}</bdi>
+                  <bdi>{marks(item.company)}</bdi>
                 )}
               </h3>
               {item.positions.map((position, i) => (
                 <div key={i} className="pp-run">
                   <h4 className="pp-runline">
-                    <bdi className="pp-role">{position.title}</bdi>
+                    <bdi className="pp-role">{marks(position.title)}</bdi>
                     <span className="pp-label">
                       {position.where ? (
                         <>
@@ -54,13 +55,13 @@ export function CvTable({ id, entries, t }: { id: string; entries: Entry[]; t: S
                       <Dates start={position.start} end={position.end} present={t.present} />
                     </span>
                   </h4>
-                  {position.description ? <p dir="auto">{position.description}</p> : null}
+                  {position.description ? <p dir="auto">{marks(position.description)}</p> : null}
                   {position.highlights.length ? (
                     <ul className="pp-list">
                       {position.highlights.map((h) => (
                         // The item takes the page's direction (marker at its start); the text keeps its own.
                         <li key={h}>
-                          <bdi>{h}</bdi>
+                          <bdi>{marks(h)}</bdi>
                         </li>
                       ))}
                     </ul>

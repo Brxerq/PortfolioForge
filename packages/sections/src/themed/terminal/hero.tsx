@@ -1,7 +1,7 @@
 import { Picture, type SectionContext } from '@portfolioforge/engine';
 import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialKind } from '@portfolioforge/schema';
-import { rich } from '../../hero/rich';
+import { marks, rich } from '../../hero/rich';
 import { CvButton } from '../../cv-button';
 import { heroGames } from '../../hero/games/registry';
 import { HeroMedia, type HeroProps } from '../../hero/parts';
@@ -111,11 +111,11 @@ function Hero({ content, ctx, tokens, arrange }: HeroProps & { arrange: Arrange 
               <span className="term-arrow" aria-hidden>
                 ▸{' '}
               </span>
-              <bdi>{page.job.title}</bdi> <span className="sr-only">{ctx.strings.section.at}</span>
+              <bdi>{marks(page.job.title)}</bdi> <span className="sr-only">{ctx.strings.section.at}</span>
               {/* One isolated run, so "@Company" stays together on a right to left page. */}
               <bdi className="term-nowrap">
                 <span aria-hidden>@</span>
-                <strong>{page.job.company}</strong>
+                <strong>{marks(page.job.company)}</strong>
               </bdi>
             </p>
           ) : null}

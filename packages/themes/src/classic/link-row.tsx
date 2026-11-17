@@ -6,10 +6,12 @@ import { fill, SECTION_EN, type SectionStrings } from '../shell-strings';
 
 type Props = {
   icon: React.ReactNode;
-  title: string;
+  /** The title as drawn; `label` is the same words as plain text, for the arrow button's name. */
+  title: React.ReactNode;
+  label: string;
   meta: string;
   href: string;
-  description: string;
+  description: React.ReactNode;
   tags: string[];
   /** A web page for the work. It gets the arrow button. */
   page?: string;
@@ -18,7 +20,7 @@ type Props = {
 };
 
 /** One open row in the project-list style: icon tile, dashed rule, title, details, tags. */
-export function LinkRow({ icon, title, meta, href, description, tags, page, t = SECTION_EN }: Props) {
+export function LinkRow({ icon, title, label, meta, href, description, tags, page, t = SECTION_EN }: Props) {
   return (
     <div className="group/row flex transition-[background-color] duration-150 ease-out hover:bg-accent-muted">
       <IconTile className="mx-4 mt-4">{icon}</IconTile>
@@ -45,7 +47,7 @@ export function LinkRow({ icon, title, meta, href, description, tags, page, t = 
                 href={page}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={fill(t.openPageOf, { title })}
+                aria-label={fill(t.openPageOf, { title: label })}
               >
                 <ArrowUpRightIcon className="size-4" />
               </a>
