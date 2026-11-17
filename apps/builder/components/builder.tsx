@@ -400,17 +400,18 @@ export function Builder() {
       </aside>
       <section id="pf-inspector" className="pf-pane pf-inspector" aria-label={t.bar.editor}>
         {selection.step === 'design' ? (
-          <>
-            <div className="pf-ai-design">
+          <DesignForm
+            config={config}
+            store={store}
+            ai={
               <AskAi
                 scope="look"
                 target={{ part: picked?.part, full: true }}
                 open={aiOpen('look')}
                 onOpen={(o) => setAiFor(o ? { scope: 'look', target: {} } : null)}
               />
-            </div>
-            <DesignForm config={config} store={store} />
-          </>
+            }
+          />
         ) : selection.step === 'ai' ? (
           <AiHelper />
         ) : selection.step === 'page' ? (

@@ -1,5 +1,5 @@
 'use client';
-import { Fragment, useId } from 'react';
+import { Fragment, useId, type ReactNode } from 'react';
 import {
   Chrome,
   Decor,
@@ -23,7 +23,8 @@ import { DecorControls } from './decor-controls';
 import { ThemeCards } from './theme-cards';
 import { ChromeControls } from './chrome-controls';
 
-type Props = { config: PortfolioConfig; store: Store };
+/** `ai` is the step's Edit with AI, drawn under the heading as in every other step. */
+type Props = { config: PortfolioConfig; store: Store; ai?: ReactNode };
 
 type Design = ReturnType<typeof useT>['design'];
 // Option lists come from the schema. A new choice there fails the typecheck here until it has a name.
@@ -60,7 +61,7 @@ function accentOf(c: PortfolioConfig) {
 }
 
 /** Colours, motion and decoration. Only controls the current theme draws are shown. */
-export function DesignForm({ config, store }: Props) {
+export function DesignForm({ config, store, ai }: Props) {
   const { look, decor, chrome } = config;
   const theme = getTheme(look.theme);
   const limitId = useId();
@@ -77,6 +78,7 @@ export function DesignForm({ config, store }: Props) {
   return (
     <div className="pf-form">
       <h2>{m.title}</h2>
+      {ai}
       <ThemeCards
         config={config}
         pickedMode={store.get().pickedMode}
