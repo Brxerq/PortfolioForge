@@ -381,6 +381,9 @@ importers:
 
   packages/export:
     dependencies:
+      '@portfolioforge/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@portfolioforge/schema':
         specifier: workspace:*
         version: link:../schema

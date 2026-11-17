@@ -1,6 +1,8 @@
 import { isSafeHref, RICH_TOKEN, type PortfolioConfig, type SectionKind } from '@portfolioforge/schema';
 import type { ExportFile } from '../types';
-import { clean, headerCard, projectsCard, skillsCard, statsCard } from './cards';
+import { SCENE_WEATHER } from '@portfolioforge/engine/scene-weather';
+import { clean, headerCard, projectsCard, skillsCard, statsCard, xml, type CardScene, type Mode } from './cards';
+import { README_SCENES } from './scenes';
 
 type Item = Record<string, unknown>;
 
@@ -78,20 +80,42 @@ const LABELS: Partial<Record<string, string>> = {
 const label = (kind: string) => LABELS[kind] ?? kind[0]!.toUpperCase() + kind.slice(1);
 
 /**
- * The files of a GitHub profile README for this config: `README.md` first, then the SVG cards it shows.
+ * The hero's scene, when it is a built-in one. An uploaded picture is left out: it is a WebP file, GitHub is not
+ * known to show a WebP inside an SVG, and nothing here can turn it into a JPEG.
+ */
+function heroScene(config: PortfolioConfig): CardScene | undefined {
+  const hero = config.sections.find((s) => s.enabled && s.kind === 'hero');
+  const id = str((hero?.content as { scene?: { asset?: unknown } } | undefined)?.scene?.asset).replace(/^builtin:/, '');
+  if (!Object.hasOwn(README_SCENES, id)) return undefined;
+  return { jpeg: README_SCENES[id]!, weather: Object.hasOwn(SCENE_WEATHER, id) ? SCENE_WEATHER[id] : undefined };
+}
+
+const MODES: Mode[] = ['light', 'dark'];
+
+/**
+ * The files of a GitHub profile README for this config: `README.md` first, then the SVG cards it shows, each as
+ * a light and a dark file in the picked theme's look. The header card carries the hero's scene when it has one.
  * A card is left out when its section is off or empty. No network, no build: the same config gives the same files.
  */
 export function profileReadme(config: PortfolioConfig): ExportFile[] {
   const { profile, site } = config;
-  const cards: ExportFile[] = [{ path: 'cards/header.svg', content: headerCard(config) }];
-  const alts: string[] = [clean(profile.headline) ? `${profile.name}: ${profile.headline}` : profile.name];
+  const cards: ExportFile[] = [];
+  const shown: { name: string; alt: string }[] = [];
+  const add = (name: string, alt: string, draw: (mode: Mode) => string) => {
+    for (const mode of MODES) cards.push({ path: `cards/${name}-${mode}.svg`, content: draw(mode) });
+    shown.push({ name, alt });
+  };
+
+  const scene = heroScene(config);
+  add('header', clean(profile.headline) ? `${profile.name}: ${profile.headline}` : profile.name, (mode) =>
+    headerCard(config, mode, scene)
+  );
 
   const skills = section(config, 'skills');
   const names = skills.list.map((i) => clean(str(i.name))).filter(Boolean);
   if (names.length) {
     const title = skills.title || 'Skills';
-    cards.push({ path: 'cards/skills.svg', content: skillsCard(config, title, names) });
-    alts.push(`${title}: ${names.join(', ')}`);
+    add('skills', `${title}: ${names.join(', ')}`, (mode) => skillsCard(config, mode, title, names));
   }
 
   const stats = section(config, 'stats');
@@ -101,8 +125,9 @@ export function profileReadme(config: PortfolioConfig): ExportFile[] {
     .map((i) => ({ label: str(i.label), number: i.number as number, suffix: str(i.suffix) }));
   if (numbers.length) {
     const title = stats.title || 'In numbers';
-    cards.push({ path: 'cards/stats.svg', content: statsCard(config, title, numbers) });
-    alts.push(`${title}: ${numbers.map((n) => `${n.number}${n.suffix} ${n.label}`).join(', ')}`);
+    add('stats', `${title}: ${numbers.map((n) => `${n.number}${n.suffix} ${n.label}`).join(', ')}`, (mode) =>
+      statsCard(config, mode, title, numbers)
+    );
   }
 
   const projects = section(config, 'projects');
@@ -117,11 +142,16 @@ export function profileReadme(config: PortfolioConfig): ExportFile[] {
     }));
   if (work.length) {
     const title = projects.title || 'Projects';
-    cards.push({ path: 'cards/projects.svg', content: projectsCard(config, title, work) });
-    alts.push(`${title}: ${work.map((p) => p.title).join(', ')}`);
+    add('projects', `${title}: ${work.map((p) => p.title).join(', ')}`, (mode) =>
+      projectsCard(config, mode, title, work)
+    );
   }
 
-  const image = (i: number) => `![${md([...alts[i]!].slice(0, 300).join(''))}](${cards[i]!.path})`;
+  // GitHub gives the dark file to a visitor whose GitHub theme is dark. This is HTML, so the alt text is escaped
+  // as HTML, and the block has no blank line: one would end it.
+  const image = ({ name, alt }: (typeof shown)[number]) =>
+    `<picture><source media="(prefers-color-scheme: dark)" srcset="cards/${name}-dark.svg">` +
+    `<img src="cards/${name}-light.svg" alt="${xml([...alt].slice(0, 300).join(''))}"></picture>`;
   const siteUrl = site.url ? href(site.url) : undefined;
   const links = [
     ...(siteUrl ? [`- Portfolio: [${md(site.url!.replace(/^https:\/\//, ''))}](${siteUrl})`] : []),
@@ -135,15 +165,13 @@ export function profileReadme(config: PortfolioConfig): ExportFile[] {
   const blocks = [
     // The headline is in the header card and its alt text, so it is not written twice.
     `# ${md(profile.name)}`,
-    siteUrl ? `[${image(0)}](${siteUrl})` : image(0),
+    siteUrl ? `<a href="${xml(siteUrl)}">${image(shown[0]!)}</a>` : image(shown[0]!),
     ...profile.bio.map(bio),
     links.join('\n'),
-    ...cards
+    ...shown
       .slice(1)
-      .map((c, i) =>
-        c.path === 'cards/projects.svg' && projectLinks.length
-          ? `${image(i + 1)}\n\n${projectLinks.join('\n')}`
-          : image(i + 1)
+      .map((card) =>
+        card.name === 'projects' && projectLinks.length ? `${image(card)}\n\n${projectLinks.join('\n')}` : image(card)
       )
   ];
   return [{ path: 'README.md', content: blocks.filter(Boolean).join('\n\n') + '\n' }, ...cards];
