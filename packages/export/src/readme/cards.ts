@@ -265,8 +265,8 @@ const LAYERS: Record<Exclude<SceneWeather['effect'], 'mist'>, [number, number, n
     [22, 26, -12, 1.4, 0.6]
   ],
   leaves: [
-    [9, 18, 70, 4.5, 0.85],
-    [11, 27, 40, 3, 0.6]
+    [12, 18, 70, 5.5, 0.9],
+    [14, 27, 40, 4, 0.7]
   ],
   rain: [
     [26, 2.6, -60, 16, 0.5],

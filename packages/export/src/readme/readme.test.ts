@@ -386,6 +386,9 @@ describe('profileReadme', () => {
       textOn(svg)
         .filter(([, , what]) => /^(hd|tag) /.test(what))
         .map((t) => t[0]);
+    const strongest = Math.max(...Object.values(SPOTLIGHT));
+    const bg = (svg: string) => /class="card" fill="([^"]+)"/.exec(svg)![1]!;
+    const accent = (svg: string) => /stop-color="([^"]+)"/.exec(svg)![1]!;
     for (const theme of Object.values(themes))
       for (const pick of ['#ffff00', '#101010', '#e76f51'])
         for (const mode of ['light', 'dark'] as const) {
@@ -394,8 +397,12 @@ describe('profileReadme', () => {
           expect(own(card(files, `skills-${mode}`)).length).toBeGreaterThan(1);
           expect(own(card(files, `skills-${mode}`))).not.toEqual(own(card(plain, `skills-${mode}`)));
           for (const f of files)
-            for (const [ink, back, what] of textOn(f.content))
-              expect(contrast(ink, back), `${theme.id} ${mode} ${pick} ${what}`).toBeGreaterThanOrEqual(4.5);
+            for (const [ink, back, what] of textOn(f.content)) {
+              // Midnight's light from the top lies over the card: the worst case is its strongest.
+              const under =
+                theme.id === 'forge' && back === bg(f.content) ? mix(back, accent(f.content), strongest) : back;
+              expect(contrast(ink, under), `${theme.id} ${mode} ${pick} ${what}`).toBeGreaterThanOrEqual(4.5);
+            }
         }
   });
 

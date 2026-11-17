@@ -165,11 +165,11 @@ The GitHub README's cards now match the picked theme (`run/launch-readme`). Deci
 8. The scene sits on top of the header card at its full 3:1 (840 x 280), the name under it on the page colour, so no text is on the picture and the AA check holds.
 9. The README's pictures are now HTML (`<picture>`, and `<a>` for the site link) and each card's file name ends in `-light` or `-dark`. A re-export removes the old `cards/<name>.svg` files it wrote.
 
-Checked here: every card loads inside `<img>` in Chromium, light and dark; the weather moves; opened as its own page with reduced motion emulated it stands still. Playwright's reduced-motion emulation does not reach inside an `<img>`, so that case is not proven here. Pictures: `.claude/worktrees/launch-notes/r8-readme/before` and `after`.
+Checked here: every card loads inside `<img>` in Chromium, light and dark, and the weather moves. With reduced motion it stands still, inside `<img>` (Chromium started with `--force-prefers-reduced-motion`; Playwright's own emulation does not reach inside an `<img>`) and opened as its own page. Seen by eye: every theme, light and dark, and snow, embers, rain, leaves and mist once each. Not checked: Firefox and Safari. Pictures: `.claude/worktrees/launch-notes/r8-readme/before` and `after`.
 
 ### Needs the author
 
-- The GitHub README on GitHub itself (not tested: only a real repo shows it). One minute: Export, "GitHub README", push `github-profile/` to a repo, open it. Check that the header shows the scene and its weather moves, that the cards change when GitHub's theme is switched between light and dark (Settings, Appearance), and that no card is a broken image.
+- The GitHub README on GitHub itself (not tested: only a real repo shows it). One minute: Export, "GitHub README", push `github-profile/` to a repo, open it. Check that no card is a broken image (the README names them by a relative path, `cards/...`), that the header shows the scene and its weather moves, and that the cards change between light and dark: switch GitHub's theme (Settings, Appearance), or the computer's if GitHub is set to follow it.
 - A speaker check of the new translations.
 - Check CI on GitHub, the starters on macOS and Linux, and a real form service (Formspree, Web3Forms or Getform).
 
