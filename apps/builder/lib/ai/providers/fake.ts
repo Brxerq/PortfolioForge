@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { NEW_SECTION } from '../types';
+import { EDIT_LOOK, NEW_SECTION } from '../types';
 import type { Provider } from './types';
 
 /**
@@ -12,6 +12,8 @@ export type FakeRule = {
   reply?: unknown;
   /** The reply to the request that fills a new section (the second request of a section of another kind). */
   section?: unknown;
+  /** The reply to the look request a colour, font or theme wish from a section, the profile or the site hands on to. */
+  design?: unknown;
   /** Wait this many milliseconds first; a Cancel during the wait ends it. */
   wait?: number;
   /** Fail with this message and status instead. */
@@ -57,6 +59,7 @@ export const fake: Provider = {
     if (signal.aborted) return { ok: false, status: 502, message: 'The fake provider was stopped.' };
     if (rule.error) return { ok: false, status: rule.status ?? 502, message: rule.error };
     if ('section' in rule && req.system.startsWith(NEW_SECTION)) return { ok: true, value: rule.section };
+    if ('design' in rule && req.system.startsWith(EDIT_LOOK)) return { ok: true, value: rule.design };
     if ('reply' in rule) return { ok: true, value: rule.reply };
     const file = process.env.PF_AI_FAKE_REPLY;
     return { ok: true, value: file ? JSON.parse(await readFile(file, 'utf8')) : {} };

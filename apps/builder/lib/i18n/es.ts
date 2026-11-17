@@ -595,6 +595,8 @@ export const es: Messages = {
     nothing:
       'La IA no cambió nada. Puede cambiar el texto, las opciones y el diseño de esta parte, pero no puede crear un nuevo tipo de diseño ni de gráfico.',
     nothingDesign: 'Para cambiar los colores, las fuentes o el tema, usa «Editar con IA» en el paso Diseño.',
+    designWide:
+      'Los colores, las fuentes y el tema son el diseño de toda la página: este cambio se ve en cada sección.',
     acceptWrites: 'Aceptar escribe {ticked} de {count} cambios: los marcados.',
     acceptWritesOne: 'Aceptar escribe {ticked} de {count} cambio: el marcado.',
     accept: 'Aceptar',
@@ -639,6 +641,7 @@ export const es: Messages = {
     what: '{main} y tu instrucción',
     allFields: 'todos sus campos ({fields})',
     profileShown: 'de tu perfil: {fields}',
+    design: '{design} cuando pides colores, fuentes o el tema',
     readProfile: 'tu tema y los títulos de sección para leer',
     read: 'tu nombre, titular, biografía, tema y títulos de sección para leer',
     and: ' y '

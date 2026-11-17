@@ -584,6 +584,7 @@ export const zhHant: Messages = {
     addAfter: '在 {from} 之後新增 {to}',
     nothing: 'AI 沒有做任何變更。它可以變更這部分的文字、選項和版面，但不能建立新的版面或圖表。',
     nothingDesign: '要變更顏色、字型或主題，請在「設計」步驟中使用「用 AI 編輯」。',
+    designWide: '顏色、字型和主題屬於整個頁面的設計：這項變更會出現在每個區段。',
     acceptWrites: '「接受」會寫入 {count} 項變更中已勾選的 {ticked} 項。',
     acceptWritesOne: '「接受」會寫入 {count} 項變更中已勾選的 {ticked} 項。',
     accept: '接受',
@@ -626,6 +627,7 @@ export const zhHant: Messages = {
     what: '{main}以及你的指示',
     allFields: '所有欄位（{fields}）',
     profileShown: '你個人資料中的{fields}',
+    design: '當你要求變更顏色、字型或主題時，還有{design}',
     readProfile: '供參考的主題和區塊標題',
     read: '供參考的名字、標語、簡介、主題和區塊標題',
     and: '和'

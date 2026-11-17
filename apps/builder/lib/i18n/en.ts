@@ -606,6 +606,7 @@ export const en = {
     nothing:
       "The AI changed nothing. It can change this part's text, choices and layout, but it cannot make a new kind of layout or chart.",
     nothingDesign: 'To change colours, fonts or the theme, use Edit with AI in the Design step.',
+    designWide: "Colours, fonts and the theme are the whole page's design: this changes them on every section.",
     acceptWrites: 'Accept writes {ticked} of {count} changes: the ticked ones.',
     acceptWritesOne: 'Accept writes {ticked} of {count} change: the ticked one.',
     accept: 'Accept',
@@ -651,6 +652,7 @@ export const en = {
     what: '{main} and your instruction',
     allFields: 'all its fields ({fields})',
     profileShown: "your profile's {fields}",
+    design: '{design} when you ask for colours, fonts or the theme',
     readProfile: 'your theme and section titles to read',
     read: 'your name, headline, bio, theme and section titles to read',
     and: ' and '

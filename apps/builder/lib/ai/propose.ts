@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { Issue, PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { check } from '../check';
@@ -171,8 +171,10 @@ export async function propose(input: {
   const { config } = input;
   const target = pin(config, input.target ?? {});
   const scope: Scope = scopes[input.scope];
-  const schema = scope.schema(config, target);
-  if (!schema) return fail('This part is no longer on the page.');
+  const own = scope.schema(config, target);
+  if (!own) return fail('This part is no longer on the page.');
+  const handing = handsOff(input.scope, target) && own instanceof z.ZodObject;
+  const schema = handing ? own.extend({ design: DesignWish }) : own;
   const instruction = input.instruction.trim();
   if (!instruction) return fail('Say what to change first');
   const feedback = input.followUp?.feedback.trim() ?? '';
@@ -185,11 +187,13 @@ export async function propose(input: {
   const follow = followText(input.followUp);
   // An ask for a section of another kind is not written: that section is filled in a second request.
   let asked: NewSection | undefined;
+  // A colour, font or theme wish is not written here either: the look gets it in a second request.
+  let design = false;
   const r = await proposeValue({
     config,
     schema,
     system: `You edit ${scope.label} of a person's portfolio page.
-${scope.guide?.(config, target) ?? ''}
+${scope.guide?.(config, target) ?? ''}${handing ? `\n${DESIGN_RULE}` : ''}
 You get its fields with their limits and allowed values, read-only context about the person and the page, its current value as JSON and the person's instruction. Return the whole new value.
 Change only what the instruction asks for. Keep everything else exactly as it is, including ids and pictures ("asset"). Do not change the context: it is there to read.
 ${RULES}`,
@@ -211,7 +215,11 @@ ${instruction}${part}${follow}`,
       const kind = c.sections.find((s) => s.id === target.sectionId)?.kind;
       // The same kind in its own place is an edit: only another kind, or a new section below, goes on.
       asked = want && !(want.where === 'replace' && want.kind === kind) ? want : undefined;
-      return asked ? c : scope.write(c, target, value);
+      if (!handing) return asked ? c : scope.write(c, target, value);
+      // The profile and site scopes write their value whole, so `design` never reaches `write`.
+      const { design: wish, ...rest } = value as Record<string, unknown>;
+      design = wish === true && !asked;
+      return asked || design ? c : scope.write(c, target, rest);
     },
     ask: input.ask,
     signal: input.signal,
@@ -220,6 +228,15 @@ ${instruction}${part}${follow}`,
   });
   if (r.ok && asked)
     return proposeSection({ ...input, ...asked, instruction, from: target.sectionId ?? '', followUp: undefined });
+  // The person's own words go on (the reply's are not trusted), with what they were looking at as the hint.
+  if (r.ok && design)
+    return propose({
+      ...input,
+      scope: 'look',
+      target: { full: true, part: designHint(config, input.scope, target) },
+      instruction,
+      followUp: undefined
+    });
   if (!r.ok || input.scope !== 'page') return r;
   return fillNew(r.proposal, feedback ? `${instruction}\n\n${feedback}` : instruction, input);
 }
@@ -235,6 +252,30 @@ The person's feedback on it:
 ${followUp.feedback.trim()}
 Return the whole value again: your last proposal with the feedback applied.`
     : '';
+
+/**
+ * Whether a reply on this part may hand a colour, font or theme wish to the look: a whole section, the profile and
+ * the site, whose own values cannot hold one. Never the look or the list of sections, so a hand-off cannot repeat.
+ */
+export const handsOff = (scope: ScopeId, target: Target) =>
+  scope === 'profile' || scope === 'site' || (scope === 'section' && !!target.full && target.item === undefined);
+
+const DesignWish = z
+  .boolean()
+  .optional()
+  .describe(
+    'true only when the instruction asks for colours, fonts, the theme or a background. Then return the other fields as they are now: the design is changed in the next step.'
+  );
+const DESIGN_RULE =
+  'Colours, fonts, the theme and backgrounds are not in this value: they are the page design. When the instruction asks for one of them (for example "make the header red"), set design to true instead of changing this value.';
+
+/** What the person was looking at, for the look request a hand-off makes: the section's kind, not its title. */
+function designHint(config: PortfolioConfig, scope: ScopeId, target: Target): string {
+  if (scope === 'profile') return 'the profile (the name and headline in the hero, at the top of the page)';
+  if (scope === 'site') return 'the site settings';
+  const kind = config.sections.find((s) => s.id === target.sectionId)?.kind ?? 'section';
+  return kind === 'hero' ? 'the hero section (the name banner at the top of the page)' : `the ${kind} section`;
+}
 
 type Asking = { ask: Ask; signal?: AbortSignal; onRetry?: () => void };
 

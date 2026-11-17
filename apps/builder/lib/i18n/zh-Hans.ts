@@ -584,6 +584,7 @@ export const zhHans: Messages = {
     addAfter: '在 {from} 之后添加 {to}',
     nothing: 'AI 没有做任何更改。它可以更改这部分的文字、选项和布局，但不能创建新的布局或图表。',
     nothingDesign: '要更改颜色、字体或主题，请在“设计”步骤中使用“用 AI 编辑”。',
+    designWide: '颜色、字体和主题属于整个页面的设计：这项更改会出现在每个部分。',
     acceptWrites: '“接受”将写入 {count} 项更改中已勾选的 {ticked} 项。',
     acceptWritesOne: '“接受”将写入 {count} 项更改中已勾选的 {ticked} 项。',
     accept: '接受',
@@ -626,6 +627,7 @@ export const zhHans: Messages = {
     what: '{main}以及你的指令',
     allFields: '其所有字段（{fields}）',
     profileShown: '你个人资料中的{fields}',
+    design: '当你要求更改颜色、字体或主题时，还有{design}',
     readProfile: '供参考的主题和版块标题',
     read: '供参考的姓名、标题、简介、主题和版块标题',
     and: '和'

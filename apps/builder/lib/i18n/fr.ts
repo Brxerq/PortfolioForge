@@ -595,6 +595,8 @@ export const fr: Messages = {
     nothing:
       "L'IA n'a rien changé. Elle peut changer le texte, les choix et la mise en page de cette partie, mais pas créer une nouvelle mise en page ni un nouveau graphique.",
     nothingDesign: "Pour changer les couleurs, les polices ou le thème, utilisez Modifier avec l'IA à l'étape Design.",
+    designWide:
+      'Les couleurs, les polices et le thème sont le design de toute la page : ce changement se voit dans chaque section.',
     acceptWrites: 'Accepter écrit {ticked} modifications sur {count} : celles cochées.',
     acceptWritesOne: 'Accepter écrit {ticked} modification sur {count} : celle cochée.',
     accept: 'Accepter',
@@ -639,6 +641,7 @@ export const fr: Messages = {
     what: '{main} et votre instruction',
     allFields: 'tous ses champs ({fields})',
     profileShown: 'de votre profil : {fields}',
+    design: '{design} quand vous demandez des couleurs, des polices ou le thème',
     readProfile: 'votre thème et les titres de section, à lire',
     read: 'votre nom, accroche, bio, thème et titres de section, à lire',
     and: ' et '

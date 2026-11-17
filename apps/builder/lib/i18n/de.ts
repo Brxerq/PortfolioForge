@@ -595,6 +595,8 @@ export const de: Messages = {
     nothing:
       'Die KI hat nichts geändert. Sie kann Text, Auswahl und Layout dieses Teils ändern, aber kein neues Layout und kein neues Diagramm erstellen.',
     nothingDesign: 'Farben, Schriften oder das Theme änderst du mit „Mit KI bearbeiten“ im Schritt Design.',
+    designWide:
+      'Farben, Schriften und das Theme gelten für die ganze Seite: Diese Änderung zeigt sich in jedem Abschnitt.',
     acceptWrites: 'Annehmen schreibt {ticked} von {count} Änderungen: die angehakten.',
     acceptWritesOne: 'Annehmen schreibt {ticked} von {count} Änderung: die angehakte.',
     accept: 'Annehmen',
@@ -639,6 +641,7 @@ export const de: Messages = {
     what: '{main} und deine Anweisung',
     allFields: 'alle seine Felder ({fields})',
     profileShown: 'aus deinem Profil: {fields}',
+    design: '{design}, wenn du nach Farben, Schriften oder dem Theme fragst',
     readProfile: 'dein Theme und die Abschnittstitel zum Lesen',
     read: 'deinen Namen, deine Überschrift, Bio, dein Theme und die Abschnittstitel zum Lesen',
     and: ' und '
