@@ -23,7 +23,7 @@ const size = (l: Locator) =>
   l.evaluate((el: HTMLElement) => ({ width: el.offsetWidth, height: el.offsetHeight, top: el.offsetTop }));
 
 test('hero scenes replace games, fill the banner and restore the saved game', async ({ page, isMobile }) => {
-  test.slow(); // Twelve panoramas, motion checks and axe in one real editing flow.
+  test.slow(); // The full panorama library, motion checks and axe in one real editing flow.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await open(page);
   const hero = await pick(page, isMobile, 'pairs', []);
@@ -39,7 +39,15 @@ test('hero scenes replace games, fill the banner and restore the saved game', as
     'scene-crimson-spartan',
     'scene-crimson-rooftops',
     'scene-ink-ronin',
-    'scene-ink-dragon'
+    'scene-ink-dragon',
+    'scene-storm-dragon',
+    'scene-moonlit-samurai',
+    'scene-spartan-coast',
+    'scene-dragon-sanctuary',
+    'scene-aurora-lake',
+    'scene-autumn-shrine',
+    'scene-spring-meadow',
+    'scene-summer-islands'
   ];
   for (const id of scenes) {
     await hero.click();
@@ -109,9 +117,9 @@ test('a scene thumbnail at the top of the hero form draws the scene, with no gam
   await hero.click();
   await showPane(page, isMobile, 'Edit');
   await expect(page.getByLabel('Game')).toHaveValue('');
-  await expect(page.getByRole('group', { name: 'Scenic landscapes' }).getByRole('button')).toHaveCount(8);
-  await expect(page.getByRole('group', { name: 'Anime · Black & red' }).getByRole('button')).toHaveCount(2);
-  await expect(page.getByRole('group', { name: 'Anime · Black & white' }).getByRole('button')).toHaveCount(2);
+  await expect(page.getByRole('group', { name: 'Scenic landscapes' }).getByRole('button')).toHaveCount(12);
+  await expect(page.getByRole('group', { name: 'Anime · Black & red' }).getByRole('button')).toHaveCount(4);
+  await expect(page.getByRole('group', { name: 'Anime · Black & white' }).getByRole('button')).toHaveCount(4);
   const rainy = page.getByRole('button', { name: 'Rainy city', exact: true });
   await rainy.click();
   await expect(rainy).toHaveAttribute('aria-pressed', 'true');

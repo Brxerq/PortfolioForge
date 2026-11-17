@@ -250,7 +250,15 @@ export const BUILTIN_LABELS: Record<string, string> = {
   'scene-crimson-spartan': 'Crimson Spartan',
   'scene-crimson-rooftops': 'Crimson rooftops',
   'scene-ink-ronin': 'Ink ronin',
-  'scene-ink-dragon': 'Ink dragon'
+  'scene-ink-dragon': 'Ink dragon',
+  'scene-storm-dragon': 'Storm dragon',
+  'scene-moonlit-samurai': 'Moonlit samurai',
+  'scene-spartan-coast': 'Spartan coast',
+  'scene-dragon-sanctuary': 'Dragon sanctuary',
+  'scene-aurora-lake': 'Aurora lake',
+  'scene-autumn-shrine': 'Autumn shrine',
+  'scene-spring-meadow': 'Spring meadow',
+  'scene-summer-islands': 'Summer islands'
 };
 
 /** Only panoramic scenes are offered now. Saved older picture references remain valid. */
@@ -263,11 +271,21 @@ const GROUPS = [
       'scene-autumn-garden',
       'scene-winter-cabin',
       'scene-coastal-lighthouse',
-      'scene-sakura-stream'
+      'scene-sakura-stream',
+      'scene-aurora-lake',
+      'scene-autumn-shrine',
+      'scene-spring-meadow',
+      'scene-summer-islands'
     ])
   },
-  { label: 'Anime · Black & red', items: select(['scene-crimson-spartan', 'scene-crimson-rooftops']) },
-  { label: 'Anime · Black & white', items: select(['scene-ink-ronin', 'scene-ink-dragon']) }
+  {
+    label: 'Anime · Black & red',
+    items: select(['scene-crimson-spartan', 'scene-crimson-rooftops', 'scene-storm-dragon', 'scene-spartan-coast'])
+  },
+  {
+    label: 'Anime · Black & white',
+    items: select(['scene-ink-ronin', 'scene-ink-dragon', 'scene-moonlit-samurai', 'scene-dragon-sanctuary'])
+  }
 ];
 
 export const BUILTIN_GROUPS = GROUPS.map((g) => ({ label: g.label, ids: Object.keys(g.items) }));
