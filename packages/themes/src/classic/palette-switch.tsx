@@ -74,6 +74,7 @@ export function PaletteSwitch({ className, framed = true }: { className?: string
   );
   // The row shows twice (the dock and the social links), so each gets its own radio group.
   const name = useId();
+  const strings = useStrings();
   // The owner's own colours have no swatch here: a visitor's pick could never come back to them.
   if (active === 'custom') return null;
 
@@ -85,7 +86,6 @@ export function PaletteSwitch({ className, framed = true }: { className?: string
     lensSwitch(() => apply(id), { x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };
 
-  const strings = useStrings();
   return (
     <fieldset
       className={cn(
