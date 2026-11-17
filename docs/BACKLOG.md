@@ -251,6 +251,26 @@ Checked here: every card loads inside `<img>` in Chromium, light and dark, and t
 6. The missing list is computed from the config, nothing stored: the Score suggestions that say something is absent or still sample (`bio-empty`, `contact-none`, `empty-section`, `project-link`, `demo-*`, `site-url`; never one with a Fix button, which stays under Suggestions), plus the demo or no picture, no headline, no place, no email, no profile link, a hidden and empty section, and a new section's sample items. The extras do not change the score. In the Score step an item shows under "Missing from your page" and not again under Suggestions.
 7. Known limits. The phone number is taken only from the CV's first 15 lines, so a reference's number further down is not taken for the person's. A page like `https://host/@name` on a host with no kind of its own is taken for a Mastodon profile. A section kind the page never had and the CV has nothing for is not listed (nothing in the config says it is wanted). The hidden activity graph is not listed (it has no content to add). A person who wants the demo picture keeps "Add your own photo" until they pick another. An edit to a sample field made between "Read my CV" and Accept makes Accept say the page changed; send again.
 
+### Morning test gaps (the author picks which to build)
+
+A look-alike of the author's own site was built with the builder's controls only (outside git, `PF_SITE_DIR`). Fixed in `run/launch-morningfix`: the save and load banners name the real folder when `PF_SITE_DIR` is set; a scene as the Classic avatar drew an empty circle (the shipped demo too), because `AvatarFx` copies the SVG into a data URL that cannot load the scene's file, so the avatar now gets the scene's file URL. Left, because each is a design choice, a schema change or a new kind (size S, M or L):
+
+1. Hero game still frame: no stadium art before Play; the venue ("Pixel Arena") and the opponent ("CPU") are fixed words; no ad-board texts. M, schema change (`packages/sections/src/hero/games/football/`, `packages/themes/src/shell-strings.ts`). The art adds site CSS, which is at its 24 KB budget.
+2. No video section. M, new kind.
+3. No games-grid section. S to M, new kind.
+4. Activity cannot show real GitHub contributions, only a seed pattern. M; sends the person's handle to an outside service.
+5. Edit with AI takes at most 2,000 characters (`INSTRUCTION_MAX` in `apps/builder/lib/ai/types.ts`), so a long section needs several passes. S; changes how much text goes to the provider.
+6. The avatar picker offers only scenes (3:1, cropped in the circle); the pixel portraits are no longer in the picker. S.
+7. Time zone shows "GMT+5" where the site shows "PKT" (`packages/themes/src/classic/local-time.tsx`). S, wording.
+8. One location text for the hero and the overview; the site shows a short one in the hero. S, schema change.
+9. Clients count says "places", the site says "countries" (`packages/themes/src/shell-strings.ts`). S, wording.
+10. A CV link cannot sit as a pill in the socials row. S, adds CSS.
+11. The visitor theme switch is one nav button, not labelled tabs. S, adds CSS.
+12. Game tabs are plain text, without icons in pills. S, adds CSS.
+13. Skill chips show a letter where the site shows a brand icon. S, adds CSS and icons.
+14. A site in `PF_SITE_DIR` cannot be built or exported (refused by design, see AGENTS.md); its look is seen only in the builder preview. S to M.
+15. Two builders cannot run at once from one checkout (Next refuses a second dev server). S; for now run one at a time.
+
 ### Needs the author
 
 - The GitHub README on GitHub itself (not tested: only a real repo shows it). One minute: Export, "GitHub README", push `github-profile/` to a repo, open it. Check that no card is a broken image (the README names them by a relative path, `cards/...`), that the header shows the scene and its weather moves, and that the cards change between light and dark: switch GitHub's theme (Settings, Appearance), or the computer's if GitHub is set to follow it.
