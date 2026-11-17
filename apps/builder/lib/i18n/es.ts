@@ -473,6 +473,7 @@ export const es: Messages = {
   hero: {
     scene: 'Escena',
     sceneHint: 'Una imagen fija sustituye a los juegos. Elige Ninguno para volver a mostrarlos.',
+    pixelScenes: 'Escenas de píxeles',
     showAvatar: 'Mostrar foto',
     showAvailability: 'Mostrar disponibilidad',
     button: 'Botón {n}',

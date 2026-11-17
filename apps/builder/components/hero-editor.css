@@ -1,0 +1,30 @@
+/* The pixel scenes as thumbnails under the Scene list: two a row in the narrow editor. */
+.pf-scene-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.pf-scene-pick {
+  display: block;
+  padding: 0;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  cursor: pointer;
+  background: none;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.pf-scene-pick > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pf-scene-pick:hover {
+  border-color: var(--fg);
+}
+.pf-scene-pick[aria-pressed='true'] {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

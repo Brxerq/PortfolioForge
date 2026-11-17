@@ -32,6 +32,9 @@ describe('hero scenes', () => {
       expect(html).toContain('class="pf-hero-scene"');
       expect(html).toContain('data:image/webp;base64,');
       expect(html).not.toContain('class="pf-game-wrap"');
+      // A scene alone, with no game picked, still draws.
+      section.content = { ...heroDefaults, scene: { asset: 'builtin:pixel-scene-rainy-city' } };
+      expect(renderToStaticMarkup(createElement(Page, { config, registry }))).toContain('class="pf-hero-scene"');
       section.content = { ...heroDefaults, game: 'pairs' };
       const restored = renderToStaticMarkup(createElement(Page, { config, registry }));
       expect(restored).not.toContain('pf-hero-scene');

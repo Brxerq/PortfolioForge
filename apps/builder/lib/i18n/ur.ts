@@ -472,6 +472,7 @@ export const ur: Messages = {
   hero: {
     scene: 'منظر',
     sceneHint: 'ساکن تصویر کھیلوں کی جگہ دکھائی جاتی ہے۔ کھیل واپس دکھانے کے لیے کوئی نہیں منتخب کریں۔',
+    pixelScenes: 'پکسل مناظر',
     showAvatar: 'تصویر دکھائیں',
     showAvailability: 'دستیابی دکھائیں',
     button: 'بٹن {n}',

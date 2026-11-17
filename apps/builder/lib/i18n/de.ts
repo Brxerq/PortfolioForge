@@ -473,6 +473,7 @@ export const de: Messages = {
   hero: {
     scene: 'Szene',
     sceneHint: 'Ein Standbild ersetzt die Spiele. Wähle Keins, um die Spiele wieder anzuzeigen.',
+    pixelScenes: 'Pixel-Szenen',
     showAvatar: 'Foto zeigen',
     showAvailability: 'Verfügbarkeit zeigen',
     button: 'Schaltfläche {n}',
