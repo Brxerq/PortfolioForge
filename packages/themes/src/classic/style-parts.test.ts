@@ -74,3 +74,9 @@ describe('Classic corners', () => {
     expect(dock).toContain('var(--pf-r-md,');
   });
 });
+
+// chrome.nav rail and floating hide the top bar's section links; the language menu is a <nav> in that bar too.
+it('the rail and the floating nav keep the language menu in the top bar', () => {
+  expect(css).toContain('> header nav:not([data-pf-languages]),');
+  expect(css).not.toMatch(/> header nav,/);
+});
