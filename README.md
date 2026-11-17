@@ -25,7 +25,7 @@ pnpm dev
 pnpm dev:builder
 ```
 
-The builder runs at `http://localhost:3200`. It edits the config with a live preview. Click "Load from site" to start from your config, and "Save to site" to write it back. Upload your own pictures there.
+The builder runs at `http://127.0.0.1:3200`. It edits the config with a live preview. Click "Load from site" to start from your config, and "Save to site" to write it back. Upload your own pictures there.
 
 ![The builder: sections on the left, live preview in the middle, the Profile form on the right](docs/screenshots/builder.png)
 
