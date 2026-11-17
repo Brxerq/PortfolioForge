@@ -129,6 +129,16 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       grain. Paper and Studio `dock: themed` stay held in the drawing code. Backup:
       `backup/launch-texture-migrate-0548`.
 
+- [x] Edit with AI on a whole section, Profile or Site hands a colour, font or theme wish to the Design scope in
+      the same flow: the reply sets `design: true`, a second request on look, decor and chrome follows, and one Design
+      proposal shows before Accept (one Undo step). A colour becomes own colours (`kind: custom`), which all five
+      themes draw; a dark background also sets dark mode with a bright base. "Header" means the hero unless the person
+      says nav, menu or top bar. The consent line names the design settings. Confirmed once with the real `codex`
+      ("make header red" gave `#dc2626`). Backup: `backup/launch-ai-colour-0548`.
+- [x] The provider choices (Claude, Codex, API key) stay in view while one is connected; "Change provider" is now
+      "Connection settings" (it opens the program note, the key field and Disconnect). Backup:
+      `backup/launch-provider-picker-0548`.
+
 ### Needs the author
 
 - A speaker check of the new translations.
