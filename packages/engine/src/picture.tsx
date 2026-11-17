@@ -13,14 +13,19 @@ export type PictureProps = {
   eager?: boolean;
 };
 
+/** A built-in scene's picture file under the base path, or undefined for any other picture. */
+export function sceneUrl(asset: string, basePath: string): string | undefined {
+  const id = asset.startsWith('builtin:') ? asset.slice('builtin:'.length) : '';
+  return SCENE_DATA[id] ? `${basePath}/${sceneFile(id)}` : undefined;
+}
+
 /** The one place that turns an image reference into markup, so every URL gets the base path. */
 export function Picture({ image, assets, basePath, fallbackAlt, className, eager }: PictureProps) {
   if (image.asset.startsWith('builtin:')) {
     const id = image.asset.slice('builtin:'.length);
     const Builtin = BUILTINS[id];
     // A scene links its picture file, which the site writes once; other built-ins are small drawings.
-    const src = SCENE_DATA[id] ? `${basePath}/${sceneFile(id)}` : undefined;
-    return Builtin ? <Builtin label={fallbackAlt} className={className} src={src} /> : null;
+    return Builtin ? <Builtin label={fallbackAlt} className={className} src={sceneUrl(image.asset, basePath)} /> : null;
   }
   const meta = assets[image.asset];
   if (!meta) return null;

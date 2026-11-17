@@ -5,6 +5,8 @@ import path from 'node:path';
 /** The site folder this builder writes to. Tests point PF_SITE_DIR at a temp folder. */
 export const siteDir = () =>
   path.resolve(/*turbopackIgnore: true*/ process.env.PF_SITE_DIR ?? path.join(process.cwd(), '..', 'site'));
+/** The site folder as the builder names it to the person: the real path when PF_SITE_DIR moves it. */
+export const siteFolder = () => (process.env.PF_SITE_DIR ? siteDir() : 'apps/site');
 export const configFile = () => path.join(siteDir(), 'portfolio.config.json');
 export const uploadsDir = () => path.join(siteDir(), 'public', 'uploads');
 

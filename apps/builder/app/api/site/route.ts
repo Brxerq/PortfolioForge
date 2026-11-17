@@ -5,7 +5,7 @@ import { readJson, send } from '../../../lib/body';
 import { check, pruneAssets } from '../../../lib/check';
 import { refuse } from '../../../lib/guard';
 import { en } from '../../../lib/i18n/en';
-import { configFile, NAME, readText, siteDir, uploadsDir, writeAtomic } from '../../../lib/site-files';
+import { configFile, NAME, readText, siteDir, siteFolder, uploadsDir, writeAtomic } from '../../../lib/site-files';
 
 export const dynamic = 'force-dynamic';
 const MAX_BYTES = 2_000_000;
@@ -32,7 +32,7 @@ export async function GET(req: Request) {
     return send({ error: 'The saved config is not valid JSON' }, 422);
   }
   const { config, issues } = check(raw);
-  return config ? send({ config }) : send({ issues }, 422);
+  return config ? send({ config, folder: siteFolder() }) : send({ issues }, 422);
 }
 
 /** Checks a config with the same rules as the site build, then writes it. */
@@ -71,5 +71,5 @@ export async function PUT(req: Request) {
   if (pruned.site.cv) keep.add(path.basename(pruned.site.cv.path));
   for (const file of await readdir(uploadsDir()).catch(() => [] as string[]))
     if (NAME.test(file) && !keep.has(file)) await rm(path.join(uploadsDir(), file), { force: true });
-  return send({ config: pruned });
+  return send({ config: pruned, folder: siteFolder() });
 }

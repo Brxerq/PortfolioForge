@@ -254,7 +254,7 @@ export function Builder() {
     const r = await saveToSite(config);
     setBusy(false);
     if (r.ok) store.saved(config, r.config);
-    tell(r.ok, r.ok ? messagesNow().bar.savedToSite : r.message);
+    tell(r.ok, r.ok ? fill(messagesNow().bar.savedToSite, { folder: r.folder }) : r.message);
   };
   const loadSite = async () => {
     setBusy(true);
@@ -265,7 +265,7 @@ export function Builder() {
       store.siteKnown(r.config);
       setSelection({ step: 'profile' });
     }
-    tell(r.ok, r.ok ? messagesNow().bar.loadedFromSite : r.message);
+    tell(r.ok, r.ok ? fill(messagesNow().bar.loadedFromSite, { folder: r.folder }) : r.message);
   };
 
   return (
