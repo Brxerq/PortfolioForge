@@ -160,7 +160,7 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, c
             </div>
           </header>
 
-          {/* Phone: every section as one large word, then the palette switch. */}
+          {/* Phone: every section as one large word, then the switches the bar has no room for. */}
           <dialog ref={sheet} className="st-sheet" aria-label={strings.sections}>
             <button type="button" className="st-sheet-close" aria-label={w.closeMenu} onClick={close}>
               <XIcon aria-hidden className="size-6" />
@@ -176,6 +176,8 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, c
             </ul>
             <div className="st-sheet-controls">
               <PaletteSwitch framed={false} className="st-palettes" />
+              <ThemeSwitch className={CONTROL} />
+              <LanguageSwitch className={CONTROL} />
             </div>
           </dialog>
 
