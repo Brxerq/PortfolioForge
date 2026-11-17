@@ -2,6 +2,12 @@
 .pf-export {
   width: min(34rem, calc(100vw - 2 * var(--space-4)));
 }
+/* A long folder path or address wraps, so a phone never scrolls sideways. */
+.pf-export code,
+.pf-export .pf-field-hint,
+.pf-export .pf-field-error {
+  overflow-wrap: anywhere;
+}
 .pf-export-folder {
   display: grid;
   gap: var(--space-2);
