@@ -25,8 +25,7 @@ export const certificatesDefaults: CertificatesContent = {
       name: 'Web Accessibility Specialist',
       issuer: 'Northwind Academy',
       date: '2025',
-      link: 'https://example.com/certificates/accessibility',
-      logo: { asset: 'builtin:mark-rings' }
+      link: 'https://example.com/certificates/accessibility'
     },
     { name: 'Cloud Foundations', issuer: 'Acme Labs', date: '2024' }
   ]

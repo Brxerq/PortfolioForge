@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_GROUPS, BUILTINS, PIXEL_FILL } from './builtins';
+import { BUILTIN_GROUPS, BUILTIN_LABELS, BUILTINS, PIXEL_FILL } from './builtins';
+import { SCENE_WEATHER } from './scene-weather';
 import { PIXEL_BACKGROUNDS, PIXEL_COVERS, PIXEL_ICONS, PIXEL_PORTRAITS } from './pixel-pack';
 
-const portraits = new Set(BUILTIN_GROUPS.find((g) => g.label === 'Portraits')!.ids);
+const portraits = new Set(['pixel-dev', ...Object.keys(PIXEL_PORTRAITS)]);
 // Letters any picture may use: palette colours. The rest (hair, skin, eyes, mouth) are for portraits only.
 const TOKEN_LETTERS = Object.keys(PIXEL_FILL).filter((k) => PIXEL_FILL[k]!.startsWith('var('));
 
@@ -19,12 +20,24 @@ describe('built-in pictures', () => {
     if (!portraits.has(id)) expect(html).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
   });
 
-  it('keeps pixel-dev first: a new picture field starts with it', () => {
-    expect(Object.keys(BUILTINS)[0]).toBe('pixel-dev');
+  it('starts new picture fields with a scenic landscape', () => {
+    expect(Object.keys(BUILTINS)[0]).toBe('pixel-scene-alpine-lake');
   });
 
-  it('lists every built-in in exactly one picker group', () => {
-    expect(BUILTIN_GROUPS.flatMap((g) => g.ids).sort()).toEqual(Object.keys(BUILTINS).sort());
+  it('offers only named panoramic scenes, once each; older pictures still render', () => {
+    const ids = BUILTIN_GROUPS.flatMap((g) => g.ids);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.sort()).toEqual(Object.keys(BUILTIN_LABELS).sort());
+    expect(ids.sort()).toEqual(Object.keys(SCENE_WEATHER).sort());
+    for (const id of ids) {
+      const html = renderToStaticMarkup(createElement(BUILTINS[id]!, { label: 'Landscape' }));
+      expect(html).toContain('viewBox="0 0 1440 480"');
+      expect(html).toContain('data:image/webp;base64,');
+    }
+    expect(ids).not.toContain('pixel-dev');
+    expect(ids).not.toContain('mark-rings');
+    expect(BUILTINS['pixel-dev']).toBeDefined();
+    expect(BUILTINS['mark-rings']).toBeDefined();
   });
 });
 

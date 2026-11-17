@@ -481,8 +481,7 @@ export const en = {
   /** The hero section's own form (components/hero-editor.tsx). A button's number stays last: the score finds it by that. */
   hero: {
     scene: 'Scene',
-    sceneHint: 'A still picture replaces the games. Choose None to show your games again.',
-    pixelScenes: 'Pixel scenes',
+    sceneHint: 'A landscape replaces the games. Choose None to show your games again.',
     showAvatar: 'Show photo',
     showAvailability: 'Show availability',
     button: 'Button {n}',

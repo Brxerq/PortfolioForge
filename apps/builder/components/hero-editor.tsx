@@ -1,6 +1,6 @@
 'use client';
 import { useId } from 'react';
-import { BUILTIN_GROUPS, BUILTINS, stringsFor, type EditorProps } from '@portfolioforge/engine';
+import { BUILTIN_GROUPS, BUILTIN_LABELS, BUILTINS, stringsFor, type EditorProps } from '@portfolioforge/engine';
 import { GAME_IDS, THEME_IDS, type GameId } from '@portfolioforge/schema';
 import { GAMES, registry } from '@portfolioforge/sections';
 import { themes } from '@portfolioforge/themes';
@@ -20,9 +20,6 @@ const { ctas, games: gameList } = toJson(registry.hero!.schema).properties!;
 const MAX_CTAS = ctas!.maxItems!;
 const MAX_LABEL = ctas!.items!.properties!.label!.maxLength;
 const MAX_GAMES = gameList!.maxItems!;
-// The built-in pixel scenes, shown as thumbnails; their names as the picture list writes them.
-const SCENES = BUILTIN_GROUPS.find((g) => g.ids[0]?.startsWith('pixel-scene-'))?.ids ?? [];
-const words = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
 /** The hero's own form: its buttons as numbered groups, and its games. */
 export default function HeroEditor({ value, onChange, errors }: EditorProps<HeroContent>) {
@@ -50,26 +47,29 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
     set({ ctas: value.ctas.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
   return (
     <>
-      {/* First in the form, with a thumbnail of each pixel scene: a long list alone hid them. */}
+      {/* First in the form, with a thumbnail of each scene: a long list alone hid them. */}
       <PictureField label={t.scene} name="scene" value={value.scene} required={false} onChange={setScene}>
-        <div className="pf-scene-picks" role="group" aria-label={t.pixelScenes}>
-          {SCENES.map((id) => {
-            const Scene = BUILTINS[id]!;
-            const asset = `builtin:${id}`;
-            return (
-              <button
-                key={id}
-                type="button"
-                className="pf-scene-pick"
-                aria-label={words(id)}
-                aria-pressed={value.scene?.asset === asset}
-                onClick={() => setScene({ asset })}
-              >
-                <Scene label="" />
-              </button>
-            );
-          })}
-        </div>
+        {/* The picker offers scenes only; one group of thumbnails for each of its groups. */}
+        {BUILTIN_GROUPS.map((g) => (
+          <div key={g.label} className="pf-scene-picks" role="group" aria-label={g.label}>
+            {g.ids.map((id) => {
+              const Scene = BUILTINS[id]!;
+              const asset = `builtin:${id}`;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className="pf-scene-pick"
+                  aria-label={BUILTIN_LABELS[id] ?? id}
+                  aria-pressed={value.scene?.asset === asset}
+                  onClick={() => setScene({ asset })}
+                >
+                  <Scene label="" />
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </PictureField>
       <p className="pf-field-hint">{t.sceneHint}</p>
       <CheckField label={t.showAvatar} checked={value.showAvatar} onChange={(showAvatar) => set({ showAvatar })} />

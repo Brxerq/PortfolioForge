@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import { Page, renderIssues } from '@portfolioforge/engine';
+import { BUILTIN_GROUPS, Page, renderIssues, SCENE_WEATHER } from '@portfolioforge/engine';
 import { THEME_IDS } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { registry } from '../index';
@@ -31,6 +31,7 @@ describe('hero scenes', () => {
       const html = renderToStaticMarkup(createElement(Page, { config, registry }));
       expect(html).toContain('class="pf-hero-scene"');
       expect(html).toContain('data:image/webp;base64,');
+      expect(html).toContain('class="pf-scene-motion"');
       expect(html).not.toContain('class="pf-game-wrap"');
       // A scene alone, with no game picked, still draws.
       section.content = { ...heroDefaults, scene: { asset: 'builtin:pixel-scene-rainy-city' } };
@@ -40,6 +41,16 @@ describe('hero scenes', () => {
       expect(restored).not.toContain('pf-hero-scene');
       expect(restored).toContain('pf-game-wrap');
     }
+  });
+
+  it.each(BUILTIN_GROUPS.flatMap((g) => g.ids))('%s has weather confined to the hero scene', (id) => {
+    const config = structuredClone(demoConfig);
+    const section = config.sections.find((s) => s.kind === 'hero')!;
+    section.content = { ...heroDefaults, scene: { asset: `builtin:${id}` } };
+    const html = renderToStaticMarkup(createElement(Page, { config, registry }));
+    expect(html).toContain(`data-effect="${SCENE_WEATHER[id]!.effect}"`);
+    expect(html.match(/class="pf-scene-motion"/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Pause"');
   });
 
   it('validates the chosen picture through the existing asset checks', () => {

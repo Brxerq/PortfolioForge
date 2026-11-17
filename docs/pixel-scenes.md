@@ -1,10 +1,10 @@
-# Pixel scenes
+# Panoramic scenes
 
-Four original landscapes generated with the built-in imagegen tool for PortfolioForge. No external artwork is bundled. Distributed under this repository's MIT terms.
+Twelve original 3:1 panoramas: eight scenic landscapes and four anime-style illustrations in black and red or black and white. Generated with the built-in imagegen tool for PortfolioForge; no externally sourced artwork. Distributed under this repository's MIT terms.
 
-Choose **Hero → Scene → Pixel scenes** in the builder. The picture replaces the games; choosing **None** restores them. Every picture picker also offers these scenes. Built-in scenes are decorative in the hero; uploaded pictures keep their own alt text or decorative setting.
+Choose **Hero → Scene** in the builder: **Scenic landscapes**, **Anime · Black & red** or **Anime · Black & white**. The picture replaces the games; choosing **None** restores them. Each scene has matching rain, snow, leaves, embers or mist, clipped to that banner. Pause/Resume controls the motion, which stops for reduced motion, motion none, off-screen banners and hidden tabs. Other pictures on the page stay still. Every picture picker offers the panoramas and shows a preview. Older portraits, primitive covers, marks and pixel backgrounds remain readable in saved configs but are no longer offered. Built-in hero scenes are decorative; uploaded pictures keep their own alt text or decorative setting.
 
-The final artwork is stored as 1440 × 480 WebP data URLs in `packages/engine/src/pixel-scenes.ts`, following the self-contained game-art pattern. Images and downloaded SVGs need no external files or network requests and work under any hosting sub-path. Each scene keeps its own colours in both light and dark mode.
+The final artwork is stored as 1440 × 480 WebP data URLs in `packages/engine/src/pixel-scenes.ts` and `packages/engine/src/landscapes.ts`, following the self-contained game-art pattern. Images and downloaded SVGs need no external files or network requests and work under any hosting sub-path. Each scene keeps its own colours in both light and dark mode. SVG downloads are still pictures; the weather is a separate layer on the website.
 
 ## Generation prompts
 
@@ -25,3 +25,39 @@ Use case: stylized-concept. Asset type: panoramic pixel-art banner for an open-s
 ### pixel-scene-rainy-city
 
 Use case: stylized-concept. Asset type: panoramic pixel-art banner for an open-source portfolio template. Create one original detailed pixel-art landscape: A quiet fictional canal city at rainy twilight, cozy glowing windows, brick buildings and a small arched bridge reflected in wet water, distant skyline and soft rain. Indigo blue, plum, warm amber lights. No real landmarks or readable signage. Composition: very wide landscape, approximately 3:1 aspect ratio, scenic full bleed with a clear horizon and layered depth. Style: carefully placed crisp square pixels, retro high-end adventure-game background, intricate environmental detail, atmospheric color ramps and limited palette; visible pixel clusters, no smooth painting or vector look. A calm contemplative mood inspired by scenic pixel art, not a copy of any existing work. No text, no logo, no watermark, no border or interface. Keep the important landscape readable when shown as a shallow wide banner.
+
+## Additional panoramic artwork
+
+Eight originals generated with built-in imagegen and saved as 1440 × 480 WebP data URLs in `packages/engine/src/landscapes.ts`.
+
+### scene-autumn-garden
+
+Use case: stylized-concept. Asset type: original built-in artwork for an open-source portfolio builder. Create one panoramic 3:1 landscape, full bleed. An original autumn woodland garden with a winding stone path across a small bridge, a reflective pond, rich golden maple canopy, a quiet distant pavilion and layers of mist. Detailed atmospheric pixel art with crisp fine pixel clusters like the existing alpine-lake and rainy-city scenes, never coarse 16x16 blocks. Warm amber, moss and soft slate. Leave the lower foreground readable; no people. High visual quality and careful composition. No text, lettering, logos, watermark, frames, user interface, contact sheets or panels. Deliver a single finished image.
+
+### scene-winter-cabin
+
+Use case: stylized-concept. Asset type: original built-in artwork for an open-source portfolio builder. Create one panoramic 3:1 landscape, full bleed. An original snowy alpine valley at twilight with a small cozy timber cabin tucked among fir trees, amber windows, frosted peaks, a frozen stream and delicate snowfall. Detailed atmospheric pixel art, very fine crisp pixel clusters, rich cinematic environmental detail, never coarse chunky blocks. Cool steel blue, pearl and warm amber. No people. High visual quality and careful composition. No text, lettering, logos, watermark, frames, user interface, contact sheets or panels. Deliver a single finished image.
+
+### scene-coastal-lighthouse
+
+Use case: stylized-concept. Asset type: original built-in artwork for an open-source portfolio builder. Create one panoramic 3:1 landscape, full bleed. An original remote coastal headland with a modest lighthouse above slate cliffs, a winding grassy path, ocean swell, sea mist and pastel dawn clouds. Detailed atmospheric pixel art, fine crisp pixel clusters, rich environmental detail, never coarse chunky blocks. Sea teal, slate, peach light. No lettering, no people, no real landmark. High visual quality and careful composition. No text, lettering, logos, watermark, frames, user interface, contact sheets or panels. Deliver a single finished image.
+
+### scene-sakura-stream
+
+Use case: stylized-concept. Asset type: original built-in artwork for an open-source portfolio builder. Create one panoramic 3:1 landscape, full bleed. An original spring riverside garden: graceful flowering cherry trees framing a shallow stream with stepping stones, a small timber footbridge, distant mountains and morning mist. Detailed atmospheric pixel art with very fine crisp square clusters and luxurious layered environmental detail, never coarse chunky blocks. Blush, sage, mist blue. No people. High visual quality and careful composition. No text, lettering, logos, watermark, frames, user interface, contact sheets or panels. Deliver a single finished image.
+
+### scene-crimson-spartan
+
+Use case: stylized-concept. Create one premium ANIME-STYLE PANORAMIC PORTFOLIO BANNER, very wide landscape exactly 3:1 aspect ratio, full bleed. An original solitary Spartan-inspired warrior in a crested helmet and long crimson cloak, shown small at the right of a vast rugged mountain pass overlooking distant ancient fortifications. A huge red sun, rolling storm clouds, drifting ash and dramatic wind. Black, charcoal, ivory highlights and deep crimson only. Epic anime key visual with refined ink linework, rich atmospheric depth, elegant silhouettes and cinematic negative space. No combat, blood or gore. No resemblance to a named film or game character. This is a long scenic banner, with a wide establishing-shot composition, never a square portrait or an object product shot. No pixelation, no text, no logos, no watermark, no border, no contact sheet, no panels or interface.
+
+### scene-ink-ronin
+
+Use case: stylized-concept. Create one premium ANIME-STYLE PANORAMIC PORTFOLIO BANNER, very wide landscape exactly 3:1 aspect ratio, full bleed. An original wandering ronin, small on a mountain-side path framed by windswept pines and tall bamboo, overlooking layered misty peaks, an empty footbridge and a pale moon. Strict black, white and grey palette, exquisite manga-inspired ink linework and atmospheric wash, elegant negative space, cinematic environmental composition. No combat, no readable text, no known anime character. This is a long scenic banner, with a wide establishing-shot composition, never a square portrait or an object product shot. No pixelation, no text, no logos, no watermark, no border, no contact sheet, no panels or interface.
+
+### scene-crimson-rooftops
+
+Use case: stylized-concept. Create one premium ANIME-STYLE PANORAMIC PORTFOLIO BANNER, very wide landscape exactly 3:1 aspect ratio, full bleed. An original futuristic nighttime city from a high rooftop, an anonymous coat-wearing silhouette at the far left, dense layered fictional skyline, distant elevated trains, reflective rain puddles and a huge crimson moon. Black, charcoal, white highlights and vivid crimson neon only. Sophisticated anime environment painting with intricate clean linework, cinematic depth and dramatic negative space. No recognizable character, no readable billboards, no real skyline. This is a long scenic banner, with a wide establishing-shot composition, never a square portrait or an object product shot. No pixelation, no text, no logos, no watermark, no border, no contact sheet, no panels or interface.
+
+### scene-ink-dragon
+
+Use case: stylized-concept. Create one premium ANIME-STYLE PANORAMIC PORTFOLIO BANNER, very wide landscape exactly 3:1 aspect ratio, full bleed. An original graceful serpentine sky dragon coiling through enormous clouds above jagged mountains, a tiny empty clifftop shrine and a winding river far below. Wide epic environment, dragon framed across the middle distance, not a close-up. Strict black, white and silver-grey palette, refined hand-drawn anime and manga ink illustration, detailed scales, controlled lines, atmospheric depth and balanced negative space. No recognizable franchise creature, no humans, no lettering. This is a long scenic banner, with a wide establishing-shot composition, never a square portrait or an object product shot. No pixelation, no text, no logos, no watermark, no border, no contact sheet, no panels or interface.

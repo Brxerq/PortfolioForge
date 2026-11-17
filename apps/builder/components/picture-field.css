@@ -17,3 +17,16 @@
 .pf-logo > [role='alert']:empty {
   margin-block-start: calc(-1 * var(--space-2));
 }
+.pf-picture-preview {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.pf-picture-preview > svg {
+  width: 100%;
+  height: auto;
+  max-height: 11rem;
+}

@@ -471,8 +471,7 @@ export const fr: Messages = {
   },
   hero: {
     scene: 'Scène',
-    sceneHint: 'Une image fixe remplace les jeux. Choisissez Aucun pour les afficher à nouveau.',
-    pixelScenes: 'Scènes en pixels',
+    sceneHint: 'Un paysage remplace les jeux. Choisissez Aucun pour les afficher à nouveau.',
     showAvatar: 'Afficher la photo',
     showAvailability: 'Afficher la disponibilité',
     button: 'Bouton {n}',

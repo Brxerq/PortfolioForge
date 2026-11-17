@@ -466,8 +466,7 @@ export const ar: Messages = {
   },
   hero: {
     scene: 'المشهد',
-    sceneHint: 'تحل صورة ثابتة محل الألعاب. اختر بلا لإظهار ألعابك مجددًا.',
-    pixelScenes: 'مشاهد بكسل',
+    sceneHint: 'يحل المشهد محل الألعاب. اختر بلا لإظهار ألعابك مجددًا.',
     showAvatar: 'إظهار الصورة',
     showAvailability: 'إظهار التوفر',
     button: 'الزر {n}',

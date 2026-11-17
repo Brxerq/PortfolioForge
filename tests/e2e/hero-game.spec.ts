@@ -23,11 +23,29 @@ const size = (l: Locator) =>
   l.evaluate((el: HTMLElement) => ({ width: el.offsetWidth, height: el.offsetHeight, top: el.offsetTop }));
 
 test('hero scenes replace games, fill the banner and restore the saved game', async ({ page, isMobile }) => {
+  test.slow(); // Twelve panoramas, motion checks and axe in one real editing flow.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await open(page);
   const hero = await pick(page, isMobile, 'pairs', []);
-  for (const id of ['alpine-lake', 'forest-waterfall', 'desert-sunset', 'rainy-city']) {
+  const scenes = [
+    'pixel-scene-alpine-lake',
+    'pixel-scene-forest-waterfall',
+    'pixel-scene-desert-sunset',
+    'pixel-scene-rainy-city',
+    'scene-autumn-garden',
+    'scene-winter-cabin',
+    'scene-coastal-lighthouse',
+    'scene-sakura-stream',
+    'scene-crimson-spartan',
+    'scene-crimson-rooftops',
+    'scene-ink-ronin',
+    'scene-ink-dragon'
+  ];
+  for (const id of scenes) {
     await hero.click();
-    await page.getByRole('combobox', { name: 'Scene', exact: true }).selectOption(`builtin:pixel-scene-${id}`);
+    const picker = page.getByRole('combobox', { name: 'Scene', exact: true });
+    await expect(picker.getByRole('option', { name: 'Pixel dev', exact: true })).toHaveCount(0);
+    await picker.selectOption(`builtin:${id}`);
     await showPane(page, isMobile, 'Preview');
     const banner = hero.locator('.pf-hero-scene');
     await expect(banner).toBeVisible();
@@ -35,7 +53,38 @@ test('hero scenes replace games, fill the banner and restore the saved game', as
     await expect(hero.locator('.pf-game-wrap')).toHaveCount(0);
     const box = await size(banner);
     expect(Math.abs(box.width / box.height - 3)).toBeLessThan(0.05);
+    await expect(banner.locator('.pf-scene-motion')).toHaveAttribute('data-active', 'true');
   }
+  const motion = hero.locator('.pf-scene-motion');
+  const particle = motion.locator('i').first();
+  const start = await particle.evaluate((el) => Number(el.getAnimations()[0]?.currentTime ?? 0));
+  await expect
+    .poll(() => particle.evaluate((el) => Number(el.getAnimations()[0]?.currentTime ?? 0)))
+    .toBeGreaterThan(start + 50);
+  await motion.getByRole('button', { name: 'Pause', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(motion).toHaveAttribute('data-paused', 'true');
+  await expect(particle).toHaveCSS('animation-play-state', 'paused');
+  await motion.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(motion).toHaveAttribute('data-paused', 'false');
+  await expect(particle).toHaveCSS('animation-play-state', 'running');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(motion).toBeHidden();
+  await expect(hero.locator('.pf-hero-scene > svg')).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await preview(page)
+    .locator('html')
+    .evaluate((el) => el.setAttribute('data-motion', 'none'));
+  await expect(motion).toBeHidden();
+  await preview(page)
+    .locator('html')
+    .evaluate((el) => el.setAttribute('data-motion', 'subtle'));
+  await expect(motion).toBeVisible();
+  await preview(page).locator('section[data-kind="contact"]').scrollIntoViewIfNeeded();
+  await expect(motion).toHaveAttribute('data-active', 'false');
+  await hero.locator('.pf-hero-scene').scrollIntoViewIfNeeded();
+  await expect(motion).toHaveAttribute('data-active', 'true');
+  await expect(preview(page).locator('.pf-scene-motion')).toHaveCount(1);
   await page.screenshot({ path: `test-results/pixel-scene-${isMobile ? 'phone' : 'desktop'}.png` });
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(result.violations).toEqual([]);
@@ -60,9 +109,10 @@ test('a scene thumbnail at the top of the hero form draws the scene, with no gam
   await hero.click();
   await showPane(page, isMobile, 'Edit');
   await expect(page.getByLabel('Game')).toHaveValue('');
-  const picks = page.getByRole('group', { name: 'Pixel scenes' }).getByRole('button');
-  await expect(picks).toHaveCount(4);
-  const rainy = page.getByRole('button', { name: 'Pixel scene rainy city', exact: true });
+  await expect(page.getByRole('group', { name: 'Scenic landscapes' }).getByRole('button')).toHaveCount(8);
+  await expect(page.getByRole('group', { name: 'Anime · Black & red' }).getByRole('button')).toHaveCount(2);
+  await expect(page.getByRole('group', { name: 'Anime · Black & white' }).getByRole('button')).toHaveCount(2);
+  const rainy = page.getByRole('button', { name: 'Rainy city', exact: true });
   await rainy.click();
   await expect(rainy).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('combobox', { name: 'Scene', exact: true })).toHaveValue(

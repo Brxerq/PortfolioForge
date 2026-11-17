@@ -464,8 +464,7 @@ export const zhHant: Messages = {
   },
   hero: {
     scene: '場景',
-    sceneHint: '靜態圖片會取代遊戲。選擇「無」即可重新顯示遊戲。',
-    pixelScenes: '像素場景',
+    sceneHint: '場景會取代遊戲。選擇「無」即可重新顯示遊戲。',
     showAvatar: '顯示照片',
     showAvailability: '顯示接案狀態',
     button: '按鈕 {n}',
