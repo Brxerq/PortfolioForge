@@ -86,7 +86,10 @@ test('the frame rails sit cleanly with every nav', async ({ page, isMobile }) =>
           ? getComputedStyle(document.querySelector('.guide-rails-top')!, '::before').backgroundImage
           : 'none',
         hatch: parseFloat(getComputedStyle(rail, '::before').width),
-        nav: box('.pf-float-nav')
+        nav: box('.pf-float-nav'),
+        // The section lines and separator bands are clipped to main: it must span the screen.
+        main: box('main')!,
+        width: document.documentElement.clientWidth
       };
     });
   const nav = page.getByLabel('Nav', { exact: true });
@@ -112,4 +115,7 @@ test('the frame rails sit cleanly with every nav', async ({ page, isMobile }) =>
   expect(b.nav!.top).toBeGreaterThanOrEqual(b.header.bottom);
   expect(b.nav!.right).toBeLessThan(b.rails.left - b.hatch);
   expect(b.nav!.left).toBeGreaterThanOrEqual(0);
+  // The section lines and bands run edge to edge, as the top bar's band does.
+  expect(b.main.left).toBeLessThanOrEqual(0);
+  expect(b.main.right).toBeGreaterThanOrEqual(b.width);
 });

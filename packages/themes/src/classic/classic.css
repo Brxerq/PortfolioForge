@@ -1295,18 +1295,15 @@ html[data-lens]::view-transition-new(theme-dock) {
   }
   /*
    * chrome.nav rail in Classic: the column, the top bar's box and the frame rails share one centre, in the screen
-   * beside the rail's 12rem strip, with 2rem on each side for the rails. The top bar's band still spans the screen,
-   * and the rail box sits just outside the start rail.
+   * beside the rail's 12rem strip, with 2rem on each side for the rails. The top bar's band, the section lines and the
+   * separator bands still span the screen, edge to edge, and the rail box sits over them just outside the start rail.
    */
   html[data-theme='classic'] [data-nav='rail'] {
     --rails-room: 16rem;
   }
-  html[data-theme='classic'] [data-nav='rail'] > header {
+  html[data-theme='classic'] [data-nav='rail'] > :is(header, main, footer:not(.pf-foot)) {
     margin-inline-start: -12rem;
     padding-inline: 14rem 2rem;
-  }
-  html[data-theme='classic'] [data-nav='rail'] > main {
-    padding-inline: 2rem;
   }
   html[data-theme='classic'] [data-nav='rail'] .guide-rails {
     left: calc(50% + 6rem);
