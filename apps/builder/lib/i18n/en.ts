@@ -181,7 +181,25 @@ export const en = {
     discard: 'Discard',
     alt: 'Alt text',
     altHint: 'Say what the picture shows.',
-    decorativeBox: 'Decorative'
+    decorativeBox: 'Decorative',
+    fromLink: '{label} from a live link',
+    liveLink: 'Live link',
+    getShot: 'Get screenshot',
+    shooting: 'Taking pictures…',
+    cancel: 'Cancel',
+    shotPrivacy: 'Opens only this link, in a hidden browser on this computer.',
+    shotDesktop: 'Desktop picture of the site',
+    shotPhone: 'Phone picture of the site',
+    shotAltHint: 'Say what the picture shows. Needed before you can use it, unless it is decorative.',
+    useAsCover: 'Crop and use as cover',
+    addToGallery: 'Crop and add to gallery',
+    galleryFull: 'The gallery has 6 pictures. Remove one to add this picture.',
+    noBrowser: 'Run pnpm exec playwright install chromium, then try again.',
+    shotOffline: 'The builder could not take a screenshot. Run it on your own computer with pnpm dev:builder.',
+    shotBadLink: 'Type a link that starts with https://, like https://example.com.',
+    shotNotPublic: 'That link is not a public https site, or it leads to one that is not.',
+    shotFailed: 'The site could not be opened. Check the link and try again.',
+    shotSlow: 'The site did not load within 20 seconds.'
   },
   /** Form labels for config keys (lib/labels.ts). A key with none is turned into words. */
   labels: {

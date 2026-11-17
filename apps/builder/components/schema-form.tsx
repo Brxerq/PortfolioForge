@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { BUILTINS } from '@portfolioforge/engine';
 import { SOCIAL_KINDS, type SocialKind } from '@portfolioforge/schema';
 import { Blocks, joinBlocks, splitBlocks } from '@portfolioforge/sections';
@@ -46,6 +46,25 @@ type Props = {
 /** All fields of one object. */
 export function SchemaForm({ schema, value, onChange, errors, path = '' }: Props) {
   const required = new Set(schema.required ?? []);
+  // A gallery add comes after an upload: it must build on the newest item, or it would undo the cover just set.
+  const latest = useRef({ value, onChange });
+  useEffect(() => {
+    latest.current = { value, onChange };
+  });
+  const gallery = schema.properties?.gallery;
+  const pictures = Array.isArray(value.gallery) ? value.gallery : [];
+  // "Get screenshot" is for a project: its cover sits next to a gallery of pictures.
+  const shot =
+    schema.properties?.cover && gallery?.type === 'array' && gallery.items && isPicture(gallery.items)
+      ? {
+          galleryRoom: pictures.length < (gallery.maxItems ?? Infinity),
+          addToGallery: (pic: { asset: string }) => {
+            const { value: now, onChange: set } = latest.current;
+            const list = Array.isArray(now.gallery) ? now.gallery : [];
+            if (list.length < (gallery.maxItems ?? Infinity)) set({ ...now, gallery: [...list, pic] });
+          }
+        }
+      : undefined;
   return (
     <>
       {/* Ids are internal links between items; blank() fills them for new items. */}
@@ -60,6 +79,7 @@ export function SchemaForm({ schema, value, onChange, errors, path = '' }: Props
             value={value[key]}
             path={path ? `${path}.${key}` : key}
             errors={errors}
+            {...(key === 'cover' && shot ? { shot } : {})}
             onChange={(v) => {
               const next = { ...value };
               if (v === undefined) delete next[key];
@@ -79,6 +99,7 @@ type FieldProps = {
   value: unknown;
   path: string;
   errors: Record<string, string>;
+  shot?: ComponentProps<typeof PictureField>['shot'];
   onChange: (v: unknown) => void;
 };
 
@@ -98,7 +119,7 @@ const useLower = () => {
   return (label: string) => (lang === 'de' || /^\p{Lu}{2}/u.test(label) ? label : label.toLocaleLowerCase(lang));
 };
 
-function Field({ name, schema: s, required, value, path, errors, onChange }: FieldProps) {
+function Field({ name, schema: s, required, value, path, errors, shot, onChange }: FieldProps) {
   // Redraws on a language switch; labelFor reads the same language.
   const { form } = useT();
   const lower = useLower();
@@ -115,6 +136,7 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
         // "Get logo" is for a company in a list (a job, a school, a certificate, a project), not the site's own logo.
         logo={/\]\.logo$/.test(path)}
         name={name}
+        {...(shot ? { shot } : {})}
         onChange={onChange}
         {...(name in PICTURE_LIMITS ? { uploadsOnly: true, limits: PICTURE_LIMITS[name] } : {})}
       />

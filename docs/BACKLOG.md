@@ -1105,3 +1105,4 @@ Size: S small, M medium, L large.
 - [x] Editing in the builder on a phone is not checked end to end. (M) Done: the builder-phone e2e project runs every builder spec.
 - [x] The site's own words (buttons, labels) are English only. (M) Done: eight page languages.
 - [x] No warning when the builder tab closes with edits not saved to the site. (S) Done: `beforeunload` in `builder.tsx`.
+- [x] No way to get a picture of a project's live site without taking it by hand. (M) Done: "Get screenshot" on a project's cover (`lib/screenshot.ts`, `app/api/screenshot/route.ts`); proof: `screenshot.test.ts`, `screenshot-route.test.ts`.
