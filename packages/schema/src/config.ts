@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 20;
+export const SCHEMA_VERSION = 21;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -45,7 +45,10 @@ export const SECTION_KINDS = [
   'contact',
   'custom',
   // Added in schema version 3.
-  'gallery'
+  'gallery',
+  // Added in schema version 21.
+  'highlights',
+  'blog'
 ] as const;
 export const SOCIAL_KINDS = [
   'github',

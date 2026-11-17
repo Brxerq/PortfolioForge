@@ -1,5 +1,7 @@
 import { Picture, type SectionContext, type VariantProps } from '@portfolioforge/engine';
 import { marks } from '../../hero/rich';
+import type { SectionKind } from '@portfolioforge/schema';
+import { newestFirst, type Listed } from '../../writing/order';
 import type { WritingContent } from '../../writing/schema';
 import { PaperHeading, PaperPanel, RunIn } from './kit';
 import { NewTab, outside } from './tier2-kit';
@@ -31,13 +33,24 @@ const Dateline = ({ date, language }: { date: string; language: string }) => (
 
 /** A front page: the newest post as the lead story across the columns, the rest as briefs in the column grid. */
 export default function PaperWriting({ content, ctx }: VariantProps<WritingContent>) {
-  // The two date forms sort as text: "2026-03-14" comes after "2026-03". Each post keeps its index for data-pf-item.
-  const [lead, ...briefs] = content.items
-    .map((post, index) => ({ post, index }))
-    .sort((a, b) => b.post.date.localeCompare(a.post.date));
+  return <PaperPosts posts={newestFirst(content.items)} ctx={ctx} />;
+}
+
+/** The list itself, for posts already in order: the blog section draws its posts with it too. */
+export function PaperPosts({
+  posts,
+  ctx,
+  kind = 'writing'
+}: {
+  posts: Listed[];
+  ctx: SectionContext;
+  /** The kind whose name is the heading when the section has no title of its own. */
+  kind?: SectionKind;
+}) {
+  const [lead, ...briefs] = posts;
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} kind="writing" />
+      <PaperHeading ctx={ctx} kind={kind} />
       {lead ? (
         <article data-pf-item={lead.index} className="p2-lead">
           <h3 className="p2-lead-title">

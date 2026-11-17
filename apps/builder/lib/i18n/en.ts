@@ -232,6 +232,9 @@ export const en = {
     camera: 'Camera',
     canvas: 'Canvas',
     caption: 'Caption',
+    body: 'Body',
+    draft: 'Draft (not on the site)',
+    slug: 'Address (slug)',
     card: 'Card',
     carousel: 'Carousel',
     certifications: 'Certifications',
@@ -401,6 +404,7 @@ export const en = {
     date: 'Like 2026-01-31',
     year: 'Like 03.2024 or 2024',
     slug: 'Lowercase letters, numbers and dashes',
+    body: 'One block per paragraph, with an empty line between blocks. "## Heading", "### Smaller heading", "- item" or "1. item" lists, "> quote", and code between two ``` lines. Text takes **bold**, *italic*, ==accent colour== and [link](https://…). No HTML.',
     pdf: 'Pick a PDF file',
     https:
       'Start with https://. Works with Formspree, Web3Forms and Getform. Put a key in the address, like ?access_key=…'

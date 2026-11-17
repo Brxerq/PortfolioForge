@@ -228,6 +228,9 @@ export const fr: Messages = {
     camera: 'Appareil photo',
     canvas: 'Fond animé',
     caption: 'Légende',
+    body: 'Texte',
+    draft: 'Brouillon (pas sur le site)',
+    slug: 'Adresse (slug)',
     card: 'Cartes',
     carousel: 'Carrousel',
     certifications: 'Certificats',
@@ -396,6 +399,7 @@ export const fr: Messages = {
     date: 'Comme 2026-01-31',
     year: 'Comme 03.2024 ou 2024',
     slug: 'Minuscules, chiffres et tirets',
+    body: 'Un bloc par paragraphe, avec une ligne vide entre les blocs. « ## Titre », « ### Sous-titre », listes « - élément » ou « 1. élément », « > citation », et du code entre deux lignes de ```. Le texte accepte **bold**, *italic*, ==accent colour== et [link](https://…). Pas de HTML.',
     pdf: 'Choisissez un fichier PDF',
     https:
       'Commencez par https://. Fonctionne avec Formspree, Web3Forms et Getform. Mettez la clé dans l’adresse, comme ?access_key=…'

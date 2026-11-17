@@ -22,7 +22,9 @@ export const zhHant: Strings = {
     certificates: '證書',
     contact: '聯絡',
     custom: '更多',
-    gallery: '相簿'
+    gallery: '相簿',
+    highlights: '精彩瞬間',
+    blog: '部落格'
   },
   shell: {
     skipToContent: '跳至主要內容',

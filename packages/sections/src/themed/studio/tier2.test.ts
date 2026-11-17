@@ -21,7 +21,9 @@ const KINDS: SectionKind[] = [
   'services',
   'certificates',
   'custom',
-  'gallery'
+  'gallery',
+  'highlights',
+  'blog'
 ];
 
 describe('Studio Tier 2 layouts', () => {

@@ -1,4 +1,5 @@
 import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
+import { postPath, posts } from '@portfolioforge/sections';
 
 // Checks a built site before it is exported: the files search engines and link previews read are there, and
 // every local address in the page (pictures, icons, the share image, scripts) points at a file of the build
@@ -17,11 +18,12 @@ export function basePathOf(config: PortfolioConfig): string {
   }
 }
 
-/** Each page of the build: the main language's, then one per translation. */
-const pages = (config: PortfolioConfig) => [
-  'index.html',
-  ...(config.translations ?? []).map((t) => `${t.language}/index.html`)
-];
+/** Each page of the build: the main language's, then one per translation, each with the pages of its blog posts. */
+const pages = (config: PortfolioConfig) =>
+  ['', ...(config.translations ?? []).map((t) => `${t.language}/`)].flatMap((home) => [
+    `${home}index.html`,
+    ...posts(config).map(({ post }) => `${home}${postPath(post.slug)}index.html`)
+  ]);
 
 /** The files a build must hold for this config: each page and every search and share file. */
 export const seoFiles = (config: PortfolioConfig) => [

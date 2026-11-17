@@ -8,6 +8,11 @@ export type SectionContext = {
   profile: Profile;
   assets: PortfolioConfig['assets'];
   basePath: string;
+  /**
+   * The address of this language's page, with the base path: `/` for the main language, `/<tag>/` for a translation.
+   * A link to another page of the site (a blog post) starts with it.
+   */
+  home: string;
   strings: Strings;
   /** The page theme's own fixed words (`packages/themes/src/<theme>/strings.ts`) in the site's language. */
   words: Record<string, string>;

@@ -229,6 +229,9 @@ export const de: Messages = {
     camera: 'Kamera',
     canvas: 'Bewegter Hintergrund',
     caption: 'Bildunterschrift',
+    body: 'Text',
+    draft: 'Entwurf (nicht auf der Website)',
+    slug: 'Adresse (Slug)',
     card: 'Karten',
     carousel: 'Karussell',
     certifications: 'Zertifikate',
@@ -397,6 +400,7 @@ export const de: Messages = {
     date: 'Wie 2026-01-31',
     year: 'Wie 03.2024 oder 2024',
     slug: 'Kleinbuchstaben, Ziffern und Bindestriche',
+    body: 'Ein Block pro Absatz, mit einer Leerzeile zwischen den Blöcken. „## Überschrift“, „### Kleinere Überschrift“, Listen mit „- Punkt“ oder „1. Punkt“, „> Zitat“ und Code zwischen zwei Zeilen mit ```. Text erlaubt **bold**, *italic*, ==accent colour== und [link](https://…). Kein HTML.',
     pdf: 'Wähle eine PDF-Datei',
     https:
       'Beginne mit https://. Funktioniert mit Formspree, Web3Forms und Getform. Einen Schlüssel setzt du in die Adresse, z. B. ?access_key=…'

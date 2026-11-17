@@ -74,7 +74,9 @@ const isText = (s: S, key: string, v: string) =>
   !FIXED.has(key) &&
   /\p{L}/u.test(v) &&
   !isSafeHref(v.trim()) &&
-  !v.startsWith('builtin:');
+  !v.startsWith('builtin:') &&
+  // A code block of a blog post (its text starts with a fence) is code in every language.
+  !v.startsWith('```');
 
 function walk(value: unknown, s: S | undefined, path: TextEntry['path'], key: string, out: TextEntry[]) {
   s = s && branch(s, value);

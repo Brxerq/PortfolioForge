@@ -4,7 +4,9 @@ import StudioActivity from './activity';
 import StudioCertificates from './certificates';
 import StudioClients from './clients';
 import StudioCustom from './custom';
+import StudioBlog from './blog';
 import StudioGallery from './gallery';
+import StudioHighlights from './highlights';
 import StudioOpenSource from './open-source';
 import StudioServices from './services';
 import StudioShowcase from './showcase';
@@ -22,7 +24,9 @@ export const tier2: ThemedLayouts = {
   services: { classic: { label: 'Price list', Component: StudioServices } },
   certificates: { classic: { label: 'Columns', Component: StudioCertificates } },
   custom: { classic: { label: 'Text and picture', Component: StudioCustom } },
-  gallery: { classic: { label: 'Pictures', Component: StudioGallery } }
+  gallery: { classic: { label: 'Pictures', Component: StudioGallery } },
+  highlights: { classic: { label: 'Running strip', Component: StudioHighlights } },
+  blog: { classic: { label: 'Rows by date', Component: StudioBlog } }
 };
 
 /** Tier 2 kinds left to the kind's own variant, each with its reason; merged into `exempt` in ./index.ts. */

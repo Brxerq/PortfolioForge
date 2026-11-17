@@ -22,7 +22,9 @@ export const ur: Strings = {
     certificates: 'اسناد',
     contact: 'رابطہ',
     custom: 'مزید',
-    gallery: 'گیلری'
+    gallery: 'گیلری',
+    highlights: 'جھلکیاں',
+    blog: 'بلاگ'
   },
   shell: {
     skipToContent: 'مواد پر جائیں',

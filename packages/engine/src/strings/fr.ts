@@ -22,7 +22,9 @@ export const fr: Strings = {
     certificates: 'Certificats',
     contact: 'Contact',
     custom: 'Plus',
-    gallery: 'Galerie'
+    gallery: 'Galerie',
+    highlights: 'Temps forts',
+    blog: 'Blog'
   },
   shell: {
     skipToContent: 'Aller au contenu',

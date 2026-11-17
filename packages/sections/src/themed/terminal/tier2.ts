@@ -4,7 +4,9 @@ import activity from './activity';
 import certificates from './certificates';
 import clients from './clients';
 import custom from './custom';
+import blog from './blog';
 import gallery from './gallery';
+import highlights from './highlights';
 import openSource from './open-source';
 import services from './services';
 import showcase from './showcase';
@@ -25,7 +27,9 @@ export const tier2: ThemedLayouts = {
   services: one(services),
   certificates: one(certificates),
   custom: one(custom),
-  gallery: one(gallery)
+  gallery: one(gallery),
+  highlights: one(highlights),
+  blog: one(blog)
 };
 
 /** Tier 2 kinds left to the kind's own variant, each with its reason; merged into `exempt` in ./index.ts. */

@@ -21,7 +21,9 @@ const KINDS: SectionKind[] = [
   'services',
   'certificates',
   'custom',
-  'gallery'
+  'gallery',
+  'highlights',
+  'blog'
 ];
 
 /** Content with an item in every list, so each layout draws its rows (the demo leaves some kinds empty). */

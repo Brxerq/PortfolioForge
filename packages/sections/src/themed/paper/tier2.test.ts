@@ -21,7 +21,9 @@ const KINDS: SectionKind[] = [
   'services',
   'certificates',
   'custom',
-  'gallery'
+  'gallery',
+  'highlights',
+  'blog'
 ];
 
 /** The page in Paper with one section of `kind` (id `x`), in `language`. */

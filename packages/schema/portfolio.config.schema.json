@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 20
+      "const": 21
     },
     "profile": {
       "type": "object",
@@ -987,7 +987,9 @@
               "certificates",
               "contact",
               "custom",
-              "gallery"
+              "gallery",
+              "highlights",
+              "blog"
             ]
           },
           "variant": {
@@ -2546,6 +2548,166 @@
                   "required": [
                     "text",
                     "buttons"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "highlights"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "variant": {
+                  "enum": [
+                    "classic"
+                  ]
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "maxItems": 24,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "asset": {
+                                "type": "string",
+                                "pattern": "^(builtin:)?[a-z0-9][a-z0-9-]{0,63}$"
+                              }
+                            },
+                            "required": [
+                              "asset"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "caption": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
+                          },
+                          "link": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "required": [
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "blog"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "variant": {
+                  "enum": [
+                    "classic"
+                  ]
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
+                          },
+                          "slug": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                          },
+                          "date": {
+                            "type": "string",
+                            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{4}-\\d{2})$"
+                          },
+                          "summary": {
+                            "type": "string",
+                            "maxLength": 400,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
+                          },
+                          "cover": {
+                            "type": "object",
+                            "properties": {
+                              "asset": {
+                                "type": "string",
+                                "pattern": "^(builtin:)?[a-z0-9][a-z0-9-]{0,63}$"
+                              }
+                            },
+                            "required": [
+                              "asset"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tags": {
+                            "maxItems": 12,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            }
+                          },
+                          "draft": {
+                            "type": "boolean"
+                          },
+                          "body": {
+                            "maxItems": 200,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "description": "One block each: a paragraph, \"## Heading\", \"### Smaller heading\", a list (\"- item\" or \"1. item\" on each line), a quote (\"> text\") or code between two lines of ```. Text allows **bold**, *italic*, ==accent colour== and [link](https://…). No HTML."
+                            }
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "slug",
+                          "date",
+                          "tags",
+                          "body"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
                   ],
                   "additionalProperties": false
                 }

@@ -1,10 +1,26 @@
-import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { Picture, type SectionContext, type VariantProps } from '@portfolioforge/engine';
 import { marks } from '../../hero/rich';
+import type { SectionKind } from '@portfolioforge/schema';
+import { newestFirst, type Listed } from '../../writing/order';
 import type { WritingContent } from '../../writing/schema';
 import { Board, Sticker, away } from './tier2-board';
 
 /** Newest first: a row per post, the date at the start, the title linked, the summary and the cover. */
 export default function StudioWriting({ content, ctx }: VariantProps<WritingContent>) {
+  return <StudioPosts posts={newestFirst(content.items)} ctx={ctx} />;
+}
+
+/** The list itself, for posts already in order: the blog section draws its posts with it too. */
+export function StudioPosts({
+  posts,
+  ctx,
+  kind = 'writing'
+}: {
+  posts: Listed[];
+  ctx: SectionContext;
+  /** The kind whose name is the heading when the section has no title of its own. */
+  kind?: SectionKind;
+}) {
   // UTC, so the day never moves with the reader's time zone.
   const when = (date: string) => {
     const [year, month, day] = date.split('-').map(Number);
@@ -15,12 +31,8 @@ export default function StudioWriting({ content, ctx }: VariantProps<WritingCont
       timeZone: 'UTC'
     }).format(new Date(Date.UTC(year!, month! - 1, day ?? 1)));
   };
-  // The two date forms sort as text: "2026-03-14" comes after "2026-03". Each post keeps its index in `items`.
-  const posts = content.items
-    .map((post, index) => ({ post, index }))
-    .sort((a, b) => b.post.date.localeCompare(a.post.date));
   return (
-    <Board ctx={ctx} kind="writing">
+    <Board ctx={ctx} kind={kind}>
       <ul className="st-rows" role="list">
         {posts.map(({ post, index }) => (
           <li key={index} data-pf-item={index} className="st-row st-post">

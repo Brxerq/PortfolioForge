@@ -226,6 +226,9 @@ export const ar: Messages = {
     camera: 'كاميرا',
     canvas: 'خلفية متحركة',
     caption: 'التعليق',
+    body: 'النص',
+    draft: 'مسودة (ليست على الموقع)',
+    slug: 'العنوان (slug)',
     card: 'البطاقات',
     carousel: 'عرض شرائح',
     certifications: 'الشهادات',
@@ -394,6 +397,7 @@ export const ar: Messages = {
     date: 'مثل 2026-01-31',
     year: 'مثل 03.2024 أو 2024',
     slug: 'أحرف إنجليزية صغيرة وأرقام وشرطات',
+    body: 'كل فقرة كتلة، مع سطر فارغ بين الكتل. "## عنوان"، "### عنوان أصغر"، قوائم "- عنصر" أو "1. عنصر"، "> اقتباس"، والكود بين سطرين من ```. النص يقبل **bold** و*italic* و==accent colour== و[link](https://…). بدون HTML.',
     pdf: 'اختر ملف PDF',
     https: 'ابدأ بـ https://. يعمل مع Formspree وWeb3Forms وGetform. ضع المفتاح في الرابط، مثل ?access_key=…'
   },
