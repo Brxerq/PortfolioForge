@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dirFor, langKey, stringsFor, STRINGS } from '@portfolioforge/engine';
+import { Decor, Look, STYLE_OPTIONS, ThemeOptions } from '@portfolioforge/schema';
 import { BUILDER_LANG_KEY, fill, LANGUAGES, MESSAGES, ownText, pickLang } from './index';
 import { BUILDER_LANG_SCRIPT, RTL_LANGS, SHIPPED_LANGS } from './script';
 
@@ -37,6 +38,27 @@ describe('builder messages', () => {
           lang,
           expect.stringContaining(shown.toLowerCase())
         ]);
+  });
+
+  it('has a word for every choice the Design step draws as a chip', () => {
+    const themeChoices = Object.values(ThemeOptions.shape).flatMap((theme) =>
+      Object.values(theme.unwrap().shape).flatMap((field) => {
+        const inner = field.unwrap() as { options?: readonly string[] };
+        return inner.options ?? [];
+      })
+    );
+    const ids = new Set([
+      ...Object.values(STYLE_OPTIONS).flat(),
+      ...Look.shape.radius.options,
+      ...Look.shape.density.options,
+      ...Look.shape.motion.options,
+      ...Decor.shape.pointer.shape.variant.options,
+      ...themeChoices
+    ]);
+    expect(themeChoices).toContain('embossed');
+    expect([...ids].filter((id) => !MESSAGES.en.options[id])).toEqual([]);
+    // English shows the id itself, as before these words: the tests pick chips by it.
+    for (const id of ids) expect(MESSAGES.en.options[id]).toBe(id.charAt(0).toUpperCase() + id.slice(1));
   });
 
   it('picks the saved language, else the browser one if shipped, else English', () => {

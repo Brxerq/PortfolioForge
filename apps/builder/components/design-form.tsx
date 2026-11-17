@@ -38,6 +38,7 @@ export const PART_LABELS = Object.defineProperties(
   {},
   Object.fromEntries(STYLE_PARTS.map((p) => [p, { enumerable: true, get: () => messagesNow().parts[p] }]))
 ) as Record<StylePart, string>;
+/** For a choice with no word yet (`options` in lib/i18n): its id, capitalised. */
 const optionLabel = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
 /** The parts that can have their own colour (look.colors). */
 const isColorPart = (part: StylePart): part is keyof NonNullable<PortfolioConfig['look']['colors']> & StylePart =>
@@ -406,6 +407,7 @@ export function Chips({
   onChange: (v: string) => void;
 }) {
   const id = useId();
+  const words = useT().options;
   return (
     <div className="pf-field" role="group" aria-labelledby={id} data-part={part}>
       <span id={id} className="pf-label">
@@ -414,7 +416,7 @@ export function Chips({
       <div className="pf-chips">
         {options.map((o) => (
           <button key={o} type="button" className="pf-chip" aria-pressed={value === o} onClick={() => onChange(o)}>
-            {names?.[o] ?? optionLabel(o)}
+            {names?.[o] ?? words[o] ?? optionLabel(o)}
           </button>
         ))}
       </div>
