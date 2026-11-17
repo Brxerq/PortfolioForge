@@ -149,6 +149,7 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       cut through it before, on the default page too); the pill's rails start under the capsule; in rail mode the
       bar, column, rails and bands line up edge to edge. Left: in Paper and Studio rail mode the section blocks start
       12rem in from the start edge. Backup: `backup/launch-nav-rails-0829`.
+- [x] Scenes from the author (2026-11-17): 20 panoramas (`packages/engine/src/landscapes.ts`, 12 scenic, 4 anime black and red, 4 anime black and white) with weather and a Pause button, merged at `755a236`. Decisions taken on the author's behalf: (1) the pickers offer scenes only, as the author's change does; old picture ids still load. (2) The Hero form shows one group of thumbnails per scene group; the `pixelScenes` builder word is gone. (3) A scene is now its own file: the site writes `scenes/<id>.webp` for each scene the config uses (`apps/site/app/scenes/[file]/route.ts`), the page links it, and the builder serves the same path. Before this, every use copied the picture into the page twice: `index.html` was 2498 KB gzip against a 73 KB budget, now 62 KB. Download SVG still embeds the picture. (4) The author's own commit `027ed84` (same scenes on `a960b2e`) was merged with `-s ours` after a diff showed it had nothing `run/launch` lacked.
 
 ### Needs the author
 
