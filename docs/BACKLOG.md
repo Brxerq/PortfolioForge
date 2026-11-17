@@ -139,6 +139,10 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       "Connection settings" (it opens the program note, the key field and Disconnect). Backup:
       `backup/launch-provider-picker-0548`.
 
+- [x] A new-user walk of the builder (all themes, light and dark, 1440 and 375) found 16 problems; 12 are fixed
+      (`launch-notes/r4-walk-fix.md`). Left for later: theme cards draw late or cropped for the first seconds, picture
+      pickers list names with no thumbnails, Skip on wizard step 1 goes to step 2, Midnight covers are cropped to 16:10.
+
 ### Needs the author
 
 - A speaker check of the new translations.
