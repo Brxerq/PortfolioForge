@@ -119,3 +119,18 @@ test('an empty page and an empty list each say so, above their Add action', asyn
   await list.getByRole('button', { name: /^Add/ }).click();
   await expect(list.getByText('None yet.')).toHaveCount(0);
 });
+
+test('a pick in the rail moves focus to the editor heading', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  const rail = page.getByRole('complementary', { name: 'Sections' });
+  await rail.getByRole('button', { name: 'Hero', exact: true }).press('Enter');
+  await expect(
+    page.getByRole('region', { name: 'Editor' }).getByRole('heading', { level: 2, name: 'Hero' })
+  ).toBeFocused();
+  await showPane(page, isMobile, 'Sections');
+  await rail.getByRole('button', { name: 'Profile', exact: true }).click();
+  await expect(
+    page.getByRole('region', { name: 'Editor' }).getByRole('heading', { level: 2, name: 'Profile' })
+  ).toBeFocused();
+});
