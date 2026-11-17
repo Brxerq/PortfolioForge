@@ -38,6 +38,7 @@ export async function showPane(page: Page, isMobile: boolean, name: 'Sections' |
 export const fakeSays = (rule: {
   reply?: unknown;
   section?: unknown;
+  design?: unknown;
   wait?: number;
   error?: string;
   status?: number;

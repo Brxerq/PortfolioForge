@@ -267,3 +267,42 @@ test('Edit with AI on a section puts a section of another kind in its place: Acc
   await expect(frame.locator('#clients-2')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
+
+test('Edit with AI on the hero hands a colour wish to the design: its proposal, Accept, preview, one Undo', async ({
+  page,
+  isMobile
+}) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await rail(page).getByRole('button', { name: 'Hero', exact: true }).click();
+  await page.getByRole('region', { name: 'Editor' }).getByRole('button', { name: 'Edit with AI' }).click();
+  const ai = form(page);
+  // The design goes too when the reply hands a wish on, so the line says so before Send.
+  await expect(
+    ai.getByText(/nav, footer, dock and separator\) when you ask for colours, fonts or the theme/)
+  ).toBeVisible();
+  // Step 1 keeps the hero and hands the wish on; step 2 is the look's own request.
+  const reply = { ...(hero.content as object), design: true };
+  const { look, decor, chrome } = demoConfig;
+  const palette = { kind: 'custom', base: '#dc2626', accent: '#dc2626' };
+  await ai
+    .getByLabel('What to change')
+    .fill(`make header red\n${fakeSays({ reply, design: { look: { ...look, palette }, decor, chrome } })}`);
+  await ai.getByRole('button', { name: 'Send' }).click();
+  await expect(ai.getByText(/whole page's design/)).toBeVisible();
+  await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('#dc2626');
+  // Revise goes back to the design, not to the hero: the same look reply comes back, with no error.
+  await ai.getByLabel('Change this proposal').fill('a bit darker');
+  await ai.getByRole('button', { name: 'Revise' }).click();
+  await expect(ai.getByRole('button', { name: 'Revise' })).toBeVisible();
+  await expect(ai.getByRole('alert')).toHaveCount(0);
+  await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('#dc2626');
+  await expect(ai.getByLabel('Change this proposal')).toHaveValue('');
+  await ai.getByRole('button', { name: 'Accept' }).click();
+  await showPane(page, isMobile, 'Preview');
+  const html = preview(page).locator('html');
+  await expect(html).toHaveAttribute('data-palette', 'custom');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(html).toHaveAttribute('data-palette', String(look.palette));
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+});

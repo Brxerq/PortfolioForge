@@ -114,13 +114,15 @@ export function AiEdit({
     // The same part as the proposal (its pinned target), only while that is still the same item, with the person's
     // unticks taken back.
     const at = proposal.scope?.target ?? target;
+    // A colour wish handed on to the design is revised as the design.
+    const on = proposal.scope?.id ?? scope;
     const ticked = stillThere(proposal, config) ? withTicks(proposal, config, skipped) : null;
     if (!ticked?.ok) return setError(ticked?.message ?? CHANGED);
     // A section of another kind is revised as that kind: its own value goes back, not this section's.
     const added = proposal.newSection;
     const previous = added
       ? sectionValue(ticked.proposal.proposed, added.id)
-      : scopes[scope].read(ticked.proposal.proposed, at);
+      : scopes[on].read(ticked.proposal.proposed, at);
     setRevising(true);
     setFixing(false);
     const onRetry = () => setFixing(true);
@@ -128,7 +130,7 @@ export function AiEdit({
     const next = await run((ask, signal) =>
       added
         ? proposeSection({ config, ...added, instruction, followUp, ask, signal, onRetry })
-        : propose({ config, scope, target: at, instruction, followUp, ask, signal, onRetry })
+        : propose({ config, scope: on, target: at, instruction, followUp, ask, signal, onRetry })
     );
     setRevising(false);
     setFixing(false);
@@ -139,7 +141,7 @@ export function AiEdit({
   };
   return (
     <FieldGroup legend={t.editWithAi}>
-      {/* Connected, one row: the provider, its model and "Change provider"; else the connect screen. */}
+      {/* Connected: the choices, the provider, its model and "Connection settings"; else the connect screen. */}
       <AiConnect brief />
       <TextField
         label={t.whatToChange}
@@ -167,6 +169,7 @@ export function AiEdit({
         </p>
       )}
       {summary && <p className="pf-field-hint">{summary}</p>}
+      {proposal?.scope?.id === 'look' && scope !== 'look' && <p className="pf-field-hint">{t.designWide}</p>}
       {proposal && (
         <ProposalView
           proposal={proposal}

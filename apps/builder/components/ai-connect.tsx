@@ -99,9 +99,10 @@ const isConnected = (p: PublicProvider) =>
 
 /**
  * The connection: Claude or Codex (the person's own program and login on this computer), or an API key.
- * Says which one is connected, with Connect or Save and Disconnect, and the model to use. Once connected it
- * folds to that line, the model and "Change provider", which opens the rest again. `brief` is the one-row form
- * beside a send button: Disconnect is behind "Change provider" there too.
+ * Says which one is connected, with Connect or Save and Disconnect, and the model to use. The choices stay in view,
+ * so another provider is one press away. Once connected it folds to them, that line, the model and "Connection
+ * settings", which opens the rest again. `brief` is the form beside a send button: Disconnect is behind
+ * "Connection settings" there too.
  */
 export function AiConnect({ brief = false }: { brief?: boolean }) {
   const t = useT().ai;
@@ -159,46 +160,43 @@ export function AiConnect({ brief = false }: { brief?: boolean }) {
   };
   return (
     <div className="pf-ai-settings" data-brief={brief && folded ? '' : undefined}>
-      {!folded && (
-        <div className="pf-field">
-          <span id={`${id}-with`} className="pf-ai-label">
-            {t.connectWith}
-          </span>
-          <div className="pf-ai-choices" role="group" aria-labelledby={`${id}-with`}>
-            {programs.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className="pf-button"
-                aria-pressed={p.id === current.id}
-                aria-disabled={busy}
-                onClick={() => choose(p.id)}
-              >
-                {p.label}
-                {p.id === 'codex' && (
-                  <>
-                    {' '}
-                    <span className="pf-ai-tag">{t.experimental}</span>
-                  </>
-                )}
-              </button>
-            ))}
-            {apis.length > 0 && (
-              <button
-                type="button"
-                className="pf-button"
-                aria-pressed={current.kind === 'key'}
-                aria-disabled={busy}
-                onClick={() =>
-                  choose(current.kind === 'key' ? current.id : (apis.find((p) => p.hasKey) ?? apis[0]!).id)
-                }
-              >
-                {t.apiKey}
-              </button>
-            )}
-          </div>
+      {/* Always shown: with one connected, the others must still be easy to find and switch to. */}
+      <div className="pf-field">
+        <span id={`${id}-with`} className="pf-ai-label">
+          {t.connectWith}
+        </span>
+        <div className="pf-ai-choices" role="group" aria-labelledby={`${id}-with`}>
+          {programs.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="pf-button"
+              aria-pressed={p.id === current.id}
+              aria-disabled={busy}
+              onClick={() => choose(p.id)}
+            >
+              {p.label}
+              {p.id === 'codex' && (
+                <>
+                  {' '}
+                  <span className="pf-ai-tag">{t.experimental}</span>
+                </>
+              )}
+            </button>
+          ))}
+          {apis.length > 0 && (
+            <button
+              type="button"
+              className="pf-button"
+              aria-pressed={current.kind === 'key'}
+              aria-disabled={busy}
+              onClick={() => choose(current.kind === 'key' ? current.id : (apis.find((p) => p.hasKey) ?? apis[0]!).id)}
+            >
+              {t.apiKey}
+            </button>
+          )}
         </div>
-      )}
+      </div>
       <p ref={stateLine} className="pf-ai-state" tabIndex={-1} data-connected={connected ? '' : undefined}>
         {fill(connected ? t.connected : t.notConnected, { name })}
       </p>
@@ -208,7 +206,7 @@ export function AiConnect({ brief = false }: { brief?: boolean }) {
           {fill(t.program, { label })} {current.id === 'codex' ? t.codexSandbox : fill(t.toolsOff, { label })}
         </p>
       )}
-      {!folded && current.kind === 'key' && apis.length > 1 && (
+      {current.kind === 'key' && apis.length > 1 && (
         <div className="pf-field">
           <label htmlFor={`${id}-provider`}>{t.provider}</label>
           <select
@@ -323,7 +321,7 @@ export function AiConnect({ brief = false }: { brief?: boolean }) {
         )}
         {connected && (
           <button type="button" className="pf-button" aria-expanded={changing} onClick={() => setChanging(!changing)}>
-            {t.changeProvider}
+            {t.connectionSettings}
           </button>
         )}
       </div>

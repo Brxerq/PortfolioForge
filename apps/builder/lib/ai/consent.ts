@@ -2,6 +2,7 @@ import { Profile, type PortfolioConfig } from '@portfolioforge/schema';
 import { fill, messagesNow, type Messages } from '../i18n';
 import { pathLabel } from '../labels';
 import type { ScopeId, Target } from './scopes';
+import { handsOff } from './propose';
 import { profileShown } from './scopes/section';
 
 const words = (keys: string[]) => keys.map((k) => pathLabel(k).toLowerCase()).join(', ');
@@ -34,7 +35,9 @@ export function consent(
     scope === 'profile' && fill(t.allFields, { fields: words(Object.keys(Profile.shape)) }),
     shown.length && fill(t.profileShown, { fields: words(shown) }),
     // Every request reads these too; the profile's own request has the name, headline and bio already.
-    scope === 'profile' ? t.readProfile : t.read
+    scope === 'profile' ? t.readProfile : t.read,
+    // Last: sent only in the second request, when the reply hands a colour, font or theme wish on to the design.
+    handsOff(scope, target) && fill(t.design, { design: t.lookFull })
   ].filter(Boolean);
   return { what: fill(t.what, { main }), also: also.join(t.and) };
 }
