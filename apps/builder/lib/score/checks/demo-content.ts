@@ -2,6 +2,7 @@ import { fill, messagesNow } from '../../i18n';
 import { demoCompanies, demoConfig, demoProfile } from '@portfolioforge/demo-data';
 import type { Check, Suggestion } from '../types';
 import { record, visibleSections } from '../walk';
+import { sectionLabel } from '../../problems';
 
 const demoFlips = new Set<string>(demoProfile.flipHeadlines);
 const demoLinks = new Set<string>(demoProfile.socials.map((s) => s.href));
@@ -40,10 +41,11 @@ function sampleIn(value: unknown, path: string): { path: string; names: string[]
   }
   return null;
 }
-const sample = (hit: { names: string[] }) =>
+/** The suggestion names its place first ("Experience: …"), so the rows can be told apart. */
+const sample = (hit: { names: string[] }, where: string) =>
   hit.names.length
-    ? fill(messagesNow().score.sampleNames, { names: hit.names.join(', ') })
-    : messagesNow().score.sample;
+    ? fill(messagesNow().score.sampleNames, { where, names: hit.names.join(', ') })
+    : fill(messagesNow().score.sample, { where });
 
 /** Text from the demo person that is still on the page of someone else, as after "Fill from my CV". Listed, not deleted. */
 export const demoContent: Check = {
@@ -55,7 +57,8 @@ export const demoContent: Check = {
     const demoPerson = !profile.name.trim() || profile.name.trim() === demoProfile.name;
     // Sample text is listed whoever the person is: the name says nothing about the rest of the page.
     const bio = sampleIn(profile.bio, 'profile.bio');
-    if (bio) out.push({ id: 'demo-bio', message: sample(bio), weight: 3, path: bio.path });
+    if (bio)
+      out.push({ id: 'demo-bio', message: sample(bio, messagesNow().bar.steps.profile), weight: 3, path: bio.path });
     for (const { s, i } of visibleSections(config)) {
       // Sample testimonials are listed below on their own.
       const quotes = record(s.content)?.items;
@@ -67,7 +70,7 @@ export const demoContent: Check = {
       )
         continue;
       const hit = sampleIn(s.content, `sections[${i}].content`);
-      if (hit) out.push({ id: `demo-names:${s.id}`, message: sample(hit), weight: 3, path: hit.path });
+      if (hit) out.push({ id: `demo-names:${s.id}`, message: sample(hit, sectionLabel(s)), weight: 3, path: hit.path });
     }
     if (demoPerson) return out;
     if (!has(site.title, profile.name))
