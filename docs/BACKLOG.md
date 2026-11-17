@@ -143,6 +143,13 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       (`launch-notes/r4-walk-fix.md`). Left for later: theme cards draw late or cropped for the first seconds, picture
       pickers list names with no thumbnails, Skip on wizard step 1 goes to step 2, Midnight covers are cropped to 16:10.
 
+- [x] Round 5: Scene is the first Hero field, with thumbnails of the 4 pixel scenes (they were 1500 px down the
+      form, in a list of 46 names). Backup: `backup/launch-scenes-0829`.
+- [x] Round 5: every nav option sits cleanly with Classic's frame rails. The rails beside the top bar are plain (they
+      cut through it before, on the default page too); the pill's rails start under the capsule; in rail mode the
+      bar, column, rails and bands line up edge to edge. Left: in Paper and Studio rail mode the section blocks start
+      12rem in from the start edge. Backup: `backup/launch-nav-rails-0829`.
+
 ### Needs the author
 
 - A speaker check of the new translations.
