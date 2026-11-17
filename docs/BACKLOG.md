@@ -306,7 +306,8 @@ already merged into `main` and deleted). Worker branches `run/themes-<name>` sta
       a layout that drops the hooks would pass silently. Tests must loop over all themes.
 - [ ] Terminal bugs seen: the projects title reads `$ cat live sites (8).log` (count inside the command); in light
       mode the dot-mask avatar is nearly unreadable. Partly done: the title now reads `$ ls ~/projects`
-      (`terminal.test.ts`); the light avatar has a darker print (`terminal.css`) but is not checked by eye.
+      (`terminal.test.ts`); the light avatar has a darker print (`terminal.css`). Checked by eye: a figure avatar (`builtin:pixel-dev`) reads
+      well in light mode; a scene avatar (the demo's `builtin:pixel-scene-alpine-lake`) is still washed out.
 - [x] Incident: during Wave 0, all of `apps/builder`, `.github/workflows` and `.claude/launch.json` vanished from this
       worktree for about one minute (00:32–00:33) and came back; cause not found. A 0-byte `builder.tsx` in the repo root
       is tracked (commit `5097443` "Create builder.tsx"), not from this run; left as it is.
@@ -758,7 +759,8 @@ Run of 2026-11-13, branch `claude/long-run-27f462` (not pushed, not merged).
 - [ ] 3 real layouts for hero, projects, experience, skills, contact. Partly done: hero has 4; the others have
       one layout plus one per theme.
 - [ ] Builder: swatches or tiny previews on option chips, search in the section list, import and export a
-      config file, reset to default per group. Partly done: palette swatches only.
+      config file, reset to default per group. Partly done: palette swatches and live theme card previews; no section
+      search, no config file import and export, no reset per group.
 - [x] Builder: duplicate a section ("Duplicate section" in the section form; the copy goes just below and is
       selected; Undo removes it). Checked by `history.test.ts` and the e2e test "duplicate a section".
 - [ ] Scroll effects: reading progress, reveal variants, hero parallax. Off with reduced motion. Partly done:
