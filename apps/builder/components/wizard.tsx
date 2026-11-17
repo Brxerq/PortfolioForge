@@ -56,9 +56,10 @@ export function Wizard(props: SlotProps) {
             props.openAiHelper();
             dialog.current?.close();
           }}
-          // So does a jump to a field, from the missing list after a CV fill.
+          // So does a jump to a field, from the missing list after a CV fill. The jump waits for the close, which
+          // moves focus to the Editor's heading: the field takes it after that.
           go={(path) => {
-            props.go(path);
+            dialog.current?.addEventListener('close', () => props.go(path), { once: true });
             dialog.current?.close();
           }}
         />

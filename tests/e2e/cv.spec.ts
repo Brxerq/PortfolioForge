@@ -85,7 +85,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // A part taken out leaves the diff; what is listed is what Accept writes.
     const parts = cv.getByRole('group', { name: 'Parts to fill' });
-    await expect(parts.getByRole('checkbox')).toHaveCount(4);
+    await expect(parts.getByRole('checkbox')).toHaveCount(5);
     await parts.getByLabel('Skills').uncheck();
     await expect(changes).not.toContainText('Forge welding');
     await expect(changes).toContainText('Pipe welder at Acme Labs');
