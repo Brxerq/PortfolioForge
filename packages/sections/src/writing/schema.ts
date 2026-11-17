@@ -1,18 +1,18 @@
 import { z } from 'zod';
-import { Href, ImageRef, isRealDate } from '@portfolioforge/schema';
+import { Href, ImageRef, isRealDate, MARKS } from '@portfolioforge/schema';
 
 export const writingSchema = z.strictObject({
   items: z
     .array(
       z.strictObject({
-        title: z.string().min(1).max(160),
+        title: z.string().min(1).max(160).describe(MARKS),
         link: Href,
         /** Year and month, or a full day. The posts are listed newest first. */
         date: z
           .string()
           .regex(/^(\d{4}-\d{2}-\d{2}|\d{4}-\d{2})$/, { message: 'Use a date like 2026-01-31 or 2026-01' })
           .refine(isRealDate, { message: 'This date does not exist' }),
-        summary: z.string().max(400).optional(),
+        summary: z.string().max(400).describe(MARKS).optional(),
         cover: ImageRef.optional(),
         tags: z.array(z.string().min(1).max(40)).max(12)
       })

@@ -24,6 +24,10 @@ import { ProposalView } from './proposal';
 import { Said } from './said';
 import './ai-edit.css';
 
+/** What "Do that instead" sends as the follow-up: fixed words, never the reply's own. */
+const OFFER = 'Yes. Do what your note offers instead.';
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
 /** The section list's change in words: a reorder or a removal shows as many paths in the list of changes. */
 function pageSummary(before: PortfolioConfig, after: PortfolioConfig, t: Messages['ai']): string {
   const ids = (c: PortfolioConfig) => c.sections.map((s) => s.id);
@@ -110,7 +114,8 @@ export function AiEdit({
     setFixing(false);
   };
   // A follow-up on the proposal shown: it stays until the new one is there, and stays if that one fails.
-  const revise = async () => {
+  // `offer`: the follow-up takes up what the last reply's note offered; the note goes back with that reply, fenced.
+  const revise = async (feedback: string, offer = false) => {
     if (!proposal || busy || !feedback.trim()) return;
     // The same part as the proposal (its pinned target), only while that is still the same item, with the person's
     // unticks taken back.
@@ -127,7 +132,10 @@ export function AiEdit({
     setRevising(true);
     setFixing(false);
     const onRetry = () => setFixing(true);
-    const followUp = { previous, feedback };
+    const followUp = {
+      previous: offer && isRecord(previous) ? { ...previous, note: proposal.note } : previous,
+      feedback
+    };
     const next = await run((ask, signal) =>
       added
         ? proposeSection({ config, ...added, instruction, followUp, ask, signal, onRetry })
@@ -176,6 +184,7 @@ export function AiEdit({
           busy={busy}
           skipped={skipped}
           onSkipped={setSkipped}
+          onOffer={() => void revise(OFFER, true)}
           onDone={(accepted) => {
             setProposal(null);
             if (!accepted) return sendButton.current?.focus();
@@ -203,7 +212,7 @@ export function AiEdit({
               type="button"
               className="pf-button"
               aria-disabled={busy || !feedback.trim()}
-              onClick={() => void revise()}
+              onClick={() => void revise(feedback)}
             >
               {revising ? t.revising : t.revise}
             </button>

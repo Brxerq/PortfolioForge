@@ -1,4 +1,4 @@
-import { isSafeHref, RICH_TOKEN, type PortfolioConfig, type SectionKind } from '@portfolioforge/schema';
+import { isSafeHref, plain, RICH_TOKEN, type PortfolioConfig, type SectionKind } from '@portfolioforge/schema';
 import type { ExportFile } from '../types';
 import { clean, headerCard, projectsCard, skillsCard, statsCard } from './cards';
 
@@ -13,6 +13,8 @@ function section(config: PortfolioConfig, kind: SectionKind) {
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
+/** A text that takes marks (`MARKS`), without them: a card and a link label cannot draw them. */
+const words = (v: unknown) => plain(str(v));
 
 /** Breaks a GitHub auto link without changing the text a reader sees. */
 const JOIN = '\u2060';
@@ -41,15 +43,19 @@ function href(url: string): string | undefined {
   return url.replace(/[()<>\\[\]"'\s]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 }
 
-/** A bio paragraph in the site's grammar (hero/rich.tsx): **bold**, *italic*, [link](https://...). The rest is text. */
+/**
+ * A bio paragraph in the site's grammar (hero/rich.tsx): **bold**, *italic*, [link](https://...). The rest is text.
+ * GitHub has no accent colour, so ==words== are the words alone, also inside bold or italic.
+ */
 function bio(text: string): string {
   let out = '';
   let at = 0;
   for (const m of text.matchAll(RICH_TOKEN)) {
     out += md(text.slice(at, m.index), false);
     const link = m[4] ? href(m[4]) : undefined;
-    if (m[1]) out += `**${md(m[1])}**`;
-    else if (m[2]) out += `*${md(m[2])}*`;
+    if (m[1]) out += `**${md(plain(m[1]))}**`;
+    else if (m[2]) out += `*${md(plain(m[2]))}*`;
+    else if (m[5]) out += md(plain(m[5]), false);
     else out += link ? `[${md(m[3]!)}](${link})` : md(m[3]!, false);
     at = m.index + m[0].length;
   }
@@ -96,9 +102,9 @@ export function profileReadme(config: PortfolioConfig): ExportFile[] {
 
   const stats = section(config, 'stats');
   const numbers = stats.list
-    .filter((i) => typeof i.number === 'number' && Number.isFinite(i.number) && clean(str(i.label)))
+    .filter((i) => typeof i.number === 'number' && Number.isFinite(i.number) && clean(words(i.label)))
     .slice(0, 8)
-    .map((i) => ({ label: str(i.label), number: i.number as number, suffix: str(i.suffix) }));
+    .map((i) => ({ label: words(i.label), number: i.number as number, suffix: str(i.suffix) }));
   if (numbers.length) {
     const title = stats.title || 'In numbers';
     cards.push({ path: 'cards/stats.svg', content: statsCard(config, title, numbers) });
@@ -107,11 +113,11 @@ export function profileReadme(config: PortfolioConfig): ExportFile[] {
 
   const projects = section(config, 'projects');
   const work = projects.list
-    .filter((i) => clean(str(i.title)))
+    .filter((i) => clean(words(i.title)))
     .map((i) => ({
-      title: str(i.title),
+      title: words(i.title),
       role: str(i.role),
-      description: str(i.description) || undefined,
+      description: words(i.description) || undefined,
       skills: Array.isArray(i.skills) ? i.skills.map(str) : [],
       link: href(str(i.link))
     }));

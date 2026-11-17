@@ -1,6 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { AboutContent } from '../../about/schema';
-import { rich } from '../../hero/rich';
+import { marks, rich } from '../../hero/rich';
 import { dropCap, PaperPanel } from './kit';
 
 /**
@@ -58,17 +58,17 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
           <aside className="pp-margin" aria-label={ctx.title ?? ctx.strings.sections.about}>
             {content.items.map((item, index) => (
               <p key={index} data-pf-item={index} dir="auto" className="pp-note">
-                {item.text}
+                {marks(item.text)}
                 {item.at ? (
                   <>
                     {' '}
                     <span aria-label={ctx.strings.section.at}>@</span>{' '}
                     {item.at.href ? (
                       <a href={item.at.href}>
-                        <bdi>{item.at.label}</bdi>
+                        <bdi>{marks(item.at.label)}</bdi>
                       </a>
                     ) : (
-                      <bdi>{item.at.label}</bdi>
+                      <bdi>{marks(item.at.label)}</bdi>
                     )}
                   </>
                 ) : null}

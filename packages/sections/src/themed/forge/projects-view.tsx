@@ -1,9 +1,11 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 import { ArrowUpRightIcon } from 'lucide-react';
+import { plain } from '@portfolioforge/schema/marks';
 import { Lightbox, ShowMore, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import type { ProjectItemData } from '../../projects/schema';
 import { Tags } from './parts';
 
@@ -28,14 +30,14 @@ export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings 
             {cover ? <div className="forge-proj-cover">{cover}</div> : null}
             <div className="forge-proj-text">
               <div className="forge-proj-head">
-                <h3 dir="auto">{project.title}</h3>
+                <h3 dir="auto">{marks(project.title)}</h3>
                 {project.link ? (
                   <a
                     className="forge-ghost"
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={fill(t.openProject, { title: project.title })}
+                    aria-label={fill(t.openProject, { title: plain(project.title) })}
                   >
                     {t.openSite} <ArrowUpRightIcon aria-hidden className="inline size-4 rtl:-scale-x-100" />
                   </a>
@@ -44,10 +46,10 @@ export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings 
               {project.role ? <p className="forge-label">{project.role}</p> : null}
               {project.description ? (
                 <p className="forge-body" dir="auto">
-                  {project.description}
+                  {marks(project.description)}
                 </p>
               ) : null}
-              {gallery.length ? <Gallery title={project.title} shots={gallery} t={t} /> : null}
+              {gallery.length ? <Gallery title={plain(project.title)} shots={gallery} t={t} /> : null}
               <Tags items={project.skills} />
             </div>
           </li>

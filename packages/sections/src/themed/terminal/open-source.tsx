@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { OpenSourceContent } from '../../open-source/schema';
+import { marks } from '../../hero/rich';
 import { Out, Output, Step, wordsOf } from './tier2-kit';
 
 /** The repositories as a timeline: the name a link, the description, its language as a tag and its docs link. */
@@ -15,7 +16,7 @@ export default function TerminalOpenSource({ content, ctx }: VariantProps<OpenSo
             title={<Out href={repo.href} label={<bdi>{repo.name}</bdi>} newTab={t.newTab} />}
           >
             <p className="term-step-text" dir="auto">
-              {repo.description}
+              {marks(repo.description)}
             </p>
             {repo.language ? (
               <p className="term-trail">

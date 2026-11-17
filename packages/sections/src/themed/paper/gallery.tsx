@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
@@ -27,7 +28,9 @@ export default function PaperGallery({ content, ctx }: VariantProps<GalleryConte
             <Picture
               image={item.image}
               {...picture}
-              fallbackAlt={item.caption ?? fill(ctx.strings.section.picture, { n: index + 1 })}
+              fallbackAlt={
+                item.caption === undefined ? fill(ctx.strings.section.picture, { n: index + 1 }) : plain(item.caption)
+              }
               className="mx-auto block h-auto max-h-[70vh] w-auto max-w-full object-contain"
               eager
             />

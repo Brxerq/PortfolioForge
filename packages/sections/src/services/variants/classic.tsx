@@ -16,6 +16,7 @@ import {
 import type { ReactNode } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { IconTile, Panel, PanelHeading } from '@portfolioforge/themes/classic';
+import { marks } from '../../hero/rich';
 import type { SERVICE_ICONS, ServicesContent } from '../schema';
 
 const ICONS: Record<(typeof SERVICE_ICONS)[number], ReactNode> = {
@@ -58,11 +59,11 @@ export default function Classic({ content, ctx }: VariantProps<ServicesContent>)
                         className="text-foreground no-underline hover:underline"
                         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       >
-                        {service.title}
+                        {marks(service.title)}
                         {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                       </a>
                     ) : (
-                      service.title
+                      marks(service.title)
                     )}
                   </h3>
                   {service.price ? (
@@ -73,7 +74,7 @@ export default function Classic({ content, ctx }: VariantProps<ServicesContent>)
                   ) : null}
                 </div>
                 <p className="text-sm text-pretty text-muted-foreground">
-                  <bdi>{service.description}</bdi>
+                  <bdi>{marks(service.description)}</bdi>
                 </p>
               </div>
             </li>

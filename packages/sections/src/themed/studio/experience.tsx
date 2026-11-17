@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema/marks';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { fill } from '../../fill';
 import type { ExperienceContent } from '../../experience/schema';
@@ -22,7 +23,7 @@ export default function StudioExperience({ content, ctx }: VariantProps<Experien
             image={item.logo}
             assets={ctx.assets}
             basePath={ctx.basePath}
-            fallbackAlt={fill(ctx.strings.section.logo, { company: item.company })}
+            fallbackAlt={fill(ctx.strings.section.logo, { company: plain(item.company) })}
             className="size-full object-cover"
           />
         ) : null

@@ -333,6 +333,37 @@ a:hover {
   color: var(--link-hover-color);
 }
 
+/* ==words== in a text: the accent as a readable ink, the section's own where it has one (style.accent). */
+.pf-mark {
+  color: var(--section-ink, var(--link-color));
+}
+
+/*
+ * A section's own colour (sections[].style.accent) shows on its name: the hero's name and each section's title
+ * (Paper's hero is named by its standfirst) wear the accent as a readable ink (sectionAccentCss).
+ * Not in Studio, where the colour is the section's field.
+ */
+html:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  :is(h1, [data-slot='panel-title'], .pp-standfirst),
+html:not([data-theme='studio']) [data-classic] .pf-section[data-accent] [data-slot='panel-title'] a {
+  color: var(--section-ink);
+}
+
+/* A highlight title sits on a fill mixed from the accent: the ink that is readable there. */
+html[data-title='highlight']:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  [data-slot='panel-title'],
+html[data-title='highlight']:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  [data-slot='panel-title']
+  a {
+  color: var(--link-color);
+}
+
 a.nav-link,
 a.nav-link:hover {
   color: inherit;

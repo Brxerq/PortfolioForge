@@ -1,6 +1,7 @@
 import { AwardIcon } from 'lucide-react';
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { IconTile, Panel, PanelHeading } from '@portfolioforge/themes/classic';
+import { marks } from '../../hero/rich';
 import { EducationItem } from '../item';
 import type { EducationContent } from '../schema';
 
@@ -39,7 +40,7 @@ export default function Classic({ content, ctx }: VariantProps<EducationContent>
                   <AwardIcon />
                 </IconTile>
                 <div className="min-w-0">
-                  <p className="text-base font-medium text-balance">{cert.title}</p>
+                  <p className="text-base font-medium text-balance">{marks(cert.title)}</p>
                   <p className="text-sm text-muted-foreground">
                     {cert.by} · <span className="tabular-nums">{cert.date}</span>
                   </p>

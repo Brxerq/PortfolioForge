@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { WritingContent } from '../../writing/schema';
+import { marks } from '../../hero/rich';
 import { Out, Output, Step } from './tier2-kit';
 
 /** The posts, newest first, as a timeline: the title a link, the date dim beside it, the summary and the tags. */
@@ -15,12 +16,12 @@ export default function TerminalWriting({ content, ctx }: VariantProps<WritingCo
           <Step
             key={index}
             index={index}
-            title={<Out href={post.link} label={<bdi>{post.title}</bdi>} newTab={ctx.strings.section.newTab} />}
+            title={<Out href={post.link} label={<bdi>{marks(post.title)}</bdi>} newTab={ctx.strings.section.newTab} />}
             when={<time dateTime={post.date}>{post.date}</time>}
           >
             {post.summary ? (
               <p className="term-step-text" dir="auto">
-                {post.summary}
+                {marks(post.summary)}
               </p>
             ) : null}
             {post.tags.length ? (

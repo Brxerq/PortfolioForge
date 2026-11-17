@@ -87,6 +87,18 @@ describe('each check', () => {
     expect(ids(withPicture(demoConfig, ''), 'problems')).toEqual([]);
   });
 
+  it('demo-content: marks put on sample text do not make it the person’s own', () => {
+    const own = withoutSamples(demoConfig);
+    expect(ids(own, 'demo-content')).toEqual([]);
+    const bio = demoConfig.profile.bio.with(0, demoConfig.profile.bio[0]!.replace('**fast,', '**==fast==,'));
+    expect(ids(setProfile(own, { bio }), 'demo-content')).toEqual(['demo-bio']);
+    const experience = demoConfig.sections.find((s) => s.kind === 'experience')!;
+    const items = (experience.content as { items: { company: string }[] }).items;
+    const marked = { ...experience, content: { items: items.map((i) => ({ ...i, company: `**${i.company}**` })) } };
+    const config = { ...demoConfig, sections: demoConfig.sections.map((s) => (s === experience ? marked : s)) };
+    expect(ids(config, 'demo-content')).toEqual(ids(demoConfig, 'demo-content'));
+  });
+
   it('demo-content: the demo person’s links, title and testimonials are listed on the page of someone else', () => {
     const other = setProfile(demoConfig, { name: 'Sam Example' });
     // A real person may be called Hassaan: the name alone is never sample text, and it hides no sample text.

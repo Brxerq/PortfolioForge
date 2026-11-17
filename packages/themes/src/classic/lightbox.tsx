@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from 'lucide-react';
 
 /** One picture drawn large, with an optional caption under it. */
-export type LightboxShot = { full: ReactNode; caption?: string };
+export type LightboxShot = { full: ReactNode; caption?: ReactNode };
 /** Which picture to open, and the control that opened it: the focus goes back there on close. */
 export type LightboxOpen = { index: number; from: HTMLElement };
 

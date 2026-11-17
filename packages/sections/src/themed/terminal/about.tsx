@@ -1,6 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { AboutContent } from '../../about/schema';
-import { rich } from '../../hero/rich';
+import { marks, rich } from '../../hero/rich';
 import { ext, Head, Key, Screen, wordsOf } from './kit';
 
 /** `$ cat about.md`: the bio as plain text, the lines as `> text @ place`, then `key: value` lines. */
@@ -28,7 +28,7 @@ export default function TerminalAbout({ content, ctx }: VariantProps<AboutConten
           {content.items.map((item, index) => (
             <li key={index} data-pf-item={index} className="term-node rail-nodes">
               {/* The line keeps the page's side for its mark; its own text runs in its own direction. */}
-              <bdi>{item.text}</bdi>
+              <bdi>{marks(item.text)}</bdi>
               {item.at ? (
                 <>
                   {' '}
@@ -38,10 +38,10 @@ export default function TerminalAbout({ content, ctx }: VariantProps<AboutConten
                   <span className="sr-only">{ctx.strings.section.at}</span>
                   {item.at.href ? (
                     <a href={item.at.href} {...ext(item.at.href)}>
-                      {item.at.label}
+                      {marks(item.at.label)}
                     </a>
                   ) : (
-                    item.at.label
+                    marks(item.at.label)
                   )}
                 </>
               ) : null}

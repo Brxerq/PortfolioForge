@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import type { SERVICE_ICONS, ServicesContent } from '../../services/schema';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
@@ -49,15 +50,15 @@ export default function ForgeServices({ content, ctx }: VariantProps<ServicesCon
                 </span>
                 {service.link ? (
                   <a href={service.link} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                    <bdi>{service.title}</bdi>
+                    <bdi>{marks(service.title)}</bdi>
                     {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                   </a>
                 ) : (
-                  <bdi>{service.title}</bdi>
+                  <bdi>{marks(service.title)}</bdi>
                 )}
               </h3>
               <p className="forge-body" dir="auto">
-                {service.description}
+                {marks(service.description)}
               </p>
               {service.price ? (
                 <p className="fg-price">

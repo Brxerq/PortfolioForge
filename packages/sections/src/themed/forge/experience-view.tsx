@@ -1,9 +1,11 @@
 'use client';
 import { useState, type ReactNode } from 'react';
+import { plain } from '@portfolioforge/schema/marks';
 import { ShowMore } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ExperienceItemData } from '../../experience/schema';
 import { formatDuration, useNow } from '../../experience/view';
+import { marks } from '../../hero/rich';
 import { Tags } from './parts';
 import type { Words } from '@portfolioforge/themes/words/forge';
 
@@ -55,11 +57,11 @@ export function ForgeRail({
               {logo ? <span className="forge-logo">{logo}</span> : null}
               {item.href ? (
                 <a href={item.href} target="_blank" rel="noopener noreferrer">
-                  <bdi>{item.company}</bdi>
+                  <bdi>{marks(item.company)}</bdi>
                   <span className="sr-only">{t.newTab}</span>
                 </a>
               ) : (
-                <bdi>{item.company}</bdi>
+                <bdi>{marks(item.company)}</bdi>
               )}
               {item.current ? <span className="sr-only"> ({t.current})</span> : null}
             </h3>
@@ -68,7 +70,7 @@ export function ForgeRail({
                 const duration = formatDuration(p.start, p.end, now, t);
                 return (
                   <div key={i} className="forge-position">
-                    <h4 dir="auto">{p.title}</h4>
+                    <h4 dir="auto">{marks(p.title)}</h4>
                     {/* One role: its dates are the row's, at the start. More: each role says its own. */}
                     <p className="forge-label">
                       {item.positions.length > 1 ? (
@@ -89,14 +91,14 @@ export function ForgeRail({
                     </p>
                     {p.description ? (
                       <p className="forge-body" dir="auto">
-                        {p.description}
+                        {marks(p.description)}
                       </p>
                     ) : null}
                     {p.highlights.length ? (
                       <ul className="forge-highlights">
                         {p.highlights.map((h) => (
                           <li key={h} dir="auto">
-                            {h}
+                            {marks(h)}
                           </li>
                         ))}
                       </ul>
@@ -130,10 +132,10 @@ export function ForgeRail({
                   <span className="forge-knob" aria-hidden />
                   {/* A company without a logo gets its first letter on the tile, so every stop has one. */}
                   <span className="forge-logo" data-letter={logo ? undefined : ''}>
-                    {logo ?? <span aria-hidden>{[...item.company][0]}</span>}
+                    {logo ?? <span aria-hidden>{[...plain(item.company)][0]}</span>}
                   </span>
                   <span className="forge-stop-name">
-                    <bdi>{item.company}</bdi>
+                    <bdi>{marks(item.company)}</bdi>
                   </span>
                   <span className="forge-label">
                     <bdi>{last?.start}</bdi> – <bdi>{first?.end ?? t.present}</bdi>

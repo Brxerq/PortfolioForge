@@ -1,5 +1,6 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { Tag } from '@portfolioforge/themes/classic';
+import { marks } from '../../hero/rich';
 import type { EducationContent } from '../../education/schema';
 import { Board, HeadTile, period, titleOf } from './kit';
 
@@ -35,18 +36,18 @@ export default function StudioEducation({ content, ctx }: VariantProps<Education
                   </span>
                 ) : null}
                 <h3 className="st-pos-title">
-                  <bdi>{item.school}</bdi>
+                  <bdi>{marks(item.school)}</bdi>
                 </h3>
               </div>
               {item.degree ? (
                 <p className="st-meta" dir="auto">
                   <span className="sr-only">{t.degree}</span>
-                  {item.degree}
+                  {marks(item.degree)}
                 </p>
               ) : null}
               {item.description ? (
                 <p className="whitespace-pre-wrap" dir="auto">
-                  {item.description}
+                  {marks(item.description)}
                 </p>
               ) : null}
               {item.skills.length ? (
@@ -71,7 +72,7 @@ export default function StudioEducation({ content, ctx }: VariantProps<Education
             {content.certifications.map((c, i) => (
               <li key={c.title + i}>
                 <p className="font-bold">
-                  <bdi>{c.title}</bdi>
+                  <bdi>{marks(c.title)}</bdi>
                 </p>
                 <p className="st-meta">
                   <bdi>{c.by}</bdi> · <span className="tabular-nums">{period(c.date, ctx.language)}</span>

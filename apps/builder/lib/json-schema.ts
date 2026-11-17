@@ -12,6 +12,7 @@ export type Json = {
   maxItems?: number;
   minItems?: number;
   minimum?: number;
+  description?: string;
 };
 
 const cache = new WeakMap<z.ZodType, Json>();

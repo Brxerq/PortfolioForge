@@ -1,4 +1,9 @@
 /* A proposal: the full list of changes, then Accept and Reject. Tokens only. */
+/* The reply's own line on what it offers instead: the page's text colour, above the changes. */
+.pf-ai-note {
+  margin: 0;
+  font-size: var(--step--1);
+}
 .pf-ai-proposal {
   display: grid;
   gap: var(--space-3);

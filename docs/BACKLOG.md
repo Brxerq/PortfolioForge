@@ -143,6 +143,36 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       (`launch-notes/r4-walk-fix.md`). Left for later: theme cards draw late or cropped for the first seconds, picture
       pickers list names with no thumbnails, Skip on wizard step 1 goes to step 2, Midnight covers are cropped to 16:10.
 
+### Round 6 decisions taken on the author's behalf
+
+- [x] A colour wish on a section changes only that section: the reply sets `sectionAccent`, written to that section's
+      `style.accent` (no schema change). The round 4 hand-off stays for fonts, the theme and a page background only.
+      On Profile and Site a colour wish is not handed on any more: the reply's note points to the section's own Edit
+      with AI or to Design. "Header" on the Hero is the Hero. Backup: `backup/launch-style-marks-1106`.
+- [x] Every theme shows a section's colour on its name: the hero's name and a section's title wear the accent ink
+      (they stayed the page ink, so "make the hero red" hardly showed in Classic, Midnight and Paper). Studio fills
+      the section's field as before. Paper's large masthead name is the shell's, not the hero's, and stays ink.
+      Backup: `backup/launch-style-accent-1144`.
+- [x] A section's colour keeps its hue on names and `==words==`: they wear `--section-ink`, the pick made readable
+      (AA) on the page and card colours of the palette in use, one value per palette. The link ink (`--link-color`)
+      must also pass on fills mixed from the pick and on every palette at once, which turned red near white in
+      Classic's dark mode. A highlight title sits on such a fill and keeps the link ink. Inside a section with its
+      own colour, that colour wins over `look.colors.title` for the title. Backup: `backup/launch-style-ink-1211`.
+- [x] Text styling: the bio grammar grew `==accent colour==`, marks nest, and a mark takes no space just inside it
+      (so `2 * 3 * 4` and `a == b` stay text; a bio that had `* x *` no longer draws italic). Section text takes
+      `**bold**`, `*italic*` and `==accent colour==`, no link (the text often sits inside a link): the fields are the
+      ones described with `MARKS` in each kind's schema, which the JSON Schema, the form hint, the AI's field list and
+      the test `marks.test.ts` (every layout of every theme) all read. Names (company, titles) take marks too, since
+      "make Acme Labs bold" names a company. Left plain: the profile name and headline, section titles, skills, tags,
+      roles, prices, people's names. Schema version 20 with no data step: an older text draws as before unless it
+      already held such a mark. A word's colour is the accent, so "make fast red" marks the word and gives the
+      section that red, with a note that the section's other accent parts take it too. In Studio a field has one ink,
+      so `==words==` is a marker stroke. Studio's showcase name stays plain (it is split into words). Backup:
+      `backup/launch-style-marks-1106`.
+- [x] A reply may carry a `note` (200 characters, never written to the site file): what it cannot do and what it
+      offers. It shows above the changes, with "Do that instead" (a follow-up that quotes the note). "The AI changed
+      nothing" is never alone: without a note it says what the part can change.
+
 - [x] Round 5: Scene is the first Hero field, with thumbnails of the 4 pixel scenes (they were 1500 px down the
       form, in a list of 46 names). Backup: `backup/launch-scenes-0829`.
 - [x] Round 5: every nav option sits cleanly with Classic's frame rails. The rails beside the top bar are plain (they

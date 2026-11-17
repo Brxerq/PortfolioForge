@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema/marks';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';
@@ -39,7 +40,9 @@ export default function StudioGallery({ content, ctx }: VariantProps<GalleryCont
               <Picture
                 image={item.image}
                 {...picture}
-                fallbackAlt={item.caption ?? fill(ctx.strings.section.picture, { n: index + 1 })}
+                fallbackAlt={
+                  item.caption === undefined ? fill(ctx.strings.section.picture, { n: index + 1 }) : plain(item.caption)
+                }
                 className="mx-auto block h-auto max-h-[70vh] w-auto max-w-full rounded-md object-contain"
                 eager
               />

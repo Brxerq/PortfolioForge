@@ -4,6 +4,7 @@ import { BriefcaseBusinessIcon, InfinityIcon } from 'lucide-react';
 import { IconTile, Panel, PanelHeading, ShowMore, Tag, VerticalDivider } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../fill';
+import { marks } from '../hero/rich';
 import type { ExperienceItemData } from './schema';
 
 const MAX = 3;
@@ -79,10 +80,10 @@ function ExperienceItem({
                 rel="noopener noreferrer"
                 className="text-foreground underline-offset-4 hover:underline"
               >
-                {experience.company}
+                {marks(experience.company)}
               </a>
             ) : (
-              experience.company
+              marks(experience.company)
             )}
           </h3>
           {experience.current ? (
@@ -119,7 +120,7 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
         <IconTile>
           <BriefcaseBusinessIcon />
         </IconTile>
-        <h4 className="flex-1 font-medium text-balance">{position.title}</h4>
+        <h4 className="flex-1 font-medium text-balance">{marks(position.title)}</h4>
       </div>
 
       <dl className="flex items-center gap-2 ps-9 text-sm text-muted-foreground">
@@ -158,14 +159,14 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
           ) : null}
           {position.description ? (
             <p className="text-pretty">
-              <bdi>{position.description}</bdi>
+              <bdi>{marks(position.description)}</bdi>
             </p>
           ) : null}
           {position.highlights.length ? (
             <ul className="list-[square] space-y-1 ps-4 marker:text-[var(--node)]">
               {position.highlights.map((item) => (
                 <li key={item} className="text-pretty">
-                  <bdi>{item}</bdi>
+                  <bdi>{marks(item)}</bdi>
                 </li>
               ))}
             </ul>

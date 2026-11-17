@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { Href, ImageRef } from '@portfolioforge/schema';
+import { Href, ImageRef, MARKS } from '@portfolioforge/schema';
 
 export const certificatesSchema = z.strictObject({
   items: z
     .array(
       z.strictObject({
-        name: z.string().min(1).max(160),
+        name: z.string().min(1).max(160).describe(MARKS),
         issuer: z.string().min(1).max(80),
         /** Free text, for example "2025" or "May 2025". */
         date: z.string().max(20),

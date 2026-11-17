@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Href } from '@portfolioforge/schema';
+import { Href, MARKS } from '@portfolioforge/schema';
 
 /** A short list of its own: the about section's icon map is not exported. The names match its names. */
 export const SERVICE_ICONS = [
@@ -21,8 +21,8 @@ export const servicesSchema = z.strictObject({
   items: z
     .array(
       z.strictObject({
-        title: z.string().min(1).max(80),
-        description: z.string().min(1).max(400),
+        title: z.string().min(1).max(80).describe(MARKS),
+        description: z.string().min(1).max(400).describe(MARKS),
         icon: z.enum(SERVICE_ICONS).optional(),
         /** Free text, for example "From $900" or "Per day". */
         price: z.string().max(40).optional(),

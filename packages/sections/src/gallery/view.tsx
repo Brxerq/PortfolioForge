@@ -1,6 +1,8 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 import { cn, Lightbox, Panel, PanelHeading, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { plain } from '@portfolioforge/schema/marks';
+import { marks } from '../hero/rich';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../fill';
 import type { GalleryContent } from './schema';
@@ -44,7 +46,7 @@ export function GalleryView({
             <button
               type="button"
               className="block w-full overflow-hidden rounded-lg border border-line transition-opacity duration-150 hover:opacity-80"
-              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
+              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${plain(item.caption)}` : ''}`}
               aria-haspopup="dialog"
               onClick={(event) => setOpen({ index, from: event.currentTarget })}
             >
@@ -56,7 +58,7 @@ export function GalleryView({
 
       <Lightbox
         label={title}
-        shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
+        shots={entries.map((e) => ({ full: e.full, caption: e.caption && marks(e.caption) }))}
         open={open}
         onClose={() => setOpen(null)}
       />

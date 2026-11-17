@@ -34,7 +34,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
-import { rich } from '../../hero/rich';
+import { marks, rich } from '../../hero/rich';
 import type { AboutContent } from '../../about/schema';
 import { Board, titleOf } from './kit';
 
@@ -107,7 +107,7 @@ export default function StudioAbout({ content, ctx }: VariantProps<AboutContent>
                 <li key={index} data-pf-item={index}>
                   <Icon aria-hidden />
                   <p dir="auto">
-                    {item.text}
+                    {marks(item.text)}
                     {item.at ? (
                       <>
                         {' '}
@@ -115,11 +115,11 @@ export default function StudioAbout({ content, ctx }: VariantProps<AboutContent>
                         <span className="sr-only">{ctx.strings.section.at}</span>
                         {item.at.href ? (
                           <a href={item.at.href} target="_blank" rel="noopener noreferrer" className="font-bold">
-                            <bdi>{item.at.label}</bdi>
+                            <bdi>{marks(item.at.label)}</bdi>
                             <span className="sr-only">{ctx.strings.section.newTab}</span>
                           </a>
                         ) : (
-                          <bdi className="font-bold">{item.at.label}</bdi>
+                          <bdi className="font-bold">{marks(item.at.label)}</bdi>
                         )}
                       </>
                     ) : null}

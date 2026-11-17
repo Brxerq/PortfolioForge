@@ -1,4 +1,5 @@
 import { Picture, type SectionContext, type VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import type { WritingContent } from '../../writing/schema';
 import { PaperHeading, PaperPanel, RunIn } from './kit';
 import { NewTab, outside } from './tier2-kit';
@@ -8,7 +9,7 @@ type Post = WritingContent['items'][number];
 function Headline({ post, ctx }: { post: Post; ctx: SectionContext }) {
   return (
     <a href={post.link} className="pp-plain" {...outside(post.link)}>
-      {post.title}
+      {marks(post.title)}
       <NewTab href={post.link} ctx={ctx} />
     </a>
   );
@@ -50,7 +51,7 @@ export default function PaperWriting({ content, ctx }: VariantProps<WritingConte
           ) : null}
           {lead.post.summary ? (
             <p dir="auto" className="pp-standfirst">
-              {lead.post.summary}
+              {marks(lead.post.summary)}
             </p>
           ) : null}
           <RunIn items={lead.post.tags} />
@@ -67,7 +68,7 @@ export default function PaperWriting({ content, ctx }: VariantProps<WritingConte
               {/* Briefs keep two lines of the summary, not one: a single line cut most demo summaries mid-phrase. */}
               {post.summary ? (
                 <p dir="auto" className="p2-clamp">
-                  {post.summary}
+                  {marks(post.summary)}
                 </p>
               ) : null}
               <RunIn items={post.tags} />

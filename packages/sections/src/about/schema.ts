@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Href } from '@portfolioforge/schema';
+import { Href, MARKS } from '@portfolioforge/schema';
 
 /** The first four came with schema version 1; the rest were added in version 2. */
 export const ABOUT_ICONS = [
@@ -41,8 +41,8 @@ export const aboutSchema = z.strictObject({
     .array(
       z.strictObject({
         icon: z.enum(ABOUT_ICONS),
-        text: z.string().min(1).max(120),
-        at: z.strictObject({ label: z.string().min(1).max(80), href: Href.optional() }).optional()
+        text: z.string().min(1).max(120).describe(MARKS),
+        at: z.strictObject({ label: z.string().min(1).max(80).describe(MARKS), href: Href.optional() }).optional()
       })
     )
     .max(8),

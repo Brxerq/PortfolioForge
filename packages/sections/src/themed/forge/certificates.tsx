@@ -1,6 +1,7 @@
 import { AwardIcon } from 'lucide-react';
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { CertificatesContent } from '../../certificates/schema';
+import { marks } from '../../hero/rich';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
 /** Each certificate a row: the date at the start, the issuer's mark and the name, the issuer under it. */
@@ -26,11 +27,11 @@ export default function ForgeCertificates({ content, ctx }: VariantProps<Certifi
                 </span>
                 {cert.link ? (
                   <a href={cert.link} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                    <bdi>{cert.name}</bdi>
+                    <bdi>{marks(cert.name)}</bdi>
                     {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                   </a>
                 ) : (
-                  <bdi>{cert.name}</bdi>
+                  <bdi>{marks(cert.name)}</bdi>
                 )}
               </h3>
               <p className="forge-label" dir="auto">

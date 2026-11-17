@@ -1,4 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import type { StatsContent } from '../../stats/schema';
 import { PaperHeading, PaperPanel } from './kit';
 
@@ -11,7 +12,7 @@ export default function Figures({ content, ctx }: VariantProps<StatsContent>) {
         {content.items.map((stat, index) => (
           // The label comes first for a screen reader and sits under the figure on screen.
           <div key={index} data-pf-item={index}>
-            <dt className="pp-label">{stat.label}</dt>
+            <dt className="pp-label">{marks(stat.label)}</dt>
             <dd className="pp-figure">
               <bdi dir="ltr">
                 {stat.number}

@@ -1,5 +1,6 @@
 import { fill, messagesNow } from '../../i18n';
 import { demoCompanies, demoConfig, demoProfile } from '@portfolioforge/demo-data';
+import { plain } from '@portfolioforge/schema';
 import type { Check, Suggestion } from '../types';
 import { record, visibleSections } from '../walk';
 import { sectionLabel } from '../../problems';
@@ -9,7 +10,7 @@ const demoLinks = new Set<string>(demoProfile.socials.map((s) => s.href));
 const demoQuotes = new Set(
   demoConfig.sections
     .filter((s) => s.kind === 'testimonials')
-    .flatMap((s) => (s.content as { items: { quote: string }[] }).items.map((i) => i.quote))
+    .flatMap((s) => (s.content as { items: { quote: string }[] }).items.map((i) => plain(i.quote)))
 );
 const has = (text: string, name: string) => text.toLowerCase().includes(name.trim().toLowerCase());
 
@@ -21,16 +22,18 @@ const strings = (v: unknown): string[] =>
   typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : Object.values(record(v) ?? {}).flatMap(strings);
 /** A demo sentence: words that end with a full stop, or a long line. A short title like "Founder" is not one. */
 const demoSentences = new Set(
-  strings([demoProfile.bio, demoConfig.sections.map((s) => s.content)]).filter(
-    (t) => t.includes(' ') && (/[.!?]$/.test(t.trim()) || t.length >= 40)
-  )
+  strings([demoProfile.bio, demoConfig.sections.map((s) => s.content)])
+    .map((t) => plain(t))
+    .filter((t) => t.includes(' ') && (/[.!?]$/.test(t.trim()) || t.length >= 40))
 );
 
 /** The first text under `value` that is a demo sentence or names a demo company, with its path and the names. */
 function sampleIn(value: unknown, path: string): { path: string; names: string[] } | null {
   if (typeof value === 'string') {
-    const names = nameRes.filter(([, re]) => re.test(value)).map(([n]) => n);
-    return names.length || demoSentences.has(value) ? { path, names } : null;
+    // Marks (**bold**, ==accent==) put on a sample text do not make it the person's own.
+    value = plain(value);
+    const names = nameRes.filter(([, re]) => re.test(value as string)).map(([n]) => n);
+    return names.length || demoSentences.has(value as string) ? { path, names } : null;
   }
   const entries = Array.isArray(value)
     ? value.map((v, i) => [`${path}[${i}]`, v] as const)
@@ -66,7 +69,7 @@ export const demoContent: Check = {
         !demoPerson &&
         s.kind === 'testimonials' &&
         Array.isArray(quotes) &&
-        quotes.some((t) => demoQuotes.has(record(t)?.quote as string))
+        quotes.some((t) => demoQuotes.has(plain(String(record(t)?.quote))))
       )
         continue;
       const hit = sampleIn(s.content, `sections[${i}].content`);
@@ -104,7 +107,7 @@ export const demoContent: Check = {
       if (
         s.kind === 'testimonials' &&
         Array.isArray(items) &&
-        items.some((t) => demoQuotes.has(record(t)?.quote as string))
+        items.some((t) => demoQuotes.has(plain(String(record(t)?.quote))))
       )
         out.push({
           id: `demo-testimonials:${s.id}`,

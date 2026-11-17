@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ClientsContent } from '../../clients/schema';
+import { marks } from '../../hero/rich';
 import { PaperHeading, PaperPanel } from './kit';
 
 /** Where the work went, set as copy: one run-on paragraph of places in newspaper columns. */
@@ -16,12 +17,12 @@ export default function PaperClients({ content, ctx }: VariantProps<ClientsConte
               {i ? ' ' : null}
               <bdi data-pf-item={i} className="p2-place">
                 <strong className="p2-place-name">
-                  <bdi>{p.name}</bdi>
+                  <bdi>{marks(p.name)}</bdi>
                 </strong>
                 {p.description ? (
                   <>
                     {' '}
-                    <bdi>{p.description}</bdi>
+                    <bdi>{marks(p.description)}</bdi>
                   </>
                 ) : null}
               </bdi>

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ShowMore } from '@portfolioforge/themes/classic';
+import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { RunIn } from './kit';
 import { outside } from './tier2-kit';
@@ -23,13 +24,13 @@ export function ShowcasePlate({
           <li key={index} data-pf-item={index} className="p2-exhibit">
             <h3 className="pp-title">
               <a href={demo.href} className="pp-plain" {...outside(demo.href)}>
-                {demo.name}
+                {marks(demo.name)}
                 {outside(demo.href).target ? <span className="sr-only">{newTab}</span> : null}
               </a>
             </h3>
             {/* The meta line names the kind already ("Demo app · image to text"); the kind alone only without one. */}
             <p className="pp-label">{demo.meta || kinds[demo.kind]}</p>
-            {demo.description ? <p dir="auto">{demo.description}</p> : null}
+            {demo.description ? <p dir="auto">{marks(demo.description)}</p> : null}
             <RunIn items={demo.tags} />
           </li>
         ))}

@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 19
+      "const": 20
     },
     "profile": {
       "type": "object",
@@ -32,7 +32,8 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 2000
+            "maxLength": 2000,
+            "description": "Allows **bold**, *italic*, ==accent colour== and [link](https://…)."
           }
         },
         "avatar": {
@@ -1243,7 +1244,8 @@
                           "text": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 120
+                            "maxLength": 120,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "at": {
                             "type": "object",
@@ -1251,7 +1253,8 @@
                               "label": {
                                 "type": "string",
                                 "minLength": 1,
-                                "maxLength": 80
+                                "maxLength": 80,
+                                "description": "Allows **bold**, *italic* and ==accent colour==."
                               },
                               "href": {
                                 "type": "string",
@@ -1378,7 +1381,8 @@
                           "company": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 80
+                            "maxLength": 80,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "href": {
                             "type": "string",
@@ -1413,7 +1417,8 @@
                                 "title": {
                                   "type": "string",
                                   "minLength": 1,
-                                  "maxLength": 120
+                                  "maxLength": 120,
+                                  "description": "Allows **bold**, *italic* and ==accent colour==."
                                 },
                                 "start": {
                                   "type": "string",
@@ -1429,7 +1434,8 @@
                                 },
                                 "description": {
                                   "type": "string",
-                                  "maxLength": 1000
+                                  "maxLength": 1000,
+                                  "description": "Allows **bold**, *italic* and ==accent colour==."
                                 },
                                 "highlights": {
                                   "maxItems": 8,
@@ -1437,7 +1443,8 @@
                                   "items": {
                                     "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 300
+                                    "maxLength": 300,
+                                    "description": "Allows **bold**, *italic* and ==accent colour==."
                                   }
                                 },
                                 "skills": {
@@ -1532,7 +1539,8 @@
                           "name": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 40
+                            "maxLength": 40,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "lat": {
                             "type": "number",
@@ -1551,7 +1559,8 @@
                           },
                           "description": {
                             "type": "string",
-                            "maxLength": 200
+                            "maxLength": 200,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           }
                         },
                         "required": [
@@ -1604,7 +1613,8 @@
                           "title": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 80
+                            "maxLength": 80,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "role": {
                             "type": "string",
@@ -1642,7 +1652,8 @@
                           },
                           "description": {
                             "type": "string",
-                            "maxLength": 1000
+                            "maxLength": 1000,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "gallery": {
                             "maxItems": 6,
@@ -1728,7 +1739,8 @@
                           },
                           "description": {
                             "type": "string",
-                            "maxLength": 400
+                            "maxLength": 400,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "language": {
                             "type": "string",
@@ -1785,7 +1797,8 @@
                           "name": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 80
+                            "maxLength": 80,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "href": {
                             "type": "string",
@@ -1804,7 +1817,8 @@
                           },
                           "description": {
                             "type": "string",
-                            "maxLength": 400
+                            "maxLength": 400,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "tags": {
                             "maxItems": 12,
@@ -1914,7 +1928,8 @@
                           "school": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 120
+                            "maxLength": 120,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "logo": {
                             "type": "object",
@@ -1939,11 +1954,13 @@
                           },
                           "degree": {
                             "type": "string",
-                            "maxLength": 160
+                            "maxLength": 160,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "description": {
                             "type": "string",
-                            "maxLength": 1500
+                            "maxLength": 1500,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "open": {
                             "type": "boolean"
@@ -1975,7 +1992,8 @@
                           "title": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 160
+                            "maxLength": 160,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "by": {
                             "type": "string",
@@ -2041,7 +2059,8 @@
                           "quote": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 800
+                            "maxLength": 800,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           }
                         },
                         "required": [
@@ -2088,7 +2107,8 @@
                           "title": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 160
+                            "maxLength": 160,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "link": {
                             "type": "string",
@@ -2100,7 +2120,8 @@
                           },
                           "summary": {
                             "type": "string",
-                            "maxLength": 400
+                            "maxLength": 400,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "cover": {
                             "type": "object",
@@ -2170,12 +2191,14 @@
                           "title": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 80
+                            "maxLength": 80,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "description": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 400
+                            "maxLength": 400,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "icon": {
                             "type": "string",
@@ -2246,7 +2269,8 @@
                           "label": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 60
+                            "maxLength": 60,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "number": {
                             "type": "number",
@@ -2301,7 +2325,8 @@
                           "name": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 160
+                            "maxLength": 160,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "issuer": {
                             "type": "string",
@@ -2394,7 +2419,8 @@
                           },
                           "caption": {
                             "type": "string",
-                            "maxLength": 200
+                            "maxLength": 200,
+                            "description": "Allows **bold**, *italic* and ==accent colour==."
                           }
                         },
                         "required": [
@@ -2477,7 +2503,8 @@
                   "properties": {
                     "text": {
                       "type": "string",
-                      "maxLength": 3000
+                      "maxLength": 3000,
+                      "description": "Paragraphs split by a blank line. Allows **bold**, *italic*, ==accent colour== and [link](https://…)."
                     },
                     "image": {
                       "type": "object",

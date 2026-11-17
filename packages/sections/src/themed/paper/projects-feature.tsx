@@ -2,8 +2,10 @@
 import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Lightbox, ShowMore, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import type { ProjectItemData } from '../../projects/schema';
 import { RunIn } from './kit';
 
@@ -37,7 +39,7 @@ export function Feature({ id, entries, t }: { id: string; entries: Entry[]; t: S
       {others(group).map(({ project, index }) => (
         <li key={project.id} data-pf-item={index}>
           <button type="button" aria-controls={article} onClick={() => pick(project.id)}>
-            <bdi className="pp-contents-title">{project.title}</bdi>
+            <bdi className="pp-contents-title">{marks(project.title)}</bdi>
           </button>
           {project.role ? (
             <p className="pp-label">
@@ -81,7 +83,7 @@ function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings
   return (
     <article id={id} data-pf-item={index} className="pp-feature" aria-labelledby={`${project.id}-text`}>
       <h3 id={`${project.id}-text`} className="pp-headline" tabIndex={-1}>
-        <bdi>{project.title}</bdi>
+        <bdi>{marks(project.title)}</bdi>
       </h3>
       {project.role ? (
         <p className="pp-label">
@@ -91,7 +93,7 @@ function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings
       {cover ? <figure className="pp-plate pp-feature-cover">{cover}</figure> : null}
       {project.description ? (
         <p dir="auto" className="pp-lede">
-          {project.description}
+          {marks(project.description)}
         </p>
       ) : null}
       <RunIn items={project.skills} />
@@ -103,7 +105,7 @@ function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings
                 <figure className="pp-plate">
                   <button
                     type="button"
-                    aria-label={fill(t.openShot, { n: i + 1, count: gallery.length, title: project.title })}
+                    aria-label={fill(t.openShot, { n: i + 1, count: gallery.length, title: plain(project.title) })}
                     aria-haspopup="dialog"
                     onClick={(event) => setOpen({ index: i, from: event.currentTarget })}
                   >
@@ -117,7 +119,7 @@ function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings
             ))}
           </ul>
           <Lightbox
-            label={fill(t.picturesOf, { title: project.title })}
+            label={fill(t.picturesOf, { title: plain(project.title) })}
             shots={gallery}
             open={open}
             onClose={() => setOpen(null)}

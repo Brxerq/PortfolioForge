@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { EducationContent } from '../../education/schema';
+import { marks } from '../../hero/rich';
 import { Head, Screen } from './kit';
 import { period } from './text';
 
@@ -19,7 +20,7 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
               <span className="term-dot rail-nodes" aria-hidden />
               <div className="term-step-top">
                 <h3 className="term-step-title">
-                  <bdi>{item.degree || item.school}</bdi>
+                  <bdi>{marks(item.degree || item.school)}</bdi>
                 </h3>
                 {item.start || item.end ? (
                   <p className="term-when">
@@ -32,12 +33,12 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
               </div>
               {item.degree ? (
                 <p className="term-step-text">
-                  <bdi>{item.school}</bdi>
+                  <bdi>{marks(item.school)}</bdi>
                 </p>
               ) : null}
               {item.description ? (
                 <p className="term-step-list" dir="auto">
-                  {item.description}
+                  {marks(item.description)}
                 </p>
               ) : null}
               {item.skills.length ? (
@@ -64,7 +65,7 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
                   <span className="term-dot rail-nodes" aria-hidden />
                   <div className="term-step-top">
                     <p className="term-step-title">
-                      <bdi>{cert.title}</bdi>
+                      <bdi>{marks(cert.title)}</bdi>
                     </p>
                     <p className="term-when">
                       <bdi>{cert.by}</bdi>

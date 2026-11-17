@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { PauseIcon, PlayIcon } from 'lucide-react';
+import { marks } from '../../hero/rich';
 import type { TestimonialsContent } from '../../testimonials/schema';
 import { Scene, SceneTitle } from './tier2-scene';
 
@@ -33,7 +34,7 @@ export function QuoteStage({
             aria-hidden={active !== i}
             inert={active !== i}
           >
-            <blockquote dir="auto">{q.quote}</blockquote>
+            <blockquote dir="auto">{marks(q.quote)}</blockquote>
             <figcaption>
               <span className="fg-item-title">{q.name}</span>
               {q.company ? <span className="forge-label">{q.company}</span> : null}

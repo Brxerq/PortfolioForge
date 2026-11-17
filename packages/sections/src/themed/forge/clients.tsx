@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ClientsContent } from '../../clients/schema';
+import { marks } from '../../hero/rich';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
 /**
@@ -16,11 +17,11 @@ export default function ForgeClients({ content, ctx }: VariantProps<ClientsConte
         {content.places.map((c, i) => (
           <li key={i} data-pf-item={i}>
             <span className="fg-name" dir="auto">
-              {c.name}
+              {marks(c.name)}
             </span>
             {c.description ? (
               <span className="forge-label" dir="auto">
-                {c.description}
+                {marks(c.description)}
               </span>
             ) : null}
           </li>

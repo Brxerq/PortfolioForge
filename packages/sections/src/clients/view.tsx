@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { cn, GLOBE_SIZE, Panel, PanelHeading, useGlobe } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../fill';
+import { marks } from '../hero/rich';
 import type { ClientsContent } from './schema';
 
 export function ClientsView({
@@ -45,7 +46,7 @@ export function ClientsView({
             className="min-h-[2.5rem] text-center text-xs text-pretty text-muted-foreground"
             aria-live="polite"
           >
-            {chosen ? chosen.description : fill(t.basedIn, { home: home.label })}
+            {chosen ? marks(chosen.description) : fill(t.basedIn, { home: home.label })}
           </figcaption>
         </figure>
 
@@ -78,7 +79,7 @@ export function ClientsView({
                 <span className="font-mono text-xs text-muted-foreground" aria-hidden>
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                {c.name}
+                {marks(c.name)}
               </button>
             </li>
           ))}

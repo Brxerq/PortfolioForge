@@ -1,5 +1,6 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { Panel, PanelHeading, Tag } from '@portfolioforge/themes/classic';
+import { marks } from '../../hero/rich';
 import type { WritingContent } from '../schema';
 
 export default function Classic({ content, ctx }: VariantProps<WritingContent>) {
@@ -28,7 +29,7 @@ export default function Classic({ content, ctx }: VariantProps<WritingContent>) 
                       className="text-foreground no-underline hover:underline"
                       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
-                      {post.title}
+                      {marks(post.title)}
                       {external ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                     </a>
                   </h3>
@@ -38,7 +39,7 @@ export default function Classic({ content, ctx }: VariantProps<WritingContent>) 
                 </div>
                 {post.summary ? (
                   <p className="text-sm text-pretty text-muted-foreground">
-                    <bdi>{post.summary}</bdi>
+                    <bdi>{marks(post.summary)}</bdi>
                   </p>
                 ) : null}
                 {post.tags.length > 0 ? (

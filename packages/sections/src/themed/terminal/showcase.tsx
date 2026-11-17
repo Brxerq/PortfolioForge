@@ -1,6 +1,8 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import { plain } from '@portfolioforge/schema/marks';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { fill } from '../../fill';
+import { marks } from '../../hero/rich';
 import { More } from './more';
 import { Output, Step, wordsOf } from './tier2-kit';
 
@@ -20,16 +22,16 @@ export default function TerminalShowcase({ content, ctx }: VariantProps<Showcase
           href={item.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={fill(t.openProject, { title: item.name })}
+          aria-label={fill(t.openProject, { title: plain(item.name) })}
         >
-          <bdi>{item.name}</bdi>
+          <bdi>{marks(item.name)}</bdi>
         </a>
       }
       when={<bdi>{item.meta || (item.kind === 'model' ? w.t2KindModel : w.t2KindApp)}</bdi>}
     >
       {item.description ? (
         <p className="term-step-text" dir="auto">
-          {item.description}
+          {marks(item.description)}
         </p>
       ) : null}
       {item.tags.length ? (

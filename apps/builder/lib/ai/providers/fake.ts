@@ -10,6 +10,11 @@ import type { Provider } from './types';
 export type FakeRule = {
   /** The reply, as the JSON value a model would send. */
   reply?: unknown;
+  /**
+   * The reply is the request's own current value with these paths set (`items.0.company`), for a value too long to
+   * ride in an instruction. An empty object replies with the value as it is.
+   */
+  set?: Record<string, unknown>;
   /** The reply to the request that fills a new section (the second request of a section of another kind). */
   section?: unknown;
   /** The reply to the look request a colour, font or theme wish from a section, the profile or the site hands on to. */
@@ -32,6 +37,18 @@ export function fakeRule(text: string): FakeRule | null {
   } catch {
     return { error: 'The FAKE line is not valid JSON.', status: 400 };
   }
+}
+
+/** The request's current value (propose.ts fences it under "Current value:") with each dot path of `set` set. */
+function withSet(user: string, set: Record<string, unknown>): unknown {
+  const value = JSON.parse(/Current value:\n<content>\n(.*)\n<\/content>/.exec(user)?.[1] ?? '{}') as unknown;
+  for (const [path, to] of Object.entries(set)) {
+    const keys = path.split('.');
+    let at = value as Record<string, unknown>;
+    for (const k of keys.slice(0, -1)) at = at[k] as Record<string, unknown>;
+    at[keys.at(-1)!] = to;
+  }
+  return value;
 }
 
 /**
@@ -61,6 +78,7 @@ export const fake: Provider = {
     if ('section' in rule && req.system.startsWith(NEW_SECTION)) return { ok: true, value: rule.section };
     if ('design' in rule && req.system.startsWith(EDIT_LOOK)) return { ok: true, value: rule.design };
     if ('reply' in rule) return { ok: true, value: rule.reply };
+    if (rule.set) return { ok: true, value: withSet(req.user, rule.set) };
     const file = process.env.PF_AI_FAKE_REPLY;
     return { ok: true, value: file ? JSON.parse(await readFile(file, 'utf8')) : {} };
   }

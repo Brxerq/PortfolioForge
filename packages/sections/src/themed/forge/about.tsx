@@ -36,7 +36,7 @@ import {
 import type { ReactNode } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import type { AboutContent } from '../../about/schema';
-import { rich } from '../../hero/rich';
+import { marks, rich } from '../../hero/rich';
 
 const ICONS: Record<AboutContent['items'][number]['icon'], ReactNode> = {
   code: <CodeXmlIcon />,
@@ -108,18 +108,18 @@ export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>)
             `i${index}`,
             ICONS[item.icon],
             <>
-              {item.text}
+              {marks(item.text)}
               {item.at ? (
                 <>
                   {' '}
                   <span aria-label={strings.section.at}>@</span>{' '}
                   {item.at.href ? (
                     <a href={item.at.href} target="_blank" rel="noopener noreferrer">
-                      <bdi>{item.at.label}</bdi>
+                      <bdi>{marks(item.at.label)}</bdi>
                       <span className="sr-only">{strings.section.newTab}</span>
                     </a>
                   ) : (
-                    <bdi>{item.at.label}</bdi>
+                    <bdi>{marks(item.at.label)}</bdi>
                   )}
                 </>
               ) : null}

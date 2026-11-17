@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import type { WritingContent } from '../../writing/schema';
 import { Board, Sticker, away } from './tier2-board';
 
@@ -29,7 +30,7 @@ export default function StudioWriting({ content, ctx }: VariantProps<WritingCont
             <div className="st-row-body">
               <h3 className="st-pos-title">
                 <a href={post.link} {...away(post.link)}>
-                  <bdi>{post.title}</bdi>
+                  <bdi>{marks(post.title)}</bdi>
                   {post.link.startsWith('https://') ? (
                     <span className="sr-only">{ctx.strings.section.newTab}</span>
                   ) : null}
@@ -37,7 +38,7 @@ export default function StudioWriting({ content, ctx }: VariantProps<WritingCont
               </h3>
               {post.summary ? (
                 <p className="st-clamp" dir="auto">
-                  {post.summary}
+                  {marks(post.summary)}
                 </p>
               ) : null}
               {post.tags.length ? (

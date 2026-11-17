@@ -51,8 +51,8 @@ export const look: Scope = {
         .join(
           ', '
         )} take own colours instead of a palette id: { "kind": "custom", "base": "#rrggbb", "accent": "#rrggbb" }.`,
-      // No section has a colour of its own: a colour wish for one part is met page-wide, in a way every theme draws.
-      'The look cannot colour one section alone, and no section has a background of its own. For a colour wish like "make the header red" or "a dark blue background", set palette to own colours with that colour as base (it tints the page background) and as accent (links, buttons, frames). For a dark background colour set mode to dark, and use a bright shade of that colour as base and accent (for dark blue #2563eb): the dark page keeps only a little of the base. With the classic theme, also set style.background to gradient: it tints the top of the page, the hero, with the accent.',
+      // A section's own colour is set from that section's Edit with AI; here a colour wish is the whole page's.
+      'The look colours the whole page: one section takes its own colour in its own Edit with AI, not here, and no section has a background of its own. For a colour wish like "make the page red" or "a dark blue background", set palette to own colours with that colour as base (it tints the page background) and as accent (links, buttons, frames). For a dark background colour set mode to dark, and use a bright shade of that colour as base and accent (for dark blue #2563eb): the dark page keeps only a little of the base. With the classic theme, also set style.background to gradient: it tints the top of the page, the hero, with the accent.',
       '"The header" means the hero, the name banner at the top, unless the person says nav, menu or top bar: then it is the top nav, which takes the same palette.',
       'look.colors (button, tag, title, avatarRing) colours that one part only: use it when the person names that part.'
     ].join('\n')

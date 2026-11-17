@@ -1,4 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
+import { marks } from '../../hero/rich';
 import type { OpenSourceContent } from '../../open-source/schema';
 import { PaperHeading, PaperPanel, paperWords, RunIn } from './kit';
 import { Arrow, NewTab, outside } from './tier2-kit';
@@ -25,7 +26,7 @@ export default function PaperOpenSource({ content, ctx }: VariantProps<OpenSourc
             <p className="pp-label p2-path">
               <bdi dir="ltr">{repoPath(repo.href)}</bdi>
             </p>
-            {repo.description ? <p dir="auto">{repo.description}</p> : null}
+            {repo.description ? <p dir="auto">{marks(repo.description)}</p> : null}
             {repo.page ? (
               <p className="pp-label">
                 <a href={repo.page} {...outside(repo.page)}>

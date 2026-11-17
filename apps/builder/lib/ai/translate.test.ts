@@ -133,18 +133,23 @@ describe('translate the site', () => {
   });
 
   it('refuses a reply that changes a number or a mark', async () => {
-    const source = 'Since 2019 I build **fast** *sites*.';
+    const source = 'Since 2019 I build **fast** *sites* ==now==.';
     const config = { ...demoConfig, profile: { ...demoConfig.profile, bio: [source] } };
     const bio = (to: string) =>
       translator((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v === source ? to : mangle(v)])));
     for (const to of [
-      'Desde 2018 hago **rápidos** *sitios*.',
-      'Desde 2019 hago rápidos *sitios*.',
-      'Desde 2019 hago **rápidos** sitios.'
+      'Desde 2018 hago **rápidos** *sitios* ==ya==.',
+      'Desde 2019 hago rápidos *sitios* ==ya==.',
+      'Desde 2019 hago **rápidos** sitios ==ya==.',
+      'Desde 2019 hago **rápidos** *sitios* ya.'
     ])
       expect(await translateSite({ config, language: 'es', ask: bio(to) })).toMatchObject({ ok: false });
-    const ok = await translateSite({ config, language: 'es', ask: bio('Desde 2019 hago **rápidos** *sitios*.') });
-    expect(ok.ok && ok.proposal.proposed.profile.bio).toEqual(['Desde 2019 hago **rápidos** *sitios*.']);
+    const ok = await translateSite({
+      config,
+      language: 'es',
+      ask: bio('Desde 2019 hago **rápidos** *sitios* ==ya==.')
+    });
+    expect(ok.ok && ok.proposal.proposed.profile.bio).toEqual(['Desde 2019 hago **rápidos** *sitios* ==ya==.']);
   });
 
   it('a text with <content> in it comes back exactly as it went', async () => {

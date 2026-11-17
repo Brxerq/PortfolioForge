@@ -1,22 +1,8 @@
 import { z } from 'zod';
 
-/**
- * A link a visitor can follow. Only https:, mailto:, tel: and in-page anchors (#id).
- * Anything else (javascript:, data:, protocol-relative //host, leading spaces) is rejected.
- */
-export function isSafeHref(value: string): boolean {
-  if (/^#[a-z][a-z0-9-]*$/.test(value)) return true;
-  // No spaces or control characters anywhere: browsers strip some of them, which can hide a scheme.
-  if (/\s/.test(value) || [...value].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return false;
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return false;
-  }
-  if (url.protocol === 'https:') return value.toLowerCase().startsWith('https://') && url.hostname.length > 0;
-  return url.protocol === 'mailto:' || url.protocol === 'tel:';
-}
+import { isSafeHref } from './marks';
+
+export { isSafeHref, MARKS, MARKS_LINK, plain, RICH_TOKEN } from './marks';
 
 export const Href = z
   .string()
@@ -60,9 +46,3 @@ export function siteAddress(url: string | undefined): string {
     return '';
   }
 }
-
-/**
- * The bio grammar, for every place that reads it (the site, the GitHub README): `**bold**` (group 1),
- * `*italic*` (group 2) and `[words](link)` (groups 3 and 4). Everything else is plain text.
- */
-export const RICH_TOKEN = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;

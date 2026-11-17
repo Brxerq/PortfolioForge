@@ -28,6 +28,8 @@ export type Proposal = {
    * replaces or goes below. It has no `scope`, so Accept merges the whole config and the old section's place is kept.
    */
   newSection?: NewSection & { id: string; from: string };
+  /** The reply's one line on what it could not do and what it offers instead. The model's words: shown, never run. */
+  note?: string;
 };
 export type Proposed = { ok: true; proposal: Proposal } | { ok: false; message: string; cancelled?: boolean };
 
@@ -174,7 +176,9 @@ export async function propose(input: {
   const own = scope.schema(config, target);
   if (!own) return fail('This part is no longer on the page.');
   const handing = handsOff(input.scope, target) && own instanceof z.ZodObject;
-  const schema = handing ? own.extend({ design: DesignWish }) : own;
+  const noting = own instanceof z.ZodObject;
+  const noted = noting ? own.extend({ note: Note }) : own;
+  const schema = handing ? (noted as z.ZodObject).extend({ design: DesignWish }) : noted;
   const instruction = input.instruction.trim();
   if (!instruction) return fail('Say what to change first');
   const feedback = input.followUp?.feedback.trim() ?? '';
@@ -189,11 +193,12 @@ export async function propose(input: {
   let asked: NewSection | undefined;
   // A colour, font or theme wish is not written here either: the look gets it in a second request.
   let design = false;
+  let note: string | undefined;
   const r = await proposeValue({
     config,
     schema,
     system: `You edit ${scope.label} of a person's portfolio page.
-${scope.guide?.(config, target) ?? ''}${handing ? `\n${DESIGN_RULE}` : ''}
+${scope.guide?.(config, target) ?? ''}${handing ? `\n${input.scope === 'section' ? DESIGN_RULE_SECTION : DESIGN_RULE}` : ''}${noting ? `\n${NOTE_RULE}` : ''}
 You get its fields with their limits and allowed values, read-only context about the person and the page, its current value as JSON and the person's instruction. Return the whole new value.
 Change only what the instruction asks for. Keep everything else exactly as it is, including ids and pictures ("asset"). Do not change the context: it is there to read.
 ${RULES}`,
@@ -210,7 +215,14 @@ ${fence('content', JSON.stringify(scope.read(config, target)))}
 
 Instruction:
 ${instruction}${part}${follow}`,
-    apply: (c, value) => {
+    apply: (c, reply) => {
+      // The note is the reply's word to the person, not a value: it is never written.
+      let value: unknown = reply;
+      if (noting && isObject(reply)) {
+        const { note: said, ...rest } = reply;
+        note = typeof said === 'string' && said.trim() ? said.trim() : undefined;
+        value = rest;
+      }
       const want = isObject(value) ? (value.newSection as NewSection | undefined) : undefined;
       const kind = c.sections.find((s) => s.id === target.sectionId)?.kind;
       // The same kind in its own place is an edit: only another kind, or a new section below, goes on.
@@ -239,8 +251,9 @@ ${instruction}${part}${follow}`,
       instruction: wish.length > INSTRUCTION_MAX ? feedback : wish,
       followUp: undefined
     });
-  if (!r.ok || input.scope !== 'page') return r;
-  return fillNew(r.proposal, wish, input);
+  if (!r.ok) return r;
+  const told: Proposed = note ? { ok: true, proposal: { ...r.proposal, note } } : r;
+  return input.scope === 'page' && told.ok ? fillNew(told.proposal, wish, input) : told;
 }
 
 const followText = (followUp?: { previous: unknown; feedback: string }) =>
@@ -266,10 +279,24 @@ const DesignWish = z
   .boolean()
   .optional()
   .describe(
-    'true only when the instruction asks for colours, fonts, the theme or a background. Then return the other fields as they are now: the design is changed in the next step.'
+    'true only when the instruction asks for fonts, the theme or a page background. Then return the other fields as they are now: the design is changed in the next step.'
   );
+/** The profile and the site: no colour of their own, and only the Design step changes the page's colours. */
 const DESIGN_RULE =
-  'Colours, fonts, the theme and backgrounds are not in this value: they are the page design. When the instruction asks for one of them (for example "make the header red"), set design to true instead of changing this value.';
+  'Fonts, the theme and the page background are not in this value: they are the page design. When the instruction asks for one of them (for example "a serif font"), set design to true instead of changing this value. A colour is not changed from here: say in note that a section takes its own colour in its own Edit with AI (the hero for the name banner), and that the page\'s colours are in the Design step.';
+/** A section: a colour is its own (sectionAccent), so only fonts, the theme and the page background go on. */
+const DESIGN_RULE_SECTION =
+  'Fonts, the theme and the page background are not in this value: they are the page design, the same on every section. When the instruction asks for one of them (for example "a serif font"), set design to true instead of changing this value. A colour is not the page design: it is this section\'s own (sectionAccent), so never set design for a colour.';
+
+const Note = z
+  .string()
+  .max(200)
+  .optional()
+  .describe(
+    'Leave out when you did what was asked. Else one short line for the person, in their language: what you cannot do here, and what you can do instead'
+  );
+const NOTE_RULE =
+  'When you cannot do what the instruction asks (a font size for one word, an animation the theme lacks, a field that takes no marks), never return the value unchanged in silence: set note to one line that says what you can do instead and offers it, for example "I cannot change one word\'s size. I can make it bold or give it the accent colour." Do the nearest thing only when it is clearly what the person wants; else change nothing and offer it.';
 
 /** What the person was looking at, for the look request a hand-off makes: the section's kind, not its title. */
 function designHint(config: PortfolioConfig, scope: ScopeId, target: Target): string {
@@ -396,7 +423,7 @@ async function fillNew(p: Proposal, instruction: string, asking: Asking): Promis
     if (!r.ok) return r;
     proposed = r.proposal.proposed;
   }
-  return { ok: true, proposal: { base: p.base, proposed } };
+  return { ok: true, proposal: { base: p.base, proposed, note: p.note } };
 }
 
 /** Runs a skill and turns what it returns into a proposal. A skill may change its own scope only. */

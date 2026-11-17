@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { AssetId, HexColor, Href, ImageRef, Slug } from './primitives';
+import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 19;
+export const SCHEMA_VERSION = 20;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -310,7 +310,7 @@ export const Profile = z.strictObject({
   headline: text(160),
   flipHeadlines: z.array(text(160)).max(8).optional(),
   /** Paragraphs in the safe Markdown subset: **bold**, *italic*, [link](https://...), lists. */
-  bio: z.array(text(2000)).max(10),
+  bio: z.array(text(2000).describe(MARKS_LINK)).max(10),
   avatar: ImageRef.optional(),
   location: text(80).optional(),
   email: z.email().optional(),

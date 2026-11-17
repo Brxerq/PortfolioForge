@@ -7,10 +7,10 @@ import type { Words } from '@portfolioforge/themes/words/paper';
 
 /**
  * The drop cap's class for a paragraph: only the first, and only when it runs to about three lines or more in a
- * column, so a one-line text never hangs on a large letter. Counts the visible text: link targets and ** do not.
+ * column, so a one-line text never hangs on a large letter. Counts the visible text: link targets, ** and == do not.
  */
 export const dropCap = (paragraph: string, index: number) =>
-  index === 0 && paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*/g, '').length >= 120
+  index === 0 && paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*|==/g, '').length >= 120
     ? 'pp-drop'
     : undefined;
 

@@ -1,9 +1,11 @@
 'use client';
 import { useRef, useState, type ReactNode } from 'react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';
+import { marks } from '../../hero/rich';
 
 type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
 
@@ -42,7 +44,7 @@ export function GalleryPlates({
               <button
                 type="button"
                 className="p2-plate-button"
-                aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${item.caption}` : ''}`}
+                aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${plain(item.caption)}` : ''}`}
                 aria-haspopup="dialog"
                 onClick={(event) => setOpen({ index, from: event.currentTarget })}
               >
@@ -50,7 +52,7 @@ export function GalleryPlates({
               </button>
               {item.caption ? (
                 <figcaption className="pp-label" aria-hidden>
-                  {item.caption}
+                  {marks(item.caption)}
                 </figcaption>
               ) : null}
             </figure>
@@ -79,7 +81,7 @@ export function GalleryPlates({
 
       <Lightbox
         label={title}
-        shots={entries.map((e) => ({ full: e.full, caption: e.caption }))}
+        shots={entries.map((e) => ({ full: e.full, caption: e.caption && marks(e.caption) }))}
         open={open}
         onClose={() => {
           setOpen(null);

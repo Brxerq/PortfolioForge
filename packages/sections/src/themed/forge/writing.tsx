@@ -1,5 +1,6 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import type { WritingContent } from '../../writing/schema';
+import { marks } from '../../hero/rich';
 import { Tag } from '@portfolioforge/themes/classic';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
@@ -34,7 +35,7 @@ export default function ForgeWriting({ content, ctx }: VariantProps<WritingConte
               </p>
               <h3 className="forge-title">
                 <a href={post.link} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                  <bdi>{post.title}</bdi>
+                  <bdi>{marks(post.title)}</bdi>
                   {external ? <span className="sr-only">{newTab}</span> : null}
                 </a>
               </h3>
@@ -45,7 +46,7 @@ export default function ForgeWriting({ content, ctx }: VariantProps<WritingConte
               ) : null}
               {post.summary ? (
                 <p className="forge-body" dir="auto">
-                  {post.summary}
+                  {marks(post.summary)}
                 </p>
               ) : null}
               {post.tags.length ? (

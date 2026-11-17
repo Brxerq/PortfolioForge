@@ -390,7 +390,8 @@ export const en = {
   hints: {
     prompt: 'Like guest@portfolio: lowercase letters, numbers, . _ or - on each side of @',
     link: 'https://…, mailto:…, tel:… or #section',
-    bio: 'Use **bold**, *italic* and [link](https://…).',
+    bio: 'Use **bold**, *italic*, ==accent colour== and [link](https://…).',
+    marks: 'Use **bold**, *italic* and ==accent colour==.',
     timeZone: 'Like Europe/Berlin',
     url: 'Your site address, like https://example.com. The social image needs it.',
     language: 'Like en or en-GB',
@@ -605,8 +606,11 @@ export const en = {
     addAfter: 'Add {to} after {from}',
     nothing:
       "The AI changed nothing. It can change this part's text, choices and layout, but it cannot make a new kind of layout or chart.",
-    nothingDesign: 'To change colours, fonts or the theme, use Edit with AI in the Design step.',
-    designWide: "Colours, fonts and the theme are the whole page's design: this changes them on every section.",
+    nothingDesign:
+      'Here you can ask for a colour for this section, or for bold, italic or coloured words. Fonts and the theme are in the Design step.',
+    doThat: 'Do that instead',
+    designWide:
+      "Fonts, the theme and the page background are the whole page's design: this changes them on every section.",
     acceptWrites: 'Accept writes {ticked} of {count} changes: the ticked ones.',
     acceptWritesOne: 'Accept writes {ticked} of {count} change: the ticked one.',
     accept: 'Accept',
@@ -652,7 +656,7 @@ export const en = {
     what: 'your instruction and {main}',
     allFields: 'all its fields ({fields})',
     profileShown: "your profile's {fields}",
-    design: '. When you ask for colours, fonts or the theme, it also sends {design}',
+    design: '. When you ask for fonts, the theme or a page background, it also sends {design}',
     readRest: 'your bio, theme and section titles to read',
     readProfile: 'your theme and section titles to read',
     read: 'your name, headline, bio, theme and section titles to read',
