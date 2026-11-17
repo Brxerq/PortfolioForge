@@ -132,13 +132,12 @@ export function Builder() {
     setSelection(s);
     setTab('edit');
   };
-  // A pick in the rail: "Change the sections with AI" focuses its field. On a phone the rail hides, so
-  // focus would stay on a hidden button: it goes to the Editor's heading.
+  // A pick in the rail: "Change the sections with AI" focuses its field; any other step the Editor's heading, so
+  // the keyboard lands in the editor (and on a phone, where the rail hides, not on a hidden button).
   const [focusTo, setFocusTo] = useState<'field' | 'heading' | null>(null);
   const fromRail = (s: Selection) => {
     select(s);
-    if (s.step === 'page') setFocusTo('field');
-    else if (matchMedia('(max-width: 60rem)').matches) setFocusTo('heading');
+    setFocusTo(s.step === 'page' ? 'field' : 'heading');
   };
   useEffect(() => {
     if (!focusTo) return;
