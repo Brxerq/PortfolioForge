@@ -228,17 +228,19 @@ ${instruction}${part}${follow}`,
   });
   if (r.ok && asked)
     return proposeSection({ ...input, ...asked, instruction, from: target.sectionId ?? '', followUp: undefined });
-  // The person's own words go on (the reply's are not trusted), with what they were looking at as the hint.
+  // The person's own words go on (the reply's are not trusted), with what they were looking at as the hint. A
+  // follow-up's feedback may hold the wish, so it goes too; alone when both would pass the limit.
+  const wish = feedback ? `${instruction}\n\n${feedback}` : instruction;
   if (r.ok && design)
     return propose({
       ...input,
       scope: 'look',
       target: { full: true, part: designHint(config, input.scope, target) },
-      instruction,
+      instruction: wish.length > INSTRUCTION_MAX ? feedback : wish,
       followUp: undefined
     });
   if (!r.ok || input.scope !== 'page') return r;
-  return fillNew(r.proposal, feedback ? `${instruction}\n\n${feedback}` : instruction, input);
+  return fillNew(r.proposal, wish, input);
 }
 
 const followText = (followUp?: { previous: unknown; feedback: string }) =>

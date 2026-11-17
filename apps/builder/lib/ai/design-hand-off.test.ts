@@ -61,6 +61,27 @@ describe('a colour wish handed on to the design', () => {
     expect(undo(history).config.look).toEqual(demoConfig.look);
   });
 
+  it("a follow-up's feedback goes on with the instruction, since it may hold the wish", async () => {
+    const sent = vi.fn<Ask>(ask);
+    const value = scopes.section.read(demoConfig, heroTarget) as object;
+    const r = await propose({
+      config: demoConfig,
+      scope: 'section',
+      target: heroTarget,
+      instruction: 'shorter',
+      followUp: {
+        previous: value,
+        feedback: says('and make the header red', { reply: { ...value, design: true }, design })
+      },
+      ask: sent
+    });
+    if (!r.ok) throw new Error(r.message);
+    const look = sent.mock.calls[1]![0];
+    expect(look.system.startsWith(EDIT_LOOK)).toBe(true);
+    expect(look.user).toContain('shorter\n\nand make the header red');
+    expect(r.proposal.proposed.look.palette).toEqual(red);
+  });
+
   it('from the profile and the site too; without the wish the value is written without the design key', async () => {
     for (const scope of ['profile', 'site'] as const) {
       const value = scopes[scope].read(demoConfig, {}) as object;

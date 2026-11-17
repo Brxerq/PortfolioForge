@@ -34,10 +34,10 @@ export function consent(
     // Every profile field, from the schema itself, so the line cannot drift from what the profile scope sends.
     scope === 'profile' && fill(t.allFields, { fields: words(Object.keys(Profile.shape)) }),
     shown.length && fill(t.profileShown, { fields: words(shown) }),
-    // Sent only in the second request, when the reply hands a colour, font or theme wish on to the design.
-    handsOff(scope, target) && fill(t.design, { design: t.lookFull }),
     // Every request reads these too; the profile's own request has the name, headline and bio already.
-    scope === 'profile' ? t.readProfile : t.read
+    scope === 'profile' ? t.readProfile : t.read,
+    // Last: sent only in the second request, when the reply hands a colour, font or theme wish on to the design.
+    handsOff(scope, target) && fill(t.design, { design: t.lookFull })
   ].filter(Boolean);
   return { what: fill(t.what, { main }), also: also.join(t.and) };
 }
