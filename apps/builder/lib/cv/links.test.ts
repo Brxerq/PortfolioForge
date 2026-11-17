@@ -18,6 +18,19 @@ Reach me at office@example.com`;
     ]);
   });
 
+  it('reads the links a CV file has behind its words (as `fileText` writes them): a labelled site only', () => {
+    const text = `Hassaan
+
+Links in the file:
+GitHub: https://github.com/example
+Portfolio: https://example.com/
+https://shop.example.com/ (Website)`;
+    expect(cvLinks(text)).toEqual([
+      { kind: 'github', handle: 'example', href: 'https://github.com/example' },
+      { kind: 'website', handle: 'example.com', href: 'https://example.com' }
+    ]);
+  });
+
   it('keeps each different profile page of one kind, once each, so the fill can see the CV has two', () => {
     const text =
       'linkedin.com/in/example https://www.linkedin.com/in/Example linkedin.com/in/other a@example.com b@example.com';
