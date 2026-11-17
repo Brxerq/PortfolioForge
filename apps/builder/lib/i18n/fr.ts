@@ -638,10 +638,11 @@ export const fr: Messages = {
     page: 'la liste de vos sections (id, type, affichée ou masquée, disposition, titre)',
     skillGroup: 'ce groupe de compétences',
     item: 'cet élément de la section',
-    what: '{main} et votre instruction',
+    what: 'votre instruction et {main}',
     allFields: 'tous ses champs ({fields})',
     profileShown: 'de votre profil : {fields}',
-    design: '{design} quand vous demandez des couleurs, des polices ou le thème',
+    design: '. Quand vous demandez des couleurs, des polices ou le thème, il envoie aussi {design}',
+    readRest: 'votre bio, thème et titres de section, à lire',
     readProfile: 'votre thème et les titres de section, à lire',
     read: 'votre nom, accroche, bio, thème et titres de section, à lire',
     and: ' et '

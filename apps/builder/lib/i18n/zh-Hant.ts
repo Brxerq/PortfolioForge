@@ -624,10 +624,11 @@ export const zhHant: Messages = {
     page: '你的區塊清單（ID、類型、顯示或隱藏、版型、標題）',
     skillGroup: '此技能群組',
     item: '此區塊中的這個項目',
-    what: '{main}以及你的指示',
+    what: '你的指示以及{main}',
     allFields: '所有欄位（{fields}）',
     profileShown: '你個人資料中的{fields}',
-    design: '當你要求變更顏色、字型或主題時，還有{design}',
+    design: '。當你要求變更顏色、字型或主題時，還會傳送{design}',
+    readRest: '供參考的簡介、主題和區塊標題',
     readProfile: '供參考的主題和區塊標題',
     read: '供參考的名字、標語、簡介、主題和區塊標題',
     and: '和'

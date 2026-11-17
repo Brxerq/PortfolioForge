@@ -638,10 +638,11 @@ export const es: Messages = {
     page: 'la lista de tus secciones (id, tipo, visible u oculta, diseño, título)',
     skillGroup: 'este grupo de habilidades',
     item: 'este elemento de la sección',
-    what: '{main} y tu instrucción',
+    what: 'tu instrucción y {main}',
     allFields: 'todos sus campos ({fields})',
     profileShown: 'de tu perfil: {fields}',
-    design: '{design} cuando pides colores, fuentes o el tema',
+    design: '. Cuando pides colores, fuentes o el tema, también envía {design}',
+    readRest: 'tu biografía, tema y títulos de sección para leer',
     readProfile: 'tu tema y los títulos de sección para leer',
     read: 'tu nombre, titular, biografía, tema y títulos de sección para leer',
     and: ' y '

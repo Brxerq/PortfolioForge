@@ -638,10 +638,11 @@ export const de: Messages = {
     page: 'die Liste deiner Abschnitte (ID, Art, gezeigt oder ausgeblendet, Layout, Titel)',
     skillGroup: 'diese Fähigkeitsgruppe',
     item: 'diesen Eintrag des Abschnitts',
-    what: '{main} und deine Anweisung',
+    what: 'deine Anweisung und {main}',
     allFields: 'alle seine Felder ({fields})',
     profileShown: 'aus deinem Profil: {fields}',
-    design: '{design}, wenn du nach Farben, Schriften oder dem Theme fragst',
+    design: '. Wenn du nach Farben, Schriften oder dem Theme fragst, sendet es auch {design}',
+    readRest: 'deine Bio, dein Theme und die Abschnittstitel zum Lesen',
     readProfile: 'dein Theme und die Abschnittstitel zum Lesen',
     read: 'deinen Namen, deine Überschrift, Bio, dein Theme und die Abschnittstitel zum Lesen',
     and: ' und '

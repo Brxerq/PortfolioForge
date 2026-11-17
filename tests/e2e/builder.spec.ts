@@ -935,7 +935,7 @@ test('Edit with AI on a section: send, see the changes, Accept, Undo', async ({ 
   // Nothing can be sent without an instruction, and the screen says what goes where.
   await expect(send).toBeDisabled();
   await expect(
-    ai.getByText(/This sends this section's text, its layout and its title and your instruction to Fake provider/)
+    ai.getByText(/This sends your instruction and this section's text, its layout and its title to Fake provider/)
   ).toBeVisible();
   await ai
     .getByLabel('What to change')

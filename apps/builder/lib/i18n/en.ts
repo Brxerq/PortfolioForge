@@ -649,10 +649,11 @@ export const en = {
     page: 'the list of your sections (id, kind, shown or hidden, layout, title)',
     skillGroup: 'this skill group',
     item: 'this item of the section',
-    what: '{main} and your instruction',
+    what: 'your instruction and {main}',
     allFields: 'all its fields ({fields})',
     profileShown: "your profile's {fields}",
-    design: '{design} when you ask for colours, fonts or the theme',
+    design: '. When you ask for colours, fonts or the theme, it also sends {design}',
+    readRest: 'your bio, theme and section titles to read',
     readProfile: 'your theme and section titles to read',
     read: 'your name, headline, bio, theme and section titles to read',
     and: ' and '

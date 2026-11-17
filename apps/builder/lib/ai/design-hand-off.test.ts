@@ -118,7 +118,14 @@ describe('a colour wish handed on to the design', () => {
       ['profile', {}],
       ['site', {}]
     ] as const)
-      expect(also(scope, target)).toContain(`${m.consent.lookFull} when you ask for colours, fonts or the theme`);
+      expect(also(scope, target)).toContain(
+        `. When you ask for colours, fonts or the theme, it also sends ${m.consent.lookFull}`
+      );
+    // One list: the hero's name and headline are named once, not again in what every request reads.
+    const hero = also('section', heroTarget);
+    expect(hero.split(/\bname\b/)).toHaveLength(2);
+    expect(hero.split(/\bheadline\b/)).toHaveLength(2);
+    expect(hero).toContain('bio');
     expect(also('look', full)).not.toContain('when you ask for colours');
     expect(also('page', {})).not.toContain('when you ask for colours');
   });

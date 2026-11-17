@@ -624,10 +624,11 @@ export const zhHans: Messages = {
     page: '你的版块列表（ID、类型、显示或隐藏、布局、标题）',
     skillGroup: '此技能组',
     item: '此版块的这一项',
-    what: '{main}以及你的指令',
+    what: '你的指令以及{main}',
     allFields: '其所有字段（{fields}）',
     profileShown: '你个人资料中的{fields}',
-    design: '当你要求更改颜色、字体或主题时，还有{design}',
+    design: '。当你要求更改颜色、字体或主题时，还会发送{design}',
+    readRest: '供参考的简介、主题和版块标题',
     readProfile: '供参考的主题和版块标题',
     read: '供参考的姓名、标题、简介、主题和版块标题',
     and: '和'
