@@ -338,6 +338,18 @@ a:hover {
   color: var(--link-color);
 }
 
+/*
+ * A section's own colour (sections[].style.accent) shows on its name: the hero's name and each section's title
+ * (the heading the section is labelled by, `<id>-title`) wear the accent as a readable ink (sectionAccentCss).
+ * Not in Studio, where the colour is the section's field.
+ */
+html:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  :is(h1, [data-slot='panel-title'], [id$='-title']) {
+  color: var(--link-color);
+}
+
 a.nav-link,
 a.nav-link:hover {
   color: inherit;
