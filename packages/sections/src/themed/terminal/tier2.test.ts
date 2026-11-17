@@ -62,7 +62,11 @@ function page(kind: SectionKind, language: string, content: unknown = FULL[kind]
     site: { ...base.site, language },
     sections: [{ id: 'x', kind, variant: 'classic', enabled: true, content }]
   };
-  return renderToStaticMarkup(createElement(Page, { config, registry }));
+  // Text assertions must not mistake a word inside encoded image bytes for console copy.
+  return renderToStaticMarkup(createElement(Page, { config, registry })).replace(
+    /href="data:image\/webp;base64,[^"]*"/g,
+    ''
+  );
 }
 
 describe('Terminal Tier 2 layouts', () => {

@@ -10,7 +10,7 @@ export const heroSchema = z.strictObject({
   game: z.enum(GAME_IDS).optional(),
   /** More games, shown as tabs above the field when there are 2 or more (schema version 12). */
   games: z.array(z.enum(GAME_IDS)).max(4).optional(),
-  /** A still banner in place of the games. Removing it restores the saved game choices. */
+  /** A landscape banner in place of the games. Removing it restores the saved game choices. */
   scene: ImageRef.optional()
 });
 

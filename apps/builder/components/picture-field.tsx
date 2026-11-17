@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
-import { BUILTIN_GROUPS, BUILTINS, builtinSvg } from '@portfolioforge/engine';
+import { BUILTIN_GROUPS, BUILTIN_LABELS, BUILTINS, builtinSvg } from '@portfolioforge/engine';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { fill, messagesNow, useT } from '../lib/i18n';
@@ -10,7 +10,7 @@ import { useBuilder } from '../lib/store';
 import { Hint } from './said';
 import './picture-field.css';
 
-const words = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const words = (id: string) => BUILTIN_LABELS[id] ?? id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
 type Found = { type: string; data: string; width: number; height: number };
 
@@ -86,6 +86,8 @@ export function PictureField({
   // A built-in picture the engine knows: it can be saved as a file.
   const id = current.replace(/^builtin:/, '');
   const builtin = id !== current && id in BUILTINS ? id : '';
+  const Preview = BUILTINS[builtin];
+  const offered = BUILTIN_GROUPS.some((group) => group.ids.includes(builtin));
 
   // After an upload the next job is the alt text, so the cursor goes there.
   useEffect(() => {
@@ -164,6 +166,7 @@ export function PictureField({
           onChange={(e) => onChange(e.target.value ? { asset: e.target.value } : undefined)}
         >
           {(!required || uploadsOnly) && <option value="">{all.none}</option>}
+          {!uploadsOnly && builtin && !offered && <option value={current}>{words(builtin)}</option>}
           {(uploadsOnly ? [] : BUILTIN_GROUPS).map((group) => (
             <optgroup key={group.label} label={group.label}>
               {group.ids.map((id) => (
@@ -180,6 +183,11 @@ export function PictureField({
           ))}
         </select>
       </label>
+      {!uploadsOnly && Preview && (
+        <div className="pf-picture-preview">
+          <Preview label="" />
+        </div>
+      )}
       <div className="pf-upload">
         <label className="pf-button" htmlFor={fileId} aria-disabled={busy}>
           {busy ? t.adding : t.uploadPicture}

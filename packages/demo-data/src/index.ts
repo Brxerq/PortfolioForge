@@ -12,7 +12,7 @@ export const demoProfile = {
     'I build **fast, friendly web apps** from the database to the last pixel.',
     'Right now I help small teams at *Acme Labs* ship features without the drama.'
   ],
-  avatar: { asset: 'builtin:pixel-dev' },
+  avatar: { asset: 'builtin:pixel-scene-alpine-lake' },
   location: 'Somewhere, Earth',
   email: 'hassaan@example.com',
   availability: 'Open to new projects',
@@ -55,7 +55,7 @@ const demoExperience = {
       id: 'acme-labs',
       company: 'Acme Labs',
       href: 'https://example.com/acme-labs',
-      logo: { asset: 'builtin:mark-triangle' },
+
       current: true,
       side: false,
       positions: [
@@ -84,7 +84,7 @@ const demoExperience = {
       id: 'northwind',
       company: 'Northwind',
       href: 'https://example.com/northwind',
-      logo: { asset: 'builtin:mark-compass' },
+
       current: false,
       side: false,
       positions: [
@@ -102,7 +102,7 @@ const demoExperience = {
     {
       id: 'globex-works',
       company: 'Globex Works',
-      logo: { asset: 'builtin:mark-rings' },
+
       current: false,
       side: false,
       positions: [
@@ -135,7 +135,7 @@ const demoExperience = {
       id: 'initech-studio',
       company: 'Initech Studio',
       href: 'https://example.com/initech-studio',
-      logo: { asset: 'builtin:mark-bars' },
+
       current: true,
       side: true,
       positions: [
@@ -174,8 +174,8 @@ const demoProjects = {
       title: 'Pulse Board',
       role: 'Design and build',
       link: project('pulse-board'),
-      logo: { asset: 'builtin:mark-rings' },
-      cover: { asset: 'builtin:cover-dashboard' },
+
+      cover: { asset: 'builtin:pixel-scene-rainy-city' },
       description: 'A live dashboard that shows a team how its support queue is doing, minute by minute.',
       skills: ['Next.js', 'TypeScript', 'PostgreSQL'],
       client: false
@@ -185,8 +185,8 @@ const demoProjects = {
       title: 'Paper Trail',
       role: 'Full-stack',
       link: project('paper-trail'),
-      logo: { asset: 'builtin:mark-triangle' },
-      cover: { asset: 'builtin:cover-landing' },
+
+      cover: { asset: 'builtin:pixel-scene-alpine-lake' },
       description: 'Invoices for freelancers: write one, send it, and see when it is paid.',
       skills: ['React', 'Node.js', 'Redis'],
       client: false
@@ -196,8 +196,8 @@ const demoProjects = {
       title: 'Corner Shop',
       role: 'Frontend',
       link: project('corner-shop'),
-      logo: { asset: 'builtin:mark-bars' },
-      cover: { asset: 'builtin:cover-shop' },
+
+      cover: { asset: 'builtin:scene-coastal-lighthouse' },
       description: 'A small online shop template with a basket that works without JavaScript.',
       skills: ['HTML', 'CSS', 'JavaScript'],
       client: false
@@ -215,7 +215,7 @@ const demoProjects = {
       title: 'Route Planner',
       role: 'Frontend',
       link: project('route-planner'),
-      cover: { asset: 'builtin:cover-dashboard' },
+      cover: { asset: 'builtin:pixel-scene-rainy-city' },
       description: 'Plans the stops of a delivery van and shows them on a map.',
       skills: ['TypeScript', 'React'],
       client: false
@@ -225,7 +225,7 @@ const demoProjects = {
       title: 'Status Page',
       role: 'Design and build',
       link: project('status-page'),
-      cover: { asset: 'builtin:cover-landing' },
+      cover: { asset: 'builtin:pixel-scene-alpine-lake' },
       description: 'Tells customers in plain words what works and what does not.',
       skills: ['Next.js', 'Tailwind CSS'],
       client: false
@@ -235,8 +235,8 @@ const demoProjects = {
       title: 'Northwind',
       role: 'Website for a furniture maker',
       link: project('northwind-site'),
-      logo: { asset: 'builtin:mark-compass' },
-      cover: { asset: 'builtin:cover-shop' },
+
+      cover: { asset: 'builtin:scene-coastal-lighthouse' },
       description: 'Product pages with large photos and a short checkout.',
       skills: ['Next.js', 'CSS'],
       client: true
@@ -246,8 +246,8 @@ const demoProjects = {
       title: 'Globex Works careers',
       role: 'Website for a hiring team',
       link: project('globex-careers'),
-      logo: { asset: 'builtin:mark-rings' },
-      cover: { asset: 'builtin:cover-landing' },
+
+      cover: { asset: 'builtin:pixel-scene-alpine-lake' },
       description: 'Open roles, a clear form and no account needed to apply.',
       skills: ['React', 'TypeScript'],
       client: true
@@ -333,7 +333,7 @@ const demoEducation = {
   items: [
     {
       school: 'Example University',
-      logo: { asset: 'builtin:mark-school' },
+
       start: '2013',
       end: '2017',
       degree: 'BSc Computer Science',

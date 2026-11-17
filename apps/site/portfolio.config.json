@@ -13,7 +13,7 @@
       "Right now I help small teams at *Acme Labs* ship features without the drama."
     ],
     "avatar": {
-      "asset": "builtin:pixel-dev"
+      "asset": "builtin:pixel-scene-alpine-lake"
     },
     "location": "Somewhere, Earth",
     "email": "hassaan@example.com",
@@ -197,9 +197,6 @@
             "id": "acme-labs",
             "company": "Acme Labs",
             "href": "https://example.com/acme-labs",
-            "logo": {
-              "asset": "builtin:mark-triangle"
-            },
             "current": true,
             "side": false,
             "positions": [
@@ -237,9 +234,6 @@
             "id": "northwind",
             "company": "Northwind",
             "href": "https://example.com/northwind",
-            "logo": {
-              "asset": "builtin:mark-compass"
-            },
             "current": false,
             "side": false,
             "positions": [
@@ -263,9 +257,6 @@
           {
             "id": "globex-works",
             "company": "Globex Works",
-            "logo": {
-              "asset": "builtin:mark-rings"
-            },
             "current": false,
             "side": false,
             "positions": [
@@ -304,9 +295,6 @@
             "id": "initech-studio",
             "company": "Initech Studio",
             "href": "https://example.com/initech-studio",
-            "logo": {
-              "asset": "builtin:mark-bars"
-            },
             "current": true,
             "side": true,
             "positions": [
@@ -402,11 +390,8 @@
             "title": "Pulse Board",
             "role": "Design and build",
             "link": "https://example.com/projects/pulse-board",
-            "logo": {
-              "asset": "builtin:mark-rings"
-            },
             "cover": {
-              "asset": "builtin:cover-dashboard"
+              "asset": "builtin:pixel-scene-rainy-city"
             },
             "description": "A live dashboard that shows a team how its support queue is doing, minute by minute.",
             "skills": [
@@ -421,11 +406,8 @@
             "title": "Paper Trail",
             "role": "Full-stack",
             "link": "https://example.com/projects/paper-trail",
-            "logo": {
-              "asset": "builtin:mark-triangle"
-            },
             "cover": {
-              "asset": "builtin:cover-landing"
+              "asset": "builtin:pixel-scene-alpine-lake"
             },
             "description": "Invoices for freelancers: write one, send it, and see when it is paid.",
             "skills": [
@@ -440,11 +422,8 @@
             "title": "Corner Shop",
             "role": "Frontend",
             "link": "https://example.com/projects/corner-shop",
-            "logo": {
-              "asset": "builtin:mark-bars"
-            },
             "cover": {
-              "asset": "builtin:cover-shop"
+              "asset": "builtin:scene-coastal-lighthouse"
             },
             "description": "A small online shop template with a basket that works without JavaScript.",
             "skills": [
@@ -471,7 +450,7 @@
             "role": "Frontend",
             "link": "https://example.com/projects/route-planner",
             "cover": {
-              "asset": "builtin:cover-dashboard"
+              "asset": "builtin:pixel-scene-rainy-city"
             },
             "description": "Plans the stops of a delivery van and shows them on a map.",
             "skills": [
@@ -486,7 +465,7 @@
             "role": "Design and build",
             "link": "https://example.com/projects/status-page",
             "cover": {
-              "asset": "builtin:cover-landing"
+              "asset": "builtin:pixel-scene-alpine-lake"
             },
             "description": "Tells customers in plain words what works and what does not.",
             "skills": [
@@ -500,11 +479,8 @@
             "title": "Northwind",
             "role": "Website for a furniture maker",
             "link": "https://example.com/projects/northwind-site",
-            "logo": {
-              "asset": "builtin:mark-compass"
-            },
             "cover": {
-              "asset": "builtin:cover-shop"
+              "asset": "builtin:scene-coastal-lighthouse"
             },
             "description": "Product pages with large photos and a short checkout.",
             "skills": [
@@ -518,11 +494,8 @@
             "title": "Globex Works careers",
             "role": "Website for a hiring team",
             "link": "https://example.com/projects/globex-careers",
-            "logo": {
-              "asset": "builtin:mark-rings"
-            },
             "cover": {
-              "asset": "builtin:cover-landing"
+              "asset": "builtin:pixel-scene-alpine-lake"
             },
             "description": "Open roles, a clear form and no account needed to apply.",
             "skills": [
@@ -701,9 +674,6 @@
         "items": [
           {
             "school": "Example University",
-            "logo": {
-              "asset": "builtin:mark-school"
-            },
             "start": "2013",
             "end": "2017",
             "degree": "BSc Computer Science",

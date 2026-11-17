@@ -21,8 +21,8 @@ export type GalleryContent = z.infer<typeof gallerySchema>;
 export const galleryDefaults: GalleryContent = {
   layout: 'grid',
   items: [
-    { image: { asset: 'builtin:cover-landing' }, caption: 'Landing page for Acme Labs' },
-    { image: { asset: 'builtin:cover-dashboard' }, caption: 'Dashboard for Northwind' },
-    { image: { asset: 'builtin:cover-shop' }, caption: 'Shop front' }
+    { image: { asset: 'builtin:pixel-scene-alpine-lake' }, caption: 'Alpine lake' },
+    { image: { asset: 'builtin:pixel-scene-rainy-city' }, caption: 'Rainy city' },
+    { image: { asset: 'builtin:scene-coastal-lighthouse' }, caption: 'Coastal lighthouse' }
   ]
 };

@@ -27,8 +27,8 @@ export function Preview() {
     // Links must not navigate the preview away; a click selects the section (and the part under it) instead.
     const pick = (e: MouseEvent, menu?: boolean) => {
       const target = e.target as Element;
-      // A tap in a hero game or on its tabs plays the game; on a phone a select would switch away to the form.
-      if (target.closest('.pf-game, .pf-game-tabs')) return;
+      // Interactive hero controls stay usable; selecting would switch a phone away to the form.
+      if (target.closest('.pf-game, .pf-game-tabs, .pf-scene-toggle')) return;
       const section = target.closest<HTMLElement>('.pf-section');
       const id = section?.id ?? '';
       // Only the parts the page's theme draws.

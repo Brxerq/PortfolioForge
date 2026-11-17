@@ -1,7 +1,8 @@
-import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { Picture, SCENE_WEATHER, type VariantProps } from '@portfolioforge/engine';
 import type { HeroContent } from './schema';
 import { HeroGames } from './games/frame';
 import { heroGames } from './games/registry';
+import { SceneMotion } from './scene-motion';
 
 export type HeroProps = VariantProps<HeroContent>;
 
@@ -60,6 +61,14 @@ export function HeroMedia({ content, ctx }: Pick<HeroProps, 'content' | 'ctx'>) 
     return (
       <div className="pf-hero-scene">
         <Picture image={content.scene} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" eager />
+        {SCENE_WEATHER[content.scene.asset.replace(/^builtin:/, '')] && (
+          <SceneMotion
+            key={content.scene.asset}
+            weather={SCENE_WEATHER[content.scene.asset.replace(/^builtin:/, '')]!}
+            pause={ctx.strings.game.pause}
+            resume={ctx.strings.game.resume}
+          />
+        )}
       </div>
     );
   const pick = heroGames(content);

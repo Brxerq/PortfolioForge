@@ -120,7 +120,8 @@ describe('what a request carries', () => {
     expect(system).toContain(registry.projects!.aiGuide);
     expect(user).toMatch(/- items\[\]\.title: text, 1-80 characters/);
     expect(user).toMatch(/- sectionLayout: one of "classic"/);
-    expect(user).toContain('builtin:cover-dashboard');
+    expect(user).toContain('builtin:scene-crimson-spartan');
+    expect(user).not.toContain('builtin:cover-dashboard');
     expect(user).toMatch(/Context \(read-only\):\n<content>\n.*"name":"Hassaan"/);
     expect(user).not.toContain(demoConfig.profile.email!);
   });
