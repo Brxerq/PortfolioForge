@@ -61,4 +61,16 @@ describe('hero scenes', () => {
     section.content = { ...heroDefaults, scene: { asset: 'builtin:missing-scene' } };
     expect(renderIssues(config, registry).some((issue) => issue.path.endsWith('.scene.asset'))).toBe(true);
   });
+
+  // The Classic avatar effect shows an image; an inline SVG copied into one cannot load the scene's file.
+  it.each(['', '/demo'])('a scene as the Classic avatar is an image of its file (base path "%s")', (basePath) => {
+    const config = structuredClone(demoConfig);
+    config.profile.avatar = { asset: 'builtin:scene-ink-ronin' };
+    const section = config.sections.find((s) => s.kind === 'hero')!;
+    section.variant = 'classic';
+    section.content = { ...heroDefaults, showAvatar: true };
+    config.sections = [section];
+    const html = renderToStaticMarkup(createElement(Page, { config, registry, basePath }));
+    expect(html).toMatch(new RegExp(`<img[^>]* src="${basePath}/scenes/scene-ink-ronin[.]webp"`));
+  });
 });

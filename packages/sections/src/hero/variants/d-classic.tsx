@@ -1,4 +1,4 @@
-import { Picture } from '@portfolioforge/engine';
+import { Picture, sceneUrl } from '@portfolioforge/engine';
 import { AvatarFx, cn, FlipSentences, LocalTime } from '@portfolioforge/themes/classic';
 import { heroGames } from '../games/registry';
 import { HeroMedia, type HeroProps } from '../parts';
@@ -37,7 +37,8 @@ export default function Classic({ content, ctx }: HeroProps) {
                 {/* The key draws the effect again when the picture changes. */}
                 <AvatarFx
                   key={avatar.asset}
-                  src={upload ? `${basePath}/${upload.path}` : undefined}
+                  // A scene is a file too: the effect's copy of an inline SVG is an image, which cannot load one.
+                  src={upload ? `${basePath}/${upload.path}` : sceneUrl(avatar.asset, basePath)}
                   alt={upload?.alt || alt}
                 >
                   <Picture image={avatar} assets={assets} basePath={basePath} fallbackAlt={alt} eager />
