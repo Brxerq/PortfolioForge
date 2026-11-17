@@ -13,7 +13,7 @@ import {
   Tooltip,
   type LightboxOpen
 } from '@portfolioforge/themes/classic';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../fill';
 import { marks } from '../hero/rich';

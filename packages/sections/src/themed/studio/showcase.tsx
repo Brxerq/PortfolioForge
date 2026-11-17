@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';

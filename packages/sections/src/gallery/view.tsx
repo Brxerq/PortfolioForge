@@ -1,7 +1,7 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 import { cn, Lightbox, Panel, PanelHeading, type LightboxOpen } from '@portfolioforge/themes/classic';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import { marks } from '../hero/rich';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../fill';

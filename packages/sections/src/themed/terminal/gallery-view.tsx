@@ -1,7 +1,7 @@
 'use client';
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { GalleryContent } from '../../gallery/schema';
 import { fill } from '../../fill';

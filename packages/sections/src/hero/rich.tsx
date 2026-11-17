@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { isSafeHref, RICH_TOKEN } from '@portfolioforge/schema';
+import { isSafeHref, RICH_TOKEN } from '@portfolioforge/schema/marks';
 
 function draw(text: string, links: boolean, strongClass: string | undefined, path: string): ReactNode[] {
   const out: ReactNode[] = [];

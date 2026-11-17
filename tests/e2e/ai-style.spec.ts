@@ -117,6 +117,35 @@ for (const [name, id] of THEMES)
       await expect(experience).toHaveAttribute('data-accent', '');
       await experience.scrollIntoViewIfNeeded();
       await axe(page);
+      // The title in its section's colour, measured: fully drawn, and AA on what is under it.
+      const title = await experience
+        .locator('h2')
+        .first()
+        .evaluate((el) => {
+          const px = (colour: string) => {
+            const c = document.createElement('canvas').getContext('2d')!;
+            c.fillStyle = colour;
+            c.fillRect(0, 0, 1, 1);
+            return [...c.getImageData(0, 0, 1, 1).data];
+          };
+          const text = el.querySelector('a') ?? el;
+          let under = [0, 0, 0, 0];
+          let opacity = 1;
+          for (let at: Element | null = text; at; at = at.parentElement) {
+            opacity *= Number(getComputedStyle(at).opacity);
+            if (under[3] !== 255) under = px(getComputedStyle(at).backgroundColor);
+          }
+          return { ink: px(getComputedStyle(text).color), under, opacity };
+        });
+      const lum = ([r, g, b]: number[]) =>
+        [r!, g!, b!]
+          .map((v) => v / 255)
+          .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+      const [hi, lo] = [lum(title.ink), lum(title.under)].sort((x, y) => y - x);
+      expect(title.opacity, JSON.stringify(title)).toBe(1);
+      expect(title.under[3], JSON.stringify(title)).toBe(255);
+      expect((hi! + 0.05) / (lo! + 0.05), JSON.stringify(title)).toBeGreaterThanOrEqual(4.5);
       await experience.screenshot({ path: testInfo.outputPath(`experience-${id}-${colorScheme}.png`) });
       await hero.screenshot({ path: testInfo.outputPath(`hero-${id}-${colorScheme}.png`) });
       await word.scrollIntoViewIfNeeded();

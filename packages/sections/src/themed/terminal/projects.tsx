@@ -1,5 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { ProjectItemData, ProjectsContent } from '../../projects/schema';

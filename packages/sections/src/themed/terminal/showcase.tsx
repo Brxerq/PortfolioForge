@@ -1,5 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';

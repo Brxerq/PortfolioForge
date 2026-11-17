@@ -1,5 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';

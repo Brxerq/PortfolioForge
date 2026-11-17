@@ -153,6 +153,11 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       (they stayed the page ink, so "make the hero red" hardly showed in Classic, Midnight and Paper). Studio fills
       the section's field as before. Paper's large masthead name is the shell's, not the hero's, and stays ink.
       Backup: `backup/launch-style-accent-1144`.
+- [x] A section's colour keeps its hue on names and `==words==`: they wear `--section-ink`, the pick made readable
+      (AA) on the page and card colours of the palette in use, one value per palette. The link ink (`--link-color`)
+      must also pass on fills mixed from the pick and on every palette at once, which turned red near white in
+      Classic's dark mode. A highlight title sits on such a fill and keeps the link ink. Inside a section with its
+      own colour, that colour wins over `look.colors.title` for the title. Backup: `backup/launch-style-ink-1211`.
 - [x] Text styling: the bio grammar grew `==accent colour==`, marks nest, and a mark takes no space just inside it
       (so `2 * 3 * 4` and `a == b` stay text; a bio that had `* x *` no longer draws italic). Section text takes
       `**bold**`, `*italic*` and `==accent colour==`, no link (the text often sits inside a link): the fields are the

@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRightIcon, XIcon } from 'lucide-react';
 import { Lightbox, ShowMore, Tag, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { ProjectItemData } from '../../projects/schema';

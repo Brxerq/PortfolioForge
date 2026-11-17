@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { BoxesIcon, SparklesIcon } from 'lucide-react';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import { marks } from '../hero/rich';
 import { LinkRow, Panel, PanelHeading, ShowMore } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';

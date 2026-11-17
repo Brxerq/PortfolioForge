@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Lightbox, ShowMore, type LightboxOpen } from '@portfolioforge/themes/classic';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';

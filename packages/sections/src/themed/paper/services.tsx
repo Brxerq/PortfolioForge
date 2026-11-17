@@ -1,5 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { plain } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { ServicesContent } from '../../services/schema';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
