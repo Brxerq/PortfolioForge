@@ -492,15 +492,16 @@ test('add a section, remove it, and turn on grid lines', async ({ page, isMobile
 test('a panoramic scene picked as the avatar shows in the preview at once', async ({ page, isMobile }) => {
   await open(page);
   const avatar = preview(page).locator('.pf-avatar img');
-  await expect(avatar).toHaveAttribute('src', /^data:image\/svg/);
-  const before = await avatar.getAttribute('src');
+  // A scene is shown from its file: a copy of the inline SVG is an image, and an image cannot load one.
+  await expect(avatar).toHaveAttribute('src', '/scenes/pixel-scene-alpine-lake.webp');
   await showPane(page, isMobile, 'Edit');
   await page
     .locator('label', { hasText: /^Avatar/ })
     .locator('select')
     .selectOption('builtin:scene-winter-cabin');
   await showPane(page, isMobile, 'Preview');
-  await expect(avatar).not.toHaveAttribute('src', before!);
+  await expect(avatar).toHaveAttribute('src', '/scenes/scene-winter-cabin.webp');
+  await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1440);
 });
 
 test('Download SVG saves the picked built-in picture and the Midnight name plate as files', async ({
