@@ -54,7 +54,6 @@ for (const [name, id] of THEMES)
       page,
       isMobile
     }, testInfo) => {
-      test.slow(); // A theme switch, two requests and an axe run.
       await page.emulateMedia({ colorScheme });
       await open(page);
       await showPane(page, isMobile, 'Sections');
@@ -90,8 +89,12 @@ for (const [name, id] of THEMES)
 
       const bio = demoConfig.profile.bio[0]!.replace('**fast,', '**==fast==,');
       await ask(page, isMobile, 'Hero');
-      await send(page, "make 'fast' red", { set: { 'profile.bio.0': bio } });
+      // A note beside a change says what else the change does: it offers nothing, so there is no button for it.
+      const also = 'The hero takes this red for its other accent parts too.';
+      await send(page, "make 'fast' red", { set: { 'profile.bio.0': bio, note: also } });
       await expect(form(page).getByRole('list', { name: 'Changes' })).toContainText('==fast==');
+      await expect(form(page).getByRole('group', { name: 'Proposed change' })).toContainText(also);
+      await expect(form(page).getByRole('button', { name: 'Do that instead' })).toHaveCount(0);
       await form(page).getByRole('button', { name: 'Accept' }).click();
       await showPane(page, isMobile, 'Preview');
       // The word is drawn, not its marks, in a colour of its own; the hero's own where the theme's hero shows the bio.
@@ -105,11 +108,22 @@ for (const [name, id] of THEMES)
         getComputedStyle(el.parentElement!.closest(':not(strong, em)')!).color
       ]);
       expect(own).not.toBe(around);
+      // Another section, and a hard pick: pure yellow is moved until its title and links are readable.
+      await ask(page, isMobile, 'Experience');
+      await send(page, 'make it yellow', { set: { sectionAccent: '#ffff00' } });
+      await form(page).getByRole('button', { name: 'Accept' }).click();
+      await showPane(page, isMobile, 'Preview');
+      const experience = preview(page).locator('#experience');
+      await expect(experience).toHaveAttribute('data-accent', '');
+      await experience.scrollIntoViewIfNeeded();
       await axe(page);
+      await experience.screenshot({ path: testInfo.outputPath(`experience-${id}-${colorScheme}.png`) });
       await hero.screenshot({ path: testInfo.outputPath(`hero-${id}-${colorScheme}.png`) });
       await word.scrollIntoViewIfNeeded();
       await page.locator('iframe.pf-frame').screenshot({ path: testInfo.outputPath(`word-${id}-${colorScheme}.png`) });
 
+      await page.getByRole('button', { name: 'Undo' }).click();
+      await expect(preview(page).locator('.pf-section[data-accent]')).toHaveCount(1);
       await page.getByRole('button', { name: 'Undo' }).click();
       await expect(preview(page).locator('.pf-mark')).toHaveCount(0);
       await page.getByRole('button', { name: 'Undo' }).click();

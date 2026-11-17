@@ -32,7 +32,8 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 2000
+            "maxLength": 2000,
+            "description": "Allows **bold**, *italic*, ==accent colour== and [link](https://…)."
           }
         },
         "avatar": {
@@ -2502,7 +2503,8 @@
                   "properties": {
                     "text": {
                       "type": "string",
-                      "maxLength": 3000
+                      "maxLength": 3000,
+                      "description": "Paragraphs split by a blank line. Allows **bold**, *italic*, ==accent colour== and [link](https://…)."
                     },
                     "image": {
                       "type": "object",

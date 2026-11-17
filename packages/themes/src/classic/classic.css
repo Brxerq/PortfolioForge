@@ -340,13 +340,13 @@ a:hover {
 
 /*
  * A section's own colour (sections[].style.accent) shows on its name: the hero's name and each section's title
- * (the heading the section is labelled by, `<id>-title`) wear the accent as a readable ink (sectionAccentCss).
+ * (Paper's hero is named by its standfirst) wear the accent as a readable ink (sectionAccentCss).
  * Not in Studio, where the colour is the section's field.
  */
 html:not([data-theme='studio'])
   [data-classic]
   .pf-section[data-accent]
-  :is(h1, [data-slot='panel-title'], [id$='-title']) {
+  :is(h1, [data-slot='panel-title'], .pp-standfirst) {
   color: var(--link-color);
 }
 

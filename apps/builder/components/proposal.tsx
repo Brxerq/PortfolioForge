@@ -166,7 +166,8 @@ export function ProposalView({
             {t.accept}
           </button>
         )}
-        {proposal.note && onOffer && (
+        {/* Only when nothing changed: a note beside a change says what else the change does, and offers nothing. */}
+        {proposal.note && onOffer && !list.length && !fresh && (
           <button type="button" className="pf-button" disabled={busy} onClick={onOffer}>
             {t.doThat}
           </button>

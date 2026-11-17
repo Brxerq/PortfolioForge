@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { layoutsFor } from '@portfolioforge/engine';
-import { HexColor, Profile, SectionInstance, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
+import { Profile, SectionInstance, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { updateSection } from '../../history';
 import type { Scope, Target } from './types';
@@ -99,8 +99,10 @@ const NewSection = z
 export type NewSection = NonNullable<z.infer<typeof NewSection>>;
 
 /** This section's own colour (`style.accent`), beside its content: a colour wish on a section changes only it. */
+// One text, not a union with "": the providers' output schema keeps only a field's type.
 const SectionAccent = z
-  .union([HexColor, z.literal('')])
+  .string()
+  .regex(/^(#([0-9a-f]{3}|[0-9a-f]{6}))?$/i, { message: 'Use a hex colour like #dc2626, or leave it empty' })
   .optional()
   .describe(
     "This section's own colour, a hex like #dc2626: its accent (title marks, links, icons, ==accent colour== words; in Studio the section's field). Only this section changes. Empty: the page's colours"

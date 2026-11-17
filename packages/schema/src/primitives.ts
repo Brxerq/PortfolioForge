@@ -73,6 +73,8 @@ export const RICH_TOKEN =
 
 /** The description of a text field that takes marks: the JSON Schema, the builder's hint and the AI read it. */
 export const MARKS = 'Allows **bold**, *italic* and ==accent colour==.';
+/** The description of the bio and the custom section's text, which take a link too. */
+export const MARKS_LINK = 'Allows **bold**, *italic*, ==accent colour== and [link](https://…).';
 
 /**
  * The words of a marked text without the marks, for a place that cannot draw them (alt text, a label, meta,
