@@ -19,7 +19,7 @@ import { scopes, type ScopeId, type Target } from '../lib/ai/scopes';
 import { INSTRUCTION_MAX } from '../lib/ai/types';
 import { fill, messagesNow, useT, type Messages } from '../lib/i18n';
 import { useBuilder } from '../lib/store';
-import { AiConnect, SendButton, useSend } from './ai-connect';
+import { AiConnect, SendButton, useAiReady, useSend } from './ai-connect';
 import { ProposalView } from './proposal';
 import { Said } from './said';
 import './ai-edit.css';
@@ -78,6 +78,7 @@ export function AiEdit({
   }, [picked]);
   const [applied, setApplied] = useState(false);
   const { busy, error, setError, run, cancel } = useSend();
+  const ready = useAiReady();
   const sendButton = useRef<HTMLButtonElement>(null);
   const shown = useRef<HTMLDivElement>(null);
   // The diff gets focus when it arrives, so the keyboard lands on Accept and Reject.
@@ -139,10 +140,8 @@ export function AiEdit({
       setProposal(next);
     }
   };
-  return (
-    <FieldGroup legend={t.editWithAi}>
-      {/* Connected: the choices, the provider, its model and "Connection settings"; else the connect screen. */}
-      <AiConnect brief />
+  const ask = (
+    <>
       <TextField
         label={t.whatToChange}
         hint={t.hints[scope]}
@@ -163,6 +162,16 @@ export function AiEdit({
       >
         {t.send}
       </SendButton>
+    </>
+  );
+  return (
+    <FieldGroup legend={t.editWithAi}>
+      {/* Connected, the box and Send come first, so a phone shows them without a scroll; the choices stay below. */}
+      {ready !== false && ask}
+      {/* Connected: the choices, the provider, its model and "Connection settings"; else the connect screen. */}
+      {/* Always the same place in the tree, so a Connect here keeps its focus while the box moves above it. */}
+      <AiConnect brief />
+      {ready === false && ask}
       {error && (
         <p className="pf-field-error" role="alert">
           <Said text={error} />
