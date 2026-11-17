@@ -89,7 +89,7 @@ function pixelArt(rows: string[], slice = false): ComponentType<{ label: string;
   };
 }
 
-type Builtin = ComponentType<{ label: string; className?: string }>;
+type Builtin = ComponentType<{ label: string; className?: string; src?: string }>;
 
 /** A picture made of a few shapes in palette colours. `slice` crops it to fill its box from the top, like a photo. */
 function drawing(width: number, height: number, shapes: ReactNode, slice = false): Builtin {
@@ -214,20 +214,31 @@ const COVERS: Record<string, Builtin> = {
 const pixels = (set: Record<string, string[]>, slice = false) =>
   Object.fromEntries(Object.entries(set).map(([id, rows]) => [id, pixelArt(rows, slice)]));
 
-// Embedded pictures travel with every static export, including sites hosted under a sub-path.
-const scenes = Object.fromEntries(
-  Object.entries({ ...PIXEL_SCENES, ...LANDSCAPES }).map(([id, href]) => [
-    id,
-    drawing(
-      1440,
-      480,
-      <>
+/** Each scene's picture as a WebP data URL, by its id. */
+export const SCENE_DATA: Record<string, string> = { ...PIXEL_SCENES, ...LANDSCAPES };
+
+/** Where a built site keeps a scene's picture, beside index.html (written by the site's `scenes/[file]` route). */
+export const sceneFile = (id: string) => `scenes/${id}.webp`;
+
+// Without `src` the picture is embedded (builder thumbnails, Download SVG); a page passes the file's URL instead,
+// so each picture is one cached file, not a copy inside the page for every use.
+const scenes: Record<string, Builtin> = Object.fromEntries(
+  Object.entries(SCENE_DATA).map(([id, data]) => {
+    const Scene: Builtin = ({ label, className, src }) => (
+      <svg
+        className={className}
+        viewBox="0 0 1440 480"
+        preserveAspectRatio="xMidYMin slice"
+        role={label ? 'img' : undefined}
+        aria-label={label || undefined}
+        aria-hidden={label ? undefined : true}
+      >
         <rect width="1440" height="480" style={fill('surface')} />
-        <image href={href} width="1440" height="480" preserveAspectRatio="xMidYMid slice" />
-      </>,
-      true
-    )
-  ])
+        <image href={src ?? data} width="1440" height="480" preserveAspectRatio="xMidYMid slice" />
+      </svg>
+    );
+    return [id, Scene];
+  })
 );
 
 // Saved portfolios keep their picture IDs; these older drawings are no longer offered for new picks.

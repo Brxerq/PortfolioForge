@@ -1,5 +1,5 @@
 import type { ImageRef, PortfolioConfig } from '@portfolioforge/schema';
-import { BUILTINS } from './builtins';
+import { BUILTINS, SCENE_DATA, sceneFile } from './builtins';
 
 export type PictureProps = {
   image: ImageRef;
@@ -16,8 +16,11 @@ export type PictureProps = {
 /** The one place that turns an image reference into markup, so every URL gets the base path. */
 export function Picture({ image, assets, basePath, fallbackAlt, className, eager }: PictureProps) {
   if (image.asset.startsWith('builtin:')) {
-    const Builtin = BUILTINS[image.asset.slice('builtin:'.length)];
-    return Builtin ? <Builtin label={fallbackAlt} className={className} /> : null;
+    const id = image.asset.slice('builtin:'.length);
+    const Builtin = BUILTINS[id];
+    // A scene links its picture file, which the site writes once; other built-ins are small drawings.
+    const src = SCENE_DATA[id] ? `${basePath}/${sceneFile(id)}` : undefined;
+    return Builtin ? <Builtin label={fallbackAlt} className={className} src={src} /> : null;
   }
   const meta = assets[image.asset];
   if (!meta) return null;

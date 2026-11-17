@@ -57,7 +57,11 @@ test('hero scenes replace games, fill the banner and restore the saved game', as
     await showPane(page, isMobile, 'Preview');
     const banner = hero.locator('.pf-hero-scene');
     await expect(banner).toBeVisible();
-    await expect(banner.locator('image')).toHaveAttribute('href', /^data:image\/webp;base64,/);
+    // The page links the scene's file instead of holding a copy of the picture.
+    await expect(banner.locator('image')).toHaveAttribute('href', `/scenes/${id}.webp`);
+    const file = await page.request.get(new URL(`/scenes/${id}.webp`, page.url()).href);
+    expect(file.status()).toBe(200);
+    expect(file.headers()['content-type']).toBe('image/webp');
     await expect(hero.locator('.pf-game-wrap')).toHaveCount(0);
     const box = await size(banner);
     expect(Math.abs(box.width / box.height - 3)).toBeLessThan(0.05);
@@ -127,7 +131,7 @@ test('a scene thumbnail at the top of the hero form draws the scene, with no gam
     'builtin:pixel-scene-rainy-city'
   );
   await showPane(page, isMobile, 'Preview');
-  await expect(hero.locator('.pf-hero-scene image')).toHaveAttribute('href', /^data:image\/webp;base64,/);
+  await expect(hero.locator('.pf-hero-scene image')).toHaveAttribute('href', '/scenes/pixel-scene-rainy-city.webp');
   await expect(hero.locator('.pf-hero-scene')).toBeVisible();
   expect((await size(hero.locator('.pf-hero-scene'))).height).toBeGreaterThan(50);
 });

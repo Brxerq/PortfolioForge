@@ -30,7 +30,9 @@ describe('hero scenes', () => {
       expect(renderIssues(config, registry)).toEqual([]);
       const html = renderToStaticMarkup(createElement(Page, { config, registry }));
       expect(html).toContain('class="pf-hero-scene"');
-      expect(html).toContain('data:image/webp;base64,');
+      // The page links the scene's file (apps/site/app/scenes), not an embedded copy.
+      expect(html).toContain('href="/scenes/pixel-scene-alpine-lake.webp"');
+      expect(html).not.toContain('data:image/webp;base64,');
       expect(html).toContain('class="pf-scene-motion"');
       expect(html).not.toContain('class="pf-game-wrap"');
       // A scene alone, with no game picked, still draws.
