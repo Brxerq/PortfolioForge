@@ -489,7 +489,7 @@ test('add a section, remove it, and turn on grid lines', async ({ page, isMobile
   await expect(page.getByRole('status')).toHaveText('Saved');
 });
 
-test('a pixel pack portrait picked as the avatar shows in the preview at once', async ({ page, isMobile }) => {
+test('a panoramic scene picked as the avatar shows in the preview at once', async ({ page, isMobile }) => {
   await open(page);
   const avatar = preview(page).locator('.pf-avatar img');
   await expect(avatar).toHaveAttribute('src', /^data:image\/svg/);
@@ -498,7 +498,7 @@ test('a pixel pack portrait picked as the avatar shows in the preview at once', 
   await page
     .locator('label', { hasText: /^Avatar/ })
     .locator('select')
-    .selectOption('builtin:pixel-beard');
+    .selectOption('builtin:scene-winter-cabin');
   await showPane(page, isMobile, 'Preview');
   await expect(avatar).not.toHaveAttribute('src', before!);
 });
@@ -511,14 +511,15 @@ test('Download SVG saves the picked built-in picture and the Midnight name plate
   await showPane(page, isMobile, 'Edit');
   // Several picture fields can show the same built-in: this is the avatar's.
   const avatar = page.locator('.pf-picture').filter({ has: page.locator('label', { hasText: /^Avatar/ }) });
-  await avatar.locator('select').selectOption('builtin:pixel-beard');
+  await avatar.locator('select').selectOption('builtin:scene-winter-cabin');
   const saved = async (button: ReturnType<Page['getByRole']>) => {
     const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
     return { name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8') };
   };
-  const picture = await saved(avatar.getByRole('button', { name: 'Download SVG: Pixel beard' }));
-  expect(picture.name).toBe('pixel-beard.svg');
-  expect(picture.text).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 16 16"/);
+  const picture = await saved(avatar.getByRole('button', { name: 'Download SVG: Winter cabin' }));
+  expect(picture.name).toBe('scene-winter-cabin.svg');
+  expect(picture.text).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 1440 480"/);
+  expect(picture.text).toContain('data:image/webp;base64,');
   expect(picture.text).not.toContain('var(');
 
   await showPane(page, isMobile, 'Sections');
@@ -740,7 +741,7 @@ test('gallery lightbox: arrow keys move, Esc closes, focus goes back', async ({ 
   await expect(dialog.getByText('2 / 3')).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(dialog.getByText('3 / 3')).toBeVisible();
-  await expect(dialog.getByText('Shop front')).toBeVisible();
+  await expect(dialog.getByText('Coastal lighthouse')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(second).toBeFocused();

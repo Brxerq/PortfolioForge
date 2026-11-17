@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { PIXEL_BACKGROUNDS, PIXEL_COVERS, PIXEL_ICONS, PIXEL_PORTRAITS } from './pixel-pack';
 import { PIXEL_SCENES } from './pixel-scenes';
+import { LANDSCAPES } from './landscapes';
 
 /*
  * Built-in pictures, drawn in-repo so a new site has an image at once. Like a photo, the person keeps
@@ -215,7 +216,7 @@ const pixels = (set: Record<string, string[]>, slice = false) =>
 
 // Embedded pictures travel with every static export, including sites hosted under a sub-path.
 const scenes = Object.fromEntries(
-  Object.entries(PIXEL_SCENES).map(([id, href]) => [
+  Object.entries({ ...PIXEL_SCENES, ...LANDSCAPES }).map(([id, href]) => [
     id,
     drawing(
       1440,
@@ -229,15 +230,68 @@ const scenes = Object.fromEntries(
   ])
 );
 
-/** The picture picker shows the built-ins in these groups. `pixel-dev` stays first: a new picture field starts with it. */
-const GROUPS: { label: string; items: Record<string, Builtin> }[] = [
+// Saved portfolios keep their picture IDs; these older drawings are no longer offered for new picks.
+const LEGACY: { label: string; items: Record<string, Builtin> }[] = [
   { label: 'Portraits', items: { 'pixel-dev': pixelArt(DEV), ...pixels(PIXEL_PORTRAITS) } },
   { label: 'Covers', items: { ...COVERS, ...pixels(PIXEL_COVERS, true) } },
   { label: 'Marks and icons', items: { ...MARKS, ...pixels(PIXEL_ICONS) } },
-  { label: 'Backgrounds', items: pixels(PIXEL_BACKGROUNDS, true) },
-  { label: 'Pixel scenes', items: scenes }
+  { label: 'Backgrounds', items: pixels(PIXEL_BACKGROUNDS, true) }
+];
+
+export const BUILTIN_LABELS: Record<string, string> = {
+  'pixel-scene-alpine-lake': 'Alpine lake',
+  'pixel-scene-forest-waterfall': 'Forest waterfall',
+  'pixel-scene-desert-sunset': 'Desert sunset',
+  'pixel-scene-rainy-city': 'Rainy city',
+  'scene-autumn-garden': 'Autumn garden',
+  'scene-winter-cabin': 'Winter cabin',
+  'scene-coastal-lighthouse': 'Coastal lighthouse',
+  'scene-sakura-stream': 'Cherry blossom stream',
+  'scene-crimson-spartan': 'Crimson Spartan',
+  'scene-crimson-rooftops': 'Crimson rooftops',
+  'scene-ink-ronin': 'Ink ronin',
+  'scene-ink-dragon': 'Ink dragon',
+  'scene-storm-dragon': 'Storm dragon',
+  'scene-moonlit-samurai': 'Moonlit samurai',
+  'scene-spartan-coast': 'Spartan coast',
+  'scene-dragon-sanctuary': 'Dragon sanctuary',
+  'scene-aurora-lake': 'Aurora lake',
+  'scene-autumn-shrine': 'Autumn shrine',
+  'scene-spring-meadow': 'Spring meadow',
+  'scene-summer-islands': 'Summer islands'
+};
+
+/** Only panoramic scenes are offered now. Saved older picture references remain valid. */
+const select = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, scenes[id]!]));
+const GROUPS = [
+  {
+    label: 'Scenic landscapes',
+    items: select([
+      ...Object.keys(PIXEL_SCENES),
+      'scene-autumn-garden',
+      'scene-winter-cabin',
+      'scene-coastal-lighthouse',
+      'scene-sakura-stream',
+      'scene-aurora-lake',
+      'scene-autumn-shrine',
+      'scene-spring-meadow',
+      'scene-summer-islands'
+    ])
+  },
+  {
+    label: 'Anime · Black & red',
+    items: select(['scene-crimson-spartan', 'scene-crimson-rooftops', 'scene-storm-dragon', 'scene-spartan-coast'])
+  },
+  {
+    label: 'Anime · Black & white',
+    items: select(['scene-ink-ronin', 'scene-ink-dragon', 'scene-moonlit-samurai', 'scene-dragon-sanctuary'])
+  }
 ];
 
 export const BUILTIN_GROUPS = GROUPS.map((g) => ({ label: g.label, ids: Object.keys(g.items) }));
 
-export const BUILTINS: Record<string, Builtin> = Object.assign({}, ...GROUPS.map((g) => g.items));
+export const BUILTINS: Record<string, Builtin> = Object.assign(
+  {},
+  ...GROUPS.map((g) => g.items),
+  ...LEGACY.map((g) => g.items)
+);

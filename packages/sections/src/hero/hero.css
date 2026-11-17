@@ -166,6 +166,8 @@
   object-fit: cover;
 }
 .pf-hero-scene {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-width: 0;
   grid-column: 1 / -1;
@@ -180,4 +182,171 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.pf-scene-motion,
+.pf-scene-weather {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pf-scene-weather {
+  overflow: hidden;
+  contain: paint;
+}
+.pf-scene-weather i {
+  position: absolute;
+  top: -10%;
+  width: 0.5rem;
+  height: 100%;
+  transform-origin: 0 0;
+  animation: pf-scene-fall calc(var(--dur-slow) * 24) linear infinite;
+}
+.pf-scene-weather i::before {
+  content: '';
+  display: block;
+  width: 0.2rem;
+  height: 0.2rem;
+  border-radius: 50%;
+  background: var(--pf-scene-ink);
+}
+.pf-scene-weather i:nth-child(3n) {
+  animation-duration: calc(var(--dur-slow) * 32);
+}
+.pf-scene-weather i:nth-child(2n)::before {
+  width: 0.13rem;
+  height: 0.13rem;
+}
+.pf-scene-motion[data-effect='rain'] i {
+  animation-name: pf-scene-rain;
+  animation-duration: calc(var(--dur-slow) * 3);
+}
+.pf-scene-motion[data-effect='rain'] i::before {
+  width: 1px;
+  height: 1.15rem;
+  border-radius: 0;
+  transform: rotate(12deg);
+}
+.pf-scene-motion[data-effect='leaves'] i {
+  animation-name: pf-scene-leaf;
+  animation-duration: calc(var(--dur-slow) * 30);
+}
+.pf-scene-motion[data-effect='leaves'] i::before {
+  width: 0.45rem;
+  height: 0.22rem;
+  border-radius: 90% 0 90% 0;
+}
+.pf-scene-motion[data-effect='embers'] i {
+  top: 0;
+  animation-name: pf-scene-rise;
+  animation-duration: calc(var(--dur-slow) * 18);
+}
+.pf-scene-motion[data-effect='mist'] i {
+  top: 0;
+  width: 70%;
+  animation-name: pf-scene-mist;
+  animation-duration: calc(var(--dur-slow) * 40);
+}
+.pf-scene-motion[data-effect='mist'] i::before {
+  position: absolute;
+  top: 40%;
+  width: 100%;
+  height: 50%;
+  background: radial-gradient(ellipse, var(--pf-scene-ink), transparent 70%);
+}
+.pf-scene-motion:is([data-active='false'], [data-paused='true']) i {
+  animation-play-state: paused;
+}
+.pf-scene-toggle {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--fg);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  pointer-events: auto;
+  cursor: pointer;
+}
+@keyframes pf-scene-fall {
+  from {
+    transform: translate3d(-1rem, -15%, 0);
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 0.65;
+  }
+  to {
+    transform: translate3d(2rem, 125%, 0);
+    opacity: 0;
+  }
+}
+@keyframes pf-scene-rain {
+  from {
+    transform: translate3d(1rem, -15%, 0);
+    opacity: 0;
+  }
+  20%,
+  75% {
+    opacity: 0.35;
+  }
+  to {
+    transform: translate3d(-2rem, 125%, 0);
+    opacity: 0;
+  }
+}
+@keyframes pf-scene-leaf {
+  from {
+    transform: translate3d(-2rem, -15%, 0) rotate(-20deg);
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 0.75;
+  }
+  to {
+    transform: translate3d(4rem, 125%, 0) rotate(160deg);
+    opacity: 0;
+  }
+}
+@keyframes pf-scene-rise {
+  from {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+  20%,
+  60% {
+    opacity: 0.6;
+  }
+  to {
+    transform: translate3d(3rem, -10%, 0);
+    opacity: 0;
+  }
+}
+@keyframes pf-scene-mist {
+  from {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+  35%,
+  65% {
+    opacity: 0.18;
+  }
+  to {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+}
+html[data-motion='none'] .pf-scene-motion {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-scene-motion {
+    display: none;
+  }
 }

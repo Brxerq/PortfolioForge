@@ -29,7 +29,7 @@ export const writingDefaults: WritingContent = {
       link: 'https://example.com/blog/design-system-costs',
       date: '2026-03-14',
       summary: 'The work that starts when the first version ships: upgrades, requests and saying no.',
-      cover: { asset: 'builtin:cover-dashboard' },
+      cover: { asset: 'builtin:pixel-scene-rainy-city' },
       tags: ['Design systems', 'Teams']
     },
     {
