@@ -53,8 +53,12 @@ export function partBackdrops(pick: string, palettes: Palette[], mode: 'light' |
 }
 
 /** A part's text colour for one mode: the pick moved toward black (light) or white (dark) until it passes AA on every backdrop. */
-export function partInk(pick: string, palettes: Palette[], mode: 'light' | 'dark') {
-  const on = partBackdrops(pick, palettes, mode);
+export function partInk(
+  pick: string,
+  palettes: Palette[],
+  mode: 'light' | 'dark',
+  on = partBackdrops(pick, palettes, mode)
+) {
   const toward = mode === 'light' ? '#000000' : '#ffffff';
   // Whole steps up to t = 1 exactly, so pure black or white is always tried.
   for (let i = 0; i <= 20; i++) {
@@ -93,7 +97,8 @@ export function partColorCss(colors: Partial<Record<ColorPart, string>>, palette
 
 /**
  * A section's own accent (sections[].style.accent): the accent steps and the link and accent inks inside that one
- * section, readable (AA) on every palette given, as for a part's own colour. `--section-fill` and
+ * section, readable (AA) on every palette given, as for a part's own colour. `--section-ink` is the pick as plain
+ * words on the page or a card (AA there). `--section-fill` and
  * `--section-fill-on` are the pick itself and its readable letters, for a theme that fills a section (Studio).
  * The selector carries no weight (`:where`), so a theme's own rule on the section still wins where it must.
  */
@@ -102,6 +107,12 @@ export function sectionAccentCss(id: string, pick: string, palettes: [Palette, .
   const fill = long(pick);
   const on = contrast('#000000', fill) >= contrast('#ffffff', fill) ? '#000000' : '#ffffff';
   const sel = `.pf-section:where(#${id})`;
+  // Plain words (a name, ==words==) sit on the page or a card, never on a fill mixed from the pick: so this ink
+  // stays far closer to the pick (red stays red in dark mode, where the fills push `ink` near white).
+  const text = (on: Palette[], mode: 'light' | 'dark') => {
+    const pages = pagesOf(on, mode);
+    return partInk(pick, on, mode, [...pages, ...pages.map((bg) => mix(bg, '#ffffff', mode === 'light' ? 0.9 : 0.1))]);
+  };
   const vars = (mode: 'light' | 'dark') => {
     const ink = partInk(pick, palettes, mode);
     const inkOn = contrast('#000000', ink) >= contrast('#ffffff', ink) ? '#000000' : '#ffffff';
@@ -110,8 +121,20 @@ export function sectionAccentCss(id: string, pick: string, palettes: [Palette, .
         .map((c, i) => `--${STEPS[i]}:${c};`)
         .join('') +
       `--accent:${ink};--accent-fg:${inkOn};--link:${ink};--link-color:${ink};--link-hover-color:${ink};` +
-      `--section-fill:${fill};--section-fill-on:${on}`
+      `--section-ink:${text(palettes, mode)};--section-fill:${fill};--section-fill-on:${on}`
     );
   };
-  return `${sel}{${vars('light')}}.dark ${sel}{${vars('dark')}}`;
+  // One ink per palette too, so a dark palette keeps the pick's own hue though a greyer one beside it cannot.
+  const ids = [...new Set(palettes.map((p) => p.id))];
+  const own = ids
+    .map((pid) => {
+      const on = palettes.filter((p) => p.id === pid);
+      const at = `html[data-palette='${pid}']`;
+      return (
+        `${at}:not(.dark) ${sel}{--section-ink:${text(on, 'light')}}` +
+        `${at}.dark ${sel}{--section-ink:${text(on, 'dark')}}`
+      );
+    })
+    .join('');
+  return `${sel}{${vars('light')}}.dark ${sel}{${vars('dark')}}${ids.length > 1 ? own : ''}`;
 }

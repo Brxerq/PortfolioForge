@@ -335,7 +335,7 @@ a:hover {
 
 /* ==words== in a text: the accent as a readable ink, the section's own where it has one (style.accent). */
 .pf-mark {
-  color: var(--link-color);
+  color: var(--section-ink, var(--link-color));
 }
 
 /*
@@ -346,7 +346,21 @@ a:hover {
 html:not([data-theme='studio'])
   [data-classic]
   .pf-section[data-accent]
-  :is(h1, [data-slot='panel-title'], .pp-standfirst) {
+  :is(h1, [data-slot='panel-title'], .pp-standfirst),
+html:not([data-theme='studio']) [data-classic] .pf-section[data-accent] [data-slot='panel-title'] a {
+  color: var(--section-ink);
+}
+
+/* A highlight title sits on a fill mixed from the accent: the ink that is readable there. */
+html[data-title='highlight']:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  [data-slot='panel-title'],
+html[data-title='highlight']:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  [data-slot='panel-title']
+  a {
   color: var(--link-color);
 }
 

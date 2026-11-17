@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrast } from './contrast';
 import { themes } from './index';
-import { partBackdrops, partColorCss, partInk } from './part-colors';
+import { partBackdrops, partColorCss, partInk, sectionAccentCss } from './part-colors';
 import type { Palette } from './types';
 
 const HARD = ['#ffff00', '#808080', '#ffffff', '#000000', '#2e5ce6', '#f0f', '#0f1428'];
@@ -41,5 +41,28 @@ describe('part colours', () => {
     expect(css).toContain('.dark [data-classic] .pf-btn{');
     expect(css).not.toContain('tag');
     expect(partColorCss({}, themes.classic!.palettes)).toBe('');
+  });
+
+  it("a section's plain-word ink (--section-ink) passes AA on its palette's pages, and red stays red on a dark page", () => {
+    for (const theme of Object.values(themes))
+      for (const pick of HARD) {
+        const css = sectionAccentCss('hero', pick, theme.palettes);
+        expect(css.match(/^[^{]+\{[^}]*--section-ink:#[0-9a-f]{6}/), 'the ink for every palette').not.toBeNull();
+        for (const p of theme.palettes)
+          for (const mode of ['light', 'dark'] as const) {
+            const at = `html[data-palette='${p.id}']${mode === 'dark' ? '.dark' : ':not(.dark)'} .pf-section:where(#hero){`;
+            const ink = css.split(at)[1]!.match(/--section-ink:(#[0-9a-f]{6})/)![1]!;
+            for (const bg of [p[mode].bg, p[mode].surface, p[mode]['surface-2']])
+              expect(contrast(ink, bg), `${theme.id} ${p.id} ${pick} ${mode} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+          }
+      }
+    const css = sectionAccentCss('hero', '#dc2626', themes.classic!.palettes);
+    const at = `html[data-palette='${themes.classic!.palettes[0]!.id}'].dark .pf-section:where(#hero){--section-ink:#`;
+    const [r, g, b] = css
+      .split(at)[1]!
+      .match(/^(..)(..)(..)/)!
+      .slice(1)
+      .map((h) => parseInt(h, 16));
+    expect(r! - Math.max(g!, b!)).toBeGreaterThan(80);
   });
 });
