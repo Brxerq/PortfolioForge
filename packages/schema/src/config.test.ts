@@ -211,6 +211,39 @@ describe('schema version 19', () => {
   });
 });
 
+describe('schema version 19: an older file keeps the texture it drew', () => {
+  const texture = (theme: string, variant: string, schemaVersion = 18) => {
+    const old = { ...clone(), schemaVersion };
+    Object.assign(old.look, { theme });
+    Object.assign(old.decor.texture, { variant, intensity: 30 });
+    const r = parseConfig(old);
+    expect(r.ok).toBe(true);
+    if (!r.ok) throw new Error(r.issues[0]?.message);
+    return r.config.decor.texture;
+  };
+
+  it.each(['classic', 'forge', 'studio'])('%s drew no texture, so any becomes none', (theme) => {
+    for (const variant of ['scanlines', 'grain', 'noise'])
+      expect(texture(theme, variant), variant).toEqual({ variant: 'none', intensity: 30 });
+  });
+
+  it('Terminal keeps its scan lines; noise and grain, which drew nothing, become none', () => {
+    expect(texture('terminal', 'scanlines').variant).toBe('scanlines');
+    expect(texture('terminal', 'grain').variant).toBe('none');
+    expect(texture('terminal', 'noise', 3).variant).toBe('none');
+  });
+
+  it('Paper drew its grain for any texture, so it becomes grain, at the same strength', () => {
+    for (const variant of ['scanlines', 'noise', 'grain'])
+      expect(texture('paper', variant), variant).toEqual({ variant: 'grain', intensity: 30 });
+    expect(texture('paper', 'none').variant).toBe('none');
+  });
+
+  it('a version 19 file is drawn as written', () => {
+    expect(texture('classic', 'scanlines', 19).variant).toBe('scanlines');
+  });
+});
+
 describe('chrome.navSections', () => {
   it('takes up to 8 unique ids and refuses the rest', () => {
     const c = clone();

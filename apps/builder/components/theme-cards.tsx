@@ -10,6 +10,7 @@ import './theme-cards.css';
 
 /** How long the cards wait after an edit before they draw again: typing stays cheap. */
 const SEND_DELAY_MS = 800;
+type Mode = PortfolioConfig['look']['mode'];
 /** The width the card's page lays out at (px): wide enough for the hero's own layout, small enough to stay cheap. */
 const FRAME_WIDTH = 640;
 
@@ -17,8 +18,8 @@ const FRAME_WIDTH = 640;
  * The page a card draws: the person's own hero and the next shown section, in that theme as picking it would set
  * it, without motion.
  */
-function cardConfig(config: PortfolioConfig, theme: Theme): PortfolioConfig {
-  const c = switchTheme(config, theme);
+function cardConfig(config: PortfolioConfig, theme: Theme, pickedMode?: Mode): PortfolioConfig {
+  const c = switchTheme(config, theme, pickedMode);
   const shown = c.sections.filter((s) => s.enabled);
   const hero = shown.findIndex((s) => s.kind === 'hero');
   const sections = hero < 0 ? shown.slice(0, 1) : shown.slice(hero, hero + 2);
@@ -31,11 +32,11 @@ function cardConfig(config: PortfolioConfig, theme: Theme): PortfolioConfig {
 }
 
 /** A small live page of the person's own content in another theme. It is a picture only: no focus, no clicks. */
-function Thumb({ config, theme }: { config: PortfolioConfig; theme: Theme }) {
+function Thumb({ config, theme, pickedMode }: { config: PortfolioConfig; theme: Theme; pickedMode?: Mode }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const t = useT().themes;
   // Only what the card draws: an edit further down the page sends nothing.
-  const json = JSON.stringify(cardConfig(config, theme));
+  const json = JSON.stringify(cardConfig(config, theme, pickedMode));
   const latest = useRef(json);
   latest.current = json;
   const sent = useRef('');
@@ -96,7 +97,16 @@ const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -
  * The theme choice as cards. Each other theme shows a small live page of the person's own content.
  * A radio group with roving focus: arrow keys only move between the cards; a click, Space or Enter picks one.
  */
-export function ThemeCards({ config, onPick }: { config: PortfolioConfig; onPick: (theme: Theme) => void }) {
+export function ThemeCards({
+  config,
+  pickedMode,
+  onPick
+}: {
+  config: PortfolioConfig;
+  /** The mode the person set themselves (`Snapshot.pickedMode`), so each card shows what picking it gives. */
+  pickedMode?: Mode;
+  onPick: (theme: Theme) => void;
+}) {
   const id = useId();
   const m = useT().themes;
   // Right to left, the cards are drawn from the right: ArrowLeft moves on.
@@ -165,7 +175,7 @@ export function ThemeCards({ config, onPick }: { config: PortfolioConfig; onPick
             {i === checked ? (
               <span className="pf-theme-thumb pf-theme-current">{m.shown}</span>
             ) : seen ? (
-              <Thumb config={config} theme={t} />
+              <Thumb config={config} theme={t} pickedMode={pickedMode} />
             ) : (
               <span className="pf-theme-thumb" />
             )}

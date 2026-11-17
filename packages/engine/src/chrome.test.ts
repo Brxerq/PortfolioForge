@@ -31,6 +31,13 @@ describe('chrome.navSections', () => {
     expect(own).not.toContain('hero');
   });
 
+  it.each(ALL.map((t) => t.id))('%s: picked sections all gone give the shell’s own links; [] gives none', (id) => {
+    const own = firstNav(draw(look(id)));
+    expect(firstNav(draw(look(id, { navSections: ['nope'] })))).toEqual(own);
+    const none = firstNav(draw(look(id, { navSections: [] })));
+    for (const link of own) expect(none).not.toContain(link);
+  });
+
   it('a picked section without a heading shows too', () => {
     expect(firstNav(draw(look('classic', { navSections: ['about'] })))).toEqual(['about']);
   });

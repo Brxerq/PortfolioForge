@@ -11,6 +11,8 @@ const HISTORY_KEY = 'pf-builder-history';
 const SEEN_KEY = 'pf-builder-seen';
 /** '1' while the saved draft is the same as the config in apps/site, so a reload knows without reading the site. */
 const AT_SITE_KEY = 'pf-builder-at-site';
+/** The look.mode the person picked themselves in this draft, so a theme switch keeps it (`switchTheme`). */
+const PICKED_MODE_KEY = 'pf-builder-picked-mode';
 const SAVE_DELAY_MS = 300;
 
 /** saved: on disk. pending: about to save. invalid: not saved until problems are fixed. full/blocked: storage failed. */
@@ -36,7 +38,15 @@ export type Snapshot = {
   loadedOver: boolean;
   /** The config apps/site holds, serialized, when known; or the demo the builder started from, which loses nothing. */
   atSite?: string;
+  /**
+   * The look.mode the person set themselves (not a theme's own), while the draft still has it. The config cannot
+   * tell a pick from a theme default, so it is kept here, next to the draft.
+   */
+  pickedMode?: Mode;
 };
+
+type Mode = PortfolioConfig['look']['mode'];
+const MODES: readonly string[] = ['light', 'dark', 'system'];
 
 /** True when leaving would lose edits that are not saved to apps/site (or not even saved in this browser). */
 export const unsavedToSite = (snap: Snapshot) => snap.issues.length > 0 || serializeConfig(snap.valid) !== snap.atSite;
@@ -76,9 +86,14 @@ function load(): Snapshot {
     site: restored === null ? 'reading' : 'ok',
     siteError: '',
     loadedOver: false,
-    atSite: restored === null || read(localStorage, AT_SITE_KEY) === '1' ? serializeConfig(config) : undefined
+    atSite: restored === null || read(localStorage, AT_SITE_KEY) === '1' ? serializeConfig(config) : undefined,
+    pickedMode: pickedFor(restored, read(localStorage, PICKED_MODE_KEY))
   };
 }
+
+/** A saved pick counts only while the draft still has that mode (an older draft, or one changed elsewhere, has not). */
+const pickedFor = (config: PortfolioConfig | null, mode: string | null | undefined): Mode | undefined =>
+  config && mode && MODES.includes(mode) && config.look.mode === mode ? (mode as Mode) : undefined;
 
 function createStore() {
   let snap = load();
@@ -109,13 +124,28 @@ function createStore() {
     } catch {
       // Losing undo history after a reload is acceptable; the config itself is saved above.
     }
+    try {
+      if (snap.pickedMode) localStorage.setItem(PICKED_MODE_KEY, snap.pickedMode);
+      else localStorage.removeItem(PICKED_MODE_KEY);
+    } catch {
+      // Without it a theme switch after a reload treats the mode as the theme's own.
+    }
     emit();
   };
 
   const set = (history: History) => {
     if (history === snap.history) return;
     const { config, issues } = check(history.config);
-    snap = { ...snap, history, issues, valid: config ?? snap.valid, save: issues.length ? 'invalid' : 'pending' };
+    // An Undo (or any change) away from the picked mode ends the pick.
+    const pickedMode = pickedFor(history.config, snap.pickedMode);
+    snap = {
+      ...snap,
+      history,
+      issues,
+      valid: config ?? snap.valid,
+      save: issues.length ? 'invalid' : 'pending',
+      pickedMode
+    };
     clearTimeout(timer);
     if (!issues.length) timer = setTimeout(persist, SAVE_DELAY_MS);
     emit();
@@ -150,6 +180,7 @@ function createStore() {
       // Edited while the read ran: the saved site still wins (those edits started from the demo), the notice
       // says so, and Undo brings them back.
       else {
+        snap = { ...snap, pickedMode: undefined };
         set(edit(snap.history, 'load-site', r.config, Date.now()));
         snap = { ...snap, loadedOver: true };
       }
@@ -165,6 +196,10 @@ function createStore() {
       // Assets staged by an upload join the same step as the field that uses them, so one Undo removes both.
       const withAssets = Object.keys(staged).length ? { ...next, assets: { ...next.assets, ...staged } } : next;
       staged = {};
+      // A mode set by any edit but a theme switch is the person's own; the draft read from the site has none.
+      if (key === 'load-site') snap = { ...snap, pickedMode: undefined };
+      else if (!key.startsWith('theme:') && withAssets.look.mode !== snap.history.config.look.mode)
+        snap = { ...snap, pickedMode: withAssets.look.mode };
       set(edit(snap.history, key, withAssets, Date.now()));
     },
     stage: (id: string, meta: AssetMeta) => {
