@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
-import { problemsOf } from './problems';
+import { SECTION_KINDS } from '@portfolioforge/schema';
+import { kindLabel, problemsOf } from './problems';
 import { check } from './check';
+import { LANGUAGES } from './i18n';
 import { en } from './i18n/en';
 
 describe('problemsOf', () => {
@@ -53,5 +55,15 @@ describe('problemsOf', () => {
 
   it('an empty page has no problems', () => {
     expect(check({ ...demoConfig, sections: [] }).issues).toEqual([]);
+  });
+});
+
+describe('kindLabel', () => {
+  it('names every section kind in every builder language, and keeps the registry name in English', () => {
+    expect(kindLabel('custom', 'en')).toBe('Custom section');
+    expect(kindLabel('experience', 'ar')).toBe('الخبرة');
+    expect(kindLabel('blog', 'zh-Hant')).not.toBe('Blog');
+    expect(kindLabel('no-such-kind', 'ar')).toBe('no-such-kind');
+    for (const { id } of LANGUAGES) for (const kind of SECTION_KINDS) expect(kindLabel(kind, id)).toMatch(/\S/);
   });
 });

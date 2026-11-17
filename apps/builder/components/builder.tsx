@@ -1,5 +1,5 @@
 'use client';
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -33,7 +33,7 @@ import { listKey } from '../lib/ai/scopes/section';
 import { focusEditorHeading } from '../lib/focus';
 import { withProfile } from '../lib/site-title';
 import { focusAt, stepFor } from '../lib/score/go';
-import { sectionLabel } from '../lib/problems';
+import { kindLabel, sectionLabel } from '../lib/problems';
 import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
 import { AiEdit, AskAi } from './ai-edit';
@@ -87,6 +87,12 @@ export function Builder() {
   const mirror = dirFor(useLang()) === 'rtl' ? { transform: 'scaleX(-1)' } : undefined;
   const [snap, store] = useBuilder();
   const [selection, setSelection] = useState<Selection>({ step: 'profile' });
+  // Another step or section starts at its top, not where the last one was scrolled to. Before paint, and before
+  // the effects that then scroll to a field (a Score suggestion, an item picked in the preview).
+  const shown = selection.step + ('id' in selection ? `:${selection.id}` : '');
+  useLayoutEffect(() => {
+    document.getElementById('pf-inspector')?.scrollTo(0, 0);
+  }, [shown]);
   // The last name that was not empty, so the site title follows a name that was cleared and typed again.
   const lastName = useRef('');
   const [tab, setTab] = useState<Tab>('preview');
@@ -659,7 +665,7 @@ function AddSection({ store, onAdded }: { store: Store; onAdded: (id: string) =>
         >
           {kinds.map((d) => (
             <option key={d.kind} value={d.kind}>
-              {d.label}
+              {kindLabel(d.kind)}
             </option>
           ))}
         </select>

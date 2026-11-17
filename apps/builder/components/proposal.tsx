@@ -1,10 +1,10 @@
 'use client';
 import { useMemo, useState, type RefObject } from 'react';
-import { registry } from '@portfolioforge/sections';
 import { changeKey, changes } from '../lib/ai/diff';
 import { accept, rebase, withTicks, type Proposal } from '../lib/ai/propose';
 import { fill, useLang, useT } from '../lib/i18n';
 import { hasLabel, pathLabel } from '../lib/labels';
+import { kindLabel } from '../lib/problems';
 import { useBuilder } from '../lib/store';
 import { Said } from './said';
 import './proposal.css';
@@ -65,7 +65,6 @@ export function ProposalView({
   const added = proposal.newSection;
   const fresh = added && merged.ok ? merged.config.sections.find((s) => s.id === added.id) : undefined;
   const from = added && config.sections.find((s) => s.id === added.from);
-  const kindName = (kind: string) => registry[kind as keyof typeof registry]?.label ?? kind;
   const content = useMemo(() => (fresh ? changes({}, fresh.content) : []), [fresh, lang]);
   return (
     <div ref={focusRef} className="pf-ai-proposal" tabIndex={-1} role="group" aria-label={t.proposed}>
@@ -83,8 +82,8 @@ export function ProposalView({
         <>
           <p className="pf-ai-change-name">
             {fill(added.where === 'replace' ? t.replaceWith : t.addAfter, {
-              from: from.title || kindName(from.kind),
-              to: fresh.title ? `${kindName(fresh.kind)}: ${fresh.title}` : kindName(fresh.kind)
+              from: from.title || kindLabel(from.kind),
+              to: fresh.title ? `${kindLabel(fresh.kind)}: ${fresh.title}` : kindLabel(fresh.kind)
             })}
           </p>
           <ul className="pf-ai-changes" aria-label={t.changes} tabIndex={0}>
