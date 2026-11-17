@@ -3,7 +3,7 @@ import { demoConfig, demoProfile } from '@portfolioforge/demo-data';
 import { plain, Profile, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { cvLinks } from '../cv/links';
-import { addSection, updateSection } from '../history';
+import { addSection, moveSection, updateSection } from '../history';
 import { record } from '../score/walk';
 import { proposeValue, type Proposed } from './propose';
 import { CV_MAX, fence, RULES, type Ask } from './types';
@@ -221,7 +221,7 @@ function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): Portfo
     const content = { ...registry[kind]!.defaults, ...(existing?.content as object), ...Object.fromEntries(found) };
     const added = existing
       ? null
-      : addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content });
+      : beforeContact(addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }));
     // A hidden section the CV fills is shown: the page is built from the CV.
     next = added ? added.config : updateSection(next, existing!.id, { content, enabled: true });
     for (const [key] of found) wrote.add(`${added?.id ?? existing!.id}.${key}`);
@@ -235,13 +235,20 @@ function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): Portfo
       ...(existing?.content as object),
       text: publicationsText(fill.publications)
     };
-    const added = existing ? null : addSection(next, { kind: 'custom', variant: 'classic', content });
+    const added = existing ? null : beforeContact(addSection(next, { kind: 'custom', variant: 'classic', content }));
     next = updateSection(added?.config ?? next, added?.id ?? existing!.id, { content, title, enabled: true });
   }
   if (!fill.about?.length && fill.experience.length) next = aboutFromJobs(config, next);
   next = unlinkGone(config, next);
   const old = config.profile.email;
   return email && old && email !== old ? relinkEmail(next, `mailto:${old}`, `mailto:${email}`) : next;
+}
+
+/** A section the fill adds goes above the contact section, which ends a page. */
+function beforeContact(added: { config: PortfolioConfig; id: string }) {
+  const contact = added.config.sections.findIndex((s) => s.kind === 'contact');
+  const last = added.config.sections.length - 1;
+  return contact < 0 ? added : { ...added, config: moveSection(added.config, added.id, contact - last) };
 }
 
 /** One paragraph per publication, "**Title**, where, when", as many as the section's text takes. */

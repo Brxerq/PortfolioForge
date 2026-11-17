@@ -13,9 +13,10 @@ export type Missing = Pick<Suggestion, 'id' | 'message' | 'path'>;
 
 /**
  * The Score suggestions that say something is not there yet or is still sample text. The others (a short bio, alt
- * text, contrast) are about what is there, and stay under Suggestions.
+ * text, contrast) are about what is there, and stay under Suggestions. So does one with a Fix (an empty site
+ * description): the missing list has no Fix button.
  */
-const FROM_SCORE = /^(bio-empty$|contact-none$|empty-section:|project-link:|demo-|site-url$|seo-description$)/;
+const FROM_SCORE = /^(bio-empty$|contact-none$|empty-section:|project-link:|demo-|site-url$)/;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -36,12 +37,13 @@ export function missing(config: PortfolioConfig): Missing[] {
   // With no link either, the `contact` check below says it.
   add(!profile.email && profile.socials.length > 0, 'missing-email', t.missEmail, 'profile.email');
   add(
-    profile.socials.length > 0 && profile.socials.every((s) => s.kind === 'email' || s.kind === 'phone'),
+    (!!profile.email || profile.socials.length > 0) &&
+      profile.socials.every((s) => s.kind === 'email' || s.kind === 'phone'),
     'missing-links',
     t.missLinks,
     'profile.socials'
   );
-  out.push(...suggestions(config).filter((s) => FROM_SCORE.test(s.id)));
+  out.push(...suggestions(config).filter((s) => FROM_SCORE.test(s.id) && !s.skill));
   config.sections.forEach((s, i) => {
     const path = `sections[${i}].content`;
     if (FROM_ELSEWHERE.has(s.kind)) return;

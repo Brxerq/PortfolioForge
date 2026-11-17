@@ -53,7 +53,8 @@ describe('applyCv', () => {
     const bare = { ...demoConfig, sections: demoConfig.sections.filter((s) => s.kind !== 'skills') };
     const out = applyCv(bare, { ...fill, experience: [], projects: [] });
     expect(check(out).issues).toEqual([]);
-    expect(out.sections.at(-1)).toMatchObject({ kind: 'skills', id: 'skills', content: { items: cv.skills } });
+    // Above the contact section, which stays the page's last.
+    expect(out.sections.at(-2)).toMatchObject({ kind: 'skills', id: 'skills', content: { items: cv.skills } });
     const experience = (c: typeof bare) => c.sections.find((s) => s.kind === 'experience');
     expect(experience(out)).toBe(experience(bare));
   });

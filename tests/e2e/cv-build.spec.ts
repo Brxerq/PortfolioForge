@@ -88,6 +88,10 @@ test('a CV builds the whole page; what it lacks is on the missing list until it 
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations
   ).toEqual([]);
 
+  // A hidden, empty section opens too.
+  await missing.getByRole('button', { name: lacks[3] }).click();
+  await expect(editor.getByRole('heading', { name: 'Clients' })).toBeVisible();
+
   // The list is made from the draft, so a reload keeps the rest.
   await page.reload();
   await expect(preview(page).getByText('Northwind').first()).toBeAttached();

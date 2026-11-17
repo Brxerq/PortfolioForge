@@ -164,6 +164,11 @@ describe('the missing list', () => {
       ['missing-section:clients', 'sections[5].content'],
       ['missing-section:ai-demos', 'sections[8].content']
     ]);
+    // A suggestion with a Fix stays under Suggestions, where its button is.
+    expect(missing({ ...config, site: { ...config.site, description: '' } }).map((m) => m.id)).toEqual(ids(config));
+    expect(missing(config).some((m) => 'skill' in m && m.skill)).toBe(false);
+    // The sections the fill added sit above Contact.
+    expect(config.sections.map((s) => s.kind).slice(-4)).toEqual(['stats', 'services', 'custom', 'contact']);
     expect(missing(config).find((m) => m.id === 'missing-section:clients')!.message).toBe(
       '"Clients" is hidden and empty. Add your own and show it, or remove it.'
     );
@@ -196,6 +201,7 @@ describe('the missing list', () => {
     expect(ids(bare)).toEqual(expect.arrayContaining(['missing-photo', 'missing-headline', 'missing-location']));
     expect(ids(bare)).toEqual(expect.arrayContaining(['bio-empty', 'contact-none', 'demo-names:experience']));
     expect(ids(bare)).not.toContain('missing-email');
+    expect(ids(setProfile(bare, { email: 'hassaan@example.com' }))).toContain('missing-links');
     const mail = { kind: 'email' as const, handle: 'hassaan@example.com', href: 'mailto:hassaan@example.com' };
     expect(ids(setProfile(bare, { socials: [mail] }))).toEqual(
       expect.arrayContaining(['missing-email', 'missing-links'])

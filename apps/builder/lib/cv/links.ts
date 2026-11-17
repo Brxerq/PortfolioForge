@@ -53,11 +53,13 @@ const URL_LIKE = /\b(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/[^\s<>"'()[\],;
 const PHONE =
   /(?:\b(?:phone|telephone|tel|mobile|cell)\.?\s*:\s*(\+?\(?\d[\d ().-]{5,18}\d))|(?<![\w+])(\+\d[\d ().-]{6,18}\d)/i;
 
+const HEAD_LINES = 15;
+
 // The person's own site is taken only where the CV labels it, as in "Website: https://example.com".
 const SITE_LABEL = /\b(website|portfolio|homepage|home page|site|web|blog)\s*:\s*$/i;
 
 /**
- * The person's own links in a CV's text: the first email, the first phone number, each different profile page of a known kind
+ * The person's own links in a CV's text: the first email, the first phone number in its top lines, each different profile page of a known kind
  * (github.com/example, linkedin.com/in/example; not a repo, a company or a post), and each site the CV labels
  * as theirs, in the order the CV has them. Two of one kind are both kept, so `applyCv` can see the CV does not
  * say which one is the person's. An http:// link is left out: changing it to https would make up an address.
@@ -76,7 +78,8 @@ export function cvLinks(text: string): Social[] {
     if (!out.some((o) => same(o, s)) && Profile.shape.socials.element.safeParse(s).success) out.push(s);
   };
   for (const [email] of text.matchAll(EMAIL)) add({ kind: 'email', handle: email, href: `mailto:${email}` });
-  const phone = PHONE.exec(text);
+  // Only at the top, where a CV has the person's own: further down a number can be a reference's.
+  const phone = PHONE.exec(text.split('\n', HEAD_LINES).join('\n'));
   const number = (phone?.[1] ?? phone?.[2])?.trim();
   if (number) add({ kind: 'phone', handle: number, href: `tel:${number.replace(/[^\d+]/g, '')}` });
   const rest = text.replace(EMAIL, ' ');
