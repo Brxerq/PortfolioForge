@@ -46,6 +46,34 @@ test('hero scenes replace games, fill the banner and restore the saved game', as
   await expect(hero.getByRole('group', { name: 'Pixel pairs', exact: true })).toBeVisible();
 });
 
+test('a scene thumbnail at the top of the hero form draws the scene, with no game, in Midnight', async ({
+  page,
+  isMobile
+}) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  await showPane(page, isMobile, 'Edit');
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Midnight', exact: true }).check();
+  await showPane(page, isMobile, 'Preview');
+  const hero = preview(page).locator('section[data-kind="hero"]');
+  await hero.click();
+  await showPane(page, isMobile, 'Edit');
+  await expect(page.getByLabel('Game')).toHaveValue('');
+  const picks = page.getByRole('group', { name: 'Pixel scenes' }).getByRole('button');
+  await expect(picks).toHaveCount(4);
+  const rainy = page.getByRole('button', { name: 'Pixel scene rainy city', exact: true });
+  await rainy.click();
+  await expect(rainy).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('combobox', { name: 'Scene', exact: true })).toHaveValue(
+    'builtin:pixel-scene-rainy-city'
+  );
+  await showPane(page, isMobile, 'Preview');
+  await expect(hero.locator('.pf-hero-scene image')).toHaveAttribute('href', /^data:image\/webp;base64,/);
+  await expect(hero.locator('.pf-hero-scene')).toBeVisible();
+  expect((await size(hero.locator('.pf-hero-scene'))).height).toBeGreaterThan(50);
+});
+
 test('hero game tabs switch games; key caps on a mouse, touch buttons on a touch screen', async ({
   page,
   isMobile

@@ -465,6 +465,7 @@ export const zhHans: Messages = {
   hero: {
     scene: '场景',
     sceneHint: '静态图片会替代游戏。选择“无”即可重新显示游戏。',
+    pixelScenes: '像素场景',
     showAvatar: '显示照片',
     showAvailability: '显示可接工作状态',
     button: '按钮 {n}',

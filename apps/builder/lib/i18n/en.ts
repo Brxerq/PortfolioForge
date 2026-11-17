@@ -482,6 +482,7 @@ export const en = {
   hero: {
     scene: 'Scene',
     sceneHint: 'A still picture replaces the games. Choose None to show your games again.',
+    pixelScenes: 'Pixel scenes',
     showAvatar: 'Show photo',
     showAvailability: 'Show availability',
     button: 'Button {n}',

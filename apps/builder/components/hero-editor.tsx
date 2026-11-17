@@ -1,6 +1,6 @@
 'use client';
 import { useId } from 'react';
-import { stringsFor, type EditorProps } from '@portfolioforge/engine';
+import { BUILTIN_GROUPS, BUILTINS, stringsFor, type EditorProps } from '@portfolioforge/engine';
 import { GAME_IDS, THEME_IDS, type GameId } from '@portfolioforge/schema';
 import { GAMES, registry } from '@portfolioforge/sections';
 import { themes } from '@portfolioforge/themes';
@@ -11,6 +11,7 @@ import { labelFor } from '../lib/labels';
 import { useBuilder } from '../lib/store';
 import { Hint } from './said';
 import { PictureField } from './picture-field';
+import './hero-editor.css';
 // Type only: the sections package exports its registry, whose schemas are typed `any`, not the hero's schema.
 import type { HeroContent } from '../../../packages/sections/src/hero/schema';
 
@@ -19,6 +20,9 @@ const { ctas, games: gameList } = toJson(registry.hero!.schema).properties!;
 const MAX_CTAS = ctas!.maxItems!;
 const MAX_LABEL = ctas!.items!.properties!.label!.maxLength;
 const MAX_GAMES = gameList!.maxItems!;
+// The built-in pixel scenes, shown as thumbnails; their names as the picture list writes them.
+const SCENES = BUILTIN_GROUPS.find((g) => g.ids[0]?.startsWith('pixel-scene-'))?.ids ?? [];
+const words = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
 /** The hero's own form: its buttons as numbered groups, and its games. */
 export default function HeroEditor({ value, onChange, errors }: EditorProps<HeroContent>) {
@@ -37,10 +41,37 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
   const grouped = groups[0]?.id === theme;
   const ordered = grouped ? groups.flatMap((g) => g.ids) : GAME_IDS;
   const set = (patch: Partial<HeroContent>) => onChange({ ...value, ...patch });
+  const setScene = (scene: unknown) => {
+    const next = { ...value, scene: scene as HeroContent['scene'] };
+    if (!scene) delete next.scene;
+    onChange(next);
+  };
   const setCta = (i: number, patch: Partial<HeroContent['ctas'][number]>) =>
     set({ ctas: value.ctas.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
   return (
     <>
+      {/* First in the form, with a thumbnail of each pixel scene: a long list alone hid them. */}
+      <PictureField label={t.scene} name="scene" value={value.scene} required={false} onChange={setScene}>
+        <div className="pf-scene-picks" role="group" aria-label={t.pixelScenes}>
+          {SCENES.map((id) => {
+            const Scene = BUILTINS[id]!;
+            const asset = `builtin:${id}`;
+            return (
+              <button
+                key={id}
+                type="button"
+                className="pf-scene-pick"
+                aria-label={words(id)}
+                aria-pressed={value.scene?.asset === asset}
+                onClick={() => setScene({ asset })}
+              >
+                <Scene label="" />
+              </button>
+            );
+          })}
+        </div>
+      </PictureField>
+      <p className="pf-field-hint">{t.sceneHint}</p>
       <CheckField label={t.showAvatar} checked={value.showAvatar} onChange={(showAvatar) => set({ showAvatar })} />
       <CheckField
         label={t.showAvailability}
@@ -79,18 +110,6 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           </FieldGroup>
         ))}
       </div>
-      <PictureField
-        label={t.scene}
-        name="scene"
-        value={value.scene}
-        required={false}
-        onChange={(scene) => {
-          const next = { ...value, scene: scene as HeroContent['scene'] };
-          if (!scene) delete next.scene;
-          onChange(next);
-        }}
-      />
-      <p className="pf-field-hint">{t.sceneHint}</p>
       <div className="pf-field">
         <label htmlFor={gameId}>{t.game}</label>
         <select

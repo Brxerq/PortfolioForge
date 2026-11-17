@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BUILTIN_GROUPS, BUILTINS, builtinSvg } from '@portfolioforge/engine';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
@@ -55,7 +55,8 @@ export function PictureField({
   limits,
   logo = false,
   name,
-  onChange
+  onChange,
+  children
 }: {
   label: string;
   value: { asset: string } | undefined;
@@ -69,6 +70,8 @@ export function PictureField({
   /** The config key, which picks the crop's first shape (square for an avatar, wide for a cover). */
   name?: string;
   onChange: (v: unknown) => void;
+  /** Shown right under the list, before the upload button (the hero's scene thumbnails). */
+  children?: ReactNode;
 }) {
   const [snap, store] = useBuilder();
   const all = useT();
@@ -189,6 +192,7 @@ export function PictureField({
           ))}
         </select>
       </label>
+      {children}
       <div className="pf-upload">
         <label className="pf-button" htmlFor={fileId} aria-disabled={busy}>
           {busy ? t.adding : t.uploadPicture}
