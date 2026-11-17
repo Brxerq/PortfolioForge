@@ -1,11 +1,21 @@
+import { stringsFor } from '@portfolioforge/engine';
 import type { Issue, PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
-import { fill, messagesNow } from './i18n';
+import { fill, langNow, messagesNow } from './i18n';
 import { hintFor, pathLabel } from './labels';
 import { stepFor } from './score/go';
 
+/**
+ * A section kind's name in the builder's language: the name the page gives a section with no title. English
+ * keeps the registry's name, which says more in the "Add a section" list ("Custom section").
+ */
+export const kindLabel = (kind: string, lang: string = langNow()) =>
+  (lang === 'en' ? undefined : (stringsFor(lang).sections as Record<string, string>)[kind]) ??
+  registry[kind as keyof typeof registry]?.label ??
+  kind;
+
 /** A section's name as the rail shows it. */
-export const sectionLabel = (s: PortfolioConfig['sections'][number]) => s.title || registry[s.kind]?.label || s.kind;
+export const sectionLabel = (s: PortfolioConfig['sections'][number]) => s.title || kindLabel(s.kind);
 
 /** One problem in the person's words: where it is ("Experience · item 2 · Company") and whether a step shows it. */
 export type Problem = { path: string; where: string; message: string; opens: boolean };

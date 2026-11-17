@@ -78,6 +78,8 @@ const subscribe = (l: () => void) => {
 export const useLang = () => useSyncExternalStore(subscribe, get, () => 'en' as Lang);
 /** The builder's text in its language. Call it in each component that draws text, so a switch redraws it. */
 export const useT = () => MESSAGES[useLang()];
+/** The language now, outside a component; a component calling it also calls `useT`. */
+export const langNow = (): Lang => get();
 /** The text now, outside a component (form labels); a component calling it also calls `useT`. */
 export const messagesNow = () => MESSAGES[get()];
 

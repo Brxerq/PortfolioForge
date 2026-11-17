@@ -33,7 +33,7 @@ import { listKey } from '../lib/ai/scopes/section';
 import { focusEditorHeading } from '../lib/focus';
 import { withProfile } from '../lib/site-title';
 import { focusAt, stepFor } from '../lib/score/go';
-import { sectionLabel } from '../lib/problems';
+import { kindLabel, sectionLabel } from '../lib/problems';
 import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
 import { AiEdit, AskAi } from './ai-edit';
@@ -665,7 +665,7 @@ function AddSection({ store, onAdded }: { store: Store; onAdded: (id: string) =>
         >
           {kinds.map((d) => (
             <option key={d.kind} value={d.kind}>
-              {d.label}
+              {kindLabel(d.kind)}
             </option>
           ))}
         </select>
