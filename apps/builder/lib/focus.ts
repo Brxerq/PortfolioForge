@@ -9,3 +9,15 @@ export function focusEditorHeading() {
   heading.focus();
   return true;
 }
+
+/**
+ * After a move button is pressed: when the item reached the top or the bottom, the button is turned off and the
+ * browser drops focus to the page, so focus goes to its partner (Up's is the next button, Down's the one before).
+ */
+export function keepMoveFocus(button: HTMLButtonElement, partner: 'next' | 'previous') {
+  requestAnimationFrame(() => {
+    if (!button.disabled) return;
+    const other = partner === 'next' ? button.nextElementSibling : button.previousElementSibling;
+    if (other instanceof HTMLElement) other.focus();
+  });
+}

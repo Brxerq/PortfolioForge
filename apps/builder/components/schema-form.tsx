@@ -5,6 +5,7 @@ import { SOCIAL_KINDS, type SocialKind } from '@portfolioforge/schema';
 import { Blocks, joinBlocks, splitBlocks } from '@portfolioforge/sections';
 import { socialTitle } from '@portfolioforge/themes/classic';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
+import { keepMoveFocus } from '../lib/focus';
 import { fill, useLang, useT } from '../lib/i18n';
 import type { Limits } from '../lib/image';
 import type { Json } from '../lib/json-schema';
@@ -363,10 +364,22 @@ function ListField({
   const item = s.items!;
   const max = s.maxItems ?? Infinity;
   const min = s.minItems ?? 0;
+  // A key per item that moves with it, so focus and an open item stay with the item a person moved, not its place.
+  // shortcut: a list changed from outside (Undo, AI) keeps keys by place, as before; fine, nothing is focused then.
+  const keys = useRef<number[]>([]);
+  const nextKey = useRef(0);
+  while (keys.current.length < value.length) keys.current.push(nextKey.current++);
+  keys.current.length = value.length;
   const move = (i: number, by: number) => {
     const next = [...value];
     [next[i], next[i + by]] = [next[i + by], next[i]];
+    const k = keys.current;
+    [k[i], k[i + by]] = [k[i + by]!, k[i]!];
     onChange(next);
+  };
+  const remove = (i: number) => {
+    keys.current.splice(i, 1);
+    onChange(value.filter((_, j) => j !== i));
   };
   const set = (i: number, v: unknown) => onChange(value.map((x, j) => (j === i ? v : x)));
   const titleOf = (v: unknown, i: number) => {
@@ -405,7 +418,10 @@ function ListField({
               type="button"
               className="pf-button"
               disabled={i === 0}
-              onClick={() => move(i, -1)}
+              onClick={(e) => {
+                move(i, -1);
+                keepMoveFocus(e.currentTarget, 'next');
+              }}
               aria-label={fill(t.moveUp, { name })}
             >
               {t.up}
@@ -414,7 +430,10 @@ function ListField({
               type="button"
               className="pf-button"
               disabled={i === value.length - 1}
-              onClick={() => move(i, 1)}
+              onClick={(e) => {
+                move(i, 1);
+                keepMoveFocus(e.currentTarget, 'previous');
+              }}
               aria-label={fill(t.moveDown, { name })}
             >
               {t.down}
@@ -423,7 +442,7 @@ function ListField({
               type="button"
               className="pf-button"
               disabled={value.length <= min}
-              onClick={() => onChange(value.filter((_, j) => j !== i))}
+              onClick={() => remove(i)}
               aria-label={fill(t.remove, { name })}
             >
               {t.removeButton}
@@ -432,7 +451,7 @@ function ListField({
         );
         if (plain)
           return (
-            <div key={i} className="pf-item pf-item-plain" data-invalid={broken || undefined}>
+            <div key={keys.current[i]} className="pf-item pf-item-plain" data-invalid={broken || undefined}>
               <TextField
                 label={`${label} ${i + 1}`}
                 multiline
@@ -446,7 +465,7 @@ function ListField({
             </div>
           );
         return (
-          <Item key={i} open={broken || nested || i === added} broken={broken}>
+          <Item key={keys.current[i]} open={broken || nested || i === added} broken={broken}>
             <summary>
               <span className="pf-item-title">{name}</span>
               {broken && <span className="pf-item-error">{t.needsFix}</span>}

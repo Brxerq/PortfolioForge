@@ -259,6 +259,21 @@ flaky e2e "each language has the post" (4 of 8 runs failed alone). The button is
 and hidden until the strip moves (with reduced motion it stays hidden). The site-sections tests then passed 108 of
 108 (6 runs each, phone and desktop).
 
+### Checks run on this machine (fixed)
+
+- Games on a right-to-left page: the Terminal venues `$ run / فردي` and `$ snake / فردي` showed as `RUN $` and
+  `SNAKE $`. The venue line now takes its direction from its own first word (`dir="auto"` in `games/frame.tsx`).
+- Escape on the preview's menu left focus on the page; it now goes back to where it was (`PickMenu` in
+  `builder.tsx`; e2e "a part picked in the preview").
+- "Up" on a list item left focus, and the open item, at the old place, on the other item (items were keyed by
+  place). Items now keep a key that moves with them; when an item reaches the top or bottom, focus goes from the
+  turned-off button to its partner, in the list and in the section rail (`keepMoveFocus` in `lib/focus.ts`; e2e
+  "Up on a list item").
+- Passed: the cricket end screen at 1440 (light, dark); every game on `ar` and `ur` pages (draws, Play, Pause, keys
+  not mirrored); the builder at 375 in light and dark (every rail step, nothing cut or covered); the builder by
+  keyboard only (every control reached, focus always visible, no trap); the Studio phone sheet's theme and language
+  switches by click; each once-flaky spec 5 times alone. Not run: Lighthouse (not installed).
+
 ### Morning test gaps (the author picks which to build)
 
 A look-alike of the author's own site was built with the builder's controls only (outside git, `PF_SITE_DIR`). Fixed in `run/launch-morningfix`: the save and load banners name the real folder when `PF_SITE_DIR` is set; a scene as the Classic avatar drew an empty circle (the shipped demo too), because `AvatarFx` copies the SVG into a data URL that cannot load the scene's file, so the avatar now gets the scene's file URL. Left, because each is a design choice, a schema change or a new kind (size S, M or L):

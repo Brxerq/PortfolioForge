@@ -214,7 +214,8 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
         <span id={titleId} className="sr-only">
           {text.label}
         </span>
-        <span className="pf-game-venue" aria-hidden="true">
+        {/* dir auto: a venue like "$ run / فردي" reads in its own first word's direction, not the page's. */}
+        <span className="pf-game-venue" aria-hidden="true" dir="auto">
           {text.venue}
         </span>
         {stopped ? (

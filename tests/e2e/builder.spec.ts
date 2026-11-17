@@ -166,9 +166,31 @@ test('a part picked in the preview shows in the top bar with Edit and Design', a
   await expect(menu.getByRole('menuitem', { name: 'Design all tags' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
+  // Escape gives focus back to where it was (the preview), not to the page.
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
   await preview(page).locator("#main [data-slot='tag']").first().click({ button: 'right' });
   await menu.getByRole('menuitem', { name: 'Design all tags' }).click();
   await expect(page.getByRole('group', { name: 'Tags' }).getByRole('button', { name: 'Mono' })).toBeFocused();
+});
+
+test('Up on a list item keeps focus and the open item with the item that moved', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Experience', exact: true })
+    .click();
+  await showPane(page, isMobile, 'Edit');
+  const item = page.locator('details', { has: page.locator('summary', { hasText: 'Globex Works' }) });
+  await item.locator(':scope > summary').click();
+  const up = page.getByRole('button', { name: 'Move Globex Works up' });
+  await up.focus();
+  await page.keyboard.press('Enter');
+  await expect(up).toBeFocused();
+  await expect(item).toHaveAttribute('open', '');
+  // At the top, Up is off: focus goes to the item's Down.
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Move Globex Works down' })).toBeFocused();
 });
 
 test('a Day/Night pick in the preview stays through other design edits', async ({ page, isMobile }) => {

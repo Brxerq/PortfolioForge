@@ -30,7 +30,7 @@ import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
 import type { ScopeId, Target } from '../lib/ai/scopes';
 import { listKey } from '../lib/ai/scopes/section';
-import { focusEditorHeading } from '../lib/focus';
+import { focusEditorHeading, keepMoveFocus } from '../lib/focus';
 import { withProfile } from '../lib/site-title';
 import { focusAt, stepFor } from '../lib/score/go';
 import { kindLabel, sectionLabel } from '../lib/problems';
@@ -615,7 +615,10 @@ function Rail({
                   className="pf-icon-button"
                   aria-label={fill(t.section.moveUp, { label })}
                   disabled={i === 0}
-                  onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, -1))}
+                  onClick={(e) => {
+                    store.change(`move:${s.id}`, (c) => moveSection(c, s.id, -1));
+                    keepMoveFocus(e.currentTarget, 'next');
+                  }}
                 >
                   <ChevronUp aria-hidden />
                 </button>
@@ -624,7 +627,10 @@ function Rail({
                   className="pf-icon-button"
                   aria-label={fill(t.section.moveDown, { label })}
                   disabled={i === last}
-                  onClick={() => store.change(`move:${s.id}`, (c) => moveSection(c, s.id, 1))}
+                  onClick={(e) => {
+                    store.change(`move:${s.id}`, (c) => moveSection(c, s.id, 1));
+                    keepMoveFocus(e.currentTarget, 'previous');
+                  }}
                 >
                   <ChevronDown aria-hidden />
                 </button>
@@ -860,7 +866,10 @@ function PickMenu({
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  // Where focus was when the menu opened: Escape gives it back there, not to the page.
+  const before = useRef<Element | null>(null);
   useEffect(() => {
+    before.current = document.activeElement;
     ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && close.current();
     // A click back in the preview moves focus into its frame: this window blurs.
@@ -873,7 +882,13 @@ function PickMenu({
     };
   }, []);
   const onKeyDown = (e: { key: string; preventDefault: () => void }) => {
-    if (e.key === 'Escape' || e.key === 'Tab') return onClose();
+    if (e.key === 'Escape') {
+      const back = before.current;
+      onClose();
+      if (back instanceof HTMLElement && back !== document.body) back.focus();
+      return;
+    }
+    if (e.key === 'Tab') return onClose();
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
     const items = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
