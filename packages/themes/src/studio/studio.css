@@ -107,6 +107,16 @@ html[data-theme='studio'] [data-studio] .pf-section[data-kind='contact'][id][ari
   --st-on: var(--st-bg);
   --st-off: var(--st-ink);
 }
+/* A post's own page (/blog/<slug>/) is the kit's panel, which paints no field: the paper's colours, in a reading column. */
+html[data-theme='studio'] [data-studio] .pf-section[data-post][data-kind][aria-labelledby] {
+  --st-fill: var(--st-bg);
+  --st-on: var(--st-ink);
+  --st-off: var(--st-bg);
+}
+html[data-theme='studio'] [data-classic][data-studio] [data-post] > [data-slot='panel'] {
+  padding: var(--st-m) max(0rem, (100% - var(--content-width)) / 2);
+  border: 0;
+}
 /*
  * Decor (decor.grid, nodes, background) is overprinted on the fields, as on a riso poster: over the inks,
  * multiplied on paper (screened in the dark), so the fields do not hide it.
