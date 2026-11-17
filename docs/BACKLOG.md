@@ -99,13 +99,13 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       index.html 73 KB gzipped).
 - [x] Paper footer `line` keeps the colophon (the old footer checkbox wrote `line` in every theme), and a theme switch
       resets `decor.texture` to the new theme's own, so a page does not carry Terminal scanlines or Paper grain into
-      another theme. No migrate step: existing files that already carry such a texture now draw it. Backup:
+      another theme. Old files keep their old texture (round 4 `migrate` step, below). Backup:
       `backup/launch-saved-look-1107`.
 - [x] `decor.frame` `rails` draws nothing in Forge, Paper and Studio, as before this run (it cut through Paper's
       name); `outline` and `brackets` draw there. Backup: `backup/launch-rails-1159`.
 - [x] A visitor theme resets `decor.frame`, `decor.texture`, `decor.rulers` and `chrome.nav` to that theme's own. In
       the builder, a `look.mode` still at the old theme's own default becomes `system` when the new theme sets none
-      (a dark mode picked by hand on Terminal is lost on a switch to Classic: the two cannot be told apart).
+      (round 4 keeps a mode picked by hand: see below).
 - [x] The Design group "Frame lines" is now "Page border" in all 8 languages: it clashed with the group "Frame".
 - [x] The site build ships only `look.theme` and the `look.visitorThemes` themes; JS budget lowered to 277 KB.
 - [x] Backup of `run/launch` before the Wave 3 merges: `backup/launch-pre-wave3-1050` (`0f7436e`).
