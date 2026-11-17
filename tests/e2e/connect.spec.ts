@@ -135,19 +135,28 @@ test('Codex connects by keyboard, shows it is connected, and Disconnect takes it
   // The Connect button is gone; focus is on the line that says so, not lost.
   await expect(ai.getByText('Connected: Codex')).toBeFocused();
   await expect(ai.getByRole('status')).toHaveText('Codex is connected.');
-  // Connected, the screen folds: the line, the model, Disconnect and "Change provider", which opens the rest.
+  // Connected, the screen folds: the choices, the line, the model, Disconnect and "Change provider", which opens
+  // the rest. The other choices stay in view, so another provider is one press away.
   const change = ai.getByRole('button', { name: 'Change provider' });
-  await expect(ai.getByRole('group', { name: 'Connect with' })).toHaveCount(0);
+  const choices = ai.getByRole('group', { name: 'Connect with' });
+  await expect(choices.getByRole('button', { name: 'Codex' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(choices.getByRole('button', { name: 'Claude' })).toBeVisible();
+  await expect(choices.getByRole('button', { name: 'API key' })).toBeVisible();
   await expect(ai.getByText(/Uses the Codex program/)).toHaveCount(0);
   await expect(ai.getByLabel('Model', { exact: true })).toHaveValue('');
   await axe(page);
   await change.click();
   await expect(change).toHaveAttribute('aria-expanded', 'true');
   await expect(change).toBeFocused();
-  await expect(ai.getByRole('group', { name: 'Connect with' })).toBeVisible();
   await expect(ai.getByText(/Uses the Codex program/)).toBeVisible();
   await change.click();
-  await expect(ai.getByRole('group', { name: 'Connect with' })).toHaveCount(0);
+  await expect(ai.getByText(/Uses the Codex program/)).toHaveCount(0);
+  // Switching while one is connected: one press, and focus stays on the pressed choice.
+  await choices.getByRole('button', { name: 'Claude' }).click();
+  await expect(ai.getByText('Not connected: Claude')).toBeVisible();
+  await expect(choices.getByRole('button', { name: 'Claude' })).toBeFocused();
+  await choices.getByRole('button', { name: 'Codex' }).click();
+  await expect(ai.getByText('Connected: Codex')).toBeVisible();
   await ai.getByRole('button', { name: 'Disconnect' }).click();
   await expect(ai.getByText('Not connected: Codex')).toBeFocused();
   await expect(ai.getByRole('group', { name: 'Connect with' })).toBeVisible();
@@ -155,6 +164,8 @@ test('Codex connects by keyboard, shows it is connected, and Disconnect takes it
   expect(saves).toEqual([
     { provider: 'codex' },
     { provider: 'codex', connect: true },
+    { provider: 'claude' },
+    { provider: 'codex' },
     { provider: 'codex', disconnect: true }
   ]);
 });
