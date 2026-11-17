@@ -116,12 +116,21 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
 - [x] Builder: `.pf-pane` is `position: relative`, so the hidden live text in the Site step no longer makes the page
       scroll past the app. A picture field whose upload file is gone says so in place of a broken image.
 
+### Round 4 decisions taken on the author's behalf
+
+- [x] Keep `chrome.navSections` (additive, useful). When every picked section is gone or hidden, the nav shows the
+      theme's own links (it showed none); a hand-written `[]` still shows none. Backup:
+      `backup/launch-navsections-0548`.
+- [x] A `look.mode` the person picked in the builder survives a theme switch. The builder keeps the pick next to the
+      draft (`pf-builder-picked-mode`), not in the schema; Undo away from it or Load from site ends it. Texture, frame,
+      rulers and nav still reset only when they are the old theme's own value. Backup: `backup/launch-mode-pick-0548`.
+- [x] A file older than v19 keeps the texture it drew: in the 18 to 19 `migrate` step (no new version) a texture
+      that did not draw (scan lines on Classic, for example) becomes none, and Paper's other textures become its
+      grain. Paper and Studio `dock: themed` stay held in the drawing code. Backup:
+      `backup/launch-texture-migrate-0548`.
+
 ### Needs the author
 
-- Keep or drop `chrome.navSections` before `main`.
-- Check the decisions above, in particular the theme switch that resets an old default `look.mode` to `system`.
-- Whether saved files that carry Terminal scanlines or Paper grain in another theme need a migrate step (today they
-  draw the new look).
 - A speaker check of the new translations.
 - Check CI on GitHub, the starters on macOS and Linux, and a real form service (Formspree, Web3Forms or Getform).
 
