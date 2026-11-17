@@ -29,7 +29,8 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.pf-score h3 {
+.pf-score h3,
+.pf-missing-title {
   margin: 0;
   font-size: inherit;
 }

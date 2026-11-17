@@ -1,14 +1,26 @@
 import { z } from 'zod';
+import { demoConfig, demoProfile } from '@portfolioforge/demo-data';
 import { plain, Profile, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { cvLinks } from '../cv/links';
-import { addSection, updateSection } from '../history';
+import { addSection, moveSection, updateSection } from '../history';
+import { record } from '../score/walk';
 import { proposeValue, type Proposed } from './propose';
 import { CV_MAX, fence, RULES, type Ask } from './types';
 
 // "Fill from my CV": what is asked for, and how the reply goes into the config.
 
-const CV_KINDS = ['about', 'experience', 'education', 'skills', 'projects'] as const;
+const CV_KINDS = [
+  'about',
+  'experience',
+  'education',
+  'skills',
+  'projects',
+  'testimonials',
+  'open-source',
+  'stats',
+  'services'
+] as const;
 type CvKind = (typeof CV_KINDS)[number];
 
 type ItemList = z.ZodObject<{ items: z.ZodArray<z.ZodObject> }>;
@@ -25,7 +37,9 @@ const cvItems = (kind: CvKind, drop: string[]): z.ZodType<Record<string, unknown
  * What "Fill from my CV" asks the AI for. Every list may be empty; every profile field may be left out.
  * The hero draws the profile's name and headline. Certificates go into the education section, where the
  * demo and the site keep them. `about` came later, so it may be left out; its lines are icon and text only,
- * to keep the schema within what the providers take (16 optional fields).
+ * to keep the schema within what the providers take (16 optional fields). The lists after `projects` are full
+ * for the same reason: each is required (empty when the CV has nothing) and its items have required fields only.
+ * Publications have no kind of their own: they become a text section (`publicationsText`).
  */
 export const CvFill = z.strictObject({
   profile: Profile.pick({ name: true, headline: true, bio: true, location: true, email: true }).partial(),
@@ -34,11 +48,22 @@ export const CvFill = z.strictObject({
   education: cvItems('education', ['logo']),
   certifications: (registry.education!.schema as z.ZodObject).shape.certifications as z.ZodType<unknown[]>,
   skills: cvItems('skills', []),
-  projects: cvItems('projects', ['id', 'logo', 'cover', 'gallery'])
+  projects: cvItems('projects', ['id', 'logo', 'cover', 'gallery']),
+  testimonials: cvItems('testimonials', []),
+  openSource: cvItems('open-source', ['page']),
+  stats: cvItems('stats', ['suffix']),
+  services: cvItems('services', ['icon', 'price', 'link']),
+  publications: z
+    .array(z.strictObject({ title: z.string().min(1).max(160), by: z.string().max(120), date: z.string().max(20) }))
+    .max(20)
 });
 export type CvFill = z.infer<typeof CvFill>;
 /** A checked reply with the links found in the CV text itself (`cvLinks`), never by the AI. */
-export type CvFound = CvFill & { socials: Profile['socials'] };
+export type CvFound = CvFill & {
+  socials: Profile['socials'];
+  /** Take the demo person's content the CV has nothing for off the page (`clearDemo`). */
+  sample?: boolean;
+};
 
 /** The parts of a CV fill the person can take or leave, as the screen names them. */
 export const CV_PARTS = {
@@ -49,12 +74,18 @@ export const CV_PARTS = {
   education: 'Education',
   certifications: 'Certificates',
   skills: 'Skills',
-  projects: 'Projects'
+  projects: 'Projects',
+  testimonials: 'Testimonials',
+  openSource: 'Open source',
+  stats: 'Numbers',
+  services: 'Services',
+  publications: 'Publications',
+  sample: 'Remove the sample content'
 } as const;
 export type CvPart = keyof typeof CV_PARTS;
 
 /** The profile fields a fill has, without an empty bio: an empty list means the CV had nothing for it. */
-const profileOf = ({ profile }: CvFill): CvFill['profile'] => {
+const profileOf = ({ profile }: Pick<CvFill, 'profile'>): CvFill['profile'] => {
   const { bio, ...rest } = profile;
   return bio?.length ? { ...rest, bio } : rest;
 };
@@ -69,7 +100,13 @@ export function cvParts(fill: CvFound): CvPart[] {
     education: fill.education.length > 0,
     certifications: fill.certifications.length > 0,
     skills: fill.skills.length > 0,
-    projects: fill.projects.length > 0
+    projects: fill.projects.length > 0,
+    testimonials: fill.testimonials.length > 0,
+    openSource: fill.openSource.length > 0,
+    stats: fill.stats.length > 0,
+    services: fill.services.length > 0,
+    publications: fill.publications.length > 0,
+    sample: !!fill.sample
   };
   return (Object.keys(CV_PARTS) as CvPart[]).filter((p) => has[p]);
 }
@@ -86,7 +123,13 @@ export function pickCv(fill: CvFound, parts: CvPart[]): CvFound {
     education: list('education', fill.education),
     certifications: list('certifications', fill.certifications),
     skills: list('skills', fill.skills),
-    projects: list('projects', fill.projects)
+    projects: list('projects', fill.projects),
+    testimonials: list('testimonials', fill.testimonials),
+    openSource: list('openSource', fill.openSource),
+    stats: list('stats', fill.stats),
+    services: list('services', fill.services),
+    publications: list('publications', fill.publications),
+    sample: take.has('sample') && !!fill.sample
   };
 }
 /** `Acme Labs` to `acme-labs`, unique in `taken`, starting with a letter. */
@@ -104,13 +147,25 @@ function slug(text: string, taken: Set<string>): string {
   return id;
 }
 
+type Later = 'testimonials' | 'openSource' | 'stats' | 'services' | 'publications';
+/** What `applyCv` takes: a reply, where the lists added later may be left out (nothing found). */
+type Fill = Omit<CvFill, Later> & Partial<Pick<CvFill, Later>> & { socials?: Profile['socials']; sample?: boolean };
+
 /**
  * Puts a checked CV reply into the config: the profile fields and links it has, and each list into the first
- * section of its kind (or a new section). An empty list changes nothing. A new headline drops the rotating
- * headlines; a new name and headline give the site title (and the bio its description); an About link to an
- * item that is gone loses its link. The caller runs `check` on the result.
+ * section of its kind (or a new section), which is then shown. An empty list changes nothing. A new headline drops
+ * the rotating headlines; a new name and headline give the site title (and the bio its description); an About link
+ * to an item that is gone loses its link. With `sample`, the demo person's content the CV has nothing for goes too
+ * (`clearDemo`). The caller runs `check` on the result.
  */
-export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Profile['socials'] }): PortfolioConfig {
+export function applyCv(config: PortfolioConfig, fill: Fill): PortfolioConfig {
+  const wrote = new Set<string>();
+  const next = fillCv(config, fill, wrote);
+  return fill.sample ? clearDemo(next, wrote, fill) : next;
+}
+
+/** The fill itself. `wrote` gets `<section id>.<key>` for each list the CV gave. */
+function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): PortfolioConfig {
   // Item ids are page anchors too, so they also stay clear of the section ids.
   const ids = new Set(config.sections.map((s) => s.id));
   const withIds = (items: Record<string, unknown>[], name: string) =>
@@ -120,7 +175,11 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
     experience: { items: withIds(fill.experience, 'company') },
     education: { items: fill.education, certifications: fill.certifications },
     skills: { items: fill.skills },
-    projects: { items: withIds(fill.projects, 'title') }
+    projects: { items: withIds(fill.projects, 'title') },
+    testimonials: { items: fill.testimonials ?? [] },
+    'open-source': { items: fill.openSource ?? [] },
+    stats: { items: fill.stats ?? [] },
+    services: { items: fill.services ?? [] }
   };
   // Links merge by kind: a kind the CV gives replaces the link of that kind (the diff shows it, the person can
   // Reject), and the email link follows the CV's email. Other links stay. A kind the CV has two or more different
@@ -160,15 +219,120 @@ export function applyCv(config: PortfolioConfig, fill: CvFill & { socials?: Prof
     if (!found.length) continue;
     const existing = next.sections.find((s) => s.kind === kind);
     const content = { ...registry[kind]!.defaults, ...(existing?.content as object), ...Object.fromEntries(found) };
-    next = existing
-      ? updateSection(next, existing.id, { content })
-      : addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }).config;
+    const added = existing
+      ? null
+      : beforeContact(addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }));
+    // A hidden section the CV fills is shown: the page is built from the CV.
+    next = added ? added.config : updateSection(next, existing!.id, { content, enabled: true });
+    for (const [key] of found) wrote.add(`${added?.id ?? existing!.id}.${key}`);
+  }
+  if (fill.publications?.length) {
+    // No kind holds a publication without a link and a month, so they are the text of a section of their own.
+    const title = CV_PARTS.publications;
+    const existing = next.sections.find((s) => s.kind === 'custom' && s.title === title);
+    const content = {
+      ...registry.custom!.defaults,
+      ...(existing?.content as object),
+      text: publicationsText(fill.publications)
+    };
+    const added = existing ? null : beforeContact(addSection(next, { kind: 'custom', variant: 'classic', content }));
+    next = updateSection(added?.config ?? next, added?.id ?? existing!.id, { content, title, enabled: true });
   }
   if (!fill.about?.length && fill.experience.length) next = aboutFromJobs(config, next);
   next = unlinkGone(config, next);
   const old = config.profile.email;
   return email && old && email !== old ? relinkEmail(next, `mailto:${old}`, `mailto:${email}`) : next;
 }
+
+/** A section the fill adds goes above the contact section, which ends a page. */
+function beforeContact(added: { config: PortfolioConfig; id: string }) {
+  const contact = added.config.sections.findIndex((s) => s.kind === 'contact');
+  const last = added.config.sections.length - 1;
+  return contact < 0 ? added : { ...added, config: moveSection(added.config, added.id, contact - last) };
+}
+
+/** One paragraph per publication, "**Title**, where, when", as many as the section's text takes. */
+function publicationsText(publications: CvFill['publications']): string {
+  let text = '';
+  for (const p of publications) {
+    const line = [`**${p.title.replace(/[*=[\]]/g, '')}**`, p.by, p.date].filter((part) => part.trim()).join(', ');
+    if (text.length + line.length + 2 > 3000) break;
+    text += (text && '\n\n') + line;
+  }
+  return text;
+}
+
+/** A value as text that is the same for the same content, whatever the order of its keys. */
+const stable = (value: unknown): string =>
+  JSON.stringify(value, (_key, v: unknown) => {
+    const r = record(v);
+    return r ? Object.fromEntries(Object.entries(r).sort(([a], [b]) => (a < b ? -1 : 1))) : v;
+  });
+
+/** Kinds drawn from the profile: they have no sample content of their own to take away. */
+const FROM_PROFILE = new Set(['socials', 'contact']);
+
+/**
+ * Takes the demo person's content off a page the CV was put into, so the page is the CV's person only. Demo
+ * content is what is still exactly the demo's: a profile field, a link, a list item, a whole section. Not `wrote`
+ * (what the CV gave, even where it says the same as the demo) and nothing the person changed. A section left with
+ * no list item is emptied and hidden; the missing list (`lib/score/missing.ts`) names it.
+ */
+function clearDemo(config: PortfolioConfig, wrote: Set<string>, fill: Fill): PortfolioConfig {
+  const found = profileOf(fill);
+  const profile: PortfolioConfig['profile'] = { ...config.profile };
+  if (!found.bio && stable(profile.bio) === stable(demoProfile.bio)) profile.bio = [];
+  for (const key of ['location', 'email', 'availability', 'timeZone'] as const)
+    if (!(key in found) && profile[key] === demoProfile[key]) delete profile[key];
+  if (stable(profile.flipHeadlines) === stable(demoProfile.flipHeadlines)) delete profile.flipHeadlines;
+  const fromCv = new Set([...(fill.socials ?? []).map((s) => s.href), found.email && `mailto:${found.email}`]);
+  const demoLinks = new Set<string>(demoProfile.socials.map((s) => s.href));
+  profile.socials = profile.socials.filter((s) => !demoLinks.has(s.href) || fromCv.has(s.href));
+  const site = { ...config.site };
+  if (site.description === demoConfig.site.description) site.description = '';
+  if (site.title === demoConfig.site.title && !(found.name && found.headline)) site.title = profile.name;
+  let next: PortfolioConfig = { ...config, profile, site };
+  const demoMail = `mailto:${demoProfile.email}`;
+  for (const s of config.sections) {
+    const content = record(s.content);
+    if (!content) continue;
+    if (s.kind === 'hero') {
+      // "Email me" to the demo address: gone with the address, unless the CV has the same one.
+      const ctas = Array.isArray(content.ctas) ? content.ctas : [];
+      const kept = ctas.filter((c) => record(c)?.href !== demoMail || fromCv.has(demoMail));
+      if (kept.length !== ctas.length) next = updateSection(next, s.id, { content: { ...content, ctas: kept } });
+      continue;
+    }
+    const demo = demoConfig.sections.filter((d) => d.kind === s.kind);
+    if (FROM_PROFILE.has(s.kind) || !demo.length) continue;
+    const sample = (key: string) =>
+      new Set(demo.flatMap((d) => ((v) => (Array.isArray(v) ? v.map(stable) : []))(record(d.content)?.[key])));
+    // A section with no list (the activity graph) is the demo's as a whole or not at all.
+    let changed = demo.some((d) => stable(d.content) === stable(content));
+    const cleared = Object.fromEntries(
+      Object.entries(content).map(([key, value]) => {
+        if (!Array.isArray(value) || wrote.has(`${s.id}.${key}`)) return [key, value];
+        const demoItems = sample(key);
+        const kept = value.filter((item) => !demoItems.has(stable(item)));
+        changed ||= kept.length !== value.length;
+        return [key, kept];
+      })
+    );
+    if (!changed) continue;
+    const empty = Object.values(cleared).every((v) => !Array.isArray(v) || !v.length);
+    // About still shows the place and the email from the profile, so it stays.
+    next = updateSection(
+      next,
+      s.id,
+      empty && s.kind !== 'about' ? { content: registry[s.kind]!.defaults, enabled: false } : { content: cleared }
+    );
+  }
+  return next;
+}
+
+/** True when `clearDemo` would take something off this page. */
+export const hasDemo = (config: PortfolioConfig): boolean =>
+  stable(clearDemo(config, new Set(), { profile: {} } as Fill)) !== stable(config);
 
 /** Section links (`href`) that are exactly the old email's now go to the new one, as the hero's "Email me". */
 function relinkEmail(config: PortfolioConfig, from: string, to: string): PortfolioConfig {
@@ -290,10 +454,34 @@ Use only what the CV says. Leave out every optional field the CV does not state,
 "about" is up to 8 short lines that sum the person up from the CV, for example "Developer at Acme Labs", each with the icon that fits best.
 Dates in experience are "03.2024" or "2024". A job that is still going has no end and "current": true.
 "side" is true for part-time or freelance work beside a main job; "client" is true for a project made for a client; "open" is false.
+Take everything the CV has. Volunteer work is an "experience" item with "side": true. Languages the person speaks are "skills" in a group named as the CV names them, for example "Languages". An award or honour is a "certifications" item: its name, who gave it, and the date.
+"testimonials" are the quotes of other people printed in the CV, word for word; a reference with no quote is left out.
+"openSource" is open source work whose repository link is written in the CV; without that link it is a "projects" item.
+"stats" is up to 4 numbers the CV states outright, such as years of experience or projects shipped; never count or work one out.
+"services" is what the person offers to clients, only when the CV lists it. "publications" is each paper, article, book or talk: its title, where it came out ("by") and the date as the CV writes it; "" for what the CV does not say.
+A link is copied from the CV letter for letter; a link that is not in the CV text is left out.
 ${RULES}`,
     user: `The CV:\n${fence('cv', text)}`,
     apply: (config, reply) => {
-      const found = { ...reply, socials: cvLinks(text) };
+      // A link the CV text does not have is not the CV's: it goes, and an open source item with it.
+      const inCv = (href: unknown) => {
+        const bare = String(href ?? '')
+          .toLowerCase()
+          .replace(/^(https?:\/\/(www\.)?|mailto:|tel:)|\/+$/g, '');
+        return !!bare && text.toLowerCase().includes(bare);
+      };
+      const linked = <T extends Record<string, unknown>>(items: T[], key: string) =>
+        items.map((item) =>
+          inCv(item[key]) ? item : (Object.fromEntries(Object.entries(item).filter(([k]) => k !== key)) as T)
+        );
+      const found = {
+        ...reply,
+        experience: linked(reply.experience, 'href'),
+        projects: linked(reply.projects, 'link'),
+        openSource: reply.openSource.filter((item) => inCv(item.href)),
+        socials: cvLinks(text),
+        sample: hasDemo(config)
+      };
       input.onFill?.(found);
       return applyCv(config, found);
     },

@@ -642,7 +642,13 @@ export const en = {
       education: 'Education',
       certifications: 'Certificates',
       skills: 'Skills',
-      projects: 'Projects'
+      projects: 'Projects',
+      testimonials: 'Testimonials',
+      openSource: 'Open source',
+      stats: 'Numbers',
+      services: 'Services',
+      publications: 'Publications',
+      sample: 'Remove the sample content'
     }
   },
   /** The consent line of Edit with AI (lib/ai/consent.ts): what one request sends. */
@@ -728,7 +734,14 @@ export const en = {
     seoTitle: 'Make the site title longer: your name and what you do.',
     seoShare: 'Add a social image: link previews show it.',
     seoFavicon: 'Add a favicon for the browser tab.',
-    siteUrl: 'Add the web address the site will live at.'
+    siteUrl: 'Add the web address the site will live at.',
+    missing: 'Missing from your page',
+    missPhoto: 'Add your own photo or picture.',
+    missHeadline: 'Add a headline: what you do.',
+    missLocation: 'Add where you are.',
+    missEmail: 'Add your email address.',
+    missLinks: 'Add a link to a profile of yours, such as GitHub or LinkedIn.',
+    missSection: '"{name}" is hidden and empty. Add your own and show it, or remove it.'
   },
   /** Search and share, under the Site form (site-kit.tsx, lib/site-kit). */
   siteKit: {

@@ -21,7 +21,12 @@ const cv = {
   education: [{ school: 'Example University', degree: 'BSc Computer Science', open: false, skills: [] }],
   certifications: [],
   skills: [{ name: 'React', group: 'Frontend' }],
-  projects: [{ title: 'Pulse Board', role: 'Author', skills: [], client: false }]
+  projects: [{ title: 'Pulse Board', role: 'Author', skills: [], client: false }],
+  testimonials: [],
+  openSource: [],
+  stats: [],
+  services: [],
+  publications: []
 };
 const ask: Ask = (request, signal) =>
   fake.ask(request, { key: '', model: 'fake-1', baseUrl: '' }, signal ?? new AbortController().signal);
@@ -48,7 +53,8 @@ describe('applyCv', () => {
     const bare = { ...demoConfig, sections: demoConfig.sections.filter((s) => s.kind !== 'skills') };
     const out = applyCv(bare, { ...fill, experience: [], projects: [] });
     expect(check(out).issues).toEqual([]);
-    expect(out.sections.at(-1)).toMatchObject({ kind: 'skills', id: 'skills', content: { items: cv.skills } });
+    // Above the contact section, which stays the page's last.
+    expect(out.sections.at(-2)).toMatchObject({ kind: 'skills', id: 'skills', content: { items: cv.skills } });
     const experience = (c: typeof bare) => c.sections.find((s) => s.kind === 'experience');
     expect(experience(out)).toBe(experience(bare));
   });
@@ -293,15 +299,12 @@ describe('the whole CV fill', () => {
   });
 
   it('an edit made between Read and Accept is kept, and Accept twice adds no second Undo step', async () => {
-    const r = await proposeCv({ config: demoConfig, text: text(cv), ask });
+    // The location is the person's own already: the fill takes only the demo's away, and this is not it.
+    const base = setProfile(demoConfig, { location: 'Here' });
+    const r = await proposeCv({ config: base, text: text(cv), ask });
     if (!r.ok) throw new Error(r.message);
     // While the person read the diff, they changed their location by hand.
-    let history: History = edit(
-      start(demoConfig),
-      'profile.location',
-      setProfile(demoConfig, { location: 'Somewhere else' }),
-      0
-    );
+    let history: History = edit(start(base), 'profile.location', setProfile(base, { location: 'Somewhere else' }), 0);
     const change = (key: string, update: (c: PortfolioConfig) => PortfolioConfig) => {
       history = edit(history, key, update(history.config), Date.now());
     };
@@ -385,7 +388,7 @@ describe('the whole CV fill', () => {
     const r = await proposeCv({ config: demoConfig, text: cvText, ask, onFill: (f) => (got = f) });
     expect(r.ok).toBe(true);
     // The fake's reply line holds the email too, so it is found as a link as well.
-    expect(got).toEqual({ ...reply, socials: expect.arrayContaining(socials) });
+    expect(got).toEqual({ ...reply, socials: expect.arrayContaining(socials), sample: true });
     for (const parts of [cvParts(got!), ['skills' as const]]) {
       const p = proposalFrom(demoConfig, applyCv(demoConfig, pickCv(got!, parts)));
       if (!p.ok) throw new Error(p.message);

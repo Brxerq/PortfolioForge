@@ -617,7 +617,13 @@ export const zhHant: Messages = {
       education: '學歷',
       certifications: '證書',
       skills: '技能',
-      projects: '專案'
+      projects: '專案',
+      testimonials: '推薦語',
+      openSource: '開源',
+      stats: '數字',
+      services: '服務',
+      publications: '出版品',
+      sample: '移除範例內容'
     }
   },
   consent: {
@@ -698,7 +704,14 @@ export const zhHant: Messages = {
     seoTitle: '請加長網站標題：寫上你的名字和你的工作。',
     seoShare: '請加入社群分享圖片：連結預覽會顯示它。',
     seoFavicon: '請為瀏覽器分頁加入網站圖示。',
-    siteUrl: '請加入網站將使用的網址。'
+    siteUrl: '請加入網站將使用的網址。',
+    missing: '頁面還缺少',
+    missPhoto: '請加入你自己的照片或圖片。',
+    missHeadline: '請加入標題：你是做什麼的。',
+    missLocation: '請加入你的所在地。',
+    missEmail: '請加入你的電子郵件地址。',
+    missLinks: '請加入一個你的個人頁面連結，例如 GitHub 或 LinkedIn。',
+    missSection: '「{name}」已隱藏且沒有內容。請加入你自己的內容並顯示它，或將它移除。'
   },
   siteKit: {
     title: '搜尋與分享',

@@ -621,7 +621,13 @@ export const ar: Messages = {
       education: 'التعليم',
       certifications: 'الشهادات',
       skills: 'المهارات',
-      projects: 'المشاريع'
+      projects: 'المشاريع',
+      testimonials: 'التوصيات',
+      openSource: 'المصادر المفتوحة',
+      stats: 'الأرقام',
+      services: 'الخدمات',
+      publications: 'المنشورات',
+      sample: 'إزالة المحتوى التجريبي'
     }
   },
   consent: {
@@ -703,7 +709,14 @@ export const ar: Messages = {
     seoTitle: 'أطِل عنوان الموقع: اسمك وما تعمله.',
     seoShare: 'أضف صورة اجتماعية: معاينات الروابط تعرضها.',
     seoFavicon: 'أضف أيقونة لتبويب المتصفح.',
-    siteUrl: 'أضف عنوان الويب الذي سيكون عليه الموقع.'
+    siteUrl: 'أضف عنوان الويب الذي سيكون عليه الموقع.',
+    missing: 'ناقص في صفحتك',
+    missPhoto: 'أضف صورتك الخاصة.',
+    missHeadline: 'أضف عنوانًا: ما الذي تعمله.',
+    missLocation: 'أضف مكان وجودك.',
+    missEmail: 'أضف عنوان بريدك الإلكتروني.',
+    missLinks: 'أضف رابطًا إلى أحد ملفاتك الشخصية، مثل GitHub أو LinkedIn.',
+    missSection: '«{name}» مخفي وفارغ. أضف محتواك وأظهره، أو احذفه.'
   },
   siteKit: {
     title: 'البحث والمشاركة',

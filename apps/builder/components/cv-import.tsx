@@ -8,6 +8,7 @@ import { CV_FILE_MAX } from '../lib/cv/limits';
 import { fill, messagesNow, useT } from '../lib/i18n';
 import { useBuilder } from '../lib/store';
 import { SendButton, useSend } from './ai-connect';
+import { MissingList } from './missing';
 import { ProposalView } from './proposal';
 import { Said } from './said';
 
@@ -31,9 +32,10 @@ async function readCvFile(file: File): Promise<{ text: string } | { error: strin
 
 /**
  * "Fill from my CV": reads a file or takes pasted text, sends it on a button press, shows what it would fill
- * in, part by part, and applies the parts kept on Accept (one Undo step).
+ * in, part by part, and applies the parts kept on Accept (one Undo step). After Accept it lists what the page
+ * still lacks; `go` opens an item's field.
  */
-export function CvImport() {
+export function CvImport({ go }: { go: (path: string) => void }) {
   const t = useT().ai;
   const [snap] = useBuilder();
   const [text, setText] = useState('');
@@ -151,6 +153,7 @@ export function CvImport() {
       <p className={applied ? 'pf-field-hint' : 'pf-visually-hidden'} role="status">
         {applied ? t.applied : ''}
       </p>
+      {applied && <MissingList config={config} go={go} />}
     </FieldGroup>
   );
 }

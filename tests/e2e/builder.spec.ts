@@ -1118,7 +1118,12 @@ test('Fill from my CV: send the text, see the changes, Accept fills the profile'
     education: [],
     certifications: [],
     skills: [{ name: 'Forge welding', group: 'Craft' }],
-    projects: []
+    projects: [],
+    testimonials: [],
+    openSource: [],
+    stats: [],
+    services: [],
+    publications: []
   };
   await open(page);
   await showPane(page, isMobile, 'Sections');
