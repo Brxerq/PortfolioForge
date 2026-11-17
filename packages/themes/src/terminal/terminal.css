@@ -483,6 +483,11 @@ html[data-theme='terminal'] .term-dock {
   html[data-theme='terminal'] :is([data-nav='rail'], [data-nav='floating']) .term-nav {
     display: none;
   }
+  /* Beside the rail the bar's band and line still span the screen; its prompt stays over the column. */
+  html[data-theme='terminal'] [data-nav='rail'] .term-promptline {
+    margin-inline-start: -12rem;
+    padding-inline-start: 12rem;
+  }
 }
 html[data-theme='terminal'] [data-terminal] :is(.pf-float-nav, .pf-dock) {
   border-radius: 2px;

@@ -58,3 +58,58 @@ test('the nav section picker sets the links of the nav, in order', async ({ page
   await expect(preview(page).locator('[data-classic]')).toHaveAttribute('data-dock', 'command');
   expect(errors).toEqual([]);
 });
+
+// Classic's frame rails and each nav: the rails never run beside the top bar or the capsule, and the rail box sits under
+// the top bar, outside the start rail, with the column and the rails on one centre. The desktop preview is 1280px wide.
+test('the frame rails sit cleanly with every nav', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The rail shows from 80rem only.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await page.getByRole('complementary', { name: 'Sections' }).getByRole('button', { name: 'Design' }).click();
+  const frame = preview(page);
+  const boxes = () =>
+    frame.locator('html').evaluate(() => {
+      window.scrollTo(0, 0);
+      const box = (s: string) => {
+        const e = document.querySelector(s);
+        if (!e || getComputedStyle(e).display === 'none') return null;
+        const { left, top, right, bottom } = e.getBoundingClientRect();
+        return { left, top, right, bottom };
+      };
+      const rail = document.querySelector('.guide-rails:not(.guide-rails-top)')!;
+      return {
+        header: box('[data-classic] > header > div')!,
+        column: box('main .site-frame')!,
+        rails: box('.guide-rails:not(.guide-rails-top)')!,
+        railsTop: box('.guide-rails-top'),
+        hatchBesideBar: document.querySelector('.guide-rails-top')
+          ? getComputedStyle(document.querySelector('.guide-rails-top')!, '::before').backgroundImage
+          : 'none',
+        hatch: parseFloat(getComputedStyle(rail, '::before').width),
+        nav: box('.pf-float-nav')
+      };
+    });
+  const nav = page.getByLabel('Nav', { exact: true });
+
+  // Top: beside the bar the rails are plain.
+  let b = await boxes();
+  expect(b.hatchBesideBar).toBe('none');
+
+  // Capsule: the rails start under it.
+  await nav.selectOption('pill');
+  await expect(frame.locator('[data-classic]')).toHaveAttribute('data-nav', 'pill');
+  await expect.poll(async () => (await boxes()).railsTop).toBeNull();
+  b = await boxes();
+  expect(b.rails.top).toBeGreaterThanOrEqual(b.header.bottom - 1);
+
+  // Rail: one centre for the bar, the column and the rails; the box under the bar and clear of the start rail.
+  await nav.selectOption('rail');
+  await expect(frame.locator('[data-classic]')).toHaveAttribute('data-nav', 'rail');
+  await expect.poll(async () => (await boxes()).nav).not.toBeNull();
+  b = await boxes();
+  expect(Math.abs(b.rails.left - b.column.left)).toBeLessThan(1);
+  expect(Math.abs(b.header.left - b.column.left)).toBeLessThan(1);
+  expect(b.nav!.top).toBeGreaterThanOrEqual(b.header.bottom);
+  expect(b.nav!.right).toBeLessThan(b.rails.left - b.hatch);
+  expect(b.nav!.left).toBeGreaterThanOrEqual(0);
+});
