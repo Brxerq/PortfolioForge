@@ -20,6 +20,10 @@ describe('siteExtras', () => {
     ]);
   });
 
+  it('README.md opens with the name as a heading: a # and a space', () => {
+    expect(file(demoConfig, 'README.md')).toMatch(/^# Hassaan\n/);
+  });
+
   it('DEPLOY.md starts the GitHub Pages steps with an empty public repo and an upload', () => {
     const deploy = file(demoConfig, 'DEPLOY.md');
     const steps = deploy.slice(deploy.indexOf('## GitHub Pages'));

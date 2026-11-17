@@ -141,7 +141,7 @@ Upload every file in this folder to the folder your host serves, keeping the fol
 
 function readme(config: PortfolioConfig): string {
   const url = siteAddress(config.site.url);
-  return `#${config.profile.name}
+  return `# ${config.profile.name}
 
 ${config.site.description}
 ${url ? `\n${url}\n` : ''}
