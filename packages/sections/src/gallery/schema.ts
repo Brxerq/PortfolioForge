@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ImageRef } from '@portfolioforge/schema';
+import { ImageRef, MARKS } from '@portfolioforge/schema';
 
 export const GALLERY_LAYOUTS = ['grid', 'masonry', 'carousel'] as const;
 
@@ -10,7 +10,7 @@ export const gallerySchema = z.strictObject({
       z.strictObject({
         image: ImageRef,
         /** Shown under the picture when it is open. */
-        caption: z.string().max(200).optional()
+        caption: z.string().max(200).describe(MARKS).optional()
       })
     )
     .max(24)

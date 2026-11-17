@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MARKS } from '@portfolioforge/schema';
 
 const lat = z.number().min(-90).max(90);
 const lon = z.number().min(-180).max(180);
@@ -9,12 +10,12 @@ export const clientsSchema = z.strictObject({
   places: z
     .array(
       z.strictObject({
-        name: z.string().min(1).max(40),
+        name: z.string().min(1).max(40).describe(MARKS),
         lat,
         lon,
         /** How far the globe zooms in on a small place. */
         zoom: z.number().min(1).max(4).optional(),
-        description: z.string().max(200)
+        description: z.string().max(200).describe(MARKS)
       })
     )
     .max(24)

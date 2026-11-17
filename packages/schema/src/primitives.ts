@@ -62,7 +62,28 @@ export function siteAddress(url: string | undefined): string {
 }
 
 /**
- * The bio grammar, for every place that reads it (the site, the GitHub README): `**bold**` (group 1),
- * `*italic*` (group 2) and `[words](link)` (groups 3 and 4). Everything else is plain text.
+ * The inline marks, for every place that reads them (the site, the GitHub README): `**bold**` (group 1),
+ * `*italic*` (group 2), `[words](link)` (groups 3 and 4) and `==accent colour==` (group 5). Marks nest
+ * (`**==fast== apps**`). No space just inside a mark, so `2 * 3 * 4` and `a == b` stay plain text.
+ * Everything else is plain text. The bio and the custom section take all four; text described with `MARKS`
+ * takes all but the link (it may sit inside a link already).
  */
-export const RICH_TOKEN = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+export const RICH_TOKEN =
+  /\*\*([^\s*](?:.*?[^\s*])??)\*\*|\*([^\s*](?:.*?[^\s*])??)\*|\[([^\]]+)\]\(([^)\s]+)\)|==([^\s=](?:.*?[^\s=])??)==/g;
+
+/** The description of a text field that takes marks: the JSON Schema, the builder's hint and the AI read it. */
+export const MARKS = 'Allows **bold**, *italic* and ==accent colour==.';
+
+/**
+ * The words of a marked text without the marks, for a place that cannot draw them (alt text, a label, meta,
+ * a file). With `links`, a `[words](link)` gives its words too (the bio).
+ */
+export function plain(text: string, links = false): string {
+  return text.replace(
+    RICH_TOKEN,
+    (all, bold?: string, italic?: string, words?: string, _href?: string, accent?: string) => {
+      const inner = bold ?? italic ?? accent;
+      return inner !== undefined ? plain(inner, links) : links ? words! : all;
+    }
+  );
+}

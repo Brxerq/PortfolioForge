@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MARKS } from '@portfolioforge/schema';
 
 export const testimonialsSchema = z.strictObject({
   items: z
@@ -6,7 +7,7 @@ export const testimonialsSchema = z.strictObject({
       z.strictObject({
         name: z.string().min(1).max(80),
         company: z.string().max(80),
-        quote: z.string().min(1).max(800)
+        quote: z.string().min(1).max(800).describe(MARKS)
       })
     )
     .max(12)
