@@ -2426,3 +2426,11 @@ html[data-theme='studio'][dir='rtl'] .st-list > li::before {
   height: 0.4em;
   background: currentColor;
 }
+/* ==words== in a text: a field has one ink, so the words are a marker stroke, the field's letters and fill swapped. */
+html[data-theme='studio'] [data-studio] .pf-mark {
+  padding-inline: 0.15em;
+  background: var(--st-on);
+  color: var(--st-fill);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

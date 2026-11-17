@@ -37,6 +37,7 @@ export async function showPane(page: Page, isMobile: boolean, name: 'Sections' |
 /** A line for an AI instruction or CV text that tells the fake provider what to reply. */
 export const fakeSays = (rule: {
   reply?: unknown;
+  set?: Record<string, unknown>;
   section?: unknown;
   design?: unknown;
   wait?: number;

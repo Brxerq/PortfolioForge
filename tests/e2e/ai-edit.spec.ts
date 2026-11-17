@@ -275,7 +275,7 @@ test('Edit with AI on a section puts a section of another kind in its place: Acc
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
 
-test('Edit with AI on the hero hands a colour wish to the design: its proposal, Accept, preview, one Undo', async ({
+test('Edit with AI on the hero hands a page design wish to the design: its proposal, Accept, preview, one Undo', async ({
   page,
   isMobile
 }) => {
@@ -287,7 +287,7 @@ test('Edit with AI on the hero hands a colour wish to the design: its proposal, 
   // The design goes too when the reply hands a wish on, so the line says so before Send.
   await expect(
     ai.getByText(
-      /When you ask for colours, fonts or the theme, it also sends your design settings \(look; .*nav, footer, dock and separator\)/
+      /When you ask for fonts, the theme or a page background, it also sends your design settings \(look; .*nav, footer, dock and separator\)/
     )
   ).toBeVisible();
   // Step 1 keeps the hero and hands the wish on; step 2 is the look's own request.
@@ -296,7 +296,7 @@ test('Edit with AI on the hero hands a colour wish to the design: its proposal, 
   const palette = { kind: 'custom', base: '#dc2626', accent: '#dc2626' };
   await ai
     .getByLabel('What to change')
-    .fill(`make header red\n${fakeSays({ reply, design: { look: { ...look, palette }, decor, chrome } })}`);
+    .fill(`a red page background\n${fakeSays({ reply, design: { look: { ...look, palette }, decor, chrome } })}`);
   await ai.getByRole('button', { name: 'Send' }).click();
   await expect(ai.getByText(/whole page's design/)).toBeVisible();
   await expect(ai.getByRole('list', { name: 'Changes' })).toContainText('#dc2626');
