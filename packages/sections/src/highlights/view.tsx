@@ -220,8 +220,8 @@ export function Strip({ title, entries, t, pause, resume }: StripProps) {
         <button
           type="button"
           data-highlights-pause=""
-          className="flex size-8 items-center justify-center rounded-full border border-line bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
-          style={{ position: 'absolute', top: '0.5rem', insetInlineEnd: '0.5rem' }}
+          // Over the strip's corner; on a phone the pictures are small, so it sits under the strip, at its end.
+          className="absolute end-2 top-2 flex size-8 items-center justify-center rounded-full border border-line bg-background text-muted-foreground hover:bg-muted hover:text-foreground max-sm:static max-sm:ms-auto max-sm:mt-2"
           aria-label={stopped ? resume : pause}
           onClick={() => {
             stoppedNow.current = !stopped;
