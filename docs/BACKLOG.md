@@ -181,6 +181,48 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       12rem in from the start edge. Backup: `backup/launch-nav-rails-0829`.
 - [x] Scenes from the author (2026-11-17): 20 panoramas (`packages/engine/src/landscapes.ts`, 12 scenic, 4 anime black and red, 4 anime black and white) with weather and a Pause button, merged at `755a236`. Decisions taken on the author's behalf: (1) the pickers offer scenes only, as the author's change does; old picture ids still load. (2) The Hero form shows one group of thumbnails per scene group; the `pixelScenes` builder word is gone. (3) A scene is now its own file: the site writes `scenes/<id>.webp` for each scene the config uses (`apps/site/app/scenes/[file]/route.ts`), the page links it, and the builder serves the same path. Before this, every use copied the picture into the page twice: `index.html` was 2498 KB gzip against a 73 KB budget, now 62 KB. Download SVG still embeds the picture. (4) The author's own commit `027ed84` (same scenes on `a960b2e`) was merged with `-s ours` after a diff showed it had nothing `run/launch` lacked.
 
+### Round 7 decisions
+
+Two section kinds, `highlights` and `blog`, in one schema step (version 21). Backup of the branch before the design
+choices below: `backup/launch-sections-design-1332`.
+
+- [x] Limits. Highlights: 24 pictures, a caption of 200 characters, a link that starts with `https://`. Blog: 50
+      posts in a section, a title of 160 characters, a slug of 64 (a lowercase letter first, then lowercase letters,
+      numbers and dashes, like a section id), a summary of 400, 12 tags of 40, a body of 200 blocks, 2000 characters
+      a block and 40 000 a post (`BLOG_LIMITS` in `packages/sections/src/blog/schema.ts`).
+- [x] A post's body is a list of blocks, each a string in a small Markdown: a paragraph, `## ` and `### ` headings,
+      `- ` and `1. ` lists, `> ` quotes, and code between two fence lines. Text takes `**bold**`, `*italic*`,
+      `==accent colour==` and `[link](https://...)`; code takes none. A block is one translated text, so it has that
+      text's limit, and a code block is never translated. Nothing is ever read as HTML: a tag is drawn as the text it
+      is. The builder shows the body as one box (an empty line ends a block; code keeps its empty lines) with the post
+      drawn under it.
+- [x] A post's page lives inside the one `[[...lang]]` segment: `/blog/<slug>/` and `/<language>/blog/<slug>/`. The
+      engine's `Page` takes the post as its children and draws it in the theme's shell, with no sections: the menus
+      list none, so nothing links to a part that is not on that page, and the language menu goes to the same post.
+      The post has the page's one `h1` (Paper's masthead name is a paragraph there). The top link goes back to the
+      blog section. A language tag is never `blog`, so the two address forms cannot clash.
+- [x] A slug is unique in its section (the kind's schema) and across the page's blog sections (`pnpm validate`).
+- [x] A draft is never drawn: no card, no page, no sitemap line, and it is not in the builder's preview either. It
+      stays in the form, where its tick is. A post keeps its place in the list, so a click on a card still picks the
+      right post with a draft before it.
+- [x] The blog's cards are each theme's Writing list (title, date, summary, tags, cover), with links to the site's
+      own pages. No new layout and no new CSS: the CSS budget had 157 bytes left. A post's page is one layout for
+      every theme, in the theme's tokens, fonts and shell.
+- [x] The strip moves with one Web Animations loop, not CSS: no rule ships for a page without the section. The copies
+      that close the loop are made in the browser only (`aria-hidden`, `inert`), so the built page holds each picture
+      once. A click on a copy opens the picture under the pointer. The loop holds under the pointer, on keyboard
+      focus, behind the open picture, in a hidden tab, off screen and on its Pause button; held, it is a row to
+      scroll at the place it stopped. Reduced motion and `look.motion` `none` give that row from the start, with no
+      button. Speed follows `look.motion` (`subtle` 32, `lively` 64 pixels a second). It flows toward the start of
+      the line, so to the right on a right-to-left page.
+- [x] No direction option: it was not needed for any theme and would be one more field.
+- [x] A picture's link shows on its caption in the open view (the site's host name when there is no caption): the
+      picture itself opens the large view, so it cannot also be a link.
+- [x] The Pause and Resume names are the hero games' words (`strings.game`), already in every language.
+- [x] The demo page has neither section: both would add to the page weight for every clone. The samples show with
+      "Add a section". The e2e copy (`tests/e2e/langs-fixture.ts`) has both.
+- [ ] Not built: an RSS feed, a page that lists all posts, tag pages, a table of contents, pictures inside a body.
+
 ### README decisions
 
 The GitHub README's cards now match the picked theme (`run/launch-readme`). Decisions taken on the author's behalf:

@@ -10,6 +10,7 @@ import { serveLangs } from './langs-server';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const POST = `blog/${LANGS_POST.slug}/`;
+const AR_TITLE = LANGS_TEXTS.ar['What I check before I ship'];
 let origin = '';
 serveLangs((at) => (origin = at));
 
@@ -205,11 +206,11 @@ test.describe('the blog', () => {
 
   test('each language has the post, in its language and direction; a draft has no page', async ({ page }) => {
     await page.goto(`${origin}${LANGS_BASE}/ar/`);
-    await page.locator('#blog').getByRole('link', { name: LANGS_TEXTS.ar[LANGS_POST.title] }).click();
+    await page.locator('#blog').getByRole('link', { name: AR_TITLE }).click();
     await expect(page).toHaveURL(`${origin}${LANGS_BASE}/ar/${POST}`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(LANGS_TEXTS.ar[LANGS_POST.title]);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(AR_TITLE);
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('القائمة');
     // A text with no translation shows in the main language; code is never translated and stays left to right.
     await expect(page.locator('[data-post] blockquote')).toContainText('Slow is smooth');

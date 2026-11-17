@@ -155,6 +155,8 @@ export function Strip({ title, entries, t, pause, resume }: StripProps) {
         <li
           key={index}
           className="shrink-0"
+          // A wide picture on a narrow screen: the next one still shows beside it.
+          style={{ maxWidth: '80vw' }}
           {...(copy === undefined ? { 'data-pf-item': index } : { 'data-at': index })}
         >
           <button

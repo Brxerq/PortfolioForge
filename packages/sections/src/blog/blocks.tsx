@@ -28,28 +28,28 @@ export function Blocks({ blocks }: { blocks: readonly string[] }) {
           case 'ol': {
             const List = block.type;
             return (
+              // One direction for the whole list, from its first words: the markers stay beside their items.
               <List
                 key={i}
+                dir="auto"
                 className="grid gap-2"
                 style={{ listStyle: block.type === 'ul' ? 'disc' : 'decimal', paddingInlineStart: '1.5rem' }}
               >
                 {block.items.map((item, j) => (
-                  <li key={j} dir="auto">
-                    {rich(item)}
-                  </li>
+                  <li key={j}>{rich(item)}</li>
                 ))}
               </List>
             );
           }
           case 'quote':
             return (
+              // The rule sits at the page's start side; the words inside take their own direction.
               <blockquote
                 key={i}
-                dir="auto"
                 className="border-line ps-4 text-pretty text-muted-foreground italic"
                 style={{ borderInlineStartWidth: '2px', borderInlineStartStyle: 'solid' }}
               >
-                {rich(block.text)}
+                <p dir="auto">{rich(block.text)}</p>
               </blockquote>
             );
           case 'code':

@@ -15,8 +15,9 @@ export function stripProps(content: HighlightsContent, ctx: SectionContext, titl
     entries: content.items.map((item, index) => ({
       caption: item.caption,
       link: item.link,
-      // The button around it has the name. The same height for all, so the strip is one even band.
-      thumb: <Picture image={item.image} {...picture} fallbackAlt="" className="h-48 w-auto max-w-none object-cover" />,
+      // The button around it has the name. The same height for all, so the strip is one even band; a picture wider
+      // than its item (a wide one on a phone) is cut at its sides.
+      thumb: <Picture image={item.image} {...picture} fallbackAlt="" className="h-48 w-auto max-w-full object-cover" />,
       full: (
         <Picture
           image={item.image}
