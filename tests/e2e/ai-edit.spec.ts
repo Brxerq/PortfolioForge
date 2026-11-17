@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { fakeSays, noSavedSite, open, preview, showPane } from './helpers';
@@ -59,6 +59,9 @@ for (const [name, enter] of Object.entries(ENTRIES))
     await enter(page, isMobile);
     const ai = form(page);
     await expect(ai.getByText(/This sends .* to Fake provider/)).toBeVisible();
+    // Connected, the box and Send come before the provider choices, so a phone shows them first.
+    const above = async (a: Locator, b: Locator) => (await a.boundingBox())!.y < (await b.boundingBox())!.y;
+    expect(await above(ai.getByRole('button', { name: 'Send' }), ai.getByText('Connect with'))).toBe(true);
     await ai.getByLabel('What to change').fill(`Shorter\n${fakeSays({ wait: 60_000, reply: {} })}`);
     await ai.getByRole('button', { name: 'Send' }).click();
     await ai.getByRole('button', { name: 'Cancel' }).click();
@@ -75,7 +78,9 @@ for (const colorScheme of ['light', 'dark'] as const)
     await open(page);
     await ENTRIES.page!(page, isMobile);
     const ai = form(page);
-    await expect(ai.getByText(/This sends the list of your sections .* to Fake provider/)).toBeVisible();
+    await expect(
+      ai.getByText(/This sends your instruction and the list of your sections .* to Fake provider/)
+    ).toBeVisible();
     const kept = demoConfig.sections
       .filter((s) => s.id !== skills.id)
       .map(({ id, kind, enabled }) => ({ id, kind, enabled }))

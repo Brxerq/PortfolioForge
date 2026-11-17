@@ -162,16 +162,6 @@ export function AiEdit({
       >
         {t.send}
       </SendButton>
-    </>
-  );
-  return (
-    <FieldGroup legend={t.editWithAi}>
-      {/* Connected, the box and Send come first, so a phone shows them without a scroll; the choices stay below. */}
-      {ready !== false && ask}
-      {/* Connected: the choices, the provider, its model and "Connection settings"; else the connect screen. */}
-      {/* Always the same place in the tree, so a Connect here keeps its focus while the box moves above it. */}
-      <AiConnect brief />
-      {ready === false && ask}
       {error && (
         <p className="pf-field-error" role="alert">
           <Said text={error} />
@@ -234,6 +224,17 @@ export function AiEdit({
       <p className={applied && !onClose ? 'pf-field-hint' : 'pf-visually-hidden'} aria-live="polite">
         {applied && !onClose ? t.applied : ''}
       </p>
+    </>
+  );
+  return (
+    <FieldGroup legend={t.editWithAi}>
+      {/* Connected, the box, Send and what comes back come first, so a phone shows them without a scroll; the
+          choices stay below. */}
+      {ready !== false && ask}
+      {/* Connected: the choices, the provider, its model and "Connection settings"; else the connect screen. */}
+      {/* Always the same place in the tree, so a Connect here keeps its focus while the box moves above it. */}
+      <AiConnect brief />
+      {ready === false && ask}
     </FieldGroup>
   );
 }
