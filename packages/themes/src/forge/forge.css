@@ -742,6 +742,8 @@ html[data-theme='forge'] :is([data-dock-at='floating'], [data-dock-at='rail']) .
     bottom: max(0.5rem, env(safe-area-inset-bottom));
     justify-content: space-between;
     transform: none;
+    /* Solid: on a phone the page's text runs right under the dock's labels, and showed through in light mode. */
+    background-color: var(--popover);
   }
   html[data-theme='forge'] .forge-nav,
   html[data-theme='forge'] [data-more] .forge-nav {

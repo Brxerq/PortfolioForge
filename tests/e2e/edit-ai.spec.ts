@@ -35,7 +35,7 @@ test('Edit with AI on a project picked in the preview changes only that project,
     .click();
   await showPane(page, isMobile, 'Edit');
   const ai = page.getByRole('region', { name: 'Editor' }).getByRole('group', { name: /Edit with AI|Ask AI/ });
-  await expect(ai.getByText(/This sends this item of the section and your instruction/)).toBeVisible();
+  await expect(ai.getByText(/This sends your instruction and this item of the section/)).toBeVisible();
   const project = (projects.content as { items: Record<string, unknown>[] }).items[1]!;
   const reply = { ...project, title: 'Pulse', role: 'Build' };
   await ai.getByLabel('What to change').fill(`Shorter\n${fakeSays({ reply })}`);

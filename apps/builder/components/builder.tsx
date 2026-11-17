@@ -132,13 +132,12 @@ export function Builder() {
     setSelection(s);
     setTab('edit');
   };
-  // A pick in the rail: "Change the sections with AI" focuses its field. On a phone the rail hides, so
-  // focus would stay on a hidden button: it goes to the Editor's heading.
+  // A pick in the rail: "Change the sections with AI" focuses its field; any other step the Editor's heading, so
+  // the keyboard lands in the editor (and on a phone, where the rail hides, not on a hidden button).
   const [focusTo, setFocusTo] = useState<'field' | 'heading' | null>(null);
   const fromRail = (s: Selection) => {
     select(s);
-    if (s.step === 'page') setFocusTo('field');
-    else if (matchMedia('(max-width: 60rem)').matches) setFocusTo('heading');
+    setFocusTo(s.step === 'page' ? 'field' : 'heading');
   };
   useEffect(() => {
     if (!focusTo) return;
@@ -378,7 +377,8 @@ export function Builder() {
           </p>
         )}
         {snap.restoreFailed && <p role="alert">{t.bar.restoreFailed}</p>}
-        <Problems config={config} issues={snap.issues} go={go} />
+        {/* Behind the welcome wizard it would only repeat, out of reach, what the wizard's own field says. */}
+        {!snap.firstRun && <Problems config={config} issues={snap.issues} go={go} />}
         {siteNote && (
           <p className="pf-site-note" data-ok={siteNote.ok}>
             {/* The live region already reads this text out. */}
@@ -401,17 +401,18 @@ export function Builder() {
       </aside>
       <section id="pf-inspector" className="pf-pane pf-inspector" aria-label={t.bar.editor}>
         {selection.step === 'design' ? (
-          <>
-            <div className="pf-ai-design">
+          <DesignForm
+            config={config}
+            store={store}
+            ai={
               <AskAi
                 scope="look"
                 target={{ part: picked?.part, full: true }}
                 open={aiOpen('look')}
                 onOpen={(o) => setAiFor(o ? { scope: 'look', target: {} } : null)}
               />
-            </div>
-            <DesignForm config={config} store={store} />
-          </>
+            }
+          />
         ) : selection.step === 'ai' ? (
           <AiHelper />
         ) : selection.step === 'page' ? (

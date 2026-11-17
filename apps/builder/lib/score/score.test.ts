@@ -161,7 +161,7 @@ describe('each check', () => {
       'demo-testimonials:testimonials'
     ]);
     expect(suggestions(next).find((s) => s.id === 'demo-names:about')).toMatchObject({
-      message: 'Replace the sample text: it names Acme Labs.',
+      message: 'Overview: replace the sample text, which names Acme Labs.',
       path: `sections[${demoConfig.sections.findIndex((s) => s.id === 'about')}].content.items[0].at.label`
     });
     // With jobs from the CV, the About lines name them, not the sample jobs.
@@ -181,7 +181,7 @@ describe('each check', () => {
     });
     // The line about the sample's fifth job has no new job to point at, so it is still listed.
     expect(suggestions(withJobs).find((s) => s.id === 'demo-names:about')?.message).toBe(
-      'Replace the sample text: it names Initech Studio.'
+      'Overview: replace the sample text, which names Initech Studio.'
     );
     expect(ids(withJobs, 'demo-content')).not.toContain('demo-names:experience');
   });

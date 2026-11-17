@@ -291,12 +291,12 @@ describe('review fixes', () => {
   it('the consent line: every profile field from the schema; a skills pick is a skill group', () => {
     const p = consent(demoConfig, 'profile', {});
     for (const k of Object.keys(Profile.shape)) expect(p.also).toContain(pathLabel(k).toLowerCase());
-    expect(p.what).toBe('your profile and your instruction');
+    expect(p.what).toBe('your instruction and your profile');
     expect(consent(demoConfig, 'section', { sectionId: skills.id, item: 0 }).what).toBe(
-      'this skill group and your instruction'
+      'your instruction and this skill group'
     );
     expect(consent(demoConfig, 'section', { sectionId: projects.id, item: 0 }).what).toBe(
-      'this item of the section and your instruction'
+      'your instruction and this item of the section'
     );
   });
 

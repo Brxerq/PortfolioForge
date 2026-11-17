@@ -20,7 +20,11 @@ export function Translate({ config, openAiHelper }: SlotProps) {
   const messages = useT();
   const t = messages.translate;
   const id = useId();
-  const [pick, setPick] = useState<string>(() => LANGUAGES.find((l) => l.id !== config.site.language)!.id);
+  // The site's own language is no target: its text is in that language already.
+  const choices = LANGUAGES.filter((l) => l.id !== config.site.language);
+  const [picked, setPick] = useState<string>(choices[0]!.id);
+  // A pick that became the site's language (after a translation into it) moves to the first choice.
+  const pick = picked === OTHER || choices.some((l) => l.id === picked) ? picked : choices[0]!.id;
   const [other, setOther] = useState('');
   const [name, setName] = useState(false);
   // Replace the site text (and its language), or keep it and add the translation as one more language.
@@ -80,7 +84,7 @@ export function Translate({ config, openAiHelper }: SlotProps) {
           disabled={send.busy}
           onChange={(e) => setPick(e.target.value)}
         >
-          {LANGUAGES.map((l) => (
+          {choices.map((l) => (
             <option key={l.id} value={l.id} lang={l.id}>
               {l.name}
             </option>

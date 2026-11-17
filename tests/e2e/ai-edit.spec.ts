@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { fakeSays, noSavedSite, open, preview, showPane } from './helpers';
@@ -59,6 +59,9 @@ for (const [name, enter] of Object.entries(ENTRIES))
     await enter(page, isMobile);
     const ai = form(page);
     await expect(ai.getByText(/This sends .* to Fake provider/)).toBeVisible();
+    // Connected, the box and Send come before the provider choices, so a phone shows them first.
+    const above = async (a: Locator, b: Locator) => (await a.boundingBox())!.y < (await b.boundingBox())!.y;
+    expect(await above(ai.getByRole('button', { name: 'Send' }), ai.getByText('Connect with'))).toBe(true);
     await ai.getByLabel('What to change').fill(`Shorter\n${fakeSays({ wait: 60_000, reply: {} })}`);
     await ai.getByRole('button', { name: 'Send' }).click();
     await ai.getByRole('button', { name: 'Cancel' }).click();
@@ -75,7 +78,9 @@ for (const colorScheme of ['light', 'dark'] as const)
     await open(page);
     await ENTRIES.page!(page, isMobile);
     const ai = form(page);
-    await expect(ai.getByText(/This sends the list of your sections .* to Fake provider/)).toBeVisible();
+    await expect(
+      ai.getByText(/This sends your instruction and the list of your sections .* to Fake provider/)
+    ).toBeVisible();
     const kept = demoConfig.sections
       .filter((s) => s.id !== skills.id)
       .map(({ id, kind, enabled }) => ({ id, kind, enabled }))
@@ -129,7 +134,7 @@ test('Edit with AI on a section changes its layout and title in one Undo step', 
   await showPane(page, isMobile, 'Edit');
   const ai = form(page);
   await expect(
-    ai.getByText(/This sends this section's text, its layout and its title and your instruction/)
+    ai.getByText(/This sends your instruction and this section's text, its layout and its title/)
   ).toBeVisible();
   // The instruction field has focus at once (on a phone the Edit tab press took it).
   if (!isMobile) await expect(ai.getByLabel('What to change')).toBeFocused();
@@ -163,7 +168,9 @@ test('a part picked outside any section opens Edit with AI on the design, with t
     .click();
   await showPane(page, isMobile, 'Edit');
   const ai = form(page);
-  await expect(ai.getByText(/nav, footer, dock and separator\) and your instruction/)).toBeVisible();
+  await expect(
+    ai.getByText(/your instruction and your design settings \(look; .*nav, footer, dock and separator\)/)
+  ).toBeVisible();
   const sent: { user?: string } = {};
   page.on('request', (r) => r.url().endsWith('/api/ai') && (sent.user = r.postDataJSON().user));
   await ai.getByLabel('What to change').fill(`Rounder\n${fakeSays({ error: 'stop here' })}`);
@@ -214,7 +221,7 @@ test('Edit with AI on the profile and the site: Accept writes, the open form pas
   await open(page);
   await ENTRIES.profile!(page, isMobile);
   let ai = form(page);
-  await expect(ai.getByText(/This sends your profile and your instruction/)).toBeVisible();
+  await expect(ai.getByText(/This sends your instruction and your profile/)).toBeVisible();
   await ai
     .getByLabel('What to change')
     .fill(`New headline\n${fakeSays({ reply: { ...demoConfig.profile, headline: 'Interface tinkerer' } })}`);
@@ -279,7 +286,9 @@ test('Edit with AI on the hero hands a colour wish to the design: its proposal, 
   const ai = form(page);
   // The design goes too when the reply hands a wish on, so the line says so before Send.
   await expect(
-    ai.getByText(/nav, footer, dock and separator\) when you ask for colours, fonts or the theme/)
+    ai.getByText(
+      /When you ask for colours, fonts or the theme, it also sends your design settings \(look; .*nav, footer, dock and separator\)/
+    )
   ).toBeVisible();
   // Step 1 keeps the hero and hands the wish on; step 2 is the look's own request.
   const reply = { ...(hero.content as object), design: true };

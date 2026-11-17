@@ -139,6 +139,8 @@ test('with no AI connected, Translate opens the AI helper step', async ({ page, 
 test('one Cancel stops every request, and nothing changes', async ({ page, isMobile }) => {
   const sent = await fakeTranslator(page, (v) => v, 5000);
   const editor = await openTranslate(page, isMobile);
+  // The site's own language (English) is no target.
+  await expect(editor.getByLabel('Translate into').locator('option[value="en"]')).toHaveCount(0);
   await editor.getByLabel('Translate into').selectOption('es');
   await editor.getByRole('button', { name: 'Translate', exact: true }).click();
   await expect(editor.getByText(/Part 1 of \d+/)).toBeVisible();
