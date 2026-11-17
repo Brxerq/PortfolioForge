@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
+import { SCENE_DATA, SCENE_WEATHER } from '@portfolioforge/engine';
 import { PortfolioConfig, type SectionInstance } from '@portfolioforge/schema';
 import { contrast, themes } from '@portfolioforge/themes';
+import { SPOTLIGHT } from './cards';
 import { profileReadme } from './index';
+import { README_SCENES } from './scenes';
 
 /** Fails unless the text is one well-formed element tree (as in packages/engine/src/export-svg.test.ts). */
 function checkXml(xml: string) {
@@ -22,7 +25,7 @@ function checkXml(xml: string) {
       expect(open.pop()).toBe(tag.slice(1));
     } else {
       const selfClosing = tag.endsWith('/');
-      const [, name, attrs] = /^([a-z]+)((?: [a-zA-Z:-]+="[^"<]*")*) ?\/?$/.exec(tag) ?? [];
+      const [, name, attrs] = /^([a-zA-Z]+)((?: [a-zA-Z:-]+="[^"<]*")*) ?\/?$/.exec(tag) ?? [];
       expect(name, `bad tag <${tag}>`).toBeTruthy();
       for (const amp of attrs!.matchAll(/&/g)) expect(attrs!.slice(amp.index)).toMatch(/^&(amp|lt|gt|quot|apos);/);
       const names = [...attrs!.matchAll(/ ([a-zA-Z:-]+)=/g)].map((m) => m[1]);
@@ -36,39 +39,42 @@ function checkXml(xml: string) {
   expect(roots).toBe(1);
 }
 
-/** No script, no event attribute, no foreign content, nothing loaded from elsewhere. */
+/**
+ * No script, no event attribute, no foreign content, no SMIL, nothing loaded from elsewhere. The only link is the
+ * scene's own JPEG inside the file, and the only `url()` points at a gradient or clip in the same file.
+ */
 function checkSafe(svg: string) {
   checkXml(svg);
   expect(svg).not.toMatch(/<script/i);
   expect(svg).not.toMatch(/\son[a-z]+\s*=/i);
   expect(svg).not.toMatch(/foreignObject/i);
-  expect(svg).not.toMatch(/href/i);
-  expect(svg).not.toMatch(/url\(|@import/i);
+  expect(svg).not.toMatch(/<(animate|set)\b/i);
+  expect(svg.replace(/ href="data:image\/jpeg;base64,[A-Za-z0-9+/=]+"/g, '')).not.toMatch(/href/i);
+  expect(svg.replace(/url\(#[a-z]\)/g, '')).not.toMatch(/url\(|@import/i);
   // The namespace is the only address in the file.
   expect(svg.replace('xmlns="http://www.w3.org/2000/svg"', '')).not.toMatch(/https?:/i);
 }
 
-/**
- * Every text colour in the card with the colour of the shape it sits on: the card, or the chip drawn just
- * before it. With a dark-mode style block, the same pairs again in its colours.
- */
+/** The shape each text role sits on (ROLES in cards.ts); the other roles sit on the card. */
+const BACK: Record<string, string> = { tag: 'chip', bt: 'bar', on: 'tile' };
+
+/** Every text colour in the card with the colour of the shape it sits on: [ink, backdrop, what]. */
 function textOn(svg: string): [string, string, string][] {
-  const dark = Object.fromEntries([...svg.matchAll(/\.([a-z]+)\{fill:(#[0-9a-f]+)/gi)].map((m) => [m[1]!, m[2]!]));
-  const out: [string, string, string][] = [];
-  let back: [string, string] = ['', ''];
-  for (const [, tag, attrs] of svg.matchAll(/<(rect|text|tspan)\b([^>]*)>/g)) {
-    const cls = / class="([a-z]+)"/.exec(attrs!)?.[1];
-    const fill = / fill="([^"]+)"/.exec(attrs!)?.[1];
-    if (tag === 'rect') {
-      if (cls === 'card' || cls === 'chip') back = [cls, fill!];
-      continue;
-    }
-    if (!cls) continue;
-    out.push([fill!, back[1], `${cls} on ${back[0]}`]);
-    if (dark[cls]) out.push([dark[cls], dark[back[0]]!, `${cls} on ${back[0]} (dark)`]);
-  }
-  return out;
+  const fillOf = (cls: string) => new RegExp(`<rect [^>]*class="${cls}" fill="([^"]+)"`).exec(svg)?.[1];
+  return [...svg.matchAll(/<(?:text|tspan)\b[^>]* class="([a-z]+)" fill="([^"]+)"/g)].map(([, cls, fill]) => {
+    const back = BACK[cls!] ?? 'card';
+    expect(fillOf(back), `${cls} has no ${back} under it`).toBeTruthy();
+    return [fill!, fillOf(back)!, `${cls} on ${back}`];
+  });
 }
+
+/** Two hex colours mixed, `t` of the second. */
+const mix = (a: string, b: string, t: number) =>
+  '#' +
+  [1, 3, 5]
+    .map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t))
+    .map((n) => n.toString(16).padStart(2, '0'))
+    .join('');
 
 const section = (id: string, kind: SectionInstance['kind'], content: unknown): SectionInstance => ({
   id,
@@ -108,16 +114,26 @@ function full(): PortfolioConfig {
 }
 
 const paths = (files: { path: string }[]) => files.map((f) => f.path);
+const both = (...names: string[]) => names.flatMap((n) => [`cards/${n}-light.svg`, `cards/${n}-dark.svg`]);
+const card = (files: { path: string; content: string }[], name: string) =>
+  files.find((f) => f.path === `cards/${name}.svg`)!.content;
+
+/** `full()` with a look and, when given, a built-in scene in a hero section. */
+function looked(look: Partial<PortfolioConfig['look']>, scene?: string): PortfolioConfig {
+  const c = full();
+  c.look = { ...c.look, ...look };
+  if (look.theme && !look.palette) c.look.palette = themes[look.theme]!.palettes[0].id;
+  if (scene) {
+    const hero = structuredClone(demoConfig.sections.find((s) => s.kind === 'hero')!);
+    (hero.content as { scene?: unknown }).scene = { asset: `builtin:${scene}` };
+    c.sections.unshift(hero);
+  }
+  return PortfolioConfig.parse(c);
+}
 
 describe('profileReadme', () => {
-  it('gives README.md first, then the cards in order', () => {
-    expect(paths(profileReadme(full()))).toEqual([
-      'README.md',
-      'cards/header.svg',
-      'cards/skills.svg',
-      'cards/stats.svg',
-      'cards/projects.svg'
-    ]);
+  it('gives README.md first, then a light and a dark file of each card in order', () => {
+    expect(paths(profileReadme(full()))).toEqual(['README.md', ...both('header', 'skills', 'stats', 'projects')]);
   });
 
   it('gives the same files for the same config', () => {
@@ -128,8 +144,22 @@ describe('profileReadme', () => {
 
   it('refers to every card it writes, and to no other', () => {
     const [readme, ...cards] = profileReadme(full());
-    const refs = [...readme!.content.matchAll(/\]\((cards\/[a-z]+\.svg)\)/g)].map((m) => m[1]);
-    expect(refs).toEqual(paths(cards));
+    const refs = [...readme!.content.matchAll(/(?:srcset|src)="(cards\/[a-z-]+\.svg)"/g)].map((m) => m[1]);
+    expect(refs.sort()).toEqual(paths(cards).sort());
+    expect(readme!.content.match(/cards\//g)).toHaveLength(cards.length);
+  });
+
+  it("switches each card by the visitor's colour scheme with <picture>", () => {
+    const readme = profileReadme(full())[0]!.content;
+    expect(readme).toContain(
+      '<a href="https://example.com/hassaan"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/header-dark.svg">' +
+        '<img src="cards/header-light.svg" alt="Hassaan: Full-stack developer"></picture></a>'
+    );
+    // One line each: a blank line inside would end the HTML block.
+    const pictures = readme.split('\n').filter((l) => l.includes('<picture>'));
+    expect(pictures).toHaveLength(4);
+    for (const line of pictures)
+      expect(line).toMatch(/^(<a href="[^"]+">)?<picture><source [^>]+><img [^>]+><\/picture>(<\/a>)?$/);
   });
 
   it('links to site.url and the safe links, and leaves tel: out', () => {
@@ -159,7 +189,7 @@ describe('profileReadme', () => {
     expect(readme).toContain('I build **fast** and *kind* apps, see [my shop](https://example.com/a%28b)\\).');
     expect(readme).toContain('Not a bad link\\)');
     expect(readme).not.toContain('javascript:');
-    expect(readme).not.toMatch(/<img/);
+    expect(readme).not.toMatch(/<img src=x/);
     expect(readme).toContain('&lt;img src=x onerror=alert\\(1\\)&gt;');
   });
 
@@ -182,7 +212,8 @@ describe('profileReadme', () => {
     (c.sections[2]!.content as { items: { title: string }[] }).items[0]!.title = `Shop ${bare}`;
     const readme = profileReadme(c)[0]!.content;
     // Outside the links the person wrote, nothing GitHub would turn into a link or a mention.
-    const plain = readme.replace(/\]\([^)\s]*\)/g, ']');
+    // An alt text and the site link are attributes: GitHub links nothing inside one.
+    const plain = readme.replace(/\]\([^)\s]*\)/g, ']').replace(/ (alt|href)="[^"]*"/g, '');
     expect(plain).not.toMatch(/https?:\/\/|www\.|@[a-z0-9]|#\d/i);
     expect(readme).toContain('[mine](https://example.com/mine)');
     const lines = readme.split('\n');
@@ -211,10 +242,13 @@ describe('profileReadme', () => {
   it('keeps a long number whole and puts a space before the role', () => {
     const c = full();
     c.sections[1]!.content = { items: [1, 2, 3, 4].map(() => ({ label: 'Lines', number: 1e9, suffix: 'thousand' })) };
-    const [, , , stats, projects] = profileReadme(c);
-    expect(stats!.content).toContain('>1000000000thousand</text>');
-    expect(projects!.content).toContain('<tspan dx="8" font-size="13" class="mu"');
-    expect(projects!.content).toContain('>· Lead developer at Acme Labs</tspan>');
+    const files = profileReadme(c);
+    expect(card(files, 'stats-light')).toContain('>1000000000thousand</text>');
+    expect(card(files, 'projects-light')).toContain('<tspan dx="8" font-size="13" class="mu"');
+    expect(card(files, 'projects-light')).toContain('>· Lead developer at Acme Labs</tspan>');
+    // Studio draws each number on a tile: still whole.
+    c.look = { ...c.look, theme: 'studio', palette: 'poster' };
+    expect(card(profileReadme(c), 'stats-dark')).toContain('>1000000000thousand</text>');
   });
 
   it('gives fewer cards, not broken ones, when sections are off or empty', () => {
@@ -223,7 +257,7 @@ describe('profileReadme', () => {
     c.sections[1]!.content = { items: [] };
     c.sections[2]!.content = { nonsense: true };
     const files = profileReadme(c);
-    expect(paths(files)).toEqual(['README.md', 'cards/header.svg']);
+    expect(paths(files)).toEqual(['README.md', ...both('header')]);
     files.slice(1).forEach((f) => checkSafe(f.content));
     c.sections = [];
     c.profile.headline = '';
@@ -231,19 +265,30 @@ describe('profileReadme', () => {
     c.profile.socials = [];
     delete c.site.url;
     const bare = profileReadme(c);
-    expect(paths(bare)).toEqual(['README.md', 'cards/header.svg']);
-    expect(bare[0]!.content).toBe('# Hassaan\n\n![Hassaan](cards/header.svg)\n');
-    checkSafe(bare[1]!.content);
+    expect(paths(bare)).toEqual(['README.md', ...both('header')]);
+    expect(bare[0]!.content).toBe(
+      '# Hassaan\n\n<picture><source media="(prefers-color-scheme: dark)" srcset="cards/header-dark.svg">' +
+        '<img src="cards/header-light.svg" alt="Hassaan"></picture>\n'
+    );
+    bare.slice(1).forEach((f) => checkSafe(f.content));
   });
 
   it('cuts long text and caps rows, so it fits', () => {
     const c = full();
     c.profile.name = 'H'.repeat(80);
-    const [, header, skills, , projects] = profileReadme(c);
-    expect(header!.content).toContain('…');
-    expect(skills!.content).toMatch(/\+\d+ more/);
-    expect(projects!.content).toContain('+2 more');
-    expect(projects!.content.match(/Demo project \d<\/tspan>/g)).toHaveLength(6);
+    const files = profileReadme(c);
+    expect(card(files, 'header-light')).toContain('…');
+    expect(card(files, 'skills-light')).toMatch(/\+\d+ more/);
+    expect(card(files, 'projects-light')).toContain('+2 more');
+    expect(card(files, 'projects-light').match(/Demo project \d<\/tspan>/g)).toHaveLength(6);
+    // Every theme cuts a long name, under a scene too.
+    for (const theme of Object.keys(themes) as (keyof typeof themes)[]) {
+      const long = looked({ theme }, 'scene-winter-cabin');
+      long.profile.name = 'H'.repeat(80);
+      const cards = profileReadme(long).slice(1);
+      cards.forEach((f) => checkSafe(f.content));
+      expect(card(cards, 'header-dark'), theme).toContain('…');
+    }
   });
 
   it('draws every theme, palette and mode safely, with text that passes AA', () => {
@@ -266,7 +311,9 @@ describe('profileReadme', () => {
       for (const mode of ['light', 'dark', 'system'] as const) {
         const files = profileReadme({ ...c, look: { ...look, mode } }).slice(1);
         files.forEach((f) => checkSafe(f.content));
-        expect(files[0]!.content.includes('prefers-color-scheme')).toBe(mode === 'system');
+        // The README switches the files, so no file switches by itself; a fixed mode draws both alike.
+        expect(files[0]!.content).not.toContain('prefers-color-scheme');
+        expect(files[0]!.content === files[1]!.content, `${look.theme} ${mode}`).toBe(mode !== 'system');
         for (const f of files)
           for (const [ink, back, what] of textOn(f.content))
             expect(contrast(ink, back), `${look.theme} ${mode} ${f.path} ${what}`).toBeGreaterThanOrEqual(4.5);
@@ -275,14 +322,156 @@ describe('profileReadme', () => {
   });
 
   it('the contrast check sees the backdrop each text is drawn on', () => {
-    const svg = profileReadme(full())[2]!.content;
-    expect(textOn(svg).some(([, , what]) => what.endsWith('on chip'))).toBe(true);
-    // Link-coloured text on a chip is not a pair the palettes promise; the check must catch it.
-    const bad = svg.replace(
-      /(<rect [^>]*class="chip"[^>]*\/><text [^>]*)class="fg" fill="[^"]*"/,
-      '$1class="ln" fill="#ffffff"'
+    const files = profileReadme(looked({ theme: 'studio', mode: 'light' }));
+    const svg = card(files, 'skills-light');
+    expect(textOn(svg).some(([, , what]) => what === 'tag on chip')).toBe(true);
+    expect(textOn(card(files, 'header-light')).every(([, , what]) => what === 'on on tile')).toBe(true);
+    expect(textOn(card(profileReadme(looked({ theme: 'terminal' })), 'header-light')).map((t) => t[2])).toContain(
+      'bt on bar'
     );
+    // White text on a light chip must be caught.
+    const bad = svg.replace(/class="tag" fill="[^"]*"/, 'class="tag" fill="#ffffff"');
     expect(textOn(bad).some(([ink, back]) => contrast(ink, back) < 4.5)).toBe(true);
+  });
+
+  it('draws each theme in its own hand', () => {
+    const of = (name: string, theme: keyof typeof themes, look: Partial<PortfolioConfig['look']> = {}) =>
+      card(profileReadme(looked({ theme, mode: 'dark', ...look })), `${name}-dark`);
+    // Terminal: mono type, the prompt and a cursor.
+    expect(of('header', 'terminal')).toContain('font-family="ui-monospace,');
+    expect(of('header', 'terminal')).toContain('>guest@portfolio:~$</tspan>');
+    expect(of('header', 'terminal', { themeOptions: { terminal: { prompt: 'hassaan@example' } } })).toContain(
+      '>hassaan@example:~$</tspan>'
+    );
+    expect(of('skills', 'terminal')).toContain('>$</tspan>');
+    // Paper: serif type and ruled lines; the heading's rule follows the theme's `rule`.
+    expect(of('header', 'paper')).toContain('font-family="Georgia,');
+    expect(of('header', 'paper').match(/<rect [^>]*class="fg"/g)).toHaveLength(3);
+    expect(of('skills', 'paper', { themeOptions: { paper: { rule: 'heavy' } } })).toContain('height="3" class="hd"');
+    // Studio: an accent tile, heavy capitals, a thick edge.
+    expect(of('header', 'studio')).toContain('class="tile"');
+    expect(of('header', 'studio')).toContain('>HASSAAN</text>');
+    expect(of('header', 'studio')).toContain('stroke-width="3" class="poster"');
+    expect(of('stats', 'studio').match(/class="tile"/g)).toHaveLength(2);
+    // Midnight: the light from the top, sparks, and the name as pixels, not text.
+    expect(of('header', 'forge')).toContain('<radialGradient id="s"');
+    expect(of('header', 'forge')).toContain('shape-rendering="crispEdges"');
+    expect(of('header', 'forge')).toMatch(/opacity="0\.9" class="ac"/);
+    expect(of('header', 'forge')).not.toContain('>Hassaan</text>');
+    const plain = of('header', 'forge', {
+      themeOptions: { forge: { spotlight: 'off', sparks: 'none', nameplate: 'plain' } }
+    });
+    expect(plain).toContain('>Hassaan</text>');
+    expect(plain).not.toMatch(/radialGradient|crispEdges|opacity=/);
+    // A name the plate has no letters for is plain text.
+    const c = looked({ theme: 'forge' });
+    c.profile.name = 'حسان';
+    expect(card(profileReadme(c), 'header-dark')).toContain('>حسان</text>');
+    // Classic keeps its bar and sans type. No theme loads a font.
+    expect(of('header', 'classic')).toContain('font-family="-apple-system,');
+    for (const theme of Object.keys(themes) as (keyof typeof themes)[])
+      expect(of('header', theme)).not.toMatch(/@font-face/);
+  });
+
+  it('follows the radius', () => {
+    const corners = (radius: PortfolioConfig['look']['radius']) =>
+      card(profileReadme(looked({ radius })), 'skills-light').match(/ rx="[\d.]+"/g);
+    expect(new Set(corners('sharp'))).toEqual(new Set([' rx="0"', ' rx="1.5"']));
+    expect(corners('pill')).toContain(' rx="20"');
+    expect(corners('pill')).toContain(' rx="14"');
+  });
+
+  it("wears the person's own title and tag colours, moved until they pass AA", () => {
+    const own = (svg: string) =>
+      textOn(svg)
+        .filter(([, , what]) => /^(hd|tag) /.test(what))
+        .map((t) => t[0]);
+    const strongest = Math.max(...Object.values(SPOTLIGHT));
+    const bg = (svg: string) => /class="card" fill="([^"]+)"/.exec(svg)![1]!;
+    const accent = (svg: string) => /stop-color="([^"]+)"/.exec(svg)![1]!;
+    for (const theme of Object.values(themes))
+      for (const pick of ['#ffff00', '#101010', '#e76f51'])
+        for (const mode of ['light', 'dark'] as const) {
+          const files = profileReadme(looked({ theme: theme.id, mode, colors: { title: pick, tag: pick } })).slice(1);
+          const plain = profileReadme(looked({ theme: theme.id, mode })).slice(1);
+          expect(own(card(files, `skills-${mode}`)).length).toBeGreaterThan(1);
+          expect(own(card(files, `skills-${mode}`))).not.toEqual(own(card(plain, `skills-${mode}`)));
+          for (const f of files)
+            for (const [ink, back, what] of textOn(f.content)) {
+              // Midnight's light from the top lies over the card: the worst case is its strongest.
+              const under =
+                theme.id === 'forge' && back === bg(f.content) ? mix(back, accent(f.content), strongest) : back;
+              expect(contrast(ink, under), `${theme.id} ${mode} ${pick} ${what}`).toBeGreaterThanOrEqual(4.5);
+            }
+        }
+  });
+
+  it("keeps Midnight's text readable under its light from the top", () => {
+    const strongest = Math.max(...Object.values(SPOTLIGHT));
+    for (const p of [...themes.forge!.palettes, themes.forge!.customPalette!('#ffff00', '#ffffff').palette])
+      for (const mode of ['light', 'dark'] as const)
+        for (const ink of ['fg', 'fg-muted', 'link'] as const)
+          expect(
+            contrast(p[mode][ink], mix(p[mode].bg, p[mode].accent, strongest)),
+            `${p.id} ${mode} ${ink}`
+          ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('has a small JPEG for every built-in scene', () => {
+    expect(Object.keys(README_SCENES).sort()).toEqual(Object.keys(SCENE_DATA).sort());
+    for (const [id, jpeg] of Object.entries(README_SCENES)) {
+      expect(jpeg, id).toMatch(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/);
+      expect(jpeg.length, id).toBeLessThan(200_000);
+    }
+  });
+
+  it('puts the hero scene in the header card only when the hero has one', () => {
+    for (const f of profileReadme(full()).slice(1)) expect(f.content).not.toMatch(/<image|<style|animation/);
+    const files = profileReadme(looked({}, 'pixel-scene-alpine-lake')).slice(1);
+    for (const mode of ['light', 'dark']) {
+      const header = card(files, `header-${mode}`);
+      expect(header).toContain(`<image href="${README_SCENES['pixel-scene-alpine-lake']}"`);
+      expect(header).toContain('height="420"');
+    }
+    for (const f of files.slice(2)) expect(f.content).not.toMatch(/<image|<style|animation/);
+    // A hero that is off, an uploaded picture and an unknown id: no scene.
+    const off = looked({}, 'pixel-scene-alpine-lake');
+    off.sections[0]!.enabled = false;
+    const upload = looked({}, 'pixel-scene-alpine-lake');
+    (upload.sections[0]!.content as { scene: unknown }).scene = { asset: 'upload:mine' };
+    const unknown = looked({}, 'pixel-scene-alpine-lake');
+    (unknown.sections[0]!.content as { scene: unknown }).scene = { asset: 'builtin:constructor' };
+    for (const c of [off, upload, unknown]) expect(card(profileReadme(c), 'header-light')).not.toContain('<image');
+  });
+
+  it("moves every scene's weather with CSS only, and stops it for reduced motion", () => {
+    for (const id of Object.keys(README_SCENES)) {
+      const files = profileReadme(looked({ motion: 'subtle' }, id)).slice(1);
+      files.forEach((f) => checkSafe(f.content));
+      const header = card(files, 'header-light');
+      const weather = SCENE_WEATHER[id];
+      expect(weather, id).toBeTruthy();
+      expect(header, id).toContain(weather!.ink);
+      expect(header, id).toMatch(/<style>[^<]*@keyframes [^<]*<\/style>/);
+      expect(header, id).toContain('@media (prefers-reduced-motion: reduce){.w{animation:none}}');
+      // Every shape that moves has the class the reduced-motion rule stops.
+      const moving = [...header.matchAll(/\.([a-z]\d)\{animation:/g)].map((m) => m[1]!);
+      expect(moving.length, id).toBeGreaterThan(0);
+      for (const cls of moving) expect(header, id).toContain(`class="w ${cls}"`);
+      // look.motion "none": the same shapes, standing still.
+      const still = card(profileReadme(looked({ motion: 'none' }, id)), 'header-light');
+      expect(still, id).not.toMatch(/<style|animation|@keyframes/);
+      expect(still, id).toContain('class="w ');
+    }
+  });
+
+  it('keeps every card small', () => {
+    for (const theme of Object.keys(themes) as (keyof typeof themes)[])
+      for (const id of Object.keys(README_SCENES))
+        for (const f of profileReadme(looked({ theme }, id)).slice(1))
+          expect(f.content.length, `${theme} ${id} ${f.path}`).toBeLessThan(
+            f.path.includes('header') ? 300_000 : 40_000
+          );
   });
 
   it('uses demo data only', () => {

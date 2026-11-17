@@ -181,8 +181,25 @@ Notes and the report: `.claude/worktrees/launch-notes/` (outside git).
       12rem in from the start edge. Backup: `backup/launch-nav-rails-0829`.
 - [x] Scenes from the author (2026-11-17): 20 panoramas (`packages/engine/src/landscapes.ts`, 12 scenic, 4 anime black and red, 4 anime black and white) with weather and a Pause button, merged at `755a236`. Decisions taken on the author's behalf: (1) the pickers offer scenes only, as the author's change does; old picture ids still load. (2) The Hero form shows one group of thumbnails per scene group; the `pixelScenes` builder word is gone. (3) A scene is now its own file: the site writes `scenes/<id>.webp` for each scene the config uses (`apps/site/app/scenes/[file]/route.ts`), the page links it, and the builder serves the same path. Before this, every use copied the picture into the page twice: `index.html` was 2498 KB gzip against a 73 KB budget, now 62 KB. Download SVG still embeds the picture. (4) The author's own commit `027ed84` (same scenes on `a960b2e`) was merged with `-s ours` after a diff showed it had nothing `run/launch` lacked.
 
+### README decisions
+
+The GitHub README's cards now match the picked theme (`run/launch-readme`). Decisions taken on the author's behalf:
+
+1. Scene picture: each built-in scene is kept a second time as an 840 x 280 JPEG (quality 0.72, 60 to 112 KB as a data URL, 1.7 MB in all) in `packages/export/src/readme/scenes.ts`, written by `pnpm gen:readme-scenes` (a Playwright browser draws the WebP on a canvas, as the builder does for uploads). Why: GitHub is not known to show a WebP inside an SVG, the repo has no image library (`sharp` is only there through Next, not declared), and a dependency for this was not allowed. Cost: 1.7 MB more in the repo, and a new scene needs the command (a test fails without it). Backup: `backup/launch-readme-scene-encoding-1158`.
+2. An uploaded hero picture or avatar is not used in the header card: uploads are WebP, and the export has nothing to turn one into a JPEG. Only built-in scenes show.
+3. Fixed mode: with `look.mode` `light` or `dark` the light and the dark file are the same picture, in that mode, as the site shows that mode to every visitor. With `system` they differ.
+4. Each theme's hand, in system fonts only (Backup: `backup/launch-readme-skins-1210`): Terminal has mono type, a window bar, `<prompt>:~$ whoami` and a still cursor (`themeOptions.terminal`); Midnight has an accent light from the top (`spotlight`: 10% soft, 16% strong), still sparks and the name and card titles in the name plate's pixel capitals, with plain text when `nameplate` is not `pixel`, a letter is not in the plate's set, or the name is too long; Paper has serif type, a double rule over the name and a rule under each title (`rule`); Studio has heavy capitals, the name on an accent tile, numbers on tiles and a thick ink edge. `outline` and `embossed` name plates draw as plain text.
+5. `look.colors`: `title` colours the card titles and their mark, `tag` the chips' text and edge, both moved for AA as on the site (`partInk`). `button`, `avatarRing` and `canvas` have no part in a card and are not used. The weather keeps the scene's own ink.
+6. `look.radius` now also sets the chips' corners (0, 8, 14, 14); before, chips were always pills.
+7. Motion: only the scene's weather moves, slowly (snow 16 s and 26 s for one fall), as two layers that loop without a seam. `look.motion` `none` writes no animation at all. `@media (prefers-reduced-motion: reduce)` stops it.
+8. The scene sits on top of the header card at its full 3:1 (840 x 280), the name under it on the page colour, so no text is on the picture and the AA check holds.
+9. The README's pictures are now HTML (`<picture>`, and `<a>` for the site link) and each card's file name ends in `-light` or `-dark`. A re-export removes the old `cards/<name>.svg` files it wrote.
+
+Checked here: every card loads inside `<img>` in Chromium, light and dark, and the weather moves. With reduced motion it stands still, inside `<img>` (Chromium started with `--force-prefers-reduced-motion`; Playwright's own emulation does not reach inside an `<img>`) and opened as its own page. Seen by eye: every theme, light and dark, and snow, embers, rain, leaves and mist once each. Not checked: Firefox and Safari. Pictures: `.claude/worktrees/launch-notes/r8-readme/before` and `after`.
+
 ### Needs the author
 
+- The GitHub README on GitHub itself (not tested: only a real repo shows it). One minute: Export, "GitHub README", push `github-profile/` to a repo, open it. Check that no card is a broken image (the README names them by a relative path, `cards/...`), that the header shows the scene and its weather moves, and that the cards change between light and dark: switch GitHub's theme (Settings, Appearance), or the computer's if GitHub is set to follow it.
 - A speaker check of the new translations.
 - Check CI on GitHub, the starters on macOS and Linux, and a real form service (Formspree, Web3Forms or Getform).
 

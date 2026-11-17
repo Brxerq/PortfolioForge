@@ -9,7 +9,7 @@ import type { Theme } from './types';
 export * from './contrast';
 export * from './part-colors';
 export * from './svg-file';
-export { namePlateSvg, namePlateUnknown } from './forge/name-plate';
+export { namePlatePath, namePlateSvg, namePlateUnknown } from './forge/name-plate';
 export * from './types';
 export * from './shell-strings';
 export * from './theme-words';
