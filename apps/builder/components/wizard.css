@@ -14,3 +14,7 @@
   margin-block-end: calc(-1 * var(--space-6));
   background: var(--bg);
 }
+/* A field focused by Tab scrolls clear of that footer. */
+.pf-wizard:has(.pf-wizard-actions) {
+  scroll-padding-block-end: calc(3 * var(--space-6));
+}
