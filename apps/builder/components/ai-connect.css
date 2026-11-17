@@ -3,7 +3,7 @@
   display: grid;
   gap: var(--space-3);
 }
-/* Connected, beside a send button: the provider, the model and "Change provider" in one row. */
+/* Connected, beside a send button: the choices, the provider, the model and "Connection settings", wrapped in rows. */
 .pf-ai-settings[data-brief] {
   display: flex;
   flex-wrap: wrap;

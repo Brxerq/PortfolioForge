@@ -100,9 +100,9 @@ const isConnected = (p: PublicProvider) =>
 /**
  * The connection: Claude or Codex (the person's own program and login on this computer), or an API key.
  * Says which one is connected, with Connect or Save and Disconnect, and the model to use. The choices stay in view,
- * so another provider is one press away. Once connected it folds to them, that line, the model and "Change
- * provider", which opens the rest again. `brief` is the form beside a send button: Disconnect is behind "Change
- * provider" there too.
+ * so another provider is one press away. Once connected it folds to them, that line, the model and "Connection
+ * settings", which opens the rest again. `brief` is the form beside a send button: Disconnect is behind
+ * "Connection settings" there too.
  */
 export function AiConnect({ brief = false }: { brief?: boolean }) {
   const t = useT().ai;
@@ -321,7 +321,7 @@ export function AiConnect({ brief = false }: { brief?: boolean }) {
         )}
         {connected && (
           <button type="button" className="pf-button" aria-expanded={changing} onClick={() => setChanging(!changing)}>
-            {t.changeProvider}
+            {t.connectionSettings}
           </button>
         )}
       </div>

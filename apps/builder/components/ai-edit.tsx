@@ -141,7 +141,7 @@ export function AiEdit({
   };
   return (
     <FieldGroup legend={t.editWithAi}>
-      {/* Connected, one row: the provider, its model and "Change provider"; else the connect screen. */}
+      {/* Connected: the choices, the provider, its model and "Connection settings"; else the connect screen. */}
       <AiConnect brief />
       <TextField
         label={t.whatToChange}

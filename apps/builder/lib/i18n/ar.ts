@@ -566,7 +566,7 @@ export const ar: Messages = {
     modelId: 'معرّف النموذج',
     modelIdHint: 'معرّف نموذج يقبله {label}، كما تسمّيه وثائقه.',
     useModel: 'استخدام هذا النموذج',
-    changeProvider: 'تغيير المزوّد',
+    connectionSettings: 'إعدادات الاتصال',
     typeModel: 'اكتب معرّف نموذج…',
     connectAi: 'ربط ذكاء اصطناعي',
     noAi: 'لا يوجد ذكاء اصطناعي متصل. هذا يفتح خطوة مساعد الذكاء الاصطناعي.',

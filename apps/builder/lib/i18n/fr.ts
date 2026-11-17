@@ -574,7 +574,7 @@ export const fr: Messages = {
     modelId: 'Id du modèle',
     modelIdHint: 'Un id de modèle accepté par {label}, tel que le nomme sa documentation.',
     useModel: 'Utiliser ce modèle',
-    changeProvider: 'Changer de fournisseur',
+    connectionSettings: 'Réglages de connexion',
     typeModel: 'Saisir un id de modèle…',
     connectAi: 'Connecter une IA',
     noAi: "Aucune IA n'est connectée. Ceci ouvre l'étape Assistant IA.",

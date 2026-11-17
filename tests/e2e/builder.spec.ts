@@ -1047,7 +1047,7 @@ test('an API key goes to the settings route once and is never kept in the browse
   expect(saves).toEqual([{ provider: 'anthropic', key: KEY }]);
   await expect(ai.getByRole('button', { name: 'Send' })).toBeEnabled();
   // With a key the settings fold to one row; opened, they show its last 4 characters only.
-  const change = ai.getByRole('button', { name: 'Change provider' });
+  const change = ai.getByRole('button', { name: 'Connection settings' });
   await expect(ai.getByLabel('API key')).toHaveCount(0);
   await change.click();
   await expect(ai.getByText(/A key ending in WXYZ is saved/)).toBeVisible();
