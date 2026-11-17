@@ -6,7 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { PUT } from '../app/api/site/route';
 import { en } from './i18n/en';
+import { fill } from './i18n';
 import { saveToSite } from './site-api';
+import { siteFolder } from './site-files';
 
 describe('PUT /api/site with files that are not there', () => {
   let dir = '';
@@ -41,5 +43,21 @@ describe('PUT /api/site with files that are not there', () => {
     const said = await saveToSite(config as typeof demoConfig);
     expect(said).toEqual({ ok: false, message: en.bar.missingFiles.replace('{list}', `${en.cvFile.label}, me`) });
     expect(existsSync(path.join(dir, 'portfolio.config.json'))).toBe(false);
+  });
+
+  it('a save names the folder it wrote: the one in PF_SITE_DIR, else apps/site as before', async () => {
+    const said = await saveToSite(demoConfig);
+    expect(said).toMatchObject({ ok: true, folder: path.resolve(dir) });
+    expect(existsSync(path.join(dir, 'portfolio.config.json'))).toBe(true);
+    expect(fill(en.bar.savedToSite, { folder: path.resolve(dir) })).toContain(`Saved to ${path.resolve(dir)}.`);
+
+    vi.stubEnv('PF_SITE_DIR', '');
+    expect(siteFolder()).toBe('apps/site');
+    expect(fill(en.bar.savedToSite, { folder: siteFolder() })).toBe(
+      'Saved to apps/site. Run pnpm build:site to publish.'
+    );
+    expect(fill(en.bar.loadedFromSite, { folder: siteFolder() })).toBe(
+      'Loaded from apps/site. Undo brings your edits back.'
+    );
   });
 });

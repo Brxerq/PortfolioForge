@@ -1,13 +1,15 @@
 import { parseConfig, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 import { fill, messagesNow } from './i18n';
 
-/** `none`: there is no saved site yet (the only failure that is safe to save over). */
-export type SiteResult = { ok: true; config: PortfolioConfig } | { ok: false; message: string; none?: boolean };
+/** `folder`: the site folder as the server names it. `none`: there is no saved site yet (the only failure that is safe to save over). */
+export type SiteResult =
+  { ok: true; config: PortfolioConfig; folder: string } | { ok: false; message: string; none?: boolean };
 
 const FAIL = 'The builder could not reach the site folder. Run it on your own computer with pnpm dev:builder.';
 
 async function reply(res: Response): Promise<SiteResult> {
-  let body: { config?: unknown; issues?: Issue[]; error?: string; cv?: boolean; missing?: string[] } = {};
+  let body: { config?: unknown; folder?: string; issues?: Issue[]; error?: string; cv?: boolean; missing?: string[] } =
+    {};
   try {
     body = await res.json();
   } catch {
@@ -15,7 +17,9 @@ async function reply(res: Response): Promise<SiteResult> {
   }
   if (res.ok) {
     const parsed = parseConfig(body.config);
-    return parsed.ok ? { ok: true, config: parsed.config } : { ok: false, message: 'The reply was not a portfolio' };
+    return parsed.ok
+      ? { ok: true, config: parsed.config, folder: body.folder ?? 'apps/site' }
+      : { ok: false, message: 'The reply was not a portfolio' };
   }
   if (body.issues?.length) {
     const first = body.issues[0]!;

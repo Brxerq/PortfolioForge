@@ -95,7 +95,7 @@ test('leaving asks first while edits are not saved to the site', async ({ page, 
 
   // The draft came back after the reload; once it is in the site, leaving does not ask.
   await page.getByRole('button', { name: 'Save to site' }).click();
-  await expect(page.getByText('Saved to apps/site.', { exact: false }).first()).toBeAttached();
+  await expect(page.getByText(/Saved to .*site-fixture\./).first()).toBeAttached();
   await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveText('Saved');
   expect(await reloadAsks(page)).toBe(false);
 });
