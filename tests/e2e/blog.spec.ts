@@ -92,11 +92,7 @@ test('Edit with AI on a post picked in the preview changes only that post', asyn
     if (r.url().endsWith('/api/ai')) sent.push(String(r.postDataJSON()?.user));
   });
   await addBlog(page, isMobile);
-  await preview(page)
-    .locator('section#blog [data-pf-item="1"]')
-    .first()
-    .click({ position: { x: 4, y: 4 } });
-  // A click on the title picks the post too: the builder has no page for the link to open.
+  // A click on the title picks the post: the builder has no page for the link to open, so the click stays here.
   await preview(page)
     .locator('section#blog [data-pf-item="1"]')
     .getByRole('link', { name: 'Small pages load fast' })
