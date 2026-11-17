@@ -53,4 +53,27 @@ github.com/example https://www.github.com/Example/`;
     ]);
     expect(Profile.shape.socials.safeParse(cvLinks('github.com/example Site: https://example.com')).success).toBe(true);
   });
+
+  it('finds the phone number: one the CV labels, or one with its country code; years are not one', () => {
+    const phone = { kind: 'phone', handle: '+1 555 0100', href: 'tel:+15550100' };
+    expect(cvLinks('Hassaan | +1 555 0100 | Example City')).toEqual([phone]);
+    expect(cvLinks('Mobile: (555) 010-0100\nTel: +1 555 0100')).toEqual([
+      { kind: 'phone', handle: '(555) 010-0100', href: 'tel:5550100100' }
+    ]);
+    expect(cvLinks('Mobile developer 2019 - 2021, 30+ 2020 2021 2022 projects')).toEqual([]);
+    expect(Profile.shape.socials.safeParse([phone]).success).toBe(true);
+  });
+
+  it('finds the profile pages of the other kinds, a Reddit user and a Mastodon page on its own host', () => {
+    const text = `t.me/example reddit.com/user/example reddit.com/r/example https://example.social/@hassaan
+calendly.com/example twitch.tv/example https://example.com/@team`;
+    expect(cvLinks(text).map((s) => [s.kind, s.handle])).toEqual([
+      ['telegram', 'example'],
+      ['reddit', 'example'],
+      ['mastodon', '@hassaan@example.social'],
+      ['calendar', 'example'],
+      ['twitch', 'example'],
+      ['mastodon', '@team@example.com']
+    ]);
+  });
 });

@@ -56,6 +56,11 @@ export function Wizard(props: SlotProps) {
             props.openAiHelper();
             dialog.current?.close();
           }}
+          // So does a jump to a field, from the missing list after a CV fill.
+          go={(path) => {
+            props.go(path);
+            dialog.current?.close();
+          }}
         />
         <div className="pf-actions pf-wizard-actions">
           {at > 0 && (

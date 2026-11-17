@@ -17,7 +17,12 @@ const fill = {
   education: [],
   certifications: [],
   skills: [{ name: 'Forge welding', group: 'Craft' }],
-  projects: []
+  projects: [],
+  testimonials: [],
+  openSource: [],
+  stats: [],
+  services: [],
+  publications: []
 };
 
 test.beforeEach(async ({ page }) => {

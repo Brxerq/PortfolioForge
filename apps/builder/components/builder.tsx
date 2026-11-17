@@ -414,7 +414,7 @@ export function Builder() {
             }
           />
         ) : selection.step === 'ai' ? (
-          <AiHelper />
+          <AiHelper go={go} />
         ) : selection.step === 'page' ? (
           <div className="pf-form">
             <h2>{t.bar.sections}</h2>

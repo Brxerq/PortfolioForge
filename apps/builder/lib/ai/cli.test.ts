@@ -547,7 +547,12 @@ describe('every AI feature, with Claude or Codex picked, runs the program throug
         education: [],
         certifications: [],
         skills: [{ name: 'React', group: 'Frontend' }],
-        projects: []
+        projects: [],
+        testimonials: [],
+        openSource: [],
+        stats: [],
+        services: [],
+        publications: []
       },
       run: (ask) => proposeCv({ config, text: 'Sam Example, React', ask })
     },

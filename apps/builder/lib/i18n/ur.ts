@@ -625,7 +625,13 @@ export const ur: Messages = {
       education: 'تعلیم',
       certifications: 'سرٹیفکیٹ',
       skills: 'مہارتیں',
-      projects: 'پروجیکٹس'
+      projects: 'پروجیکٹس',
+      testimonials: 'تعریفی آراء',
+      openSource: 'اوپن سورس',
+      stats: 'اعداد',
+      services: 'خدمات',
+      publications: 'مطبوعات',
+      sample: 'نمونے کا مواد ہٹائیں'
     }
   },
   consent: {
@@ -707,7 +713,14 @@ export const ur: Messages = {
     seoTitle: 'سائٹ کا عنوان لمبا کریں: آپ کا نام اور آپ کیا کرتے ہیں۔',
     seoShare: 'سوشل تصویر شامل کریں: لنک پیش منظر اسے دکھاتے ہیں۔',
     seoFavicon: 'براؤزر ٹیب کے لیے فیو آئیکن شامل کریں۔',
-    siteUrl: 'وہ ویب پتہ شامل کریں جس پر سائٹ ہو گی۔'
+    siteUrl: 'وہ ویب پتہ شامل کریں جس پر سائٹ ہو گی۔',
+    missing: 'آپ کے صفحے میں کمی',
+    missPhoto: 'اپنی تصویر شامل کریں۔',
+    missHeadline: 'سرخی شامل کریں: آپ کیا کرتے ہیں۔',
+    missLocation: 'بتائیں کہ آپ کہاں ہیں۔',
+    missEmail: 'اپنا ای میل پتہ شامل کریں۔',
+    missLinks: 'اپنے کسی پروفائل کا لنک شامل کریں، جیسے GitHub یا LinkedIn۔',
+    missSection: '"{name}" چھپا ہوا اور خالی ہے۔ اپنا مواد شامل کر کے اسے دکھائیں، یا اسے ہٹا دیں۔'
   },
   siteKit: {
     title: 'تلاش اور شیئر',

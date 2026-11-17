@@ -613,7 +613,13 @@ export const zhHans: Messages = {
       education: '教育',
       certifications: '证书',
       skills: '技能',
-      projects: '项目'
+      projects: '项目',
+      testimonials: '推荐语',
+      openSource: '开源',
+      stats: '数字',
+      services: '服务',
+      publications: '出版物',
+      sample: '移除示例内容'
     }
   },
   consent: {
@@ -694,7 +700,14 @@ export const zhHans: Messages = {
     seoTitle: '网站标题再长一些：写上你的名字和职业。',
     seoShare: '添加分享图片：链接预览会显示它。',
     seoFavicon: '为浏览器标签页添加网站图标。',
-    siteUrl: '添加网站将要使用的网址。'
+    siteUrl: '添加网站将要使用的网址。',
+    missing: '页面还缺少',
+    missPhoto: '添加你自己的照片或图片。',
+    missHeadline: '添加标题：你是做什么的。',
+    missLocation: '添加你的所在地。',
+    missEmail: '添加你的电子邮件地址。',
+    missLinks: '添加一个你的个人主页链接，例如 GitHub 或 LinkedIn。',
+    missSection: '“{name}”已隐藏且为空。请添加你自己的内容并显示它，或将其移除。'
   },
   siteKit: {
     title: '搜索与分享',

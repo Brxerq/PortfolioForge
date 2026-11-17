@@ -9,7 +9,7 @@ import { CvImport } from './cv-import';
 import type { SlotProps } from './slots/types';
 
 /** Wizard step 1: name and headline, and "Fill from my CV" when an AI is connected. */
-export function WizardName({ config, store, openAiHelper }: SlotProps) {
+export function WizardName({ config, store, go, openAiHelper }: SlotProps) {
   const { settings } = useAiSettings();
   const ai = settings?.providers.find((p) => p.id === settings.provider);
   const t = useT().wizardName;
@@ -42,7 +42,7 @@ export function WizardName({ config, store, openAiHelper }: SlotProps) {
       />
       <p className="pf-field-hint">{t.stays}</p>
       {ai?.ready ? (
-        <CvImport />
+        <CvImport go={go} />
       ) : (
         ai && (
           <p className="pf-field-hint">

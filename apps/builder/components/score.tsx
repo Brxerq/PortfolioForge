@@ -9,9 +9,11 @@ import type { Ask } from '../lib/ai/types';
 import { fill, messagesNow, useLang, useT } from '../lib/i18n';
 import { CATEGORIES, combine, localScore, type Found } from '../lib/score';
 import { stepFor } from '../lib/score/go';
+import { missing } from '../lib/score/missing';
 import type { Suggestion } from '../lib/score/types';
 import { keepReview, keptReview, review } from '../lib/score/review';
 import { AiConnect, ConnectFirst, SendButton, useAiReady, useSend } from './ai-connect';
+import { MissingList } from './missing';
 import { ProposalView } from './proposal';
 import { Said } from './said';
 import type { SlotProps } from './slots/types';
@@ -34,6 +36,9 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
   const [reviewed, setReviewed] = useState(0);
   const ai = useMemo(() => keptReview(config), [config, reviewed]);
   const score = combine(local, ai);
+  // What the missing list above names is not said twice.
+  const lacking = useMemo(() => new Set(missing(config).map((m) => m.id)), [config, lang]);
+  const rest = score.suggestions.filter((s) => !lacking.has(s.id));
   const [fixing, setFixing] = useState<string | null>(null);
   // A fix whose suggestion went (an Undo, a change elsewhere) closes.
   const open = fixing && score.suggestions.some((s) => s.id === fixing) ? fixing : null;
@@ -90,10 +95,11 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
           <Said text={send.error} />
         </p>
       )}
-      <h3>{t.suggestions}</h3>
-      {score.suggestions.length ? (
+      <MissingList config={config} go={go} />
+      {(rest.length > 0 || !lacking.size) && <h3>{t.suggestions}</h3>}
+      {rest.length ? (
         <ul className="pf-score-list">
-          {score.suggestions.map((s, i) => (
+          {rest.map((s, i) => (
             <li key={s.id}>
               <div className="pf-score-row">
                 {s.path && stepFor(config, s.path) ? (
@@ -141,7 +147,7 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
           ))}
         </ul>
       ) : (
-        <p>{t.passes}</p>
+        !lacking.size && <p>{t.passes}</p>
       )}
     </div>
   );

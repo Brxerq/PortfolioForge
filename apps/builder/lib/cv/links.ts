@@ -25,18 +25,39 @@ const HOSTS: [RegExp, SocialKind][] = [
   [/^npmjs\.com$/, 'npm'],
   [/^bitbucket\.org$/, 'bitbucket'],
   [/^orcid\.org$/, 'orcid'],
-  [/^researchgate\.net$/, 'researchgate']
+  [/^researchgate\.net$/, 'researchgate'],
+  [/^facebook\.com$/, 'facebook'],
+  [/^threads\.(net|com)$/, 'threads'],
+  [/^tiktok\.com$/, 'tiktok'],
+  [/^twitch\.tv$/, 'twitch'],
+  [/^t\.me$/, 'telegram'],
+  [/^wa\.me$/, 'whatsapp'],
+  [/^reddit\.com$/, 'reddit'],
+  [/^pinterest\.com$/, 'pinterest'],
+  [/^soundcloud\.com$/, 'soundcloud'],
+  [/^vimeo\.com$/, 'vimeo'],
+  [/^figma\.com$/, 'figma'],
+  [/^hashnode\.com$/, 'hashnode'],
+  [/^producthunt\.com$/, 'producthunt'],
+  [/^patreon\.com$/, 'patreon'],
+  [/^(calendly\.com|cal\.com)$/, 'calendar']
 ];
+/** Kinds whose person page has a fixed first part: linkedin.com/in/<name>, reddit.com/user/<name>. */
+const UNDER: Partial<Record<SocialKind, RegExp>> = { linkedin: /^in$/, reddit: /^(u|user)$/ };
 
 const EMAIL = /[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
 // A link with or without its scheme. Without one, only a known host counts: "Node.js" is not a link.
 const URL_LIKE = /\b(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/[^\s<>"'()[\],;]*)?/gi;
 
+// A phone number the CV labels ("Phone: +1 555 0100"), or one written with its country code.
+const PHONE =
+  /(?:\b(?:phone|telephone|tel|mobile|cell)\.?\s*:\s*(\+?\(?\d[\d ().-]{5,18}\d))|(?<![\w+])(\+\d[\d ().-]{6,18}\d)/i;
+
 // The person's own site is taken only where the CV labels it, as in "Website: https://example.com".
 const SITE_LABEL = /\b(website|portfolio|homepage|home page|site|web|blog)\s*:\s*$/i;
 
 /**
- * The person's own links in a CV's text: the first email, each different profile page of a known kind
+ * The person's own links in a CV's text: the first email, the first phone number, each different profile page of a known kind
  * (github.com/example, linkedin.com/in/example; not a repo, a company or a post), and each site the CV labels
  * as theirs, in the order the CV has them. Two of one kind are both kept, so `applyCv` can see the CV does not
  * say which one is the person's. An http:// link is left out: changing it to https would make up an address.
@@ -55,6 +76,9 @@ export function cvLinks(text: string): Social[] {
     if (!out.some((o) => same(o, s)) && Profile.shape.socials.element.safeParse(s).success) out.push(s);
   };
   for (const [email] of text.matchAll(EMAIL)) add({ kind: 'email', handle: email, href: `mailto:${email}` });
+  const phone = PHONE.exec(text);
+  const number = (phone?.[1] ?? phone?.[2])?.trim();
+  if (number) add({ kind: 'phone', handle: number, href: `tel:${number.replace(/[^\d+]/g, '')}` });
   const rest = text.replace(EMAIL, ' ');
   for (const m of rest.matchAll(URL_LIKE)) {
     const scheme = m[1]?.toLowerCase();
@@ -65,20 +89,26 @@ export function cvLinks(text: string): Social[] {
     const kind = HOSTS.find(([re]) => re.test(host.replace(/^www\./, '')))?.[1];
     if (kind) {
       const parts = path.split(/[?#]/)[0]!.split('/').filter(Boolean);
-      // A person's page has one part after the host; LinkedIn's is /in/<name>.
-      const handle =
-        kind === 'linkedin'
-          ? parts.length === 2 && parts[0] === 'in'
-            ? parts[1]
-            : undefined
-          : parts.length === 1
-            ? parts[0]
-            : undefined;
+      // A person's page has one part after the host; LinkedIn's is /in/<name>, Reddit's /user/<name>.
+      const under = UNDER[kind];
+      const handle = under
+        ? parts.length === 2 && under.test(parts[0]!)
+          ? parts[1]
+          : undefined
+        : parts.length === 1
+          ? parts[0]
+          : undefined;
       if (handle) add({ kind, handle: handle.slice(0, 120), href });
       continue;
     }
     // Without a scheme only a known host is a link: "Node.js" is not one.
     if (!scheme) continue;
+    // A page like https://example.social/@name on a host of its own is a Mastodon profile.
+    const fedi = /^\/(@[\w.-]+)$/.exec(path)?.[1];
+    if (fedi) {
+      add({ kind: 'mastodon', handle: `${fedi}@${host}`.slice(0, 120), href });
+      continue;
+    }
     const line = rest.slice(rest.lastIndexOf('\n', m.index) + 1, m.index);
     if (SITE_LABEL.test(line)) add({ kind: 'website', handle: `${host}${path}`.slice(0, 120), href });
   }

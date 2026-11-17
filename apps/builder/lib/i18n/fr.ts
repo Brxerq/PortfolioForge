@@ -627,7 +627,13 @@ export const fr: Messages = {
       education: 'Formation',
       certifications: 'Certificats',
       skills: 'Compétences',
-      projects: 'Projets'
+      projects: 'Projets',
+      testimonials: 'Témoignages',
+      openSource: 'Open source',
+      stats: 'Chiffres',
+      services: 'Services',
+      publications: 'Publications',
+      sample: "Retirer le contenu d'exemple"
     }
   },
   consent: {
@@ -710,7 +716,14 @@ export const fr: Messages = {
     seoTitle: 'Allongez le titre du site : votre nom et ce que vous faites.',
     seoShare: 'Ajoutez une image sociale : les aperçus de liens la montrent.',
     seoFavicon: "Ajoutez un favicon pour l'onglet du navigateur.",
-    siteUrl: "Ajoutez l'adresse web où le site sera publié."
+    siteUrl: "Ajoutez l'adresse web où le site sera publié.",
+    missing: 'Manque sur votre page',
+    missPhoto: 'Ajoutez votre propre photo ou image.',
+    missHeadline: 'Ajoutez un titre : ce que vous faites.',
+    missLocation: 'Ajoutez où vous êtes.',
+    missEmail: 'Ajoutez votre adresse e-mail.',
+    missLinks: "Ajoutez un lien vers l'un de vos profils, par exemple GitHub ou LinkedIn.",
+    missSection: '« {name} » est masquée et vide. Ajoutez votre contenu et affichez-la, ou supprimez-la.'
   },
   siteKit: {
     title: 'Recherche et partage',
