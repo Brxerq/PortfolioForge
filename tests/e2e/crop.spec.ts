@@ -2,7 +2,7 @@ import zlib from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { inspectImage } from '../../apps/builder/lib/image-bytes';
-import { noSavedSite, open, showPane } from './helpers';
+import { noSavedSite, open, preview, showPane } from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 
@@ -192,4 +192,67 @@ test('many pictures go into a gallery at once: a bad file is named, the others s
 
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(count).toBe(before);
+});
+
+test('a gallery picture takes a short MP4: no crop, a poster of its first moment, and the page plays it', async ({
+  page,
+  isMobile
+}) => {
+  const sent: string[] = [];
+  let poster: Buffer = Buffer.alloc(0);
+  await page.route('**/api/assets', async (route) => {
+    const req = route.request();
+    const body = req.postDataBuffer()!;
+    sent.push(req.headers()['content-type'] ?? '');
+    if (req.headers()['content-type'] === 'video/mp4')
+      return route.fulfill({ json: { path: 'uploads/0123456789abcdef.mp4', bytes: body.length } });
+    poster = body;
+    const info = inspectImage(new Uint8Array(body))!;
+    await route.fulfill({ json: { path: `uploads/fedcba9876543210.${info.ext}`, ...info, bytes: body.length } });
+  });
+  // The builder shows the poster from the site's uploads folder.
+  await page.route('**/uploads/fedcba9876543210.*', (route) =>
+    route.fulfill({ body: poster, contentType: 'image/webp' })
+  );
+  await open(page);
+  // A one-second MP4 drawn on a canvas by the browser itself.
+  const clip = Buffer.from(
+    await page.evaluate(async () => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 36 });
+      const g = canvas.getContext('2d')!;
+      const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/mp4' });
+      const parts: Blob[] = [];
+      rec.ondataavailable = (e) => parts.push(e.data);
+      const done = new Promise((go) => (rec.onstop = go));
+      rec.start();
+      for (let f = 0; f < 30; f++) {
+        g.fillStyle = `hsl(${f * 12} 70% 50%)`;
+        g.fillRect(0, 0, 64, 36);
+        await new Promise((go) => setTimeout(go, 33));
+      }
+      rec.stop();
+      await done;
+      return [...new Uint8Array(await new Blob(parts).arrayBuffer())];
+    })
+  );
+  await showPane(page, isMobile, 'Sections');
+  await page.getByLabel('Add a section').selectOption({ label: 'Gallery' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await showPane(page, isMobile, 'Edit');
+  const items = page.getByRole('group', { name: 'Items' });
+  await items.locator('summary').first().click();
+  await items.getByLabel('Upload a picture or video').first().setInputFiles({
+    name: 'clip.mp4',
+    mimeType: 'video/mp4',
+    buffer: clip
+  });
+  // The poster goes first, then the video byte for byte.
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toBe('video/mp4');
+  await expect(page.getByRole('dialog', { name: 'Crop the picture' })).toHaveCount(0);
+  await expect(items.locator('img[src="/uploads/fedcba9876543210.webp"]').first()).toBeVisible();
+  await items.getByLabel('Alt text').first().fill('Colours turning');
+  const video = preview(page).locator('video[src$="/uploads/0123456789abcdef.mp4"]').first();
+  await expect(video).toHaveAttribute('aria-label', 'Colours turning');
+  await expect(video).toHaveAttribute('poster', /fedcba9876543210\.webp$/);
 });

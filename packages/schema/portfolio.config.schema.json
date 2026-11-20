@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 25
+      "const": 26
     },
     "profile": {
       "type": "object",
@@ -2770,7 +2770,7 @@
         "properties": {
           "path": {
             "type": "string",
-            "pattern": "^uploads\\/[a-z0-9-]+\\.(webp|avif|png|jpg|gif|svg)$"
+            "pattern": "^uploads\\/[a-z0-9-]+\\.(webp|avif|png|jpg|gif|svg|mp4)$"
           },
           "width": {
             "type": "integer",
@@ -2818,6 +2818,10 @@
               "y"
             ],
             "additionalProperties": false
+          },
+          "poster": {
+            "type": "string",
+            "pattern": "^(builtin:)?[a-z0-9][a-z0-9-]{0,63}$"
           }
         },
         "required": [

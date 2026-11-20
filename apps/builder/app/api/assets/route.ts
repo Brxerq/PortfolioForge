@@ -4,6 +4,7 @@ import { MAX_BYTES, inspectImage, stripGifMeta } from '../../../lib/image-bytes'
 import { refuse } from '../../../lib/guard';
 import { isPdf } from '../../../lib/pdf-bytes';
 import { hashName, uploadsDir, writeAtomic } from '../../../lib/site-files';
+import { saveVideo } from '../../../lib/video-file';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,11 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   const no = refuse(req);
   if (no) return no;
+  // A video goes to disk as it arrives, with no size limit: the person decides (the builder warns over 50 MB).
+  if (req.headers.get('content-type') === 'video/mp4') {
+    const saved = req.body && (await saveVideo(req.body));
+    return saved ? send(saved) : send({ error: 'Use an MP4 video' }, 415);
+  }
   const raw = await readBody(req, MAX_BYTES);
   if (!raw) return send({ error: 'Use a picture under 5 MB' }, 413);
   // The CV: a PDF, told by its first bytes like a picture is, stored as it is under its hash name.

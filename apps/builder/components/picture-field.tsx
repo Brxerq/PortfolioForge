@@ -6,7 +6,8 @@ import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { fill, messagesNow, useT } from '../lib/i18n';
 import { canCrop, forUpload, LIMITS, type Limits } from '../lib/image';
 import { defaultRatio, type Crop } from '../lib/image-crop';
-import { uploadImage } from '../lib/site-api';
+import { uploadImage, uploadVideo } from '../lib/site-api';
+import { isVideoFile, readVideo, videoWarning } from '../lib/video';
 import { useBuilder } from '../lib/store';
 import { CropDialog } from './crop-dialog';
 import { Hint } from './said';
@@ -98,6 +99,7 @@ export function PictureField({
   logo = false,
   name,
   shot,
+  video = false,
   onChange,
   children
 }: {
@@ -114,6 +116,8 @@ export function PictureField({
   name?: string;
   /** Offer "Get screenshot" (a project's cover): the phone picture goes to the item's gallery while it has room. */
   shot?: { galleryRoom: boolean; addToGallery: (v: { asset: string }) => void };
+  /** Also take a short MP4 video (a gallery picture, a project's cover or its pictures). */
+  video?: boolean;
   onChange: (v: unknown) => void;
   /** Shown right under the list, before the upload button (the hero's scene thumbnails). */
   children?: ReactNode;
@@ -195,6 +199,41 @@ export function PictureField({
     } catch (e) {
       setProblem(e instanceof Error ? e.message : t.notAdded);
       return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** A video goes byte for byte, with a picture of its first moment as its poster. No crop. */
+  const sendVideo = async (file: File) => {
+    setBusy(true);
+    setProblem('');
+    try {
+      const read = await readVideo(file).catch(() => null);
+      if (!read) throw new Error(t.notVideo);
+      const still = await uploadImage(read.poster);
+      if (!still.ok) throw new Error(still.message);
+      const sent = await uploadVideo(file);
+      if (!sent.ok) throw new Error(sent.message);
+      const idOf = (path: string) => path.replace(/^uploads\//, '').replace(/\.\w+$/, '');
+      const poster = idOf(still.upload.path);
+      // The poster stands in for the video: its words are the video's, so it is decorative itself.
+      const { path, width, height, bytes } = still.upload;
+      store.stage(poster, { path, width, height, bytes, alt: '', decorative: true });
+      const id = idOf(sent.upload.path);
+      const known = store.get().history.config.assets[id];
+      store.stage(id, {
+        ...(known ?? { alt: '', decorative: false }),
+        path: sent.upload.path,
+        width: read.width,
+        height: read.height,
+        bytes: sent.upload.bytes,
+        poster
+      });
+      latest.current.onChange({ asset: id });
+      setFresh(id);
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : t.notAdded);
     } finally {
       setBusy(false);
     }
@@ -296,17 +335,18 @@ export function PictureField({
       {children}
       <div className="pf-upload">
         <label className="pf-button" htmlFor={fileId} aria-disabled={busy}>
-          {busy ? t.adding : t.uploadPicture}
+          {busy ? t.adding : video ? t.uploadPictureOrVideo : t.uploadPicture}
         </label>
         <input
           id={fileId}
           className="pf-visually-hidden"
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+          accept={`image/png,image/jpeg,image/webp,image/gif,image/svg+xml${video ? ',video/mp4' : ''}`}
           disabled={busy}
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = '';
+            if (file && video && isVideoFile(file)) return void sendVideo(file);
             // A GIF goes as it is, so an animation keeps its frames: no crop.
             if (file)
               void canCrop(file).then(
@@ -501,12 +541,19 @@ export function PictureField({
             </p>
           ) : (
             <img
-              src={`/${meta.path}`}
+              src={`/${meta.poster ? (assets[meta.poster]?.path ?? meta.path) : meta.path}`}
               alt=""
               width={64}
               height={Math.max(1, Math.round((64 * meta.height) / meta.width))}
               onError={() => setGone(meta.path)}
             />
+          )}
+          {videoWarning(meta.bytes) && (
+            <p className="pf-field-error" role="status">
+              {fill(videoWarning(meta.bytes) === 'big' ? t.videoBig : t.videoTooBig, {
+                size: Math.round(meta.bytes / 1024 / 1024)
+              })}
+            </p>
           )}
           {/* A decorative picture is skipped by screen readers: it needs no words. */}
           {!meta.decorative && (

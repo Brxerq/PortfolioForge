@@ -498,3 +498,56 @@ describe('section pages', () => {
     expect(paths(hero)).toContain(`sections[${h}].page`);
   });
 });
+
+describe('videos', () => {
+  const withVideo = () => {
+    const c = structuredClone(demoConfig) as PortfolioConfig;
+    c.assets = {
+      ...c.assets,
+      clip: {
+        path: 'uploads/0123456789abcdef.mp4',
+        width: 640,
+        height: 360,
+        alt: 'A logo turning',
+        decorative: false,
+        bytes: 9000,
+        poster: 'still'
+      },
+      still: { path: 'uploads/0123456789abcdef.webp', width: 640, height: 360, alt: '', decorative: true, bytes: 900 }
+    };
+    const items = [{ image: { asset: 'clip' } }];
+    c.sections.push({
+      id: 'reel',
+      kind: 'gallery',
+      variant: 'classic',
+      enabled: true,
+      content: { layout: 'grid', items }
+    } as PortfolioConfig['sections'][number]);
+    return c;
+  };
+
+  it('draws a gallery video as a muted looping video on its poster, named by its alt text', () => {
+    const html = renderToStaticMarkup(createElement(Page, { config: withVideo(), registry }));
+    expect(html).toMatch(/<video[^>]*src="\/uploads\/0123456789abcdef\.mp4"/);
+    expect(html).toContain('poster="/uploads/0123456789abcdef.webp"');
+    expect(html).toContain('aria-label="A logo turning"');
+    expect(html).toContain('loop=""');
+    expect(paths(withVideo())).toEqual([]);
+  });
+
+  it('refuses a video as the avatar or a logo, and a poster that is not an uploaded picture', () => {
+    const c = withVideo();
+    c.profile.avatar = { asset: 'clip' };
+    c.assets.clip!.poster = 'nothing';
+    const projects = c.sections.findIndex((s) => s.kind === 'projects');
+    const content = c.sections[projects]!.content as { items: { logo?: { asset: string } }[] };
+    content.items[0]!.logo = { asset: 'clip' };
+    expect(paths(c)).toEqual(
+      expect.arrayContaining([
+        'assets.clip.poster',
+        'profile.avatar.asset',
+        `sections[${projects}].content.items[0].logo.asset`
+      ])
+    );
+  });
+});

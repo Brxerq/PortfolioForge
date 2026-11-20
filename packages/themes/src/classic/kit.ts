@@ -13,6 +13,7 @@ export { IntroItem, IntroItemContent, IntroItemIcon, IntroItemLink } from './int
 export { Lightbox, type LightboxOpen, type LightboxShot } from './lightbox';
 export { LinkRow } from './link-row';
 export { LocalTime } from './local-time';
+export { LoopVideo } from './loop-video';
 export { PaletteSwitch } from './palette-switch';
 export { Panel, PanelContent, PanelHeader, PanelHeading, PanelTitle, PanelTitleSup } from './panel';
 export { StripeSeparator, VerticalDivider } from './separator';

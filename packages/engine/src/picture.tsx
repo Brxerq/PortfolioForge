@@ -1,4 +1,5 @@
 import type { ImageRef, PortfolioConfig } from '@portfolioforge/schema';
+import { LoopVideo } from '@portfolioforge/themes/classic';
 import { BUILTINS, SCENE_DATA, sceneFile } from './builtins';
 
 export type PictureProps = {
@@ -29,6 +30,22 @@ export function Picture({ image, assets, basePath, fallbackAlt, className, eager
   }
   const meta = assets[image.asset];
   if (!meta) return null;
+  const focal = meta.focal ? { objectPosition: `${meta.focal.x * 100}% ${meta.focal.y * 100}%` } : undefined;
+  // A short video in place of a picture (a gallery picture or a project's): still on its poster when it should not move.
+  if (meta.path.endsWith('.mp4')) {
+    const poster = meta.poster ? assets[meta.poster] : undefined;
+    return (
+      <LoopVideo
+        className={className}
+        style={focal}
+        src={`${basePath}/${meta.path}`}
+        poster={poster && `${basePath}/${poster.path}`}
+        width={meta.width}
+        height={meta.height}
+        label={meta.decorative ? '' : meta.alt}
+      />
+    );
+  }
   return (
     <img
       className={className}
@@ -38,7 +55,7 @@ export function Picture({ image, assets, basePath, fallbackAlt, className, eager
       alt={meta.decorative ? '' : meta.alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      style={meta.focal ? { objectPosition: `${meta.focal.x * 100}% ${meta.focal.y * 100}%` } : undefined}
+      style={focal}
     />
   );
 }

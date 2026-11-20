@@ -1,5 +1,14 @@
 'use client';
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode
+} from 'react';
 import { BUILTINS } from '@portfolioforge/engine';
 import { SOCIAL_KINDS, type SocialKind } from '@portfolioforge/schema';
 import { Blocks, joinBlocks, splitBlocks } from '@portfolioforge/sections';
@@ -117,6 +126,9 @@ const isPicture = (s: Json) => s.type === 'object' && Object.keys(s.properties ?
 const holdsPictures = (item: Json) =>
   isPicture(item) || (item.type === 'object' && !!item.properties?.image && isPicture(item.properties.image));
 
+/** True inside a section whose pictures may be short videos (a gallery, projects): every picture but a logo. */
+export const TakesVideo = createContext(false);
+
 /** A label inside a sentence starts small, except in German, where nouns keep their capital, and an acronym ("CV"). */
 const useLower = () => {
   const lang = useLang();
@@ -129,6 +141,7 @@ function Field({ name, schema: s, required, value, path, errors, shot, onChange 
   const lower = useLower();
   const label = labelFor(name);
   const error = errors[path];
+  const video = useContext(TakesVideo);
   if (name === 'path' && s.pattern?.includes('pdf'))
     return <CvField value={typeof value === 'string' ? value : ''} error={error} onChange={onChange} />;
   if (isPicture(s))
@@ -140,6 +153,7 @@ function Field({ name, schema: s, required, value, path, errors, shot, onChange 
         // "Get logo" is for a company in a list (a job, a school, a certificate, a project), not the site's own logo.
         logo={/\]\.logo$/.test(path)}
         name={name}
+        video={video && !/\]\.logo$/.test(path)}
         {...(shot ? { shot } : {})}
         onChange={onChange}
         {...(name in PICTURE_LIMITS ? { uploadsOnly: true, limits: PICTURE_LIMITS[name] } : {})}
@@ -387,6 +401,7 @@ function ListField({
   const m = useT();
   const t = m.form;
   const lower = useLower();
+  const video = useContext(TakesVideo);
   const item = s.items!;
   const max = s.maxItems ?? Infinity;
   const min = s.minItems ?? 0;
@@ -502,6 +517,7 @@ function ListField({
                   label={`${label} ${i + 1}`}
                   value={v as { asset: string } | undefined}
                   required
+                  video={video}
                   onChange={(x) => set(i, x)}
                 />
               ) : (

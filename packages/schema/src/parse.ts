@@ -86,6 +86,7 @@ export function migrate(raw: unknown): unknown {
   // v23 only raises limits: a gallery section takes up to 100 pictures (was 24), a project's own gallery up to 24 (was 6).
   // v24 only adds the optional `category` on gallery pictures and on projects: a word to group by, drawn as filter buttons when 2 or more differ.
   // v25 only adds the optional `page` on a section: its full list on its own page, the first few on the home page.
+  // v26 only adds MP4 videos as uploads (`.mp4` paths) and the optional `poster` of an upload: a video's still picture.
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };

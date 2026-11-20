@@ -50,6 +50,24 @@ export const saveToSite = (config: PortfolioConfig) =>
 
 export type Upload = { path: string; width: number; height: number; bytes: number };
 
+/** Sends one MP4 video to apps/site/public/uploads, as it is, with no size limit. The server names the file. */
+export async function uploadVideo(
+  file: File
+): Promise<{ ok: true; upload: { path: string; bytes: number } } | { ok: false; message: string }> {
+  try {
+    const res = await fetch('/api/assets', {
+      method: 'POST',
+      body: file,
+      headers: { 'Content-Type': 'video/mp4' },
+      cache: 'no-store'
+    });
+    const body = (await res.json()) as { path: string; bytes: number; error?: string };
+    return res.ok ? { ok: true, upload: body } : { ok: false, message: body.error ?? FAIL };
+  } catch {
+    return { ok: false, message: FAIL };
+  }
+}
+
 /** Sends one picture to apps/site/public/uploads. The server names the file. */
 export async function uploadImage(blob: Blob): Promise<{ ok: true; upload: Upload } | { ok: false; message: string }> {
   try {

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 25;
+export const SCHEMA_VERSION = 26;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -353,7 +353,8 @@ export const Site = z.strictObject({
 
 export const AssetMeta = z
   .strictObject({
-    path: z.string().regex(/^uploads\/[a-z0-9-]+\.(webp|avif|png|jpg|gif|svg)$/),
+    /** A picture, or a short MP4 video (a gallery picture or a project's, with `poster`). */
+    path: z.string().regex(/^uploads\/[a-z0-9-]+\.(webp|avif|png|jpg|gif|svg|mp4)$/),
     width: z.number().int().positive(),
     height: z.number().int().positive(),
     alt: text(300),
@@ -366,7 +367,9 @@ export const AssetMeta = z
       .max(4000)
       .optional(),
     /** Crop focal point, 0 to 1 from the top left. */
-    focal: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional()
+    focal: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
+    /** A video's still picture (an upload id), shown before it plays and when it does not play. */
+    poster: AssetId.optional()
   })
   .refine((a) => a.decorative || a.alt.trim().length > 0, {
     message: 'Add alt text or mark the image as decorative',

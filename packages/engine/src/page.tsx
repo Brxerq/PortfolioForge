@@ -30,6 +30,8 @@ export type PreparedSection = {
 
 /** Addresses a section's own page may not take: the blog's list and the folders of the built site. */
 const RESERVED_PAGES = ['blog', 'uploads', 'scenes'];
+/** Kinds that draw a video in place of a picture (not as a logo). */
+const VIDEO_KINDS = new Set(['gallery', 'projects']);
 
 /** Checks each enabled section against its kind's schema. Returns parsed content or issues with paths. */
 export function prepareSections(config: PortfolioConfig, registry: SectionRegistry) {
@@ -97,6 +99,13 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
     [config.site.logo, 'site.logo.asset'],
     [config.decor.background.image, 'decor.background.image.asset']
   ];
+  const isVideo = (id: string) => config.assets[id]?.path.endsWith('.mp4') ?? false;
+  for (const [id, meta] of Object.entries(config.assets))
+    if (meta.poster && (!config.assets[meta.poster] || isVideo(meta.poster)))
+      issues.push({ path: `assets.${id}.poster`, message: 'The poster must be an uploaded picture' });
+  for (const [ref, path] of refs)
+    if (ref && isVideo(ref.asset))
+      issues.push({ path, message: 'A video can only be a gallery picture or a project picture' });
   for (const [ref, path] of refs)
     if (ref?.asset.startsWith('builtin:') && !(ref.asset.slice(8) in BUILTINS))
       issues.push({
@@ -113,6 +122,8 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
           path,
           message: id.startsWith('builtin:') ? `No built-in picture "${id}"` : `Unknown asset "${id}"`
         });
+      else if (isVideo(id) && (!VIDEO_KINDS.has(s.kind) || path.endsWith('.logo.asset')))
+        issues.push({ path, message: 'A video can only be a gallery picture or a project picture' });
     })
   );
   // A post's slug is its address (/blog/<slug>/), so two blog sections on the page may not share one. Inside one

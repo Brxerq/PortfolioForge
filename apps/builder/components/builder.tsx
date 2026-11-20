@@ -41,7 +41,7 @@ import { DesignForm, PART_LABELS } from './design-form';
 import { LanguageSwitch } from './language-switch';
 import { ModeSwitch } from './mode-switch';
 import { Problems } from './problems';
-import { SchemaForm } from './schema-form';
+import { SchemaForm, TakesVideo } from './schema-form';
 import { SectionStyleControls } from './section-style-controls';
 import { BAR_ACTIONS } from './slots/bar-actions';
 import { RAIL_STEPS } from './slots/rail-steps';
@@ -1047,12 +1047,14 @@ function SectionInspector({
         </Suspense>
       ) : (
         def && (
-          <SchemaForm
-            schema={toJson(def.schema)}
-            value={section.content as Record<string, unknown>}
-            errors={errors}
-            onChange={onContent}
-          />
+          <TakesVideo.Provider value={section.kind === 'gallery' || section.kind === 'projects'}>
+            <SchemaForm
+              schema={toJson(def.schema)}
+              value={section.content as Record<string, unknown>}
+              errors={errors}
+              onChange={onContent}
+            />
+          </TakesVideo.Provider>
         )
       )}
       {section.kind === 'socials' && <ProfileSocials config={config} issues={issues} store={store} />}

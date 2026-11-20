@@ -24,6 +24,11 @@ function refs(value: unknown, into: Set<string>) {
 export function pruneAssets(config: PortfolioConfig): PortfolioConfig {
   const used = new Set<string>();
   refs({ ...config, assets: undefined }, used);
+  // A video's poster is a picture of its own, used by the video.
+  for (const id of [...used]) {
+    const poster = config.assets[id]?.poster;
+    if (poster) used.add(poster);
+  }
   const assets = Object.fromEntries(Object.entries(config.assets).filter(([id]) => used.has(id)));
   return Object.keys(assets).length === Object.keys(config.assets).length ? config : { ...config, assets };
 }
