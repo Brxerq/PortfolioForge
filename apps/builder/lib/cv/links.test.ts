@@ -18,6 +18,19 @@ Reach me at office@example.com`;
     ]);
   });
 
+  it('reads the links a CV file has behind its words (as `fileText` writes them): a labelled site only', () => {
+    const text = `Hassaan
+
+Links in the file:
+GitHub: https://github.com/example
+Portfolio: https://example.com/
+https://shop.example.com/ (Website)`;
+    expect(cvLinks(text)).toEqual([
+      { kind: 'github', handle: 'example', href: 'https://github.com/example' },
+      { kind: 'website', handle: 'example.com', href: 'https://example.com' }
+    ]);
+  });
+
   it('keeps each different profile page of one kind, once each, so the fill can see the CV has two', () => {
     const text =
       'linkedin.com/in/example https://www.linkedin.com/in/Example linkedin.com/in/other a@example.com b@example.com';
@@ -35,6 +48,17 @@ linkedin.com/in/example https://www.linkedin.com/in/example-2/ | github.com/exam
       { kind: 'email', handle: 'a@example.com', href: 'mailto:a@example.com' },
       { kind: 'linkedin', handle: 'example-2', href: 'https://www.linkedin.com/in/example-2' },
       { kind: 'github', handle: 'example', href: 'https://github.com/example' }
+    ]);
+  });
+
+  it('words showing a profile page, with the link behind them listed at the end, are one link: that link', () => {
+    const text = `a@example.com | linkedin.com/in/example
+
+Links in the file:
+linkedin . com / in / example: https://www.linkedin.com/in/example-2/`;
+    expect(cvLinks(text)).toEqual([
+      { kind: 'email', handle: 'a@example.com', href: 'mailto:a@example.com' },
+      { kind: 'linkedin', handle: 'example-2', href: 'https://www.linkedin.com/in/example-2' }
     ]);
   });
 

@@ -170,8 +170,13 @@ function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): Portfo
   const ids = new Set(config.sections.map((s) => s.id));
   const withIds = (items: Record<string, unknown>[], name: string) =>
     items.map((item) => ({ id: slug(String(item[name]), ids), ...item }));
+  // The About section draws the place and the email from the profile itself: a line that says them again goes.
+  const shown = [fill.profile.location ?? config.profile.location, fill.profile.email ?? config.profile.email]
+    .filter((s): s is string => !!s?.trim())
+    .map((s) => s.trim().toLowerCase());
+  const about = (fill.about ?? []).filter((i) => !shown.some((s) => plain(String(i.text)).toLowerCase().includes(s)));
   const lists: Record<CvKind, Record<string, unknown[]>> = {
-    about: { items: fill.about ?? [] },
+    about: { items: about },
     experience: { items: withIds(fill.experience, 'company') },
     education: { items: fill.education, certifications: fill.certifications },
     skills: { items: fill.skills },
@@ -228,11 +233,14 @@ function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): Portfo
       : beforeContact(addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }));
     // A hidden section the CV fills is shown: the page is built from the CV.
     next = added ? added.config : updateSection(next, existing!.id, { content, enabled: true });
-    // The demo's own title ("Live sites") was for the demo's items: the CV's get the kind's name back.
+    // The demo's own title ("Live sites") named the demo's items, not the CV's: the kind's name stands instead.
     if (existing?.title && demoConfig.sections.some((d) => d.kind === kind && d.title === existing.title)) {
-      const untitled = { ...next.sections.find((s) => s.id === existing.id)! };
-      delete untitled.title;
-      next = { ...next, sections: next.sections.map((s) => (s.id === existing.id ? untitled : s)) };
+      const untitled = (s: PortfolioConfig['sections'][number]) => {
+        const copy = { ...s };
+        delete copy.title;
+        return copy;
+      };
+      next = { ...next, sections: next.sections.map((s) => (s.id === existing.id ? untitled(s) : s)) };
     }
     for (const [key] of found) wrote.add(`${added?.id ?? existing!.id}.${key}`);
   }
@@ -488,9 +496,10 @@ Keep the CV's own words and verbs: never make a role or a result bigger than the
 Work listed under a job (its products, clients or roles) stays in that job: those lines are the job's highlights, as the CV writes them. Such a product may also be a "projects" item, but only with that product's own CV lines as its description; a name in a list with no lines of its own is not a project.
 A description has no dates: dates go in their own fields or are left out.
 A job's or a project's "skills" are the tools and skills the CV names in that job's or project's own lines.
-"about" is up to 8 short lines that sum the person up from the CV, for example "Developer at Acme Labs", each with the icon that fits best.
+"about" is up to 8 short lines that sum the person up from the CV, for example "8 years building web apps", each with the icon that fits best. The page lists the jobs, schools, place and email elsewhere: at most one line names the current job, and no line repeats a job title, a school, the place, the email or a link.
 Dates in experience are "03.2024" or "2024". A job that is still going has no end and "current": true.
 "side" is true for part-time or freelance work beside a main job; "client" is true for a project made for a client; "open" is false.
+A project's tools go in its "skills"; its "description" says what it is and does, and does not start with a date or a list of tools.
 Take everything the CV has. Volunteer work is an "experience" item with "side": true. Languages the person speaks are "skills" in a group named as the CV names them, for example "Languages". An award or honour is a "certifications" item: its name, who gave it, and the date.
 "testimonials" are the quotes of other people printed in the CV, word for word; a reference with no quote is left out.
 "openSource" is open source work whose repository link is written in the CV; without that link it is a "projects" item.

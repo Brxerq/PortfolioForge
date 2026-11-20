@@ -69,15 +69,26 @@ describe('applyCv', () => {
     expect(check(out).issues).toEqual([]);
   });
 
-  it("a section the CV fills loses the demo's own title; a title the person typed stays", () => {
-    const title = (c: PortfolioConfig, kind: string) => c.sections.find((s) => s.kind === kind)!.title;
-    expect(title(demoConfig, 'projects')).toBe('Live sites');
-    expect(title(next, 'projects')).toBeUndefined();
-    expect(title(next, 'skills')).toBeUndefined();
-    // Not filled: the demo's AI demos keep theirs.
-    expect(title(next, 'showcase')).toBe('AI demos');
-    const own = updateSection(demoConfig, 'projects', { title: 'My work' });
-    expect(title(applyCv(own, fill), 'projects')).toBe('My work');
+  it('a section the CV fills loses the demo title; a title the person wrote stays', () => {
+    const projects = (c: PortfolioConfig) => c.sections.find((s) => s.kind === 'projects')!;
+    expect(projects(demoConfig).title).toBe('Live sites');
+    expect(projects(next)).not.toHaveProperty('title');
+    const own = updateSection(demoConfig, projects(demoConfig).id, { title: 'My work' });
+    expect(projects(applyCv(own, fill)).title).toBe('My work');
+    // A section the CV has nothing for keeps its title.
+    expect(next.sections.find((s) => s.kind === 'showcase')!.title).toBe('AI demos');
+  });
+
+  it('About lines that say the place or the email again are left out: the section shows them already', () => {
+    const about = [
+      { icon: 'idea', text: 'Based in Example City' },
+      { icon: 'idea', text: 'Write to hassaan@example.com' },
+      { icon: 'code', text: '8 years building web apps' }
+    ];
+    const out = applyCv(demoConfig, { ...fill, profile: { ...fill.profile, location: 'Example City' }, about });
+    const items = (out.sections.find((s) => s.kind === 'about')!.content as { items: { text: string }[] }).items;
+    expect(items.map((i) => i.text)).toEqual(['8 years building web apps']);
+    expect(check(out).issues).toEqual([]);
   });
 
   it('a list the CV has nothing for keeps what the section has', () => {

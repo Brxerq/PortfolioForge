@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { CvFileError, docxText, fileText, PDF_PAGES_MAX, pdfText, withLinks } from './read';
+import { CvFileError, docxText, fileText, PDF_PAGES_MAX, pdfText } from './read';
 
 const fixture = (name: string) => new Uint8Array(readFileSync(path.join(import.meta.dirname, 'fixtures', name)));
 const LINES = ['Hassaan', 'Full-stack developer', 'hassaan@example.com', 'Acme Labs, Developer, 03.2024 to now'];
@@ -31,42 +31,6 @@ describe('CV file text', () => {
 
   it('refuses bytes that are not a .docx', () => {
     expect(() => docxText(new TextEncoder().encode('not a zip'))).toThrow();
-  });
-});
-
-describe('withLinks (links behind PDF words)', () => {
-  // pdf.js shapes: a text piece's place is transform[4..5]; a link's area is rect [x1, y1, x2, y2].
-  const piece = (str: string, x: number, y: number, hasEOL = false) => ({
-    str,
-    hasEOL,
-    transform: [12, 0, 0, 12, x, y],
-    width: str.length * 6,
-    height: 12
-  });
-  const link = (url: string, rect: number[]) => ({ subtype: 'Link', url, rect });
-
-  it('writes the address after linked words, once, and not after words that already show it', () => {
-    const items = [
-      piece('Pulse Board ', 72, 700),
-      piece('Live demo', 150, 700, true),
-      piece('example.com/me', 72, 680)
-    ];
-    const notes = [
-      link('https://pulse.example.com/demo', [148, 695, 210, 715]),
-      link('https://example.com/me', [70, 675, 160, 695])
-    ];
-    expect(withLinks(items, notes)).toBe('Pulse Board Live demo https://pulse.example.com/demo\nexample.com/me');
-  });
-
-  it('adds only https addresses of a sane length; other notes and mail links change nothing', () => {
-    const items = [piece('Mail me', 72, 700, true), piece('Old site', 72, 680)];
-    const notes = [
-      link('mailto:hassaan@example.com', [70, 695, 120, 715]),
-      link('http://example.com', [70, 675, 140, 695]),
-      { subtype: 'Text', url: 'https://example.com', rect: [0, 0, 999, 999] },
-      link(`https://example.com/${'x'.repeat(300)}`, [0, 0, 999, 999])
-    ];
-    expect(withLinks(items, notes)).toBe('Mail me\nOld site');
   });
 });
 
@@ -110,6 +74,108 @@ function blankPages(count: number): Uint8Array {
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return new TextEncoder().encode(pdf);
 }
+
+/** A one-page PDF with a line of text at each `y`, and a link annotation over the line when it has `href`. */
+function pdfWithLinks(lines: { text: string; y: number; href?: string }[]): Uint8Array {
+  const stream = lines.map((l) => `BT /F1 12 Tf 72 ${l.y} Td (${l.text}) Tj ET`).join('\n');
+  const linked = lines.filter((l) => l.href);
+  const annots = linked.map((_, i) => `${i + 6} 0 R`).join(' ');
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> /Annots [${annots}] >>`,
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    ...linked.map(
+      (l) => `<< /Type /Annot /Subtype /Link /Rect [70 ${l.y - 3} 400 ${l.y + 12}] /A << /S /URI /URI (${l.href}) >> >>`
+    )
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = objects.map((o, i) => {
+    const at = pdf.length;
+    pdf += `${i + 1} 0 obj\n${o}\nendobj\n`;
+    return at;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  pdf += offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('');
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(pdf);
+}
+
+/** A .docx whose paragraphs are text or a hyperlink (`[words, href]`), with the links file Word writes. */
+function docxWithLinks(paragraphs: (string | [string, string])[]): Uint8Array {
+  const rels: string[] = [];
+  const body = paragraphs
+    .map((p) => {
+      if (typeof p === 'string') return `<w:p><w:r><w:t>${p}</w:t></w:r></w:p>`;
+      const id = `rId${rels.length + 1}`;
+      rels.push(
+        `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${p[1]}" TargetMode="External"/>`
+      );
+      return `<w:p><w:hyperlink r:id="${id}"><w:r><w:t>${p[0]}</w:t></w:r></w:hyperlink></w:p>`;
+    })
+    .join('');
+  return zipSync({
+    'word/document.xml': strToU8(`<w:document><w:body>${body}</w:body></w:document>`),
+    'word/_rels/document.xml.rels': strToU8(`<Relationships>${rels.join('')}</Relationships>`)
+  });
+}
+
+describe('links behind the words of a CV file', () => {
+  it('a PDF gives its link annotations: a header link as a label, any other one beside its words', async () => {
+    const text = await pdfText(
+      pdfWithLinks([
+        { text: 'Hassaan', y: 740 },
+        { text: 'GitHub', y: 720, href: 'https://github.com/example' },
+        { text: 'Portfolio', y: 700, href: 'https://example.com' },
+        { text: 'Acme Labs, Developer', y: 400 },
+        { text: 'Live site', y: 380, href: 'https://shop.example.com' },
+        { text: 'Mail', y: 360, href: 'mailto:hassaan@example.com' },
+        { text: 'Old', y: 340, href: 'http://old.example.com' }
+      ])
+    );
+    expect(text.split('\n')).toEqual([
+      'Hassaan',
+      'GitHub',
+      'Portfolio',
+      'Acme Labs, Developer',
+      'Live site',
+      'Mail',
+      'Old',
+      '',
+      'Links in the file:',
+      'GitHub: https://github.com/example',
+      // pdf.js writes a site's address with its last slash.
+      'Portfolio: https://example.com/',
+      'https://shop.example.com/ (Live site)',
+      'hassaan@example.com (Mail)'
+    ]);
+  });
+
+  it('a .docx gives its hyperlinks, once each, and not the ones its text already has', () => {
+    const text = docxText(
+      docxWithLinks([
+        'Hassaan',
+        ['LinkedIn', 'https://www.linkedin.com/in/example'],
+        ['github.com/example', 'https://github.com/example/'],
+        ['LinkedIn', 'https://linkedin.com/in/example'],
+        ...Array.from({ length: 15 }, (_, i) => `Line ${i}`),
+        ['Website', 'https://shop.example.com']
+      ])
+    );
+    expect(text.split('\n').slice(-3)).toEqual([
+      'Links in the file:',
+      'LinkedIn: https://www.linkedin.com/in/example',
+      'https://shop.example.com (Website)'
+    ]);
+  });
+
+  it('a file without links gives its text alone', async () => {
+    expect(await pdfText(pdfWithLinks([{ text: 'Hassaan', y: 740 }]))).toBe('Hassaan');
+    expect(docxText(docxWithLinks(['Hassaan']))).toBe('Hassaan');
+  });
+});
 
 describe('a PDF that would hold the route', () => {
   it('more pages than a CV has is refused with a clear message', async () => {

@@ -98,6 +98,13 @@ export function cvLinks(text: string): Social[] {
       add({ kind: 'website', handle: `${host}${path}`.slice(0, 120), href: `https://${host}${path}` });
     }
   }
+  // `fileText` lists "Words: link" under "Links in the file". Words that show a profile page (a PDF spaces them out:
+  // "linkedin . com / in / name") only show that link, so the page they show is not a second link.
+  const shown = new Set<string>();
+  const list = text.lastIndexOf('Links in the file:');
+  if (list >= 0)
+    for (const [, words] of text.slice(list).matchAll(/^(.+?):[ \t]+https:\/\/\S+$/gm))
+      shown.add(site(words!.replace(/\s+/g, '')));
   const rest = text.replace(EMAIL, ' ');
   for (const m of rest.matchAll(URL_LIKE)) {
     const scheme = m[1]?.toLowerCase();
@@ -122,7 +129,8 @@ export function cvLinks(text: string): Social[] {
       const next = /^\s*(https:\/\/(?:www\.)?([a-z0-9.-]+)[^\s<>"'()[\],;|]*)/i.exec(rest.slice(m.index + m[0].length));
       const linkedTo =
         !scheme && next && site(next[1]!) !== site(href) && HOSTS.find(([re]) => re.test(next[2]!.toLowerCase()))?.[1];
-      if (handle && linkedTo !== kind) add({ kind, handle: handle.slice(0, 120), href });
+      if (handle && linkedTo !== kind && (scheme || !shown.has(site(href))))
+        add({ kind, handle: handle.slice(0, 120), href });
       continue;
     }
     // Without a scheme only a known host is a link: "Node.js" is not one.

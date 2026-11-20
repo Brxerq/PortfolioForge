@@ -46,12 +46,12 @@ export function CountUp({ value, suffix = '' }: { value: number; suffix?: string
 
   return (
     <span ref={ref}>
-      {/* A screen reader gets the final number once, not every step. */}
+      {/* A screen reader gets the final number once, not every step. A copy of the text gets the one on screen. */}
       <span aria-hidden>
         {countAt(value, progress)}
         {suffix}
       </span>
-      <span className="sr-only">
+      <span className="sr-only select-none">
         {value}
         {suffix}
       </span>

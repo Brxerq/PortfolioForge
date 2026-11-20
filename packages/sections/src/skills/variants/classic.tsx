@@ -87,7 +87,7 @@ export default function Classic({ content, ctx }: VariantProps<SkillsContent>) {
                           <Icon className="pointer-events-none size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                         ) : (
                           <span
-                            className="grid size-3.5 shrink-0 place-items-center rounded-[0.25rem] bg-border text-[0.5625rem] leading-none text-muted-foreground"
+                            className="grid size-3.5 shrink-0 place-items-center rounded-[0.25rem] bg-border text-[0.5625rem] leading-none text-muted-foreground select-none"
                             aria-hidden
                           >
                             {item.name.charAt(0)}
