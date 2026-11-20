@@ -88,7 +88,8 @@ test('prints as a plain page: no nav, dock, games or canvas, dark text on white,
   }
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('body')).toHaveCSS('color', 'rgb(0, 0, 0)');
-  const link = page.locator('main a[href^="https:"]:not(:has(svg))').first();
+  // Visible only: print hides the hero buttons, and a hidden link has no ::after.
+  const link = page.locator('main a[href^="https:"]:not(:has(svg)):visible').first();
   const after = await link.evaluate((a) => getComputedStyle(a, '::after').content);
   expect(after).toContain('https://');
 });

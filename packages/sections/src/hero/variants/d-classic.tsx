@@ -85,7 +85,7 @@ export default function Classic({ content, ctx }: HeroProps) {
           </p>
         ))}
         {content.ctas.length > 0 ? (
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="pf-hero-buttons flex flex-wrap gap-2 pt-1">
             {content.ctas.map((cta, i) => (
               <a
                 key={cta.href + i}

@@ -9,6 +9,8 @@ if (!parsed.ok) throw new Error('The demo config does not load');
 const demo = parsed.config;
 const withUrl: PortfolioConfig = {
   ...demo,
+  // Without the demo's blog, so the sitemap holds only the language pages.
+  sections: demo.sections.filter((s) => s.kind !== 'blog'),
   site: { ...demo.site, url: 'https://example.com/', ogImage: { asset: 'og' } },
   assets: { og: { path: 'uploads/og.png', width: 1200, height: 630, alt: 'Share card', decorative: false, bytes: 10 } },
   translations: [{ language: 'ar', texts: {} }]

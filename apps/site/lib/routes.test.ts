@@ -21,7 +21,8 @@ const config: PortfolioConfig = {
   ...demo,
   site: { ...demo.site, url: 'https://example.com/repo/' },
   sections: [
-    ...demo.sections,
+    // The demo's own blog is swapped for this one, so the posts are known.
+    ...demo.sections.filter((s) => s.kind !== 'blog'),
     {
       id: 'blog',
       kind: 'blog',
@@ -53,7 +54,7 @@ describe('the pages of the site', () => {
       ['ar', 'blog', 'first'],
       ['ar', 'blog', 'second']
     ]);
-    expect(routes(demo)).toEqual([[]]);
+    expect(routes(demo)).toEqual([[], ['blog', 'before-i-ship'], ['blog', 'small-pages']]);
   });
 
   it('reads an address back: the language, then the post', () => {

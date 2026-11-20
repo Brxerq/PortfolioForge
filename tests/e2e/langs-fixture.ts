@@ -78,6 +78,8 @@ export default function buildLanguagesFixture() {
   config.site.url = `https://example.com${LANGS_BASE}/`;
   // One visitor theme: the build stubs the other themes (lib/theme-alias.ts), and site-languages.spec.ts switches to it.
   config.look.visitorThemes = ['terminal'];
+  // The fixture's blog takes the place of the demo's, so its posts are the known ones.
+  config.sections = config.sections.filter((s: { kind: string }) => s.kind !== 'blog');
   config.sections.push(...SECTIONS);
   config.translations = Object.entries(LANGS_TEXTS).map(([language, texts]) => ({ language, texts }));
   writeFileSync(path.join(LANGS_DIR, 'portfolio.config.json'), JSON.stringify(config, null, 2));
