@@ -35,6 +35,48 @@ async function getLogo(domain: string): Promise<{ ok: true; found: Found } | { o
   }
 }
 
+type Shots = { desktop?: Found; phone?: Found };
+type Which = 'desktop' | 'phone';
+type Words = { alt: string; decorative: boolean };
+const NO_WORDS: Record<Which, Words> = {
+  desktop: { alt: '', decorative: false },
+  phone: { alt: '', decorative: false }
+};
+
+/** Asks the builder's server to open a project's live link and take two pictures. Nothing is saved yet. */
+async function getShots(
+  link: string,
+  signal: AbortSignal
+): Promise<{ ok: true; shots: Shots } | { ok: false; message: string }> {
+  const t = messagesNow().picture;
+  try {
+    const res = await fetch('/api/screenshot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ link }),
+      cache: 'no-store',
+      signal
+    });
+    const body = (await res.json()) as Shots & { error?: string };
+    if (res.ok) return { ok: true, shots: body };
+    // Each refusal in the builder's language; the server's English reason is for its log only.
+    const say: Record<number, string> = {
+      400: t.shotBadLink,
+      422: t.shotNotPublic,
+      499: '',
+      502: t.shotFailed,
+      503: t.noBrowser,
+      504: t.shotSlow
+    };
+    return { ok: false, message: say[res.status] ?? (body.error ? `${body.error}.` : t.shotOffline) };
+  } catch {
+    return { ok: false, message: signal.aborted ? '' : t.shotOffline };
+  }
+}
+
+const fileOf = (found: Found, name: string) =>
+  new File([Uint8Array.from(atob(found.data), (c) => c.charCodeAt(0))], `${name}.jpg`, { type: found.type });
+
 /**
  * An upload's name in the list: its alt text; a decorative one by the field it is in ("Favicon (decorative)"),
  * or as a decorative picture elsewhere; the id's start keeps two apart.
@@ -55,6 +97,7 @@ export function PictureField({
   limits,
   logo = false,
   name,
+  shot,
   onChange,
   children
 }: {
@@ -69,6 +112,8 @@ export function PictureField({
   logo?: boolean;
   /** The config key, which picks the crop's first shape (square for an avatar, wide for a cover). */
   name?: string;
+  /** Offer "Get screenshot" (a project's cover): the phone picture goes to the item's gallery while it has room. */
+  shot?: { galleryRoom: boolean; addToGallery: (v: { asset: string }) => void };
   onChange: (v: unknown) => void;
   /** Shown right under the list, before the upload button (the hero's scene thumbnails). */
   children?: ReactNode;
@@ -92,10 +137,19 @@ export function PictureField({
   // The path of an upload whose file is gone from apps/site/public (its picture did not load).
   const [gone, setGone] = useState('');
   const getButton = useRef<HTMLButtonElement>(null);
-  // An upload ends after other edits (another item's logo, say): it must use the newest onChange, whose list
-  // has those edits, or it writes back the list as it was when the upload started.
-  const latest = useRef(onChange);
-  latest.current = onChange;
+  const [link, setLink] = useState('');
+  const [shots, setShots] = useState<Shots | null>(null);
+  const [shotWords, setShotWords] = useState(NO_WORDS);
+  const [shotNote, setShotNote] = useState('');
+  const [shooting, setShooting] = useState<AbortController | null>(null);
+  const [shotCrop, setShotCrop] = useState<{ which: Which; file: File } | null>(null);
+  const shotButton = useRef<HTMLButtonElement>(null);
+  // An upload ends after other edits may have drawn the form again: it calls the newest onChange, not the
+  // one from the click (two uploads in a row would otherwise undo each other).
+  const latest = useRef({ onChange, shot });
+  useEffect(() => {
+    latest.current = { onChange, shot };
+  });
   const assets = snap.history.config.assets;
   const current = value?.asset ?? '';
   const meta = assets[current];
@@ -117,8 +171,11 @@ export function PictureField({
       box.current?.querySelector<HTMLInputElement>('.pf-logo .pf-picture-meta input')?.focus();
   }, [found]);
 
-  /** `words`: alt text already written for it (a logo is accepted only with them). */
-  const upload = async (file: File | undefined, words?: { alt: string; decorative: boolean }, crop?: Crop) => {
+  /**
+   * `words`: alt text already written for it (a logo or a screenshot is accepted only with them).
+   * `toGallery`: add it to the item's gallery instead of setting this field.
+   */
+  const upload = async (file: File | undefined, words?: Words, crop?: Crop, toGallery = false) => {
     if (!file) return false;
     setBusy(true);
     setProblem('');
@@ -130,7 +187,9 @@ export function PictureField({
       // The same picture twice keeps the words already written for it.
       const known = store.get().history.config.assets[id];
       store.stage(id, { ...(known ?? { path, width, height, bytes, alt: '', decorative: false }), ...words });
-      latest.current({ asset: id });
+      const { onChange: set, shot: now } = latest.current;
+      if (toGallery) now?.addToGallery({ asset: id });
+      else set({ asset: id });
       if (!words) setFresh(id);
       return true;
     } catch (e) {
@@ -165,6 +224,33 @@ export function PictureField({
     getButton.current?.focus();
   };
   const logoReady = logoAlt.trim() !== '' || logoDecorative;
+
+  const takeShots = async () => {
+    const stop = new AbortController();
+    setShooting(stop);
+    setShotNote('');
+    setShots(null);
+    const got = await getShots(link, stop.signal);
+    setShooting(null);
+    if (got.ok) {
+      setShots(got.shots);
+      setShotWords(NO_WORDS);
+    } else setShotNote(got.message);
+  };
+  const closeShots = () => {
+    setShots(null);
+    shotButton.current?.focus();
+  };
+  const saveShot = async (which: Which, crop: Crop | undefined, file: File) => {
+    const words = shotWords[which];
+    if (!(await upload(file, { alt: words.alt.trim(), decorative: words.decorative }, crop, which === 'phone'))) return;
+    setShots((s) => {
+      const left = { ...s, [which]: undefined };
+      return left.desktop || left.phone ? left : null;
+    });
+    // The button that was pressed is gone: the cursor goes back to Get screenshot.
+    shotButton.current?.focus();
+  };
 
   const patch = (key: string, change: { alt?: string; decorative?: boolean }) =>
     store.change(`asset-${key}-${current}`, (c) => ({
@@ -300,6 +386,95 @@ export function PictureField({
             {logoNote}
           </p>
         </div>
+      )}
+      {shot && (
+        <div className="pf-logo" role="group" aria-label={fill(t.fromLink, { label })}>
+          <div
+            className="pf-logo-domain"
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || shooting || !link.trim()) return;
+              e.preventDefault();
+              void takeShots();
+            }}
+          >
+            <TextField label={t.liveLink} dir="ltr" value={link} onChange={setLink} />
+          </div>
+          <div className="pf-logo-actions">
+            <button
+              ref={shotButton}
+              type="button"
+              className="pf-button"
+              disabled={!!shooting || !link.trim()}
+              onClick={() => void takeShots()}
+            >
+              {shooting ? t.shooting : t.getShot}
+            </button>
+            {shooting && (
+              <button type="button" className="pf-button" onClick={() => shooting.abort()}>
+                {t.cancel}
+              </button>
+            )}
+          </div>
+          <p className="pf-field-hint">{t.shotPrivacy}</p>
+          {shots &&
+            (['desktop', 'phone'] as const).map((which) => {
+              const found = shots[which];
+              if (!found) return null;
+              const words = shotWords[which];
+              const set = (change: Partial<Words>) =>
+                setShotWords((w) => ({ ...w, [which]: { ...w[which], ...change } }));
+              const name = which === 'desktop' ? t.shotDesktop : t.shotPhone;
+              const full = which === 'phone' && !shot.galleryRoom;
+              return (
+                <div key={which} className="pf-picture-meta" role="group" aria-label={name}>
+                  <img
+                    src={`data:${found.type};base64,${found.data}`}
+                    alt={name}
+                    width={which === 'desktop' ? 160 : 64}
+                    height={Math.round(((which === 'desktop' ? 160 : 64) * found.height) / found.width)}
+                  />
+                  <TextField label={t.alt} hint={t.shotAltHint} value={words.alt} onChange={(alt) => set({ alt })} />
+                  <CheckField
+                    label={t.decorativeBox}
+                    checked={words.decorative}
+                    onChange={(decorative) => set({ decorative })}
+                  />
+                  {full ? (
+                    <p className="pf-field-hint">{t.galleryFull}</p>
+                  ) : (
+                    <button
+                      type="button"
+                      className="pf-button"
+                      disabled={(!words.alt.trim() && !words.decorative) || busy}
+                      onClick={() => setShotCrop({ which, file: fileOf(found, `screenshot-${which}`) })}
+                    >
+                      {busy ? t.adding : which === 'desktop' ? t.useAsCover : t.addToGallery}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          {shots && (
+            <button type="button" className="pf-button" onClick={closeShots}>
+              {t.discard}
+            </button>
+          )}
+          <p className="pf-field-error" role="alert">
+            {shotNote}
+          </p>
+        </div>
+      )}
+      {shotCrop && (
+        <CropDialog
+          file={shotCrop.file}
+          ratio={defaultRatio(shotCrop.which === 'desktop' ? 'cover' : 'gallery')}
+          maxSide={LIMITS.maxSide}
+          onDone={(crop) => {
+            setShotCrop(null);
+            void saveShot(shotCrop.which, crop ?? undefined, shotCrop.file);
+          }}
+          onCancel={() => setShotCrop(null)}
+        />
       )}
       {builtin && (
         <div className="pf-upload">
