@@ -502,8 +502,8 @@ export const de: Messages = {
     undoBack: 'Rückgängig holt ihn zurück.'
   },
   github: {
-    ownPage: 'Eigene Seite mit allen Einträgen (die Startseite zeigt die ersten 6)',
     user: 'GitHub-Benutzername',
+    ownPage: 'Eigene Seite mit allen Einträgen (die Startseite zeigt die ersten 6)',
     get: 'Von GitHub holen',
     getting: 'Wird geholt…',
     remove: 'GitHub-Daten entfernen',

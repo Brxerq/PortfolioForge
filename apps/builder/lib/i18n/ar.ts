@@ -496,8 +496,8 @@ export const ar: Messages = {
     undoBack: 'التراجع يعيده.'
   },
   github: {
-    ownPage: 'صفحة خاصة بكل العناصر (تعرض الصفحة الرئيسية أول 6)',
     user: 'اسم مستخدم GitHub',
+    ownPage: 'صفحة خاصة بكل العناصر (تعرض الصفحة الرئيسية أول 6)',
     get: 'الجلب من GitHub',
     getting: 'جارٍ الجلب…',
     remove: 'إزالة بيانات GitHub',

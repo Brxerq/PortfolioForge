@@ -501,8 +501,8 @@ export const ur: Messages = {
     undoBack: 'واپس لیں اسے لوٹا دیتا ہے۔'
   },
   github: {
-    ownPage: 'تمام آئٹمز کے ساتھ الگ صفحہ (ہوم صفحہ پہلے 6 دکھاتا ہے)',
     user: 'GitHub یوزر نیم',
+    ownPage: 'تمام آئٹمز کے ساتھ الگ صفحہ (ہوم صفحہ پہلے 6 دکھاتا ہے)',
     get: 'GitHub سے لائیں',
     getting: 'لایا جا رہا ہے…',
     remove: 'GitHub ڈیٹا ہٹائیں',

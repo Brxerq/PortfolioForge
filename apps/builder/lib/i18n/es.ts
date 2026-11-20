@@ -502,8 +502,8 @@ export const es: Messages = {
     undoBack: 'Deshacer la recupera.'
   },
   github: {
-    ownPage: 'Página propia con todos los elementos (la página de inicio muestra los 6 primeros)',
     user: 'Usuario de GitHub',
+    ownPage: 'Página propia con todos los elementos (la página de inicio muestra los 6 primeros)',
     get: 'Traer de GitHub',
     getting: 'Trayendo…',
     remove: 'Quitar los datos de GitHub',
