@@ -15,7 +15,7 @@ export const projectsSchema = z.strictObject({
         cover: ImageRef.optional(),
         description: z.string().max(1000).describe(MARKS).optional(),
         /** More pictures of the project. Small ones show under the description; a click opens one large. */
-        gallery: z.array(ImageRef).max(6).optional(),
+        gallery: z.array(ImageRef).max(24).optional(),
         skills: z.array(z.string().min(1).max(40)).max(20),
         /** Made for a client: listed apart, under "Websites for clients". */
         client: z.boolean()

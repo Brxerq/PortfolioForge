@@ -13,7 +13,7 @@ export const gallerySchema = z.strictObject({
         caption: z.string().max(200).describe(MARKS).optional()
       })
     )
-    .max(24)
+    .max(100)
 });
 
 export type GalleryContent = z.infer<typeof gallerySchema>;

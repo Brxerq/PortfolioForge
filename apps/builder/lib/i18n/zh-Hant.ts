@@ -189,7 +189,7 @@ export const zhHant: Messages = {
     shotAltHint: '說明圖片顯示的內容。使用前必須填寫，除非它是裝飾用的。',
     useAsCover: '裁切並用作封面',
     addToGallery: '裁切並加入圖集',
-    galleryFull: '圖集已有 6 張圖片。刪除一張後才能加入這張。',
+    galleryFull: '圖集已滿。刪除一張圖片後才能加入這張。',
     noBrowser: '請執行 pnpm exec playwright install chromium，然後再試一次。',
     shotOffline: '建構器無法截圖。請在你自己的電腦上以 pnpm dev:builder 執行。',
     shotBadLink: '請輸入以 https:// 開頭的連結，例如 https://example.com。',

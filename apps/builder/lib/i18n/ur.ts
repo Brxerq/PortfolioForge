@@ -191,7 +191,7 @@ export const ur: Messages = {
     shotAltHint: 'بتائیں کہ تصویر میں کیا ہے۔ استعمال سے پہلے ضروری ہے، جب تک یہ آرائشی نہ ہو۔',
     useAsCover: 'کاٹیں اور سرورق بنائیں',
     addToGallery: 'کاٹیں اور گیلری میں شامل کریں',
-    galleryFull: 'گیلری میں 6 تصویریں ہیں۔ یہ تصویر شامل کرنے کے لیے ایک ہٹائیں۔',
+    galleryFull: 'گیلری بھر گئی ہے۔ یہ تصویر شامل کرنے کے لیے ایک تصویر ہٹائیں۔',
     noBrowser: 'pnpm exec playwright install chromium چلائیں، پھر دوبارہ کوشش کریں۔',
     shotOffline: 'ایڈیٹر اسکرین شاٹ نہیں لے سکا۔ اسے اپنے کمپیوٹر پر pnpm dev:builder سے چلائیں۔',
     shotBadLink: 'ایسا لنک لکھیں جو https:// سے شروع ہو، جیسے https://example.com۔',

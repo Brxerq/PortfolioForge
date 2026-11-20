@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 22
+      "const": 23
     },
     "profile": {
       "type": "object",
@@ -1687,7 +1687,7 @@
                             "description": "Allows **bold**, *italic* and ==accent colour==."
                           },
                           "gallery": {
-                            "maxItems": 6,
+                            "maxItems": 24,
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -2430,7 +2430,7 @@
                       ]
                     },
                     "items": {
-                      "maxItems": 24,
+                      "maxItems": 100,
                       "type": "array",
                       "items": {
                         "type": "object",

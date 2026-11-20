@@ -193,7 +193,7 @@ export const en = {
     shotAltHint: 'Say what the picture shows. Needed before you can use it, unless it is decorative.',
     useAsCover: 'Crop and use as cover',
     addToGallery: 'Crop and add to gallery',
-    galleryFull: 'The gallery has 6 pictures. Remove one to add this picture.',
+    galleryFull: 'The gallery is full. Remove a picture to add this one.',
     noBrowser: 'Run pnpm exec playwright install chromium, then try again.',
     shotOffline: 'The builder could not take a screenshot. Run it on your own computer with pnpm dev:builder.',
     shotBadLink: 'Type a link that starts with https://, like https://example.com.',

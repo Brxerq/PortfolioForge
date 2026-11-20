@@ -192,7 +192,7 @@ export const de: Messages = {
     shotAltHint: 'Sag, was das Bild zeigt. Nötig, bevor du es verwenden kannst, außer es ist dekorativ.',
     useAsCover: 'Zuschneiden und als Titelbild verwenden',
     addToGallery: 'Zuschneiden und zur Galerie hinzufügen',
-    galleryFull: 'Die Galerie hat 6 Bilder. Entferne eins, um dieses Bild hinzuzufügen.',
+    galleryFull: 'Die Galerie ist voll. Entferne ein Bild, um dieses hinzuzufügen.',
     noBrowser: 'Führe pnpm exec playwright install chromium aus und versuche es dann erneut.',
     shotOffline: 'Der Editor konnte kein Bildschirmfoto machen. Starte ihn auf deinem Rechner mit pnpm dev:builder.',
     shotBadLink: 'Gib einen Link ein, der mit https:// beginnt, z. B. https://example.com.',

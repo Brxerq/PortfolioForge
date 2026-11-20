@@ -192,7 +192,7 @@ export const es: Messages = {
     shotAltHint: 'Di qué muestra la imagen. Hace falta antes de usarla, salvo que sea decorativa.',
     useAsCover: 'Recortar y usar como portada',
     addToGallery: 'Recortar y añadir a la galería',
-    galleryFull: 'La galería tiene 6 imágenes. Quita una para añadir esta.',
+    galleryFull: 'La galería está llena. Quita una imagen para añadir esta.',
     noBrowser: 'Ejecuta pnpm exec playwright install chromium y vuelve a intentarlo.',
     shotOffline: 'El editor no pudo tomar una captura. Ejecútalo en tu ordenador con pnpm dev:builder.',
     shotBadLink: 'Escribe un enlace que empiece por https://, como https://example.com.',

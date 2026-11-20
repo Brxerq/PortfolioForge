@@ -29,9 +29,9 @@ const render = (gallery?: { asset: string }[]) =>
   );
 
 describe('project gallery', () => {
-  it('takes up to 6 pictures', () => {
-    expect(projectsSchema.safeParse({ items: [item(Array(6).fill(builtin))] }).success).toBe(true);
-    expect(projectsSchema.safeParse({ items: [item(Array(7).fill(builtin))] }).success).toBe(false);
+  it('takes up to 24 pictures', () => {
+    expect(projectsSchema.safeParse({ items: [item(Array(24).fill(builtin))] }).success).toBe(true);
+    expect(projectsSchema.safeParse({ items: [item(Array(25).fill(builtin))] }).success).toBe(false);
   });
 
   it('draws a named button for each picture, and one dialog with a close button', () => {

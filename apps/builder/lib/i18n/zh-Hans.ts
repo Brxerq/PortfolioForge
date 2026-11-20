@@ -189,7 +189,7 @@ export const zhHans: Messages = {
     shotAltHint: '说明图片显示的内容。使用前必须填写，除非它是装饰性的。',
     useAsCover: '裁剪并用作封面',
     addToGallery: '裁剪并加入图集',
-    galleryFull: '图集已有 6 张图片。删除一张后才能加入这张。',
+    galleryFull: '图集已满。删除一张图片后才能加入这张。',
     noBrowser: '请运行 pnpm exec playwright install chromium，然后再试一次。',
     shotOffline: '编辑器无法截图。请在你自己的电脑上用 pnpm dev:builder 运行。',
     shotBadLink: '请输入以 https:// 开头的链接，例如 https://example.com。',

@@ -189,7 +189,7 @@ export const ar: Messages = {
     shotAltHint: 'صِف ما تعرضه الصورة. مطلوب قبل استخدامها، إلا إذا كانت زخرفية.',
     useAsCover: 'قصّ واستخدم كغلاف',
     addToGallery: 'قصّ وأضف إلى المعرض',
-    galleryFull: 'في المعرض 6 صور. احذف واحدة لإضافة هذه الصورة.',
+    galleryFull: 'المعرض ممتلئ. احذف صورة لإضافة هذه الصورة.',
     noBrowser: 'شغّل pnpm exec playwright install chromium، ثم حاول مرة أخرى.',
     shotOffline: 'تعذّر على المحرر التقاط صورة. شغّله على حاسوبك بالأمر pnpm dev:builder.',
     shotBadLink: 'اكتب رابطًا يبدأ بـ https://، مثل https://example.com.',

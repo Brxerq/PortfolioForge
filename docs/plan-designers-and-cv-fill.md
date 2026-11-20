@@ -1,6 +1,6 @@
 # Plan: pages for designers, section pages and CV fill fixes
 
-State: step 1 done (2026-11-21). Steps 2 to 8 not built yet.
+State: steps 1 and 2 done (2026-11-21). Steps 3 to 8 not built yet.
 
 All config changes go in one schema version: `SCHEMA_VERSION` 22 to 23 in `packages/schema/src/config.ts`, one
 `migrate` line in `packages/schema/src/parse.ts`, `"schemaVersion"` in `apps/site/portfolio.config.json`, then
@@ -25,7 +25,7 @@ Done when: `pnpm validate` and `pnpm check:demo-data` pass and each part shows o
 
 ## Part B: for designers
 
-### 2. Bigger picture limits
+### 2. Bigger picture limits (done)
 
 - `gallery` items: `.max(24)` to `.max(100)` in `packages/sections/src/gallery/schema.ts`.
 - Project `gallery`: `.max(6)` to `.max(24)` in `packages/sections/src/projects/schema.ts`.
