@@ -41,8 +41,9 @@ export async function pdfText(bytes: Uint8Array, deadline = Date.now() + PDF_TIM
     const pages: string[] = [];
     for (let n = 1; n <= doc.numPages; n++) {
       if (late || Date.now() > deadline) throw new CvFileError(TOO_SLOW);
-      const { items } = await (await doc.getPage(n)).getTextContent();
-      pages.push(items.map((i) => ('str' in i ? i.str + (i.hasEOL ? '\n' : '') : '')).join(''));
+      const page = await doc.getPage(n);
+      const [{ items }, notes] = await Promise.all([page.getTextContent(), page.getAnnotations()]);
+      pages.push(withLinks(items as TextPiece[], notes));
     }
     return pages.join('\n').trim();
   } catch (error) {
@@ -52,6 +53,55 @@ export async function pdfText(bytes: Uint8Array, deadline = Date.now() + PDF_TIM
     await task.destroy();
   }
 }
+type TextPiece = { str?: string; hasEOL?: boolean; transform?: number[]; width?: number; height?: number };
+type Note = { subtype?: string; url?: unknown; rect?: number[] };
+
+/** A link's address without its scheme, `www.` and end slash, to see if the linked words already show it. */
+const bare = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/^https?:\/\/(www\.)?/, '')
+    .replace(/\/+$/, '');
+
+/**
+ * A page's text, one line per text line. Words a PDF links (its link annotations) are followed by the link's
+ * address, so a "Live demo" link keeps where it goes; words that already show the address get nothing more.
+ * Only https addresses up to 300 characters are added.
+ */
+export function withLinks(items: TextPiece[], notes: Note[]): string {
+  const links = notes.flatMap((a) =>
+    a.subtype === 'Link' && typeof a.url === 'string' && /^https:\/\/\S{1,292}$/i.test(a.url) && a.rect?.length === 4
+      ? [{ url: a.url, rect: a.rect }]
+      : []
+  );
+  const linkOf = (i: TextPiece) => {
+    const [, , , , x = 0, y = 0] = i.transform ?? [];
+    const cx = x + (i.width ?? 0) / 2;
+    const cy = y + (i.height ?? 0) / 2;
+    return links.find(({ rect: [x1, y1, x2, y2] }) => cx >= x1! && cx <= x2! && cy >= y1! && cy <= y2!);
+  };
+  let out = '';
+  let open: { url: string; words: string } | null = null;
+  const close = () => {
+    if (open && !bare(open.words).includes(bare(open.url))) out += ` ${open.url}`;
+    open = null;
+  };
+  for (const i of items) {
+    if (typeof i.str !== 'string') continue;
+    const link = linkOf(i);
+    if (open && open.url !== link?.url) close();
+    if (link) open ??= { url: link.url, words: '' };
+    if (open) open.words += i.str;
+    out += i.str;
+    if (i.hasEOL) {
+      close();
+      out += '\n';
+    }
+  }
+  close();
+  return out;
+}
+
 const ENTITY: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const decode = (s: string) =>
   s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, e: string) => {

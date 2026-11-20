@@ -54,6 +54,7 @@ for (const [theme, layouts] of Object.entries(themed))
     const def = registry[kind as SectionKind];
     if (def) registry[kind as SectionKind] = { ...def, themed: { ...def.themed, [theme as ThemeId]: map } };
   }
+export { GITHUB_USER } from './activity/schema';
 export { GAMES } from './hero/games/registry';
 export { Blocks } from './blog/blocks';
 export { BODY_FORMS, joinBlocks, parseBlock, splitBlocks } from './blog/body';

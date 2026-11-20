@@ -155,7 +155,7 @@ export const ar: Messages = {
   },
   picture: {
     noLogo: 'لم يُعثر على شعار',
-    pickBuiltin: ' اختر صورة مدمجة بدلًا منه.',
+    pickBuiltin: ' ارفع صورة للشعار، أو اختر صورة مدمجة.',
     logoOffline: 'تعذّر على المحرر البحث عن شعار. شغّله على حاسوبك بالأمر pnpm dev:builder.',
     decorativeIn: '{field} (زخرفية)',
     decorative: 'صورة زخرفية ({id})',
@@ -180,6 +180,10 @@ export const ar: Messages = {
     decorativeBox: 'زخرفية'
   },
   labels: {
+    github: 'GitHub',
+    user: 'اسم المستخدم',
+    counts: 'المساهمات اليومية',
+    levels: 'الدرجات اليومية',
     scene: 'المشهد',
     href: 'الرابط',
     label: 'التسمية',
@@ -384,6 +388,8 @@ export const ar: Messages = {
     marquee: 'شريط المهارات المتحرك'
   },
   hints: {
+    githubUser: 'اسم مستخدم GitHub، مثل example.',
+    levels: 'رقم واحد لكل يوم من 0 إلى 4، يملؤه الجلب من GitHub.',
     prompt: 'مثل guest@portfolio: حروف لاتينية صغيرة وأرقام و. _ أو - على جانبي @',
     link: 'https://…، mailto:…، tel:… أو #section',
     bio: 'استخدم **غامق** و*مائل* و==لون التمييز== و[رابط](https://…).',
@@ -468,6 +474,16 @@ export const ar: Messages = {
     duplicate: 'تكرار القسم',
     remove: 'إزالة القسم',
     undoBack: 'التراجع يعيده.'
+  },
+  github: {
+    user: 'اسم مستخدم GitHub',
+    get: 'الجلب من GitHub',
+    getting: 'جارٍ الجلب…',
+    remove: 'إزالة بيانات GitHub',
+    real: 'مساهماتك العامة الحقيقية: {n} في السنة حتى {end}. اضغط الجلب من GitHub مرة أخرى لتحديثها.',
+    sends: 'يُرسَل اسم المستخدم فقط إلى github.com. تُحفظ الأرقام في صفحتك، فلا يحمّل موقعك شيئًا من GitHub.',
+    madeUp: 'الرسم مُختلَق حتى تجلب رسمك الحقيقي من GitHub.',
+    offline: 'تعذّر على المُنشئ الوصول إلى GitHub. شغّله على حاسوبك عبر pnpm dev:builder.'
   },
   hero: {
     scene: 'المشهد',

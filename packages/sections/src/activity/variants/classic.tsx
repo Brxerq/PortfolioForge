@@ -1,6 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import { Panel } from '@portfolioforge/themes/classic';
-import { makeActivity } from '../data';
+import { activityDays } from '../data';
 import { ActivityGraph } from '../graph';
 import type { ActivityContent } from '../schema';
 
@@ -12,7 +12,7 @@ export default function Classic({ content, ctx }: VariantProps<ActivityContent>)
         {label}
       </h2>
       <ActivityGraph
-        days={makeActivity(content.seed, content.end)}
+        days={activityDays(content)}
         label={label}
         source={content.source}
         t={ctx.strings.section}

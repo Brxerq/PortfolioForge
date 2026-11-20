@@ -3,7 +3,7 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
 import { edit, setProfile, start, undo, updateSection, type History } from '../history';
-import { applyCv, CvFill, cvParts, pickCv, proposeCv, type CvFound } from './cv';
+import { applyCv, CvFill, cvParts, pickCv, proposeCv, tidyProjects, type CvFound } from './cv';
 import { fake } from './providers/fake';
 import { accept, proposalFrom, rebase } from './propose';
 import { CV_MAX, fence, type Ask } from './types';
@@ -69,11 +69,45 @@ describe('applyCv', () => {
     expect(check(out).issues).toEqual([]);
   });
 
+  it("a section the CV fills loses the demo's own title; a title the person typed stays", () => {
+    const title = (c: PortfolioConfig, kind: string) => c.sections.find((s) => s.kind === kind)!.title;
+    expect(title(demoConfig, 'projects')).toBe('Live sites');
+    expect(title(next, 'projects')).toBeUndefined();
+    expect(title(next, 'skills')).toBeUndefined();
+    // Not filled: the demo's AI demos keep theirs.
+    expect(title(next, 'showcase')).toBe('AI demos');
+    const own = updateSection(demoConfig, 'projects', { title: 'My work' });
+    expect(title(applyCv(own, fill), 'projects')).toBe('My work');
+  });
+
   it('a list the CV has nothing for keeps what the section has', () => {
     const certifications = (c: typeof next) =>
       (c.sections.find((s) => s.kind === 'education')!.content as { certifications: unknown[] }).certifications;
     expect(certifications(demoConfig).length).toBeGreaterThan(0);
     expect(certifications(next)).toEqual(certifications(demoConfig));
+  });
+});
+
+describe('tidyProjects', () => {
+  it('drops a date at the start of a description, and a description two projects share', () => {
+    const out = tidyProjects([
+      { title: 'A', description: 'May 2024: Spots empty shelves.' },
+      { title: 'B', description: '2023 - Present – Plans routes.' },
+      { title: 'C', description: '03.2024: Tracks orders.' },
+      { title: 'D', description: 'Client site made at Acme Labs.' },
+      { title: 'E', description: 'Client site made at Acme Labs.' },
+      { title: 'F', description: 'Built for 1000 users: a CRM.' },
+      { title: 'G' }
+    ]);
+    expect(out).toEqual([
+      { title: 'A', description: 'Spots empty shelves.' },
+      { title: 'B', description: 'Plans routes.' },
+      { title: 'C', description: 'Tracks orders.' },
+      { title: 'D' },
+      { title: 'E' },
+      { title: 'F', description: 'Built for 1000 users: a CRM.' },
+      { title: 'G' }
+    ]);
   });
 });
 
@@ -200,6 +234,8 @@ describe('the whole CV fill', () => {
     // One link of the kind still replaces the person's.
     const linkedin = (c: PortfolioConfig) => c.profile.socials.filter((l) => l.kind === 'linkedin');
     expect(linkedin(applyCv(demoConfig, { ...fill, socials: [two] }))).toEqual([two]);
+    // The demo person's link is not the person's own: with the sample content removed, the first one comes in.
+    expect(linkedin(applyCv(demoConfig, { ...fill, sample: true }))).toEqual([one]);
   });
 
   it('a new headline drops the old rotating headlines; name and headline make the site title, the bio its description', () => {

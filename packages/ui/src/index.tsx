@@ -11,6 +11,11 @@ type FieldProps = {
   required?: boolean;
   multiline?: boolean;
   maxLength?: number;
+  /**
+   * A limit that does not cut: text past it stays, so nothing pasted is lost, and the field's error says to
+   * shorten it. A count shows from 80% of the limit.
+   */
+  limit?: number;
   /** `ltr` for text that reads left to right in every language: links, emails, language tags. */
   dir?: 'ltr';
 };
@@ -26,10 +31,13 @@ export function TextField({
   required,
   multiline,
   maxLength,
+  limit,
   dir
 }: FieldProps) {
   const id = useId();
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+  const count = limit && value.length >= limit * 0.8 ? `${value.length} / ${limit}` : '';
+  const describedBy =
+    [hint && `${id}-hint`, count && `${id}-count`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   const props = {
     id,
     value,
@@ -50,6 +58,11 @@ export function TextField({
       {hint && (
         <p id={`${id}-hint`} className="pf-field-hint">
           {hint}
+        </p>
+      )}
+      {count && (
+        <p id={`${id}-count`} className="pf-field-hint" dir="ltr">
+          {count}
         </p>
       )}
       {error && (

@@ -150,6 +150,24 @@ describe('the section scope with layout and title', () => {
     const next = scopes.section.write(titled, target, hero.content);
     expect(next.sections.find((x) => x.id === hero.id)).toMatchObject({ variant: hero.variant, title: 'Hi' });
   });
+
+  it('never sends the real GitHub year to the AI, and keeps it whatever the reply holds', () => {
+    const github = { user: 'example', counts: [1, 2], levels: '12' };
+    const id = demoConfig.sections.find((x) => x.kind === 'activity')!.id;
+    const config = {
+      ...demoConfig,
+      sections: demoConfig.sections.map((x) =>
+        x.id === id ? { ...x, content: { ...(x.content as object), github } } : x
+      )
+    };
+    for (const full of [true, false]) {
+      const t = { sectionId: id, full };
+      expect(scopes.section.read(config, t)).not.toHaveProperty('github');
+      const reply = { seed: 5, end: '2026-02-01', github: { user: 'other', counts: [9], levels: '4' } };
+      const next = scopes.section.write(config, t, reply);
+      expect(next.sections.find((x) => x.id === id)!.content).toMatchObject({ seed: 5, github });
+    }
+  });
 });
 
 describe('the page scope', () => {

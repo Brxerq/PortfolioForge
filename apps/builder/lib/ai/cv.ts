@@ -194,7 +194,11 @@ function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): Portfo
     else fromCv.set(s.kind, s);
   const email = fill.profile.email;
   if (email) fromCv.set('email', { kind: 'email', handle: email.slice(0, 120), href: `mailto:${email}` });
-  const kept = config.profile.socials.map((s) => (many.has(s.kind) ? s : (fromCv.get(s.kind) ?? s)));
+  // The demo person's link is not the person's own: with "Remove the sample content" it would go, leaving none.
+  const demo = new Set<string>(fill.sample ? demoProfile.socials.map((s) => s.href) : []);
+  const kept = config.profile.socials.map((s) =>
+    many.has(s.kind) && !demo.has(s.href) ? s : (fromCv.get(s.kind) ?? s)
+  );
   const added = [...fromCv.values()].filter((s) => !config.profile.socials.some((h) => h.kind === s.kind));
   const relinked = added.length || kept.some((s, i) => s !== config.profile.socials[i]);
   const socials = relinked ? { socials: [...kept, ...added].slice(0, 20) } : {};
@@ -224,6 +228,12 @@ function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): Portfo
       : beforeContact(addSection(next, { kind, variant: Object.keys(registry[kind]!.variants)[0]!, content }));
     // A hidden section the CV fills is shown: the page is built from the CV.
     next = added ? added.config : updateSection(next, existing!.id, { content, enabled: true });
+    // The demo's own title ("Live sites") was for the demo's items: the CV's get the kind's name back.
+    if (existing?.title && demoConfig.sections.some((d) => d.kind === kind && d.title === existing.title)) {
+      const untitled = { ...next.sections.find((s) => s.id === existing.id)! };
+      delete untitled.title;
+      next = { ...next, sections: next.sections.map((s) => (s.id === existing.id ? untitled : s)) };
+    }
     for (const [key] of found) wrote.add(`${added?.id ?? existing!.id}.${key}`);
   }
   if (fill.publications?.length) {
@@ -432,6 +442,28 @@ function unlinkGone(before: PortfolioConfig, after: PortfolioConfig): PortfolioC
   return next;
 }
 
+// A date at the start of a description: "May 2024: …", "2023 - 2024 – …", "03.2024: …".
+const LEADING_DATE =
+  /^\s*(?:[a-z]{3,9}\.?\s+)?(?:\d{1,2}[./])?\d{4}(?:\s*[-–]\s*(?:(?:[a-z]{3,9}\.?\s+)?(?:\d{1,2}[./])?\d{4}|present|now))?\s*[:–—-]\s*/i;
+
+/**
+ * Projects from a CV reply, made safe where the prompt is not followed: a date at the start of a description
+ * goes, and a description that two or more projects share goes, because the CV did not write it for either.
+ */
+export function tidyProjects<T extends { description?: string }>(projects: T[]): T[] {
+  const dated = projects.map((p) =>
+    p.description === undefined ? p : { ...p, description: p.description.replace(LEADING_DATE, '') }
+  );
+  const count = new Map<string, number>();
+  for (const p of dated) if (p.description) count.set(p.description, (count.get(p.description) ?? 0) + 1);
+  return dated.map((p) => {
+    if (p.description && count.get(p.description)! < 2) return p;
+    const rest = { ...p };
+    delete rest.description;
+    return rest;
+  });
+}
+
 /**
  * Sends the CV text and proposes the profile and sections filled from it. `onFill` gets the checked reply,
  * so the screen can offer each part on its own (`pickCv`).
@@ -451,6 +483,11 @@ export async function proposeCv(input: {
     schema: CvFill,
     system: `You read a CV and fill in a portfolio page from it.
 Use only what the CV says. Leave out every optional field the CV does not state, and return an empty list where it has nothing.
+Keep the CV's own words and verbs: never make a role or a result bigger than the CV says ("worked on" never becomes "led").
+"bio" is the CV's own summary or profile text, close to word for word; when the CV has no summary, "bio" is an empty list.
+Work listed under a job (its products, clients or roles) stays in that job: those lines are the job's highlights, as the CV writes them. Such a product may also be a "projects" item, but only with that product's own CV lines as its description; a name in a list with no lines of its own is not a project.
+A description has no dates: dates go in their own fields or are left out.
+A job's or a project's "skills" are the tools and skills the CV names in that job's or project's own lines.
 "about" is up to 8 short lines that sum the person up from the CV, for example "Developer at Acme Labs", each with the icon that fits best.
 Dates in experience are "03.2024" or "2024". A job that is still going has no end and "current": true.
 "side" is true for part-time or freelance work beside a main job; "client" is true for a project made for a client; "open" is false.
@@ -477,7 +514,7 @@ ${RULES}`,
       const found = {
         ...reply,
         experience: linked(reply.experience, 'href'),
-        projects: linked(reply.projects, 'link'),
+        projects: tidyProjects(linked(reply.projects, 'link')),
         openSource: reply.openSource.filter((item) => inCv(item.href)),
         socials: cvLinks(text),
         sample: hasDemo(config)

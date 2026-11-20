@@ -55,13 +55,16 @@ const PHONE =
 
 const HEAD_LINES = 15;
 
+// A whole part of a contact line that is one address: an optional https://, a host, a path. Not a file name.
+const ALONE = /^(https:\/\/)?((?:[a-z0-9-]+\.)+(?!(?:js|ts|py|md|pdf)$)[a-z]{2,})(\/[^\s<>"'()[\],;]*)?$/i;
+
 // The person's own site is taken only where the CV labels it, as in "Website: https://example.com".
 const SITE_LABEL = /\b(website|portfolio|homepage|home page|site|web|blog)\s*:\s*$/i;
 
 /**
  * The person's own links in a CV's text: the first email, the first phone number in its top lines, each different profile page of a known kind
- * (github.com/example, linkedin.com/in/example; not a repo, a company or a post), and each site the CV labels
- * as theirs, in the order the CV has them. Two of one kind are both kept, so `applyCv` can see the CV does not
+ * (github.com/example, linkedin.com/in/example; not a repo, a company or a post), each site the CV labels
+ * as theirs, and an address alone on a contact line, in the order the CV has them. Two of one kind are both kept, so `applyCv` can see the CV does not
  * say which one is the person's. An http:// link is left out: changing it to https would make up an address.
  * Each one fits the profile.
  */
@@ -82,6 +85,19 @@ export function cvLinks(text: string): Social[] {
   const phone = PHONE.exec(text.split('\n', HEAD_LINES).join('\n'));
   const number = (phone?.[1] ?? phone?.[2])?.trim();
   if (number) add({ kind: 'phone', handle: number, href: `tel:${number.replace(/[^\d+]/g, '')}` });
+  // On a contact line (a top line with an email or a phone number), an address alone between separators, as in
+  // "Email: a@example.com | example.com", is the person's own site. "Node.js Developer" is not alone, so it is not.
+  for (const line of text.split('\n', HEAD_LINES)) {
+    if (!new RegExp(EMAIL.source, 'i').test(line) && !PHONE.test(line)) continue;
+    for (const part of line.split(/\s*[|·•,;\t]\s*|\s{2,}/)) {
+      const m = ALONE.exec(part.trim());
+      const host = m?.[2]?.toLowerCase();
+      if (!m || !host || HOSTS.some(([re]) => re.test(host.replace(/^www\./, '')))) continue;
+      const path = (m[3] ?? '').replace(/\/+$/, '');
+      // shortcut: a bare address is taken as https; a site that only has http then needs its link fixed by hand.
+      add({ kind: 'website', handle: `${host}${path}`.slice(0, 120), href: `https://${host}${path}` });
+    }
+  }
   const rest = text.replace(EMAIL, ' ');
   for (const m of rest.matchAll(URL_LIKE)) {
     const scheme = m[1]?.toLowerCase();
@@ -101,7 +117,12 @@ export function cvLinks(text: string): Social[] {
         : parts.length === 1
           ? parts[0]
           : undefined;
-      if (handle) add({ kind, handle: handle.slice(0, 120), href });
+      // Words like "linkedin.com/in/name" followed by the https address the PDF links them to: the address is the
+      // real link, the words only show it, so they are not a second link. The same page twice stays one link anyway.
+      const next = /^\s*(https:\/\/(?:www\.)?([a-z0-9.-]+)[^\s<>"'()[\],;|]*)/i.exec(rest.slice(m.index + m[0].length));
+      const linkedTo =
+        !scheme && next && site(next[1]!) !== site(href) && HOSTS.find(([re]) => re.test(next[2]!.toLowerCase()))?.[1];
+      if (handle && linkedTo !== kind) add({ kind, handle: handle.slice(0, 120), href });
       continue;
     }
     // Without a scheme only a known host is a link: "Node.js" is not one.

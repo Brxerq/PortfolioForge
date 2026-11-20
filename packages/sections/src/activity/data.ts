@@ -1,3 +1,5 @@
+import type { ActivityContent } from './schema';
+
 export type Day = { date: string; count: number; level: number };
 
 /**
@@ -21,4 +23,17 @@ export function makeActivity(seed: number, end: string): Day[] {
     const count = rand() < (weekend ? 0.55 : 0.2) ? 0 : Math.ceil(rand() ** 2 * 14);
     return { date: day.toISOString().slice(0, 10), count, level: Math.min(4, Math.ceil(count / 3.5)) };
   });
+}
+
+/** The days the section draws: the person's real GitHub days when the builder copied them, else the seed's. */
+export function activityDays(content: Pick<ActivityContent, 'seed' | 'end' | 'github'>): Day[] {
+  const g = content.github;
+  if (!g) return makeActivity(content.seed, content.end);
+  const last = Date.parse(`${content.end}T00:00:00Z`);
+  const n = g.counts.length;
+  return g.counts.map((count, i) => ({
+    date: new Date(last - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10),
+    count,
+    level: Number(g.levels[i])
+  }));
 }

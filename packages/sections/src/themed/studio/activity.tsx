@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
-import { makeActivity } from '../../activity/data';
+import { activityDays } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
 import { Board, away, titleOf } from './tier2-board';
@@ -16,7 +16,7 @@ export const barHeight = (n: number, low: number, high: number) =>
 export default function StudioActivity({ content, ctx }: VariantProps<ActivityContent>) {
   const t = ctx.strings.section;
   const months = new Map<string, number>();
-  for (const d of makeActivity(content.seed, content.end))
+  for (const d of activityDays(content))
     months.set(d.date.slice(0, 7), (months.get(d.date.slice(0, 7)) ?? 0) + d.level);
   // The last 12 months; the first one is only a few days of the year.
   const bars = [...months].slice(-12);

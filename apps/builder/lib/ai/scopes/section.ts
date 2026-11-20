@@ -9,6 +9,22 @@ type Config = PortfolioConfig;
 type Content = Record<string, unknown>;
 
 const find = (config: Config, id?: string) => config.sections.find((s) => s.id === id);
+
+/** Content only the builder fills (the real GitHub year): never sent to the AI, and kept as it was on write. */
+const OWN: Partial<Record<string, string[]>> = { activity: ['github'] };
+const withoutOwn = (kind: string | undefined, content: unknown) => {
+  const keys = kind && OWN[kind];
+  if (!keys || !content || typeof content !== 'object') return content;
+  const out = { ...(content as Content) };
+  for (const k of keys) delete out[k];
+  return out;
+};
+const keepOwn = (kind: string | undefined, old: unknown, content: Content): Content => {
+  const out = withoutOwn(kind, content) as Content;
+  for (const k of (kind && OWN[kind]) || [])
+    if (old && typeof old === 'object' && k in old) out[k] = (old as Content)[k];
+  return out;
+};
 const defOf = (config: Config, id?: string) => registry[find(config, id)?.kind as keyof typeof registry];
 
 /**
@@ -157,12 +173,12 @@ export const section: Scope = {
         ? p.list[p.at]
         : { items: p.list.filter((x) => (x as { group: string }).group === p.group) };
     }
-    if (!s || !target.full) return s?.content;
+    if (!s || !target.full) return withoutOwn(s?.kind, s?.content);
     const shown = SHOWS[s.kind];
     const profile =
       shown && Object.fromEntries(shown.flatMap((k) => (k in config.profile ? [[k, config.profile[k]]] : [])));
     return {
-      ...(s.content as object),
+      ...(withoutOwn(s.kind, s.content) as object),
       sectionLayout: s.variant,
       sectionTitle: s.title ?? '',
       sectionAccent: s.style?.accent ?? '',
@@ -188,7 +204,9 @@ export const section: Scope = {
       }
       return updateSection(config, sectionId ?? '', { content: { ...(p.s.content as Content), [p.key]: list } });
     }
-    if (!full) return updateSection(config, sectionId ?? '', { content: value });
+    const was = find(config, sectionId);
+    if (!full)
+      return updateSection(config, sectionId ?? '', { content: keepOwn(was?.kind, was?.content, value as Content) });
     // `newSection` is an ask for a second request, not a value: it is never written.
     const { sectionLayout, sectionTitle, sectionAccent, profile, ...content } = value as Content & {
       sectionLayout?: string;
@@ -197,9 +215,9 @@ export const section: Scope = {
       profile?: Partial<Config['profile']>;
     };
     delete content.newSection;
-    const old = find(config, sectionId);
+    const old = was;
     const next = updateSection(config, sectionId ?? '', {
-      content,
+      content: keepOwn(old?.kind, old?.content, content),
       variant: sectionLayout ?? old?.variant,
       title: sectionTitle === undefined ? old?.title : sectionTitle || undefined,
       // Left out keeps the colour; empty takes it off, and with it a style that holds nothing else.

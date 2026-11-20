@@ -159,7 +159,7 @@ export const en = {
   },
   picture: {
     noLogo: 'No logo found',
-    pickBuiltin: ' Pick a built-in picture instead.',
+    pickBuiltin: ' Upload a picture of the logo, or pick a built-in one.',
     logoOffline: 'The builder could not look for a logo. Run it on your own computer with pnpm dev:builder.',
     decorativeIn: '{field} (decorative)',
     decorative: 'Decorative picture ({id})',
@@ -185,6 +185,10 @@ export const en = {
   },
   /** Form labels for config keys (lib/labels.ts). A key with none is turned into words. */
   labels: {
+    github: 'GitHub',
+    user: 'User name',
+    counts: 'Contributions a day',
+    levels: 'Shades a day',
     scene: 'Scene',
     href: 'Link',
     label: 'Label',
@@ -391,6 +395,8 @@ export const en = {
   } as Record<string, string>,
   /** Input formats under form fields (lib/labels.ts `hintFor`). */
   hints: {
+    githubUser: 'A GitHub user name, like example.',
+    levels: 'One digit a day from 0 to 4, filled by Get from GitHub.',
     prompt: 'Like guest@portfolio: lowercase letters, numbers, . _ or - on each side of @',
     link: 'https://…, mailto:…, tel:… or #section',
     bio: 'Use **bold**, *italic*, ==accent colour== and [link](https://…).',
@@ -484,6 +490,17 @@ export const en = {
     undoBack: 'Undo brings it back.'
   },
   /** The hero section's own form (components/hero-editor.tsx). A button's number stays last: the score finds it by that. */
+  github: {
+    user: 'GitHub user name',
+    get: 'Get from GitHub',
+    getting: 'Getting…',
+    remove: 'Remove GitHub data',
+    real: 'Your real public contributions: {n} in the year up to {end}. Press Get from GitHub again to bring them up to date.',
+    sends:
+      'Only the user name goes to github.com. The numbers are kept in your page, so your site loads nothing from GitHub.',
+    madeUp: 'The graph is made up until you get your real one from GitHub.',
+    offline: 'The builder could not reach GitHub. Run it on your own computer with pnpm dev:builder.'
+  },
   hero: {
     scene: 'Scene',
     sceneHint: 'A landscape replaces the games. Choose None to show your games again.',

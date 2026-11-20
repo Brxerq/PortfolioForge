@@ -3,6 +3,61 @@
 One line per item: what is wrong or missing, where, how we know it is fixed. Grouped by phase, most visible first.
 `[x]` done, `[ ]` open, `[!]` blocked.
 
+## Real-data test 2
+
+Two tests with the author's real data, kept outside git (`PF_SITE_DIR`). Part 1: a look-alike of the author's live
+site, made by hand in the builder (no AI). Part 2: "Fill from my CV" with the author's PDF CV and Codex, then Accept.
+Fixed on branch `real-data-test-2`, not merged. Size: S small, M medium, L large. The look-alike gaps already in "Morning test gaps" (no video
+or games-grid section, seed-only activity, "GMT+5" time zone, no build from `PF_SITE_DIR`, one dev server per
+checkout) were seen again and are not repeated here.
+
+### Part 1: look-alike by hand
+
+- [x] "Get logo" gave no logo for 4 of the author's sites. Now: an SVG icon file is offered and drawn to pixels
+      before upload (`lib/svg-size.ts`, `reencode`); a PNG icon with camera data is offered (drawn again, which drops
+      it); an address that does not connect is tried last for the next file, so a dead IPv6 address costs its 3 s
+      once, not per file. 3 of the 4 sites give a logo now; the fourth sends an outage page for every file. The
+      no-logo message now says to upload a picture of it. `logo.test.ts`.
+- [x] Two "Get logo" results at once: the later upload wrote back the list as it was when it started, so the first
+      logo was lost (stale `onChange`). The field now calls the newest `onChange` (`picture-field.tsx`). Not run
+      again by hand with two at once.
+- [x] Text typed in one item's domain field ended in another: not reproduced. Likely cause fixed: a found logo moved
+      the focus to its alt text field even when the person was typing elsewhere; now only when the focus is still
+      in that picture field.
+- [x] A box no longer cuts text at its limit (schema fields, `limit` in `TextField`): the text stays, a count shows
+      from 80% of the limit, and past it the field says "Use N characters or fewer". Checked in the builder.
+
+### Part 2: "Fill from my CV"
+
+- [x] Accept with no sign: not a bug. "Applied. Undo (Ctrl+Z) takes it back." shows under the CV box after Accept
+      (`cv-import.tsx`); the author did not see it. No change.
+- [x] The own website in the CV header is now taken: an address alone between separators on a top line with the
+      email or phone (`cvLinks`). "Node.js Developer" or `index.js` there is not. `links.test.ts`; the author's CV
+      gives it now.
+- [x] The LinkedIn link was lost. The PDF shows "linkedin.com/in/<name>" and links it to another address; both
+      counted as two LinkedIn links, so the demo's link stayed and "Remove the sample content" then took it away.
+      Now the words followed by the address they link to are one link, the address (`cvLinks`), and a demo link
+      never stays over the CV's own when the sample content goes (`applyCv`). `links.test.ts`, `cv.test.ts`. A
+      run with the author's CV and Codex just before this fix gave every job, project, school and skill with its
+      link; only LinkedIn was missing. Not run again with the AI after the fix.
+- [x] Links behind PDF words: each linked word is followed by its https address in the CV text (`withLinks` in
+      `lib/cv/read.ts`), unless the words already show it. The author's CV now gives the project's link, and the
+      company sites. `read.test.ts`.
+- [x] Prompt (`lib/ai/cv.ts`): work under a job stays in the job's highlights; a product is a project only with its
+      own CV lines; keep the CV's verbs; no dates in descriptions; a job's and project's `skills` from its own lines;
+      the bio is the CV's own summary, or empty when there is none (then the demo bio goes and the missing list names
+      it). Code guards where cheap (`tidyProjects`): a date at the start of a project description goes, and a
+      description two projects share goes. The prompt part needs a new "Read my CV" run to see.
+- [x] A section the fill changes loses the demo's own title ("Live sites", "Stack"); a title the person typed stays.
+      `cv.test.ts`.
+- [x] Hidden Activity not in the missing list: no change, on purpose. The graph was always drawn from a seed (no real
+      data, "Morning test gaps" 4), so "add your own" would ask for something the builder could not take.
+- [x] The author's real GitHub graph could not be shown. Now "Get from GitHub" in the Activity form reads the user's
+      public graph page on github.com (the user name only, one fixed address, no redirects, 2 MB, 10 s), and keeps the
+      days in the config (`github`: user, counts, GitHub's own shades), so the site fetches nothing. A page it cannot
+      read fully changes nothing. Edit with AI never sends or changes it. It is a snapshot: press the button again to
+      bring it up to date. `github.test.ts`, `data.test.ts`, `scopes.test.ts`. Not yet in the missing list.
+
 ## Launch run
 
 Goal: green CI, a light site, every config choice drawing, new features (crop, 404, CV download and print, chrome
@@ -281,7 +336,7 @@ A look-alike of the author's own site was built with the builder's controls only
 1. Hero game still frame: no stadium art before Play; the venue ("Pixel Arena") and the opponent ("CPU") are fixed words; no ad-board texts. M, schema change (`packages/sections/src/hero/games/football/`, `packages/themes/src/shell-strings.ts`). The art adds site CSS, which is at its 24 KB budget.
 2. No video section. M, new kind.
 3. No games-grid section. S to M, new kind.
-4. Activity cannot show real GitHub contributions, only a seed pattern. M; sends the person's handle to an outside service.
+4. ~~Activity cannot show real GitHub contributions, only a seed pattern.~~ Done on `real-data-test-2`: "Get from GitHub" in the Activity form (schema v22, `github` on the activity content).
 5. Edit with AI takes at most 2,000 characters (`INSTRUCTION_MAX` in `apps/builder/lib/ai/types.ts`), so a long section needs several passes. S; changes how much text goes to the provider.
 6. The avatar picker offers only scenes (3:1, cropped in the circle); the pixel portraits are no longer in the picker. S.
 7. Time zone shows "GMT+5" where the site shows "PKT" (`packages/themes/src/classic/local-time.tsx`). S, wording.

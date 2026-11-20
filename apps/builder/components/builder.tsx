@@ -925,7 +925,8 @@ function PickMenu({
 type AnyEditor = ComponentType<EditorProps<unknown>>;
 /** Section forms of the builder's own, so their text follows the builder's language. */
 const OWN_EDITORS: Record<string, () => Promise<{ default: AnyEditor }>> = {
-  hero: () => import('./hero-editor') as Promise<{ default: AnyEditor }>
+  hero: () => import('./hero-editor') as Promise<{ default: AnyEditor }>,
+  activity: () => import('./activity-editor') as Promise<{ default: AnyEditor }>
 };
 const editors = new Map<string, AnyEditor>();
 const editorFor = (kind: string): AnyEditor | null => {

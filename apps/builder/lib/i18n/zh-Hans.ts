@@ -155,7 +155,7 @@ export const zhHans: Messages = {
   },
   picture: {
     noLogo: '未找到标志',
-    pickBuiltin: '请改选一张内置图片。',
+    pickBuiltin: '请上传标志图片，或选一张内置图片。',
     logoOffline: '编辑器无法查找标志。请在你自己的电脑上用 pnpm dev:builder 运行。',
     decorativeIn: '{field}（装饰性）',
     decorative: '装饰性图片（{id}）',
@@ -180,6 +180,10 @@ export const zhHans: Messages = {
     decorativeBox: '装饰性'
   },
   labels: {
+    github: 'GitHub',
+    user: '用户名',
+    counts: '每日贡献',
+    levels: '每日色阶',
     scene: '场景',
     href: '链接',
     label: '标签文字',
@@ -384,6 +388,8 @@ export const zhHans: Messages = {
     marquee: '滚动技能条'
   } as Record<string, string>,
   hints: {
+    githubUser: 'GitHub 用户名，例如 example。',
+    levels: '每天一个 0 到 4 的数字，由“从 GitHub 获取”填写。',
     prompt: '例如 guest@portfolio：@ 两侧可用小写字母、数字、. _ 或 -',
     link: 'https://…、mailto:…、tel:… 或 #版块',
     bio: '可使用 **粗体**、*斜体*、==强调色== 和 [链接](https://…)。',
@@ -466,6 +472,16 @@ export const zhHans: Messages = {
     duplicate: '复制版块',
     remove: '删除版块',
     undoBack: '撤销可恢复。'
+  },
+  github: {
+    user: 'GitHub 用户名',
+    get: '从 GitHub 获取',
+    getting: '正在获取…',
+    remove: '移除 GitHub 数据',
+    real: '你真实的公开贡献：截至 {end} 的一年共 {n} 次。再次点击“从 GitHub 获取”即可更新。',
+    sends: '只有用户名会发送到 github.com。数字保存在你的页面中，所以你的网站不会从 GitHub 加载任何内容。',
+    madeUp: '在你从 GitHub 获取真实图表之前，这张图是虚构的。',
+    offline: '构建器无法连接 GitHub。请在你自己的电脑上用 pnpm dev:builder 运行它。'
   },
   hero: {
     scene: '场景',

@@ -157,7 +157,7 @@ export const ur: Messages = {
   },
   picture: {
     noLogo: 'کوئی لوگو نہیں ملا',
-    pickBuiltin: ' اس کی جگہ کوئی بنی بنائی تصویر چنیں۔',
+    pickBuiltin: ' لوگو کی تصویر اپ لوڈ کریں، یا کوئی بنی بنائی تصویر چنیں۔',
     logoOffline: 'ایڈیٹر لوگو تلاش نہیں کر سکا۔ اسے اپنے کمپیوٹر پر pnpm dev:builder سے چلائیں۔',
     decorativeIn: '{field} (آرائشی)',
     decorative: 'آرائشی تصویر ({id})',
@@ -182,6 +182,10 @@ export const ur: Messages = {
     decorativeBox: 'آرائشی'
   },
   labels: {
+    github: 'GitHub',
+    user: 'یوزر نیم',
+    counts: 'روزانہ شراکتیں',
+    levels: 'روزانہ رنگت',
     scene: 'منظر',
     href: 'لنک',
     label: 'لیبل',
@@ -386,6 +390,8 @@ export const ur: Messages = {
     marquee: 'چلتی مہارتوں کی پٹی'
   },
   hints: {
+    githubUser: 'GitHub یوزر نیم، جیسے example۔',
+    levels: 'ہر دن کے لیے 0 سے 4 تک ایک ہندسہ، GitHub سے لائیں بھرتا ہے۔',
     prompt: 'جیسے guest@portfolio: @ کے دونوں طرف چھوٹے انگریزی حروف، اعداد، . _ یا -',
     link: 'https://…، mailto:…، tel:… یا #section',
     bio: '**بولڈ**، *ترچھا*، ==نمایاں رنگ== اور [لنک](https://…) استعمال کریں۔',
@@ -473,6 +479,17 @@ export const ur: Messages = {
     duplicate: 'سیکشن کی نقل بنائیں',
     remove: 'سیکشن ہٹائیں',
     undoBack: 'واپس لیں اسے لوٹا دیتا ہے۔'
+  },
+  github: {
+    user: 'GitHub یوزر نیم',
+    get: 'GitHub سے لائیں',
+    getting: 'لایا جا رہا ہے…',
+    remove: 'GitHub ڈیٹا ہٹائیں',
+    real: 'آپ کی اصل عوامی شراکتیں: {end} تک کے سال میں {n}۔ تازہ کرنے کے لیے دوبارہ GitHub سے لائیں دبائیں۔',
+    sends:
+      'صرف یوزر نیم github.com کو جاتا ہے۔ نمبر آپ کے صفحے میں رکھے جاتے ہیں، اس لیے آپ کی سائٹ GitHub سے کچھ نہیں لاتی۔',
+    madeUp: 'جب تک آپ GitHub سے اصل گراف نہ لائیں، یہ گراف فرضی ہے۔',
+    offline: 'بلڈر GitHub تک نہیں پہنچ سکا۔ اسے اپنے کمپیوٹر پر pnpm dev:builder سے چلائیں۔'
   },
   hero: {
     scene: 'منظر',

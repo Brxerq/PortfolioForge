@@ -155,7 +155,7 @@ export const zhHant: Messages = {
   },
   picture: {
     noLogo: '找不到標誌',
-    pickBuiltin: '，請改選內建圖片。',
+    pickBuiltin: '，請上傳標誌圖片，或改選內建圖片。',
     logoOffline: '建構器無法搜尋標誌。請在你自己的電腦上以 pnpm dev:builder 執行。',
     decorativeIn: '{field}（裝飾用）',
     decorative: '裝飾用圖片（{id}）',
@@ -180,6 +180,10 @@ export const zhHant: Messages = {
     decorativeBox: '裝飾用'
   },
   labels: {
+    github: 'GitHub',
+    user: '使用者名稱',
+    counts: '每日貢獻',
+    levels: '每日色階',
     scene: '場景',
     href: '連結',
     label: '標籤文字',
@@ -384,6 +388,8 @@ export const zhHant: Messages = {
     marquee: '滾動技能條'
   },
   hints: {
+    githubUser: 'GitHub 使用者名稱，例如 example。',
+    levels: '每天一個 0 到 4 的數字，由「從 GitHub 取得」填寫。',
     prompt: '例如 guest@portfolio：@ 兩側可用小寫字母、數字、. _ 或 -',
     link: 'https://…、mailto:…、tel:… 或 #section',
     bio: '可使用 **粗體**、*斜體*、==強調色== 和 [連結](https://…)。',
@@ -466,6 +472,16 @@ export const zhHant: Messages = {
     duplicate: '複製區塊',
     remove: '移除區塊',
     undoBack: '按復原即可找回。'
+  },
+  github: {
+    user: 'GitHub 使用者名稱',
+    get: '從 GitHub 取得',
+    getting: '正在取得…',
+    remove: '移除 GitHub 資料',
+    real: '你真實的公開貢獻：截至 {end} 的一年共 {n} 次。再次點擊「從 GitHub 取得」即可更新。',
+    sends: '只有使用者名稱會傳送到 github.com。數字保存在你的頁面中，所以你的網站不會從 GitHub 載入任何內容。',
+    madeUp: '在你從 GitHub 取得真實圖表之前，這張圖是虛構的。',
+    offline: '建構器無法連線到 GitHub。請在你自己的電腦上用 pnpm dev:builder 執行它。'
   },
   hero: {
     scene: '場景',

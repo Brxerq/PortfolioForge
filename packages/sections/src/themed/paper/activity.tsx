@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
-import { makeActivity } from '../../activity/data';
+import { activityDays } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
 import { PaperHeading, PaperPanel } from './kit';
@@ -20,7 +20,7 @@ export default function PaperActivity({ content, ctx }: VariantProps<ActivityCon
     year: 'numeric',
     timeZone: 'UTC'
   });
-  const days = makeActivity(content.seed, content.end);
+  const days = activityDays(content);
   const months = new Map<string, number>();
   for (const day of days) months.set(day.date.slice(0, 7), (months.get(day.date.slice(0, 7)) ?? 0) + day.count);
   const most = Math.max(1, ...months.values());

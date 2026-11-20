@@ -1,5 +1,6 @@
 import { gifProblem, isGif } from './image-bytes';
 import { outSize, type Crop } from './image-crop';
+import { SVG_SIDE, svgSize } from './svg-size';
 
 export const LIMITS: Limits = { maxSide: 2000, type: 'image/webp' };
 const QUALITY = 0.85;
@@ -45,7 +46,13 @@ export async function reencode(file: File, { maxSide, type }: Limits = LIMITS, c
     const h = img.naturalHeight || 512;
     // An SVG with no size of its own has no pixels to crop by: it is drawn whole.
     const src = crop && img.naturalWidth ? crop : { x: 0, y: 0, w, h };
-    const size = outSize(src, maxSide);
+    // An uncropped SVG is drawn at its own shape, at least SVG_SIDE on its long side, so a 16 px icon stays sharp.
+    const vector = !crop && file.type === 'image/svg+xml' ? svgSize(await file.text()) : null;
+    const long = vector ? Math.max(vector.width, vector.height) : 0;
+    const scale = vector ? Math.min(maxSide, Math.max(SVG_SIDE, long)) / long : 1;
+    const size = vector
+      ? { w: Math.max(1, Math.round(vector.width * scale)), h: Math.max(1, Math.round(vector.height * scale)) }
+      : outSize(src, maxSide);
     const canvas = document.createElement('canvas');
     canvas.width = size.w;
     canvas.height = size.h;
@@ -56,7 +63,9 @@ export async function reencode(file: File, { maxSide, type }: Limits = LIMITS, c
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
-    ctx.drawImage(img, src.x, src.y, src.w, src.h, 0, 0, canvas.width, canvas.height);
+    // A vector is drawn whole into the canvas, which renders it at that size, not stretched from a small one.
+    if (vector) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    else ctx.drawImage(img, src.x, src.y, src.w, src.h, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, type, QUALITY));
     if (!blob) throw new Error('The picture could not be saved');
     return blob;

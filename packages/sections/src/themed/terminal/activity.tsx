@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
-import { makeActivity } from '../../activity/data';
+import { activityDays } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
 import { external, Output } from './tier2-kit';
@@ -20,7 +20,7 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
     timeZone: 'UTC'
   });
   const month = new Intl.DateTimeFormat(ctx.language, { month: 'short', timeZone: 'UTC' });
-  const days = makeActivity(content.seed, content.end);
+  const days = activityDays(content);
   const first = days[0];
   const last = days[days.length - 1];
   if (!first || !last) return null;

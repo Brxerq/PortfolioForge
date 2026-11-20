@@ -158,7 +158,7 @@ export const de: Messages = {
   },
   picture: {
     noLogo: 'Kein Logo gefunden',
-    pickBuiltin: ' Wähle stattdessen ein eingebautes Bild.',
+    pickBuiltin: ' Lade ein Bild des Logos hoch oder wähle ein eingebautes Bild.',
     logoOffline: 'Der Editor konnte kein Logo suchen. Starte ihn auf deinem Rechner mit pnpm dev:builder.',
     decorativeIn: '{field} (dekorativ)',
     decorative: 'Dekoratives Bild ({id})',
@@ -183,6 +183,10 @@ export const de: Messages = {
     decorativeBox: 'Dekorativ'
   },
   labels: {
+    github: 'GitHub',
+    user: 'Benutzername',
+    counts: 'Beiträge pro Tag',
+    levels: 'Farbstufen pro Tag',
     scene: 'Szene',
     href: 'Link',
     label: 'Beschriftung',
@@ -387,6 +391,8 @@ export const de: Messages = {
     marquee: 'Laufband der Fähigkeiten'
   },
   hints: {
+    githubUser: 'Ein GitHub-Benutzername, z. B. example.',
+    levels: 'Eine Ziffer pro Tag von 0 bis 4, gefüllt von Von GitHub holen.',
     prompt: 'Wie guest@portfolio: Kleinbuchstaben, Ziffern, . _ oder - auf beiden Seiten von @',
     link: 'https://…, mailto:…, tel:… oder #abschnitt',
     bio: 'Nutze **fett**, *kursiv*, ==Akzentfarbe== und [Link](https://…).',
@@ -474,6 +480,17 @@ export const de: Messages = {
     duplicate: 'Abschnitt duplizieren',
     remove: 'Abschnitt entfernen',
     undoBack: 'Rückgängig holt ihn zurück.'
+  },
+  github: {
+    user: 'GitHub-Benutzername',
+    get: 'Von GitHub holen',
+    getting: 'Wird geholt…',
+    remove: 'GitHub-Daten entfernen',
+    real: 'Deine echten öffentlichen Beiträge: {n} im Jahr bis {end}. Drücke erneut Von GitHub holen, um sie zu aktualisieren.',
+    sends:
+      'Nur der Benutzername geht an github.com. Die Zahlen bleiben in deiner Seite, also lädt deine Website nichts von GitHub.',
+    madeUp: 'Das Diagramm ist erfunden, bis du dein echtes von GitHub holst.',
+    offline: 'Der Builder konnte GitHub nicht erreichen. Starte ihn auf deinem eigenen Computer mit pnpm dev:builder.'
   },
   hero: {
     scene: 'Szene',

@@ -92,6 +92,10 @@ export function PictureField({
   // The path of an upload whose file is gone from apps/site/public (its picture did not load).
   const [gone, setGone] = useState('');
   const getButton = useRef<HTMLButtonElement>(null);
+  // An upload ends after other edits (another item's logo, say): it must use the newest onChange, whose list
+  // has those edits, or it writes back the list as it was when the upload started.
+  const latest = useRef(onChange);
+  latest.current = onChange;
   const assets = snap.history.config.assets;
   const current = value?.asset ?? '';
   const meta = assets[current];
@@ -106,9 +110,11 @@ export function PictureField({
     if (fresh && fresh === current) box.current?.querySelector<HTMLInputElement>('.pf-picture-meta input')?.focus();
   }, [fresh, current]);
 
-  // A logo was found: its alt text comes next.
+  // A logo was found: its alt text comes next, unless the person went on to another field meanwhile.
   useEffect(() => {
-    if (found) box.current?.querySelector<HTMLInputElement>('.pf-logo .pf-picture-meta input')?.focus();
+    const here = !document.activeElement || document.activeElement === document.body;
+    if (found && (here || box.current?.contains(document.activeElement)))
+      box.current?.querySelector<HTMLInputElement>('.pf-logo .pf-picture-meta input')?.focus();
   }, [found]);
 
   /** `words`: alt text already written for it (a logo is accepted only with them). */
@@ -122,8 +128,9 @@ export function PictureField({
       const { path, width, height, bytes } = sent.upload;
       const id = path.replace(/^uploads\//, '').replace(/\.\w+$/, '');
       // The same picture twice keeps the words already written for it.
-      store.stage(id, { ...(assets[id] ?? { path, width, height, bytes, alt: '', decorative: false }), ...words });
-      onChange({ asset: id });
+      const known = store.get().history.config.assets[id];
+      store.stage(id, { ...(known ?? { path, width, height, bytes, alt: '', decorative: false }), ...words });
+      latest.current({ asset: id });
       if (!words) setFresh(id);
       return true;
     } catch (e) {
@@ -150,7 +157,7 @@ export function PictureField({
   const acceptLogo = async () => {
     if (!found) return;
     const bytes = Uint8Array.from(atob(found.data), (c) => c.charCodeAt(0));
-    const file = new File([bytes], `logo.${found.type.split('/')[1]}`, { type: found.type });
+    const file = new File([bytes], `logo.${found.type.split('/')[1]!.replace('+xml', '')}`, { type: found.type });
     if (await upload(file, { alt: logoAlt.trim(), decorative: logoDecorative })) closeFound();
   };
   const closeFound = () => {

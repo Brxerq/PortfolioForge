@@ -152,7 +152,7 @@ function Field({ name, schema: s, required, value, path, errors, onChange }: Fie
           label={label}
           required={required}
           multiline={(s.maxLength ?? 0) >= 300 && !LINK_KEYS.has(name)}
-          maxLength={s.maxLength}
+          limit={s.maxLength}
           dir={ltrField(name, s) ? 'ltr' : undefined}
           hint={hint && name !== 'bio' ? <Hint text={hint} /> : hint}
           value={typeof value === 'string' ? value : ''}
@@ -455,7 +455,7 @@ function ListField({
               <TextField
                 label={`${label} ${i + 1}`}
                 multiline
-                maxLength={item.maxLength}
+                limit={item.maxLength}
                 hint={hintFor(path.split('.').pop() ?? '', item)}
                 value={String(v ?? '')}
                 error={errors[at]}

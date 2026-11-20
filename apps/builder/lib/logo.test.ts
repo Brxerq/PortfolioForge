@@ -96,11 +96,11 @@ describe('domainOf', () => {
 });
 
 describe('iconLinks', () => {
-  it('lists apple-touch-icon first, then the largest icon, and never an SVG', () => {
+  it('lists apple-touch-icon first, then the largest icon; an SVG counts as large, a zipped one is skipped', () => {
     const page = new URL('https://example.com/');
     const html = `<link rel="icon" href="/small.png" sizes="16x16"><link rel="icon" type="image/svg+xml" href="/a.svg">
-      <link href='/big.png' rel='icon' sizes='192x192'><link rel="apple-touch-icon" href="/touch.png"><link rel="icon" href="/b.svg">`;
-    expect(iconLinks(html, page).map((u) => u.pathname)).toEqual(['/touch.png', '/big.png', '/small.png']);
+      <link href='/big.png' rel='icon' sizes='192x192'><link rel="apple-touch-icon" href="/touch.png"><link rel="icon" href="/b.svgz">`;
+    expect(iconLinks(html, page).map((u) => u.pathname)).toEqual(['/touch.png', '/a.svg', '/big.png', '/small.png']);
   });
 });
 
@@ -233,16 +233,63 @@ describe('findLogo', () => {
     });
   });
 
-  it('refuses a file that is not a picture, and an SVG', async () => {
-    for (const body of ['<html>not a picture</html>', SVG]) {
+  it('refuses a file that is not a picture, and a page with an SVG inside it', async () => {
+    const page = '<!doctype html><html><body><svg viewBox="0 0 1 1"></svg></body></html>';
+    for (const body of ['<html>not a picture</html>', page]) {
       const { deps } = fake(PUBLIC, {
         'https://example.com/apple-touch-icon.png': { body },
         'https://example.com/': { body: '<link rel="icon" href="/logo.svg" type="image/svg+xml">' },
-        'https://example.com/logo.svg': { body: SVG },
+        'https://example.com/logo.svg': { body: page },
         'https://example.com/favicon.ico': { body }
       });
       expect(await findLogo('example.com', deps)).toMatchObject({ ok: false, status: 404 });
     }
+  });
+
+  it('an address that does not connect is tried last for the next file, so its wait is paid once', async () => {
+    const calls: string[] = [];
+    const deps: LogoDeps = {
+      resolve: async () => ['2001:4860::1', '93.184.215.14'],
+      get: async (url, address) => {
+        calls.push(address);
+        if (address === '2001:4860::1') throw new Error('No answer from that address');
+        const body = url.pathname === '/favicon.ico' ? PNG : Buffer.from('<html></html>');
+        return {
+          status: url.pathname === '/' ? 200 : url.pathname === '/favicon.ico' ? 200 : 404,
+          body: (async function* () {
+            yield body;
+          })()
+        };
+      }
+    };
+    expect(await findLogo('example.com', deps)).toMatchObject({ ok: true });
+    expect(calls.filter((a) => a === '2001:4860::1')).toHaveLength(1);
+  });
+
+  it('takes a PNG icon that carries camera data: the builder draws it again before upload', async () => {
+    const exif = Buffer.concat([
+      PNG.subarray(0, 33),
+      Buffer.from([0, 0, 0, 0]),
+      Buffer.from('eXIf'),
+      Buffer.alloc(4),
+      PNG.subarray(33)
+    ]);
+    const { deps } = fake(PUBLIC, { 'https://example.com/apple-touch-icon.png': { body: exif } });
+    expect(await findLogo('example.com', deps)).toMatchObject({ ok: true, info: { ext: 'png', width: 1, height: 1 } });
+  });
+
+  it('takes an SVG icon file, with its size from its viewBox; it is only shown and drawn, never run', async () => {
+    const svg = `<?xml version="1.0"?>\n<!-- logo -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32"><script>alert(1)</script></svg>`;
+    const { deps } = fake(PUBLIC, {
+      'https://example.com/': { body: '<link rel="icon" href="/logo.svg" type="image/svg+xml">' },
+      'https://example.com/logo.svg': { body: svg }
+    });
+    const found = await findLogo('example.com', deps);
+    expect(found).toMatchObject({ ok: true, info: { ext: 'svg', width: 64, height: 32 } });
+    expect(found.ok && new TextDecoder().decode(found.bytes)).toBe(svg);
+    // An SVG with no size of its own is a square.
+    const { deps: bare } = fake(PUBLIC, { 'https://example.com/apple-touch-icon.png': { body: SVG } });
+    expect(await findLogo('example.com', bare)).toMatchObject({ ok: true, info: { ext: 'svg', width: 512 } });
   });
 
   it('gives up on a slow server when the time runs out', async () => {

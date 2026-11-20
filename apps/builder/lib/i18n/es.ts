@@ -158,7 +158,7 @@ export const es: Messages = {
   },
   picture: {
     noLogo: 'No se encontró ningún logo',
-    pickBuiltin: ' Elige una imagen incluida.',
+    pickBuiltin: ' Sube una imagen del logo o elige una imagen incluida.',
     logoOffline: 'El editor no pudo buscar un logo. Ejecútalo en tu ordenador con pnpm dev:builder.',
     decorativeIn: '{field} (decorativa)',
     decorative: 'Imagen decorativa ({id})',
@@ -183,6 +183,10 @@ export const es: Messages = {
     decorativeBox: 'Decorativa'
   },
   labels: {
+    github: 'GitHub',
+    user: 'Nombre de usuario',
+    counts: 'Contribuciones por día',
+    levels: 'Tonos por día',
     scene: 'Escena',
     href: 'Enlace',
     label: 'Texto',
@@ -387,6 +391,8 @@ export const es: Messages = {
     marquee: 'Franja de habilidades en movimiento'
   },
   hints: {
+    githubUser: 'Un usuario de GitHub, como example.',
+    levels: 'Un dígito por día de 0 a 4; lo rellena Traer de GitHub.',
     prompt: 'Como guest@portfolio: minúsculas, números, . _ o - a cada lado de @',
     link: 'https://…, mailto:…, tel:… o #seccion',
     bio: 'Usa **negrita**, *cursiva*, ==color de acento== y [enlace](https://…).',
@@ -474,6 +480,17 @@ export const es: Messages = {
     duplicate: 'Duplicar sección',
     remove: 'Quitar sección',
     undoBack: 'Deshacer la recupera.'
+  },
+  github: {
+    user: 'Usuario de GitHub',
+    get: 'Traer de GitHub',
+    getting: 'Trayendo…',
+    remove: 'Quitar los datos de GitHub',
+    real: 'Tus contribuciones públicas reales: {n} en el año hasta el {end}. Pulsa Traer de GitHub otra vez para ponerlas al día.',
+    sends:
+      'Solo el nombre de usuario va a github.com. Los números se guardan en tu página, así que tu sitio no carga nada de GitHub.',
+    madeUp: 'El gráfico es inventado hasta que traigas el real de GitHub.',
+    offline: 'El constructor no pudo llegar a GitHub. Ejecútalo en tu propio ordenador con pnpm dev:builder.'
   },
   hero: {
     scene: 'Escena',

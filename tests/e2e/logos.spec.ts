@@ -60,7 +60,9 @@ test('Get logo shows only on logo fields; not found says so; a logo is saved onl
   await job.getByLabel('Domain').fill('example.com');
 
   await get.click();
-  await expect(job.getByRole('alert')).toHaveText('No logo found on example.com. Pick a built-in picture instead.');
+  await expect(job.getByRole('alert')).toHaveText(
+    'No logo found on example.com. Upload a picture of the logo, or pick a built-in one.'
+  );
 
   // Enter in the domain runs Get logo too; the alt text field takes the focus.
   await job.getByLabel('Domain').press('Enter');

@@ -1,5 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { makeActivity } from '../../activity/data';
+import { activityDays } from '../../activity/data';
 import { ActivityGraph } from '../../activity/graph';
 import type { ActivityContent } from '../../activity/schema';
 import { Scene, titleOf } from './tier2-scene';
@@ -14,7 +14,7 @@ export default function ForgeActivity({ content, ctx }: VariantProps<ActivityCon
       </h2>
       <div className="fg-graph">
         <ActivityGraph
-          days={makeActivity(content.seed, content.end)}
+          days={activityDays(content)}
           label={label}
           source={content.source}
           t={ctx.strings.section}

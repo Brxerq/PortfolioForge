@@ -82,6 +82,7 @@ export function migrate(raw: unknown): unknown {
   // v19 only adds the optional contact `form` (an https action address), the optional site.cv (a PDF upload) and the optional chrome.navSections (section ids for the nav); it draws decor.texture in every theme, so an older texture that did not draw becomes none (keepOldTexture above).
   // v20 only lets more text take inline marks: section text described with MARKS draws **bold**, *italic* and ==accent colour==, and the bio and the custom text draw ==accent colour== too. No field changes, so there is nothing to move: an older text draws as before unless it already held such a mark (a sign with a space beside it, like 2 * 3, stays text).
   // v21 only adds the highlights section kind (pictures in a flowing strip) and the blog section kind (posts with their own pages).
+  // v22 only adds the optional activity `github`: a person's real public GitHub contributions, copied by the builder, drawn in place of the seed's made-up year.
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };

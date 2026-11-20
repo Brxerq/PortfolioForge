@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 21
+      "const": 22
     },
     "profile": {
       "type": "object",
@@ -1339,6 +1339,35 @@
                       },
                       "required": [
                         "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "github": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "string",
+                          "pattern": "^[a-z\\d](?:[a-z\\d]|-(?=[a-z\\d])){0,38}$"
+                        },
+                        "counts": {
+                          "minItems": 1,
+                          "maxItems": 371,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 99999
+                          }
+                        },
+                        "levels": {
+                          "type": "string",
+                          "pattern": "^[0-4]{1,371}$"
+                        }
+                      },
+                      "required": [
+                        "user",
+                        "counts",
+                        "levels"
                       ],
                       "additionalProperties": false
                     }

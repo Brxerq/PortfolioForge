@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { CvFileError, docxText, fileText, PDF_PAGES_MAX, pdfText } from './read';
+import { CvFileError, docxText, fileText, PDF_PAGES_MAX, pdfText, withLinks } from './read';
 
 const fixture = (name: string) => new Uint8Array(readFileSync(path.join(import.meta.dirname, 'fixtures', name)));
 const LINES = ['Hassaan', 'Full-stack developer', 'hassaan@example.com', 'Acme Labs, Developer, 03.2024 to now'];
@@ -31,6 +31,42 @@ describe('CV file text', () => {
 
   it('refuses bytes that are not a .docx', () => {
     expect(() => docxText(new TextEncoder().encode('not a zip'))).toThrow();
+  });
+});
+
+describe('withLinks (links behind PDF words)', () => {
+  // pdf.js shapes: a text piece's place is transform[4..5]; a link's area is rect [x1, y1, x2, y2].
+  const piece = (str: string, x: number, y: number, hasEOL = false) => ({
+    str,
+    hasEOL,
+    transform: [12, 0, 0, 12, x, y],
+    width: str.length * 6,
+    height: 12
+  });
+  const link = (url: string, rect: number[]) => ({ subtype: 'Link', url, rect });
+
+  it('writes the address after linked words, once, and not after words that already show it', () => {
+    const items = [
+      piece('Pulse Board ', 72, 700),
+      piece('Live demo', 150, 700, true),
+      piece('example.com/me', 72, 680)
+    ];
+    const notes = [
+      link('https://pulse.example.com/demo', [148, 695, 210, 715]),
+      link('https://example.com/me', [70, 675, 160, 695])
+    ];
+    expect(withLinks(items, notes)).toBe('Pulse Board Live demo https://pulse.example.com/demo\nexample.com/me');
+  });
+
+  it('adds only https addresses of a sane length; other notes and mail links change nothing', () => {
+    const items = [piece('Mail me', 72, 700, true), piece('Old site', 72, 680)];
+    const notes = [
+      link('mailto:hassaan@example.com', [70, 695, 120, 715]),
+      link('http://example.com', [70, 675, 140, 695]),
+      { subtype: 'Text', url: 'https://example.com', rect: [0, 0, 999, 999] },
+      link(`https://example.com/${'x'.repeat(300)}`, [0, 0, 999, 999])
+    ];
+    expect(withLinks(items, notes)).toBe('Mail me\nOld site');
   });
 });
 

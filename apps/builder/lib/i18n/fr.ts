@@ -157,7 +157,7 @@ export const fr: Messages = {
   },
   picture: {
     noLogo: 'Aucun logo trouvé',
-    pickBuiltin: ' Choisissez plutôt une image intégrée.',
+    pickBuiltin: ' Importez une image du logo, ou choisissez une image intégrée.',
     logoOffline: "L'éditeur n'a pas pu chercher de logo. Lancez-le sur votre ordinateur avec pnpm dev:builder.",
     decorativeIn: '{field} (décorative)',
     decorative: 'Image décorative ({id})',
@@ -182,6 +182,10 @@ export const fr: Messages = {
     decorativeBox: 'Décorative'
   },
   labels: {
+    github: 'GitHub',
+    user: "Nom d'utilisateur",
+    counts: 'Contributions par jour',
+    levels: 'Teintes par jour',
     scene: 'Scène',
     href: 'Lien',
     label: 'Libellé',
@@ -386,6 +390,8 @@ export const fr: Messages = {
     marquee: 'Bandeau de compétences défilant'
   },
   hints: {
+    githubUser: "Un nom d'utilisateur GitHub, comme example.",
+    levels: 'Un chiffre par jour de 0 à 4, rempli par Récupérer depuis GitHub.',
     prompt: 'Comme guest@portfolio : minuscules, chiffres, . _ ou - de chaque côté de @',
     link: 'https://…, mailto:…, tel:… ou #section',
     bio: "Utilisez **gras**, *italique*, ==couleur d'accent== et [lien](https://…).",
@@ -473,6 +479,17 @@ export const fr: Messages = {
     duplicate: 'Dupliquer la section',
     remove: 'Supprimer la section',
     undoBack: 'Annuler la rétablit.'
+  },
+  github: {
+    user: "Nom d'utilisateur GitHub",
+    get: 'Récupérer depuis GitHub',
+    getting: 'Récupération…',
+    remove: 'Retirer les données GitHub',
+    real: "Tes vraies contributions publiques : {n} sur l'année jusqu'au {end}. Appuie de nouveau sur Récupérer depuis GitHub pour les mettre à jour.",
+    sends:
+      "Seul le nom d'utilisateur part vers github.com. Les nombres sont gardés dans ta page : ton site ne charge rien depuis GitHub.",
+    madeUp: "Le graphique est inventé tant que tu n'as pas récupéré le vrai sur GitHub.",
+    offline: "Le constructeur n'a pas pu joindre GitHub. Lance-le sur ton ordinateur avec pnpm dev:builder."
   },
   hero: {
     scene: 'Scène',

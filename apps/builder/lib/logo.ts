@@ -3,6 +3,7 @@ import { promises as dns } from 'node:dns';
 import https from 'node:https';
 import type { SecureContextOptions } from 'node:tls';
 import { MAX_BYTES, inspectImage, type ImageInfo } from './image-bytes';
+import { svgSize } from './svg-size';
 
 /** One answer from a site. `body` is read only when it is wanted; a body not read is closed. */
 export type Fetched = { status: number; location?: string; body: AsyncIterable<Uint8Array> };
@@ -14,8 +15,11 @@ export type LogoDeps = {
   timeoutMs?: number;
 };
 
+/** A found icon: a picture the assets route takes, or an SVG, which the builder draws to pixels before upload. */
+export type LogoInfo = Omit<ImageInfo, 'ext'> & { ext: ImageInfo['ext'] | 'svg' };
+
 export type LogoResult =
-  { ok: true; bytes: Uint8Array; info: ImageInfo } | { ok: false; status: number; message: string };
+  { ok: true; bytes: Uint8Array; info: LogoInfo } | { ok: false; status: number; message: string };
 
 export const LOGO_TIMEOUT_MS = 10_000;
 /** For one address to answer with headers, and for one name to resolve. */
@@ -130,7 +134,8 @@ async function read(body: AsyncIterable<Uint8Array>, max: number, signal: AbortS
   return out;
 }
 
-type Run = { deps: LogoDeps; hosts: string[]; signal: AbortSignal; answered: Set<string> };
+/** `dead`: addresses that did not connect in this run; they are tried last, so each costs its wait once. */
+type Run = { deps: LogoDeps; hosts: string[]; signal: AbortSignal; answered: Set<string>; dead: Set<string> };
 
 /**
  * Gets one URL. Every step is checked: https, port 443, one of the site's two names, every address public,
@@ -153,12 +158,15 @@ async function fetchFrom(
     if (!addresses.every(isPublic)) throw new Refused('That site is not on the public internet');
     // Every address is checked above, so the next one is tried when one does not connect (no IPv6, say).
     let res: Fetched | undefined;
-    for (const [i, address] of addresses.entries()) {
+    const order = [...addresses.filter((a) => !run.dead.has(a)), ...addresses.filter((a) => run.dead.has(a))];
+    for (const [i, address] of order.entries()) {
       try {
         res = await until(run.deps.get(url, address, run.signal), run.signal);
+        run.dead.delete(address);
         break;
       } catch (e) {
-        if (run.signal.aborted || i === addresses.length - 1) throw e;
+        if (run.signal.aborted || i === order.length - 1) throw e;
+        run.dead.add(address);
       }
     }
     if (!res) throw new Error('No connection');
@@ -183,7 +191,10 @@ const attr = (tag: string, name: string) =>
     ?.slice(1)
     .find((v) => v !== undefined);
 
-/** The icon links of a home page, best first: apple-touch-icon, then the largest icon. No SVG. */
+/** An SVG link ranks as a large icon: it draws sharp at any size. */
+const SVG_RANK = 1024;
+
+/** The icon links of a home page, best first: apple-touch-icon, then the largest icon (an SVG counts as large). */
 export function iconLinks(html: string, page: URL): URL[] {
   const found: { url: URL; rank: number }[] = [];
   for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
@@ -191,15 +202,19 @@ export function iconLinks(html: string, page: URL): URL[] {
     const touch = rel.includes('apple-touch-icon') || rel.includes('apple-touch-icon-precomposed');
     if (!touch && !rel.includes('icon')) continue;
     const href = attr(tag, 'href');
-    if (!href || /svg/i.test(attr(tag, 'type') ?? '')) continue;
+    if (!href) continue;
     let url: URL;
     try {
       url = new URL(href.trim(), page);
     } catch {
       continue;
     }
-    if (/\.svgz?$/i.test(url.pathname)) continue;
-    const size = Math.max(0, ...(attr(tag, 'sizes') ?? '').split(/\s+/).map((s) => Number(s.split('x')[0]) || 0));
+    // A zipped SVG cannot be read without unpacking it.
+    if (/\.svgz$/i.test(url.pathname)) continue;
+    const svg = /svg/i.test(attr(tag, 'type') ?? '') || /\.svg$/i.test(url.pathname);
+    const size = svg
+      ? SVG_RANK
+      : Math.max(0, ...(attr(tag, 'sizes') ?? '').split(/\s+/).map((s) => Number(s.split('x')[0]) || 0));
     found.push({ url, rank: (touch ? 100_000 : 0) + size });
   }
   return found.sort((a, b) => b.rank - a.rank).map((f) => f.url);
@@ -226,10 +241,25 @@ export function icoPng(b: Uint8Array): Uint8Array | null {
   return best?.png ?? null;
 }
 
+/**
+ * A PNG that `inspectImage` refuses only for its camera data (an eXIf chunk), as some site icons have. A logo is
+ * drawn again in the browser before upload (`forUpload`), which drops that data, so it can be offered.
+ */
+function pngWithExif(b: Uint8Array): LogoInfo | null {
+  const head = String.fromCharCode(...b.subarray(0, 16));
+  if (b.length < 33 || head.slice(1, 4) !== 'PNG' || head.slice(12, 16) !== 'IHDR') return null;
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const [width, height] = [view.getUint32(16), view.getUint32(20)];
+  return width && height && width <= 8000 && height <= 8000 ? { ext: 'png', width, height } : null;
+}
+
 const picture = (raw: Uint8Array): LogoResult | null => {
   const bytes = inspectImage(raw) ? raw : (icoPng(raw) ?? raw);
-  const info = inspectImage(bytes);
-  return info ? { ok: true, bytes, info } : null;
+  const info = inspectImage(bytes) ?? pngWithExif(bytes);
+  if (info) return { ok: true, bytes, info };
+  // Only shown in an <img> and drawn to pixels on upload, where an SVG runs no script and loads nothing.
+  const svg = svgSize(new TextDecoder().decode(raw.subarray(0, 4096)));
+  return svg ? { ok: true, bytes: raw, info: { ext: 'svg', ...svg } } : null;
 };
 
 /**
@@ -243,7 +273,7 @@ export async function findLogo(input: string, deps: LogoDeps = NETWORK, cancel?:
   const hosts = [name.host, name.host === bare ? `www.${bare}` : bare];
   const timeout = AbortSignal.timeout(deps.timeoutMs ?? LOGO_TIMEOUT_MS);
   const signal = cancel ? AbortSignal.any([cancel, timeout]) : timeout;
-  const run: Run = { deps, hosts, signal, answered: new Set() };
+  const run: Run = { deps, hosts, signal, answered: new Set(), dead: new Set() };
   let refusal = '';
 
   const tryImage = async (url: URL) => {

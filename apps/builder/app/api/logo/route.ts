@@ -4,7 +4,13 @@ import { findLogo } from '../../../lib/logo';
 
 export const dynamic = 'force-dynamic';
 
-const TYPES = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' } as const;
+const TYPES = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  svg: 'image/svg+xml'
+} as const;
 
 /**
  * Takes `{ domain }` and looks for that site's own icon (see `lib/logo.ts` for the network rules).

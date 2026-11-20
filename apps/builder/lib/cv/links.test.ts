@@ -28,6 +28,16 @@ Reach me at office@example.com`;
     ]);
   });
 
+  it('words showing a profile page, followed by the address they link to, are one link: the address', () => {
+    const text = `a@example.com
+linkedin.com/in/example https://www.linkedin.com/in/example-2/ | github.com/example`;
+    expect(cvLinks(text)).toEqual([
+      { kind: 'email', handle: 'a@example.com', href: 'mailto:a@example.com' },
+      { kind: 'linkedin', handle: 'example-2', href: 'https://www.linkedin.com/in/example-2' },
+      { kind: 'github', handle: 'example', href: 'https://github.com/example' }
+    ]);
+  });
+
   it('one site written two ways is one link: www., a trailing slash or the case', () => {
     const text = `Website: https://www.example.com/me/
 Portfolio: https://example.com/Me
@@ -44,6 +54,23 @@ github.com/example https://www.github.com/Example/`;
     expect(cvLinks('Built https://pulse.example.com at https://acme.example.com')).toEqual([]);
     expect(cvLinks('Website: http://example.com\nhttp://github.com/example')).toEqual([]);
     expect(cvLinks('https://gitlab.com/example/tool https://www.linkedin.com/company/acme-labs')).toEqual([]);
+  });
+
+  it('an address alone on a contact line is the own site; a tool name or a word on that line is not', () => {
+    expect(cvLinks('Hassaan\nPhone: +1 555 0100 | Email: hassaan@example.com | Example City | example.com')).toEqual([
+      { kind: 'email', handle: 'hassaan@example.com', href: 'mailto:hassaan@example.com' },
+      { kind: 'phone', handle: '+1 555 0100', href: 'tel:+15550100' },
+      { kind: 'website', handle: 'example.com', href: 'https://example.com' }
+    ]);
+    expect(cvLinks('hassaan@example.com · https://example.com/me/ · github.com/example')).toEqual([
+      { kind: 'email', handle: 'hassaan@example.com', href: 'mailto:hassaan@example.com' },
+      { kind: 'website', handle: 'example.com/me', href: 'https://example.com/me' },
+      { kind: 'github', handle: 'example', href: 'https://github.com/example' }
+    ]);
+    // Not alone, a file name, or on a line without an email or a phone number.
+    expect(cvLinks('hassaan@example.com | Node.js Developer | index.js\nexample.com')).toEqual([
+      { kind: 'email', handle: 'hassaan@example.com', href: 'mailto:hassaan@example.com' }
+    ]);
   });
 
   it('a word with a dot is not a link, and a link the profile does not take is left out', () => {
