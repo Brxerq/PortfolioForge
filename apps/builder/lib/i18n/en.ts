@@ -509,6 +509,7 @@ export const en = {
     remove: 'Remove section',
     undoBack: 'Undo brings it back.'
   },
+    ownPage: 'Own page with every item (the home page shows the first 6)',
   /** The hero section's own form (components/hero-editor.tsx). A button's number stays last: the score finds it by that. */
   github: {
     user: 'GitHub user name',

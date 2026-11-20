@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { faviconSvg, resolvePalette } from '@portfolioforge/engine';
 import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
-import { postPath, posts } from '@portfolioforge/sections';
+import { listPages, postPath, posts } from '@portfolioforge/sections';
 import { dotPng, icoFromPng } from './ico';
 
 /** The site address with no slash at the end, or '' without one. */
@@ -71,10 +71,14 @@ const TYPES: Record<string, string> = {
 
 const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** One address per language (the main one at the site address, each translation at /<tag>/), then each of its blog posts. */
+/** One address per language (the main one at the site address, each translation at /<tag>/), its list pages, then each of its blog posts. */
 export const sitemap = (config: PortfolioConfig) => {
   const homes = ['', ...(config.translations ?? []).map((t) => `${t.language}/`)];
-  const pages = homes.flatMap((home) => [home, ...posts(config).map(({ post }) => `${home}${postPath(post.slug)}`)]);
+  const pages = homes.flatMap((home) => [
+    home,
+    ...listPages(config).map(({ path }) => `${home}${path}`),
+    ...posts(config).map(({ post }) => `${home}${postPath(post.slug)}`)
+  ]);
   const urls = pages.map((p) => `  <url><loc>${xml(siteUrl(config))}/${p}</loc></url>\n`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;
 };

@@ -219,7 +219,7 @@ describe('a post page', () => {
       expect(html).toContain('data-classic');
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
       expect(html).toContain('What I check before I ship');
-      expect(html).toContain('href="/repo/#blog"');
+      expect(html).toContain('href="/repo/blog/"');
       expect(html).toContain('<time dateTime="2026-04-02">April 2, 2026</time>');
       expect(html).toContain('pnpm lint &amp;&amp; pnpm test &amp;&amp; pnpm build');
       // The sections are not on this page, so nothing links to one of them.
@@ -244,6 +244,6 @@ describe('a post page', () => {
     );
     expect(html).toContain('href="/repo/blog/small-pages/"');
     expect(html).toContain('href="/repo/ar/blog/small-pages/"');
-    expect(html).toContain('href="/repo/ar/#blog"');
+    expect(html).toContain('href="/repo/ar/blog/"');
   });
 });

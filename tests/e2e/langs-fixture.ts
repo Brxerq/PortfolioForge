@@ -34,7 +34,7 @@ export const FILTER_GALLERY = [
   { image: { asset: 'builtin:scene-coastal-lighthouse' }, caption: 'Logo for a lighthouse cafe', category: 'Logos' },
   { image: { asset: 'builtin:pixel-scene-alpine-lake' }, caption: 'Cards for a ski school', category: 'Branding' }
 ];
-/** Three more sections for site-sections.spec.ts: a strip of pictures, a gallery with a filter and a blog. */
+/** Three more sections for site-sections.spec.ts: a strip of pictures, a gallery with a filter and its own page, and a blog. */
 const SECTIONS = [
   {
     id: 'highlights',
@@ -58,6 +58,7 @@ const SECTIONS = [
     kind: 'gallery',
     variant: 'classic',
     enabled: true,
+    page: true,
     content: { layout: 'grid', items: FILTER_GALLERY }
   },
   { id: 'blog', kind: 'blog', variant: 'classic', enabled: true, content: { items: [DRAFT, LANGS_POST] } }

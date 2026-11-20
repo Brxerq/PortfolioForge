@@ -62,6 +62,7 @@ export const zhHans: Strings = {
     showLess: '收起',
     filterBy: '按类别显示',
     allItems: '全部',
+    viewAll: '查看全部',
     socials: { website: '网站', email: '电子邮件', phone: '电话', calendar: '预约通话' }
   },
   section: {

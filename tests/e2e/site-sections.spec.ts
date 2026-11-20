@@ -198,10 +198,33 @@ test.describe('the blog', () => {
     const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
 
+    // The way back is the blog's list page, and its own way back the section on the home page.
     await post.getByRole('link', { name: 'Blog' }).click();
+    await expect(page).toHaveURL(`${origin}${LANGS_BASE}/blog/`);
+    await expect(page).toHaveTitle(/^Blog · /);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('#blog [data-pf-item]')).toHaveCount(1);
+    await expect(page.locator('#work')).toHaveCount(0);
+    const list = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(list.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+    await page.locator('.pf-back').getByRole('link', { name: 'Home' }).click();
     await expect(page).toHaveURL(`${origin}${LANGS_BASE}/#blog`);
     await expect(page.locator('#blog')).toBeInViewport();
     expect(failed).toEqual([]);
+  });
+
+  test('a section with its own page draws every item there, under the sub-path', async ({ page }) => {
+    await page.goto(`${origin}${LANGS_BASE}/work/`);
+    await expect(page.locator('#work [data-pf-item]')).toHaveCount(FILTER_GALLERY.length);
+    await expect(page.locator('#blog')).toHaveCount(0);
+    expect(await page.locator('head link[rel="canonical"]').getAttribute('href')).toBe(
+      `https://example.com${LANGS_BASE}/work/`
+    );
+    await expect(page.locator('[data-pf-languages] a[hreflang="ar"]').first()).toHaveAttribute(
+      'href',
+      `${LANGS_BASE}/ar/work/`
+    );
+    expect((await page.request.get(`${origin}${LANGS_BASE}/zh-Hant/work/`)).status()).toBe(200);
   });
 
   test('each language has the post, in its language and direction; a draft has no page', async ({ page }) => {
@@ -232,7 +255,9 @@ test.describe('the blog', () => {
     const sitemap = readFileSync(path.join(LANGS_OUT, 'sitemap.xml'), 'utf8');
     const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((x) => x[1]);
     const site = `https://example.com${LANGS_BASE}/`;
-    expect(urls).toEqual(['', 'ar/', 'zh-Hant/'].flatMap((home) => [`${site}${home}`, `${site}${home}${POST}`]));
+    expect(urls).toEqual(
+      ['', 'ar/', 'zh-Hant/'].flatMap((home) => ['', 'blog/', 'work/', POST].map((p) => `${site}${home}${p}`))
+    );
   });
 
   test('the post keeps the theme a visitor switched to', async ({ page }) => {

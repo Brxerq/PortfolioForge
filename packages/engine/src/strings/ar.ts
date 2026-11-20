@@ -62,6 +62,7 @@ export const ar: Strings = {
     showLess: 'عرض أقل',
     filterBy: 'العرض حسب الفئة',
     allItems: 'الكل',
+    viewAll: 'عرض الكل',
     socials: { website: 'الموقع', email: 'البريد الإلكتروني', phone: 'الهاتف', calendar: 'احجز مكالمة' }
   },
   section: {

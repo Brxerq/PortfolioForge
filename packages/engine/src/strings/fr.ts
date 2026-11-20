@@ -62,6 +62,7 @@ export const fr: Strings = {
     showLess: 'Afficher moins',
     filterBy: 'Afficher par catégorie',
     allItems: 'Tout',
+    viewAll: 'Tout voir',
     socials: { website: 'Site web', email: 'E-mail', phone: 'Téléphone', calendar: 'Réserver un appel' }
   },
   section: {

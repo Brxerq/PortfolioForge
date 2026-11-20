@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 24
+      "const": 25
     },
     "profile": {
       "type": "object",
@@ -1037,6 +1037,9 @@
               }
             },
             "additionalProperties": false
+          },
+          "page": {
+            "type": "boolean"
           }
         },
         "required": [

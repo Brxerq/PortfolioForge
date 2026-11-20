@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { translateConfig } from '@portfolioforge/engine';
+import { stringsFor, translateConfig } from '@portfolioforge/engine';
 import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 import { plain } from '@portfolioforge/schema/marks';
-import { postPath, posts, registry } from '@portfolioforge/sections';
+import { postPath, posts, registry, type ListPage } from '@portfolioforge/sections';
 import { basePath } from './base-path';
 import { defaultFavicon, files } from './site-files';
 
@@ -69,24 +69,11 @@ export function postMetadata(main: PortfolioConfig, language: string, slug: stri
   const { site } = config;
   const title = `${plain(post.title)} · ${site.title}`;
   const description = post.summary ? plain(post.summary) : site.description;
-  const path = postPath(slug);
-  const tags = (main.translations ?? []).map((t) => t.language);
   const share = site.url ? (file(config, post.cover) ?? file(config, site.ogImage)) : null;
   return {
     title,
     description,
-    ...(site.url && {
-      alternates: {
-        canonical: `${pathOf(main, language)}${path}`,
-        ...(tags.length && {
-          languages: Object.fromEntries(
-            [main.site.language, ...tags]
-              .map((tag) => [tag, `${pathOf(main, tag)}${path}`])
-              .concat([['x-default', `/${path}`]])
-          )
-        })
-      }
-    }),
+    ...(site.url && { alternates: alternatesOf(main, language, postPath(slug)) }),
     openGraph: {
       type: 'article',
       title,
@@ -99,6 +86,47 @@ export function postMetadata(main: PortfolioConfig, language: string, slug: stri
       card: share ? 'summary_large_image' : 'summary',
       title,
       description,
+      ...(share && { images: [share.url] })
+    }
+  };
+}
+
+/** The canonical address of a page under each language's page (`path`), and the same page in each language. */
+function alternatesOf(main: PortfolioConfig, language: string, path: string) {
+  const tags = (main.translations ?? []).map((t) => t.language);
+  return {
+    canonical: `${pathOf(main, language)}${path}`,
+    ...(tags.length && {
+      languages: Object.fromEntries(
+        [main.site.language, ...tags]
+          .map((tag) => [tag, `${pathOf(main, tag)}${path}`])
+          .concat([['x-default', `/${path}`]])
+      )
+    })
+  };
+}
+
+/**
+ * The metadata of a list page in `language` (the blog's list or a section's own page): the section's name before the
+ * site's title, its own canonical address and the same page in each language.
+ */
+export function listMetadata(main: PortfolioConfig, language: string, list: ListPage): Metadata {
+  const config = translateConfig(main, language, registry);
+  const { site } = config;
+  const section = config.sections.find((s) => s.id === list.ids[0]);
+  if (!section) return {};
+  const name = section.title ?? stringsFor(site.language).sections[section.kind] ?? section.kind;
+  const title = `${plain(name)} · ${site.title}`;
+  const share = site.url ? file(config, site.ogImage) : null;
+  return {
+    title,
+    description: site.description,
+    ...(site.url && { alternates: alternatesOf(main, language, list.path) }),
+    openGraph: { type: 'website', title, description: site.description, ...(share && { images: [share] }) },
+    twitter: {
+      card: share ? 'summary_large_image' : 'summary',
+      title,
+      description: site.description,
       ...(share && { images: [share.url] })
     }
   };

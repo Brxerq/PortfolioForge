@@ -60,3 +60,4 @@ export { Blocks } from './blog/blocks';
 export { BODY_FORMS, joinBlocks, parseBlock, splitBlocks } from './blog/body';
 export { PostPage } from './blog/post-page';
 export { postPath, posts, type PublishedPost } from './blog/posts';
+export { listPages, type ListPage } from './pages';

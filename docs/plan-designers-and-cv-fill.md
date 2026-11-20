@@ -1,6 +1,6 @@
 # Plan: pages for designers, section pages and CV fill fixes
 
-State: steps 1 to 3 done (2026-11-21). Steps 4 to 8 not built yet. Step 2 is schema v23, step 3 v24; each later step raises it by one.
+State: steps 1 to 4 done (2026-11-21). Steps 5 to 8 not built yet. Step 2 is schema v23, step 3 v24, step 4 v25; each later step raises it by one.
 
 All config changes go in one schema version: `SCHEMA_VERSION` 22 to 23 in `packages/schema/src/config.ts`, one
 `migrate` line in `packages/schema/src/parse.ts`, `"schemaVersion"` in `apps/site/portfolio.config.json`, then
@@ -45,7 +45,7 @@ checked yet).
 
 Done when: the section unit tests render the buttons, and the e2e test clicks one and sees only its items.
 
-### 4. Section pages with "View all"
+### 4. Section pages with "View all" (done)
 
 - New optional `page: true` on a section. The home page shows the first few items and a "View all" link. The full
   section opens at `/<section-id>/` and `/<lang>/<section-id>/`.
@@ -56,6 +56,8 @@ Done when: the section unit tests render the buttons, and the e2e test clicks on
 - New rule in `pnpm validate`: a section with its own page must not have the id `blog` or an id of 2 or 3 letters
   (those paths are language pages, like `/ar/`).
 - Builder: an "Own page" tick box in the section's editor.
+
+Built: the builder preview shows every item (so each can be picked to edit), and print shows what the home page shows.
 
 Done when: `apps/site/lib/routes.test.ts` lists the new paths, `pnpm build:site` writes them, and the links work
 under a `PAGES_BASE_PATH`.

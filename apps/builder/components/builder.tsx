@@ -1005,6 +1005,13 @@ function SectionInspector({
         checked={section.enabled}
         onChange={(enabled) => store.change(`show:${id}`, (c) => updateSection(c, id, { enabled }))}
       />
+      {section.kind !== 'blog' && Array.isArray((section.content as { items?: unknown } | null)?.items) && (
+        <CheckField
+          label={t.ownPage}
+          checked={section.page === true}
+          onChange={(page) => store.change(`page:${id}`, (c) => updateSection(c, id, { page: page || undefined }))}
+        />
+      )}
       {def && (
         <div className="pf-field">
           <label htmlFor="pf-variant">{t.layout}</label>

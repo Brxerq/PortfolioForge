@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 24;
+export const SCHEMA_VERSION = 25;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -296,8 +296,21 @@ export const SectionInstance = z.strictObject({
   title: text(120).optional(),
   /** Checked by the section kind's own schema (see packages/sections). */
   content: z.unknown(),
-  style: SectionStyle.optional()
+  style: SectionStyle.optional(),
+  /** The full list on its own page at /<id>/; the home page shows the first few items and a View all link. */
+  page: z.boolean().optional()
 });
+
+/** How many items of a section with its own page the home page shows, and how many blog posts. */
+export const HOME_ITEMS = 6;
+export const HOME_POSTS = 3;
+
+/**
+ * Whether a section has its own page at /<id>/: enabled, `page` set, and a list of `items`. A blog never does: its
+ * list page is /blog/. The one rule behind the routes, the sitemap, the metadata and the View all link.
+ */
+export const hasOwnPage = (s: SectionInstance) =>
+  s.enabled && s.page === true && s.kind !== 'blog' && Array.isArray((s.content as { items?: unknown } | null)?.items);
 
 const isTimeZone = (tz: string) => {
   try {

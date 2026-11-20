@@ -62,6 +62,7 @@ export const ur: Strings = {
     showLess: 'کم دکھائیں',
     filterBy: 'زمرے کے لحاظ سے دکھائیں',
     allItems: 'سب',
+    viewAll: 'سب دیکھیں',
     socials: { website: 'ویب سائٹ', email: 'ای میل', phone: 'فون', calendar: 'کال بُک کریں' }
   },
   section: {

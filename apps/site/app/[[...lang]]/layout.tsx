@@ -9,7 +9,7 @@ import { routeOf, routes } from '../../lib/routes';
 export const dynamicParams = false;
 export const generateStaticParams = () => routes(config).map((lang) => ({ lang }));
 type Props = { params: Promise<{ lang?: string[] }> };
-const languageOf = async (params: Props['params']) => routeOf((await params).lang).language;
+const languageOf = async (params: Props['params']) => routeOf(config, (await params).lang).language;
 
 export async function generateMetadata({ params }: Props) {
   return metadataFor(config, await languageOf(params));

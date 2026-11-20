@@ -46,6 +46,7 @@ export const SHELL_EN = {
   /** The filter buttons over a gallery or projects: the group's name, and the button that shows every item. */
   filterBy: 'Show by category',
   allItems: 'All',
+  viewAll: 'View all',
   /** Social kinds whose name is a word, not a brand. */
   socials: { website: 'Website', email: 'Email', phone: 'Phone', calendar: 'Book a call' }
 };

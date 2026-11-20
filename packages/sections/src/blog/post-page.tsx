@@ -39,7 +39,7 @@ export function PostPage({
       <Panel>
         <PanelContent className="grid gap-4">
           <p className="text-sm">
-            <a className="link" href={`${home}#${section.id}`}>
+            <a className="link" href={`${home}blog/`}>
               {back}
             </a>
           </p>

@@ -149,7 +149,7 @@ export function Preview() {
   return (
     <>
       <style>{buildTokenCss(config)}</style>
-      <Page config={main!} registry={registry} language={config.site.language} />
+      <Page config={main!} registry={registry} language={config.site.language} cut={false} />
     </>
   );
 }

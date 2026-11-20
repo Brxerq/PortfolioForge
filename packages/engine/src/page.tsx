@@ -1,6 +1,13 @@
 import { Fragment, type ReactNode } from 'react';
 import type { ImageRef, Issue, PortfolioConfig, SectionInstance } from '@portfolioforge/schema';
-import { explain, PortfolioConfig as ConfigSchema, toIssues } from '@portfolioforge/schema';
+import {
+  explain,
+  hasOwnPage,
+  HOME_ITEMS,
+  HOME_POSTS,
+  PortfolioConfig as ConfigSchema,
+  toIssues
+} from '@portfolioforge/schema';
 import { DecorLayers, Separator } from '@portfolioforge/decor';
 import { getTheme, themes } from '@portfolioforge/themes';
 import { CategoryFilter, categoriesOf } from '@portfolioforge/themes/classic';
@@ -20,6 +27,9 @@ export type PreparedSection = {
   layout: Layout;
   content: unknown;
 };
+
+/** Addresses a section's own page may not take: the blog's list and the folders of the built site. */
+const RESERVED_PAGES = ['blog', 'uploads', 'scenes'];
 
 /** Checks each enabled section against its kind's schema. Returns parsed content or issues with paths. */
 export function prepareSections(config: PortfolioConfig, registry: SectionRegistry) {
@@ -122,6 +132,19 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
       else slugs.set(slug, i);
     });
   });
+  // A section's own page is /<id>/, beside the language pages (/<tag>/), the blog's list (/blog/) and the files.
+  const tags = (config.translations ?? []).map((t) => t.language.toLowerCase());
+  config.sections.forEach((s, i) => {
+    if (s.page !== true) return;
+    const path = `sections[${i}].page`;
+    if (s.kind === 'blog' || !Array.isArray((s.content as { items?: unknown } | null)?.items))
+      issues.push({ path, message: 'Only a section with a list of items can have its own page. The blog has /blog/' });
+    else if (RESERVED_PAGES.includes(s.id) || /^[a-z]{2,3}$/.test(s.id) || tags.includes(s.id))
+      issues.push({
+        path: `sections[${i}].id`,
+        message: `A section with its own page needs another id: "${s.id}" is taken by a page of the site (blog, a language of 2 or 3 letters, uploads, scenes)`
+      });
+  });
   return [...issues, ...prepareSections(config, registry).issues, ...translationIssues(config, registry)];
 }
 
@@ -165,6 +188,8 @@ export function Page({
   basePath = '',
   language,
   path = '',
+  only,
+  cut = true,
   children
 }: {
   config: PortfolioConfig;
@@ -174,6 +199,10 @@ export function Page({
   language?: string;
   /** The page's address under its language's page, such as `blog/<slug>/`: the language links keep it. */
   path?: string;
+  /** The ids of the sections drawn alone and in full: a section's own page (`[id]`) or the blog's list page. */
+  only?: string[];
+  /** Whether the home page shows the first few items of a section with its own page. The builder's preview shows all. */
+  cut?: boolean;
   /** Drawn in place of the sections, inside the theme's shell: a page of the site that is not the sections (a blog post). */
   children?: ReactNode;
 }) {
@@ -183,7 +212,14 @@ export function Page({
   const languages = languageLinks(main, config.site.language, basePath, path);
   return (
     <LanguagesProvider value={languages}>
-      <Body config={config} registry={registry} basePath={basePath} home={homeOf(main, config.site.language, basePath)}>
+      <Body
+        config={config}
+        registry={registry}
+        basePath={basePath}
+        home={homeOf(main, config.site.language, basePath)}
+        only={only}
+        cut={cut && !only}
+      >
         {children}
       </Body>
     </LanguagesProvider>
@@ -228,7 +264,8 @@ function drawSections(
   sections: PreparedSection[],
   basePath: string,
   home: string,
-  titleOf: (p: PreparedSection) => string
+  titleOf: (p: PreparedSection) => string,
+  cut: boolean
 ) {
   const strings = stringsFor(config.site.language);
   const words = wordsFor(config.look.theme, config.site.language);
@@ -241,9 +278,10 @@ function drawSections(
   const body = (
     <>
       {sections.map((prepared, i) => {
-        const { instance, variant, layout, content } = prepared;
+        const { instance, variant, layout } = prepared;
         const { Component } = layout;
         const headingId = `${instance.id}-title`;
+        const { content, more } = cut ? homeCut(instance, prepared.content, home) : { content: prepared.content };
         const items = (content as { items?: unknown }).items;
         const categories = Array.isArray(items) ? items.map((item) => (item as { category?: string })?.category) : [];
         const drawn = (
@@ -287,6 +325,13 @@ function drawSections(
               ) : (
                 drawn
               )}
+              {more && (
+                <p className="pf-view-all mt-4 text-sm">
+                  <a className="link" href={more}>
+                    {strings.shell.viewAll}
+                  </a>
+                </p>
+              )}
             </section>
           </Fragment>
         );
@@ -296,29 +341,69 @@ function drawSections(
   return { body, separator };
 }
 
+/**
+ * What the home page draws of a section: the newest few posts of a blog (the others as drafts, so each keeps its
+ * index) or the first few items of a section with its own page, and the address of the full list when some are left.
+ */
+function homeCut(instance: SectionInstance, content: unknown, home: string): { content: unknown; more?: string } {
+  const list = content as Record<string, unknown>;
+  const items = (content as { items?: unknown }).items;
+  if (!Array.isArray(items)) return { content };
+  if (instance.kind === 'blog') {
+    const listed = items
+      .map((post: { draft?: boolean; date: string }, i) => ({ post, i }))
+      .filter(({ post }) => !post.draft)
+      .sort((a, b) => b.post.date.localeCompare(a.post.date));
+    if (listed.length <= HOME_POSTS) return { content };
+    const keep = new Set(listed.slice(0, HOME_POSTS).map(({ i }) => i));
+    const cutItems = items.map((post: object, i) => (keep.has(i) ? post : { ...post, draft: true }));
+    return { content: { ...list, items: cutItems }, more: `${home}blog/` };
+  }
+  if (!hasOwnPage(instance) || items.length <= HOME_ITEMS) return { content };
+  return { content: { ...list, items: items.slice(0, HOME_ITEMS) }, more: `${home}${instance.id}/` };
+}
+
 function Body({
   config,
   registry,
   basePath,
   home,
+  only,
+  cut,
   children
 }: {
   config: PortfolioConfig;
   registry: SectionRegistry;
   basePath: string;
   home: string;
+  only?: string[];
+  cut: boolean;
   children?: ReactNode;
 }) {
   // A page of its own (`children`) has no sections: the shell's menus list none, so no link points at a part that
-  // is not on this page.
-  const own = children !== undefined && children !== null;
-  const sections = own ? [] : prepareSections(config, registry).sections;
+  // is not on this page. A section's own page lists only its own.
+  const pick = (list: PreparedSection[]) => (only ? list.filter((p) => only.includes(p.instance.id)) : list);
+  const own = (children !== undefined && children !== null) || only !== undefined;
+  const drawsChildren = children !== undefined && children !== null;
+  const sections = drawsChildren ? [] : pick(prepareSections(config, registry).sections);
   const strings = stringsFor(config.site.language);
   const theme = getTheme(config.look.theme);
   const { Shell } = theme;
   // A section with no title of its own is named in the site's language; English when that has no name for it.
   const titleOf = ({ instance, def }: PreparedSection) =>
     instance.title ?? strings.sections[instance.kind] ?? def.label;
+  // A section's own page: the person's name as its h1 (the shell draws none on a page of its own, and the hero is not
+  // here) and a link back to the section on the home page.
+  const back = only && (
+    <div className="pf-section pf-back pb-0">
+      <h1 className="sr-only">{config.profile.name}</h1>
+      <p className="px-4 pt-4 text-sm">
+        <a className="link" href={`${home}#${only[0]}`}>
+          {strings.shell.home}
+        </a>
+      </p>
+    </div>
+  );
   // A theme with its own shell draws the skip link, <main>, the frame and the chrome itself.
   if (Shell) {
     const { profile } = config;
@@ -360,17 +445,18 @@ function Body({
     });
     // The page inside the shell for one theme: its layouts, divider, joined kinds and grid.
     const inside = (c: PortfolioConfig, prepared: PreparedSection[]) => {
-      if (own)
+      if (drawsChildren)
         return (
           <>
             <DecorLayers decor={c.decor} image={backdrop(c, basePath)} />
             {children}
           </>
         );
-      const drawn = drawSections(c, prepared, basePath, home, titleOf);
+      const drawn = drawSections(c, prepared, basePath, home, titleOf, cut);
       return (
         <>
           <DecorLayers decor={c.decor} image={backdrop(c, basePath)} />
+          {only && back}
           {drawn.body}
           {prepared.length > 0 && drawn.separator}
         </>
@@ -383,7 +469,7 @@ function Body({
       const bodies = Object.fromEntries(
         extras.map((t) => {
           const c = visitorConfig(config, t);
-          return [t.id, inside(c, own ? [] : prepareSections(c, registry).sections)];
+          return [t.id, inside(c, drawsChildren ? [] : pick(prepareSections(c, registry).sections))];
         })
       );
       return (
@@ -405,7 +491,14 @@ function Body({
       </Shell>
     );
   }
-  const body = own ? children : drawSections(config, sections, basePath, home, titleOf).body;
+  const body = drawsChildren ? (
+    children
+  ) : (
+    <>
+      {only && back}
+      {drawSections(config, sections, basePath, home, titleOf, cut).body}
+    </>
+  );
   return (
     <StringsProvider value={strings.shell}>
       <a className="pf-skip" href="#main">

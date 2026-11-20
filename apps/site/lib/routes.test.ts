@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import raw from '../portfolio.config.json';
-import { postMetadata } from './metadata';
+import { listMetadata, postMetadata } from './metadata';
 import { routeOf, routes } from './routes';
 import { sitemap } from './site-files';
 
@@ -21,8 +21,8 @@ const config: PortfolioConfig = {
   ...demo,
   site: { ...demo.site, url: 'https://example.com/repo/' },
   sections: [
-    // The demo's own blog is swapped for this one, so the posts are known.
-    ...demo.sections.filter((s) => s.kind !== 'blog'),
+    // The demo's own blog is swapped for this one, so the posts are known. Projects get their own page.
+    ...demo.sections.filter((s) => s.kind !== 'blog').map((s) => (s.id === 'projects' ? { ...s, page: true } : s)),
     {
       id: 'blog',
       kind: 'blog',
@@ -41,43 +41,48 @@ const config: PortfolioConfig = {
     ...demo.assets,
     cover: { path: 'uploads/cover.webp', width: 1200, height: 400, alt: 'A cover', decorative: false, bytes: 10 }
   },
-  translations: [{ language: 'ar', texts: { 'About ==first==': 'عن ==الأول==' } }]
+  translations: [
+    { language: 'ar', texts: { 'About ==first==': 'عن ==الأول==' } },
+    { language: 'zh-Hant', texts: {} }
+  ]
 };
 
 describe('the pages of the site', () => {
   it('writes each language page and each post under it, and no draft', () => {
-    expect(routes(config)).toEqual([
-      [],
-      ['blog', 'first'],
-      ['blog', 'second'],
-      ['ar'],
-      ['ar', 'blog', 'first'],
-      ['ar', 'blog', 'second']
-    ]);
-    expect(routes(demo)).toEqual([[], ['blog', 'before-i-ship'], ['blog', 'small-pages']]);
+    expect(routes(config)).toEqual(
+      [[], ['ar'], ['zh-Hant']].flatMap((home) => [
+        home,
+        [...home, 'blog'],
+        [...home, 'projects'],
+        [...home, 'blog', 'first'],
+        [...home, 'blog', 'second']
+      ])
+    );
+    expect(routes(demo)).toEqual([[], ['blog'], ['blog', 'before-i-ship'], ['blog', 'small-pages']]);
+    // No blog section, no list page.
+    expect(routes({ ...demo, sections: demo.sections.filter((s) => s.kind !== 'blog') })).toEqual([[]]);
   });
 
   it('reads an address back: the language, then the post', () => {
-    expect(routeOf(undefined)).toEqual({ language: undefined, slug: undefined });
-    expect(routeOf(['ar'])).toEqual({ language: 'ar', slug: undefined });
-    expect(routeOf(['blog', 'first'])).toEqual({ language: undefined, slug: 'first' });
-    expect(routeOf(['ar', 'blog', 'first'])).toEqual({ language: 'ar', slug: 'first' });
+    expect(routeOf(config, undefined)).toEqual({ language: undefined, slug: undefined, list: undefined });
+    expect(routeOf(config, ['ar'])).toEqual({ language: 'ar', slug: undefined, list: undefined });
+    expect(routeOf(config, ['blog', 'first'])).toEqual({ language: undefined, slug: 'first', list: undefined });
+    expect(routeOf(config, ['zh-Hant', 'blog'])).toMatchObject({ language: 'zh-Hant', list: { ids: ['blog'] } });
+    expect(routeOf(config, ['projects']).list).toEqual({ path: 'projects/', ids: ['projects'] });
     for (const segments of routes(config)) {
-      const { language, slug } = routeOf(segments);
-      expect([...(language ? [language] : []), ...(slug ? ['blog', slug] : [])]).toEqual(segments);
+      const { language, slug, list } = routeOf(config, segments);
+      const rest = slug ? ['blog', slug] : list ? [list.path.slice(0, -1)] : [];
+      expect([...(language ? [language] : []), ...rest]).toEqual(segments);
     }
   });
 
   it('lists every post of every language in the sitemap', () => {
     const urls = [...sitemap(config).matchAll(/<loc>(.*?)<\/loc>/g)].map((x) => x[1]);
-    expect(urls).toEqual([
-      'https://example.com/repo/',
-      'https://example.com/repo/blog/first/',
-      'https://example.com/repo/blog/second/',
-      'https://example.com/repo/ar/',
-      'https://example.com/repo/ar/blog/first/',
-      'https://example.com/repo/ar/blog/second/'
-    ]);
+    expect(urls).toEqual(
+      ['', 'ar/', 'zh-Hant/'].flatMap((home) =>
+        ['', 'blog/', 'projects/', 'blog/first/', 'blog/second/'].map((p) => `https://example.com/repo/${home}${p}`)
+      )
+    );
   });
 
   it("gives a post its own title, description, canonical and share tags, in the page's language", () => {
@@ -87,7 +92,12 @@ describe('the pages of the site', () => {
     expect(m.description).toBe('The summary of first.');
     expect(m.alternates).toEqual({
       canonical: '/blog/first/',
-      languages: { en: '/blog/first/', ar: '/ar/blog/first/', 'x-default': '/blog/first/' }
+      languages: {
+        en: '/blog/first/',
+        ar: '/ar/blog/first/',
+        'zh-Hant': '/zh-Hant/blog/first/',
+        'x-default': '/blog/first/'
+      }
     });
     expect(m.openGraph).toMatchObject({
       type: 'article',
@@ -110,5 +120,13 @@ describe('the pages of the site', () => {
     expect(
       postMetadata({ ...config, site: { ...config.site, url: undefined } }, 'en', 'first').alternates
     ).toBeUndefined();
+  });
+
+  it('gives a list page the section name before the site title, and its own canonical', () => {
+    const m = listMetadata(config, 'en', { path: 'projects/', ids: ['projects'] });
+    const name = config.sections.find((s) => s.id === 'projects')!.title ?? 'Projects';
+    expect(m.title).toBe(`${name} · ${demo.site.title}`);
+    expect(m.alternates?.canonical).toBe('/projects/');
+    expect(listMetadata(config, 'ar', { path: 'blog/', ids: ['blog'] }).alternates?.canonical).toBe('/ar/blog/');
   });
 });

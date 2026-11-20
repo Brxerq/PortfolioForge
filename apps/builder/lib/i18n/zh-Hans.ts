@@ -494,6 +494,7 @@ export const zhHans: Messages = {
     undoBack: '撤销可恢复。'
   },
   github: {
+    ownPage: '单独页面显示全部项目（首页显示前 6 项）',
     user: 'GitHub 用户名',
     get: '从 GitHub 获取',
     getting: '正在获取…',

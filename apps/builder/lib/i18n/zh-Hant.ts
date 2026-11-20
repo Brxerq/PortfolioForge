@@ -494,6 +494,7 @@ export const zhHant: Messages = {
     undoBack: '按復原即可找回。'
   },
   github: {
+    ownPage: '單獨頁面顯示全部項目（首頁顯示前 6 項）',
     user: 'GitHub 使用者名稱',
     get: '從 GitHub 取得',
     getting: '正在取得…',

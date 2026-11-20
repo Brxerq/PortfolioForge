@@ -62,6 +62,7 @@ export const zhHant: Strings = {
     showLess: '顯示較少',
     filterBy: '依類別顯示',
     allItems: '全部',
+    viewAll: '查看全部',
     socials: { website: '網站', email: '電子郵件', phone: '電話', calendar: '預約通話' }
   },
   section: {

@@ -501,6 +501,7 @@ export const fr: Messages = {
     undoBack: 'Annuler la rétablit.'
   },
   github: {
+    ownPage: 'Page à part avec tous les éléments (la page d’accueil montre les 6 premiers)',
     user: "Nom d'utilisateur GitHub",
     get: 'Récupérer depuis GitHub',
     getting: 'Récupération…',

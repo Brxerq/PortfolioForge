@@ -421,3 +421,80 @@ describe('category filter', () => {
     expect(withCategories([])).not.toContain(SHELL_EN.filterBy);
   });
 });
+
+describe('section pages', () => {
+  const post = (slug: string, date: string, more = {}) => ({
+    title: slug,
+    slug,
+    date,
+    tags: [],
+    body: ['Text.'],
+    ...more
+  });
+  const withPages = () => {
+    const c = structuredClone(demoConfig) as PortfolioConfig;
+    const items = Array.from({ length: 8 }, (_, i) => ({
+      image: { asset: 'builtin:pixel-scene-alpine-lake' },
+      caption: `Picture ${i + 1}`
+    }));
+    c.sections = c.sections.filter((s) => s.kind !== 'blog');
+    const work = { id: 'work', kind: 'gallery', variant: 'classic', enabled: true, page: true };
+    c.sections.push({ ...work, content: { layout: 'grid', items } } as PortfolioConfig['sections'][number], {
+      id: 'notes',
+      kind: 'blog',
+      variant: 'classic',
+      enabled: true,
+      content: {
+        items: [
+          post('oldest', '2026-01-01'),
+          post('newest', '2026-05-01'),
+          post('hidden', '2026-06-01', { draft: true }),
+          post('middle', '2026-03-01'),
+          post('second', '2026-04-01')
+        ]
+      }
+    });
+    return { c, id: work.id };
+  };
+  const draw = (c: PortfolioConfig, more = {}) =>
+    renderToStaticMarkup(createElement(Page, { config: c, registry, ...more }));
+
+  it('draws the first 6 items and the newest 3 posts on the home page, each with a View all link', () => {
+    const { c, id } = withPages();
+    const html = draw(c);
+    expect(html).toContain('Picture 6');
+    expect(html).not.toContain('Picture 7');
+    expect(html).toContain(`href="/${id}/">${SHELL_EN.viewAll}<`);
+    expect(html).toContain(`href="/blog/">${SHELL_EN.viewAll}<`);
+    for (const slug of ['newest', 'second', 'middle']) expect(html).toContain(`/blog/${slug}/`);
+    expect(html).not.toContain('/blog/oldest/');
+  });
+
+  it('draws every item on a section page, with an h1 and no View all link', () => {
+    const { c, id } = withPages();
+    const html = draw(c, { only: [id], path: `${id}/` });
+    expect(html).toContain('Picture 8');
+    expect(html).toContain('<h1');
+    expect(html).not.toContain(SHELL_EN.viewAll);
+    expect(html).not.toContain('id="notes"');
+    expect(draw(c, { only: ['notes'] })).toContain('/blog/oldest/');
+  });
+
+  it('shows every item in the builder preview', () => {
+    const { c } = withPages();
+    expect(draw(c, { cut: false })).not.toContain(SHELL_EN.viewAll);
+  });
+
+  it('reports a page on a kind without a list, and an id the site takes', () => {
+    const { c, id } = withPages();
+    expect(paths(c)).toEqual([]);
+    const at = c.sections.findIndex((s) => s.id === id);
+    const taken = structuredClone(c);
+    taken.sections[at]!.id = 'ar';
+    expect(paths(taken)).toContain(`sections[${at}].id`);
+    const hero = structuredClone(c);
+    const h = hero.sections.findIndex((s) => s.kind === 'hero');
+    hero.sections[h]!.page = true;
+    expect(paths(hero)).toContain(`sections[${h}].page`);
+  });
+});
