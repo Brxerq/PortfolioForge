@@ -248,6 +248,7 @@ export const zhHant: Messages = {
     camera: '相機',
     canvas: '畫布',
     caption: '圖說',
+    category: '類別',
     body: '內文',
     draft: '草稿（不在網站上）',
     slug: '位址（slug）',
@@ -407,6 +408,7 @@ export const zhHant: Messages = {
   },
   hints: {
     githubUser: 'GitHub 使用者名稱，例如 example。',
+    category: '用於分組的詞，如 Logos。有 2 個或更多不同類別時顯示篩選按鈕。',
     levels: '每天一個 0 到 4 的數字，由「從 GitHub 取得」填寫。',
     prompt: '例如 guest@portfolio：@ 兩側可用小寫字母、數字、. _ 或 -',
     link: 'https://…、mailto:…、tel:… 或 #section',

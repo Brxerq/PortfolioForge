@@ -251,6 +251,7 @@ export const de: Messages = {
     camera: 'Kamera',
     canvas: 'Bewegter Hintergrund',
     caption: 'Bildunterschrift',
+    category: 'Kategorie',
     body: 'Text',
     draft: 'Entwurf (nicht auf der Website)',
     slug: 'Adresse (Slug)',
@@ -410,6 +411,7 @@ export const de: Messages = {
   },
   hints: {
     githubUser: 'Ein GitHub-Benutzername, z. B. example.',
+    category: 'Ein Wort zum Gruppieren, z. B. Logos. Filterknöpfe erscheinen, wenn sich 2 oder mehr unterscheiden.',
     levels: 'Eine Ziffer pro Tag von 0 bis 4, gefüllt von Von GitHub holen.',
     prompt: 'Wie guest@portfolio: Kleinbuchstaben, Ziffern, . _ oder - auf beiden Seiten von @',
     link: 'https://…, mailto:…, tel:… oder #abschnitt',

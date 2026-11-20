@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowUpRightIcon } from 'lucide-react';
 import { plain } from '@portfolioforge/schema/marks';
-import { Lightbox, ShowMore, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { Lightbox, ShowMore, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
@@ -15,8 +15,11 @@ type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 
 /** The work as cards in two columns, each with bracket corners: its picture, then its name with the link beside it. */
-export function ForgeWork({ entries, t }: { entries: Entry[]; t: SectionStrings }) {
+export function ForgeWork({ entries: all, t }: { entries: Entry[]; t: SectionStrings }) {
   const [more, setMore] = useState(false);
+  // Only the picked category (CategoryFilter); each entry keeps its index for data-pf-item.
+  const inPick = useShown();
+  const entries = all.filter((e) => inPick(e.index));
   const main = entries.filter((e) => !e.project.client);
   const clients = entries.filter((e) => e.project.client);
   const list = (group: Entry[]) => (

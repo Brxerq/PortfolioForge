@@ -395,3 +395,29 @@ describe('a page in another language', () => {
         expect(html, word).not.toContain(word);
     });
 });
+
+describe('category filter', () => {
+  const withCategories = (categories: (string | undefined)[]) => {
+    const c = structuredClone(demoConfig) as PortfolioConfig;
+    const projects = c.sections.find((s) => s.kind === 'projects')!;
+    const items = (projects.content as { items: { category?: string }[] }).items;
+    items.forEach((item, i) => {
+      if (categories[i]) item.category = categories[i];
+    });
+    return renderToStaticMarkup(createElement(Page, { config: c, registry }));
+  };
+
+  it('draws a button for All and each category when 2 or more differ, every item still on the page', () => {
+    const html = withCategories(['Branding', 'UI', 'Branding']);
+    expect(html).toContain(`aria-label="${SHELL_EN.filterBy}"`);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>All</);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>Branding</);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>UI</);
+    expect(html.match(/>Branding<\/button>/g)).toHaveLength(1);
+  });
+
+  it('draws no filter for one category or none', () => {
+    expect(withCategories(['Branding', 'Branding'])).not.toContain(SHELL_EN.filterBy);
+    expect(withCategories([])).not.toContain(SHELL_EN.filterBy);
+  });
+});

@@ -60,6 +60,8 @@ export const de: Strings = {
     close: 'Schließen',
     showMore: 'Mehr anzeigen',
     showLess: 'Weniger anzeigen',
+    filterBy: 'Nach Kategorie zeigen',
+    allItems: 'Alle',
     socials: { website: 'Website', email: 'E-Mail', phone: 'Telefon', calendar: 'Termin buchen' }
   },
   section: {

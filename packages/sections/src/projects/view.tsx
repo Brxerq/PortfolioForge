@@ -11,6 +11,7 @@ import {
   ShowMore,
   Tag,
   Tooltip,
+  useShown,
   type LightboxOpen
 } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
@@ -72,7 +73,7 @@ function hold(row: Element, change: () => void, reveal: boolean) {
 export function ProjectsView({
   id,
   title,
-  entries,
+  entries: all,
   t
 }: {
   id: string;
@@ -95,6 +96,9 @@ export function ProjectsView({
     return () => window.removeEventListener('pointermove', record);
   }, []);
   /** Two groups: products and platforms first, then the websites made for clients. */
+  // Only the picked category (CategoryFilter); each entry keeps its index for data-pf-item.
+  const inPick = useShown();
+  const entries = all.filter((e) => inPick(e.index));
   const main = entries.filter((e) => !e.project.client);
   const forClients = entries.filter((e) => e.project.client);
   const visible = more ? main : main.slice(0, MAX);

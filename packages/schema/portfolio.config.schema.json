@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 23
+      "const": 24
     },
     "profile": {
       "type": "object",
@@ -1714,6 +1714,11 @@
                           },
                           "client": {
                             "type": "boolean"
+                          },
+                          "category": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
                           }
                         },
                         "required": [
@@ -2452,6 +2457,11 @@
                             "type": "string",
                             "maxLength": 200,
                             "description": "Allows **bold**, *italic* and ==accent colour==."
+                          },
+                          "category": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
                           }
                         },
                         "required": [

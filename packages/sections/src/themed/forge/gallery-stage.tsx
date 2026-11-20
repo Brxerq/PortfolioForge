@@ -2,7 +2,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { plain } from '@portfolioforge/schema/marks';
-import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { Lightbox, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import type { GalleryContent } from '../../gallery/schema';
@@ -18,7 +18,7 @@ export function GalleryStage({
   id,
   title,
   layout,
-  entries,
+  entries: all,
   t,
   move
 }: {
@@ -30,6 +30,9 @@ export function GalleryStage({
   move: { back: string; next: string };
 }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
+  // Only the picked category (CategoryFilter); each keeps its index in the content list for data-pf-item.
+  const inPick = useShown();
+  const entries = all.map((e, item) => ({ ...e, item })).filter((e) => inPick(e.item));
   // The carousel's picture nearest the middle of the strip: lit and full size, the rest dim.
   const [picked, setOn] = useState(0);
   const on = Math.min(picked, Math.max(0, entries.length - 1));
@@ -85,7 +88,7 @@ export function GalleryStage({
           : {})}
       >
         {entries.map((item, index) => (
-          <li key={index} data-pf-item={index} data-on={carousel && on === index ? '' : undefined}>
+          <li key={item.item} data-pf-item={item.item} data-on={carousel && on === index ? '' : undefined}>
             <button
               type="button"
               className="fg-frame"

@@ -60,6 +60,8 @@ export const ar: Strings = {
     close: 'إغلاق',
     showMore: 'عرض المزيد',
     showLess: 'عرض أقل',
+    filterBy: 'العرض حسب الفئة',
+    allItems: 'الكل',
     socials: { website: 'الموقع', email: 'البريد الإلكتروني', phone: 'الهاتف', calendar: 'احجز مكالمة' }
   },
   section: {

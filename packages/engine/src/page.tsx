@@ -3,6 +3,7 @@ import type { ImageRef, Issue, PortfolioConfig, SectionInstance } from '@portfol
 import { explain, PortfolioConfig as ConfigSchema, toIssues } from '@portfolioforge/schema';
 import { DecorLayers, Separator } from '@portfolioforge/decor';
 import { getTheme, themes } from '@portfolioforge/themes';
+import { CategoryFilter, categoriesOf } from '@portfolioforge/themes/classic';
 import { LanguagesProvider, StringsProvider, VisitorShell } from '@portfolioforge/themes/visitor-shell';
 import { BUILTINS } from './builtins';
 import { Picture } from './picture';
@@ -243,6 +244,29 @@ function drawSections(
         const { instance, variant, layout, content } = prepared;
         const { Component } = layout;
         const headingId = `${instance.id}-title`;
+        const items = (content as { items?: unknown }).items;
+        const categories = Array.isArray(items) ? items.map((item) => (item as { category?: string })?.category) : [];
+        const drawn = (
+          <Component
+            content={content}
+            style={instance.style}
+            tokens={config.look}
+            ctx={{
+              profile: config.profile,
+              assets: config.assets,
+              basePath,
+              home,
+              cv: config.site.cv?.path,
+              strings,
+              words,
+              language: config.site.language,
+              dir: dirFor(config.site.language),
+              headingId,
+              title: titleOf(prepared),
+              sections: page
+            }}
+          />
+        );
         return (
           <Fragment key={instance.id}>
             {i > 0 && !(Shell && theme.joined?.includes(instance.kind)) && separator}
@@ -258,25 +282,11 @@ function drawSections(
               data-accent={instance.style?.accent ? '' : undefined}
               aria-labelledby={headingId}
             >
-              <Component
-                content={content}
-                style={instance.style}
-                tokens={config.look}
-                ctx={{
-                  profile: config.profile,
-                  assets: config.assets,
-                  basePath,
-                  home,
-                  cv: config.site.cv?.path,
-                  strings,
-                  words,
-                  language: config.site.language,
-                  dir: dirFor(config.site.language),
-                  headingId,
-                  title: titleOf(prepared),
-                  sections: page
-                }}
-              />
+              {categoriesOf(categories).length > 1 ? (
+                <CategoryFilter categories={categories}>{drawn}</CategoryFilter>
+              ) : (
+                drawn
+              )}
             </section>
           </Fragment>
         );

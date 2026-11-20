@@ -248,6 +248,7 @@ export const ar: Messages = {
     camera: 'كاميرا',
     canvas: 'خلفية متحركة',
     caption: 'التعليق',
+    category: 'الفئة',
     body: 'النص',
     draft: 'مسودة (ليست على الموقع)',
     slug: 'العنوان (slug)',
@@ -407,6 +408,7 @@ export const ar: Messages = {
   },
   hints: {
     githubUser: 'اسم مستخدم GitHub، مثل example.',
+    category: 'كلمة للتجميع، مثل شعارات. تظهر أزرار التصفية عندما يختلف عنصران أو أكثر.',
     levels: 'رقم واحد لكل يوم من 0 إلى 4، يملؤه الجلب من GitHub.',
     prompt: 'مثل guest@portfolio: حروف لاتينية صغيرة وأرقام و. _ أو - على جانبي @',
     link: 'https://…، mailto:…، tel:… أو #section',

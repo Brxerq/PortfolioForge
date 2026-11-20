@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 23,
+  "schemaVersion": 24,
   "profile": {
     "name": "Hassaan",
     "headline": "Full-stack developer",
@@ -430,7 +430,8 @@
               "TypeScript",
               "PostgreSQL"
             ],
-            "client": false
+            "client": false,
+            "category": "Apps"
           },
           {
             "id": "paper-trail",
@@ -446,7 +447,8 @@
               "Node.js",
               "Redis"
             ],
-            "client": false
+            "client": false,
+            "category": "Apps"
           },
           {
             "id": "corner-shop",
@@ -462,7 +464,8 @@
               "CSS",
               "JavaScript"
             ],
-            "client": false
+            "client": false,
+            "category": "Sites"
           },
           {
             "id": "tiny-crm",
@@ -473,7 +476,8 @@
               "Python",
               "PostgreSQL"
             ],
-            "client": false
+            "client": false,
+            "category": "Apps"
           },
           {
             "id": "route-planner",
@@ -488,7 +492,8 @@
               "TypeScript",
               "React"
             ],
-            "client": false
+            "client": false,
+            "category": "Apps"
           },
           {
             "id": "status-page",
@@ -503,7 +508,8 @@
               "Next.js",
               "Tailwind CSS"
             ],
-            "client": false
+            "client": false,
+            "category": "Sites"
           },
           {
             "id": "northwind-site",
@@ -518,7 +524,8 @@
               "Next.js",
               "CSS"
             ],
-            "client": true
+            "client": true,
+            "category": "Sites"
           },
           {
             "id": "globex-careers",
@@ -533,7 +540,8 @@
               "React",
               "TypeScript"
             ],
-            "client": true
+            "client": true,
+            "category": "Sites"
           }
         ]
       }

@@ -254,6 +254,7 @@ export const en = {
     camera: 'Camera',
     canvas: 'Canvas',
     caption: 'Caption',
+    category: 'Category',
     body: 'Body',
     draft: 'Draft (not on the site)',
     slug: 'Address (slug)',
@@ -414,6 +415,7 @@ export const en = {
   /** Input formats under form fields (lib/labels.ts `hintFor`). */
   hints: {
     githubUser: 'A GitHub user name, like example.',
+    category: 'One word to group by, like Logos. Filter buttons show when 2 or more items differ.',
     levels: 'One digit a day from 0 to 4, filled by Get from GitHub.',
     prompt: 'Like guest@portfolio: lowercase letters, numbers, . _ or - on each side of @',
     link: 'https://…, mailto:…, tel:… or #section',

@@ -248,6 +248,7 @@ export const zhHans: Messages = {
     camera: '相机',
     canvas: '画布',
     caption: '说明文字',
+    category: '类别',
     body: '正文',
     draft: '草稿（不在网站上）',
     slug: '地址（slug）',
@@ -407,6 +408,7 @@ export const zhHans: Messages = {
   } as Record<string, string>,
   hints: {
     githubUser: 'GitHub 用户名，例如 example。',
+    category: '用于分组的词，如 Logos。有 2 个或更多不同类别时显示筛选按钮。',
     levels: '每天一个 0 到 4 的数字，由“从 GitHub 获取”填写。',
     prompt: '例如 guest@portfolio：@ 两侧可用小写字母、数字、. _ 或 -',
     link: 'https://…、mailto:…、tel:… 或 #版块',

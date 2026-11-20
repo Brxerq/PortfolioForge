@@ -48,7 +48,7 @@ export const CvFill = z.strictObject({
   education: cvItems('education', ['logo']),
   certifications: (registry.education!.schema as z.ZodObject).shape.certifications as z.ZodType<unknown[]>,
   skills: cvItems('skills', []),
-  projects: cvItems('projects', ['id', 'logo', 'cover', 'gallery']),
+  projects: cvItems('projects', ['id', 'logo', 'cover', 'gallery', 'category']),
   testimonials: cvItems('testimonials', []),
   openSource: cvItems('open-source', ['page']),
   stats: cvItems('stats', ['suffix']),

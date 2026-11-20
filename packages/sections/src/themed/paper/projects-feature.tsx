@@ -1,7 +1,7 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { Lightbox, ShowMore, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { Lightbox, ShowMore, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
@@ -14,9 +14,12 @@ const MAX = 5;
 type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 
-export function Feature({ id, entries, t }: { id: string; entries: Entry[]; t: SectionStrings }) {
+export function Feature({ id, entries: all, t }: { id: string; entries: Entry[]; t: SectionStrings }) {
   const [more, setMore] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  // Only the picked category (CategoryFilter); each entry keeps its index for data-pf-item.
+  const inPick = useShown();
+  const entries = all.filter((e) => inPick(e.index));
   const main = entries.filter((e) => !e.project.client);
   const forClients = entries.filter((e) => e.project.client);
   const visible = more ? main : main.slice(0, MAX);

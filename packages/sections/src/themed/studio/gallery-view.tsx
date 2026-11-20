@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
-import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { Lightbox, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
@@ -19,7 +19,7 @@ export const stepOf = (key: string, rtl: boolean) =>
 export function GalleryTiles({
   title,
   layout,
-  entries,
+  entries: all,
   t,
   labelled,
   shell
@@ -33,6 +33,9 @@ export function GalleryTiles({
   shell: { previousPicture: string; nextPicture: string };
 }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
+  // Only the picked category (CategoryFilter); each keeps its index in the content list for data-pf-item.
+  const inPick = useShown();
+  const entries = all.map((e, item) => ({ ...e, item })).filter((e) => inPick(e.item));
   const strip = useRef<HTMLUListElement>(null);
   const carousel = layout === 'carousel';
 
@@ -71,8 +74,8 @@ export function GalleryTiles({
     >
       {entries.map((item, index) => (
         <li
-          key={index}
-          data-pf-item={index}
+          key={item.item}
+          data-pf-item={item.item}
           className={carousel ? 'sb-slide' : 'sb-shot'}
           data-shape={carousel || layout === 'grid' ? undefined : item.shape}
         >

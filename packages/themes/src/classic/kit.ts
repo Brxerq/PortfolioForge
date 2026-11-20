@@ -1,5 +1,7 @@
 // The Classic building blocks that section variants share. Raw colours stay in this package.
 export { AvatarFx } from './avatar-fx';
+export { categoriesOf } from './categories';
+export { CategoryFilter, useShown } from './category-filter';
 export { cn } from './cn';
 export * from './contribution-graph';
 export { earthMask } from './earth';

@@ -250,6 +250,7 @@ export const ur: Messages = {
     camera: 'کیمرا',
     canvas: 'متحرک پس منظر',
     caption: 'کیپشن',
+    category: 'زمرہ',
     body: 'متن',
     draft: 'مسودہ (سائٹ پر نہیں)',
     slug: 'پتہ (slug)',
@@ -409,6 +410,7 @@ export const ur: Messages = {
   },
   hints: {
     githubUser: 'GitHub یوزر نیم، جیسے example۔',
+    category: 'گروپ بنانے کے لیے ایک لفظ، جیسے لوگوز۔ جب 2 یا زیادہ مختلف ہوں تو فلٹر بٹن نظر آتے ہیں۔',
     levels: 'ہر دن کے لیے 0 سے 4 تک ایک ہندسہ، GitHub سے لائیں بھرتا ہے۔',
     prompt: 'جیسے guest@portfolio: @ کے دونوں طرف چھوٹے انگریزی حروف، اعداد، . _ یا -',
     link: 'https://…، mailto:…، tel:… یا #section',

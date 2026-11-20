@@ -27,7 +27,14 @@ export const LANGS_POST = {
   ]
 };
 const DRAFT = { title: 'Not ready yet', slug: 'not-ready', date: '2026-05-01', tags: [], draft: true, body: ['Soon.'] };
-/** Two more sections for site-sections.spec.ts: a strip of pictures and a blog. */
+/** A gallery whose pictures have two categories, so it gets filter buttons. Demo data only. */
+export const FILTER_GALLERY = [
+  { image: { asset: 'builtin:pixel-scene-alpine-lake' }, caption: 'Logo for a lake hotel', category: 'Logos' },
+  { image: { asset: 'builtin:pixel-scene-rainy-city' }, caption: 'Poster for a city run', category: 'Branding' },
+  { image: { asset: 'builtin:scene-coastal-lighthouse' }, caption: 'Logo for a lighthouse cafe', category: 'Logos' },
+  { image: { asset: 'builtin:pixel-scene-alpine-lake' }, caption: 'Cards for a ski school', category: 'Branding' }
+];
+/** Three more sections for site-sections.spec.ts: a strip of pictures, a gallery with a filter and a blog. */
 const SECTIONS = [
   {
     id: 'highlights',
@@ -45,6 +52,13 @@ const SECTIONS = [
         }
       ]
     }
+  },
+  {
+    id: 'work',
+    kind: 'gallery',
+    variant: 'classic',
+    enabled: true,
+    content: { layout: 'grid', items: FILTER_GALLERY }
   },
   { id: 'blog', kind: 'blog', variant: 'classic', enabled: true, content: { items: [DRAFT, LANGS_POST] } }
 ];

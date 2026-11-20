@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState, type ReactNode } from 'react';
-import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { Lightbox, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
@@ -12,7 +12,7 @@ type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
 export function GalleryPlates({
   title,
   layout,
-  entries,
+  entries: all,
   t,
   plate,
   previous,
@@ -27,6 +27,9 @@ export function GalleryPlates({
   next: string;
 }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
+  // Only the picked category (CategoryFilter); each keeps its index in the content list for data-pf-item.
+  const inPick = useShown();
+  const entries = all.map((e, item) => ({ ...e, item })).filter((e) => inPick(e.item));
   // The carousel shows one plate; every plate stays in the list (hidden), so each keeps its data-pf-item.
   const [at, setAt] = useState(0);
   const carousel = layout === 'carousel';
@@ -39,7 +42,7 @@ export function GalleryPlates({
     <>
       <ol ref={list} className="p2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
-          <li key={index} data-pf-item={index} hidden={carousel && index !== shown}>
+          <li key={item.item} data-pf-item={item.item} hidden={carousel && index !== shown}>
             <figure className="pp-plate">
               <button
                 type="button"

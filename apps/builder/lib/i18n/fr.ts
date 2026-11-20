@@ -250,6 +250,7 @@ export const fr: Messages = {
     camera: 'Appareil photo',
     canvas: 'Fond animé',
     caption: 'Légende',
+    category: 'Catégorie',
     body: 'Texte',
     draft: 'Brouillon (pas sur le site)',
     slug: 'Adresse (slug)',
@@ -409,6 +410,7 @@ export const fr: Messages = {
   },
   hints: {
     githubUser: "Un nom d'utilisateur GitHub, comme example.",
+    category: 'Un mot pour regrouper, comme Logos. Les boutons de filtre apparaissent quand 2 ou plus diffèrent.',
     levels: 'Un chiffre par jour de 0 à 4, rempli par Récupérer depuis GitHub.',
     prompt: 'Comme guest@portfolio : minuscules, chiffres, . _ ou - de chaque côté de @',
     link: 'https://…, mailto:…, tel:… ou #section',

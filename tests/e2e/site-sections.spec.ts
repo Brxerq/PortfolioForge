@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { LANGS_BASE, LANGS_OUT, LANGS_POST, LANGS_TEXTS } from './langs-fixture';
+import { FILTER_GALLERY, LANGS_BASE, LANGS_OUT, LANGS_POST, LANGS_TEXTS } from './langs-fixture';
 import { serveLangs } from './langs-server';
 
 // The highlights strip and the blog on the built site: the copy of langs-fixture.ts (globalSetup), in three
@@ -243,4 +243,46 @@ test.describe('the blog', () => {
     await expect(page.locator('h1:visible')).toHaveText(LANGS_POST.title);
     await expect(page.locator('[data-post]:visible')).toHaveCount(1);
   });
+});
+
+test.describe('the category filter', () => {
+  const logos = FILTER_GALLERY.filter((p) => p.category === 'Logos').map((p) => p.caption);
+
+  for (const theme of ['Classic', 'Terminal']) {
+    test(`shows only the picked category, and the lightbox walks only those, in ${theme}`, async ({ page }) => {
+      await page.goto(`${origin}${LANGS_BASE}/`);
+      if (theme !== 'Classic') {
+        await page
+          .getByRole('button', { name: `${theme}: switch to this theme` })
+          .first()
+          .click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
+      }
+      const work = page.locator('section#work:visible');
+      const filter = work.getByRole('group', { name: 'Show by category' });
+      await expect(filter.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+      const items = work.locator('[data-pf-item]:visible');
+      await expect(items).toHaveCount(FILTER_GALLERY.length);
+
+      await filter.getByRole('button', { name: 'Logos' }).click();
+      await expect(filter.getByRole('button', { name: 'Logos' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(items).toHaveCount(logos.length);
+      await expect(work.locator('[data-pf-item="1"]:visible')).toHaveCount(0);
+
+      // The lightbox counts and walks the picked pictures only.
+      await items.first().getByRole('button').first().click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toContainText(logos[0]!);
+      await page.keyboard.press('ArrowRight');
+      await expect(dialog).toContainText(logos[1]!);
+      await page.keyboard.press('ArrowRight');
+      await expect(dialog).toContainText(logos[0]!);
+      await page.keyboard.press('Escape');
+
+      await filter.getByRole('button', { name: 'All' }).click();
+      await expect(items).toHaveCount(FILTER_GALLERY.length);
+      const axe = await new AxeBuilder({ page }).include('#work').withTags(TAGS).analyze();
+      expect(axe.violations).toEqual([]);
+    });
+  }
 });

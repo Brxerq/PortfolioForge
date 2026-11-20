@@ -1,6 +1,6 @@
 'use client';
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Lightbox, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { Lightbox, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { GalleryContent } from '../../gallery/schema';
@@ -16,7 +16,7 @@ type Entry = { thumb: ReactNode; full: ReactNode; caption: string | undefined };
 export function GalleryListing({
   title,
   layout,
-  entries,
+  entries: all,
   t,
   previous,
   next,
@@ -35,17 +35,22 @@ export function GalleryListing({
 }) {
   const hintId = useId();
   const [open, setOpen] = useState<LightboxOpen | null>(null);
-  const [at, setAt] = useState(0);
+  // Only the picked category (CategoryFilter); each keeps its index in the content list for data-pf-item.
+  const inPick = useShown();
+  const entries = all.map((e, item) => ({ ...e, item })).filter((e) => inPick(e.item));
+  const [picked, setAt] = useState(0);
+  // A filter can leave fewer pictures than the one on show.
+  const at = Math.min(picked, Math.max(0, entries.length - 1));
   const carousel = layout === 'carousel';
   const list = useRef<HTMLUListElement>(null);
-  const move = (by: number) => setAt((i) => (i + by + entries.length) % entries.length);
+  const move = (by: number) => setAt((at + by + entries.length) % entries.length);
 
   return (
     <>
       <ul ref={list} className="term2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
           // A carousel keeps every picture in the list (each is an item to edit) and shows the current one.
-          <li key={index} data-pf-item={index} hidden={carousel && index !== at}>
+          <li key={item.item} data-pf-item={item.item} hidden={carousel && index !== at}>
             <button
               type="button"
               className="term-dither term2-thumb"

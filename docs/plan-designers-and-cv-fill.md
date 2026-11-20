@@ -1,6 +1,6 @@
 # Plan: pages for designers, section pages and CV fill fixes
 
-State: steps 1 and 2 done (2026-11-21). Steps 3 to 8 not built yet.
+State: steps 1 to 3 done (2026-11-21). Steps 4 to 8 not built yet. Step 2 is schema v23, step 3 v24; each later step raises it by one.
 
 All config changes go in one schema version: `SCHEMA_VERSION` 22 to 23 in `packages/schema/src/config.ts`, one
 `migrate` line in `packages/schema/src/parse.ts`, `"schemaVersion"` in `apps/site/portfolio.config.json`, then
@@ -35,7 +35,7 @@ Done when: `pnpm validate` and `pnpm check:demo-data` pass and each part shows o
 Done when: a gallery with 100 pictures validates and draws; the builder form for 100 items stays usable (not
 checked yet).
 
-### 3. Filter grid
+### 3. Filter grid (done)
 
 - New optional `category` (plain text, max 40) on each `gallery` item and each project.
 - Filter buttons above the grid show only when 2 or more categories exist. "All" is first.

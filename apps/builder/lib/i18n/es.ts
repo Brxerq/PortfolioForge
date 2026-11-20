@@ -251,6 +251,7 @@ export const es: Messages = {
     camera: 'Cámara',
     canvas: 'Fondo en movimiento',
     caption: 'Pie de foto',
+    category: 'Categoría',
     body: 'Texto',
     draft: 'Borrador (no está en el sitio)',
     slug: 'Dirección (slug)',
@@ -410,6 +411,7 @@ export const es: Messages = {
   },
   hints: {
     githubUser: 'Un usuario de GitHub, como example.',
+    category: 'Una palabra para agrupar, como Logos. Los botones de filtro aparecen cuando 2 o más difieren.',
     levels: 'Un dígito por día de 0 a 4; lo rellena Traer de GitHub.',
     prompt: 'Como guest@portfolio: minúsculas, números, . _ o - a cada lado de @',
     link: 'https://…, mailto:…, tel:… o #seccion',

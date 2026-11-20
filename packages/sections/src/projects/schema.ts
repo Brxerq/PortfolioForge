@@ -18,7 +18,9 @@ export const projectsSchema = z.strictObject({
         gallery: z.array(ImageRef).max(24).optional(),
         skills: z.array(z.string().min(1).max(40)).max(20),
         /** Made for a client: listed apart, under "Websites for clients". */
-        client: z.boolean()
+        client: z.boolean(),
+        /** A word to group by, like Branding. Filter buttons show when 2 or more differ. */
+        category: z.string().min(1).max(40).optional()
       })
     )
     .max(40)

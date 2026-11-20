@@ -60,6 +60,8 @@ export const zhHans: Strings = {
     close: '关闭',
     showMore: '显示更多',
     showLess: '收起',
+    filterBy: '按类别显示',
+    allItems: '全部',
     socials: { website: '网站', email: '电子邮件', phone: '电话', calendar: '预约通话' }
   },
   section: {

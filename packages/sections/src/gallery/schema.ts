@@ -10,7 +10,9 @@ export const gallerySchema = z.strictObject({
       z.strictObject({
         image: ImageRef,
         /** Shown under the picture when it is open. */
-        caption: z.string().max(200).describe(MARKS).optional()
+        caption: z.string().max(200).describe(MARKS).optional(),
+        /** A word to group by, like Logos. Filter buttons show when 2 or more differ. */
+        category: z.string().min(1).max(40).optional()
       })
     )
     .max(100)

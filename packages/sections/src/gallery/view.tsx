@@ -1,6 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { cn, Lightbox, Panel, PanelHeading, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { cn, Lightbox, Panel, PanelHeading, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
 import { marks } from '../hero/rich';
 import type { SectionStrings } from '@portfolioforge/themes';
@@ -35,18 +35,21 @@ export function GalleryView({
   t: SectionStrings;
 }) {
   const [open, setOpen] = useState<LightboxOpen | null>(null);
+  // Only the picked category; each keeps its index in the content list for data-pf-item.
+  const shown = useShown();
+  const list = entries.map((e, item) => ({ ...e, item })).filter((e) => shown(e.item));
 
   return (
     <Panel>
-      <PanelHeading id={id} title={title} sup={entries.length} />
+      <PanelHeading id={id} title={title} sup={list.length} />
 
       <ul className={cn('p-4', LIST[layout])}>
-        {entries.map((item, index) => (
-          <li key={index} data-pf-item={index} className={ITEM[layout]}>
+        {list.map((item, index) => (
+          <li key={item.item} data-pf-item={item.item} className={ITEM[layout]}>
             <button
               type="button"
               className="block w-full overflow-hidden rounded-lg border border-line transition-opacity duration-150 hover:opacity-80"
-              aria-label={`${fill(t.openPicture, { n: index + 1, count: entries.length })}${item.caption ? `: ${plain(item.caption)}` : ''}`}
+              aria-label={`${fill(t.openPicture, { n: index + 1, count: list.length })}${item.caption ? `: ${plain(item.caption)}` : ''}`}
               aria-haspopup="dialog"
               onClick={(event) => setOpen({ index, from: event.currentTarget })}
             >
@@ -58,7 +61,7 @@ export function GalleryView({
 
       <Lightbox
         label={title}
-        shots={entries.map((e) => ({ full: e.full, caption: e.caption && marks(e.caption) }))}
+        shots={list.map((e) => ({ full: e.full, caption: e.caption && marks(e.caption) }))}
         open={open}
         onClose={() => setOpen(null)}
       />

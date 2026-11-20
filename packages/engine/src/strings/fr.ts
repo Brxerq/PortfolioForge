@@ -60,6 +60,8 @@ export const fr: Strings = {
     close: 'Fermer',
     showMore: 'Afficher plus',
     showLess: 'Afficher moins',
+    filterBy: 'Afficher par catégorie',
+    allItems: 'Tout',
     socials: { website: 'Site web', email: 'E-mail', phone: 'Téléphone', calendar: 'Réserver un appel' }
   },
   section: {

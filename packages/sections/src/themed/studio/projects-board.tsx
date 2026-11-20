@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRightIcon, XIcon } from 'lucide-react';
-import { Lightbox, ShowMore, Tag, type LightboxOpen } from '@portfolioforge/themes/classic';
+import { Lightbox, ShowMore, Tag, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
@@ -16,7 +16,7 @@ type Entry = { project: ProjectItemData; index: number; cover: ReactNode; galler
 
 export function ProjectBoard({
   ctx,
-  entries,
+  entries: all,
   t,
   close
 }: {
@@ -26,6 +26,9 @@ export function ProjectBoard({
   close: string;
 }) {
   const [more, setMore] = useState(false);
+  // Only the picked category (CategoryFilter); each entry keeps its index for data-pf-item.
+  const inPick = useShown();
+  const entries = all.filter((e) => inPick(e.index));
   const main = entries.filter((e) => !e.project.client);
   const forClients = entries.filter((e) => e.project.client);
   const works = (group: Entry[]) => (
