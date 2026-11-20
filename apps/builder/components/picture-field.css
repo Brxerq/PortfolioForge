@@ -30,3 +30,26 @@
   height: auto;
   max-height: 11rem;
 }
+/* Many pictures at once: a button, and the whole box takes dropped files. */
+.pf-many {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-3);
+  border: var(--border-width) dashed var(--border);
+  border-radius: var(--radius-md);
+}
+.pf-many[data-over] {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.pf-many p {
+  margin: 0;
+}
+.pf-many-hint {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+.pf-many [role='status']:empty {
+  display: none;
+}

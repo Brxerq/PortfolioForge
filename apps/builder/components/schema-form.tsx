@@ -11,6 +11,7 @@ import type { Limits } from '../lib/image';
 import type { Json } from '../lib/json-schema';
 import { hintFor, labelFor, LINK_KEYS } from '../lib/labels';
 import { CvField } from './cv-field';
+import { ManyPictures } from './many-pictures';
 import { PictureField } from './picture-field';
 import { Hint } from './said';
 
@@ -112,6 +113,9 @@ const PICTURE_LIMITS: Record<string, Limits> = {
 const ltrField = (name: string, s: Json) =>
   LINK_KEYS.has(name) || name === 'url' || name === 'email' || (name === 'language' && !!s.pattern);
 const isPicture = (s: Json) => s.type === 'object' && Object.keys(s.properties ?? {}).join() === 'asset';
+/** A list of pictures, or of items whose `image` is a picture (a gallery, a strip): it takes many files at once. */
+const holdsPictures = (item: Json) =>
+  isPicture(item) || (item.type === 'object' && !!item.properties?.image && isPicture(item.properties.image));
 
 /** A label inside a sentence starts small, except in German, where nouns keep their capital, and an acronym ("CV"). */
 const useLower = () => {
@@ -514,6 +518,17 @@ function ListField({
           </Item>
         );
       })}
+      {value.length < max && holdsPictures(item) && (
+        <ManyPictures
+          room={max - value.length}
+          add={(pictures) =>
+            onChange([
+              ...value,
+              ...pictures.map((p) => (isPicture(item) ? p : { ...(blank(item) as object), image: p }))
+            ])
+          }
+        />
+      )}
       {value.length < max && (
         <button
           type="button"

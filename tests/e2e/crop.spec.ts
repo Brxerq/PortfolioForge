@@ -160,3 +160,36 @@ test('a file that is not a picture opens no crop and says so', async ({ page, is
   await expect(page.getByRole('dialog', { name: 'Crop the picture' })).toHaveCount(0);
   expect(sent).toHaveLength(0);
 });
+
+test('many pictures go into a gallery at once: a bad file is named, the others stay, one Undo takes them out', async ({
+  page,
+  isMobile
+}) => {
+  const sent = await stubAssets(page);
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page.getByLabel('Add a section').selectOption({ label: 'Gallery' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await showPane(page, isMobile, 'Edit');
+  const items = page.getByRole('group', { name: 'Items' });
+  const count = async () => Number((await items.locator('.pf-list-label span').textContent())!.match(/\d+/)![0]);
+  const before = await count();
+  await items.getByLabel('Upload many pictures').setInputFiles([
+    { name: 'one.png', mimeType: 'image/png', buffer: png(300, 200) },
+    { name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') },
+    { name: 'two.png', mimeType: 'image/png', buffer: png(200, 300) }
+  ]);
+  await expect(items.getByRole('status')).toHaveText(
+    '2 pictures added. Write alt text for each one, or mark it decorative.'
+  );
+  await expect(items.getByRole('alert')).toContainText('bad.png');
+  expect(sent).toHaveLength(2);
+  expect(await count()).toBe(before + 2);
+  // No crop for a batch.
+  await expect(page.getByRole('dialog', { name: 'Crop the picture' })).toHaveCount(0);
+  const axe = await new AxeBuilder({ page }).include('.pf-many').withTags(TAGS).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(count).toBe(before);
+});
