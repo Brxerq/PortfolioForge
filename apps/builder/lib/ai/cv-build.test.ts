@@ -73,7 +73,12 @@ describe('the whole portfolio from a CV', () => {
     expect(items(config, 'skills')).toEqual(FULL_REPLY.skills);
     expect(items(config, 'testimonials')).toEqual(FULL_REPLY.testimonials);
     // New sections, with the CV's items and none of the kind's sample items.
-    expect(section(config, 'stats')).toMatchObject({ enabled: true, content: { items: FULL_REPLY.stats } });
+    // An empty unit is no unit: the page gets no suffix.
+    expect(section(config, 'stats')).toMatchObject({
+      enabled: true,
+      content: { items: FULL_REPLY.stats.map(({ label, number }) => ({ label, number })) }
+    });
+    expect(items(config, 'stats')[0]).not.toHaveProperty('suffix');
     expect(section(config, 'services')).toMatchObject({ enabled: true, content: { items: FULL_REPLY.services } });
     expect(section(config, 'custom')).toMatchObject({
       title: 'Publications',
@@ -151,6 +156,54 @@ describe('the whole portfolio from a CV', () => {
     });
     expect(cleared.profile.location).toBe('Example City');
     expect(section(cleared, 'skills')).toBe(section(own, 'skills'));
+  });
+});
+
+describe('stats and client sites', () => {
+  const withReply = async (reply: Record<string, unknown>, text = FULL_CV) => {
+    const r = await proposeCv({
+      config: demoConfig,
+      text,
+      ask: async () => ({ ok: true, value: { ...FULL_REPLY, ...reply } })
+    });
+    if (!r.ok) throw new Error(r.message);
+    return r.proposal.proposed;
+  };
+
+  it('keeps a unit in the suffix and the label clean', async () => {
+    const config = await withReply({ stats: [{ label: 'Error rate cut', number: 40, suffix: '%' }] });
+    expect(items(config, 'stats')).toEqual([{ label: 'Error rate cut', number: 40, suffix: '%' }]);
+    expect(check(config).issues).toEqual([]);
+  });
+
+  it('a client site is a client project with its link, and its job bullet goes', async () => {
+    const text = `${FULL_CV}
+Client sites: https://shop.example.com`;
+    const job = FULL_REPLY.experience[0]!;
+    const config = await withReply(
+      {
+        experience: [
+          {
+            ...job,
+            positions: [
+              {
+                ...job.positions[0]!,
+                highlights: ['Cut the checkout time by half.', 'Built https://shop.example.com for a shop.']
+              }
+            ]
+          }
+        ],
+        projects: [
+          { title: 'Corner Shop', role: 'Developer', link: 'https://shop.example.com', skills: [], client: true }
+        ]
+      },
+      text
+    );
+    expect(items(config, 'projects')).toEqual([
+      expect.objectContaining({ title: 'Corner Shop', link: 'https://shop.example.com', client: true })
+    ]);
+    const positions = (items(config, 'experience')[0] as { positions: { highlights: string[] }[] }).positions;
+    expect(positions[0]!.highlights).toEqual(['Cut the checkout time by half.']);
   });
 });
 

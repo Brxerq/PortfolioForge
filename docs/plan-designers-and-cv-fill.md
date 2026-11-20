@@ -1,6 +1,6 @@
 # Plan: pages for designers, section pages and CV fill fixes
 
-State: steps 1 to 4 done (2026-11-21). Steps 5 to 8 not built yet. Step 2 is schema v23, step 3 v24, step 4 v25; each later step raises it by one.
+State: steps 1 to 8 done (2026-11-21). Step 2 is schema v23, step 3 v24, step 4 v25, step 6 v26.
 
 All config changes go in one schema version: `SCHEMA_VERSION` 22 to 23 in `packages/schema/src/config.ts`, one
 `migrate` line in `packages/schema/src/parse.ts`, `"schemaVersion"` in `apps/site/portfolio.config.json`, then
@@ -62,7 +62,7 @@ Built: the builder preview shows every item (so each can be picked to edit), and
 Done when: `apps/site/lib/routes.test.ts` lists the new paths, `pnpm build:site` writes them, and the links work
 under a `PAGES_BASE_PATH`.
 
-### 5. Upload many pictures at once
+### 5. Upload many pictures at once (done)
 
 - Builder only. `multiple` on the gallery's file input (`apps/builder/components/picture-field.tsx`) and a drop zone.
 - Each file goes through the same checks as today (`apps/builder/app/api/assets/`, 5 MB, re-saved as WebP, camera
@@ -72,7 +72,7 @@ under a `PAGES_BASE_PATH`.
 
 Done when: an e2e test drops 3 files and sees 3 items, and a test with one too-big file sees 2 items and one error.
 
-### 6. Short MP4 videos
+### 6. Short MP4 videos (done)
 
 - A gallery item or project picture can be an MP4 video, uploaded through the builder only.
 - No size limit: the person decides. Stored byte for byte in `apps/site/public/uploads`. The builder shows a
@@ -88,7 +88,7 @@ Done when: a video uploads, draws, stops with reduced motion, and is in the expo
 
 ## Part C: CV fill fixes
 
-### 7. The email shows three times
+### 7. The email shows three times (done)
 
 Now: the email shows in the hero, the about section ("Overview") and the contact section. This comes from the page
 layout, not from the CV fill.
@@ -99,7 +99,7 @@ config field, it is optional and goes in the same schema version.
 
 Done when: the demo page shows the email once, and the e2e axe tests still pass.
 
-### 8. Stats labels get "(%)" and client websites become job bullets
+### 8. Stats labels get "(%)" and client websites become job bullets (done)
 
 Stats: `apps/builder/lib/ai/cv.ts` drops `suffix` from the stats items (`cvItems('stats', ['suffix'])`), so the AI
 writes the unit into the label, like "Error cut (%)". Fix: ask for `suffix` as a required text field (empty when there

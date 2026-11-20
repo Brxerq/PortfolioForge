@@ -51,7 +51,11 @@ export const CvFill = z.strictObject({
   projects: cvItems('projects', ['id', 'logo', 'cover', 'gallery', 'category']),
   testimonials: cvItems('testimonials', []),
   openSource: cvItems('open-source', ['page']),
-  stats: cvItems('stats', ['suffix']),
+  // The unit is its own field, so it never ends up in the label ("Error cut (%)"). Required, "" for none, to keep
+  // within the providers' 16 optional fields; an empty one is dropped on the page.
+  stats: z.array(
+    ((registry.stats!.schema as ItemList).shape.items.element as z.ZodObject).extend({ suffix: z.string().max(8) })
+  ) as z.ZodType<Record<string, unknown>[]>,
   services: cvItems('services', ['icon', 'price', 'link']),
   publications: z
     .array(z.strictObject({ title: z.string().min(1).max(160), by: z.string().max(120), date: z.string().max(20) }))
@@ -183,7 +187,7 @@ function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): Portfo
     projects: { items: withIds(fill.projects, 'title') },
     testimonials: { items: fill.testimonials ?? [] },
     'open-source': { items: fill.openSource ?? [] },
-    stats: { items: fill.stats ?? [] },
+    stats: { items: (fill.stats ?? []).map(({ suffix, ...stat }) => (suffix ? { ...stat, suffix } : stat)) },
     services: { items: fill.services ?? [] }
   };
   // Links merge by kind: a kind the CV gives replaces the link of that kind (the diff shows it, the person can
@@ -458,6 +462,28 @@ const LEADING_DATE =
  * Projects from a CV reply, made safe where the prompt is not followed: a date at the start of a description
  * goes, and a description that two or more projects share goes, because the CV did not write it for either.
  */
+/** A job's highlight that names a client site's address is that project's line: it goes, as the project lists it. */
+export function withoutClientSites<T extends Record<string, unknown>>(
+  jobs: T[],
+  projects: Record<string, unknown>[]
+): T[] {
+  const sites = projects
+    .filter((p) => p.client === true && typeof p.link === 'string')
+    .map((p) =>
+      String(p.link)
+        .toLowerCase()
+        .replace(/^https?:\/\/(www\.)?|\/+$/g, '')
+    )
+    .filter(Boolean);
+  if (!sites.length) return jobs;
+  const names = (line: string) => sites.some((site) => line.toLowerCase().includes(site));
+  return jobs.map((job) => {
+    const positions = job.positions as { highlights: string[] }[] | undefined;
+    if (!positions) return job;
+    return { ...job, positions: positions.map((p) => ({ ...p, highlights: p.highlights.filter((h) => !names(h)) })) };
+  });
+}
+
 export function tidyProjects<T extends { description?: string }>(projects: T[]): T[] {
   const dated = projects.map((p) =>
     p.description === undefined ? p : { ...p, description: p.description.replace(LEADING_DATE, '') }
@@ -493,7 +519,7 @@ export async function proposeCv(input: {
 Use only what the CV says. Leave out every optional field the CV does not state, and return an empty list where it has nothing.
 Keep the CV's own words and verbs: never make a role or a result bigger than the CV says ("worked on" never becomes "led").
 "bio" is the CV's own summary or profile text, close to word for word; when the CV has no summary, "bio" is an empty list.
-Work listed under a job (its products, clients or roles) stays in that job: those lines are the job's highlights, as the CV writes them. Such a product may also be a "projects" item, but only with that product's own CV lines as its description; a name in a list with no lines of its own is not a project.
+Work listed under a job (its products, clients or roles) stays in that job: those lines are the job's highlights, as the CV writes them. A client website the CV lists with its address is a "projects" item instead: "client" true, the client's or the site's name as the title, the address as "link"; the job keeps one highlight that names that work, not a line per site. Such a product may also be a "projects" item, but only with that product's own CV lines as its description; a name in a list with no lines of its own is not a project.
 A description has no dates: dates go in their own fields or are left out.
 A job's or a project's "skills" are the tools and skills the CV names in that job's or project's own lines.
 "about" is up to 8 short lines that sum the person up from the CV, for example "8 years building web apps", each with the icon that fits best. The page lists the jobs, schools, place and email elsewhere: at most one line names the current job, and no line repeats a job title, a school, the place, the email or a link.
@@ -503,7 +529,7 @@ A project's tools go in its "skills"; its "description" says what it is and does
 Take everything the CV has. Volunteer work is an "experience" item with "side": true. Languages the person speaks are "skills" in a group named as the CV names them, for example "Languages". An award or honour is a "certifications" item: its name, who gave it, and the date.
 "testimonials" are the quotes of other people printed in the CV, word for word; a reference with no quote is left out.
 "openSource" is open source work whose repository link is written in the CV; without that link it is a "projects" item.
-"stats" is up to 4 numbers the CV states outright, such as years of experience or projects shipped; never count or work one out.
+"stats" is up to 4 numbers the CV states outright, such as years of experience or projects shipped; never count or work one out. A unit such as "%", "+" or "k" goes in "suffix", never in the label ("" when there is none): "Error rate cut" with number 40 and suffix "%".
 "services" is what the person offers to clients, only when the CV lists it. "publications" is each paper, article, book or talk: its title, where it came out ("by") and the date as the CV writes it; "" for what the CV does not say.
 A link is copied from the CV letter for letter; a link that is not in the CV text is left out.
 ${RULES}`,
@@ -520,10 +546,11 @@ ${RULES}`,
         items.map((item) =>
           inCv(item[key]) ? item : (Object.fromEntries(Object.entries(item).filter(([k]) => k !== key)) as T)
         );
+      const projects = tidyProjects(linked(reply.projects, 'link'));
       const found = {
         ...reply,
-        experience: linked(reply.experience, 'href'),
-        projects: tidyProjects(linked(reply.projects, 'link')),
+        experience: withoutClientSites(linked(reply.experience, 'href'), projects),
+        projects,
         openSource: reply.openSource.filter((item) => inCv(item.href)),
         socials: cvLinks(text),
         sample: hasDemo(config)

@@ -130,8 +130,8 @@ export const FULL_REPLY = {
     }
   ],
   stats: [
-    { label: 'Years of experience', number: 8 },
-    { label: 'Projects shipped', number: 30 }
+    { label: 'Years of experience', number: 8, suffix: '' },
+    { label: 'Projects shipped', number: 30, suffix: '' }
   ],
   services: [{ title: 'API reviews', description: 'A written review of your API with the changes that matter most.' }],
   publications: [{ title: 'Payments without tears', by: 'Example Conference', date: '2024' }]
