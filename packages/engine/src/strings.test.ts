@@ -76,6 +76,8 @@ describe('site strings', () => {
     c.site.language = 'es';
     const hero = c.sections.find((s) => s.kind === 'hero')!;
     (hero.content as { game?: string }).game = 'pairs';
+    // The demo hides the email in About (the hero and contact show it); its copy button is what this checks.
+    (c.sections.find((s) => s.kind === 'about')!.content as { showEmail?: boolean }).showEmail = true;
     const html = renderToStaticMarkup(createElement(Page, { config: c, registry }));
     expect(html).toContain('Periodo de empleo');
     expect(html).toContain('aria-label="Copiar la dirección de correo"');

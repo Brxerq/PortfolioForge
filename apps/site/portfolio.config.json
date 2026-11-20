@@ -172,7 +172,7 @@
           }
         ],
         "showLocation": true,
-        "showEmail": true,
+        "showEmail": false,
         "showAvailability": true
       }
     },

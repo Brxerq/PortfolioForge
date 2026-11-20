@@ -45,7 +45,7 @@ const demoAbout = {
     { icon: 'study', text: 'Computer Science', at: { label: 'Example University', href: '#education' } }
   ],
   showLocation: true,
-  showEmail: true,
+  showEmail: false,
   showAvailability: true
 };
 

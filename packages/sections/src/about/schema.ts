@@ -47,10 +47,11 @@ export const aboutSchema = z.strictObject({
     )
     .max(8),
   showLocation: z.boolean(),
+  /** Off at first: the contact section shows the email, so the page says it once unless the person wants it here too. */
   showEmail: z.boolean(),
   showAvailability: z.boolean()
 });
 
 export type AboutContent = z.infer<typeof aboutSchema>;
 
-export const aboutDefaults: AboutContent = { items: [], showLocation: true, showEmail: true, showAvailability: true };
+export const aboutDefaults: AboutContent = { items: [], showLocation: true, showEmail: false, showAvailability: true };
