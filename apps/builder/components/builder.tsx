@@ -1,5 +1,14 @@
 'use client';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentType
+} from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -24,7 +33,7 @@ import { CheckField, TextField } from '@portfolioforge/ui';
 import { addSection, duplicateSection, moveSection, removeSection, updateSection } from '../lib/history';
 import type { FromPreview, ToPreview } from '../lib/messages';
 import { setPreviewLanguage, usePreviewLanguage } from '../lib/preview-language';
-import { loadFromSite, saveToSite } from '../lib/site-api';
+import { loadFromSite, onUploads, saveToSite, uploadsRunning } from '../lib/site-api';
 import { unsavedToSite, useBuilder, type Store } from '../lib/store';
 import { toJson, type Json } from '../lib/json-schema';
 import { isPickPart, type PickPart } from '../lib/highlight';
@@ -99,6 +108,9 @@ export function Builder() {
   const [announce, setAnnounce] = useState('');
   const [device, setDevice] = useState<Device>('desktop');
   const [busy, setBusy] = useState(false);
+  const uploading = useSyncExternalStore(onUploads, uploadsRunning, () => false);
+  // While a save runs, Undo and Redo wait: the save may delete a file an older step still shows.
+  const saving = useRef(false);
   const [siteNote, setSiteNote] = useState<{ ok: boolean; text: string } | null>(null);
   const config = snap.history.config;
 
@@ -110,6 +122,7 @@ export function Builder() {
       const isRedo = (key === 'z' && e.shiftKey) || key === 'y';
       if (key !== 'z' && !isRedo) return;
       e.preventDefault();
+      if (saving.current) return;
       if (isRedo) {
         store.redo();
         setAnnounce(messagesNow().bar.redone);
@@ -250,9 +263,12 @@ export function Builder() {
     setAnnounce(text);
   };
   const saveSite = async () => {
+    if (uploadsRunning()) return;
+    saving.current = true;
     setBusy(true);
     const r = await saveToSite(config);
     setBusy(false);
+    saving.current = false;
     if (r.ok) store.saved(config, r.config);
     tell(r.ok, r.ok ? fill(messagesNow().bar.savedToSite, { folder: r.folder }) : r.message);
   };
@@ -306,7 +322,7 @@ export function Builder() {
               className="pf-icon-button"
               aria-label={t.bar.undo}
               title={t.bar.undoTitle}
-              disabled={!snap.history.past.length}
+              disabled={busy || !snap.history.past.length}
               aria-keyshortcuts="Control+Z"
               onClick={() => (store.undo(), setAnnounce(t.bar.undone))}
             >
@@ -317,7 +333,7 @@ export function Builder() {
               className="pf-icon-button"
               aria-label={t.bar.redo}
               title={t.bar.redoTitle}
-              disabled={!snap.history.future.length}
+              disabled={busy || !snap.history.future.length}
               aria-keyshortcuts="Control+Shift+Z"
               onClick={() => (store.redo(), setAnnounce(t.bar.redone))}
             >
@@ -335,7 +351,7 @@ export function Builder() {
             className="pf-button"
             data-primary
             title={t.bar.saveToSite}
-            disabled={busy || snap.issues.length > 0 || snap.site !== 'ok'}
+            disabled={busy || uploading || snap.issues.length > 0 || snap.site !== 'ok'}
             onClick={saveSite}
           >
             <Upload aria-hidden />

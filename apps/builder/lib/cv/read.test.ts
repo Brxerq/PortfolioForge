@@ -171,6 +171,19 @@ describe('links behind the words of a CV file', () => {
     ]);
   });
 
+  it('a .docx with many hyperlinks that never close is read at once', () => {
+    const rel = `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com" TargetMode="External"/>`;
+    const open = '<w:hyperlink r:id="x">'.repeat(200_000);
+    const xml = `<w:document><w:body><w:p><w:r><w:t>Hassaan</w:t></w:r>${open}</w:p><w:p><w:hyperlink r:id="rId1"><w:r><w:t>Site</w:t></w:r></w:hyperlink></w:p></w:body></w:document>`;
+    const docx = zipSync({
+      'word/document.xml': strToU8(xml),
+      'word/_rels/document.xml.rels': strToU8(`<Relationships>${rel}</Relationships>`)
+    });
+    const started = Date.now();
+    expect(docxText(docx)).toContain('Site: https://example.com');
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
   it('a file without links gives its text alone', async () => {
     expect(await pdfText(pdfWithLinks([{ text: 'Hassaan', y: 740 }]))).toBe('Hassaan');
     expect(docxText(docxWithLinks(['Hassaan']))).toBe('Hassaan');

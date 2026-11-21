@@ -50,8 +50,27 @@ export const saveToSite = (config: PortfolioConfig) =>
 
 export type Upload = { path: string; width: number; height: number; bytes: number };
 
+// "Save to site" deletes the uploads the draft does not use. A file still on its way, or one a batch has sent but
+// not yet added to the draft, is not in the draft yet, so Save waits while any upload runs.
+let running = 0;
+const watchers = new Set<() => void>();
+export const uploadsRunning = () => running > 0;
+export const onUploads = (watch: () => void) => (watchers.add(watch), () => void watchers.delete(watch));
+/** Runs `run` as an upload: Save waits until it ends. A batch wraps its whole run, until its pictures join the draft. */
+export async function holdUploads<T>(run: () => Promise<T>): Promise<T> {
+  running++;
+  watchers.forEach((w) => w());
+  try {
+    return await run();
+  } finally {
+    running--;
+    watchers.forEach((w) => w());
+  }
+}
+
 /** Sends one MP4 video to apps/site/public/uploads, as it is, with no size limit. The server names the file. */
-export async function uploadVideo(
+export const uploadVideo = (file: File) => holdUploads(() => postVideo(file));
+async function postVideo(
   file: File
 ): Promise<{ ok: true; upload: { path: string; bytes: number } } | { ok: false; message: string }> {
   try {
@@ -69,7 +88,8 @@ export async function uploadVideo(
 }
 
 /** Sends one picture to apps/site/public/uploads. The server names the file. */
-export async function uploadImage(blob: Blob): Promise<{ ok: true; upload: Upload } | { ok: false; message: string }> {
+export const uploadImage = (blob: Blob) => holdUploads(() => postImage(blob));
+async function postImage(blob: Blob): Promise<{ ok: true; upload: Upload } | { ok: false; message: string }> {
   try {
     const res = await fetch('/api/assets', { method: 'POST', body: blob, cache: 'no-store' });
     const body = (await res.json()) as Upload & { error?: string };

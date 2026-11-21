@@ -157,7 +157,8 @@ export async function checkFolder(dir: string, places: Places = here()): Promise
   /** `p` is `base` or inside it. */
   const within = (p: string, base: string) => {
     const rel = path.relative(norm(base), norm(p));
-    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+    // `..name` is a folder inside `base`; only `..` itself or `../…` leaves it.
+    return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
   };
   if (path.parse(at).root.replace(/[\\/]+$/, '') === at.replace(/[\\/]+$/, '')) return no('it is a drive root.');
   if (at.split(/[\\/]/).some((part) => part.toLowerCase() === '.git')) return no('it is in a .git folder.');

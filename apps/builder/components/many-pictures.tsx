@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { fill, useT } from '../lib/i18n';
 import { forUpload } from '../lib/image';
-import { uploadImage } from '../lib/site-api';
+import { holdUploads, uploadImage } from '../lib/site-api';
 import { useBuilder } from '../lib/store';
 import './picture-field.css';
 
@@ -26,7 +26,9 @@ export function ManyPictures({ room, add }: { room: number; add: (pictures: { as
     latest.current = add;
   });
 
-  const send = async (files: File[]) => {
+  // One upload from the first file until the pictures join the draft, so "Save to site" never deletes them on the way.
+  const send = (files: File[]) => holdUploads(() => sendAll(files));
+  const sendAll = async (files: File[]) => {
     if (!files.length) return;
     const take = files.slice(0, room);
     const added: { asset: string }[] = [];

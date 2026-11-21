@@ -51,7 +51,8 @@ export function shimCommand(shim: string, nodeFile = process.execPath): Command 
 export function untrustedDir(dir: string, root: string, platform = process.platform): boolean {
   const norm = (p: string) => (platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p));
   const rel = path.relative(norm(root), norm(dir));
-  const inside = rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  // `..name` is a folder inside `root`; only `..` itself or `../…` leaves it.
+  const inside = rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
   return inside || dir.split(/[\\/]/).some((part) => part.toLowerCase() === 'node_modules');
 }
 

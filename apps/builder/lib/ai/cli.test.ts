@@ -236,6 +236,9 @@ describe('finding the program without a shell', () => {
     expect(findCommand('claude', { env: { PATH: dotBin }, extra: [dotBin] })).toBeNull();
     expect(untrustedDir(path.join(dir, 'a', 'NODE_MODULES', 'x'), path.join(dir, 'repo'))).toBe(true);
     expect(untrustedDir(path.join(dir, 'repo-two'), path.join(dir, 'repo'))).toBe(false);
+    // A folder named `..bin` is inside the repo, not beside it.
+    expect(untrustedDir(path.join(dir, 'repo', '..bin'), path.join(dir, 'repo'))).toBe(true);
+    expect(untrustedDir(path.join(dir, 'repo', '..', 'bin'), path.join(dir, 'repo'))).toBe(false);
   });
 
   it('passes on only a few environment variables: no keys, no CLAUDECODE', () => {

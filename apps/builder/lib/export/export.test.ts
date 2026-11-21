@@ -259,6 +259,11 @@ describe('the export folder', () => {
     }
   });
 
+  it('a folder named `..x` is inside its parent, not beside it', async () => {
+    expect(await refused(path.join(places.repo, '..x'))).toMatch(/inside the PortfolioForge repo/);
+    expect(await refused(path.join(scratch, 'users', '..x', 'site'))).toMatch(/beside your home/);
+  });
+
   it('refuses a link or junction that leads into the repo', async () => {
     const link = path.join(scratch, 'link');
     symlinkSync(places.repo, link, 'junction');

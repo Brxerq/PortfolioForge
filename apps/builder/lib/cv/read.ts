@@ -82,6 +82,8 @@ export async function pdfText(bytes: Uint8Array, deadline = Date.now() + PDF_TIM
       const height = page.view[3]! - page.view[1]!;
       for (const a of (await page.getAnnotations()) as { subtype?: string; url?: unknown; rect?: number[] }[]) {
         if (a.subtype !== 'Link' || typeof a.url !== 'string' || a.rect?.length !== 4) continue;
+        // Each link scans every text item, and the timer cannot fire inside this loop: check the time here too.
+        if (Date.now() > deadline) throw new CvFileError(TOO_SLOW);
         const [x1, y1, x2, y2] = a.rect as [number, number, number, number];
         // The link's words are the text drawn inside its box (x and y of a text item are its start and baseline).
         const words = items
@@ -161,8 +163,13 @@ export function docxText(bytes: Uint8Array): string {
   const paragraphs = strFromU8(xml).split('</w:p>');
   paragraphs.forEach((p, n) => {
     const top = n < HEAD_LINES;
-    for (const m of p.matchAll(/<w:hyperlink\b([^>]*)>([\s\S]*?)<\/w:hyperlink>/g)) {
-      const href = targets.get(attr(m[1]!, 'r:id') ?? '');
+    // Split on the closers and take the last opener before each one: a lazy regex from every opener would scan
+    // to the end of the paragraph for each opener that never closes, and freeze the builder.
+    const pieces = p.split('</w:hyperlink>');
+    pieces.pop();
+    for (const piece of pieces) {
+      const m = /^<w:hyperlink\b([^>]*)>([\s\S]*)$/.exec(piece.slice(piece.lastIndexOf('<w:hyperlink')));
+      const href = m && targets.get(attr(m[1]!, 'r:id') ?? '');
       if (href) links.push({ href, words: runs(m[2]!), top });
     }
     // A link Word wrote as a field: HYPERLINK "https://…" (its words are not tied to it here).
