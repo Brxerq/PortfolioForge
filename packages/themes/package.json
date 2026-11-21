@@ -17,6 +17,7 @@
     "./classic-fonts": "./src/classic/fonts.ts",
     "./paper-fonts": "./src/paper/fonts.ts",
     "./studio-fonts": "./src/studio/fonts.ts",
+    "./studio-strip": "./src/studio/strip.tsx",
     "./words/*": "./src/*/strings.ts",
     "./tailwind-preset": "./tailwind-preset.cjs"
   },

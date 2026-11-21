@@ -25,7 +25,7 @@ export const paper: ThemedLayouts = {
   about: { classic: { label: 'Editor’s letter', Component: About } },
   socials: { classic: { label: 'Find me line', Component: Socials } },
   experience: { classic: { label: 'CV table', Component: Experience } },
-  projects: { classic: { label: 'Feature and contents', Component: Projects } },
+  projects: { classic: { label: 'Front page', Component: Projects } },
   skills: { classic: { label: 'Book index', Component: Skills } },
   education: { classic: { label: 'Ruled list', Component: Education } },
   contact: { classic: { label: 'Letters', Component: Contact } },

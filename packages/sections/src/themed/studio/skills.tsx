@@ -1,39 +1,45 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { Tag } from '@portfolioforge/themes/classic';
 import { themeOptionValues } from '@portfolioforge/schema';
-import type { SkillsContent } from '../../skills/schema';
+import { Strip } from '@portfolioforge/themes/studio-strip';
 import type { Words } from '@portfolioforge/themes/words/studio';
-import { Board, HeadTile, titleOf } from './kit';
-import { Marquee } from './marquee';
+import type { SkillsContent } from '../../skills/schema';
+import { Board, HeadTile, inkCount, tile, titleOf } from './kit';
 
-/** The names running across the field in display type (themeOptions.studio.marquee), then each group as a column list. */
+/**
+ * One strip per group: the group's name on a tile of the next ink, its skills in a strip on the ink beside it, every
+ * other strip running the other way. The strips move with themeOptions.studio.marquee (and motion); else still rows.
+ */
 export default function StudioSkills({ content, tokens, ctx }: VariantProps<SkillsContent>) {
   const groups = [...new Set(content.items.map((s) => s.group))];
-  const marquee = themeOptionValues(tokens.themeOptions, 'studio').marquee && content.items.length > 0;
+  const run = Boolean(themeOptionValues(tokens.themeOptions, 'studio').marquee);
+  const inks = inkCount(tokens.themeOptions);
   return (
     <Board className="st-skills">
-      <HeadTile ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'skills') }} />
-      {marquee ? <Marquee names={content.items.map((s) => s.name)} pause={(ctx.words as Words).pauseMarquee} /> : null}
-      {content.items.length ? (
-        <div className="st-groups">
+      <HeadTile
+        ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'skills') }}
+        count={content.items.length || undefined}
+      />
+      {groups.length ? (
+        <div className="st-skill-rows">
           {groups.map((group, g) => {
             const id = `${ctx.headingId}-${g}`;
             return (
-              <div key={group} data-pf-item={content.items.findIndex((s) => s.group === group)} className="st-group">
-                <h3 id={id} className="st-sub" dir="auto">
+              <div
+                key={group}
+                data-pf-item={content.items.findIndex((s) => s.group === group)}
+                className="st-skill-row"
+              >
+                <h3 id={id} className="st-tile st-skill-group" data-tile={tile(g, inks)} dir="auto">
                   {group}
                 </h3>
-                <ul aria-labelledby={id} className="st-names" role="list">
-                  {content.items
-                    .filter((s) => s.group === group)
-                    .map((s, i) => (
-                      <li key={i}>
-                        <Tag>
-                          <bdi>{s.name}</bdi>
-                        </Tag>
-                      </li>
-                    ))}
-                </ul>
+                <Strip
+                  items={content.items.filter((s) => s.group === group).map((s) => s.name)}
+                  run={run}
+                  reverse={g % 2 === 1}
+                  pause={(ctx.words as Words).pauseMarquee}
+                  tags
+                  labelledBy={id}
+                />
               </div>
             );
           })}

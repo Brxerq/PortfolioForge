@@ -68,6 +68,8 @@ export function partInk(
   return toward;
 }
 
+const onInk = (ink: string) => (contrast('#000000', ink) >= contrast('#ffffff', ink) ? '#000000' : '#ffffff');
+
 /**
  * Rules that re-colour each part from inside: the theme's own rules for that part read these variables, so every
  * look.style option keeps working. `!important` beats the themes' per-item variables (Terminal's tag colours).
@@ -83,7 +85,10 @@ export function partColorCss(colors: Partial<Record<ColorPart, string>>, palette
     const vars = (mode: 'light' | 'dark') =>
       scaleOf(pick, palettes, mode)
         .map((c, i) => `--${STEPS[i]}:${c} !important;`)
-        .join('') + INKS.map((v) => `--${v}:${partInk(pick, palettes, mode)} !important;`).join('');
+        .join('') +
+      INKS.map((v) => `--${v}:${partInk(pick, palettes, mode)} !important;`).join('') +
+      // Readable letters on the ink, for a theme that fills the part with it (Studio's buttons and tags on a tile).
+      `--part-on:${onInk(partInk(pick, palettes, mode))} !important;`;
     css += `${sel}{${vars('light')}}.dark ${sel}{${vars('dark')}}`;
   }
   // The ring's colour stays on the ring: the picture inside gets the page's own values back (Terminal tints it).

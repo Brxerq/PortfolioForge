@@ -1,5 +1,5 @@
 // The pieces every Paper layout shares (both tiers). Their look is in packages/themes/src/paper/paper.css.
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { SectionKind } from '@portfolioforge/schema';
 import { cn } from '@portfolioforge/themes/classic';
@@ -23,44 +23,47 @@ export function PaperPanel({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /**
- * How a chapter opens: its head hung in the margin column (margin, the default), a running head across the top that
- * leaves the margin free for notes (running), or a centred opener over the whole sheet (centred).
+ * How wide a section's body runs under its head on a wide screen: in the text column beside an empty margin
+ * (margin, the default) or across the whole sheet (running, centred). Tier 2 layouts also key their own rules on it.
  */
 export type Opener = 'margin' | 'running' | 'centred';
 
-/** A section heading: the person's title in the serif, linked to its own section. */
+/**
+ * A section heading, one style for every section: a heavy rule over it, the person's title in the serif on the start
+ * side, linked to its own section, and an optional small kicker (a count) on the end side. `opener` stays as a hook
+ * for the layouts' own rules.
+ */
 export function PaperHeading({
   ctx,
   kind,
-  opener = 'margin'
+  opener = 'margin',
+  kicker
 }: {
   ctx: SectionContext;
   kind: SectionKind;
   opener?: Opener;
+  kicker?: ReactNode;
 }) {
   return (
     <header className="pp-head" data-opener={opener}>
       <h2 id={ctx.headingId} data-slot="panel-title" dir="auto">
         <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>{ctx.title ?? ctx.strings.sections[kind]}</a>
       </h2>
+      {kicker ? <p className="pp-kicker pp-head-kicker">{kicker}</p> : null}
     </header>
   );
 }
 
-/** The year of a date as the config writes it ("03.2023", "2023-03", "2023"); anything else as it is. */
-export const yearOf = (date: string) => date.match(/\d{4}/)?.[0] ?? date;
+/** The kicker of a list section: how many entries it has, in the page's own figures; none for an empty list. */
+export const entries = (ctx: SectionContext, n: number) =>
+  n ? paperWords(ctx).entries.replace('{n}', new Intl.NumberFormat(ctx.language).format(n)) : undefined;
 
-/** A span of years for the margin, `2019–2023`, in old-style figures: the range reads left to right on any page. */
-export function Years({ start, end, present }: { start?: string; end?: string; present: string }) {
-  if (!start && !end) return null;
-  const from = start ? yearOf(start) : undefined;
-  const to = end ? yearOf(end) : present;
-  return (
-    <span className="pp-years" dir="auto">
-      {from ? <bdi dir="ltr">{from}</bdi> : null}
-      {from && to !== from ? '–' : ''}
-      {to !== from ? end ? <bdi dir="ltr">{to}</bdi> : to : null}
-    </span>
+/** A config date ("03.2023" or "2023") in the page's language: "Mar 2023"; a year or any other text as it is. */
+export function dateText(date: string, language: string) {
+  const m = /^(\d{2})\.(\d{4})$/.exec(date);
+  if (!m) return date;
+  return new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(Number(m[2]), Number(m[1]) - 1, 1))
   );
 }
 
@@ -74,8 +77,8 @@ export function RunIn({ items, className }: { items: string[]; className?: strin
       className={cn('pp-runin', className)}
       data-latin={items.every((t) => !/[^\p{Script=Latin}\p{N}\p{P}\p{S}\s]/u.test(t)) ? '' : undefined}
     >
-      {items.map((item) => (
-        <li key={item}>
+      {items.map((item, j) => (
+        <li key={j}>
           <span data-slot="tag">{item}</span>
         </li>
       ))}
@@ -83,15 +86,35 @@ export function RunIn({ items, className }: { items: string[]; className?: strin
   );
 }
 
-/** A period as a dateline, `2022 – now`, in tabular figures: each date left to right, the range in the page's direction. */
-export function Dates({ start, end, present }: { start?: string; end?: string; present: string }) {
+/** A period as a dateline, `Jun 2021 – now`, in tabular figures and the page's own month names. */
+export function Dates({
+  start,
+  end,
+  present,
+  language
+}: {
+  start?: string;
+  end?: string;
+  present: string;
+  language: string;
+}) {
   if (!start && !end) return null;
   return (
-    // dir auto: a range of figures reads left to right on any page; a word such as "now" keeps the page's direction.
+    // dir auto: each date is isolated; a word such as "now" keeps the page's direction.
     <span className="pp-dates" dir="auto">
-      {start ? <bdi dir="ltr">{start}</bdi> : null}
+      {start ? <bdi>{dateText(start, language)}</bdi> : null}
       {start ? ' – ' : ''}
-      {end ? <bdi dir="ltr">{end}</bdi> : present}
+      {end ? <bdi>{dateText(end, language)}</bdi> : present}
     </span>
+  );
+}
+
+/** "Filed under" and the tags run in after it, in one italic line. */
+export function Filed({ items, label }: { items: string[]; label: string }) {
+  if (!items.length) return null;
+  return (
+    <div className="pp-filed">
+      <span>{label}</span> <RunIn items={items} />
+    </div>
   );
 }

@@ -2,18 +2,18 @@ import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import type { ProjectsContent } from '../../projects/schema';
-import { PaperHeading, PaperPanel } from './kit';
+import { entries, PaperHeading, PaperPanel, paperWords } from './kit';
 import { Feature } from './projects-feature';
 
-/** A feature spread for one project across the sheet, then the others as a two-column index. */
+/** A front page of projects: a lead story, a side column, rows of three, and client sites in their own box. */
 export default function Magazine({ content, ctx }: VariantProps<ProjectsContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath, fallbackAlt: '' };
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} kind="projects" opener="running" />
+      <PaperHeading ctx={ctx} kind="projects" opener="running" kicker={entries(ctx, content.items.length)} />
       <Feature
-        id={ctx.headingId.replace(/-title$/, '')}
         t={ctx.strings.section}
+        offline={paperWords(ctx).offline}
         entries={content.items.map((project, index) => ({
           project,
           index,

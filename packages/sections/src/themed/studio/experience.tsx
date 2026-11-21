@@ -4,15 +4,19 @@ import type { Words } from '@portfolioforge/themes/words/studio';
 import { fill } from '../../fill';
 import type { ExperienceContent } from '../../experience/schema';
 import { Jobs } from './experience-list';
-import { period, titleOf } from './kit';
+import { inkCount, period, titleOf } from './kit';
 
-/** The jobs as rows (experience-list.tsx); the logos and dates are made here, on the server. */
-export default function StudioExperience({ content, ctx }: VariantProps<ExperienceContent>) {
+/** The jobs as tickets (experience-list.tsx); the logos and dates are made here, on the server. */
+export default function StudioExperience({ content, ctx, tokens }: VariantProps<ExperienceContent>) {
+  const words = ctx.words as Words;
+  const years = content.items.flatMap((i) => i.positions.map((p) => Number(p.start.slice(-4))));
   return (
     <Jobs
       ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'experience') }}
       t={ctx.strings.section}
-      now={(ctx.words as Words).now}
+      now={words.now}
+      since={years.length ? fill(words.since, { year: Math.min(...years) }) : undefined}
+      inks={inkCount(tokens.themeOptions)}
       entries={content.items.map((item, index) => ({
         item,
         index,

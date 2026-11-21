@@ -1,11 +1,11 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MenuIcon, XIcon } from 'lucide-react';
-import type { SectionKind } from '@portfolioforge/schema';
+import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
 import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
-import { StringsContext, useStrings } from '../classic/strings';
+import { StringsContext, socialLabel, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
 import { lensSwitch, modeSwitch } from '../classic/lens-switch';
@@ -17,6 +17,7 @@ import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
 import { STUDIO_PALETTES } from './palettes';
 import type { Words } from './strings';
+import { Strip } from './strip';
 
 /** Panels without a visible heading: not listed in the nav or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
@@ -32,19 +33,6 @@ const MENU_SKIN: Partial<CommandMenuSkin> = {
   item: 'flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-semibold outline-none data-[selected=true]:bg-muted'
 };
 const CONTROL = 'st-link inline-flex items-center gap-1.5';
-
-/** The longest word of a name past 12 letters (it is set one word a line), else the whole name: the type is fitted to it. */
-export const fitChars = (name: string) => {
-  const chars = [...name.trim()].length;
-  return chars > 12 && /\s/.test(name.trim())
-    ? Math.max(
-        ...name
-          .trim()
-          .split(/\s+/)
-          .map((w) => [...w].length)
-      )
-    : chars;
-};
 
 function ModeToggle() {
   const dark = useDark();
@@ -91,11 +79,12 @@ function useCurrent(ids: string[]) {
 }
 
 /**
- * The Studio page: a plain bar (the name, a few links, the switches) over a run of fields, every other one a flat
- * ink. The name closes the page again, as wide as it.
+ * The Studio page: a sticky bar (the name on a pill, the links as pills, the switches) over a wall of tiles on the
+ * paper. The name closes the page again, in a strip on the ink.
  */
-export function StudioShell({ name, socials, sections, chrome, strings, words, children }: ShellProps) {
+export function StudioShell({ name, socials, sections, chrome, strings, words, themeOptions, children }: ShellProps) {
   const w = words as Words;
+  const run = Boolean(themeOptionValues(themeOptions, 'studio').marquee);
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   useSyncDark();
@@ -189,19 +178,32 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, c
               {children}
             </div>
           </main>
-          {/* The close: the name again, as wide as the page, on the ink (chrome.footer none and line). */}
+          {/* The close: the name again in a strip on the ink, the links under it (chrome.footer none and line). */}
           {chrome.footer === 'columns' || chrome.footer === 'signature' ? (
             <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
           ) : (
             <footer className="st-foot">
-              <p className="st-foot-name" aria-hidden style={{ '--st-chars': fitChars(name) } as CSSProperties}>
-                <bdi>{name}</bdi>
-              </p>
-              {chrome.footer === 'line' ? (
-                <p className="st-copy">
-                  © {new Date().getFullYear()} <bdi>{name}</bdi>
+              <Strip items={[name]} run={run} pause={w.pauseMarquee} hidden className="st-foot-strip" />
+              <div className="st-foot-line">
+                <p className="st-copy" suppressHydrationWarning>
+                  {chrome.footer === 'line' ? <>© {new Date().getFullYear()} </> : null}
+                  <bdi>{name}</bdi>
                 </p>
-              ) : null}
+                {socials.length ? (
+                  <ul className="st-foot-links">
+                    {socials.map((sc, i) => (
+                      <li key={i}>
+                        <a
+                          href={sc.href}
+                          {...(sc.kind === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                        >
+                          {socialLabel(strings, sc.kind)}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
             </footer>
           )}
           {/* No dock of its own: a saved `themed` keeps its old look, none (as before every theme drew the chrome). */}

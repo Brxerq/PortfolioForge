@@ -3,9 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../contrast';
-import { customClassicPalette } from '../classic/theme';
-import { customTiles, STUDIO_PALETTES, STUDIO_TILES } from './palettes';
-import { fieldCss, studio } from './theme';
+import { customClassicPalette, readable } from '../classic/theme';
+import { customTiles, STUDIO_PALETTES, STUDIO_TILES, tiles } from './palettes';
+import { studio } from './theme';
 
 const read = (file: string) =>
   readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
@@ -69,9 +69,11 @@ describe('studio.css motion', () => {
       expect(css.split('@media')[0], name).not.toContain(name);
     }
   });
-  it('stops the marquee only by its button, never on focus or hover', () => {
+  it('stops the marquee by its button or a pointer on its words, never on focus', () => {
     expect(css).toContain('.st-marquee[data-paused] .st-marquee-row');
-    expect(css).not.toMatch(/st-marquee[^{]*:(focus|hover)/);
+    expect(css).toContain('.st-marquee-row:hover');
+    // A pointer on the Play button must not hold the strip, or Play would never play.
+    expect(css).not.toMatch(/\.st-marquee(?!-row)[^{,]*:hover|st-marquee[^{]*:focus/);
   });
   it('mirrors the marquee and the brutal shadow for right-to-left pages', () => {
     expect(css).toContain('translateX(calc(-50% * var(--pf-x, 1)))');
@@ -133,17 +135,20 @@ describe('Studio own colours', () => {
   });
 });
 
-describe('the print run', () => {
-  it('gives every other section the next ink, as many inks as themeOptions.studio.tiles says', () => {
-    expect(fieldCss).toContain(
-      ":is([data-opt-tiles='four'], :not([data-opt-tiles])) [data-studio] .pf-section:nth-of-type(8n+1){--st-fill:var(--studio-tile-1)"
-    );
-    expect(fieldCss).toContain(
-      "[data-opt-tiles='three'] [data-studio] .pf-section:nth-of-type(6n+5){--st-fill:var(--studio-tile-3)"
-    );
-    expect(fieldCss).toContain(
-      "[data-opt-tiles='six'] [data-studio] .pf-section:nth-of-type(12n+11){--st-fill:var(--studio-tile-6)"
-    );
-    expect(studio.css).toContain(fieldCss);
+describe('the wall of tiles', () => {
+  it('paints no section a field of its own: the tiles carry the inks', () => {
+    expect(studio.css).not.toMatch(/\.pf-section:nth-of-type/);
+    for (let n = 1; n <= 6; n++) expect(css).toContain(`[data-tile='${n}']`);
+  });
+});
+
+describe('readable steps', () => {
+  // #757575 passes AA only on pure black or white: the steps must reach t = 1 exactly.
+  it('tries full black or white as the last step', () => {
+    expect(readable('#757575', '#000000', 4.5, '#757575')).toBe('#000000');
+    const [[bg, fg]] = tiles(['#757575'], { foreground: '#757575', background: '#757575' } as never) as [
+      [string, string, string]
+    ];
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 });

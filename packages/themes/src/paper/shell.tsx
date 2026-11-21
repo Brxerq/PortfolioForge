@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
@@ -12,9 +12,9 @@ import { lensSwitch, modeSwitch } from '../classic/lens-switch';
 import { setMode, useDark, useSyncDark } from '../classic/mode';
 import { PaletteOptions, apply, paletteOption, useActivePalette } from '../classic/palette-switch';
 import { PointerFx } from '../classic/pointer-fx';
-import { socialIcon } from '../classic/social-icons';
 import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
+import { LocalTime } from '../classic/local-time';
 import { useReveal } from '../classic/use-reveal';
 import { PAPER_PALETTES } from './palettes';
 import type { Words } from './strings';
@@ -79,14 +79,18 @@ function StockSwitch({ words }: { words: Words }) {
   );
 }
 
+/** The index strip's letter for the section at `i`: A to Z, then figures. */
+const letter = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : String(i + 1));
+
 /**
- * The Paper page: a title page (a quiet top line of controls, then the name set as large as the sheet allows over
- * one rule), the sections on a two-column spine (heads in the margin, text beside them), and an inverted colophon
- * where the name returns across the full width. Nothing is fixed: the top line scrolls away, ⌘K opens the menu.
+ * The Paper page as a newspaper: a masthead (the place and time and the controls in the ears, the name set as large
+ * as the sheet allows, a rule, and an index strip of the sections lettered A, B, C), the sections each under a heavy
+ * rule, and a slim colophon above a double rule. Nothing is fixed: the masthead scrolls away, ⌘K opens the menu.
  */
 export function PaperShell({
   name,
   location,
+  timeZone,
   decor,
   chrome,
   socials,
@@ -98,21 +102,6 @@ export function PaperShell({
 }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
   const words = own as Words;
-  const sheet = useId();
-  const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-  // The Contents sheet: opening it moves focus to its first link, and Escape closes it and gives focus back.
-  useEffect(() => {
-    if (!open) return;
-    document.getElementById(sheet)?.querySelector('a')?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, sheet]);
   useSyncDark();
   // A post's page has the post's title as its h1.
   const Name = ownPage ? 'p' : 'h1';
@@ -120,19 +109,6 @@ export function PaperShell({
   useReveal(root, '[data-slot="panel"] > *', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
   const linked = navSections(sections, chrome, titled);
-  const contents = (label: string, id?: string) => (
-    <nav id={id} aria-label={label} className="pp-nav" data-open={open || undefined}>
-      <ul>
-        {linked.map((s) => (
-          <li key={s.id}>
-            <a href={`#${s.id}`} onClick={() => setOpen(false)}>
-              {s.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
   const grain = decor.texture.variant === 'none' ? 0 : decor.texture.intensity / 100;
   // The name is sized from its length so it spans the sheet on one line (two at most on a phone).
   const length = { '--pp-len': Math.max(4, [...name].length) } as CSSProperties;
@@ -157,20 +133,20 @@ export function PaperShell({
           <div className="pp-sheet">
             <header className="pp-masthead">
               <div className="pp-ears">
-                {location ? <p className="pp-edition">{location}</p> : <span />}
+                {location ? (
+                  <p className="pp-edition">
+                    {location}
+                    {timeZone ? (
+                      <>
+                        {' · '}
+                        <LocalTime timeZone={timeZone} />
+                      </>
+                    ) : null}
+                  </p>
+                ) : (
+                  <span />
+                )}
                 <div className="pp-controls">
-                  {linked.length ? (
-                    <button
-                      ref={button}
-                      type="button"
-                      className={`${CONTROL} pp-contents-button`}
-                      aria-expanded={open}
-                      aria-controls={sheet}
-                      onClick={() => setOpen(!open)}
-                    >
-                      {words.contents}
-                    </button>
-                  ) : null}
                   <ModeWord strings={strings} />
                   <StockSwitch words={words} />
                   <ThemeSwitch className={CONTROL} />
@@ -182,13 +158,28 @@ export function PaperShell({
                   />
                 </div>
               </div>
-              {linked.length ? contents(strings.sections, sheet) : null}
               <Name className="pp-name" style={length} data-latin={latin}>
                 <bdi>{name}</bdi>
               </Name>
               <div className="pp-rule-thick" aria-hidden>
                 <span className="rail-nodes" />
               </div>
+              {linked.length ? (
+                <nav aria-label={words.contents} className="pp-nav pp-index">
+                  <ul>
+                    {linked.map((s, i) => (
+                      <li key={s.id}>
+                        <a href={`#${s.id}`}>
+                          <span aria-hidden className="pp-index-letter">
+                            {letter(i)}
+                          </span>
+                          {s.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              ) : null}
             </header>
             {chrome.nav === 'rail' || chrome.nav === 'floating' ? (
               <FloatNav place={chrome.nav} links={linked} label={strings.sections} />
@@ -202,8 +193,21 @@ export function PaperShell({
           {/* 'line' too: the old builder footer switch wrote 'line' in every theme, and Paper drew its colophon for it. */}
           {chrome.footer === 'columns' || chrome.footer === 'line' ? (
             <footer className="pp-colophon">
-              <div className="pp-colophon-top">
-                {linked.length ? contents(strings.onThisSite) : null}
+              <div>
+                <p className="pp-colophon-name">
+                  <bdi>{name}</bdi>
+                </p>
+                <p>
+                  © {new Date().getFullYear()} <bdi>{name}</bdi> ·{' '}
+                  <a href="#main">
+                    {words.top}{' '}
+                    <span aria-hidden className="pp-up">
+                      ↑
+                    </span>
+                  </a>
+                </p>
+              </div>
+              {socials.length ? (
                 <ul className="pp-colophon-links">
                   {socials.map((sc) => (
                     <li key={sc.href}>
@@ -211,29 +215,13 @@ export function PaperShell({
                         href={sc.href}
                         target={sc.kind === 'email' ? undefined : '_blank'}
                         rel={sc.kind === 'email' ? undefined : 'noopener noreferrer'}
-                        aria-label={socialLabel(strings, sc.kind)}
                       >
-                        {socialIcon(sc.kind)}
-                        <span aria-hidden>{socialLabel(strings, sc.kind)}</span>
+                        {socialLabel(strings, sc.kind)}
                       </a>
                     </li>
                   ))}
                 </ul>
-              </div>
-              <p className="pp-colophon-name" style={length} data-latin={latin} aria-hidden>
-                <bdi>{name}</bdi>
-              </p>
-              <div className="pp-colophon-row">
-                <p>
-                  © {new Date().getFullYear()} <bdi>{name}</bdi>
-                </p>
-                <a href="#main">
-                  {words.top}{' '}
-                  <span aria-hidden className="pp-up">
-                    ↑
-                  </span>
-                </a>
-              </div>
+              ) : null}
             </footer>
           ) : chrome.footer !== 'none' ? (
             <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />

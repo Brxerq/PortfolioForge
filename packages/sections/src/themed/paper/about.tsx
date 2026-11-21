@@ -14,6 +14,8 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
   const heroSaysIt = ctx.sections.some(
     (s) => s.kind === 'hero' && (s.content as { showAvailability?: boolean }).showAvailability
   );
+  // The bio is the hero's lead story (hero.tsx): here only when the page has no hero.
+  const bio = ctx.sections.some((s) => s.kind === 'hero') ? [] : profile.bio;
   const signOff = [
     content.showLocation && profile.location ? (
       <span key="l" className="pp-signoff-place">
@@ -34,9 +36,9 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
       </h2>
       <div className="pp-spread">
         <div>
-          {profile.bio.length ? (
+          {bio.length ? (
             <div className="pp-cols">
-              {profile.bio.map((paragraph, i) => (
+              {bio.map((paragraph, i) => (
                 <p key={i} dir="auto" className={dropCap(paragraph, i)}>
                   {rich(paragraph)}
                 </p>

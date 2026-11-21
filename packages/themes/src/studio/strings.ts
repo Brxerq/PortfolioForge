@@ -16,6 +16,10 @@ const en = {
   letsTalk: "Let's talk",
   /** The button that stops and starts the skills marquee (it says whether it is pressed). */
   pauseMarquee: 'Pause the moving names',
+  /** The count beside the experience heading: the first year of work. */
+  since: 'Since {year}',
+  /** The sticker on a project with neither a picture nor a link. */
+  offline: 'Offline now',
   ...tier2.en
 };
 
@@ -29,6 +33,8 @@ export const words: ThemeWords<Words> = {
     now: 'ابھی',
     letsTalk: 'آئیے بات کریں',
     pauseMarquee: 'چلتے نام روکیں',
+    since: '{year} سے',
+    offline: 'ابھی آف لائن',
     ...tier2.ur
   },
   ar: {
@@ -37,6 +43,8 @@ export const words: ThemeWords<Words> = {
     now: 'الآن',
     letsTalk: 'لنتحدث',
     pauseMarquee: 'إيقاف الأسماء المتحركة',
+    since: 'منذ {year}',
+    offline: 'غير متاح الآن',
     ...tier2.ar
   },
   es: {
@@ -45,6 +53,8 @@ export const words: ThemeWords<Words> = {
     now: 'Ahora',
     letsTalk: 'Hablemos',
     pauseMarquee: 'Pausar los nombres en movimiento',
+    since: 'Desde {year}',
+    offline: 'Sin conexión ahora',
     ...tier2.es
   },
   fr: {
@@ -53,6 +63,8 @@ export const words: ThemeWords<Words> = {
     now: 'En cours',
     letsTalk: 'Parlons-en',
     pauseMarquee: 'Mettre en pause les noms qui défilent',
+    since: 'Depuis {year}',
+    offline: 'Hors ligne',
     ...tier2.fr
   },
   de: {
@@ -61,6 +73,8 @@ export const words: ThemeWords<Words> = {
     now: 'Jetzt',
     letsTalk: 'Lass uns reden',
     pauseMarquee: 'Laufende Namen anhalten',
+    since: 'Seit {year}',
+    offline: 'Gerade offline',
     ...tier2.de
   },
   'zh-Hans': {
@@ -69,6 +83,8 @@ export const words: ThemeWords<Words> = {
     now: '现在',
     letsTalk: '聊聊吧',
     pauseMarquee: '暂停滚动的名称',
+    since: '{year} 年至今',
+    offline: '暂时下线',
     ...tier2['zh-Hans']
   },
   'zh-Hant': {
@@ -77,6 +93,8 @@ export const words: ThemeWords<Words> = {
     now: '現在',
     letsTalk: '聊聊吧',
     pauseMarquee: '暫停捲動的名稱',
+    since: '{year} 年至今',
+    offline: '暫時下線',
     ...tier2['zh-Hant']
   }
 };

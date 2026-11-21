@@ -4,7 +4,7 @@ import type { Theme } from '../types';
 import { PAPER_PALETTES } from './palettes';
 import { DoubleRule, PaperShell } from './shell';
 
-/** A title page and a typeset book: the name set as large as the sheet allows, chapters with their heads in the margin. */
+/** A newspaper: a masthead with the name as the nameplate, a lettered section index, each section under a heavy rule. */
 export const paper: Theme = {
   id: 'paper',
   label: 'Paper',

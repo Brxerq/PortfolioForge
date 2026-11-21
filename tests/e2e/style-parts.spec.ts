@@ -61,9 +61,10 @@ const OWN_TARGETS: Partial<Record<StylePart, string>> = {
   entrance: '[data-seen]',
   canvas: 'canvas, .site-frame'
 };
-/** More elements a part changes than the builder outlines: the title's number sits on its header. */
+/** More elements a part changes than the builder outlines: the title's number sits on its header; Studio's cards are its tiles. */
 const MORE_TARGETS: Partial<Record<StylePart, string>> = {
-  title: "[data-slot='panel-header']"
+  title: "[data-slot='panel-header']",
+  card: '.st-tile'
 };
 const HOVER: Partial<Record<StylePart, string>> = {
   buttonHover: '#main .pf-btn',

@@ -1,12 +1,11 @@
 import type { ComponentProps, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
-import type { SectionKind } from '@portfolioforge/schema';
+import { themeOptionValues, type SectionKind, type ThemeOptions } from '@portfolioforge/schema';
 import { isHttps } from '@portfolioforge/schema/marks';
 
 /**
- * Studio's field kit (studio.css draws it). `Board` is the section's panel: a whole field of flat colour, every other
- * section in the next ink of the palette (studio/theme.ts `fieldCss`), with its heading set large and the content
- * under it. Items are separated by space and scale, never by boxes or lines.
+ * Studio's kit (studio.css draws it). `Board` is the section's panel on the paper, its heading set large over a rule;
+ * the content is a wall of tiles, each one ink of the palette (`data-tile`, see `tile`).
  */
 export function Board({ className, children, ...props }: ComponentProps<'div'>) {
   return (
@@ -21,16 +20,43 @@ export function Board({ className, children, ...props }: ComponentProps<'div'>) 
 /** The section's heading: the person's own, else the kind's name in the site's language. */
 export const titleOf = (ctx: SectionContext, kind: SectionKind) => ctx.title ?? ctx.strings.sections[kind] ?? kind;
 
-/** The section heading, set large: the person's title, linked to the section. */
-export function HeadTile({ ctx, children }: { ctx: { headingId: string; title: string }; children?: ReactNode }) {
+/**
+ * The section heading, set large over a rule: the person's title, linked to the section, and an optional count on a
+ * pill at the line's end (a summary of the list under it, so not read out twice).
+ */
+export function HeadTile({
+  ctx,
+  count,
+  children
+}: {
+  ctx: { headingId: string; title: string };
+  count?: ReactNode;
+  children?: ReactNode;
+}) {
   const id = ctx.headingId.replace(/-title$/, '');
   return (
-    <h2 id={ctx.headingId} data-st-head="" data-slot="panel-title">
-      <a href={`#${id}`}>{ctx.title}</a>
-      {children}
-    </h2>
+    <div className="st-head">
+      <h2 id={ctx.headingId} data-st-head="" data-slot="panel-title">
+        <a href={`#${id}`}>{ctx.title}</a>
+        {children}
+      </h2>
+      {count ? (
+        <span className="st-count" aria-hidden="true">
+          {count}
+        </span>
+      ) : null}
+    </div>
   );
 }
+
+const INKS = { three: 3, four: 4, five: 5, six: 6 } as const;
+
+/** How many of the palette's six inks the tiles take in turn (themeOptions.studio.tiles). */
+export const inkCount = (themeOptions: ThemeOptions | undefined) =>
+  INKS[themeOptionValues(themeOptions, 'studio').tiles as keyof typeof INKS] ?? 4;
+
+/** The ink of the tile at place `i` of a list (`data-tile`, 1 to `n`): the palette's order, never two alike side by side. */
+export const tile = (i: number, n: number) => String((i % n) + 1);
 
 /** The `target` and `rel` of a link that leaves the page. */
 export const away = (href: string) => (isHttps(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});

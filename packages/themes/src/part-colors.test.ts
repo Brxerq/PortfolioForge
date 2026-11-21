@@ -43,6 +43,17 @@ describe('part colours', () => {
     expect(partColorCss({}, themes.classic!.palettes)).toBe('');
   });
 
+  it('gives letters (--part-on) that pass AA on the part ink, for a theme that fills the part with it', () => {
+    for (const pick of HARD) {
+      const css = partColorCss({ button: pick }, themes.studio!.palettes);
+      for (const rule of css.split('}').filter(Boolean)) {
+        const ink = rule.match(/--foreground:(#[0-9a-f]{6})/)![1]!;
+        const on = rule.match(/--part-on:(#[0-9a-f]{6})/)![1]!;
+        expect(contrast(on, ink), `${pick} ${rule.split('{')[0]}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it("a section's plain-word ink (--section-ink) passes AA on its palette's pages, and red stays red on a dark page", () => {
     for (const theme of Object.values(themes))
       for (const pick of HARD) {

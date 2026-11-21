@@ -2,23 +2,24 @@ import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import type { ProjectsContent } from '../../projects/schema';
-import { titleOf } from './kit';
+import type { Words } from '@portfolioforge/themes/words/studio';
+import { inkCount, titleOf } from './kit';
 import { ProjectBoard } from './projects-board';
 
-/** The projects as large pictures two to a row (projects-board.tsx); the pictures are drawn here, on the server. */
-export default function StudioProjects({ content, ctx }: VariantProps<ProjectsContent>) {
+/** The projects as a mosaic of tiles (projects-board.tsx); the pictures are drawn here, on the server. */
+export default function StudioProjects({ content, ctx, tokens }: VariantProps<ProjectsContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath, fallbackAlt: '' };
   return (
     <ProjectBoard
       ctx={{ headingId: ctx.headingId, title: titleOf(ctx, 'projects') }}
       t={ctx.strings.section}
       close={ctx.strings.shell.close}
+      offline={(ctx.words as Words).offline}
+      inks={inkCount(tokens.themeOptions)}
       entries={content.items.map((project, index) => ({
         project,
         index,
-        cover: project.cover ? (
-          <Picture image={project.cover} {...picture} className="size-full object-cover object-top" />
-        ) : null,
+        cover: project.cover ? <Picture image={project.cover} {...picture} className="size-full object-cover" /> : null,
         // A reference to nothing draws nothing, and must not leave an empty button.
         gallery: (project.gallery ?? [])
           .filter((image) => image.asset.startsWith('builtin:') || image.asset in ctx.assets)

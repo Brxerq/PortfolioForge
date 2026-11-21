@@ -15,28 +15,17 @@ async function pickPaper(page: Page, isMobile: boolean) {
   await showPane(page, isMobile, 'Preview');
 }
 
-test('theme Paper: a contents row picked by keyboard moves focus to the new lead headline', async ({
-  page,
-  isMobile
-}) => {
+test('theme Paper: the index strip under the masthead links the sections', async ({ page, isMobile }) => {
   await pickPaper(page, isMobile);
-  const row = preview(page).locator('.pp-contents button').first();
-  const title = (await row.locator('.pp-contents-title').textContent())!;
-  await row.focus();
-  await page.keyboard.press('Enter');
-  const headline = preview(page).locator('.pp-feature .pp-headline');
-  await expect(headline).toHaveText(title);
-  await expect(headline).toBeFocused();
+  const links = preview(page).getByRole('navigation', { name: 'Contents' }).getByRole('link');
+  await expect(links.first()).toBeVisible();
+  await expect(links.first()).toHaveAttribute('href', /^#/);
 });
 
-test('theme Paper: the phone Contents sheet takes focus and closes on Escape', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'The Contents button shows on a phone only.');
+test('theme Paper: every project story shows its link or says it is not online', async ({ page, isMobile }) => {
   await pickPaper(page, isMobile);
-  const button = preview(page).getByRole('button', { name: 'Contents' });
-  await button.click();
-  await expect(button).toHaveAttribute('aria-expanded', 'true');
-  await expect(preview(page).getByRole('navigation', { name: 'Sections' }).getByRole('link').first()).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(button).toHaveAttribute('aria-expanded', 'false');
-  await expect(button).toBeFocused();
+  const stories = preview(page).locator('.pp-story');
+  await expect(stories.first()).toBeVisible();
+  for (const story of await stories.all())
+    await expect(story.locator(':scope > .pf-btn, :scope > .pp-offline')).toHaveCount(1);
 });

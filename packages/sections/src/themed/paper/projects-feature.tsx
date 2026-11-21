@@ -1,101 +1,77 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
 import { Lightbox, ShowMore, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { ProjectItemData } from '../../projects/schema';
-import { RunIn } from './kit';
+import { dropCap, RunIn } from './kit';
 
 /** As in Classic: the first five main projects, the rest behind "Show more", client sites apart. */
 const MAX = 5;
 type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
+type Size = 'lead' | 'side' | 'row' | 'client';
 
-export function Feature({ id, entries: all, t }: { id: string; entries: Entry[]; t: SectionStrings }) {
+/**
+ * A front page: the first project the lead story, the next two in a ruled side column, the rest in rows of three;
+ * client sites in their own shaded box. Every story keeps its description, tags and link.
+ */
+export function Feature({ entries: all, t, offline }: { entries: Entry[]; t: SectionStrings; offline: string }) {
   const [more, setMore] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
   // Only the picked category (CategoryFilter); each entry keeps its index for data-pf-item.
   const inPick = useShown();
   const entries = all.filter((e) => inPick(e.index));
   const main = entries.filter((e) => !e.project.client);
   const forClients = entries.filter((e) => e.project.client);
-  const visible = more ? main : main.slice(0, MAX);
-  const shown = [...visible, ...forClients];
-  const lead = shown.find((e) => e.project.id === active) ?? shown[0];
-  const article = `${id}-feature`;
-
-  const pick = (row: string) => {
-    // The picked row leaves the list as it becomes the lead: move focus to its headline, or it drops to the page.
-    flushSync(() => setActive(row));
-    document.getElementById(`${row}-text`)?.focus({ preventScroll: true });
-    const el = document.getElementById(article);
-    // The article sits above the list: bring its top back into view.
-    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
-  };
-  // The contents list the other projects: the lead is the article above.
-  const others = (group: Entry[]) => group.filter((e) => e !== lead);
-  const list = (group: Entry[]) => (
-    <ol className="pp-contents">
-      {others(group).map(({ project, index }) => (
-        <li key={project.id} data-pf-item={index}>
-          <button type="button" aria-controls={article} onClick={() => pick(project.id)}>
-            <bdi className="pp-contents-title">{marks(project.title)}</bdi>
-          </button>
-          {project.role ? (
-            <p className="pp-label">
-              <bdi>{project.role}</bdi>
-            </p>
-          ) : null}
-        </li>
-      ))}
-    </ol>
+  const [lead, ...rest] = more ? main : main.slice(0, MAX);
+  const story = (size: Size) => (entry: Entry) => (
+    <Story key={entry.project.id} entry={entry} size={size} t={t} offline={offline} />
   );
-
-  if (!lead) return null;
   return (
     <>
-      <Article key={lead.project.id} id={article} entry={lead} t={t} />
-      <div className="pp-contents-block">
-        {others(visible).length ? list(visible) : null}
-        {main.length > MAX ? (
-          <ShowMore
-            open={more}
-            onToggle={() => {
-              if (more && main.slice(MAX).some((e) => e.project.id === active)) setActive(null);
-              setMore(!more);
-            }}
-          />
-        ) : null}
-        {others(forClients).length ? (
-          <>
-            <h3 className="pp-kicker pp-group">{t.forClients}</h3>
-            {list(forClients)}
-          </>
-        ) : null}
-      </div>
+      {lead ? (
+        <div className="pp-front">
+          {story('lead')(lead)}
+          {rest.length ? <div className="pp-front-side">{rest.slice(0, 2).map(story('side'))}</div> : null}
+          {rest.length > 2 ? <div className="pp-front-row">{rest.slice(2).map(story('row'))}</div> : null}
+        </div>
+      ) : null}
+      {main.length > MAX ? <ShowMore open={more} onToggle={() => setMore(!more)} /> : null}
+      {forClients.length ? (
+        <div className="pp-commissions">
+          <h3 className="pp-commissions-head">{t.forClients}</h3>
+          {forClients.map(story('client'))}
+        </div>
+      ) : null}
     </>
   );
 }
 
-function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings }) {
+function Story({ entry, size, t, offline }: { entry: Entry; size: Size; t: SectionStrings; offline: string }) {
   const { project, index, cover, gallery } = entry;
   const [open, setOpen] = useState<LightboxOpen | null>(null);
+  const kicker = [project.category, project.role].filter(Boolean).join(' · ');
   return (
-    <article id={id} data-pf-item={index} className="pp-feature" aria-labelledby={`${project.id}-text`}>
-      <h3 id={`${project.id}-text`} className="pp-headline" tabIndex={-1}>
-        <bdi>{marks(project.title)}</bdi>
-      </h3>
-      {project.role ? (
-        <p className="pp-label">
-          <bdi>{project.role}</bdi>
+    <article
+      data-pf-item={index}
+      data-size={size}
+      // No cover: a ruled notice, not an empty picture. The client box is shaded already.
+      data-notice={!cover && size !== 'client' ? '' : undefined}
+      className="pp-story"
+    >
+      {cover ? <figure className="pp-plate pp-story-cover">{cover}</figure> : null}
+      {kicker ? (
+        <p className="pp-label pp-story-kicker">
+          <bdi>{kicker}</bdi>
         </p>
       ) : null}
-      {cover ? <figure className="pp-plate pp-feature-cover">{cover}</figure> : null}
+      <h3 className="pp-story-title">
+        <bdi>{marks(project.title)}</bdi>
+      </h3>
       {project.description ? (
-        <p dir="auto" className="pp-lede">
+        <p dir="auto" className={size === 'lead' ? dropCap(project.description, 0) : undefined}>
           {marks(project.description)}
         </p>
       ) : null}
@@ -114,9 +90,6 @@ function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings
                   >
                     {shot.thumb}
                   </button>
-                  <figcaption className="pp-label">
-                    <bdi dir="ltr">{i + 1}</bdi>
-                  </figcaption>
                 </figure>
               </li>
             ))}
@@ -132,12 +105,16 @@ function Article({ id, entry, t }: { id: string; entry: Entry; t: SectionStrings
       {project.link ? (
         <a className="pf-btn" href={project.link} target="_blank" rel="noopener noreferrer">
           {t.openSite}
-          <span className="sr-only">{t.newTab}</span>
+          <span className="sr-only">
+            : {plain(project.title)}. {t.newTab}
+          </span>
           <span className="pp-arrow" aria-hidden>
             →
           </span>
         </a>
-      ) : null}
+      ) : (
+        <p className="pp-offline">{offline}</p>
+      )}
     </article>
   );
 }

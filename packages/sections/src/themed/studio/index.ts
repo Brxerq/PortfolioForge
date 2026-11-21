@@ -18,17 +18,17 @@ import { tier2, tier2Exempt } from './tier2';
 export const studio: ThemedLayouts = {
   hero: {
     centered: { label: 'Centred name', Component: Centered },
-    split: { label: 'Split with picture', Component: Split },
+    split: { label: 'Picture first', Component: Split },
     editorial: { label: 'Masthead', Component: Editorial },
-    classic: { label: 'Monument', Component: Bento }
+    classic: { label: 'Poster board', Component: Bento }
   },
   about: { classic: { label: 'Statement and facts', Component: About } },
   socials: { classic: { label: 'Large links', Component: Socials } },
-  experience: { classic: { label: 'Rows', Component: Experience } },
-  projects: { classic: { label: 'Large pictures', Component: Projects } },
-  skills: { classic: { label: 'Running names and lists', Component: Skills } },
-  education: { classic: { label: 'Rows by years', Component: Education } },
-  contact: { classic: { label: 'Email on the ink', Component: Contact } },
+  experience: { classic: { label: 'Tickets', Component: Experience } },
+  projects: { classic: { label: 'Mosaic', Component: Projects } },
+  skills: { classic: { label: 'Strips by group', Component: Skills } },
+  education: { classic: { label: 'School tiles and seals', Component: Education } },
+  contact: { classic: { label: 'Email on a tile', Component: Contact } },
   stats: { classic: { label: 'Large figures', Component: Stats } },
   ...tier2
 };

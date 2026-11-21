@@ -9,6 +9,7 @@ import { registry } from '../../index';
 import { demoContent, expectEditHooks, renderSection } from '../testing';
 import { barHeight } from './activity';
 import { studio } from './index';
+import { mosaic } from './projects-board';
 import { fitChars, period, startsRtl } from './kit';
 
 const TIER1: SectionKind[] = [
@@ -86,6 +87,22 @@ describe('the field kit', () => {
     on.look = { ...on.look, themeOptions: { studio: { marquee: true } } };
     on.sections = [{ id: 'x', kind: 'skills', variant: 'classic', enabled: true, content: demoContent('skills') }];
     expect(renderToStaticMarkup(createElement(Page, { config: on, registry }))).toContain('st-marquee');
+  });
+});
+
+describe('the projects mosaic', () => {
+  const cells = (s: (string | undefined)[]) =>
+    s.reduce((n, x) => n + (x === 'big' || x === 'full' ? 4 : x === 'wide' ? 2 : 1), 0);
+  it('sets the first own project 2x2 and widens the last tiles, own ones first, to close the last row', () => {
+    expect(mosaic(6, 2)).toEqual(['big', undefined, undefined, undefined, undefined, 'wide', undefined, undefined]);
+    expect(mosaic(3, 3)).toEqual(['big', 'wide', 'wide', undefined, undefined, 'wide']);
+    expect(mosaic(1, 0)).toEqual(['full']);
+    expect(mosaic(2, 0)).toEqual(['wide', 'wide']);
+  });
+  it('never leaves a hole in the last row', () => {
+    for (let own = 0; own <= 12; own++)
+      for (let clients = 0; clients <= 6; clients++)
+        expect(cells(mosaic(own, clients)) % 4, `${own} + ${clients}`).toBe(0);
   });
 });
 

@@ -14,7 +14,13 @@ const en = {
   /** The contents sheet in the top line. */
   contents: 'Contents',
   to: 'To',
-  top: 'Back to top'
+  top: 'Back to top',
+  /** A project with no link. */
+  offline: 'Not online any more',
+  /** Before the tags of a job or a school. */
+  filed: 'Filed under',
+  /** The kicker of a list section's head: how many entries. */
+  entries: 'Entries: {n}'
 };
 
 export type Words = typeof en;
@@ -27,7 +33,10 @@ export const words: ThemeWords<Words> = {
     nextPaper: 'کاغذ: {name}۔ اگلا: {next}',
     contents: 'فہرست',
     to: 'بنام',
-    top: 'اوپر واپس'
+    top: 'اوپر واپس',
+    offline: 'اب آن لائن نہیں',
+    filed: 'زمرہ',
+    entries: 'اندراجات: {n}'
   },
   ar: {
     ...tier2.ar,
@@ -35,7 +44,10 @@ export const words: ThemeWords<Words> = {
     nextPaper: 'الورق: {name}. التالي: {next}',
     contents: 'المحتويات',
     to: 'إلى',
-    top: 'العودة إلى الأعلى'
+    top: 'العودة إلى الأعلى',
+    offline: 'لم يعد متاحًا على الإنترنت',
+    filed: 'ضمن',
+    entries: 'العناصر: {n}'
   },
   es: {
     ...tier2.es,
@@ -43,7 +55,10 @@ export const words: ThemeWords<Words> = {
     nextPaper: 'Papel: {name}. Siguiente: {next}',
     contents: 'Índice',
     to: 'Para',
-    top: 'Volver arriba'
+    top: 'Volver arriba',
+    offline: 'Ya no está en línea',
+    filed: 'Archivado en',
+    entries: 'Entradas: {n}'
   },
   fr: {
     ...tier2.fr,
@@ -51,7 +66,10 @@ export const words: ThemeWords<Words> = {
     nextPaper: 'Papier : {name}. Suivant : {next}',
     contents: 'Sommaire',
     to: 'À',
-    top: 'Haut de page'
+    top: 'Haut de page',
+    offline: 'N’est plus en ligne',
+    filed: 'Classé dans',
+    entries: 'Entrées : {n}'
   },
   de: {
     ...tier2.de,
@@ -59,7 +77,10 @@ export const words: ThemeWords<Words> = {
     nextPaper: 'Papier: {name}. Nächstes: {next}',
     contents: 'Inhalt',
     to: 'An',
-    top: 'Nach oben'
+    top: 'Nach oben',
+    offline: 'Nicht mehr online',
+    filed: 'Abgelegt unter',
+    entries: 'Einträge: {n}'
   },
   'zh-Hans': {
     ...tier2['zh-Hans'],
@@ -67,7 +88,10 @@ export const words: ThemeWords<Words> = {
     nextPaper: '纸张：{name}。下一个：{next}',
     contents: '目录',
     to: '致',
-    top: '回到顶部'
+    top: '回到顶部',
+    offline: '已不在线',
+    filed: '归类于',
+    entries: '条目：{n}'
   },
   'zh-Hant': {
     ...tier2['zh-Hant'],
@@ -75,6 +99,9 @@ export const words: ThemeWords<Words> = {
     nextPaper: '紙張：{name}。下一個：{next}',
     contents: '目錄',
     to: '致',
-    top: '回到頂部'
+    top: '回到頂部',
+    offline: '已不在線',
+    filed: '歸類於',
+    entries: '條目：{n}'
   }
 };

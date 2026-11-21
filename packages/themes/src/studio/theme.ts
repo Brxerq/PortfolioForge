@@ -7,25 +7,7 @@ import { StudioDivider, StudioShell } from './shell';
 const long = (hex: string) =>
   (hex.length === 4 ? '#' + [...hex.slice(1)].map((c) => c + c).join('') : hex).toLowerCase();
 
-const COUNTS = { three: 3, four: 4, five: 5, six: 6 } as const;
-
-/**
- * The print run: every other section is a whole field of the next ink (themeOptions.studio.tiles says how many inks
- * the run uses), the ones between are the paper. A field re-points the page colours in studio.css.
- */
-export const fieldCss = Object.entries(COUNTS)
-  .map(([name, n]) => {
-    const on = name === 'four' ? `:is([data-opt-tiles='four'], :not([data-opt-tiles]))` : `[data-opt-tiles='${name}']`;
-    return Array.from(
-      { length: n },
-      (_, j) =>
-        `html[data-theme='studio']${on} [data-studio] .pf-section:nth-of-type(${2 * n}n+${2 * j + 1}){` +
-        `--st-fill:var(--studio-tile-${j + 1});--st-on:var(--studio-tile-${j + 1}-fg);--st-off:var(--studio-tile-${j + 1}-off)}`
-    ).join('');
-  })
-  .join('');
-
-/** A print studio's run of posters: whole fields of flat ink, the name set as wide as the page, no outlines or shadows. */
+/** A poster wall: tiles of flat ink in a fixed order on the paper, the name set huge, moving strips of words. */
 export const studio: Theme = {
   id: 'studio',
   label: 'Studio',
@@ -64,7 +46,7 @@ export const studio: Theme = {
     chrome: { footer: 'none', dock: 'none', separator: 'none' }
   },
   // Every palette's rules and tiles, so a visitor can switch without a reload.
-  css: STUDIO_PALETTES.map((p) => paletteCss(p) + tileCss(p.id, STUDIO_TILES[p.id]!, HEAT[p.id]!)).join('') + fieldCss,
+  css: STUDIO_PALETTES.map((p) => paletteCss(p) + tileCss(p.id, STUDIO_TILES[p.id]!, HEAT[p.id]!)).join(''),
   customPalette: (base, accent) => {
     const p = customClassicPalette(base, accent);
     return {
