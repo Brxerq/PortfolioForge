@@ -40,8 +40,8 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
             {demo.description ? <p dir="auto">{marks(demo.description)}</p> : null}
             {demo.tags.length ? (
               <ul className="st-tags">
-                {demo.tags.map((tag) => (
-                  <li key={tag}>
+                {demo.tags.map((tag, j) => (
+                  <li key={j}>
                     <Sticker>
                       <bdi>{tag}</bdi>
                     </Sticker>

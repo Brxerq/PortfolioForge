@@ -1,5 +1,14 @@
 'use client';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+
+const noChange = () => () => {};
+// False in the static HTML and while it hydrates: without JavaScript the carousel lists every picture.
+const useMounted = () =>
+  useSyncExternalStore(
+    noChange,
+    () => true,
+    () => false
+  );
 import { Lightbox, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
@@ -33,16 +42,19 @@ export function GalleryPlates({
   // The carousel shows one plate; every plate stays in the list (hidden), so each keeps its data-pf-item.
   const [at, setAt] = useState(0);
   const carousel = layout === 'carousel';
+  const mounted = useMounted();
   const list = useRef<HTMLOListElement>(null);
   // Plates removed in the builder can leave `at` past the end: show the last one then.
-  const shown = Math.min(at, entries.length - 1);
-  const move = (by: number) => setAt((shown + by + entries.length) % entries.length);
+  const shown = Math.max(0, Math.min(at, entries.length - 1));
+  const move = (by: number) => {
+    if (entries.length) setAt((shown + by + entries.length) % entries.length);
+  };
 
   return (
     <>
       <ol ref={list} className="p2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
-          <li key={item.item} data-pf-item={item.item} hidden={carousel && index !== shown}>
+          <li key={item.item} data-pf-item={item.item} hidden={carousel && mounted && index !== shown}>
             <figure className="pp-plate">
               <button
                 type="button"

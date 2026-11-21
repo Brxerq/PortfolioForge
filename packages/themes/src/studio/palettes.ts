@@ -177,7 +177,8 @@ export function tiles(fills: string[], m: Mode): [string, string, string][] {
     // Light text: darken the fill; dark text: lighten it.
     const away = contrast(fg, '#000000') > contrast(fg, '#ffffff') ? '#000000' : '#ffffff';
     let bg = fill;
-    for (let t = 0.05; t <= 1 && contrast(fg, bg) < 4.5; t += 0.05) bg = mix(fill, away, t);
+    // Whole steps up to t = 1 exactly, so pure black or white is always tried.
+    for (let i = 1; i <= 20 && contrast(fg, bg) < 4.5; i++) bg = mix(fill, away, i / 20);
     // The other page colour: a button on the field is filled with the field's text and lettered in this one.
     return [bg, fg, fg === m.foreground ? m.background : m.foreground];
   });

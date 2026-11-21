@@ -78,12 +78,12 @@ describe('Paper Tier 2 layouts', () => {
     expect(page('testimonials', 'ar')).toContain('<bdi class="pp-caps p2-name">');
   });
 
-  it('shows one carousel plate at a time and keeps every plate in the list', () => {
+  it('keeps every carousel plate in the list, all shown in the static HTML (no JavaScript)', () => {
     const content = { ...(demoContent('gallery') as { items: unknown[] }), layout: 'carousel' };
     const html = page('gallery', 'en', content);
     const n = content.items.length;
     expect(html.match(/<li[^>]*data-pf-item="\d+"/g)?.length).toBe(n);
-    expect(html.match(/<li[^>]*hidden=""/g)?.length).toBe(n - 1);
+    expect(html).not.toMatch(/<li[^>]*hidden=""/);
     expect(html).toMatch(/<p aria-live="polite">[^<]+<\/p>/);
   });
 

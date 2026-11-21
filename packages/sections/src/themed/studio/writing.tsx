@@ -54,8 +54,8 @@ export function StudioPosts({
               ) : null}
               {post.tags.length ? (
                 <ul className="st-tags">
-                  {post.tags.map((tag) => (
-                    <li key={tag}>
+                  {post.tags.map((tag, j) => (
+                    <li key={j}>
                       <Sticker>
                         <bdi>{tag}</bdi>
                       </Sticker>
