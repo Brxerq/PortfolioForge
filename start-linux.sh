@@ -28,7 +28,8 @@ if ! command -v pnpm >/dev/null 2>&1; then
 fi
 command -v pnpm >/dev/null 2>&1 || PNPM=(npx pnpm@12.5.1)
 
-if [ ! -d node_modules ]; then
+# .modules.yaml is written when an install ends: an install that stopped half way runs again.
+if [ ! -f node_modules/.modules.yaml ]; then
   echo "First run: installing PortfolioForge. This can take a few minutes."
   "${PNPM[@]}" install --frozen-lockfile || fail "The install failed. Read the lines above. If you cannot fix it, copy them into a new issue on the PortfolioForge GitHub page."
 fi

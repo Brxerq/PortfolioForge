@@ -60,7 +60,13 @@ export function compatibleText(body: unknown): { ok: true; text: string } | { ok
     { finish_reason?: unknown; message?: { content?: unknown; refusal?: unknown } } | undefined;
   if (first?.message?.refusal) return { ok: false, message: REFUSED };
   if (first?.finish_reason === 'length') return { ok: false, message: TOO_LONG };
-  const text = first?.message?.content;
+  const content = first?.message?.content;
+  // Some hosts send the content as parts: [{ type: 'text', text }].
+  const text = Array.isArray(content)
+    ? content
+        .map((p) => ((p as { type?: unknown })?.type === 'text' ? String((p as { text?: unknown }).text ?? '') : ''))
+        .join('')
+    : content;
   return typeof text === 'string' && text ? { ok: true, text } : { ok: false, message: EMPTY };
 }
 

@@ -313,7 +313,7 @@ const Note = z
     'Leave out when you did what was asked. Else one short line for the person, in their language: what you cannot do here, and what you can do instead'
   );
 const NOTE_RULE =
-  'When you cannot do what the instruction asks (a font size for one word, an animation the theme lacks, a field that takes no marks), never return the value unchanged in silence: set note to one line that says what you can do instead and offers it, for example "I cannot change one word\'s size. I can make it bold or give it the accent colour." Do the nearest thing only when it is clearly what the person wants; else change nothing and offer it.';
+  "When you cannot do what the instruction asks (a font size for one word, an animation the theme lacks, a field that takes no marks), never return the value unchanged in silence: set note to one line that says what you can do instead and offers it, for example \"I cannot change one word's size. I can make it bold or give it the accent colour.\" Do the nearest thing only when it is clearly what the person wants; else change nothing and offer it. The contact form's send address (form.action) is never changed here, as it gets visitors' messages: when asked, say in note that it is typed by hand in the contact section's form field.";
 
 /** What the person was looking at, for the look request a hand-off makes: the section's kind, not its title. */
 function designHint(config: PortfolioConfig, scope: ScopeId, target: Target): string {

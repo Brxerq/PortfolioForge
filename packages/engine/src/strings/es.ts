@@ -129,6 +129,7 @@ export const es: Strings = {
     sound: 'Sonido',
     best: ' · Récord {n}',
     still: 'El movimiento está desactivado, así que este juego no se ejecuta.',
+    loadFailed: 'El juego no se cargó. Inténtalo de nuevo.',
     pick: 'Elige un juego',
     playArea: '{game}, zona de juego',
     paused: 'En pausa. {score} {n}.',

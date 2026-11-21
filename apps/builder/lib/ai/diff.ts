@@ -51,6 +51,8 @@ function text(v: unknown): string {
   return String(v);
 }
 
+const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max)}…` : s);
+
 /**
  * Every change between two JSON values. Lists whose items carry ids (sections, jobs, projects) are matched by id:
  * a removed item is one removal, a new one one addition, a new order one `order` line. Other lists of objects
@@ -85,8 +87,8 @@ export function changes(before: unknown, after: unknown): Change[] {
             push({
               path: `${path}.${id}`,
               before: '',
-              // A section by its name: its content is long. Any other item in full.
-              after: isSection(y) ? itemName(y) : text(y),
+              // A section by its name and the start of its text (its links and emails show); any other item in full.
+              after: isSection(y) ? [itemName(y), cut(text(y.content), 300)].filter(Boolean).join(': ') : text(y),
               kind: 'added',
               at: [...at, { id }]
             });

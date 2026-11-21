@@ -24,8 +24,8 @@ export default function TerminalSkills({ content, ctx }: VariantProps<SkillsCont
               <bdi>{group}</bdi>
             </h3>
             <ul className="term-tags" aria-labelledby={`${id}-g${g}`}>
-              {items.map((item) => (
-                <li key={item.name} data-slot="tag">
+              {items.map((item, j) => (
+                <li key={j} data-slot="tag">
                   <bdi>{item.name}</bdi>
                 </li>
               ))}

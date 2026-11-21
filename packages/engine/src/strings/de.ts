@@ -129,6 +129,7 @@ export const de: Strings = {
     sound: 'Ton',
     best: ' · Bestwert {n}',
     still: 'Bewegung ist aus, daher läuft dieses Spiel nicht.',
+    loadFailed: 'Das Spiel wurde nicht geladen. Versuche es noch einmal.',
     pick: 'Spiel wählen',
     playArea: '{game}, Spielfeld',
     paused: 'Pausiert. {score} {n}.',

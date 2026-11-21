@@ -139,8 +139,10 @@ export async function fileText(bytes: Uint8Array): Promise<{ text: string } | { 
 
 const RELS = 'word/_rels/document.xml.rels';
 const attr = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1];
+// Every tag pattern here stops at the next `<`: `[^>]*` alone would scan to the end of the file from each opener
+// that never closes, and a crafted file would freeze the builder.
 const runs = (xml: string) =>
-  [...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:(tab|br|cr)\b[^>]*\/>/g)]
+  [...xml.matchAll(/<w:t(?:\s[^<>]*)?>([^<]*)<\/w:t>|<w:(tab|br|cr)\b[^<>]*\/>/g)]
     .map((m) => (m[2] ? (m[2] === 'tab' ? '\t' : '\n') : decode(m[1]!)))
     .join('');
 
@@ -153,7 +155,7 @@ export function docxText(bytes: Uint8Array): string {
   if (!xml) throw new Error('Not a .docx file');
   // A hyperlink's address is in the links file, under the id the paragraph names.
   const targets = new Map<string, string>();
-  for (const [tag] of strFromU8(files[RELS] ?? new Uint8Array()).matchAll(/<Relationship\b[^>]*>/g)) {
+  for (const [tag] of strFromU8(files[RELS] ?? new Uint8Array()).matchAll(/<Relationship\b[^<>]*>/g)) {
     const id = attr(tag, 'Id');
     const target = attr(tag, 'Target');
     if (id && target && attr(tag, 'TargetMode') === 'External' && /\/hyperlink$/.test(attr(tag, 'Type') ?? ''))
@@ -174,7 +176,7 @@ export function docxText(bytes: Uint8Array): string {
     }
     // A link Word wrote as a field: HYPERLINK "https://…" (its words are not tied to it here).
     for (const m of p.matchAll(
-      /<w:instrText\b[^>]*>\s*HYPERLINK\s+&quot;([^&]*)&quot;|<w:instrText\b[^>]*>\s*HYPERLINK\s+"([^"]*)"/g
+      /<w:instrText\b[^<>]*>\s*HYPERLINK\s+&quot;([^&]*)&quot;|<w:instrText\b[^<>]*>\s*HYPERLINK\s+"([^"]*)"/g
     ))
       links.push({ href: decode(m[1] ?? m[2]!), words: '', top });
   });

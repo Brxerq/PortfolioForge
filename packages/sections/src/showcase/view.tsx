@@ -25,7 +25,7 @@ export function ShowcaseView({
       <ul>
         {/* `visible` is a start of `items`, so its index is the item's index. */}
         {visible.map((demo, index) => (
-          <li key={demo.href} data-pf-item={index} className="border-b border-line last:border-b-0">
+          <li key={index} data-pf-item={index} className="border-b border-line last:border-b-0">
             <LinkRow
               icon={demo.kind === 'model' ? <BoxesIcon /> : <SparklesIcon />}
               title={marks(demo.name)}

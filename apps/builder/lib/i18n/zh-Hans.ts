@@ -463,6 +463,8 @@ export const zhHans: Messages = {
     savedToSite: '已保存到 {folder}。运行 pnpm build:site 即可发布。',
     loadedFromSite: '已从 {folder} 加载。撤销可找回你的编辑。',
     missingFiles: 'apps/site/public 中缺少这些文件：{list}。请重新上传。',
+    noSite: '构建器无法访问站点文件夹。请在你自己的电脑上用 pnpm dev:builder 运行它。',
+    notPortfolio: '回复不是作品集。',
     selected: '已选中：{name}',
     previewSize: '预览尺寸',
     desktop: '桌面',

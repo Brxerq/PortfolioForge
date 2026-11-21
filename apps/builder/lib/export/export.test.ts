@@ -438,7 +438,7 @@ describe('POST /api/export', () => {
     for (const name of tree(out)) expect([...entries[name]!]).toEqual([...readFileSync(path.join(out, name))]);
   });
 
-  it('refuses a zip over the size cap and points to the folder export; the build reads nothing then', async () => {
+  it('refuses a zip over the size cap and points to the folder export', async () => {
     const seen: (number | undefined)[] = [];
     const build: Build = async (b, s, max) => {
       seen.push(max);

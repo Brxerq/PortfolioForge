@@ -129,6 +129,7 @@ export const zhHant: Strings = {
     sound: '音效',
     best: ' · 最佳 {n}',
     still: '動態效果已關閉，因此這個遊戲不會執行。',
+    loadFailed: '遊戲未能載入，請再試一次。',
     pick: '選擇遊戲',
     playArea: '{game}，遊戲區',
     paused: '已暫停。{score} {n}。',

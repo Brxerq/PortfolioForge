@@ -14,7 +14,7 @@ import { fill } from '../../fill';
 import { Board } from './board';
 import { LOAD } from './loaders';
 import { GAMES, gameText, type GameProps } from './registry';
-import { play as sound, setSoundOn, soundOn } from './sound';
+import { play as sound, setSoundOn, soundOn, wake as wakeSound } from './sound';
 
 type State = 'idle' | 'playing' | 'paused' | 'over';
 
@@ -131,9 +131,26 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
       field?.querySelector<HTMLElement>('.pf-game-start')?.focus({ preventScroll: true });
   }, [state, Game]);
 
+  // True while the game module loads: a second press does not start a second load or round.
+  const loading = useRef(false);
   const play = async () => {
+    if (loading.current) return;
+    wakeSound();
     if (!Game) {
-      const mod = await LOAD[id]();
+      loading.current = true;
+      let mod;
+      try {
+        mod = await LOAD[id]();
+      } catch {
+        // A chunk that fails to load (offline, a new deploy): say so, Play stays to try again.
+        if (alive.current) {
+          setResult(t.loadFailed);
+          setSaid(t.loadFailed);
+        }
+        return;
+      } finally {
+        loading.current = false;
+      }
       if (!alive.current) return;
       setGame(() => mod.default);
     }
@@ -203,7 +220,7 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
         )}
         {ready && state !== 'playing' && (
           <div className="pf-game-cta">
-            {state === 'over' && result && <p className="pf-game-result">{result}</p>}
+            {result && <p className="pf-game-result">{result}</p>}
             <button type="button" className="pf-game-start" onClick={play}>
               {state === 'paused' ? t.resume : state === 'over' ? t.playAgain : t.play}
             </button>

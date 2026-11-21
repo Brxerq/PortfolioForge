@@ -49,6 +49,24 @@ describe('look.visitorThemes', () => {
     expect(own).not.toContain("html[data-palette='phosphor']");
   });
 
+  it("switches the contract colours with the visitor's palette, in every theme the visitor can pick", () => {
+    const css = buildTokenCss(offer('terminal'));
+    for (const t of [themes.classic!, themes.terminal!])
+      for (const p of t.palettes) {
+        const at = `:root[data-theme='${t.id}'][data-palette='${p.id}']`;
+        expect(css).toContain(`${at}{--bg:${p.light.bg};`);
+        expect(css).toContain(`${at}[data-mode='dark']{--bg:${p.dark.bg};`);
+        expect(css).toContain(`${at}:not([data-mode]){--bg:${p.dark.bg};`);
+      }
+    // The page waits for the shell only while a visitor may switch theme.
+    expect(css).toContain('html[data-pf-pending] body{visibility:hidden}');
+    expect(buildTokenCss(demoConfig)).not.toContain('data-pf-pending');
+    // Own colours have one palette: nothing to switch.
+    const own = offer();
+    own.look.palette = { kind: 'custom', base: '#112233', accent: '#ff8800' };
+    expect(buildTokenCss(own)).not.toContain(':root[data-theme=');
+  });
+
   it("gives <html> the attributes of every theme a visitor can pick, the page's own first", () => {
     const c = offer('terminal');
     c.look.palette = { kind: 'custom', base: '#112233', accent: '#ff8800' };
@@ -175,6 +193,14 @@ describe('buildTokenCss', () => {
 });
 
 describe('htmlAttributes', () => {
+  it('puts the dark class on <html> for mode dark, so the page is right without JS', () => {
+    const c = structuredClone(demoConfig);
+    c.look.mode = 'dark';
+    expect(htmlAttributes(c)).toMatchObject({ className: 'dark', 'data-mode': 'dark' });
+    for (const mode of ['light', 'system'] as const)
+      expect(htmlAttributes({ ...c, look: { ...c.look, mode } })).not.toHaveProperty('className');
+  });
+
   it('sets every style part as a kebab-case attribute, defaulting to the first option', async () => {
     const { htmlAttributes } = await import('./tokens');
     const c = structuredClone(demoConfig);

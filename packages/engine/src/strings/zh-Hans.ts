@@ -129,6 +129,7 @@ export const zhHans: Strings = {
     sound: '声音',
     best: ' · 最佳 {n}',
     still: '动效已关闭，因此此游戏不会运行。',
+    loadFailed: '游戏未能加载，请重试。',
     pick: '选择游戏',
     playArea: '{game}，游戏区域',
     paused: '已暂停。{score} {n}。',

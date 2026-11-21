@@ -164,8 +164,8 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
           ) : null}
           {position.highlights.length ? (
             <ul className="list-[square] space-y-1 ps-4 marker:text-[var(--node)]">
-              {position.highlights.map((item) => (
-                <li key={item} className="text-pretty">
+              {position.highlights.map((item, j) => (
+                <li key={j} className="text-pretty">
                   <bdi>{marks(item)}</bdi>
                 </li>
               ))}
@@ -176,8 +176,8 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
 
       {position.skills.length ? (
         <ul className="flex flex-wrap gap-1.5 pt-3 ps-9">
-          {position.skills.map((skill) => (
-            <li key={skill} className="flex">
+          {position.skills.map((skill, j) => (
+            <li key={j} className="flex">
               <Tag>{skill}</Tag>
             </li>
           ))}

@@ -37,9 +37,21 @@ function digitValue(d: string) {
   while (/\p{Nd}/u.test(String.fromCodePoint(cp - n - 1))) n++;
   return String(n % 10);
 }
+/**
+ * The matches of FACT, but a bare domain whose last label is not all lowercase ("works.Great", a full stop with no
+ * space) is a sentence break: only what is before that dot is read again.
+ */
+const rawFacts = (text: string): string[] =>
+  (text.match(FACT) ?? []).flatMap((f) => {
+    const host = f.split(/[/?#]/)[0]!;
+    if (/^(?:https?:|mailto:|tel:)/i.test(f) || f.includes('@') || !host.includes('.')) return [f];
+    return /^[a-z]+$/.test(host.slice(host.lastIndexOf('.') + 1))
+      ? [f]
+      : rawFacts(host.slice(0, host.lastIndexOf('.')));
+  });
 /** NFKC first, so fullwidth and superscript forms are caught; then digits by value, and only scheme and host lowercased. */
 const factsIn = (text: string) =>
-  (text.normalize('NFKC').match(FACT) ?? []).map((f) =>
+  rawFacts(text.normalize('NFKC')).map((f) =>
     f
       .replace(/[.,;:!?]+$/, '')
       .replace(/\p{Nd}/gu, digitValue)

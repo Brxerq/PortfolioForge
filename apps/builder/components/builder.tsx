@@ -45,6 +45,7 @@ import { focusAt, stepFor } from '../lib/score/go';
 import { kindLabel, sectionLabel } from '../lib/problems';
 import { AiHelper } from './ai';
 import { OldKey } from './ai-connect';
+import { ownUndo } from './own-undo';
 import { AiEdit, AskAi } from './ai-edit';
 import { DesignForm, PART_LABELS } from './design-form';
 import { LanguageSwitch } from './language-switch';
@@ -113,6 +114,11 @@ export function Builder() {
   const saving = useRef(false);
   const [siteNote, setSiteNote] = useState<{ ok: boolean; text: string } | null>(null);
   const config = snap.history.config;
+  // The save line itself is quiet (it changes on every pause in typing): only a failure is said aloud.
+  const failed = snap.save === 'full' || snap.save === 'blocked' ? snap.save : null;
+  useEffect(() => {
+    if (failed) setAnnounce(messagesNow().bar.save[failed]);
+  }, [failed]);
 
   // Undo and redo from anywhere, including text fields, so one history covers every change.
   useEffect(() => {
@@ -121,6 +127,8 @@ export function Builder() {
       const key = e.key.toLowerCase();
       const isRedo = (key === 'z' && e.shiftKey) || key === 'y';
       if (key !== 'z' && !isRedo) return;
+      // A box whose text is not in the history (a dialog, an AI instruction) keeps the browser's own undo.
+      if (ownUndo(e.target)) return;
       e.preventDefault();
       if (saving.current) return;
       if (isRedo) {
@@ -313,7 +321,7 @@ export function Builder() {
           ))}
         </div>
         <div className="pf-bar-end">
-          <p className="pf-save" role="status" data-state={snap.save}>
+          <p className="pf-save" data-state={snap.save} role="status" aria-live="off">
             {t.bar.save[snap.save]}
           </p>
           <div className="pf-bar-group">
@@ -486,7 +494,10 @@ export function Builder() {
             id={selection.id}
             issues={snap.issues}
             store={store}
-            onRemoved={() => setSelection({ step: 'profile' })}
+            onRemoved={() => {
+              setSelection({ step: 'profile' });
+              setFocusTo('heading');
+            }}
             onDuplicated={(copy) => select({ step: 'section', id: copy })}
             onProfile={() => select({ step: 'profile' })}
             aiFor={aiFor}

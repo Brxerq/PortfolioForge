@@ -235,16 +235,19 @@ export function AiEdit({
       </p>
     </>
   );
+  // data-own-undo: Ctrl+Z here undoes the typing, not the page (builder.tsx).
   return (
-    <FieldGroup legend={t.editWithAi}>
-      {/* Connected, the box, Send and what comes back come first, so a phone shows them without a scroll; the
+    <div data-own-undo style={{ display: 'contents' }}>
+      <FieldGroup legend={t.editWithAi}>
+        {/* Connected, the box, Send and what comes back come first, so a phone shows them without a scroll; the
           choices stay below. */}
-      {ready !== false && ask}
-      {/* Connected: the choices, the provider, its model and "Connection settings"; else the connect screen. */}
-      {/* Always the same place in the tree, so a Connect here keeps its focus while the box moves above it. */}
-      <AiConnect brief />
-      {ready === false && ask}
-    </FieldGroup>
+        {ready !== false && ask}
+        {/* Connected: the choices, the provider, its model and "Connection settings"; else the connect screen. */}
+        {/* Always the same place in the tree, so a Connect here keeps its focus while the box moves above it. */}
+        <AiConnect brief />
+        {ready === false && ask}
+      </FieldGroup>
+    </div>
   );
 }
 

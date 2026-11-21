@@ -43,8 +43,8 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
               ) : null}
               {item.skills.length ? (
                 <p className="term-trail">
-                  {item.skills.map((s) => (
-                    <span key={s} data-slot="tag">
+                  {item.skills.map((s, j) => (
+                    <span key={j} data-slot="tag">
                       {s}
                     </span>
                   ))}
@@ -59,8 +59,8 @@ export default function TerminalEducation({ content, ctx }: VariantProps<Educati
           {/* Its own list after the schools: the line ends at the last school, the dots take the next colours. */}
           <h3 className="term-sub">{t.certifications}</h3>
           <ol className="term-out term-log">
-            {content.certifications.map((cert) => (
-              <li key={cert.title} className="term-co">
+            {content.certifications.map((cert, i) => (
+              <li key={i} className="term-co">
                 <div className="term-step">
                   <span className="term-dot rail-nodes" aria-hidden />
                   <div className="term-step-top">

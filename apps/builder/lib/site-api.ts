@@ -5,7 +5,8 @@ import { fill, messagesNow } from './i18n';
 export type SiteResult =
   { ok: true; config: PortfolioConfig; folder: string } | { ok: false; message: string; none?: boolean };
 
-const FAIL = 'The builder could not reach the site folder. Run it on your own computer with pnpm dev:builder.';
+// Read when it is shown, so it follows the builder's language.
+const fail = () => messagesNow().bar.noSite;
 
 async function reply(res: Response): Promise<SiteResult> {
   let body: { config?: unknown; folder?: string; issues?: Issue[]; error?: string; cv?: boolean; missing?: string[] } =
@@ -13,13 +14,13 @@ async function reply(res: Response): Promise<SiteResult> {
   try {
     body = await res.json();
   } catch {
-    return { ok: false, message: FAIL };
+    return { ok: false, message: fail() };
   }
   if (res.ok) {
     const parsed = parseConfig(body.config);
     return parsed.ok
       ? { ok: true, config: parsed.config, folder: body.folder ?? 'apps/site' }
-      : { ok: false, message: 'The reply was not a portfolio' };
+      : { ok: false, message: messagesNow().bar.notPortfolio };
   }
   if (body.issues?.length) {
     const first = body.issues[0]!;
@@ -30,14 +31,14 @@ async function reply(res: Response): Promise<SiteResult> {
     const list = [...(body.cv ? [m.cvFile.label] : []), ...(body.missing ?? [])].join(', ');
     return { ok: false, message: fill(m.bar.missingFiles, { list }) };
   }
-  return { ok: false, message: body.error ?? FAIL, none: res.status === 404 };
+  return { ok: false, message: body.error ?? fail(), none: res.status === 404 };
 }
 
 const call = async (init?: RequestInit): Promise<SiteResult> => {
   try {
     return await reply(await fetch('/api/site', { cache: 'no-store', ...init }));
   } catch {
-    return { ok: false, message: FAIL };
+    return { ok: false, message: fail() };
   }
 };
 
@@ -45,13 +46,19 @@ const call = async (init?: RequestInit): Promise<SiteResult> => {
 export const loadFromSite = () => call();
 
 /** Writes the config into apps/site, after the server checks it with the same rules as the site build. */
-export const saveToSite = (config: PortfolioConfig) =>
-  call({ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) });
+export const saveToSite = (config: PortfolioConfig) => {
+  const run = call({ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) });
+  saving = run;
+  return run;
+};
+// The save running now, if any: an upload waits for it, as the save deletes the files its draft does not use.
+let saving: Promise<unknown> = Promise.resolve();
 
 export type Upload = { path: string; width: number; height: number; bytes: number };
 
 // "Save to site" deletes the uploads the draft does not use. A file still on its way, or one a batch has sent but
-// not yet added to the draft, is not in the draft yet, so Save waits while any upload runs.
+// not yet added to the draft, is not in the draft yet, so Save waits while any upload runs, and an upload
+// waits for a save that already runs.
 let running = 0;
 const watchers = new Set<() => void>();
 export const uploadsRunning = () => running > 0;
@@ -61,6 +68,7 @@ export async function holdUploads<T>(run: () => Promise<T>): Promise<T> {
   running++;
   watchers.forEach((w) => w());
   try {
+    await saving;
     return await run();
   } finally {
     running--;
@@ -81,9 +89,9 @@ async function postVideo(
       cache: 'no-store'
     });
     const body = (await res.json()) as { path: string; bytes: number; error?: string };
-    return res.ok ? { ok: true, upload: body } : { ok: false, message: body.error ?? FAIL };
+    return res.ok ? { ok: true, upload: body } : { ok: false, message: body.error ?? fail() };
   } catch {
-    return { ok: false, message: FAIL };
+    return { ok: false, message: fail() };
   }
 }
 
@@ -93,8 +101,8 @@ async function postImage(blob: Blob): Promise<{ ok: true; upload: Upload } | { o
   try {
     const res = await fetch('/api/assets', { method: 'POST', body: blob, cache: 'no-store' });
     const body = (await res.json()) as Upload & { error?: string };
-    return res.ok ? { ok: true, upload: body } : { ok: false, message: body.error ?? FAIL };
+    return res.ok ? { ok: true, upload: body } : { ok: false, message: body.error ?? fail() };
   } catch {
-    return { ok: false, message: FAIL };
+    return { ok: false, message: fail() };
   }
 }

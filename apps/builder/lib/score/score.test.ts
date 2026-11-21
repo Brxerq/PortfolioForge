@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig, SectionKind } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
@@ -10,6 +10,19 @@ import { fill, MESSAGES } from '../i18n';
 import { labelFor } from '../labels';
 import { findField, stepFor } from './go';
 import { checks, combine, FIX_SKILLS, localScore, suggestions } from './index';
+
+// While `on`, the light palette's text is its background colour: a palette under AA.
+const lowContrast = vi.hoisted(() => ({ on: false }));
+vi.mock('@portfolioforge/engine', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@portfolioforge/engine')>();
+  return {
+    ...real,
+    resolvePalette: (...args: Parameters<typeof real.resolvePalette>) => {
+      const p = real.resolvePalette(...args);
+      return lowContrast.on ? { ...p, light: { ...p.light, fg: p.light.bg } } : p;
+    }
+  };
+});
 
 const ids = (c: PortfolioConfig, check: string) =>
   suggestions(c)
@@ -249,10 +262,16 @@ describe('each check', () => {
     expect(ids(decorative, 'alt-text')).toEqual([]);
   });
 
-  it('contrast: own colours whose button text falls under AA', () => {
-    expect(
-      ids(look(demoConfig, { palette: { kind: 'custom', base: '#000000', accent: '#777777' } }), 'contrast')
-    ).toEqual(['contrast-palette']);
+  it('contrast: own colours whose text falls under AA', () => {
+    // The theme now moves text all the way to black or white, so own colours always pass: a palette is faked.
+    const grey = look(demoConfig, { palette: { kind: 'custom', base: '#000000', accent: '#777777' } });
+    expect(ids(grey, 'contrast')).toEqual([]);
+    lowContrast.on = true;
+    try {
+      expect(ids(grey, 'contrast')).toEqual(['contrast-palette']);
+    } finally {
+      lowContrast.on = false;
+    }
     expect(
       ids(look(demoConfig, { palette: { kind: 'custom', base: '#2d6a4f', accent: '#e76f51' } }), 'contrast')
     ).toEqual([]);

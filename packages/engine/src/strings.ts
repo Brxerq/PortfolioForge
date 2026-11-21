@@ -72,8 +72,17 @@ export const stringsFor = (language: string): Strings => STRINGS[language] ?? ST
 export const wordsFor = (theme: ThemeId, language: string): Record<string, string> =>
   themeWords(theme, Object.hasOwn(STRINGS, language) ? language : langKey(language));
 
-// Primary subtags of languages written right to left.
-const RTL = new Set(['ar', 'arc', 'ckb', 'dv', 'fa', 'he', 'ks', 'ps', 'sd', 'ug', 'ur', 'yi']);
-/** `rtl` for a right-to-left language (`ur`, `ar-EG`), else `ltr`. */
-export const dirFor = (language: string): 'rtl' | 'ltr' =>
-  RTL.has(language.split('-')[0]!.toLowerCase()) ? 'rtl' : 'ltr';
+// Primary subtags of languages written right to left, and the scripts that are.
+const RTL = new Set(['ar', 'arc', 'azb', 'ckb', 'dv', 'fa', 'he', 'ks', 'pnb', 'prs', 'ps', 'sd', 'ug', 'ur', 'yi']);
+const RTL_SCRIPTS = new Set(['arab', 'hebr', 'thaa', 'syrc', 'nkoo', 'adlm', 'rohg']);
+/** `rtl` for a right-to-left language (`ur`, `ar-EG`) or script (`pa-Arab`), else `ltr` (`sd-Deva`). */
+export const dirFor = (language: string): 'rtl' | 'ltr' => {
+  // Extensions and private use (`-u-nu-arab`, `-x-...`) are not the script: they go first.
+  const [primary = '', ...rest] = language
+    .toLowerCase()
+    .split(/-[a-z0-9]-/)[0]!
+    .split('-');
+  // A script subtag (four letters) decides first.
+  const script = rest.find((s) => /^[a-z]{4}$/.test(s));
+  return (script ? RTL_SCRIPTS.has(script) : RTL.has(primary)) ? 'rtl' : 'ltr';
+};

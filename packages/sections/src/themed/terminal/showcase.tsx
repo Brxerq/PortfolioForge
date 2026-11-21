@@ -36,8 +36,8 @@ export default function TerminalShowcase({ content, ctx }: VariantProps<Showcase
       ) : null}
       {item.tags.length ? (
         <p className="term-trail">
-          {item.tags.map((tag) => (
-            <span key={tag} data-slot="tag">
+          {item.tags.map((tag, j) => (
+            <span key={j} data-slot="tag">
               {tag}
             </span>
           ))}

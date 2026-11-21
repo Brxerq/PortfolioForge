@@ -467,6 +467,8 @@ export const ur: Messages = {
     savedToSite: '{folder} میں محفوظ ہو گیا۔ شائع کرنے کے لیے pnpm build:site چلائیں۔',
     loadedFromSite: '{folder} سے لوڈ ہو گیا۔ واپس لیں آپ کی تبدیلیاں لوٹا دیتا ہے۔',
     missingFiles: 'یہ فائلیں apps/site/public میں نہیں ہیں: {list}۔ انہیں دوبارہ اپ لوڈ کریں۔',
+    noSite: 'بلڈر سائٹ کے فولڈر تک نہیں پہنچ سکا۔ اسے اپنے کمپیوٹر پر pnpm dev:builder سے چلائیں۔',
+    notPortfolio: 'جواب پورٹ فولیو نہیں تھا۔',
     selected: 'منتخب: {name}',
     previewSize: 'پیش منظر کا سائز',
     desktop: 'ڈیسک ٹاپ',

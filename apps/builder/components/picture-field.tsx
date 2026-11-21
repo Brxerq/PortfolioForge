@@ -154,6 +154,14 @@ export function PictureField({
   useEffect(() => {
     latest.current = { onChange, shot };
   });
+  // Gone from the form: an upload that ends now must not write the old content its onChange holds over newer
+  // edits. The picture stays staged and joins the next change.
+  useEffect(
+    () => () => {
+      latest.current = { onChange: () => {}, shot: undefined };
+    },
+    []
+  );
   const assets = snap.history.config.assets;
   const current = value?.asset ?? '';
   const meta = assets[current];

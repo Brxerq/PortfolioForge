@@ -207,6 +207,33 @@ describe('OpenAI-compatible, against a local server', () => {
     );
   });
 
+  it('reads JSON wrapped the way local and hosted models send it, and still refuses text with none', () => {
+    const value = { ok: true, value: { a: 1 } };
+    for (const text of [
+      '```JSON\n{"a":1}\n```',
+      'Here you go:\n```json\n{"a":1}\n```\nDone.',
+      '```json{"a":1}```',
+      '<think>The user wants {a}.</think>\n{"a":1}',
+      'Sure! {"a":1} Hope this helps.'
+    ])
+      expect(jsonReply({ ok: true, text })).toEqual(value);
+    // A fence inside a string of the JSON is not read as the reply.
+    const code = { body: 'Run:\n```js\nx()\n```' };
+    expect(jsonReply({ ok: true, text: JSON.stringify(code) })).toEqual({ ok: true, value: code });
+    expect(jsonReply({ ok: true, text: 'I cannot do {that}.' })).toMatchObject({ ok: false, status: 502 });
+    expect(jsonReply({ ok: true, text: 'No JSON here.' })).toMatchObject({ ok: false });
+  });
+
+  it('joins the text parts of a content list', () => {
+    const content = [
+      { type: 'text', text: '{"a":' },
+      { type: 'image_url', image_url: 'x' },
+      { type: 'text', text: '1}' }
+    ];
+    expect(compatibleText({ choices: [{ message: { content } }] })).toEqual({ ok: true, text: '{"a":1}' });
+    expect(compatibleText({ choices: [{ message: { content: [] } }] }).ok).toBe(false);
+  });
+
   it('has presets with their own docs, each a base URL the rules allow', () => {
     expect(openaiCompatible.presets!.map((p) => p.label)).toEqual([
       'OpenRouter',

@@ -17,7 +17,8 @@ export type PhotoSlot = { cx: number; cy: number; r: number };
 export function wrap(text: string, max: number, lines: number) {
   const out: string[] = [];
   let line = '';
-  for (const word of text.trim().split(/\s+/).filter(Boolean)) {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  for (const word of words) {
     if (line && (line + ' ' + word).length > max) {
       out.push(line);
       line = '';
@@ -26,7 +27,7 @@ export function wrap(text: string, max: number, lines: number) {
     line = line ? `${line} ${word}` : word;
   }
   if (line && out.length < lines) out.push(line);
-  if (out.length === lines && out.join(' ').length < text.trim().length) out[lines - 1] = `${out[lines - 1]}…`;
+  if (out.length === lines && out.join(' ').length < words.join(' ').length) out[lines - 1] = `${out[lines - 1]}…`;
   return out;
 }
 

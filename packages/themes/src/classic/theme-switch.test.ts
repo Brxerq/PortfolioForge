@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyTheme } from './theme-switch';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { PaletteOptions, PaletteSwitch, paletteOption } from './palette-switch';
+import { PALETTES } from './palettes';
+import { applyTheme, ThemeSwitch, VisitorThemes } from './theme-switch';
 
 const LOOKS = {
   classic: { 'data-theme': 'classic', 'data-palette': 'custom', 'data-radius': 'soft' },
@@ -74,5 +78,23 @@ describe('applyTheme', () => {
     const { attrs } = page({}, false);
     applyTheme('terminal');
     expect(attrs['data-theme']).toBe('terminal');
+  });
+});
+
+describe('switches that need JS', () => {
+  // Without JS a click would do nothing, so the server HTML hides the theme button and the palette row.
+  it('are hidden on the server', () => {
+    const themes = [
+      { id: 'classic', label: 'Classic' },
+      { id: 'terminal', label: 'Terminal' }
+    ];
+    const hidden = /^<(button|fieldset)[^>]* hidden="" style="display:none"/;
+    expect(
+      renderToString(createElement(VisitorThemes.Provider, { value: themes }, createElement(ThemeSwitch)))
+    ).toMatch(hidden);
+    const options = PALETTES.map(paletteOption);
+    expect(
+      renderToString(createElement(PaletteOptions.Provider, { value: options }, createElement(PaletteSwitch)))
+    ).toMatch(hidden);
   });
 });

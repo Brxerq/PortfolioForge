@@ -464,6 +464,8 @@ export const ar: Messages = {
     savedToSite: 'حُفظ في {folder}. شغّل pnpm build:site للنشر.',
     loadedFromSite: 'حُمّل من {folder}. التراجع يعيد تعديلاتك.',
     missingFiles: 'هذه الملفات غير موجودة في apps/site/public: {list}. ارفعها من جديد.',
+    noSite: 'تعذّر على المُنشئ الوصول إلى مجلد الموقع. شغّله على حاسوبك باستخدام pnpm dev:builder.',
+    notPortfolio: 'لم يكن الرد ملف موقع شخصي.',
     selected: 'المحدد: {name}',
     previewSize: 'حجم المعاينة',
     desktop: 'سطح المكتب',

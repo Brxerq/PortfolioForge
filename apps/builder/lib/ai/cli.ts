@@ -221,7 +221,13 @@ export function killTree(pid: number, platform = process.platform) {
 /** `killTree` for the builder's exit: on Windows it waits for taskkill, as the process ends right after. */
 export function killTreeNow(pid: number, platform = process.platform) {
   if (platform !== 'win32') return killTree(pid, platform);
-  spawnSync(taskkill(), ['/pid', String(pid), '/T', '/F'], { shell: false, windowsHide: true, stdio: 'ignore' });
+  spawnSync(taskkill(), ['/pid', String(pid), '/T', '/F'], {
+    shell: false,
+    windowsHide: true,
+    stdio: 'ignore',
+    // A taskkill that stalls must not hold the builder's exit.
+    timeout: 5000
+  });
 }
 
 /** One run of the program. A Cancel or the time limit (`signal`) kills it. The temp folder is always deleted. */
@@ -247,6 +253,9 @@ export async function runCli(cmd: Command, run: CliRun): Promise<CliResult> {
         return done({ ok: false, reason: 'not-started' });
       }
       if (child.pid) watch(child.pid);
+      // Ended: its pid may be given to another program, which the exit kill must not hit. ('close' may never
+      // come when a grandchild keeps the output open.)
+      child.on('exit', () => child.pid && running.delete(child.pid));
       const finish = (r: CliResult) => {
         clearTimeout(grace);
         run.signal.removeEventListener('abort', onAbort);

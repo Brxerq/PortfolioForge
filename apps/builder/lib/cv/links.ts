@@ -45,9 +45,10 @@ const HOSTS: [RegExp, SocialKind][] = [
 /** Kinds whose person page has a fixed first part: linkedin.com/in/<name>, reddit.com/user/<name>. */
 const UNDER: Partial<Record<SocialKind, RegExp>> = { linkedin: /^in$/, reddit: /^(u|user)$/ };
 
-const EMAIL = /[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
+// Each starts only where a word starts: from inside a long run of letters it would try again at every letter.
+const EMAIL = /(?<![\w.+-])[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
 // A link with or without its scheme. Without one, only a known host counts: "Node.js" is not a link.
-const URL_LIKE = /\b(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/[^\s<>"'()[\],;]*)?/gi;
+const URL_LIKE = /(?<![\w.-])(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/[^\s<>"'()[\],;]*)?/gi;
 
 // A phone number the CV labels ("Phone: +1 555 0100"), or one written with its country code.
 const PHONE =

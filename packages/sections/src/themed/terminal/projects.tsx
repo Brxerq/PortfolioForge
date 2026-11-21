@@ -73,8 +73,8 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
             ) : null}
             {p.skills.length ? (
               <p className="term-trail">
-                {p.skills.map((s) => (
-                  <span key={s} data-slot="tag">
+                {p.skills.map((s, j) => (
+                  <span key={j} data-slot="tag">
                     {s}
                   </span>
                 ))}

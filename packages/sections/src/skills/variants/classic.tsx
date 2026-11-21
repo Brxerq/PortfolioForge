@@ -75,10 +75,10 @@ export default function Classic({ content, ctx }: VariantProps<SkillsContent>) {
               </div>
 
               <ul aria-labelledby={categoryId} className="flex flex-wrap gap-2 px-4">
-                {items.map((item) => {
+                {items.map((item, j) => {
                   const Icon = ICONS[item.name.toLowerCase()];
                   return (
-                    <li key={item.name} className="flex">
+                    <li key={j} className="flex">
                       <span
                         data-slot="tag"
                         className="bevel flex h-[var(--badge-height)] items-center gap-1.5 rounded-lg px-2.5 text-[0.8125rem] font-medium text-foreground"

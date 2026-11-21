@@ -46,8 +46,8 @@ export function WritingList({ posts, ctx }: { posts: Listed[]; ctx: SectionConte
                 ) : null}
                 {post.tags.length > 0 ? (
                   <ul className="flex flex-wrap gap-1.5">
-                    {post.tags.map((tag) => (
-                      <li key={tag} className="flex">
+                    {post.tags.map((tag, j) => (
+                      <li key={j} className="flex">
                         <Tag>{tag}</Tag>
                       </li>
                     ))}

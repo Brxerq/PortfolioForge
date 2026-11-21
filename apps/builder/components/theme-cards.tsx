@@ -117,6 +117,8 @@ export function ThemeCards({
     list.findIndex((t) => t.id === config.look.theme)
   );
   const [active, setActive] = useState(checked);
+  // A theme picked elsewhere (Undo, the AI) moves the tab stop to its card.
+  useEffect(() => setActive(checked), [checked]);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Thumbnails load only once the cards are on screen (a hidden pane never intersects).

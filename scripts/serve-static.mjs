@@ -23,7 +23,13 @@ const TYPES = {
 
 /** @param {string} urlPath */
 function find(urlPath) {
-  const path = resolve(root, '.' + decodeURIComponent(urlPath.split('?')[0] ?? '/'));
+  let name;
+  try {
+    name = decodeURIComponent(urlPath.split('?')[0] ?? '/');
+  } catch {
+    return null; // A bad escape such as `/%` is a missing page, not a crash.
+  }
+  const path = resolve(root, '.' + name);
   if (path !== root && !path.startsWith(root + sep)) return null;
   for (const p of [path, path + '.html', join(path, 'index.html')]) if (existsSync(p) && statSync(p).isFile()) return p;
   return null;

@@ -7,7 +7,8 @@ import { stepFor } from './go';
 import type { AiReview } from './index';
 import { CATEGORIES, FIX_SKILLS } from './types';
 
-const Mark = z.number().int().min(0).max(100);
+const [MARK_MAX, WEIGHT_MIN, WEIGHT_MAX, SUGGESTIONS_MAX] = [100, 1, 5, 10];
+const Mark = z.number().int().min(0).max(MARK_MAX);
 export const ReviewReply = z.strictObject({
   categories: z.strictObject({ content: Mark, seo: Mark, accessibility: Mark, design: Mark }),
   suggestions: z
@@ -15,13 +16,38 @@ export const ReviewReply = z.strictObject({
       z.strictObject({
         category: z.enum(CATEGORIES),
         message: z.string().trim().min(1).max(200),
-        weight: z.number().int().min(1).max(5),
+        weight: z.number().int().min(WEIGHT_MIN).max(WEIGHT_MAX),
         path: z.string().max(200).optional(),
         skill: z.enum(FIX_SKILLS).optional()
       })
     )
-    .max(10)
+    .max(SUGGESTIONS_MAX)
 });
+
+type Raw = Record<string, unknown>;
+const isRaw = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v);
+const clamp = (v: unknown, min: number, max: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : v;
+
+/**
+ * The reply brought inside the limits a provider's schema mode drops (whole numbers, ranges, the list length):
+ * a score of 85.5 or 11 suggestions is a usable review, not a failed one. Anything else is left for the check.
+ */
+function fitReply(value: unknown): unknown {
+  if (!isRaw(value)) return value;
+  const { categories, suggestions } = value;
+  return {
+    ...value,
+    ...(isRaw(categories) && {
+      categories: Object.fromEntries(Object.entries(categories).map(([k, v]) => [k, clamp(v, 0, MARK_MAX)]))
+    }),
+    ...(Array.isArray(suggestions) && {
+      suggestions: suggestions
+        .slice(0, SUGGESTIONS_MAX)
+        .map((s) => (isRaw(s) ? { ...s, weight: clamp(s.weight, WEIGHT_MIN, WEIGHT_MAX) } : s))
+    })
+  };
+}
 
 /** JSON with every object's keys sorted, so the same config always gives the same text. */
 const stable = (v: unknown): string =>
@@ -75,7 +101,7 @@ ${RULES}`,
     signal
   );
   if (!r.ok) return { ok: false, message: r.message, cancelled: r.cancelled };
-  const parsed = ReviewReply.safeParse(dropNulls(r.value));
+  const parsed = ReviewReply.safeParse(fitReply(dropNulls(r.value)));
   if (!parsed.success) {
     const first = parsed.error.issues[0]!;
     return { ok: false, message: `The AI reply does not fit: ${first.path.join('.') || 'reply'}: ${first.message}` };

@@ -113,6 +113,8 @@ export default function Runner({ running, onScore, onOver, label, helpId, name, 
         aria-describedby={helpId}
         onPointerDown={() => press('jump')}
         onPointerUp={() => release('jump')}
+        onPointerLeave={() => release('jump')}
+        onPointerCancel={() => release('jump')}
       />
       <div className="pf-game-pad">
         <span>

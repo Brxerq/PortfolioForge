@@ -76,8 +76,8 @@ export function ExperienceLog({
                 ) : null}
                 {p.highlights.length ? (
                   <ul className="term-step-list">
-                    {p.highlights.map((h) => (
-                      <li key={h} className="term-dash" dir="auto">
+                    {p.highlights.map((h, j) => (
+                      <li key={j} className="term-dash" dir="auto">
                         {marks(h)}
                       </li>
                     ))}
@@ -85,8 +85,8 @@ export function ExperienceLog({
                 ) : null}
                 {p.skills.length ? (
                   <p className="term-trail">
-                    {p.skills.map((s) => (
-                      <span key={s} data-slot="tag">
+                    {p.skills.map((s, j) => (
+                      <span key={j} data-slot="tag">
                         {s}
                       </span>
                     ))}

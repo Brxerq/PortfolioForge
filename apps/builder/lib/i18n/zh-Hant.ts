@@ -463,6 +463,8 @@ export const zhHant: Messages = {
     savedToSite: '已儲存至 {folder}。執行 pnpm build:site 即可發布。',
     loadedFromSite: '已從 {folder} 載入。按復原可找回你的編輯。',
     missingFiles: 'apps/site/public 中缺少這些檔案：{list}。請重新上傳。',
+    noSite: '建構器無法存取網站資料夾。請在你自己的電腦上用 pnpm dev:builder 執行它。',
+    notPortfolio: '回覆不是作品集。',
     selected: '已選取：{name}',
     previewSize: '預覽大小',
     desktop: '桌機',

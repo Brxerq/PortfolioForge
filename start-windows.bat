@@ -27,7 +27,8 @@ if not errorlevel 1 goto havepnpm
 set "PNPM=npx pnpm@12.5.1"
 :havepnpm
 
-if not exist node_modules (
+rem .modules.yaml is written when an install ends: an install that stopped half way runs again.
+if not exist node_modules\.modules.yaml (
   echo First run: installing PortfolioForge. This can take a few minutes.
   call %PNPM% install --frozen-lockfile
   if errorlevel 1 goto failed

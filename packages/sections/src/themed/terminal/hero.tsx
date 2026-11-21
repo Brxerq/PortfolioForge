@@ -131,8 +131,8 @@ function Hero({ content, ctx, tokens, arrange }: HeroProps & { arrange: Arrange 
           ) : null}
           {page.skills.length ? (
             <ul className="term-tags term-hero-tags" aria-label={w.skills}>
-              {page.skills.map((name) => (
-                <li key={name} data-slot="tag">
+              {page.skills.map((name, j) => (
+                <li key={j} data-slot="tag">
                   <bdi>{name}</bdi>
                 </li>
               ))}

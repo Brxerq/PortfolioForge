@@ -47,6 +47,12 @@ describe('site strings', () => {
     }
   });
 
+  it('reads the script subtag before the language', () => {
+    for (const tag of ['pa-Arab', 'ks-Arab', 'uz-Arab', 'ms-Arab', 'prs', 'azb', 'pnb', 'pnb-PK', 'sd'])
+      expect(dirFor(tag), tag).toBe('rtl');
+    for (const tag of ['sd-Deva', 'pa', 'pa-Guru-IN', 'en-u-nu-arab', 'ar-Latn']) expect(dirFor(tag), tag).toBe('ltr');
+  });
+
   it('sets dir="rtl" on <html> for right-to-left languages only', () => {
     expect(['ur', 'ar', 'ar-EG', 'fa', 'he'].map(dirFor)).toEqual(['rtl', 'rtl', 'rtl', 'rtl', 'rtl']);
     expect(['en', 'es', 'fr', 'de', 'en-GB', 'zh-Hans', 'zh-Hant'].map(dirFor)).toEqual([

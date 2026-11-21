@@ -46,7 +46,7 @@ export function TestimonialsView({
         >
           {items.map((t, i) => (
             <li
-              key={t.name}
+              key={i}
               data-pf-item={i}
               className="shrink-0 border-e border-line last:border-e-0 sm:border-e-0 sm:border-b sm:last:border-b-0"
             >
@@ -88,7 +88,7 @@ export function TestimonialsView({
         <div className="grid items-start p-4 sm:items-center sm:p-6" aria-live={auto ? 'off' : 'polite'}>
           {items.map((t, i) => (
             <figure
-              key={t.name}
+              key={i}
               data-pf-item={i}
               className="quote [grid-area:1/1]"
               data-on={active === i ? '' : undefined}

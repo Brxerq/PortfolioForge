@@ -515,6 +515,20 @@ export function tidyProjects<T extends { description?: string }>(projects: T[]):
  * Sends the CV text and proposes the profile and sections filled from it. `onFill` gets the checked reply,
  * so the screen can offer each part on its own (`pickCv`).
  */
+/**
+ * True when the CV `text` has the link `href`, letter for letter and whole: `github.com/ex` is not in
+ * `github.com/example`, and `a.io` is not in `data.io`. The scheme, `www.` and a last slash do not count.
+ */
+export function linkInText(text: string, href: unknown): boolean {
+  const bare = String(href ?? '')
+    .toLowerCase()
+    .replace(/^(https?:\/\/(www\.)?|mailto:|tel:)|\/+$/g, '');
+  const cv = text.toLowerCase();
+  for (let at = bare ? cv.indexOf(bare) : -1; at >= 0; at = cv.indexOf(bare, at + 1))
+    if (!/[\w-]/.test(cv[at - 1] ?? '') && !/[\w-]/.test(cv[at + bare.length] ?? '')) return true;
+  return false;
+}
+
 export async function proposeCv(input: {
   config: PortfolioConfig;
   text: string;
@@ -549,12 +563,7 @@ ${RULES}`,
     user: `The CV:\n${fence('cv', text)}`,
     apply: (config, reply) => {
       // A link the CV text does not have is not the CV's: it goes, and an open source item with it.
-      const inCv = (href: unknown) => {
-        const bare = String(href ?? '')
-          .toLowerCase()
-          .replace(/^(https?:\/\/(www\.)?|mailto:|tel:)|\/+$/g, '');
-        return !!bare && text.toLowerCase().includes(bare);
-      };
+      const inCv = (href: unknown) => linkInText(text, href);
       const linked = <T extends Record<string, unknown>>(items: T[], key: string) =>
         items.map((item) =>
           inCv(item[key]) ? item : (Object.fromEntries(Object.entries(item).filter(([k]) => k !== key)) as T)

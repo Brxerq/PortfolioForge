@@ -474,6 +474,8 @@ export const en = {
     savedToSite: 'Saved to {folder}. Run pnpm build:site to publish.',
     loadedFromSite: 'Loaded from {folder}. Undo brings your edits back.',
     missingFiles: 'These files are missing from apps/site/public: {list}. Upload them again.',
+    noSite: 'The builder could not reach the site folder. Run it on your own computer with pnpm dev:builder.',
+    notPortfolio: 'The reply was not a portfolio.',
     selected: 'Selected: {name}',
     previewSize: 'Preview size',
     desktop: 'Desktop',

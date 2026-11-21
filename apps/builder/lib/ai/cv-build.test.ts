@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { demoCompanies, demoConfig } from '@portfolioforge/demo-data';
 import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
+import { registry } from '@portfolioforge/sections';
 import { check } from '../check';
 import { FULL_CV, FULL_REPLY } from '../cv/fixtures/full-cv';
 import { removeSection, setProfile, updateSection } from '../history';
@@ -302,5 +303,27 @@ describe('the missing list', () => {
       ]
     };
     expect(ids(added)).toContain('missing-sample:stats');
+  });
+});
+
+describe('the missing list and hidden sections', () => {
+  it('names only what the fill emptied and hid, and still does after the config is read again', async () => {
+    const { config } = await built();
+    const read = parseConfig(JSON.parse(JSON.stringify(config)));
+    if (!read.ok) throw new Error('the config does not load');
+    expect(ids(read.config)).toEqual(ids(config));
+  });
+
+  it('not a section the person emptied in another way and hid', () => {
+    const own: PortfolioConfig = {
+      ...demoConfig,
+      sections: [
+        ...demoConfig.sections,
+        { id: 'notes', kind: 'custom', variant: 'classic', enabled: false, content: { text: '', buttons: [] } },
+        { id: 'numbers', kind: 'stats', variant: 'classic', enabled: false, content: registry.stats!.defaults }
+      ]
+    };
+    expect(ids(own)).not.toContain('missing-section:notes');
+    expect(ids(own)).not.toContain('missing-section:numbers');
   });
 });

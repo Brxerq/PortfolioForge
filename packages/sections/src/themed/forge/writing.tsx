@@ -64,8 +64,8 @@ export function ForgePosts({
               ) : null}
               {post.tags.length ? (
                 <ul className="forge-tags">
-                  {post.tags.map((tag) => (
-                    <li key={tag}>
+                  {post.tags.map((tag, j) => (
+                    <li key={j}>
                       <Tag>{tag}</Tag>
                     </li>
                   ))}

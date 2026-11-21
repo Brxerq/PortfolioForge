@@ -130,6 +130,7 @@ export const ur: Strings = {
     sound: 'آواز',
     best: ' · بہترین {n}',
     still: 'حرکت بند ہے، اس لیے یہ کھیل نہیں چلتا۔',
+    loadFailed: 'کھیل لوڈ نہیں ہوا۔ دوبارہ کوشش کریں۔',
     pick: 'کھیل چنیں',
     playArea: '{game}، کھیل کا میدان',
     paused: 'رکا ہوا۔ {score} {n}۔',

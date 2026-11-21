@@ -223,9 +223,10 @@ function createStore() {
       snap = { ...snap, atSite: serializeConfig(kept) };
       const config = snap.history.config;
       const used = pruneAssets(config).assets;
-      const gone = Object.keys(sent.assets).filter(
-        (id) => !(id in kept.assets) && id in config.assets && !(id in used)
-      );
+      // The save deleted every upload the saved page does not use, also ones only an Undo or Redo step shows.
+      const { past, future } = snap.history;
+      const seen = new Set([sent, config, ...past, ...future].flatMap((c) => Object.keys(c.assets)));
+      const gone = [...seen].filter((id) => !(id in kept.assets) && !(id in used));
       if (!gone.length) return persist();
       const strip = (c: PortfolioConfig): PortfolioConfig => ({
         ...c,
@@ -234,7 +235,6 @@ function createStore() {
       const next = strip(config);
       // Undo and Redo must not bring a deleted file back: steps that still show one are dropped.
       const keep = (list: PortfolioConfig[]) => list.map(strip).filter((c) => check(c).config !== null);
-      const { past, future } = snap.history;
       const history = { ...snap.history, config: next, past: keep(past), future: keep(future) };
       // The parsed config, as everywhere else, so it compares with what the site holds.
       const { config: parsed, issues } = check(next);

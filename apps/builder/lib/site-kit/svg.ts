@@ -89,6 +89,10 @@ function attribute(name: string, value: string): string | null {
 
 export type Cleaned = { svg: string; removed: string[] };
 
+const [MAX_ELEMENTS, MAX_USE] = [200, 20];
+/** In `removed` when the whole picture is refused for its size. */
+export const TOO_MANY = `more than ${MAX_ELEMENTS} elements or ${MAX_USE} <use>`;
+
 /**
  * The SVG with only allowed elements and attributes, with the root forced to `<svg>` of the given size
  * (so the browser can draw it to that canvas), and the names of what was removed, for the screen.
@@ -173,5 +177,9 @@ export function sanitizeSvg(input: string, width: number, height: number): Clean
   // Elements left open are closed; those inside a dropped one were never written.
   if (skip) open.length = skip - 1;
   while (open.length) out.push(`</${open.pop()}>`);
+  // `<use>` and `<pattern>` point at other parts by #id, so a small file can nest them into a draw that never ends.
+  const tags = out.filter((t) => /^<[A-Za-z]/.test(t));
+  if (tags.length > MAX_ELEMENTS || tags.filter((t) => t.startsWith('<use')).length > MAX_USE)
+    return { svg: '', removed: [...removed, TOO_MANY] };
   return { svg: rooted ? out.join('') : '', removed: [...removed] };
 }

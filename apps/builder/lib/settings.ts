@@ -248,14 +248,29 @@ export async function handleSettings(req: Request): Promise<Response> {
     ).catch(() => ({ ok: false as const, message: `${p.label} could not be checked. Try again.` }));
     if (!checked.ok) return send({ error: checked.message }, 400);
   }
-  try {
-    // The check can take 30 s: the patch goes on the settings as they are now, so a save meanwhile stays.
-    const fresh = applyPatch(await readSettings(), body.value);
+  // The check can take 30 s: the patch goes on the settings as they are now, so a save meanwhile stays. One
+  // read and write at a time, so two saves at once cannot drop each other's change.
+  const run = writing.then(async (): Promise<Response> => {
+    let now: Settings;
+    try {
+      now = await readSettings();
+    } catch {
+      return send(
+        { error: `The settings file ${path.basename(settingsFile())} could not be read. Fix or delete it.` },
+        500
+      );
+    }
+    const fresh = applyPatch(now, body.value);
     if (!fresh.ok) return send({ error: fresh.message }, 400);
     next = fresh;
-    await writeSettings(next.settings);
-  } catch {
-    return send({ error: `The settings file ${path.basename(settingsFile())} could not be written.` }, 500);
-  }
-  return send(publicSettings(next.settings));
+    try {
+      await writeSettings(next.settings);
+    } catch {
+      return send({ error: `The settings file ${path.basename(settingsFile())} could not be written.` }, 500);
+    }
+    return send(publicSettings(next.settings));
+  });
+  writing = run.catch(() => undefined);
+  return run;
 }
+let writing: Promise<unknown> = Promise.resolve();

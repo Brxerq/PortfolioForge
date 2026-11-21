@@ -5,7 +5,7 @@ import { applyCv, cvParts, pickCv, proposeCv, type CvFound, type CvPart } from '
 import { proposalFrom, type Proposal } from '../lib/ai/propose';
 import { CV_MAX } from '../lib/ai/types';
 import { CV_FILE_MAX } from '../lib/cv/limits';
-import { fill, messagesNow, useT } from '../lib/i18n';
+import { fill, messagesNow, useLang, useT } from '../lib/i18n';
 import { useBuilder } from '../lib/store';
 import { SendButton, useSend } from './ai-connect';
 import { MissingList } from './missing';
@@ -37,6 +37,7 @@ async function readCvFile(file: File): Promise<{ text: string } | { error: strin
  */
 export function CvImport({ go }: { go: (path: string) => void }) {
   const t = useT().ai;
+  const lang = useLang();
   const [snap] = useBuilder();
   const [text, setText] = useState('');
   const [reading, setReading] = useState(false);
@@ -74,86 +75,91 @@ export function CvImport({ go }: { go: (path: string) => void }) {
     setError(r.ok ? '' : r.message);
     setProposal(r.ok ? r.proposal : null);
   };
+  // data-own-undo: Ctrl+Z here undoes the typing, not the page (builder.tsx).
   return (
-    <FieldGroup legend={t.fromCv}>
-      <div className="pf-field">
-        <label htmlFor={fileId}>{t.cvFile}</label>
-        <input
-          id={fileId}
-          type="file"
-          accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
-          aria-describedby={`${fileId}-hint`}
-          aria-busy={reading}
-          onChange={async (e) => {
-            const input = e.target;
-            const file = input.files?.[0];
-            if (!file || reading) return;
-            setError('');
-            setReading(true);
-            const r = await readCvFile(file);
-            setReading(false);
-            // The same file picked again is read again.
-            input.value = '';
-            if ('text' in r) setText(r.text);
-            else setError(r.error);
-          }}
+    <div data-own-undo style={{ display: 'contents' }}>
+      <FieldGroup legend={t.fromCv}>
+        <div className="pf-field">
+          <label htmlFor={fileId}>{t.cvFile}</label>
+          <input
+            id={fileId}
+            type="file"
+            accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
+            aria-describedby={`${fileId}-hint`}
+            aria-busy={reading}
+            onChange={async (e) => {
+              const input = e.target;
+              const file = input.files?.[0];
+              if (!file || reading) return;
+              setError('');
+              setReading(true);
+              const r = await readCvFile(file);
+              setReading(false);
+              // The same file picked again is read again.
+              input.value = '';
+              if ('text' in r) setText(r.text);
+              else setError(r.error);
+            }}
+          />
+          <p id={`${fileId}-hint`} className="pf-field-hint" role="status">
+            {reading ? t.readingFile : t.cvFileHint}
+          </p>
+        </div>
+        <TextField
+          label={t.cvText}
+          hint={fill(t.cvTextHint, { max: CV_MAX.toLocaleString(lang) })}
+          error={
+            over > 0 ? fill(over === 1 ? t.tooLongOne : t.tooLong, { over: over.toLocaleString(lang) }) : undefined
+          }
+          multiline
+          value={text}
+          onChange={setText}
         />
-        <p id={`${fileId}-hint`} className="pf-field-hint" role="status">
-          {reading ? t.readingFile : t.cvFileHint}
+        <SendButton
+          busy={busy}
+          disabled={!text.trim() || over > 0}
+          what={t.yourCv}
+          onClick={send}
+          onCancel={cancel}
+          sendRef={sendButton}
+        >
+          {t.readCv}
+        </SendButton>
+        {error && (
+          <p className="pf-field-error" role="alert">
+            <Said text={error} />
+          </p>
+        )}
+        {found && (proposal || error) && (
+          <FieldGroup legend={t.partsToFill}>
+            {cvParts(found.fill).map((part) => (
+              <CheckField
+                key={part}
+                label={t.cvParts[part]}
+                checked={found.parts.includes(part)}
+                onChange={(on) => keep(part, on)}
+              />
+            ))}
+          </FieldGroup>
+        )}
+        {proposal && (
+          <ProposalView
+            proposal={proposal}
+            focusRef={shown}
+            onDone={(accepted) => {
+              setProposal(null);
+              setFound(null);
+              setApplied(accepted);
+              // The diff goes away; focus goes back to the send button.
+              sendButton.current?.focus();
+            }}
+          />
+        )}
+        <p className={applied ? 'pf-field-hint' : 'pf-visually-hidden'} role="status">
+          {applied ? t.applied : ''}
         </p>
-      </div>
-      <TextField
-        label={t.cvText}
-        hint={fill(t.cvTextHint, { max: CV_MAX.toLocaleString('en') })}
-        error={over > 0 ? fill(over === 1 ? t.tooLongOne : t.tooLong, { over: over.toLocaleString('en') }) : undefined}
-        multiline
-        value={text}
-        onChange={setText}
-      />
-      <SendButton
-        busy={busy}
-        disabled={!text.trim() || over > 0}
-        what={t.yourCv}
-        onClick={send}
-        onCancel={cancel}
-        sendRef={sendButton}
-      >
-        {t.readCv}
-      </SendButton>
-      {error && (
-        <p className="pf-field-error" role="alert">
-          <Said text={error} />
-        </p>
-      )}
-      {found && (proposal || error) && (
-        <FieldGroup legend={t.partsToFill}>
-          {cvParts(found.fill).map((part) => (
-            <CheckField
-              key={part}
-              label={t.cvParts[part]}
-              checked={found.parts.includes(part)}
-              onChange={(on) => keep(part, on)}
-            />
-          ))}
-        </FieldGroup>
-      )}
-      {proposal && (
-        <ProposalView
-          proposal={proposal}
-          focusRef={shown}
-          onDone={(accepted) => {
-            setProposal(null);
-            setFound(null);
-            setApplied(accepted);
-            // The diff goes away; focus goes back to the send button.
-            sendButton.current?.focus();
-          }}
-        />
-      )}
-      <p className={applied ? 'pf-field-hint' : 'pf-visually-hidden'} role="status">
-        {applied ? t.applied : ''}
-      </p>
-      {applied && <MissingList config={config} go={go} />}
-    </FieldGroup>
+        {applied && <MissingList config={config} go={go} />}
+      </FieldGroup>
+    </div>
   );
 }

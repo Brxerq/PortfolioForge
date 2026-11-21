@@ -55,8 +55,8 @@ export function ChromeFooter({
 }) {
   const social = (labelled: boolean) => (
     <ul className="pf-foot-social">
-      {socials.map((sc) => (
-        <li key={sc.href}>
+      {socials.map((sc, i) => (
+        <li key={i}>
           <a
             href={sc.href}
             target={sc.kind === 'email' ? undefined : '_blank'}

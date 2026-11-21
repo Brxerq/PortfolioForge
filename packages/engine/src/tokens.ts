@@ -103,9 +103,17 @@ const tintOf = (part: { color: Decor['frame']['color']; intensity: number }) =>
 
 /** A palette's contract colours under `root`: light, dark with data-mode, and dark when the system asks for it. */
 const modeBlocks = (root: string, head: string, p: Palette) =>
-  `${root}{${head};${colorBlock(p.light)};color-scheme:light}` +
+  `${root}{${head ? `${head};` : ''}${colorBlock(p.light)};color-scheme:light}` +
   `${root}[data-mode='dark']{${colorBlock(p.dark)};color-scheme:dark}` +
   `@media (prefers-color-scheme:dark){${root}:not([data-mode]){${colorBlock(p.dark)};color-scheme:dark}}`;
+
+/**
+ * The contract colours of each palette a visitor can pick, keyed on data-theme and data-palette, so a palette
+ * switch changes them too (decor, built-in pictures and games read only these). One step more specific than
+ * the theme's own blocks, so they win.
+ */
+const paletteBlocks = (t: Theme) =>
+  t.palettes.map((p) => modeBlocks(`:root[data-theme='${t.id}'][data-palette='${p.id}']`, '', p)).join('');
 
 /**
  * The page's token CSS. Light values sit on :root; dark values apply with data-mode="dark", or with
@@ -121,6 +129,7 @@ export function buildTokenCss(config: PortfolioConfig): string {
   const canvas = look.colors?.canvas ? `;--canvas-color:${look.colors.canvas}` : '';
   return (
     modeBlocks(':root', `${STATIC_TOKENS};${shapeOf(look)}${decorOf(config.decor)}${canvas}`, p) +
+    (typeof look.palette === 'string' ? paletteBlocks(theme) : '') +
     (theme.css ?? '') +
     (customPalette(config)?.css ?? '') +
     // Each theme a visitor may switch to: its shape and colours keyed on data-theme, and its palettes' rules.
@@ -132,9 +141,14 @@ export function buildTokenCss(config: PortfolioConfig): string {
             `:root[data-theme='${t.id}']`,
             shapeOf(visitorConfig(config, t).look) + decorOf(visitorConfig(config, t).decor),
             t.palettes[0]
-          ) + (t.css ?? '')
+          ) +
+          paletteBlocks(t) +
+          (t.css ?? '')
       )
       .join('') +
+    // While the pre-paint script has put on a saved theme the server did not draw, the page waits for that theme's
+    // shell (useActiveTheme drops data-pf-pending; the script itself after 4 s, should the page's code never run).
+    (extras.length > 0 ? 'html[data-pf-pending] body{visibility:hidden}' : '') +
     // Own part colours, checked against every palette the visitor can switch to (only the own one with own
     // colours), in every theme the visitor can switch to.
     (look.colors
@@ -210,6 +224,9 @@ export function htmlAttributes(config: PortfolioConfig) {
   return {
     lang: config.site.language,
     dir: dirFor(config.site.language),
+    // The Classic dark variables key on .dark: set it here so the page is right without JS (the pre-paint script
+    // corrects it for a visitor's saved mode or theme).
+    ...(config.look.mode === 'dark' && { className: 'dark' }),
     ...own,
     ...(looks.length > 0 && {
       'data-visitor-looks': JSON.stringify(Object.fromEntries([[config.look.theme, own], ...looks]))
@@ -219,7 +236,8 @@ export function htmlAttributes(config: PortfolioConfig) {
 
 /**
  * Runs in <head> before the first paint. A visitor's saved theme (`pf-theme`, when it is one of data-visitor-looks)
- * goes on first. Then a visitor's saved mode (from the optional visitor switcher)
- * wins over the config, except over the owner's own colours. Each theme keeps its own saved palette. It is a fixed string with no user data, so it is safe to inline.
+ * goes on first, with data-pf-pending when it is not the theme the server drew. Then a visitor's saved mode (from the optional visitor switcher)
+ * wins over the config, except over the owner's own colours. Each theme keeps its own saved palette. Each storage
+ * read has its own try, so blocked storage still sets the `dark` class. It is a fixed string with no user data, so it is safe to inline.
  */
-export const PREPAINT_SCRIPT = `try{var d=document.documentElement,v=d.getAttribute('data-visitor-looks'),s=localStorage.getItem('pf-theme'),l=v&&s&&JSON.parse(v),k;if(l&&Object.prototype.hasOwnProperty.call(l,s)){l=l[s];d.removeAttribute('data-mode');for(var a=d.getAttributeNames(),i=0;i<a.length;i++)if(a[i].indexOf('data-opt-')===0)d.removeAttribute(a[i]);for(k in l)d.setAttribute(k,l[k])}var m=localStorage.getItem('pf-mode');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);var t=d.getAttribute('data-theme'),p=localStorage.getItem(t==='classic'?'pf-palette':'pf-palette-'+t);if(p&&d.getAttribute('data-palette')!=='custom'&&/^[a-z][a-z0-9-]*$/.test(p))d.setAttribute('data-palette',p);m=d.getAttribute('data-mode');if(m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark')}catch(e){}`;
+export const PREPAINT_SCRIPT = `(function(){var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};try{var v=d.getAttribute('data-visitor-looks'),s=g('pf-theme'),l=v&&s&&JSON.parse(v),k;if(l&&Object.prototype.hasOwnProperty.call(l,s)){if(s!==d.getAttribute('data-theme')){d.setAttribute('data-pf-pending','');setTimeout(function(){d.removeAttribute('data-pf-pending')},4000)}l=l[s];d.removeAttribute('data-mode');for(var a=d.getAttributeNames(),i=0;i<a.length;i++)if(a[i].indexOf('data-opt-')===0)d.removeAttribute(a[i]);for(k in l)d.setAttribute(k,l[k])}var m=g('pf-mode');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);var t=d.getAttribute('data-theme'),p=g(t==='classic'?'pf-palette':'pf-palette-'+t);if(p&&d.getAttribute('data-palette')!=='custom'&&/^[a-z][a-z0-9-]*$/.test(p))d.setAttribute('data-palette',p)}catch(e){}m=d.getAttribute('data-mode');d.classList.toggle('dark',m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})()`;

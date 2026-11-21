@@ -68,10 +68,13 @@ export function CanvasFx() {
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
         if (now - last < 32) return;
+        // Time moves by the time that passed (in steps of the 32 ms frame), so a slow screen does not slow the motion;
+        // capped, so a tab coming back does not jump.
+        const step = 0.016 * speed * Math.min((now - last) / 32, 3);
         last = now;
         // Own colours change without an attribute change; read the accent again now and then.
-        if (Math.floor(t * 4) !== Math.floor((t + 0.016 * speed) * 4)) color = accent(probe.current!);
-        t += 0.016 * speed;
+        if (Math.floor(t * 4) !== Math.floor((t + step) * 4)) color = accent(probe.current!);
+        t += step;
         ctx.clearRect(0, 0, w, h);
         ctx.fillStyle = color;
         ctx.strokeStyle = color;

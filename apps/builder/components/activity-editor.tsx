@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { EditorProps } from '@portfolioforge/engine';
 import { registry } from '@portfolioforge/sections';
 import { TextField } from '@portfolioforge/ui';
@@ -26,6 +26,18 @@ export default function ActivityEditor({ value, onChange, errors }: EditorProps<
   const [problem, setProblem] = useState('');
   const { github, ...form } = value;
   const total = github?.counts.reduce((a, b) => a + b, 0) ?? 0;
+  // The fetch ends after other edits may have drawn the form again: it adds to the newest content.
+  const latest = useRef({ value, onChange });
+  useEffect(() => {
+    latest.current = { value, onChange };
+  });
+  // Gone from the form: the fetch must not write the old content over newer edits.
+  useEffect(
+    () => () => {
+      latest.current = { ...latest.current, onChange: () => {} };
+    },
+    []
+  );
 
   const get = async () => {
     setBusy(true);
@@ -39,8 +51,9 @@ export default function ActivityEditor({ value, onChange, errors }: EditorProps<
       const got = (await res.json()) as Got;
       if ('error' in got) return setProblem(got.error);
       const name = user.trim().replace(/^@/, '');
-      onChange({
-        ...value,
+      const { value: now, onChange: set } = latest.current;
+      set({
+        ...now,
         end: got.end,
         source: { label: 'GitHub', href: `https://github.com/${name}` },
         github: { user: name, counts: got.counts, levels: got.levels }

@@ -5,6 +5,7 @@ import { PALETTES, type Palette } from './palettes';
 import { Tooltip } from './tooltip';
 import { lensSwitch } from './lens-switch';
 import { cn } from './cn';
+import { useMounted } from './is-mac';
 
 /** A switch option from a palette of any theme: its page colours, link colours and amber. */
 export const paletteOption = (p: Palette) => ({
@@ -75,6 +76,8 @@ export function PaletteSwitch({ className, framed = true }: { className?: string
   // The row shows twice (the dock and the social links), so each gets its own radio group.
   const name = useId();
   const strings = useStrings();
+  // Without JS a swatch would do nothing, so the row shows only once the page runs.
+  const mounted = useMounted();
   // The owner's own colours have no swatch here: a visitor's pick could never come back to them.
   if (active === 'custom') return null;
 
@@ -88,6 +91,8 @@ export function PaletteSwitch({ className, framed = true }: { className?: string
 
   return (
     <fieldset
+      hidden={!mounted}
+      style={mounted ? undefined : { display: 'none' }}
       className={cn(
         'palette-row relative flex items-center gap-0.5',
         framed && 'rounded-lg border border-line p-1',

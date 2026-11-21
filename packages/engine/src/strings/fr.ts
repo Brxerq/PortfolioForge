@@ -129,6 +129,7 @@ export const fr: Strings = {
     sound: 'Son',
     best: ' · Record {n}',
     still: 'Les animations sont désactivées, ce jeu ne se lance donc pas.',
+    loadFailed: 'Le jeu ne s’est pas chargé. Réessayez.',
     pick: 'Choisir un jeu',
     playArea: '{game}, zone de jeu',
     paused: 'En pause. {score} {n}.',

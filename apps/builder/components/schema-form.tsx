@@ -439,8 +439,21 @@ function ListField({
   // A list inside an item (a job's positions) starts open, so its fields are in sight once the item opens.
   const nested = path.includes(']');
   const [added, setAdded] = useState(-1);
+  const list = useRef<HTMLDivElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  // The removed item took focus with it: the item before keeps it (its title, or its own Remove), else Add.
+  const removeAndFocus = (i: number) => {
+    remove(i);
+    requestAnimationFrame(() => {
+      const before = list.current?.querySelectorAll(':scope > .pf-item')[i - 1];
+      const to = before?.matches('details')
+        ? before.querySelector(':scope > summary')
+        : before?.querySelector('[data-action="remove"]:not(:disabled)');
+      ((to as HTMLElement | null) ?? addButton.current)?.focus();
+    });
+  };
   return (
-    <div className="pf-list" role="group" aria-label={label}>
+    <div ref={list} className="pf-list" role="group" aria-label={label}>
       <p className="pf-list-label">
         {label}{' '}
         <span>
@@ -483,7 +496,8 @@ function ListField({
               type="button"
               className="pf-button"
               disabled={value.length <= min}
-              onClick={() => remove(i)}
+              data-action="remove"
+              onClick={() => removeAndFocus(i)}
               aria-label={fill(t.remove, { name })}
             >
               {t.removeButton}
@@ -547,6 +561,7 @@ function ListField({
       )}
       {value.length < max && (
         <button
+          ref={addButton}
           type="button"
           className="pf-button pf-add"
           onClick={() => {

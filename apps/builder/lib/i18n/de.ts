@@ -468,6 +468,9 @@ export const de: Messages = {
     savedToSite: 'In {folder} gespeichert. Mit pnpm build:site veröffentlichen.',
     loadedFromSite: 'Aus {folder} geladen. Rückgängig holt deine Änderungen zurück.',
     missingFiles: 'Diese Dateien fehlen in apps/site/public: {list}. Lade sie erneut hoch.',
+    noSite:
+      'Der Builder konnte den Website-Ordner nicht erreichen. Starte ihn auf deinem eigenen Computer mit pnpm dev:builder.',
+    notPortfolio: 'Die Antwort war kein Portfolio.',
     selected: 'Ausgewählt: {name}',
     previewSize: 'Vorschaugröße',
     desktop: 'Desktop',

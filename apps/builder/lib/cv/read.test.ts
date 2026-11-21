@@ -171,13 +171,19 @@ describe('links behind the words of a CV file', () => {
     ]);
   });
 
-  it('a .docx with many hyperlinks that never close is read at once', () => {
+  // Each is an opener that never closes, repeated: a pattern that scans to the end from each one freezes the builder.
+  it.each([
+    ['hyperlinks', '<w:hyperlink r:id="x">'.repeat(200_000), ''],
+    ['text runs', '<w:t '.repeat(900_000), ''],
+    ['breaks', '<w:br '.repeat(800_000), ''],
+    ['link fields', '<w:instrText '.repeat(300_000), ''],
+    ['link file entries', '', '<Relationship '.repeat(300_000)]
+  ])('a .docx with many %s that never close is read at once', (_name, open, rels) => {
     const rel = `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com" TargetMode="External"/>`;
-    const open = '<w:hyperlink r:id="x">'.repeat(200_000);
     const xml = `<w:document><w:body><w:p><w:r><w:t>Hassaan</w:t></w:r>${open}</w:p><w:p><w:hyperlink r:id="rId1"><w:r><w:t>Site</w:t></w:r></w:hyperlink></w:p></w:body></w:document>`;
     const docx = zipSync({
       'word/document.xml': strToU8(xml),
-      'word/_rels/document.xml.rels': strToU8(`<Relationships>${rel}</Relationships>`)
+      'word/_rels/document.xml.rels': strToU8(`<Relationships>${rel}${rels}</Relationships>`)
     });
     const started = Date.now();
     expect(docxText(docx)).toContain('Site: https://example.com');

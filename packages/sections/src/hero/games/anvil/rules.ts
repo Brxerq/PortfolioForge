@@ -37,12 +37,15 @@ export type Forge = {
   over: boolean;
 };
 
-/** The letters of a name to forge: grapheme by grapheme, without spaces. A name with no letters forges stars. */
+/** The letters of a name to forge: grapheme by grapheme, without spaces. A name with no letters forges stars,
+ * one of 1 or 2 letters repeats them up to 3. */
 export function letters(name: string): string[] {
   const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter() : null;
   const all = seg ? [...seg.segment(name)].map((s) => s.segment) : [...name];
   const kept = all.filter((g) => /[\p{L}\p{N}]/u.test(g)).slice(0, ANVIL.letters);
-  return kept.length ? kept : ['*', '*', '*'];
+  if (!kept.length) return ['*', '*', '*'];
+  // A name of 1 or 2 letters repeats them, so a round has at least 3 strikes and does not end at once.
+  return Array.from({ length: Math.max(3, kept.length) }, (_, i) => kept[i % kept.length]!);
 }
 
 export const start = (name: string): Forge => ({

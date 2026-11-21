@@ -129,6 +129,7 @@ export const ar: Strings = {
     sound: 'الصوت',
     best: ' · الأفضل {n}',
     still: 'الحركة متوقفة، لذا لا تعمل هذه اللعبة.',
+    loadFailed: 'لم تُحمَّل اللعبة. حاول مرة أخرى.',
     pick: 'اختر لعبة',
     playArea: '{game}، منطقة اللعب',
     paused: 'متوقف مؤقتًا. {score} {n}.',

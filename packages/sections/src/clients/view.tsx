@@ -54,7 +54,7 @@ export function ClientsView({
         <ol className="grid auto-rows-fr grid-cols-2" aria-label={t.clientPlaces}>
           {places.map((c, i) => (
             <li
-              key={c.name}
+              key={i}
               data-pf-item={i}
               className="border-b border-line [&:nth-child(odd)]:border-r [&:nth-last-child(-n+2)]:border-b-0"
             >

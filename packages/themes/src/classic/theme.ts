@@ -51,9 +51,10 @@ const base: Palette = {
 };
 
 /** Moves `color` toward `toward` in small steps until it reaches `min` contrast on every background. */
-function readable(color: string, toward: string, min: number, ...on: string[]) {
+export function readable(color: string, toward: string, min: number, ...on: string[]) {
   let out = color;
-  for (let t = 0.05; t <= 1 && on.some((bg) => contrast(out, bg) < min); t += 0.05) out = mix(color, toward, t);
+  // Whole steps up to t = 1 exactly, so pure black or white is always tried.
+  for (let i = 1; i <= 20 && on.some((bg) => contrast(out, bg) < min); i++) out = mix(color, toward, i / 20);
   return out;
 }
 

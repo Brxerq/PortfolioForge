@@ -28,8 +28,8 @@ export function TerminalPosts({ posts, ctx }: { posts: Listed[]; ctx: SectionCon
             ) : null}
             {post.tags.length ? (
               <p className="term-trail">
-                {post.tags.map((tag) => (
-                  <span key={tag} data-slot="tag">
+                {post.tags.map((tag, j) => (
+                  <span key={j} data-slot="tag">
                     {tag}
                   </span>
                 ))}

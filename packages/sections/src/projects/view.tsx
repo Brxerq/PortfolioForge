@@ -284,8 +284,8 @@ function ProjectItem({
             {gallery.length > 0 ? <Gallery title={plain(project.title)} shots={gallery} t={t} /> : null}
             {project.skills.length > 0 ? (
               <ul className="flex flex-wrap gap-1.5">
-                {project.skills.map((skill) => (
-                  <li key={skill} className="flex">
+                {project.skills.map((skill, j) => (
+                  <li key={j} className="flex">
                     <Tag>{skill}</Tag>
                   </li>
                 ))}

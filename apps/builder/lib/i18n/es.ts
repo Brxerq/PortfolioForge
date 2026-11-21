@@ -468,6 +468,9 @@ export const es: Messages = {
     savedToSite: 'Guardado en {folder}. Ejecuta pnpm build:site para publicar.',
     loadedFromSite: 'Cargado desde {folder}. Deshacer recupera tus cambios.',
     missingFiles: 'Faltan estos archivos en apps/site/public: {list}. Vuelve a subirlos.',
+    noSite:
+      'El constructor no pudo acceder a la carpeta del sitio. Ejecútalo en tu propio ordenador con pnpm dev:builder.',
+    notPortfolio: 'La respuesta no era un portafolio.',
     selected: 'Seleccionado: {name}',
     previewSize: 'Tamaño de la vista previa',
     desktop: 'Escritorio',

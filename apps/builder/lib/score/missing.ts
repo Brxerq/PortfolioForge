@@ -48,9 +48,15 @@ export function missing(config: PortfolioConfig): Missing[] {
     const path = `sections[${i}].content`;
     if (FROM_ELSEWHERE.has(s.kind)) return;
     const defaults = registry[s.kind]?.defaults;
-    // Nothing in it, or only what an empty section of its kind starts with (a globe with no places).
-    const bare = !Object.values(defaults ?? {}).some((v) => Array.isArray(v) && v.length) && same(s.content, defaults);
-    if (!s.enabled && (bare || !filled(s.content)))
+    // Hidden with exactly what the CV fill leaves (`emptyLists` in `ai/cv.ts`): the kind's start with its lists
+    // empty. A section the person hid with other content, sample items included, is theirs to keep hidden.
+    // shortcut: a person who empties and hides a section by hand looks the same; a stored mark would tell them apart.
+    const start = Object.entries((defaults ?? {}) as Record<string, unknown>);
+    const content = s.content as Record<string, unknown>;
+    const emptied =
+      start.length === Object.keys(content).length &&
+      start.every(([k, v]) => same(content[k], Array.isArray(v) ? [] : v));
+    if (!s.enabled && emptied)
       out.push({ id: `missing-section:${s.id}`, message: fill(t.missSection, { name: sectionLabel(s) }), path });
     // The sample items a new section starts with ("Add a section"), which the demo text check does not know.
     if (s.enabled && filled(defaults) && same(s.content, defaults) && !out.some((o) => o.path?.startsWith(path)))

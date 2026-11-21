@@ -36,6 +36,7 @@ export default function PixelAvatar({
   const [cors, setCors] = useState(true); // fall back to a plain <img> if CORS fails
 
   useEffect(() => {
+    if (!src) return;
     const wrap = wrapRef.current!,
       intro = introRef.current!;
     const hover = hoverRef.current!;

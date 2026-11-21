@@ -28,8 +28,8 @@ export function Tags({ items }: { items: readonly string[] }) {
   if (!items.length) return null;
   return (
     <ul className="forge-tags">
-      {items.map((item) => (
-        <li key={item}>
+      {items.map((item, j) => (
+        <li key={j}>
           <span data-slot="tag">{item}</span>
         </li>
       ))}

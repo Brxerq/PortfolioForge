@@ -132,6 +132,17 @@ describe('translate the site', () => {
     expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/Profile › Headline: /) });
   });
 
+  it('a link with CJK text right after it is the same link', async () => {
+    const config = { ...demoConfig, profile: { ...demoConfig.profile, bio: ['Visit https://example.com today.'] } };
+    const to = translator((t) =>
+      Object.fromEntries(
+        Object.entries(t).map(([k, v]) => [k, v.startsWith('Visit') ? '访问https://example.com今天。' : mangle(v)])
+      )
+    );
+    const r = await translateSite({ config, language: 'zh-Hans', ask: to });
+    expect(r.ok).toBe(true);
+  });
+
   it('refuses a reply that changes a number or a mark', async () => {
     const source = 'Since 2019 I build **fast** *sites* ==now==.';
     const config = { ...demoConfig, profile: { ...demoConfig.profile, bio: [source] } };

@@ -69,8 +69,8 @@ export function PostPage({
           <Blocks blocks={post.body} />
           {post.tags.length > 0 ? (
             <ul className="flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <li key={tag} className="flex">
+              {post.tags.map((tag, j) => (
+                <li key={j} className="flex">
                   <Tag>{tag}</Tag>
                 </li>
               ))}

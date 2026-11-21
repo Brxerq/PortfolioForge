@@ -3,7 +3,7 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
 import { edit, setProfile, start, undo, updateSection, type History } from '../history';
-import { applyCv, CvFill, cvParts, pickCv, proposeCv, tidyProjects, type CvFound } from './cv';
+import { applyCv, CvFill, cvParts, linkInText, pickCv, proposeCv, tidyProjects, type CvFound } from './cv';
 import { fake } from './providers/fake';
 import { accept, proposalFrom, rebase } from './propose';
 import { CV_MAX, fence, type Ask } from './types';
@@ -450,4 +450,17 @@ describe('the whole CV fill', () => {
       expect(undo(history).config).toBe(demoConfig);
     }
   });
+});
+
+describe('linkInText', () => {
+  const cv = 'Code: github.com/example/repo\nSite: https://www.example.com/ and data.io';
+  it.each([
+    ['https://github.com/example/repo', true],
+    ['https://github.com/example', true],
+    ['https://github.com/ex', false],
+    ['https://example.com', true],
+    ['https://a.io', false],
+    ['https://data.io', true],
+    ['', false]
+  ])('%s: %s', (href, found) => expect(linkInText(cv, href)).toBe(found));
 });

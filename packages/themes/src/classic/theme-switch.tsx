@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useSyncExternalStore } fr
 import { cn } from './cn';
 import { syncDark } from './mode';
 import { paletteKey } from './palette-switch';
+import { useMounted } from './is-mac';
 
 /** The themes a visitor may switch between, the page's own first (look.visitorThemes). Empty: no switch. */
 export const VisitorThemes = createContext<{ id: string; label: string }[]>([]);
@@ -13,13 +14,23 @@ function subscribe(change: () => void) {
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   return () => mo.disconnect();
 }
-/** The theme on <html>. The server does not know a visitor's saved theme, so it renders the page's own (`main`). */
-export const useActiveTheme = (main: string) =>
-  useSyncExternalStore(
+/**
+ * The theme on <html>. The server does not know a visitor's saved theme, so it renders the page's own (`main`).
+ * The pre-paint script hides the page (data-pf-pending) while <html> names a theme the server did not draw: once
+ * this theme is drawn, the page shows.
+ */
+export function useActiveTheme(main: string) {
+  const active = useSyncExternalStore(
     subscribe,
     () => document.documentElement.getAttribute('data-theme') ?? main,
     () => main
   );
+  useEffect(() => {
+    const root = document.documentElement;
+    if (active === root.getAttribute('data-theme')) root.removeAttribute('data-pf-pending');
+  }, [active]);
+  return active;
+}
 
 /** A switch swaps the whole shell, so the pressed button is gone: the new shell's button takes the focus. */
 let refocus = false;
@@ -61,7 +72,7 @@ export function applyTheme(id: string) {
 
 /**
  * The visitor's theme switch for a shell's top bar: one button that goes to the next theme and names it.
- * Draws nothing unless the page offers more than one theme.
+ * Draws nothing unless the page offers more than one theme, and keeps it hidden until the page's script runs.
  */
 export function ThemeSwitch({ className }: { className?: string }) {
   const themes = useContext(VisitorThemes);
@@ -73,6 +84,8 @@ export function ThemeSwitch({ className }: { className?: string }) {
     refocus = false;
     button.current?.focus();
   }, []);
+  // Without JS the button would do nothing, so it shows only once the page runs.
+  const mounted = useMounted();
   if (themes.length < 2) return null;
   const next = themes[(themes.findIndex((t) => t.id === active) + 1) % themes.length]!;
   return (
@@ -80,6 +93,8 @@ export function ThemeSwitch({ className }: { className?: string }) {
       ref={button}
       type="button"
       onClick={() => applyTheme(next.id)}
+      hidden={!mounted}
+      style={mounted ? undefined : { display: 'none' }}
       // Starts with the words on the button, so speech input finds it by what it shows.
       aria-label={strings.switchTheme.replace('{theme}', next.label)}
       className={cn('inline-flex cursor-pointer items-center gap-1.5', className)}

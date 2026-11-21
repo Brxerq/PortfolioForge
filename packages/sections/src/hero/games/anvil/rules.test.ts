@@ -46,5 +46,7 @@ describe('anvil', () => {
     expect(anvil.letters('Ha ssaan')).toEqual(['H', 'a', 's', 's', 'a', 'a', 'n']);
     expect(anvil.letters('حسان')).toHaveLength(4);
     expect(anvil.letters('  ')).toEqual(['*', '*', '*']);
+    expect(anvil.letters('Al')).toEqual(['A', 'l', 'A']);
+    expect(anvil.letters('X')).toEqual(['X', 'X', 'X']);
   });
 });

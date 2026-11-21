@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { fence, RULES, type Ask } from '../ai/types';
-import { sanitizeSvg, type Cleaned } from './svg';
+import { sanitizeSvg, TOO_MANY, type Cleaned } from './svg';
 import { FAVICON_SIZE, SHARE, type Colors } from './templates';
 
 // "Make with AI": the provider sends an SVG design as JSON. It is not a config change, so it does not go
@@ -64,6 +64,8 @@ export async function askSvg(
     };
   const { width, height } = SIZE[kind];
   const cleaned = sanitizeSvg(reply.data.svg, width, height);
+  if (cleaned.removed.includes(TOO_MANY))
+    return { ok: false, message: `The reply was not a design: it has ${TOO_MANY}. Try again.` };
   if (!cleaned.svg) return { ok: false, message: 'The reply was not a design: it has no <svg> element.' };
   // Alt text is plain words on one line. Without it, the name and headline describe the picture.
   const alt = (reply.data.alt ?? '')

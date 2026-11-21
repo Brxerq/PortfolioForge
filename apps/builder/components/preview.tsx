@@ -94,6 +94,8 @@ export function Preview() {
     // The own choices (data-opt-*) of a theme no longer shown go.
     for (const k of html.getAttributeNames()) if (k.startsWith('data-opt-') && !(k in attrs)) html.removeAttribute(k);
     for (const [k, v] of Object.entries(attrs)) {
+      // className is the server's dark class: the preview sets `dark` itself from the mode.
+      if (k === 'className') continue;
       // A visitor's own pick in the preview stays until the config changes that same setting.
       if (VISITOR_ATTRS.includes(k) && applied.current[k] === v && html.hasAttribute(k)) continue;
       if (v !== undefined) html.setAttribute(k, v);

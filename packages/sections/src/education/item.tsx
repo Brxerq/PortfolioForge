@@ -84,8 +84,8 @@ export function EducationItem({
 
       {item.skills.length ? (
         <ul className={`flex flex-wrap gap-1.5 pt-3 ${indent}`}>
-          {item.skills.map((skill) => (
-            <li key={skill} className="flex">
+          {item.skills.map((skill, j) => (
+            <li key={j} className="flex">
               <Tag>{skill}</Tag>
             </li>
           ))}

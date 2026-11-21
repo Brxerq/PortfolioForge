@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { askSvg } from './ai';
-import { sanitizeSvg } from './svg';
+import { sanitizeSvg, TOO_MANY } from './svg';
 import { FAVICON_SHAPES, faviconSvg, initials, SHARE, SHARE_TEMPLATES, shareSvg, wrap, type Colors } from './templates';
 import { warnings } from './warnings';
 
@@ -108,6 +108,17 @@ describe('sanitizeSvg', () => {
   });
 });
 
+describe('sanitizeSvg refuses a picture too big to draw', () => {
+  it('more than 200 elements, or more than 20 <use>', () => {
+    const svg = (inner: string) => `<svg viewBox="0 0 10 10">${inner}</svg>`;
+    expect(clean(svg('<rect width="1"/>'.repeat(199))).svg).not.toBe('');
+    expect(clean(svg('<rect width="1"/>'.repeat(200)))).toMatchObject({ svg: '', removed: [TOO_MANY] });
+    const uses = (n: number) => `<defs><g id="a"><rect width="1"/></g></defs>${'<use href="#a"/>'.repeat(n)}`;
+    expect(clean(svg(uses(20))).svg).not.toBe('');
+    expect(clean(svg(uses(21))).svg).toBe('');
+  });
+});
+
 describe('templates', () => {
   it('takes initials from the first and last word', () => {
     expect(initials('Hassaan')).toBe('H');
@@ -133,6 +144,8 @@ describe('templates', () => {
   it('wraps on words and marks cut text', () => {
     expect(wrap('one two three four', 9, 1)).toEqual(['one two…']);
     expect(wrap('one two', 20, 2)).toEqual(['one two']);
+    // Text that fits is not marked as cut because it had double spaces.
+    expect(wrap('one  two   three', 9, 2)).toEqual(['one two', 'three']);
   });
 
   it.each(['editorial', 'terminal', 'orbit'] as const)(

@@ -87,15 +87,25 @@ export async function fetchJson(
   }
 }
 
-/** The JSON value in a reply's text. A ```json fence around it is allowed: not every model leaves it out. */
+/**
+ * The JSON value in a reply's text. Not every model sends bare JSON: a `<think>` block, a ```json fence (any
+ * case) or a line of prose around it is allowed. Each reading is tried in turn, the text as it is first, so a
+ * fence inside a JSON string never wins over the whole value.
+ */
 export function jsonReply(text: { ok: true; text: string } | { ok: false; message: string }): AskResult {
   if (!text.ok) return fail(502, text.message);
-  const fenced = /^\s*```(?:json)?\s*\n([\s\S]*?)\n\s*```\s*$/.exec(text.text)?.[1];
-  try {
-    return { ok: true, value: JSON.parse(fenced ?? text.text) };
-  } catch {
-    return fail(502, 'The AI reply was not valid JSON.');
+  const bare = text.text.replace(/<think>[\s\S]*?<\/think>/gi, '');
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(bare)?.[1];
+  const [from, to] = [bare.indexOf('{'), bare.lastIndexOf('}')];
+  for (const candidate of [text.text, bare, fenced, from >= 0 && to > from ? bare.slice(from, to + 1) : undefined]) {
+    if (candidate === undefined) continue;
+    try {
+      return { ok: true, value: JSON.parse(candidate) };
+    } catch {
+      // The next reading.
+    }
   }
+  return fail(502, 'The AI reply was not valid JSON.');
 }
 
 /** The user text, for a provider without a JSON schema mode: the schema rides in the prompt. */

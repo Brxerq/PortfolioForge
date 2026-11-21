@@ -1,5 +1,14 @@
 'use client';
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
+
+const noChange = () => () => {};
+// False in the static HTML and while it hydrates: without JavaScript the carousel lists every picture.
+const useMounted = () =>
+  useSyncExternalStore(
+    noChange,
+    () => true,
+    () => false
+  );
 import { Lightbox, useShown, type LightboxOpen } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
 import type { SectionStrings } from '@portfolioforge/themes';
@@ -42,6 +51,7 @@ export function GalleryListing({
   // A filter can leave fewer pictures than the one on show.
   const at = Math.min(picked, Math.max(0, entries.length - 1));
   const carousel = layout === 'carousel';
+  const mounted = useMounted();
   const list = useRef<HTMLUListElement>(null);
   const move = (by: number) => setAt((at + by + entries.length) % entries.length);
 
@@ -50,7 +60,7 @@ export function GalleryListing({
       <ul ref={list} className="term2-gallery" data-layout={layout}>
         {entries.map((item, index) => (
           // A carousel keeps every picture in the list (each is an item to edit) and shows the current one.
-          <li key={item.item} data-pf-item={item.item} hidden={carousel && index !== at}>
+          <li key={item.item} data-pf-item={item.item} hidden={carousel && mounted && index !== at}>
             <button
               type="button"
               className="term-dither term2-thumb"

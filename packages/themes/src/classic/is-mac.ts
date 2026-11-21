@@ -10,3 +10,11 @@ export const useIsMac = () =>
     () => /Mac|iPhone|iPad/.test(navigator.platform),
     () => false
   );
+
+/** False on the server and during hydration, true after: for a control that does nothing without JS. */
+export const useMounted = () =>
+  useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );

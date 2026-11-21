@@ -29,17 +29,31 @@ describe('the AI review', () => {
   });
 
   it.each([
-    { ...good, categories: { ...good.categories, seo: 101 } },
     { ...good, categories: { content: 1, seo: 1, accessibility: 1 } },
     { ...good, suggestions: [{ ...good.suggestions[0], skill: 'delete-everything' }] },
-    { ...good, suggestions: [{ ...good.suggestions[0], weight: 9 }] },
-    { ...good, suggestions: Array.from({ length: 11 }, () => good.suggestions[0]) },
     'text'
   ])('refuses a reply that does not fit: %j', async (bad) => {
     expect(await review(demoConfig, answers(bad))).toMatchObject({
       ok: false,
       message: expect.stringMatching(/does not fit/)
     });
+  });
+
+  it('brings scores, weights and the list length inside their limits, which a schema mode may drop', async () => {
+    const r = await review(
+      demoConfig,
+      answers({
+        categories: { content: 85.5, seo: 101, accessibility: -3, design: 70 },
+        suggestions: [
+          { ...good.suggestions[0], weight: 0 },
+          { ...good.suggestions[0], weight: 6 },
+          ...Array.from({ length: 9 }, () => ({ ...good.suggestions[0], weight: 2.4 }))
+        ]
+      })
+    );
+    if (!r.ok) throw new Error(r.message);
+    expect(r.review.categories).toEqual({ content: 86, seo: 100, accessibility: 0, design: 70 });
+    expect(r.review.suggestions.map((s) => s.weight)).toEqual([1, 5, 2, 2, 2, 2, 2, 2, 2, 2]);
   });
 
   it('sends no picture files or previews', async () => {

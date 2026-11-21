@@ -48,8 +48,8 @@ export function ShowcaseRows({
             </p>
             {item.tags.length ? (
               <ul className="forge-tags">
-                {item.tags.map((tag) => (
-                  <li key={tag}>
+                {item.tags.map((tag, j) => (
+                  <li key={j}>
                     <Tag>{tag}</Tag>
                   </li>
                 ))}

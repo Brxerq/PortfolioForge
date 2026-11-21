@@ -1,5 +1,5 @@
 'use client';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { BUILTIN_GROUPS, BUILTIN_LABELS, BUILTINS, stringsFor, type EditorProps } from '@portfolioforge/engine';
 import { GAME_IDS, THEME_IDS, type GameId } from '@portfolioforge/schema';
 import { GAMES, registry } from '@portfolioforge/sections';
@@ -37,6 +37,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
     .filter((g) => g.ids.length);
   const grouped = groups[0]?.id === theme;
   const ordered = grouped ? groups.flatMap((g) => g.ids) : GAME_IDS;
+  const addCta = useRef<HTMLButtonElement>(null);
   const set = (patch: Partial<HeroContent>) => onChange({ ...value, ...patch });
   const setScene = (scene: unknown) => {
     const next = { ...value, scene: scene as HeroContent['scene'] };
@@ -103,7 +104,15 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
             <button
               type="button"
               className="pf-button"
-              onClick={() => set({ ctas: value.ctas.filter((_, j) => j !== i) })}
+              data-action="remove"
+              onClick={(e) => {
+                const list = e.currentTarget.closest('[data-pf-list="ctas"]');
+                set({ ctas: value.ctas.filter((_, j) => j !== i) });
+                // The removed button took focus with it: the one before keeps it, else Add.
+                requestAnimationFrame(() =>
+                  (list?.querySelectorAll<HTMLElement>('[data-action="remove"]')[i - 1] ?? addCta.current)?.focus()
+                );
+              }}
             >
               {fill(t.removeButton, { n: i + 1 })}
             </button>
@@ -168,6 +177,7 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
       </FieldGroup>
       {value.ctas.length < MAX_CTAS && (
         <button
+          ref={addCta}
           type="button"
           className="pf-button"
           onClick={() => set({ ctas: [...value.ctas, { label: '', href: '' }] })}

@@ -36,11 +36,16 @@ export function PointerFx() {
       const ctx = trail.current!.getContext('2d');
       let raf = 0;
       let pulled: HTMLElement | null = null;
+      // The trail's frame; it runs only while there are dots, and a move starts it again.
+      let draw: (() => void) | null = null;
 
       const move = (e: PointerEvent) => {
         html.style.setProperty('--px', `${e.clientX}px`);
         html.style.setProperty('--py', `${e.clientY}px`);
-        if (kind === 'trail') dots.push({ x: e.clientX, y: e.clientY, a: 1 });
+        if (kind === 'trail') {
+          dots.push({ x: e.clientX, y: e.clientY, a: 1 });
+          if (!raf && draw) raf = requestAnimationFrame(draw);
+        }
         if (kind === 'magnetic') {
           const el = (e.target as Element | null)?.closest<HTMLElement>(MAGNET) ?? null;
           if (pulled && pulled !== el) pulled.style.translate = '';
@@ -53,7 +58,13 @@ export function PointerFx() {
           }
         }
       };
+      // The pointer left the window: a nudged button goes back to its place.
+      const leave = () => {
+        if (pulled) pulled.style.translate = '';
+        pulled = null;
+      };
       addEventListener('pointermove', move, { passive: true });
+      html.addEventListener('pointerleave', leave);
 
       if (kind === 'trail' && ctx) {
         const c = trail.current!;
@@ -64,7 +75,7 @@ export function PointerFx() {
         resize();
         addEventListener('resize', resize);
         const color = getComputedStyle(c).color;
-        const frame = () => {
+        draw = () => {
           ctx.clearRect(0, 0, c.width, c.height);
           ctx.fillStyle = color;
           for (const d of dots) {
@@ -76,18 +87,19 @@ export function PointerFx() {
           }
           while (dots.length && dots[0]!.a <= 0) dots.shift();
           if (dots.length > 60) dots.splice(0, dots.length - 60);
-          raf = requestAnimationFrame(frame);
+          raf = dots.length ? requestAnimationFrame(draw!) : 0;
         };
-        raf = requestAnimationFrame(frame);
         stop = () => {
           cancelAnimationFrame(raf);
           removeEventListener('pointermove', move);
+          html.removeEventListener('pointerleave', leave);
           removeEventListener('resize', resize);
         };
         return;
       }
       stop = () => {
         removeEventListener('pointermove', move);
+        html.removeEventListener('pointerleave', leave);
         if (pulled) pulled.style.translate = '';
       };
     };
@@ -96,7 +108,8 @@ export function PointerFx() {
     const watch = new MutationObserver(start);
     watch.observe(html, {
       attributes: true,
-      attributeFilter: ['data-pointer', 'data-pointer-strength', 'data-motion']
+      // class, data-mode and data-palette change the accent: start again so the trail reads its new colour.
+      attributeFilter: ['data-pointer', 'data-pointer-strength', 'data-motion', 'class', 'data-mode', 'data-palette']
     });
     fine.addEventListener('change', start);
     reduce.addEventListener('change', start);

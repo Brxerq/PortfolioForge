@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { faviconSvg, resolvePalette } from '@portfolioforge/engine';
-import { siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
+import { isHttps, siteAddress, type PortfolioConfig } from '@portfolioforge/schema';
 import { listPages, postPath, posts } from '@portfolioforge/sections';
 import { dotPng, icoFromPng } from './ico';
 
@@ -123,8 +123,8 @@ export const personJsonLd = (config: PortfolioConfig) => {
     name,
     ...(headline && { jobTitle: headline }),
     ...(url && { url: `${url}/` }),
-    ...(socials.some((s) => s.href.startsWith('https://')) && {
-      sameAs: socials.filter((s) => s.href.startsWith('https://')).map((s) => s.href)
+    ...(socials.some((s) => isHttps(s.href)) && {
+      sameAs: socials.filter((s) => isHttps(s.href)).map((s) => s.href)
     })
   };
   return JSON.stringify(person).replace(/</g, '\\u003c');

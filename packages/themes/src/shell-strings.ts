@@ -127,6 +127,7 @@ export const GAME_EN = {
   sound: 'Sound',
   best: ' · Best {n}',
   still: 'Motion is off, so this game does not run.',
+  loadFailed: 'The game did not load. Try again.',
   pick: 'Pick a game',
   playArea: '{game}, play area',
   paused: 'Paused. {score} {n}.',

@@ -32,6 +32,24 @@ describe('the diff', () => {
   });
 });
 
+describe('an added section', () => {
+  it('shows its name and the start of its text, so its links and emails are seen', () => {
+    const section = {
+      id: 'reach',
+      kind: 'custom',
+      title: 'Reach me',
+      content: { text: 'Write to me@example.org or see https://example.org.', buttons: [] }
+    };
+    const [added] = changes({ sections: [] }, { sections: [section] });
+    expect(added).toMatchObject({
+      kind: 'added',
+      after: 'Reach me (custom): Write to me@example.org or see https://example.org.'
+    });
+    const long = { ...section, content: { text: 'x'.repeat(400), buttons: [] } };
+    expect(changes({ sections: [] }, { sections: [long] })[0]!.after).toBe(`Reach me (custom): ${'x'.repeat(300)}…`);
+  });
+});
+
 describe('untick', () => {
   const before = jobs(['acme', 'Acme Labs'], ['north', 'Northwind'], ['old', 'Old Co']);
   const after = {

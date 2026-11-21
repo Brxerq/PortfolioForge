@@ -25,6 +25,13 @@ export function ManyPictures({ room, add }: { room: number; add: (pictures: { as
   useEffect(() => {
     latest.current = add;
   });
+  // Gone from the form: a batch that ends now must not write the old list `add` holds over newer edits.
+  useEffect(
+    () => () => {
+      latest.current = () => {};
+    },
+    []
+  );
 
   // One upload from the first file until the pictures join the draft, so "Save to site" never deletes them on the way.
   const send = (files: File[]) => holdUploads(() => sendAll(files));

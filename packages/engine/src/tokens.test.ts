@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { PREPAINT_SCRIPT } from './tokens';
 
 /** Runs the pre-paint script against a fake <html> and storage. */
-function run(attrs: Record<string, string>, saved: Record<string, string>) {
+function run(attrs: Record<string, string>, saved: Record<string, string>, blocked = false, dark = false) {
   const el = {
     attrs: { ...attrs },
-    classes: [] as string[],
+    classes: attrs.class ? [attrs.class] : ([] as string[]),
     getAttribute(k: string) {
       return this.attrs[k] ?? null;
     },
@@ -18,16 +18,41 @@ function run(attrs: Record<string, string>, saved: Record<string, string>) {
     getAttributeNames() {
       return Object.keys(this.attrs);
     },
-    classList: { add: (c: string) => el.classes.push(c) }
+    classList: {
+      toggle: (c: string, on: boolean) => {
+        el.classes = el.classes.filter((x) => x !== c);
+        if (on) el.classes.push(c);
+      }
+    }
   };
-  const storage = { getItem: (k: string) => saved[k] ?? null };
-  new Function('document', 'localStorage', 'matchMedia', PREPAINT_SCRIPT)({ documentElement: el }, storage, () => ({
-    matches: false
-  }));
-  return el;
+  const storage = {
+    getItem: (k: string) => {
+      if (blocked) throw new Error('SecurityError');
+      return saved[k] ?? null;
+    }
+  };
+  const timers: (() => void)[] = [];
+  new Function('document', 'localStorage', 'matchMedia', 'setTimeout', PREPAINT_SCRIPT)(
+    { documentElement: el },
+    storage,
+    () => ({ matches: dark }),
+    (f: () => void) => timers.push(f)
+  );
+  return Object.assign(el, { timers });
 }
 
 describe('pre-paint script', () => {
+  it('still sets the dark class when storage is blocked', () => {
+    expect(run({ 'data-theme': 'classic', 'data-mode': 'dark' }, {}, true).classes).toContain('dark');
+    expect(run({ 'data-theme': 'classic' }, {}, true, true).classes).toContain('dark');
+    expect(run({ 'data-theme': 'classic' }, {}, true).classes).not.toContain('dark');
+  });
+
+  it("takes the server's dark class off for a visitor's saved light mode", () => {
+    const el = run({ 'data-theme': 'classic', 'data-mode': 'dark', class: 'dark' }, { 'pf-mode': 'light' });
+    expect(el.classes).not.toContain('dark');
+  });
+
   it("applies a visitor's saved palette and mode", () => {
     const el = run({ 'data-theme': 'classic', 'data-palette': 'default' }, { 'pf-palette': 'nord', 'pf-mode': 'dark' });
     expect(el.attrs['data-palette']).toBe('nord');
@@ -69,6 +94,16 @@ describe('pre-paint script', () => {
     const picked = run(page, saved);
     expect(picked.attrs).toMatchObject({ 'data-theme': 'terminal', 'data-palette': 'amber', 'data-mode': 'light' });
     expect(picked.classes).not.toContain('dark');
+  });
+
+  it('marks the page pending only when the saved theme is not the one the server drew', () => {
+    const el = run(page, { 'pf-theme': 'terminal' });
+    expect(el.attrs).toHaveProperty('data-pf-pending');
+    // Should the page's code never run, the page still shows.
+    el.timers.forEach((f) => f());
+    expect(el.attrs).not.toHaveProperty('data-pf-pending');
+    expect(run(page, { 'pf-theme': 'classic' }).attrs).not.toHaveProperty('data-pf-pending');
+    expect(run(page, {}).attrs).not.toHaveProperty('data-pf-pending');
   });
 
   it("drops the page theme's own choices (data-opt-*) for the saved theme's", () => {

@@ -48,7 +48,7 @@ export function OldKey() {
     setOld(null);
   };
   return (
-    <div className="pf-ai-old-key" role="group" aria-label={t.oldKeyGroup}>
+    <div className="pf-ai-old-key" data-own-undo role="group" aria-label={t.oldKeyGroup}>
       <p>
         {fill(t.oldKey, { provider: known ? ` (${known.label})` : '' })} <code>{FILE}</code> {t.oldKeyWhere}
       </p>
@@ -159,7 +159,7 @@ export function AiConnect({ brief = false }: { brief?: boolean }) {
     void save({ provider }, '');
   };
   return (
-    <div className="pf-ai-settings" data-brief={brief && folded ? '' : undefined}>
+    <div className="pf-ai-settings" data-own-undo data-brief={brief && folded ? '' : undefined}>
       {/* Always shown: with one connected, the others must still be easy to find and switch to. */}
       <div className="pf-field">
         <span id={`${id}-with`} className="pf-ai-label">
@@ -382,7 +382,7 @@ function ModelPick({ provider, onSaved }: { provider: PublicProvider; onSaved: (
   };
   const ownDefault = fill(t.ownDefault, { label: provider.label });
   return (
-    <div className="pf-ai-model">
+    <div className="pf-ai-model" data-own-undo>
       <div className="pf-field">
         <label htmlFor={`${id}-model`}>{t.model}</label>
         <div className="pf-ai-model-row">

@@ -151,6 +151,17 @@ describe('saved', () => {
     expect(store.get().history.config.profile.avatar).toEqual(demoConfig.profile.avatar);
   });
 
+  it('drops an upload that only a Redo step shows, as the save deleted its file too', async () => {
+    const { store } = await makeStore(serializeConfig(demoConfig));
+    store.stage('aaaaaaaaaaaaaaaa', meta('aaaaaaaaaaaaaaaa'));
+    store.change('avatar', (c) => setProfile(c, { avatar: { asset: 'aaaaaaaaaaaaaaaa' } }));
+    store.undo();
+    const sent = store.get().history.config;
+    expect(store.get().history.future).toHaveLength(1);
+    store.saved(sent, sent);
+    expect(store.get().history.future).toHaveLength(0);
+  });
+
   it('keeps an upload the draft started using while the save ran', async () => {
     const withLoose = { ...demoConfig, assets: { aaaaaaaaaaaaaaaa: meta('aaaaaaaaaaaaaaaa') } };
     const { store } = await makeStore(serializeConfig(withLoose));

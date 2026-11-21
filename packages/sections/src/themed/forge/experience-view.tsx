@@ -96,8 +96,8 @@ export function ForgeRail({
                     ) : null}
                     {p.highlights.length ? (
                       <ul className="forge-highlights">
-                        {p.highlights.map((h) => (
-                          <li key={h} dir="auto">
+                        {p.highlights.map((h, j) => (
+                          <li key={j} dir="auto">
                             {marks(h)}
                           </li>
                         ))}

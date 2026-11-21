@@ -193,6 +193,14 @@ describe('the facts guard: a reply may reword, not add facts', () => {
     );
   });
 
+  it('a full stop with no space is not a domain; a real new domain still is', async () => {
+    const reply = (extra: string) => answers({ bio: longBio(extra) });
+    const p = await proposal('rewrite-bio', demoConfig, reply('It works.Great teams use it.'));
+    expect(p.proposed.profile.bio).toEqual(longBio('It works.Great teams use it.'));
+    await refused('rewrite-bio', demoConfig, { bio: longBio('See Example.org today.') }, /"example\.org"/);
+    await refused('rewrite-bio', demoConfig, { bio: longBio('See example.org.Great.') }, /"example\.org"/);
+  });
+
   it('refuses a reply that drops a link the bio had', async () => {
     await refused(
       'rewrite-bio',
@@ -212,17 +220,11 @@ describe('the facts guard: a reply may reword, not add facts', () => {
 });
 
 describe('skills without AI', () => {
-  it('improve-contrast: picks own colours that pass in light and dark, and the suggestion goes', async () => {
-    const low = custom('#000000', '#777777');
-    expect(contrast.run(low)).toHaveLength(1);
-    const after = acceptOnce(await proposal('improve-contrast', low), low);
-    expect(contrast.run(after)).toEqual([]);
-    expect(localScore(after).total).toBeGreaterThan(localScore(low).total);
-    expect(never).not.toHaveBeenCalled();
-  });
-
+  // The theme now moves text to black or white until it passes, so own colours never fall under AA and
+  // only the refusal can be reached. The check stays as a safety net.
   it('improve-contrast: refuses a built-in palette and colours that pass already', async () => {
     expect(await runSkill(skill('improve-contrast'), demoConfig, never)).toMatchObject({ ok: false });
+    expect(contrast.run(custom('#000000', '#777777'))).toEqual([]);
     expect(await runSkill(skill('improve-contrast'), custom('#2d6a4f', '#e76f51'), never)).toMatchObject({
       ok: false,
       message: expect.stringMatching(/readable already/)

@@ -17,6 +17,14 @@ describe('zipFiles', () => {
     expect([...out['uploads/dot.bin']!]).toEqual([0, 1, 2, 255]);
   });
 
+  it('a big file is stored as it is and still comes back byte for byte', () => {
+    const big = new Uint8Array(1_500_000).fill(7);
+    const zip = zipFiles({ 'uploads/clip.mp4': big });
+    // Stored, not deflated: the zip is at least as large as the file.
+    expect(zip.length).toBeGreaterThan(big.length);
+    expect(unzipSync(zip)['uploads/clip.mp4']).toEqual(big);
+  });
+
   it('the same files give the same bytes', () => {
     expect(zipFiles(files)).toEqual(zipFiles(files));
   });
