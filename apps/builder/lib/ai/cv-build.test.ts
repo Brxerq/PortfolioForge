@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { demoCompanies, demoConfig } from '@portfolioforge/demo-data';
-import type { PortfolioConfig } from '@portfolioforge/schema';
+import { parseConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import { check } from '../check';
 import { FULL_CV, FULL_REPLY } from '../cv/fixtures/full-cv';
 import { removeSection, setProfile, updateSection } from '../history';
@@ -138,6 +140,26 @@ describe('the whole portfolio from a CV', () => {
     ]);
     expect((section(cleared, 'hero').content as { ctas: unknown[] }).ctas).toEqual([
       { label: 'See my work', href: '#projects' }
+    ]);
+  });
+
+  it("takes the shipped site's own demo content off too: numbers, certificates, blog, Book a call, the CV file", async () => {
+    const { found } = await built();
+    const site = parseConfig(
+      JSON.parse(readFileSync(fileURLToPath(new URL('../../../site/portfolio.config.json', import.meta.url)), 'utf8'))
+    );
+    if (!site.ok) throw new Error('the site config does not load');
+    const cleared = applyCv(site.config, pickCv(found, ['sample']));
+    expect(check(cleared).issues).toEqual([]);
+    for (const kind of ['stats', 'certificates', 'blog'])
+      expect(cleared.sections.find((s) => s.kind === kind)).toMatchObject({ enabled: false });
+    // Hidden with empty lists, not the kind's own sample posts, so the missing list names them.
+    expect(missing(cleared).map((m) => m.id)).toEqual(
+      expect.arrayContaining(['missing-section:stats', 'missing-section:certificates', 'missing-section:blog'])
+    );
+    expect(cleared.site).not.toHaveProperty('cv');
+    expect((section(cleared, 'hero').content as { ctas: { label: string }[] }).ctas.map((c) => c.label)).toEqual([
+      'See my work'
     ]);
   });
 

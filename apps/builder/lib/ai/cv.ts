@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { demoConfig, demoProfile } from '@portfolioforge/demo-data';
+import { demoConfig, demoProfile, demoSiteExtras } from '@portfolioforge/demo-data';
 import { plain, Profile, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { cvLinks } from '../cv/links';
@@ -291,6 +291,13 @@ const stable = (value: unknown): string =>
     return r ? Object.fromEntries(Object.entries(r).sort(([a], [b]) => (a < b ? -1 : 1))) : v;
   });
 
+/** The demo's sections, with the ones the shipped site adds (numbers, certificates, the blog). */
+const DEMO_SECTIONS = [...demoConfig.sections, ...demoSiteExtras.sections];
+
+/** A kind's starting content with its lists empty: its own sample posts or numbers would come back on Show. */
+const emptyLists = (defaults: unknown) =>
+  Object.fromEntries(Object.entries(record(defaults) ?? {}).map(([k, v]) => [k, Array.isArray(v) ? [] : v]));
+
 /** Kinds drawn from the profile: they have no sample content of their own to take away. */
 const FROM_PROFILE = new Set(['socials', 'contact']);
 
@@ -313,6 +320,8 @@ function clearDemo(config: PortfolioConfig, wrote: Set<string>, fill: Fill): Por
   const site = { ...config.site };
   if (site.description === demoConfig.site.description) site.description = '';
   if (site.title === demoConfig.site.title && !(found.name && found.headline)) site.title = profile.name;
+  // The demo person's CV file: a visitor would download someone else's CV.
+  if (site.cv?.path === demoSiteExtras.cv.path) delete site.cv;
   let next: PortfolioConfig = { ...config, profile, site };
   const demoMail = `mailto:${demoProfile.email}`;
   for (const s of config.sections) {
@@ -321,11 +330,13 @@ function clearDemo(config: PortfolioConfig, wrote: Set<string>, fill: Fill): Por
     if (s.kind === 'hero') {
       // "Email me" to the demo address: gone with the address, unless the CV has the same one.
       const ctas = Array.isArray(content.ctas) ? content.ctas : [];
-      const kept = ctas.filter((c) => record(c)?.href !== demoMail || fromCv.has(demoMail));
+      const kept = ctas.filter(
+        (c) => (record(c)?.href !== demoMail || fromCv.has(demoMail)) && record(c)?.href !== demoSiteExtras.cta.href
+      );
       if (kept.length !== ctas.length) next = updateSection(next, s.id, { content: { ...content, ctas: kept } });
       continue;
     }
-    const demo = demoConfig.sections.filter((d) => d.kind === s.kind);
+    const demo = DEMO_SECTIONS.filter((d) => d.kind === s.kind);
     if (FROM_PROFILE.has(s.kind) || !demo.length) continue;
     const sample = (key: string) =>
       new Set(demo.flatMap((d) => ((v) => (Array.isArray(v) ? v.map(stable) : []))(record(d.content)?.[key])));
@@ -346,7 +357,9 @@ function clearDemo(config: PortfolioConfig, wrote: Set<string>, fill: Fill): Por
     next = updateSection(
       next,
       s.id,
-      empty && s.kind !== 'about' ? { content: registry[s.kind]!.defaults, enabled: false } : { content: cleared }
+      empty && s.kind !== 'about'
+        ? { content: emptyLists(registry[s.kind]!.defaults), enabled: false }
+        : { content: cleared }
     );
   }
   return next;

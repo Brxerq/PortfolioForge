@@ -419,3 +419,90 @@ export const demoConfig: PortfolioConfig = {
   ],
   assets: {}
 };
+
+/**
+ * Demo content the shipped site (apps/site/portfolio.config.json) shows on top of `demoConfig`: the numbers, the
+ * certificates, the blog, the "Book a call" button and the CV file. "Remove the sample content" (the CV fill) takes
+ * these off too; `index.test.ts` checks they match the site file.
+ */
+export const demoSiteExtras = {
+  sections: [
+    {
+      id: 'stats',
+      kind: 'stats',
+      variant: 'classic',
+      enabled: true,
+      content: {
+        items: [
+          { label: 'Years of work', number: 8 },
+          { label: 'Projects shipped', number: 40, suffix: '+' },
+          { label: 'Happy clients', number: 25 },
+          { label: 'Repeat clients', number: 90, suffix: '%' }
+        ]
+      }
+    },
+    {
+      id: 'certificates',
+      kind: 'certificates',
+      variant: 'classic',
+      enabled: true,
+      content: {
+        items: [
+          {
+            name: 'Web Accessibility Specialist',
+            issuer: 'Northwind Academy',
+            date: '2025',
+            link: 'https://example.com/certificates/accessibility'
+          },
+          { name: 'Cloud Foundations', issuer: 'Acme Labs', date: '2024' }
+        ]
+      }
+    },
+    {
+      id: 'blog',
+      kind: 'blog',
+      variant: 'classic',
+      enabled: true,
+      content: {
+        items: [
+          {
+            title: 'What I check before I ship',
+            slug: 'before-i-ship',
+            date: '2026-04-02',
+            summary: 'A short list that has saved me from most bad Fridays.',
+            cover: { asset: 'builtin:pixel-scene-rainy-city' },
+            tags: ['Process', 'Quality'],
+            body: [
+              'Shipping is a habit, not an event. This is the list I run before every release at **Acme Labs**.',
+              '## The list',
+              '- The change does one thing\n- The tests say what broke, not only that something broke\n- Someone else has read it',
+              '> If it is hard to roll back, it is not ready.',
+              '### One command',
+              'The whole check is one line, so nobody skips it:',
+              '```\npnpm lint && pnpm test && pnpm build\n```',
+              'More notes are on [example.com](https://example.com/notes).'
+            ]
+          },
+          {
+            title: 'Small pages load fast',
+            slug: 'small-pages',
+            date: '2025-12',
+            summary: 'Three habits that keep a page light without a rewrite.',
+            tags: ['Performance'],
+            body: [
+              'Most slow pages are slow for ==plain reasons==. Start with these.',
+              '1. Send less JavaScript\n2. Size every picture\n3. Load the rest when it is needed',
+              'None of this needs a new framework.'
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  cta: { label: 'Book a call', href: 'https://example.com/book' },
+  cv: { path: 'uploads/hassaan-cv.pdf' }
+} satisfies {
+  sections: PortfolioConfig['sections'];
+  cta: { label: string; href: string };
+  cv: NonNullable<PortfolioConfig['site']['cv']>;
+};
