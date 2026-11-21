@@ -16,6 +16,7 @@ import {
 import type { ReactNode } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { IconTile, Panel, PanelHeading } from '@portfolioforge/themes/classic';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { SERVICE_ICONS, ServicesContent } from '../schema';
 
@@ -40,7 +41,7 @@ export default function Classic({ content, ctx }: VariantProps<ServicesContent>)
       <PanelHeading id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? 'Services'} />
       <ul>
         {content.items.map((service, index) => {
-          const external = service.link?.startsWith('https://');
+          const external = isHttps(service.link);
           return (
             <li
               key={index}

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Href, ImageRef, MARKS } from '@portfolioforge/schema';
+import { Href, ImageRef, isHttps, MARKS } from '@portfolioforge/schema';
 
 /** The person's own pictures in one strip. Two or more flow across the page; one stands still. */
 export const highlightsSchema = z.strictObject({
@@ -10,7 +10,7 @@ export const highlightsSchema = z.strictObject({
         /** Under the picture, and under it when it is open. */
         caption: z.string().max(200).describe(MARKS).optional(),
         /** Where the caption leads when the picture is open. Another site only. */
-        link: Href.refine((v) => v.startsWith('https://'), {
+        link: Href.refine(isHttps, {
           message: 'Use a link that starts with https://'
         }).optional()
       })

@@ -237,7 +237,7 @@ export async function handleSettings(req: Request): Promise<Response> {
   if (req.method === 'GET') return send(publicSettings(settings));
   const body = await readJson(req, MAX_BYTES);
   if ('refused' in body) return body.refused;
-  const next = applyPatch(settings, body.value);
+  let next = applyPatch(settings, body.value);
   if (!next.ok) return send({ error: next.message }, 400);
   if ((body.value as SettingsPatch).connect) {
     // Connect runs the program's own check: installed, then signed in. Only pass or fail comes back.
@@ -249,6 +249,10 @@ export async function handleSettings(req: Request): Promise<Response> {
     if (!checked.ok) return send({ error: checked.message }, 400);
   }
   try {
+    // The check can take 30 s: the patch goes on the settings as they are now, so a save meanwhile stays.
+    const fresh = applyPatch(await readSettings(), body.value);
+    if (!fresh.ok) return send({ error: fresh.message }, 400);
+    next = fresh;
     await writeSettings(next.settings);
   } catch {
     return send({ error: `The settings file ${path.basename(settingsFile())} could not be written.` }, 500);

@@ -1,4 +1,5 @@
 import { Picture, SCENE_WEATHER, type VariantProps } from '@portfolioforge/engine';
+import { isHttps } from '@portfolioforge/schema/marks';
 import type { HeroContent } from './schema';
 import { HeroGames } from './games/frame';
 import { heroGames } from './games/registry';
@@ -6,7 +7,7 @@ import { SceneMotion } from './scene-motion';
 
 export type HeroProps = VariantProps<HeroContent>;
 
-const external = (href: string) => href.startsWith('https:');
+const external = (href: string) => isHttps(href);
 
 export function Avatar({ content, ctx, className }: HeroProps & { className: string }) {
   const { avatar, name } = ctx.profile;

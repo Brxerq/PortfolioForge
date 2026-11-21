@@ -8,7 +8,7 @@ import { ext, Head, Screen } from './kit';
 const shown = (href: string, handle: string) =>
   href.startsWith('mailto:') || href.startsWith('tel:')
     ? handle
-    : href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+    : href.replace(/^https:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
 /**
  * The links. With a hero on the page the hero draws them (icons, then the scheme switch, as the author's page does), so

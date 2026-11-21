@@ -15,6 +15,7 @@ import {
   writeSettings
 } from './settings';
 import { anthropic } from './ai/providers/anthropic';
+import { claude } from './ai/providers/claude';
 import { openaiCompatible } from './ai/providers/openai-compatible';
 
 const KEY = 'sk-test-0123456789abcdWXYZ';
@@ -233,6 +234,22 @@ describe('/api/settings', () => {
       keyLast4: '',
       providers: [{}, {}, {}, { hasKey: true }, {}, {}]
     });
+  });
+
+  it('a key saved while Connect checks stays saved', async () => {
+    let pass = () => undefined as void;
+    const spy = vi
+      .spyOn(claude, 'check')
+      .mockImplementation(() => new Promise((ok) => (pass = () => ok({ ok: true }))));
+    const connecting = put({ provider: 'claude', connect: true });
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    expect((await put({ provider: 'openai', key: KEY })).status).toBe(200);
+    pass();
+    expect((await connecting).status).toBe(200);
+    const s = await readSettings();
+    expect(s.providers.openai?.key).toBe(KEY);
+    expect(s.providers.claude?.connected).toBe(true);
+    spy.mockRestore();
   });
 
   it('refuses a body that is too large or not JSON, and writes nothing', async () => {

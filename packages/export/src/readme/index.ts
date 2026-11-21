@@ -1,4 +1,4 @@
-import { isSafeHref, plain, RICH_TOKEN, type PortfolioConfig, type SectionKind } from '@portfolioforge/schema';
+import { isHttps, isSafeHref, plain, RICH_TOKEN, type PortfolioConfig, type SectionKind } from '@portfolioforge/schema';
 import type { ExportFile } from '../types';
 import { SCENE_WEATHER } from '@portfolioforge/engine/scene-weather';
 import { clean, headerCard, projectsCard, skillsCard, statsCard, xml, type CardScene, type Mode } from './cards';
@@ -41,7 +41,7 @@ export function md(s: string, trim = true): string {
 
 /** Only links a README should carry. Characters that could end the link or the Markdown early are %-encoded. */
 function href(url: string): string | undefined {
-  if (!/^(https:\/\/|mailto:)/.test(url) || !isSafeHref(url)) return undefined;
+  if (!(isHttps(url) || /^mailto:/i.test(url)) || !isSafeHref(url)) return undefined;
   return url.replace(/[()<>\\[\]"'\s]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 }
 
@@ -160,7 +160,7 @@ export function profileReadme(config: PortfolioConfig): ExportFile[] {
     `<img src="cards/${name}-light.svg" alt="${xml([...alt].slice(0, 300).join(''))}"></picture>`;
   const siteUrl = site.url ? href(site.url) : undefined;
   const links = [
-    ...(siteUrl ? [`- Portfolio: [${md(site.url!.replace(/^https:\/\//, ''))}](${siteUrl})`] : []),
+    ...(siteUrl ? [`- Portfolio: [${md(site.url!.replace(/^https:\/\//i, ''))}](${siteUrl})`] : []),
     ...profile.socials.flatMap((s) => {
       const to = href(s.href);
       return to ? [`- ${md(label(s.kind))}: [${md(s.handle) || md(s.href)}](${to})`] : [];

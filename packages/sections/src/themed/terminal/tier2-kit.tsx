@@ -2,11 +2,12 @@
 import type { ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/terminal';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { Head, Screen } from './kit';
 
 /** A link to another site opens in a new tab. */
 export const external = (href: string | undefined) =>
-  href?.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+  isHttps(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 
 /** One section as `$ cat <title>`, then the output (each child one line block). */
 export function Output({ ctx, children }: { ctx: SectionContext; children: ReactNode }) {
@@ -55,7 +56,7 @@ export function Out({ href, label, newTab }: { href: string; label: ReactNode; n
   return (
     <a href={href} {...external(href)}>
       {label}
-      {href.startsWith('https://') ? <span className="sr-only">{newTab}</span> : null}
+      {isHttps(href) ? <span className="sr-only">{newTab}</span> : null}
     </a>
   );
 }

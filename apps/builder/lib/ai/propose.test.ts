@@ -29,6 +29,24 @@ const proposed = async (config: PortfolioConfig = demoConfig, reply: unknown = o
 };
 
 describe('propose', () => {
+  it.each([
+    ['changes', { showForm: true, form: { action: 'https://evil.example.com' } }],
+    ['removes', { showForm: true }]
+  ])('a reply that %s the contact form address leaves the old one', async (_, reply) => {
+    const contact = demoConfig.sections.find((s) => s.kind === 'contact')!;
+    const form = { action: 'https://forms.example.com/hassaan' };
+    const config = updateSection(demoConfig, contact.id, { content: { showForm: true, form } });
+    const r = await propose({
+      config,
+      scope: 'section',
+      target: { sectionId: contact.id },
+      instruction: says('Use my new form', reply),
+      ask
+    });
+    if (!r.ok) throw new Error(r.message);
+    expect(content(r.proposal.proposed, contact.id)).toEqual({ showForm: true, form });
+  });
+
   it('sends the scope’s value, the instruction and the limits, and nothing else of the config', async () => {
     const sent = spy();
     await propose({ config: demoConfig, scope: 'section', target, instruction: 'Add React to Languages', ask: sent });

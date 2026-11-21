@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { rich } from '../../hero/rich';
 import type { CustomContent } from '../../custom/schema';
 import { Board, away, titleOf } from './tier2-board';
@@ -23,7 +24,7 @@ export default function StudioCustom({ content, ctx }: VariantProps<CustomConten
               <li key={i}>
                 <a href={b.href} className="pf-btn" {...away(b.href)}>
                   <bdi>{b.label}</bdi>
-                  {b.href.startsWith('https://') ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
+                  {isHttps(b.href) ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                 </a>
               </li>
             ))}

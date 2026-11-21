@@ -3,6 +3,7 @@
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/terminal';
+import { isHttps } from '@portfolioforge/schema/marks';
 
 /**
  * The section's block (`data-slot="panel"`: the entrance and the gutter number its direct children). Each direct
@@ -87,7 +88,7 @@ export const wordsOf = (ctx: SectionContext) => ctx.words as Words;
 
 /** A link out of the page opens in a new tab; an in-page, mail or phone link does not. */
 export const ext = (href: string) =>
-  href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : ({} as Record<string, never>);
+  isHttps(href) ? { target: '_blank', rel: 'noopener noreferrer' } : ({} as Record<string, never>);
 
 /** A skill as a command-line flag: `React Native` is `--react-native`. */
 export const flag = (skill: string) =>

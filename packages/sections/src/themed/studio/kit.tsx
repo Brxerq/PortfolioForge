@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { SectionKind } from '@portfolioforge/schema';
+import { isHttps } from '@portfolioforge/schema/marks';
 
 /**
  * Studio's field kit (studio.css draws it). `Board` is the section's panel: a whole field of flat colour, every other
@@ -32,8 +33,7 @@ export function HeadTile({ ctx, children }: { ctx: { headingId: string; title: s
 }
 
 /** The `target` and `rel` of a link that leaves the page. */
-export const away = (href: string) =>
-  href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+export const away = (href: string) => (isHttps(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 /** The longest word of a name past 12 letters (set one word a line), else the whole name: the type is fitted to it. */
 export const fitChars = (name: string) => {

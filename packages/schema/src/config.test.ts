@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import {
+  isHttps,
   isRealDate,
   isSafeHref,
   parseConfig,
@@ -36,6 +37,16 @@ describe('isSafeHref', () => {
     'vbscript:x',
     ''
   ])('rejects %j', (href) => expect(isSafeHref(href)).toBe(false));
+});
+
+describe('isHttps', () => {
+  it.each(['https://example.com', 'HTTPS://Example.com', 'Https://example.com'])('takes %s', (href) =>
+    expect(isHttps(href)).toBe(true)
+  );
+  it.each(['http://example.com', 'mailto:hassaan@example.com', '//example.com', '#about', 'https:', undefined])(
+    'refuses %j',
+    (href) => expect(isHttps(href)).toBe(false)
+  );
 });
 
 describe('parseConfig', () => {

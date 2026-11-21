@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { SERVICE_ICONS, ServicesContent } from '../../services/schema';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
@@ -41,7 +42,7 @@ export default function ForgeServices({ content, ctx }: VariantProps<ServicesCon
       <SceneTitle id={ctx.headingId} title={titleOf(ctx, 'services')} />
       <ul className="fg-services">
         {content.items.map((service, index) => {
-          const external = service.link?.startsWith('https://');
+          const external = isHttps(service.link);
           return (
             <li key={index} data-pf-item={index}>
               <h3 className="forge-title">

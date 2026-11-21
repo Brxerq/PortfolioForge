@@ -5,7 +5,7 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import { homeOf, Page, renderIssues, texts, translateConfig } from '@portfolioforge/engine';
 import { THEME_IDS, type PortfolioConfig } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
-import { PostPage, posts, registry } from '../index';
+import { listPages, PostPage, posts, registry } from '../index';
 import { renderSection } from '../themed/testing';
 import { Blocks } from './blocks';
 import { joinBlocks, parseBlock, splitBlocks } from './body';
@@ -165,6 +165,13 @@ describe('the blog section', () => {
       ['notes', 'note']
     ]);
     expect(renderIssues(config, registry)).toEqual([]);
+  });
+
+  it('gives the blog list page only the sections with a post that is not a draft', () => {
+    const blogPage = (config: PortfolioConfig) => listPages(config).find((p) => p.path === 'blog/');
+    const drafts = blogSection('drafts', [post('wip', { draft: true })]);
+    expect(blogPage(withBlog(drafts, blogSection('empty', [])))).toBeUndefined();
+    expect(blogPage(withBlog(drafts, blogSection('notes', [post('note')])))?.ids).toEqual(['notes']);
   });
 
   it('refuses one slug in two blog sections', () => {

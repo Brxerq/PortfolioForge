@@ -1,6 +1,7 @@
 import { AwardIcon } from 'lucide-react';
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { IconTile, Panel, PanelContent, PanelHeading } from '@portfolioforge/themes/classic';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { CertificatesContent } from '../schema';
 
@@ -15,7 +16,7 @@ export default function Classic({ content, ctx }: VariantProps<CertificatesConte
       <PanelContent>
         <ul className="space-y-3">
           {content.items.map((cert, index) => {
-            const external = cert.link?.startsWith('https://');
+            const external = isHttps(cert.link);
             return (
               <li key={index} data-pf-item={index} className="flex items-start gap-3">
                 <IconTile>

@@ -1,4 +1,4 @@
-import { spawn, type SpawnOptions } from 'node:child_process';
+import { spawn, spawnSync, type SpawnOptions } from 'node:child_process';
 import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:fs';
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
@@ -158,17 +158,16 @@ export async function runsDir(platform = process.platform): Promise<string> {
   return dir;
 }
 
-// Elsewhere than Windows, a program still running when the builder exits is killed with its group.
+// A program still running when the builder exits is killed with what it started.
 const running = new Set<number>();
 let exitHook = false;
 const watch = (pid: number) => {
-  if (process.platform === 'win32') return;
   running.add(pid);
   if (exitHook) return;
   exitHook = true;
   // Exit, Ctrl+C or a stop: the groups go first. Cleared after, so a later kill cannot hit a reused pid.
   onBuilderExit(() => {
-    for (const p of running) killTree(p);
+    for (const p of running) killTreeNow(p);
     running.clear();
   });
 };
@@ -194,12 +193,13 @@ export function spawnPlan(
   return { file: cmd.file, args: [...cmd.prefix, ...args], options };
 }
 
+// By its full path: the builder's PATH is not trusted to find it.
+const taskkill = () => path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe');
+
 /** Stops the program and everything it started. */
 export function killTree(pid: number, platform = process.platform) {
   if (platform === 'win32') {
-    // By its full path: the builder's PATH is not trusted to find it.
-    const taskkill = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe');
-    const kill = spawn(taskkill, ['/pid', String(pid), '/T', '/F'], {
+    const kill = spawn(taskkill(), ['/pid', String(pid), '/T', '/F'], {
       shell: false,
       windowsHide: true,
       stdio: 'ignore'
@@ -216,6 +216,12 @@ export function killTree(pid: number, platform = process.platform) {
       // Already gone.
     }
   }
+}
+
+/** `killTree` for the builder's exit: on Windows it waits for taskkill, as the process ends right after. */
+export function killTreeNow(pid: number, platform = process.platform) {
+  if (platform !== 'win32') return killTree(pid, platform);
+  spawnSync(taskkill(), ['/pid', String(pid), '/T', '/F'], { shell: false, windowsHide: true, stdio: 'ignore' });
 }
 
 /** One run of the program. A Cancel or the time limit (`signal`) kills it. The temp folder is always deleted. */

@@ -21,7 +21,7 @@ import { serializeConfig, type PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
 import { setProfile } from '../history';
 import { repoRoot } from '../settings';
-import { realBuild, type Build } from './build';
+import { readTree, realBuild, type Build } from './build';
 import { brokenLinks } from './check-build';
 import * as route from '../../app/api/export/route';
 import { checkFolder, mainCheckout, MARKER, type Places } from './folder';
@@ -436,6 +436,23 @@ describe('POST /api/export', () => {
     await post('site', fakeBuild(config));
     expect(Object.keys(entries).sort()).toEqual(tree(out));
     for (const name of tree(out)) expect([...entries[name]!]).toEqual([...readFileSync(path.join(out, name))]);
+  });
+
+  it('refuses a zip over the size cap and points to the folder export; the build reads nothing then', async () => {
+    const seen: (number | undefined)[] = [];
+    const build: Build = async (b, s, max) => {
+      seen.push(max);
+      return fakeBuild(withPictures(URL_SUB))(b, s);
+    };
+    const res = await handleExport(request('POST', { what: 'zip' }), build, places, 100);
+    expect(res.status).toBe(413);
+    expect(await errorOf({ res })).toMatch(/too big for a zip\. Use Export to a folder/);
+    expect(seen).toEqual([100]);
+    const dir = mkdtempSync(path.join(tmpdir(), 'pf-tree-'));
+    writeFileSync(path.join(dir, 'a.bin'), new Uint8Array(200));
+    expect(await readTree(dir, 100)).toBeNull();
+    expect(Object.keys((await readTree(dir, 200))!)).toEqual(['a.bin']);
+    rmSync(dir, { recursive: true, force: true });
   });
 
   it('no key or setting reaches the export or a reply', async () => {

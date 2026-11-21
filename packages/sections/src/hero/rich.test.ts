@@ -12,6 +12,12 @@ it('turns the safe Markdown subset into markup and leaves the rest as text', () 
   expect(html('[x](javascript:alert)')).toBe('x');
 });
 
+it('opens only an https link in a new tab', () => {
+  expect(html('[x](HTTPS://example.com)')).toContain('target="_blank" rel="noopener noreferrer"');
+  expect(html('[x](mailto:hassaan@example.com)')).toBe('<a class="link" href="mailto:hassaan@example.com">x</a>');
+  expect(html('[x](#about)')).toBe('<a class="link" href="#about">x</a>');
+});
+
 it('draws the accent mark, nests marks, and leaves spaced signs as text', () => {
   expect(html('**==fast==, friendly** apps')).toBe(
     '<strong class="b"><span class="pf-mark">fast</span>, friendly</strong> apps'

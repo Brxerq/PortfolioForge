@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { isSafeHref } from './marks';
 
-export { isSafeHref, MARKS, MARKS_LINK, plain, RICH_TOKEN } from './marks';
+export { isHttps, isSafeHref, MARKS, MARKS_LINK, plain, RICH_TOKEN } from './marks';
 
 export const Href = z
   .string()

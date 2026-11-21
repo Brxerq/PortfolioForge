@@ -123,6 +123,9 @@ async function context(browser: Browser, size: BrowserContextOptions, allow: Ret
   });
   await ctx.route('**/*', async (route) => {
     try {
+      // route.fetch holds a whole answer in memory, so the largest kind, audio and video, is never fetched.
+      // shortcut: a huge picture or script is still held until the time limit; a byte cap needs our own fetch.
+      if (route.request().resourceType() === 'media') return await route.abort('blockedbyclient');
       const popup = !fromPage(route.request());
       const got = await follow(
         route.request().url(),

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { isSafeHref, RICH_TOKEN } from '@portfolioforge/schema/marks';
+import { isHttps, isSafeHref, RICH_TOKEN } from '@portfolioforge/schema/marks';
 
 function draw(text: string, links: boolean, strongClass: string | undefined, path: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -24,7 +24,12 @@ function draw(text: string, links: boolean, strongClass: string | undefined, pat
     else if (!links) out.push(m[0]);
     else if (isSafeHref(m[4]!))
       out.push(
-        <a key={key} className="link" href={m[4]} target="_blank" rel="noopener noreferrer">
+        <a
+          key={key}
+          className="link"
+          href={m[4]}
+          {...(isHttps(m[4]) && { target: '_blank', rel: 'noopener noreferrer' })}
+        >
           {m[3]}
         </a>
       );

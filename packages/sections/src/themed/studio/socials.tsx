@@ -1,5 +1,6 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import { socialIcon, socialTitle } from '@portfolioforge/themes/classic';
+import { isHttps } from '@portfolioforge/schema/marks';
 import type { SocialsContent } from '../../socials/schema';
 import { Board, away, titleOf } from './kit';
 
@@ -20,7 +21,7 @@ export default function StudioSocials({ ctx }: VariantProps<SocialsContent>) {
                 <span className="st-meta">
                   <bdi>{s.handle}</bdi>
                 </span>
-                {s.kind !== 'email' && s.href.startsWith('https://') ? (
+                {s.kind !== 'email' && isHttps(s.href) ? (
                   <span className="sr-only">{ctx.strings.section.newTab}</span>
                 ) : null}
               </a>

@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { ShowMore, Tag } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { ExperienceItemData } from '../../experience/schema';
 import { Board, HeadTile, away } from './kit';
@@ -102,7 +103,7 @@ function Job({
           {item.href ? (
             <a href={item.href} {...away(item.href)}>
               <bdi>{marks(item.company)}</bdi>
-              {item.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
+              {isHttps(item.href) ? <span className="sr-only">{t.newTab}</span> : null}
             </a>
           ) : (
             <bdi>{marks(item.company)}</bdi>

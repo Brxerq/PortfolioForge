@@ -1,5 +1,6 @@
 import { AwardIcon } from 'lucide-react';
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { isHttps } from '@portfolioforge/schema/marks';
 import type { CertificatesContent } from '../../certificates/schema';
 import { marks } from '../../hero/rich';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
@@ -11,7 +12,7 @@ export default function ForgeCertificates({ content, ctx }: VariantProps<Certifi
       <SceneTitle id={ctx.headingId} title={titleOf(ctx, 'certificates')} />
       <ul className="forge-rows fg-tight">
         {content.items.map((cert, index) => {
-          const external = cert.link?.startsWith('https://');
+          const external = isHttps(cert.link);
           return (
             <li key={index} data-pf-item={index} className="forge-row">
               <p className="forge-label forge-when">

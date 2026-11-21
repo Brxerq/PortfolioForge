@@ -5,7 +5,7 @@ import { readJson, send } from '../body';
 import { check } from '../check';
 import { exportDir, readSettings } from '../settings';
 import { configFile, readText } from '../site-files';
-import { realBuild, type Build } from './build';
+import { realBuild, tooBig, type Build } from './build';
 import { basePathOf, buildProblem } from './check-build';
 import { checkFolder, MARKER, type Places } from './folder';
 import { markerText, owns, README_DIR, safePath, writeExport } from './write';
@@ -35,9 +35,12 @@ async function savedConfig(): Promise<{ config: PortfolioConfig } | { error: str
   };
 }
 
+/** The largest zip, in bytes: it is made in memory, next to the files it holds. */
+export const ZIP_MAX = 500_000_000;
+
 /** The site export's files: the build, then DEPLOY.md and the rest. */
-async function siteFiles(config: PortfolioConfig, build: Build, signal: AbortSignal) {
-  const built = await build(basePathOf(config), signal);
+async function siteFiles(config: PortfolioConfig, build: Build, signal: AbortSignal, maxBytes?: number) {
+  const built = await build(basePathOf(config), signal, maxBytes);
   if (!built.ok) return { error: built.message };
   const problem = buildProblem(built.files, config);
   if (problem) return { error: problem };
@@ -53,7 +56,12 @@ async function siteFiles(config: PortfolioConfig, build: Build, signal: AbortSig
  * GET: the export folder and, when Export would refuse it, why. POST `{ what }`: runs that export. The
  * folder comes from the settings only (`PF_EXPORT_DIR` wins), never from the request.
  */
-export async function handleExport(req: Request, build: Build = realBuild, places?: Places): Promise<Response> {
+export async function handleExport(
+  req: Request,
+  build: Build = realBuild,
+  places?: Places,
+  zipMax = ZIP_MAX
+): Promise<Response> {
   let dir: string;
   try {
     dir = exportDir(await readSettings());
@@ -72,13 +80,20 @@ export async function handleExport(req: Request, build: Build = realBuild, place
   if (running) return send({ error: 'An export is already running.' }, 409);
   running = true;
   try {
-    return await run(what as What, dir, build, req.signal, places);
+    return await run(what as What, dir, build, req.signal, places, zipMax);
   } finally {
     running = false;
   }
 }
 
-async function run(what: What, dir: string, build: Build, signal: AbortSignal, places?: Places) {
+async function run(
+  what: What,
+  dir: string,
+  build: Build,
+  signal: AbortSignal,
+  places: Places | undefined,
+  zipMax: number
+) {
   const saved = await savedConfig();
   if ('error' in saved) return send({ error: saved.error }, 422);
   const { config } = saved;
@@ -95,9 +110,11 @@ async function run(what: What, dir: string, build: Build, signal: AbortSignal, p
       const done = await writeExport(dir, files, 'readme', places, target);
       return send({ dir: path.join(done.dir, README_DIR), files: Object.keys(files).length, kept: done.kept });
     }
-    const made = await siteFiles(config, build, signal);
-    if ('error' in made) return send({ error: made.error }, 500);
+    const made = await siteFiles(config, build, signal, what === 'zip' ? zipMax : undefined);
+    if ('error' in made) return send({ error: made.error }, made.error === tooBig(zipMax) ? 413 : 500);
     if (what === 'zip') {
+      const size = Object.values(made.files).reduce((n, f) => n + (typeof f === 'string' ? f.length : f.byteLength), 0);
+      if (size > zipMax) return send({ error: tooBig(zipMax) }, 413);
       const zip = zipFiles({ ...made.files, [MARKER]: markerText(made.files) });
       return new Response(zip as Uint8Array<ArrayBuffer>, {
         headers: {
@@ -113,6 +130,10 @@ async function run(what: What, dir: string, build: Build, signal: AbortSignal, p
     return send({ dir: done.dir, files: Object.keys(made.files).length, kept: done.kept });
   } catch (error) {
     const message = error instanceof Error && error.message.startsWith('The export folder') ? error.message : '';
-    return send({ error: message || `The export folder ${target} could not be written.` }, 500);
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    return send(
+      { error: message || `The export folder ${target} could not be written${code ? ` (${code})` : ''}.` },
+      500
+    );
   }
 }

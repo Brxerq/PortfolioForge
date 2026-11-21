@@ -203,6 +203,12 @@ describe('profileReadme', () => {
     expect(readme).toContain('[site](https://example.com/x%5C)');
   });
 
+  it('keeps a link with the scheme in capitals, as the site does', () => {
+    const c = full();
+    c.profile.bio = ['See [my shop](HTTPS://example.com/shop).'];
+    expect(profileReadme(c)[0]!.content).toContain('[my shop](HTTPS://example.com/shop)');
+  });
+
   it('keeps bare addresses, mentions and issue numbers as plain text', () => {
     const c = full();
     const bare =

@@ -18,6 +18,9 @@ export function isSafeHref(value: string): boolean {
   return url.protocol === 'mailto:' || url.protocol === 'tel:';
 }
 
+/** An https:// link, in any case of the scheme as `isSafeHref` takes it: opens in a new tab, the README keeps it. */
+export const isHttps = (href: string | undefined): boolean => href?.slice(0, 8).toLowerCase() === 'https://';
+
 /**
  * The inline marks, for every place that reads them (the site, the GitHub README): `**bold**` (group 1),
  * `*italic*` (group 2), `[words](link)` (groups 3 and 4) and `==accent colour==` (group 5). Marks nest

@@ -4,6 +4,7 @@ import { newestFirst, type Listed } from '../../writing/order';
 import type { WritingContent } from '../../writing/schema';
 import { marks } from '../../hero/rich';
 import { Tag } from '@portfolioforge/themes/classic';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
 
 /** "2026-03-14" or "2026-03" written out in the page's language, the same on server and client (UTC). */
@@ -39,7 +40,7 @@ export function ForgePosts({
       <SceneTitle id={ctx.headingId} title={titleOf(ctx, kind)} />
       <ul className="forge-rows">
         {posts.map(({ post, index }) => {
-          const external = post.link.startsWith('https://');
+          const external = isHttps(post.link);
           return (
             <li key={index} data-pf-item={index} className="forge-row">
               <p className="forge-label forge-when">

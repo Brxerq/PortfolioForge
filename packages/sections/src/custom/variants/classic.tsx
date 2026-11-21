@@ -1,5 +1,6 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
 import { Panel, PanelContent, PanelHeading } from '@portfolioforge/themes/classic';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { rich } from '../../hero/rich';
 import type { CustomContent } from '../schema';
 
@@ -35,7 +36,7 @@ export default function Classic({ content, ctx }: VariantProps<CustomContent>) {
                 <a
                   href={b.href}
                   className="pf-btn inline-flex items-center rounded-full border border-line px-3 py-1.5 text-sm no-underline hover:bg-muted"
-                  {...(b.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  {...(isHttps(b.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 >
                   {b.label}
                 </a>

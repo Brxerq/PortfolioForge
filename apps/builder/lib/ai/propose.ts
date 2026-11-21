@@ -59,8 +59,25 @@ function issueKey(config: unknown, issue: Issue): string {
   return `${parts.join('.')}\n${issue.message}`;
 }
 
+/**
+ * `proposed` with each contact section's `form` as it is in `base` (by section id), none for a section `base` has
+ * not: the form's address gets visitors' names, emails and messages, so no AI reply may set, change or remove it.
+ */
+export function keepFormAction(base: PortfolioConfig, proposed: PortfolioConfig): PortfolioConfig {
+  let out = proposed;
+  for (const s of proposed.sections) {
+    if (s.kind !== 'contact') continue;
+    const was = base.sections.find((b) => b.id === s.id && b.kind === 'contact')?.content as { form?: unknown };
+    const { form, ...rest } = s.content as { form?: unknown };
+    if (same(form, was?.form)) continue;
+    out = updateSection(out, s.id, { content: was?.form === undefined ? rest : { ...rest, form: was.form } });
+  }
+  return out;
+}
+
 /** A proposal from a config a change produced, refused when the change brings a new problem. */
-export function proposalFrom(base: PortfolioConfig, proposed: PortfolioConfig, scope?: Proposal['scope']): Proposed {
+export function proposalFrom(base: PortfolioConfig, changed: PortfolioConfig, scope?: Proposal['scope']): Proposed {
+  const proposed = keepFormAction(base, changed);
   const issue = newIssues(base, proposed)[0];
   return issue ? refused(issue) : { ok: true, proposal: { base, proposed, scope } };
 }
@@ -102,7 +119,7 @@ ${input.user}`;
     let issues: string[];
     let fit = false;
     if (parsed.success) {
-      const proposed = input.apply(config, parsed.data);
+      const proposed = keepFormAction(config, input.apply(config, parsed.data));
       const found = newIssues(config, proposed);
       if (!found.length) return { ok: true, proposal: { base: config, proposed, scope: input.scope } };
       issues = found.map((i) => `${i.path}: ${i.message}`);

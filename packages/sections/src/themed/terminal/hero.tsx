@@ -1,6 +1,7 @@
 import { Picture, type SectionContext } from '@portfolioforge/engine';
 import { PaletteSwitch, socialIcon, socialTitle } from '@portfolioforge/themes/classic';
 import type { SocialKind } from '@portfolioforge/schema';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { marks, rich } from '../../hero/rich';
 import { CvButton } from '../../cv-button';
 import { heroGames } from '../../hero/games/registry';
@@ -8,7 +9,7 @@ import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { Command, Key, Screen, wordsOf } from './kit';
 import { Retype } from './retype';
 
-const external = (href: string) => href.startsWith('https:');
+const external = (href: string) => isHttps(href);
 
 /** At most this many skills in the hero's cloud. */
 const TAGS = 24;

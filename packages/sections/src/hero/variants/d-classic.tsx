@@ -1,5 +1,6 @@
 import { Picture, sceneUrl } from '@portfolioforge/engine';
 import { AvatarFx, cn, FlipSentences, LocalTime } from '@portfolioforge/themes/classic';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { heroGames } from '../games/registry';
 import { HeroMedia, type HeroProps } from '../parts';
 import { rich } from '../rich';
@@ -91,7 +92,7 @@ export default function Classic({ content, ctx }: HeroProps) {
                 key={cta.href + i}
                 href={cta.href}
                 className="pf-btn prism prism-sheen inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-foreground no-underline"
-                {...(cta.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                {...(isHttps(cta.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 {cta.label}
               </a>

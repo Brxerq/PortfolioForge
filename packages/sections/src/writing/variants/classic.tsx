@@ -1,5 +1,6 @@
 import { Picture, type SectionContext, type VariantProps } from '@portfolioforge/engine';
 import { Panel, PanelHeading, Tag } from '@portfolioforge/themes/classic';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import { newestFirst, type Listed } from '../order';
 import type { WritingContent } from '../schema';
@@ -15,7 +16,7 @@ export function WritingList({ posts, ctx }: { posts: Listed[]; ctx: SectionConte
       <PanelHeading id={ctx.headingId.replace(/-title$/, '')} title={ctx.title ?? ''} sup={posts.length} />
       <ul>
         {posts.map(({ post, index }) => {
-          const external = post.link.startsWith('https://');
+          const external = isHttps(post.link);
           return (
             <li
               key={index}

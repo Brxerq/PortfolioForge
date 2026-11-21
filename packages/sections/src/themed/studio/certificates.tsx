@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { CertificatesContent } from '../../certificates/schema';
 import { Board, away } from './tier2-board';
@@ -19,9 +20,7 @@ export default function StudioCertificates({ content, ctx }: VariantProps<Certif
               {cert.link ? (
                 <a href={cert.link} {...away(cert.link)}>
                   <bdi>{marks(cert.name)}</bdi>
-                  {cert.link.startsWith('https://') ? (
-                    <span className="sr-only">{ctx.strings.section.newTab}</span>
-                  ) : null}
+                  {isHttps(cert.link) ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                 </a>
               ) : (
                 <bdi>{marks(cert.name)}</bdi>

@@ -1,4 +1,5 @@
 import { Picture } from '@portfolioforge/engine';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { heroGames } from '../../hero/games/registry';
 import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { rich } from '../../hero/rich';
@@ -63,10 +64,10 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
                   key={cta.href + i}
                   href={cta.href}
                   className="pf-btn"
-                  {...(cta.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  {...(isHttps(cta.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 >
                   {cta.label}
-                  {cta.href.startsWith('https:') ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
+                  {isHttps(cta.href) ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                   <span className="pp-arrow" aria-hidden>
                     →
                   </span>

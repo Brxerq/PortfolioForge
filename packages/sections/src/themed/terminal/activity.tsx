@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { activityDays } from '../../activity/data';
 import type { ActivityContent } from '../../activity/schema';
 import { fill } from '../../fill';
@@ -89,7 +90,7 @@ export default function TerminalActivity({ content, ctx }: VariantProps<Activity
                 {' · '}
                 <a href={content.source.href} {...external(content.source.href)}>
                   {content.source.label}
-                  {content.source.href.startsWith('https://') ? <span className="sr-only">{t.newTab}</span> : null}
+                  {isHttps(content.source.href) ? <span className="sr-only">{t.newTab}</span> : null}
                 </a>
               </>
             ) : null}

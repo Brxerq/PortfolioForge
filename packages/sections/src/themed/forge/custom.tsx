@@ -1,4 +1,5 @@
 import { Picture, type VariantProps } from '@portfolioforge/engine';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { rich } from '../../hero/rich';
 import type { CustomContent } from '../../custom/schema';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
@@ -32,10 +33,10 @@ export default function ForgeCustom({ content, ctx }: VariantProps<CustomContent
               <a
                 href={b.href}
                 className="pf-btn forge-btn"
-                {...(b.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                {...(isHttps(b.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 {b.label}
-                {b.href.startsWith('https://') ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
+                {isHttps(b.href) ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
               </a>
             </li>
           ))}

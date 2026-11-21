@@ -1,6 +1,7 @@
 import { Picture, type SectionContext, type VariantProps } from '@portfolioforge/engine';
 import { marks } from '../../hero/rich';
 import type { SectionKind } from '@portfolioforge/schema';
+import { isHttps } from '@portfolioforge/schema/marks';
 import { newestFirst, type Listed } from '../../writing/order';
 import type { WritingContent } from '../../writing/schema';
 import { Board, Sticker, away } from './tier2-board';
@@ -43,9 +44,7 @@ export function StudioPosts({
               <h3 className="st-pos-title">
                 <a href={post.link} {...away(post.link)}>
                   <bdi>{marks(post.title)}</bdi>
-                  {post.link.startsWith('https://') ? (
-                    <span className="sr-only">{ctx.strings.section.newTab}</span>
-                  ) : null}
+                  {isHttps(post.link) ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
                 </a>
               </h3>
               {post.summary ? (
