@@ -34,18 +34,23 @@ test('theme Studio: at 320 px the still strip wraps a long item, it is not cut',
 const WIDE = 'Mwamba Wellingham Okonkwo Smith';
 const EIGHT = ['about', 'stats', 'experience', 'projects', 'open-source', 'stack', 'education', 'contact'];
 
-// Each bar link that shows: inside the list's box and clear of the name; the others hidden (out of the Tab order).
+// Each bar link that shows: inside the list's content box, with room for the focus ring over and under it (6 px) in
+// the clip box, and clear of the name; the others hidden (out of the Tab order).
 const barLinks = (page: Page) =>
   page.evaluate(() => {
     const rtl = document.documentElement.dir === 'rtl';
     const name = document.querySelector('.st-wordmark')!.getBoundingClientRect();
-    const box = document.querySelector('.st-links')!.getBoundingClientRect();
+    const list = document.querySelector('.st-links')!;
+    const box = list.getBoundingClientRect();
+    const s = getComputedStyle(list);
+    const [left, right] = [box.left + parseFloat(s.paddingLeft), box.right - parseFloat(s.paddingRight)];
     const links = [...document.querySelectorAll<HTMLElement>('.st-links .st-link')];
     const shown = links.filter((l) => getComputedStyle(l).visibility !== 'hidden');
     const bad = shown.filter((l) => {
       const r = l.getBoundingClientRect();
       const clear = rtl ? r.right <= name.left + 1 : r.left >= name.right - 1;
-      return !clear || r.top < box.top - 1 || r.bottom > box.bottom + 1;
+      const inside = r.left >= left - 1 && r.right <= right + 1 && r.top - box.top >= 6 && box.bottom - r.bottom >= 6;
+      return !clear || !inside;
     });
     return {
       width: innerWidth,
@@ -60,7 +65,21 @@ for (const language of ['en', 'ar'])
     ['the demo', 1024, () => {}],
     ['a long name', 1024, (c: Config) => (c.profile.name = WIDE)],
     ['a long name', 1440, (c: Config) => (c.profile.name = WIDE)],
-    ['8 picked links', 1024, (c: Config) => (c.chrome.navSections = EIGHT)]
+    ['8 picked links', 1024, (c: Config) => (c.chrome.navSections = EIGHT)],
+    [
+      'a 16-letter name, 3 visitor themes and 2 languages',
+      1024,
+      (c: Config) => {
+        c.profile.name = 'Hassaan Developer';
+        c.look.visitorThemes = ['classic', 'terminal', 'forge'];
+        Object.assign(c, {
+          translations: [
+            { language: 'fr', texts: {} },
+            { language: 'de', texts: {} }
+          ]
+        });
+      }
+    ]
   ] as const)
     test(`theme Studio: at ${width} px with ${label}, no bar link lies under the name or takes focus unseen (${language})`, async ({
       page,
@@ -76,7 +95,8 @@ for (const language of ['en', 'ar'])
       await expect(page.locator('.st-links')).toBeVisible();
       await expect.poll(() => barLinks(page)).toMatchObject({ width, bad: [], scroll: 0 });
       const { shown } = await barLinks(page);
-      expect(shown).toBeGreaterThan(0);
+      // With the switches beside that name, not even the first link may fit: then none shows, none is cut.
+      if (!label.includes('visitor themes')) expect(shown).toBeGreaterThan(0);
       // Every link Tab reaches in the bar is one that shows; the rest are in Search (the command menu).
       await expect(page.locator('.st-more')).toBeVisible();
       await page.locator('.st-wordmark').focus();

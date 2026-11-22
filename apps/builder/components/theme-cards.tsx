@@ -128,7 +128,7 @@ export function ThemeCards({
   useEffect(() => {
     const el = group.current;
     if (!el || seen) return;
-    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setSeen(true));
+    const io = new IntersectionObserver((entries) => entries[entries.length - 1]?.isIntersecting && setSeen(true));
     io.observe(el);
     return () => io.disconnect();
   }, [seen]);

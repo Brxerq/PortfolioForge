@@ -409,9 +409,11 @@ html[data-theme='studio'] .st-menu {
     justify-content: flex-end;
     row-gap: 1rem;
     min-width: 0;
-    max-height: 2.75rem; /* one row: .st-link's min-height */
+    /* Room for the focus ring inside the clip box: WebKit has no overflow-clip-margin. */
+    padding: 0.375rem;
+    margin: -0.375rem;
+    max-height: 3.5rem; /* one row (.st-link's min-height, 2.75rem) and the ring's room; the list is border-box */
     overflow: clip;
-    overflow-clip-margin: 0.25rem; /* the focus ring */
   }
   html[data-theme='studio'] .st-links > [data-cut] {
     visibility: hidden;
