@@ -68,6 +68,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
   const [open, setOpen] = useState(false);
   const isMac = useIsMac();
   const panelRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
   // The input takes focus as the menu opens; closing hands focus back to where it was.
@@ -75,7 +76,14 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
     if (!panelRef.current) returnFocus.current = document.activeElement as HTMLElement | null;
   };
 
+  // A modal <dialog> makes the page behind inert, so Tab stays in the menu. The input's own autoFocus ran while
+  // the dialog was still closed, so it takes focus here; a panel that loads later focuses its input itself.
   useEffect(() => {
+    const d = dialogRef.current;
+    if (open && d && !d.open) {
+      d.showModal();
+      d.querySelector('input')?.focus();
+    }
     if (open) return;
     const target = returnFocus.current;
     returnFocus.current = null;
@@ -151,14 +159,22 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
 
       {open
         ? withPortal(
-            <div className="fixed inset-0 z-[80]">
+            <dialog
+              ref={dialogRef}
+              aria-label={t.commandMenu}
+              className="fixed inset-0 z-[80] m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-inherit backdrop:bg-transparent"
+              onCancel={(event) => {
+                event.preventDefault();
+                setOpen(false);
+              }}
+            >
               <button
                 type="button"
                 className={s.backdrop}
                 aria-label={t.closeCommandMenu}
                 onClick={() => setOpen(false)}
               />
-              <div ref={panelRef} role="dialog" aria-modal="true" aria-label={t.commandMenu} className={s.panel}>
+              <div ref={panelRef} className={s.panel}>
                 <Suspense fallback={null}>
                   <CommandPanel
                     s={s}
@@ -170,7 +186,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
                   />
                 </Suspense>
               </div>
-            </div>
+            </dialog>
           )
         : null}
     </>

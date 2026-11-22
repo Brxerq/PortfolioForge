@@ -235,6 +235,8 @@ export function PictureField({
       const known = store.get().history.config.assets[id];
       store.stage(id, {
         ...(known ?? { alt: '', decorative: false }),
+        // The player is never decorative (its box is hidden), so a copy marked so elsewhere asks for words here.
+        ...(player && { decorative: false }),
         path: sent.upload.path,
         width: read.width,
         height: read.height,

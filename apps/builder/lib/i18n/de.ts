@@ -575,6 +575,14 @@ export const de: Messages = {
     showOnPage: 'Auf der Seite zeigen',
     ownPage: 'Eigene Seite mit allen Einträgen (die Startseite zeigt die ersten 6)',
     layout: 'Layout',
+    layouts: {
+      classic: 'Klassisch',
+      'hero.centered': 'Große Schrift, zentriert',
+      'hero.split': 'Geteilt mit Avatar',
+      'hero.editorial': 'Redaktionell',
+      'video.split': 'Nebeneinander',
+      'video.cinema': 'Volle Breite'
+    } as Record<string, string>,
     title: 'Abschnittstitel',
     titleHint: 'Leer nimmt den Standard.',
     heroText: 'Name, Überschrift und Bio bearbeiten',

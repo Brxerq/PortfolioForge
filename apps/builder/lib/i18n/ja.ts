@@ -576,6 +576,14 @@ export const ja: Messages = {
     showOnPage: 'ページに表示',
     ownPage: 'すべての項目を載せた専用ページ (ホームには最初の 6 件)',
     layout: 'レイアウト',
+    layouts: {
+      classic: 'クラシック',
+      'hero.centered': '中央に大きな文字',
+      'hero.split': 'アバター付き分割',
+      'hero.editorial': 'エディトリアル',
+      'video.split': '横並び',
+      'video.cinema': '全幅'
+    } as Record<string, string>,
     title: 'セクションの見出し',
     titleHint: '空なら既定を使います。',
     heroText: '名前、見出し、自己紹介を編集',

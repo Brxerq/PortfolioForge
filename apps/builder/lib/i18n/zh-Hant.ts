@@ -564,6 +564,14 @@ export const zhHant: Messages = {
     showOnPage: '顯示於頁面',
     ownPage: '單獨頁面顯示全部項目（首頁顯示前 6 項）',
     layout: '版型',
+    layouts: {
+      classic: '經典',
+      'hero.centered': '置中大字',
+      'hero.split': '分欄附頭像',
+      'hero.editorial': '雜誌風',
+      'video.split': '左右並排',
+      'video.cinema': '全寬'
+    } as Record<string, string>,
     title: '區塊標題',
     titleHint: '留空則使用預設值。',
     heroText: '編輯姓名、標題和簡介',

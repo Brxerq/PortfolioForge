@@ -567,6 +567,14 @@ export const ar: Messages = {
     showOnPage: 'إظهار في الصفحة',
     ownPage: 'صفحة خاصة بكل العناصر (تعرض الصفحة الرئيسية أول 6)',
     layout: 'التخطيط',
+    layouts: {
+      classic: 'كلاسيكي',
+      'hero.centered': 'نص كبير في الوسط',
+      'hero.split': 'مقسوم مع الصورة',
+      'hero.editorial': 'تحريري',
+      'video.split': 'جنبًا إلى جنب',
+      'video.cinema': 'بعرض كامل'
+    } as Record<string, string>,
     title: 'عنوان القسم',
     titleHint: 'الفارغ يستخدم الافتراضي.',
     heroText: 'تعديل الاسم والعنوان والنبذة',

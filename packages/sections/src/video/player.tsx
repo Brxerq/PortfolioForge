@@ -46,7 +46,8 @@ export function OwnVideo({
           type="button"
           tabIndex={-1}
           aria-hidden="true"
-          className="pf-video-play group absolute inset-0 grid cursor-pointer place-items-center bg-transparent"
+          // Leaves the browser's control bar at the bottom free: volume, captions and full screen work before Play.
+          className="pf-video-play group absolute inset-x-0 bottom-12 top-0 grid cursor-pointer place-items-center bg-transparent"
           onClick={() => {
             const v = video.current;
             if (!v) return;

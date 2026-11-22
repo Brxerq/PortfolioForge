@@ -564,6 +564,14 @@ export const zhHans: Messages = {
     showOnPage: '在页面上显示',
     ownPage: '单独页面显示全部项目（首页显示前 6 项）',
     layout: '布局',
+    layouts: {
+      classic: '经典',
+      'hero.centered': '居中大字',
+      'hero.split': '分栏带头像',
+      'hero.editorial': '杂志风',
+      'video.split': '左右并排',
+      'video.cinema': '全宽'
+    } as Record<string, string>,
     title: '版块标题',
     titleHint: '留空则使用默认标题。',
     heroText: '编辑姓名、标题和简介',

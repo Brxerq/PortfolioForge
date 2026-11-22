@@ -574,6 +574,14 @@ export const fr: Messages = {
     showOnPage: 'Afficher sur la page',
     ownPage: 'Page à part avec tous les éléments (la page d’accueil montre les 6 premiers)',
     layout: 'Disposition',
+    layouts: {
+      classic: 'Classique',
+      'hero.centered': 'Grand texte centré',
+      'hero.split': 'Partagé avec avatar',
+      'hero.editorial': 'Éditorial',
+      'video.split': 'Côte à côte',
+      'video.cinema': 'Pleine largeur'
+    } as Record<string, string>,
     title: 'Titre de la section',
     titleHint: 'Vide : le titre par défaut.',
     heroText: 'Modifier le nom, le titre et la bio',
