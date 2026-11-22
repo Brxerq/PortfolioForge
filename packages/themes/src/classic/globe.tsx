@@ -252,8 +252,9 @@ export function useGlobe(home: { lon: number; lat: number }, places: GlobePlace[
     kick();
     cv.dataset.ready = 'true';
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = !!e?.isIntersecting;
+    // The last entry of a call is the current state.
+    const io = new IntersectionObserver((entries) => {
+      visible = !!entries[entries.length - 1]?.isIntersecting;
       kick();
     });
     io.observe(cv);

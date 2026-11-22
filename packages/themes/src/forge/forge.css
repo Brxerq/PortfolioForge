@@ -1989,13 +1989,14 @@ html[data-theme='forge'] [data-forge] .forge-ctas .forge-ghost {
     font-size: 1.5em;
   }
 }
-/* The role on the name's line: a mono "/ role" beside the pixel name (under it when it does not fit). */
+/* The role on the name's line: a mono "/ role" beside the pixel name. A name wider than the row less 16rem
+   (24rem with a picture) wraps between its words, so the role keeps about 10rem beside it. */
 html[data-theme='forge'] [data-forge] .forge-room {
   grid-template-areas: 'status status' 'name head' 'lead lead' 'ctas ctas';
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: fit-content(calc(100% - 16rem)) minmax(0, 1fr);
 }
 html[data-theme='forge'] [data-forge] [data-pic] .forge-room {
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto fit-content(calc(100% - 24rem)) minmax(0, 1fr);
   grid-template-areas: 'pic status status' 'pic name head' 'lead lead lead' 'ctas ctas ctas';
 }
 html[data-theme='forge'] [data-forge] [data-stage='stage'] .forge-headline,

@@ -1717,11 +1717,15 @@ html[data-theme='paper'] [data-paper] .pp-factbox {
   text-wrap: balance;
 }
 
-/* r8. On a phone the links sit three to a row, so no link is left alone on the last row. */
+/* r8. On a phone the links sit three to a row, so no link is left alone on the last row.
+   Three long names wrap inside their cells rather than run past the page. */
 @media (max-width: 47.99rem) {
   html[data-theme='paper'] [data-paper] .pp-dotted {
     display: grid;
-    grid-template-columns: repeat(3, max-content);
+    grid-template-columns: repeat(3, minmax(0, max-content));
+  }
+  html[data-theme='paper'] [data-paper] .pp-dotted a {
+    overflow-wrap: anywhere;
   }
 }
 /* r8. Latin tags keep the Latin comma on an Arabic, Urdu or Persian page. */

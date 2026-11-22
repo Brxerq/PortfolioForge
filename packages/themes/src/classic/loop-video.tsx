@@ -35,8 +35,9 @@ export function LoopVideo({
       if (seen && !still()) void video.play().catch(() => undefined);
       else video.pause();
     };
-    const watch = new IntersectionObserver(([entry]) => {
-      seen = !!entry?.isIntersecting;
+    // The last entry of a call is the current state.
+    const watch = new IntersectionObserver((entries) => {
+      seen = !!entries[entries.length - 1]?.isIntersecting;
       if (!seen) video.pause();
       else update();
     });

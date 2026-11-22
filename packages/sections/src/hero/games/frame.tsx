@@ -92,7 +92,10 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
     const pause = () => {
       setState('paused');
     };
-    const io = new IntersectionObserver(([e]) => e && !e.isIntersecting && pause(), { threshold: 0.2 });
+    // The last entry of a call is the current state.
+    const io = new IntersectionObserver((entries) => entries[entries.length - 1]?.isIntersecting === false && pause(), {
+      threshold: 0.2
+    });
     io.observe(el);
     const hide = () => document.visibilityState === 'hidden' && pause();
     document.addEventListener('visibilitychange', hide);

@@ -1,5 +1,5 @@
-import { paletteCss } from '../classic/palettes';
-import { contractTokens, customClassicPalette } from '../classic/theme';
+import { mix, paletteCss } from '../classic/palettes';
+import { contractTokens, customClassicPalette, readable } from '../classic/theme';
 import type { Theme } from '../types';
 import { PAPER_PALETTES } from './palettes';
 import { DoubleRule, PaperShell } from './shell';
@@ -39,6 +39,17 @@ export const paper: Theme = {
   css: PAPER_PALETTES.map(paletteCss).join(''),
   customPalette: (base, accent) => {
     const p = customClassicPalette(base, accent);
+    // Every second chapter sits on --pp-tone (4% ink, mixed in oklab): 6% in sRGB leaves a margin.
+    for (const [m, toward] of [
+      ['light', '#000000'],
+      ['dark', '#ffffff']
+    ] as const) {
+      const c = p[m];
+      const tone = mix(c.background, c.foreground, 0.06);
+      c.link = readable(c.link, toward, 4.5, c.background, tone);
+      c.linkHover = readable(c.linkHover, toward, 4.5, c.background, tone);
+      c.mutedForeground = readable(c.mutedForeground, toward, 4.5, c.background, c.muted, tone);
+    }
     return {
       palette: { id: 'custom', label: p.name, light: contractTokens(p, 'light'), dark: contractTokens(p, 'dark') },
       css: paletteCss(p)

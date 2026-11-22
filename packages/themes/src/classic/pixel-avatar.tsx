@@ -365,7 +365,9 @@ export default function PixelAvatar({
 
     const watch = () => {
       io = new IntersectionObserver(
-        ([en]) => {
+        (entries) => {
+          // One call can hold an old entry and the current one: the last is the current state.
+          const en = entries[entries.length - 1]!;
           clearTimeout(rescue);
           if (en.isIntersecting && !started) {
             started = true;

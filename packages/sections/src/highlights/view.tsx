@@ -104,7 +104,9 @@ export function Strip({ title, entries, t, pause, resume }: StripProps) {
 
     const hidden = () => hold.current('hidden', document.hidden);
     document.addEventListener('visibilitychange', hidden);
-    const seen = new IntersectionObserver(([entry]) => hold.current('away', !entry!.isIntersecting));
+    const seen = new IntersectionObserver((entries) =>
+      hold.current('away', !entries[entries.length - 1]!.isIntersecting)
+    );
     seen.observe(b);
     // Pictures load late and the page is resized: the loop keeps its place at the new width.
     const sized = new ResizeObserver(() => {

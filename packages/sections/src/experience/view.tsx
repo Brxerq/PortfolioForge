@@ -130,7 +130,7 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
             <span>{start}</span>
             <span className="font-mono">—</span>
             {isOngoing ? (
-              <InfinityIcon className="size-4 translate-y-px" aria-label={t.present} strokeWidth={1.5} />
+              <InfinityIcon className="size-4 translate-y-px" role="img" aria-label={t.present} strokeWidth={1.5} />
             ) : (
               <span>{end}</span>
             )}

@@ -113,3 +113,33 @@ for (const mode of ['light', 'dark'] as const) {
     expect((await axe(page)).violations).toEqual([]);
   });
 }
+
+test('a long name leaves the headline room beside it; the demo name keeps its one line', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a phone the headline sits under the name.');
+  await open(page);
+  await openDesign(page, isMobile);
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Midnight', exact: true }).click();
+  const site = preview(page);
+  await expect(site.locator('html')).toHaveAttribute('data-theme', 'forge');
+  const measure = () =>
+    site.locator('.forge-room').evaluate((room) => {
+      const r = room.getBoundingClientRect();
+      const head = room.querySelector('.forge-headline')!.getBoundingClientRect();
+      const name = room.querySelector('.forge-nameplate')!;
+      return {
+        inside: head.left >= r.left - 1 && head.right <= r.right + 1,
+        width: Math.round(head.width),
+        // One line of the pixel name is about its font size tall.
+        lines: Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).fontSize))
+      };
+    });
+  await expect.poll(measure).toMatchObject({ inside: true, lines: 1 });
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Profile', exact: true })
+    .click();
+  await page.getByLabel('Name').fill('Maximiliana Rosalind Featherstonehaugh');
+  await expect(site.getByRole('heading', { level: 1, name: 'Maximiliana Rosalind Featherstonehaugh' })).toBeAttached();
+  await expect.poll(async () => (await measure()).inside).toBe(true);
+  expect((await measure()).width).toBeGreaterThanOrEqual(160);
+});

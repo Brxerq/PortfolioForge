@@ -41,6 +41,26 @@ for (const def of Object.values(registry)) {
   });
 }
 
+describe('the Present mark', () => {
+  const render = (kind: 'experience' | 'education', content: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      createElement(Page, {
+        config: { ...demoConfig, sections: [{ id: 'x', kind, variant: 'classic', enabled: true, content }] },
+        registry
+      })
+    );
+  const position = { title: 'Developer', start: '2024', highlights: [], skills: [] };
+  const job = { id: 'acme', company: 'Acme Labs', current: true, side: false, positions: [position] };
+  const school = { school: 'Example University', start: '2024', open: false, skills: [] };
+  it.each<['experience' | 'education', Record<string, unknown>]>([
+    ['experience', { items: [job] }],
+    ['education', { items: [school], certifications: [] }]
+  ])('%s: an open period reads as Present to a screen reader', (kind, content) => {
+    const html = render(kind, content);
+    expect(html).toMatch(/<svg(?=[^>]*role="img")(?=[^>]*aria-label="Present")[^>]*>/);
+  });
+});
+
 describe('token contract', () => {
   // Raw colours and px font sizes are not allowed in section styles, markup or helpers (docs/tokens.md).
   const files = filesIn(here)

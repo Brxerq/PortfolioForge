@@ -416,6 +416,51 @@ test('no part of the builder is wider than its pane', async ({ page, isMobile })
   }
 });
 
+/** A browser may hand over "out of view, then in view" in one call, for example after a covered pane. */
+const staleEntryFirst = (page: Page) =>
+  page.addInitScript(() => {
+    const Native = window.IntersectionObserver;
+    window.IntersectionObserver = class extends Native {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super((entries, observer) => {
+          const e = entries[0]!;
+          const stale = {
+            target: e.target,
+            time: e.time,
+            rootBounds: e.rootBounds,
+            boundingClientRect: e.boundingClientRect,
+            intersectionRect: e.intersectionRect,
+            intersectionRatio: 0,
+            isIntersecting: false
+          } as IntersectionObserverEntry;
+          callback([stale, ...entries], observer);
+        }, options);
+      }
+    };
+  });
+
+test('the hero picture shows when its observer is handed a stale entry before the current one', async ({ page }) => {
+  await staleEntryFirst(page);
+  await open(page);
+  await expect(preview(page).locator('section[data-kind="hero"] img[draggable="false"]')).toHaveClass(/opacity-100/, {
+    timeout: 5000
+  });
+});
+
+test('a hero scene moves when its observer is handed a stale entry before the current one', async ({
+  page,
+  isMobile
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await staleEntryFirst(page);
+  await open(page);
+  const hero = preview(page).locator('section[data-kind="hero"]');
+  await hero.click();
+  await page.getByRole('combobox', { name: 'Scene', exact: true }).selectOption('builtin:pixel-scene-rainy-city');
+  await showPane(page, isMobile, 'Preview');
+  await expect(hero.locator('.pf-scene-motion')).toHaveAttribute('data-active', 'true');
+});
+
 test('click the hero, edit it live, and keep it after reload', async ({ page, isMobile }) => {
   await open(page);
   await preview(page).locator('section[data-kind="hero"]').click();

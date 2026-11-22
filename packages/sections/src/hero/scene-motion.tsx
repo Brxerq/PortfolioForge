@@ -12,8 +12,9 @@ export function SceneMotion({ weather, pause, resume }: { weather: SceneWeather;
     const sync = () => {
       el.dataset.active = String(visible && document.visibilityState === 'visible');
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = !!entry?.isIntersecting;
+    // The last entry of a call is the current state.
+    const observer = new IntersectionObserver((entries) => {
+      visible = !!entries[entries.length - 1]?.isIntersecting;
       sync();
     });
     observer.observe(el);
