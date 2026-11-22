@@ -4,7 +4,7 @@ import { STYLE_OPTIONS, STYLE_PARTS } from '@portfolioforge/schema';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../contrast';
 import { customClassicPalette, readable } from '../classic/theme';
-import { customTiles, STUDIO_PALETTES, STUDIO_TILES, tiles } from './palettes';
+import { customTiles, STUDIO_PALETTES, STUDIO_TILES, tileChip, tiles } from './palettes';
 import { studio } from './theme';
 
 const read = (file: string) =>
@@ -101,6 +101,13 @@ describe('Studio palettes', () => {
           for (const fg of [m.foreground, m.mutedForeground, m.link, m.linkHover])
             expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       });
+      it(`${p.id} ${mode}: a tag chip on every field keeps its text AA and shows against the field`, () => {
+        for (const [bg, fg, off] of STUDIO_TILES[p.id]![mode]) {
+          const chip = tileChip(bg, fg, off);
+          expect(contrast(fg, chip), `${fg} on ${chip} (field ${bg})`).toBeGreaterThanOrEqual(4.5);
+          expect(chip).not.toBe(bg);
+        }
+      });
       it(`${p.id} ${mode}: six fields, each text AA on its fill, and a button of the text on the other page colour`, () => {
         const list = STUDIO_TILES[p.id]![mode];
         expect(list).toHaveLength(6);
@@ -127,6 +134,21 @@ describe('Studio own colours', () => {
       expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(off, fg), `${off} on ${fg}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+  it.each(inputs)('%s / %s: a tag chip on every tile keeps its text AA', (base, accent) => {
+    const t = customTiles(customClassicPalette(base, accent), base, accent);
+    for (const [bg, fg, off] of [...t.light, ...t.dark]) {
+      const chip = tileChip(bg, fg, off);
+      expect(contrast(fg, chip), `${fg} on ${chip} (tile ${bg})`).toBeGreaterThanOrEqual(4.5);
+      expect(chip).not.toBe(bg);
+    }
+  });
+  it('fills a tag on a tile with its chip, and a tag on the paper or the ink tile with muted', () => {
+    expect(css).toMatch(/\[data-slot='tag'\] \{[^}]*background: var\(--st-chip, var\(--muted\)\);/);
+    for (let n = 1; n <= 6; n++) expect(css).toContain(`--st-chip: var(--studio-tile-${n}-chip);`);
+    expect(studio.css).toContain('--studio-tile-1-chip:');
+    // The paper, the ink tile, a plain card and the project dialog.
+    expect(css.match(/--st-chip: initial;/g)).toHaveLength(4);
   });
   it('writes the tiles for data-palette="custom"', () => {
     const { css: rules } = studio.customPalette!('#abc', '#f0f');

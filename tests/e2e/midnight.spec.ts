@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { noSavedSite, open, preview, showPane } from './helpers';
@@ -142,4 +143,89 @@ test('a long name leaves the headline room beside it; the demo name keeps its on
   await expect(site.getByRole('heading', { level: 1, name: 'Maximiliana Rosalind Featherstonehaugh' })).toBeAttached();
   await expect.poll(async () => (await measure()).inside).toBe(true);
   expect((await measure()).width).toBeGreaterThanOrEqual(160);
+});
+
+test('theme card pictures stay inside their cards in a right-to-left builder', async ({ page, isMobile }) => {
+  await open(page);
+  await openDesign(page, isMobile);
+  await expect(page.locator('.pf-theme-thumb iframe')).toHaveCount(4);
+  await page.getByRole('combobox', { name: 'Builder language' }).selectOption('ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  const outside = () =>
+    page.locator('.pf-theme-thumb iframe').evaluateAll(
+      (frames) =>
+        frames.filter((f) => {
+          const r = f.getBoundingClientRect();
+          const box = f.parentElement!.getBoundingClientRect();
+          return r.width === 0 || r.left < box.left - 1 || r.right > box.right + 1;
+        }).length
+    );
+  await expect.poll(outside).toBe(0);
+});
+
+async function pickMidnight(page: Page, isMobile: boolean) {
+  await openDesign(page, isMobile);
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Midnight', exact: true }).click();
+  await expect(preview(page).locator('html')).toHaveAttribute('data-theme', 'forge');
+  await showPane(page, isMobile, 'Preview');
+}
+
+// The name's letters, and how far the name is from the picture (null without one).
+const nameBox = (page: Page) =>
+  preview(page)
+    .locator('.forge-room')
+    .evaluate((room) => {
+      const r = room.getBoundingClientRect();
+      const letters = [...room.querySelectorAll('.forge-word span')].map((s) => s.getBoundingClientRect());
+      const plate = room.querySelector('.forge-nameplate')!.getBoundingClientRect();
+      const pic = room.querySelector('.forge-avatar')?.getBoundingClientRect();
+      const head = room.querySelector('.forge-headline')!;
+      const h = head.getBoundingClientRect();
+      return {
+        // Zero when the preview pane is hidden: then nothing below was measured.
+        width: Math.round(r.width),
+        outside: letters.filter((l) => l.left < r.left - 1 || l.right > r.right + 1).length,
+        gap: pic ? Math.round(plate.left - pic.right) : null,
+        // Beside the name, the headline keeps its own margin clear of it.
+        clear:
+          plate.right <= h.left - parseFloat(getComputedStyle(head).marginInlineStart) + 1 || h.top >= plate.bottom - 1
+      };
+    });
+
+// The shipped site has a CV; the e2e demo has none. The CV button must not widen the picture's column.
+test('with a CV, the Midnight name sits by its picture and stays on a 320 px page', async ({ page, isMobile }) => {
+  const config = JSON.parse(fs.readFileSync('apps/site/portfolio.config.json', 'utf8')) as { site: { cv?: unknown } };
+  expect(config.site.cv).toBeTruthy();
+  await page.route('**/api/site', (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: { config } }) : route.fallback()
+  );
+  if (isMobile) await page.setViewportSize({ width: 320, height: 700 });
+  await open(page);
+  await pickMidnight(page, isMobile);
+  await expect(preview(page).locator('.forge-room .pf-cv')).toBeAttached();
+  await expect.poll(async () => (await nameBox(page)).gap).toBeLessThan(40);
+  expect(await nameBox(page)).toMatchObject({ outside: 0, clear: true });
+});
+
+test('a long word in the Midnight name breaks inside its column', async ({ page, isMobile }) => {
+  await open(page);
+  await showPane(page, isMobile, 'Sections');
+  await page
+    .getByRole('complementary', { name: 'Sections' })
+    .getByRole('button', { name: 'Profile', exact: true })
+    .click();
+  await showPane(page, isMobile, 'Edit');
+  await page.getByLabel('Name').fill('Maximiliana Rosalind Featherstonehaugh');
+  await pickMidnight(page, isMobile);
+  for (const width of isMobile ? [360, 320] : [1440, 800]) {
+    await page.setViewportSize({ width, height: 800 });
+    // Below the desktop layout the builder shows one pane at a time.
+    const panels = page.getByRole('navigation', { name: 'Panels' });
+    if (await panels.isVisible()) await panels.getByRole('button', { name: 'Preview' }).click();
+    await expect(preview(page).locator('.forge-nameplate')).toBeVisible();
+    await expect.poll(async () => (await nameBox(page)).outside, `${width}`).toBe(0);
+    const box = await nameBox(page);
+    expect(box.width, `${width}`).toBeGreaterThan(100);
+    expect(box.clear, `${width}`).toBe(true);
+  }
 });

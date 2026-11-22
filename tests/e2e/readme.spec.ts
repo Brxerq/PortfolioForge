@@ -126,6 +126,8 @@ test('the README takes its own design, and "Same as my website" brings the site 
   await expect(page.locator('.pf-readme-file .pf-empty')).toBeVisible();
   for (const mode of ['Light', 'Dark']) {
     await page.locator('.pf-readme-bar').getByRole('button', { name: mode }).click();
+    // The page colour fades in (a CSS transition): axe must read the colour it ends on.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
   }
   await showPane(page, isMobile, 'Edit');

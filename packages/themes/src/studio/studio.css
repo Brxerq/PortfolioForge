@@ -91,6 +91,8 @@ html[data-theme='studio']
   --st-fill: var(--st-bg);
   --st-on: var(--st-ink);
   --st-off: var(--st-bg);
+  /* A tile's tag chip (palettes.ts tileChip); the paper and the ink tile use --muted. */
+  --st-chip: initial;
   --background: var(--st-fill);
   --foreground: var(--st-on);
   --muted-foreground: var(--st-on);
@@ -111,36 +113,43 @@ html[data-theme='studio'] [data-studio] [data-tile='1'] {
   --st-fill: var(--studio-tile-1);
   --st-on: var(--studio-tile-1-fg);
   --st-off: var(--studio-tile-1-off);
+  --st-chip: var(--studio-tile-1-chip);
 }
 html[data-theme='studio'] [data-studio] [data-tile='2'] {
   --st-fill: var(--studio-tile-2);
   --st-on: var(--studio-tile-2-fg);
   --st-off: var(--studio-tile-2-off);
+  --st-chip: var(--studio-tile-2-chip);
 }
 html[data-theme='studio'] [data-studio] [data-tile='3'] {
   --st-fill: var(--studio-tile-3);
   --st-on: var(--studio-tile-3-fg);
   --st-off: var(--studio-tile-3-off);
+  --st-chip: var(--studio-tile-3-chip);
 }
 html[data-theme='studio'] [data-studio] [data-tile='4'] {
   --st-fill: var(--studio-tile-4);
   --st-on: var(--studio-tile-4-fg);
   --st-off: var(--studio-tile-4-off);
+  --st-chip: var(--studio-tile-4-chip);
 }
 html[data-theme='studio'] [data-studio] [data-tile='5'] {
   --st-fill: var(--studio-tile-5);
   --st-on: var(--studio-tile-5-fg);
   --st-off: var(--studio-tile-5-off);
+  --st-chip: var(--studio-tile-5-chip);
 }
 html[data-theme='studio'] [data-studio] [data-tile='6'] {
   --st-fill: var(--studio-tile-6);
   --st-on: var(--studio-tile-6-fg);
   --st-off: var(--studio-tile-6-off);
+  --st-chip: var(--studio-tile-6-chip);
 }
 html[data-theme='studio'] [data-studio] [data-tile='ink'] {
   --st-fill: var(--st-ink);
   --st-on: var(--st-bg);
   --st-off: var(--st-ink);
+  --st-chip: initial;
 }
 /* Repos, works and quotes: each a tile, taking the inks in turn. */
 html[data-theme='studio']
@@ -160,6 +169,7 @@ html[data-theme='studio']
   --st-fill: var(--studio-tile-1);
   --st-on: var(--studio-tile-1-fg);
   --st-off: var(--studio-tile-1-off);
+  --st-chip: var(--studio-tile-1-chip);
 }
 html[data-theme='studio']
   [data-studio]
@@ -167,6 +177,7 @@ html[data-theme='studio']
   --st-fill: var(--studio-tile-2);
   --st-on: var(--studio-tile-2-fg);
   --st-off: var(--studio-tile-2-off);
+  --st-chip: var(--studio-tile-2-chip);
 }
 html[data-theme='studio']
   [data-studio]
@@ -174,6 +185,7 @@ html[data-theme='studio']
   --st-fill: var(--studio-tile-3);
   --st-on: var(--studio-tile-3-fg);
   --st-off: var(--studio-tile-3-off);
+  --st-chip: var(--studio-tile-3-chip);
 }
 html[data-theme='studio']
   [data-studio]
@@ -181,6 +193,7 @@ html[data-theme='studio']
   --st-fill: var(--studio-tile-4);
   --st-on: var(--studio-tile-4-fg);
   --st-off: var(--studio-tile-4-off);
+  --st-chip: var(--studio-tile-4-chip);
 }
 html[data-theme='studio']
   [data-studio]
@@ -188,6 +201,7 @@ html[data-theme='studio']
   --st-fill: var(--studio-tile-5);
   --st-on: var(--studio-tile-5-fg);
   --st-off: var(--studio-tile-5-off);
+  --st-chip: var(--studio-tile-5-chip);
 }
 html[data-theme='studio']
   [data-studio]
@@ -710,7 +724,7 @@ html[data-theme='studio'] [data-studio] [data-slot='tag'] {
   padding: 0.25rem 0.625rem;
   border: 0;
   border-radius: var(--st-r);
-  background: var(--muted);
+  background: var(--st-chip, var(--muted));
   color: var(--st-on);
   box-shadow: none;
   font: 600 var(--step--1) / 1.3 var(--font-inter);
@@ -986,6 +1000,7 @@ html[data-theme='studio'] .st-dialog {
   --st-on: var(--st-ink);
   --st-off: var(--st-bg);
   --st-fill: var(--st-bg);
+  --st-chip: initial;
 }
 html[data-theme='studio'] .st-dialog[open] {
   display: grid;
@@ -1680,6 +1695,7 @@ html[data-theme='studio'][data-card='plain'] [data-studio] .st-tile[data-tile] {
   --st-fill: var(--st-bg);
   --st-on: var(--st-ink);
   --st-off: var(--st-bg);
+  --st-chip: initial;
   border-color: var(--st-ink);
 }
 
@@ -1941,7 +1957,6 @@ html[data-theme='studio'] .st-strip-track {
 html[data-theme='studio'] .st-strip-track > li {
   display: inline-flex;
   align-items: center;
-  white-space: nowrap;
 }
 html[data-theme='studio'] .st-strip-track > li + li::before {
   content: '\273A';
@@ -2395,6 +2410,9 @@ html[data-theme='studio'] .st-foot-links a {
   }
   html[data-theme='studio']:not([data-motion='none']) .st-marquee .st-strip-track {
     flex-wrap: nowrap;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee .st-strip-track > li {
+    white-space: nowrap;
   }
   html[data-theme='studio']:not([data-motion='none']) .st-marquee .st-strip-track[data-copy] {
     display: flex;

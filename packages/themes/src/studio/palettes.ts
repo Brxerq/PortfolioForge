@@ -206,7 +206,19 @@ export function customTiles(p: Palette, base: string, accent: string) {
   return { light: tiles(set(p.light, '#ffffff'), p.light), dark: tiles(set(p.dark, '#000000'), p.dark) };
 }
 
-/** The tiles as CSS variables, --studio-tile-1 to -6 with each -fg and -off, and the heat ends, for light and dark. */
+/**
+ * A tag chip's fill on a tile: a step toward the tile's text, or, where that drops the text under AA (a tile near
+ * 4.5:1), a step toward its other page colour.
+ */
+export function tileChip(bg: string, fg: string, off: string) {
+  const soft = mix(bg, fg, 0.09);
+  return contrast(fg, soft) >= 4.5 ? soft : mix(bg, off, 0.09);
+}
+
+/**
+ * The tiles as CSS variables, --studio-tile-1 to -6 with each -fg, -off and -chip, and the heat ends, for light and
+ * dark.
+ */
 export function tileCss(
   id: string,
   t: { light: [string, string, string][]; dark: [string, string, string][] },
@@ -216,7 +228,8 @@ export function tileCss(
     list
       .map(
         ([bg, fg, off], i) =>
-          `--studio-tile-${i + 1}:${bg};--studio-tile-${i + 1}-fg:${fg};--studio-tile-${i + 1}-off:${off};`
+          `--studio-tile-${i + 1}:${bg};--studio-tile-${i + 1}-fg:${fg};--studio-tile-${i + 1}-off:${off};` +
+          `--studio-tile-${i + 1}-chip:${tileChip(bg, fg, off)};`
       )
       .join('') + `--studio-heat-lo:${lo};--studio-heat-hi:${hi};`;
   return `html[data-palette='${id}']{${vars(t.light, heat.light)}}html[data-palette='${id}'].dark{${vars(t.dark, heat.dark)}}`;

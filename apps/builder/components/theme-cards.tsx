@@ -79,7 +79,8 @@ function Thumb({ config, theme, pickedMode }: { config: PortfolioConfig; theme: 
   }, []);
 
   return (
-    <span ref={box} className="pf-theme-thumb" aria-hidden="true" inert>
+    // Left to right: the frame scales from its top left corner, which in a right-to-left box hangs outside the card.
+    <span ref={box} className="pf-theme-thumb" dir="ltr" aria-hidden="true" inert>
       <iframe
         ref={frame}
         src="/preview"

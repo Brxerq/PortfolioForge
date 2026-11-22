@@ -74,6 +74,13 @@ describe('forge.css', () => {
       ) ?? [];
     expect(colours).toEqual([]);
   });
+  // A grid child with no area lands in column 1, the picture's auto column, and widens it to its own width.
+  it('lays the CV button across the hero, not in the picture column', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, s, body]) => [s!.trim(), body!] as const);
+    expect(
+      rules.some(([s, body]) => s.endsWith('.forge-room > .pf-cv') && /grid-column:\s*1\s*\/\s*-1/.test(body))
+    ).toBe(true);
+  });
   // One value of each is the base look with no rule of its own (soft, many, pixel); every other value has a rule.
   it.each([
     ['spotlight', ['strong', 'off']],

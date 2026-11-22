@@ -883,6 +883,10 @@ html[data-theme='forge'] [data-forge] [data-pic] .forge-room {
 html[data-theme='forge'] [data-forge] .forge-room > * {
   min-width: 0;
 }
+/* The CV button has no area: placed by itself it would land in the picture's column and widen it. */
+html[data-theme='forge'] [data-forge] .forge-room > .pf-cv {
+  grid-column: 1 / -1;
+}
 html[data-theme='forge'] [data-forge] .forge-nameplate {
   position: relative;
   grid-area: name;
@@ -896,9 +900,10 @@ html[data-theme='forge'] [data-forge] .forge-nameplate {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--foreground);
-  overflow-wrap: normal;
+  /* A word wider than its column breaks: the name must never leave the page. */
+  overflow-wrap: anywhere;
 }
-html[data-theme='forge'] [data-forge] .forge-word {
+html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-word {
   white-space: nowrap;
 }
 html[data-theme='forge'].dark [data-forge] .forge-letters {
@@ -1059,6 +1064,7 @@ html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-avatar {
 html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-nameplate {
   line-height: 0.95;
   margin-block-start: 0.5rem;
+  overflow-wrap: normal;
 }
 html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-nameplate[data-script='other'] {
   --forge-name: min(calc(100cqi / (var(--len) * 0.95)), 6rem);
