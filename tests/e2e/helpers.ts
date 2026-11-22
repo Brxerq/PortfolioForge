@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
 // Shared by every builder spec. All specs run against one builder with one scratch site folder, one scratch
@@ -44,3 +45,34 @@ export const fakeSays = (rule: {
   error?: string;
   status?: number;
 }) => `FAKE ${JSON.stringify(rule)}`;
+
+/** The parts of a config the layout tests change. */
+export type Config = {
+  profile: { name: string };
+  site: { language?: string };
+  look: Record<string, unknown>;
+  chrome: { navSections?: string[] };
+  sections: { id: string; kind: string; variant?: string; style?: Record<string, unknown> }[];
+};
+/** The shipped demo config, read fresh each time. */
+export const demo = () => JSON.parse(fs.readFileSync('apps/site/portfolio.config.json', 'utf8')) as Config;
+/** The builder's own preview page at the window's full width, showing `config` in `theme`, as the builder sends it. */
+export async function showConfig(page: Page, config: Config, theme = 'studio') {
+  Object.assign(config.look, {
+    theme,
+    palette: theme === 'studio' ? 'poster' : 'ember',
+    fonts: 'default',
+    motion: 'none'
+  });
+  await page.goto('/preview');
+  await expect
+    .poll(async () => {
+      await page.evaluate(
+        (config) => window.postMessage({ type: 'config', config, selected: null, changed: null }, location.origin),
+        config
+      );
+      return page.locator('html').getAttribute('data-theme');
+    })
+    .toBe(theme);
+  await expect(page.locator('.pf-section').first()).toBeAttached();
+}

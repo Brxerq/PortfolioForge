@@ -146,6 +146,8 @@ describe('Studio own colours', () => {
   it('fills a tag on a tile with its chip, and a tag on the paper or the ink tile with muted', () => {
     expect(css).toMatch(/\[data-slot='tag'\] \{[^}]*background: var\(--st-chip, var\(--muted\)\);/);
     for (let n = 1; n <= 6; n++) expect(css).toContain(`--st-chip: var(--studio-tile-${n}-chip);`);
+    // A section's own accent fills the section: its tags take the chip made for that fill (part-colors.ts).
+    expect(css).toContain('--st-chip: var(--section-fill-chip);');
     expect(studio.css).toContain('--studio-tile-1-chip:');
     // The paper, the ink tile, a plain card and the project dialog.
     expect(css.match(/--st-chip: initial;/g)).toHaveLength(4);

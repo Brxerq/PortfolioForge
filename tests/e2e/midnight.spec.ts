@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { noSavedSite, open, preview, showPane } from './helpers';
+import { demo, noSavedSite, open, preview, showConfig, showPane } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await noSavedSite(page);
@@ -228,4 +228,33 @@ test('a long word in the Midnight name breaks inside its column', async ({ page,
     expect(box.width, `${width}`).toBeGreaterThan(100);
     expect(box.clear, `${width}`).toBe(true);
   }
+});
+
+test('in the editorial hero a name with wide letters stays inside its column; the demo name keeps its size', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'The name is tightest on a phone.');
+  const show = async (name: string, width: number) => {
+    await page.setViewportSize({ width, height: 800 });
+    const config = demo();
+    config.profile.name = name;
+    config.sections.find((s) => s.kind === 'hero')!.variant = 'editorial';
+    await showConfig(page, config, 'forge');
+    await expect(page.locator('.forge-word').first()).toBeAttached();
+  };
+  const over = () =>
+    page.evaluate(() => {
+      const room = document.querySelector('.forge-room')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.forge-word')].filter(
+        (w) => w.getBoundingClientRect().right > room.right + 1 || w.getBoundingClientRect().left < room.left - 1
+      ).length;
+    });
+  for (const width of [360, 320])
+    for (const name of ['Mommaker', 'Mwamba Wellingham']) {
+      await show(name, width);
+      await expect.poll(over, `${name} at ${width}`).toBe(0);
+    }
+  await show('Hassaan', 360);
+  await expect(page.locator('.forge-room')).toHaveAttribute('style', /--len:\s*7\b/);
 });

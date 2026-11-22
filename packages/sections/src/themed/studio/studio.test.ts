@@ -68,6 +68,11 @@ describe('the field kit', () => {
     expect(fitChars('Maximilian Oberhauser')).toBe(10);
     expect(fitChars('Ana Lu')).toBe(6);
   });
+  it('counts M and W wider, never a word under its letter count', () => {
+    expect(fitChars('Wemmwood')).toBeGreaterThan(9);
+    expect(fitChars('Emma Mwangi')).toBeGreaterThan(11);
+    expect(fitChars('Lilli')).toBe(5);
+  });
 
   it('tells a quote that starts in a right-to-left script from one that does not', () => {
     expect(startsRtl('«عمل رائع» – 2024')).toBe(true);

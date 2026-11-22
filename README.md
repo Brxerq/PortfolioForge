@@ -21,7 +21,7 @@ pnpm install
 pnpm dev:builder
 ```
 
-The builder runs at `http://127.0.0.1:3200`: open that address in your browser. Click "Load from site" to start from the config, and "Save to site" to write it back.
+The builder runs at `http://127.0.0.1:3200`: open that address in your browser. It opens your saved site (`apps/site/portfolio.config.json`) by itself. While that site still shows the demo person, a short welcome comes first: your name (or your CV, with an AI connected), then a theme; you can skip each step. "Save to site" writes your page back to the config, and "Load from site" reads the file again after you edit it by hand.
 
 To see the site itself, run `pnpm dev` and open `http://localhost:3100`.
 

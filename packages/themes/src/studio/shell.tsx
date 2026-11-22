@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { MenuIcon, XIcon } from 'lucide-react';
 import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
@@ -79,6 +79,26 @@ function useCurrent(ids: string[]) {
 }
 
 /**
+ * Marks the bar links that wrapped past the first row (`data-cut`): studio.css cuts that row off and hides them, so
+ * Tab never lands on a link nobody sees. They stay in the command menu.
+ */
+function useCutLinks(list: RefObject<HTMLUListElement | null>, key: string) {
+  useEffect(() => {
+    const ul = list.current;
+    if (!ul) return;
+    const items = [...ul.children] as HTMLElement[];
+    const mark = () => {
+      const top = items[0]?.offsetTop ?? 0;
+      for (const li of items) li.toggleAttribute('data-cut', li.offsetTop > top);
+    };
+    // The list (the bar's room) and each link (its font) can change size.
+    const ro = new ResizeObserver(mark);
+    for (const el of [ul, ...items]) ro.observe(el);
+    return () => ro.disconnect();
+  }, [list, key]);
+}
+
+/**
  * The Studio page: a sticky bar (the name on a pill, the links as pills, the switches) over a wall of tiles on the
  * paper. The name closes the page again, in a strip on the ink.
  */
@@ -96,6 +116,8 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, t
   const linked = navSections(sections, chrome, titled.slice(0, IN_BAR));
   const sheetLinks = navSections(sections, chrome, titled);
   const current = useCurrent(sheetLinks.map((s) => s.id));
+  const links = useRef<HTMLUListElement>(null);
+  useCutLinks(links, `${name} ${linked.map((s) => `${s.id}:${s.title}`).join(' ')}`);
   const close = () => sheet.current?.close();
 
   return (
@@ -115,7 +137,7 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, t
               <bdi>{name}</bdi>
             </a>
             <nav aria-label={strings.sections} className="st-nav">
-              <ul className="st-links">
+              <ul ref={links} className="st-links">
                 {linked.map((s) => (
                   <li key={s.id}>
                     <a href={`#${s.id}`} className="st-link" aria-current={current === s.id ? 'location' : undefined}>

@@ -61,11 +61,17 @@ export const tile = (i: number, n: number) => String((i % n) + 1);
 /** The `target` and `rel` of a link that leaves the page. */
 export const away = (href: string) => (isHttps(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
+/** A word's width in letters: M and W are wide, I, i, j and l narrow; never under its letter count. */
+const fit = (word: string) =>
+  Math.max(
+    [...word].length,
+    [...word].reduce((n, ch) => n + (/[MWmw]/.test(ch) ? 1.6 : /[Iijl]/.test(ch) ? 0.5 : 1), 0)
+  );
+
 /** The longest word of a name past 12 letters (set one word a line), else the whole name: the type is fitted to it. */
 export const fitChars = (name: string) => {
   const t = name.trim();
-  const chars = [...t].length;
-  return chars > 12 && /\s/.test(t) ? Math.max(...t.split(/\s+/).map((w) => [...w].length)) : chars;
+  return [...t].length > 12 && /\s/.test(t) ? Math.max(...t.split(/\s+/).map(fit)) : fit(t);
 };
 
 /** True when the text's first letter is of a right-to-left script: what `dir="auto"` reads, for CSS that cannot (`:dir()` is not kept by the build). */

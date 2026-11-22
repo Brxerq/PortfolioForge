@@ -243,6 +243,7 @@ html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(n)[data-accent][
   --st-fill: var(--section-fill);
   --st-on: var(--section-fill-on);
   --st-off: var(--section-fill);
+  --st-chip: var(--section-fill-chip);
 }
 /* decor.frame rails: the full-height hatch runs through this theme's full-width type, and before the rails drew
    in every theme it drew nothing here, so a saved rails keeps that look. Outline and brackets draw. */
@@ -401,6 +402,19 @@ html[data-theme='studio'] .st-menu {
   }
   html[data-theme='studio'] .st-menu-button {
     display: none;
+  }
+  /* One row of links beside the name: those that wrap are cut off and hidden (shell.tsx), still in Search. */
+  html[data-theme='studio'] .st-links {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 1rem;
+    min-width: 0;
+    max-height: 2.75rem; /* one row: .st-link's min-height */
+    overflow: clip;
+    overflow-clip-margin: 0.25rem; /* the focus ring */
+  }
+  html[data-theme='studio'] .st-links > [data-cut] {
+    visibility: hidden;
   }
 }
 
@@ -1763,6 +1777,7 @@ html[data-theme='studio'] .st-pill svg {
 /* ---- The heading: large, over a thick rule, a count on a pill at the line's end ---- */
 html[data-theme='studio'] [data-studio] .st-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
@@ -1780,6 +1795,7 @@ html[data-theme='studio'] [data-studio] [data-st-head] {
 }
 html[data-theme='studio'] .st-count {
   flex-shrink: 0;
+  margin-inline-start: auto;
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
   background: var(--st-on);

@@ -1,5 +1,6 @@
 import { contrast } from './contrast';
 import { mix, ramp } from './classic/palettes';
+import { tileChip } from './studio/palettes';
 import type { Palette } from './types';
 
 /** The parts that can wear their own colour (look.colors), and where they are on the page in every theme. */
@@ -104,13 +105,15 @@ export function partColorCss(colors: Partial<Record<ColorPart, string>>, palette
  * A section's own accent (sections[].style.accent): the accent steps and the link and accent inks inside that one
  * section, readable (AA) on every palette given, as for a part's own colour. `--section-ink` is the pick as plain
  * words on the page or a card (AA there). `--section-fill` and
- * `--section-fill-on` are the pick itself and its readable letters, for a theme that fills a section (Studio).
+ * `--section-fill-on` are the pick itself and its readable letters, for a theme that fills a section (Studio), and
+ * `--section-fill-chip` a tag's fill on it that keeps those letters AA.
  * The selector carries no weight (`:where`), so a theme's own rule on the section still wins where it must.
  */
 export function sectionAccentCss(id: string, pick: string, palettes: [Palette, ...Palette[]]) {
   const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((s) => `colors-accent-${s}`);
   const fill = long(pick);
   const on = contrast('#000000', fill) >= contrast('#ffffff', fill) ? '#000000' : '#ffffff';
+  const chip = tileChip(fill, on, on === '#000000' ? '#ffffff' : '#000000');
   const sel = `.pf-section:where(#${id})`;
   // Plain words (a name, ==words==) sit on the page or a card, never on a fill mixed from the pick: so this ink
   // stays far closer to the pick (red stays red in dark mode, where the fills push `ink` near white).
@@ -126,7 +129,7 @@ export function sectionAccentCss(id: string, pick: string, palettes: [Palette, .
         .map((c, i) => `--${STEPS[i]}:${c};`)
         .join('') +
       `--accent:${ink};--accent-fg:${inkOn};--link:${ink};--link-color:${ink};--link-hover-color:${ink};` +
-      `--section-ink:${text(palettes, mode)};--section-fill:${fill};--section-fill-on:${on}`
+      `--section-ink:${text(palettes, mode)};--section-fill:${fill};--section-fill-on:${on};--section-fill-chip:${chip}`
     );
   };
   // One ink per palette too, so a dark palette keeps the pick's own hue though a greyer one beside it cannot.

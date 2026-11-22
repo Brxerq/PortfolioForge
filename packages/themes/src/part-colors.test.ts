@@ -76,4 +76,20 @@ describe('part colours', () => {
       .map((h) => parseInt(h, 16));
     expect(r! - Math.max(g!, b!)).toBeGreaterThan(80);
   });
+
+  it("a tag on a section's own fill (--section-fill-chip, Studio) keeps the fill's letters AA in light and dark", () => {
+    for (const pick of ['#ff0000', '#00a86b', '#888888', ...HARD]) {
+      const css = sectionAccentCss('projects', pick, themes.studio!.palettes);
+      const rules = css.split('}').filter((r) => r.includes('--section-fill-chip'));
+      // One for light, one for dark.
+      expect(rules.length, pick).toBeGreaterThanOrEqual(2);
+      for (const rule of rules) {
+        const fill = rule.match(/--section-fill:(#[0-9a-f]{6})/)![1]!;
+        const on = rule.match(/--section-fill-on:(#[0-9a-f]{6})/)![1]!;
+        const chip = rule.match(/--section-fill-chip:(#[0-9a-f]{6})/)![1]!;
+        expect(contrast(on, chip), `${pick}: ${on} on ${chip}`).toBeGreaterThanOrEqual(4.5);
+        expect(chip, pick).not.toBe(fill);
+      }
+    }
+  });
 });

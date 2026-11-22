@@ -8,6 +8,12 @@ import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { latin } from './latin';
 
 const external = (href: string) => isHttps(href);
+/** A word's width in the pixel face's (upper-case) letters: W and M are wide, I narrow; never under its letter count. */
+const letters = (word: string) =>
+  Math.max(
+    [...word].length,
+    [...word].reduce((n, ch) => n + (/[Ww]/.test(ch) ? 1.45 : /[Mm]/.test(ch) ? 1.3 : /[Ii]/.test(ch) ? 0.5 : 1), 0)
+  );
 
 /**
  * Where each spark sits over the name in a still frame: across (% of the width), up (em of the name) and size (px of
@@ -76,7 +82,7 @@ function Stage({ content, ctx, layout }: HeroProps & { layout: 'stage' | 'center
       <div
         className="forge-room"
         // The longest word's letters: forge.css sizes the name so that word fills the width on one line.
-        style={{ ['--len' as string]: Math.max(3, ...profile.name.split(/\s+/).map((word) => [...word].length)) }}
+        style={{ ['--len' as string]: Math.max(3, ...profile.name.split(/\s+/).map(letters)) }}
       >
         <h1 id={headingId} className="forge-nameplate" data-script={pixel ? undefined : 'other'}>
           {pixel ? (
