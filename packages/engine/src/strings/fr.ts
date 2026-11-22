@@ -24,6 +24,7 @@ export const fr: Strings = {
     custom: 'Plus',
     gallery: 'Galerie',
     highlights: 'Temps forts',
+    video: 'Vidéo',
     blog: 'Blog'
   },
   shell: {
@@ -119,7 +120,9 @@ export const fr: Strings = {
     sendFailed: 'Le message n’a pas pu être envoyé.',
     writeByMail: 'Écrire plutôt par e-mail',
     cv: 'Télécharger le CV',
-    notFound: 'Page introuvable'
+    notFound: 'Page introuvable',
+    playVideo: 'Lire la vidéo : {title} (depuis {host})',
+    transcript: 'Transcription'
   },
   game: {
     play: 'Jouer',

@@ -24,6 +24,7 @@ export const ru: Strings = {
     custom: 'Ещё',
     gallery: 'Галерея',
     highlights: 'Моменты',
+    video: 'Видео',
     blog: 'Блог'
   },
   shell: {
@@ -119,7 +120,9 @@ export const ru: Strings = {
     sendFailed: 'Не удалось отправить сообщение.',
     writeByMail: 'Написать по почте',
     cv: 'Скачать резюме',
-    notFound: 'Страница не найдена'
+    notFound: 'Страница не найдена',
+    playVideo: 'Смотреть видео: {title} (с {host})',
+    transcript: 'Расшифровка'
   },
   game: {
     play: 'Играть',

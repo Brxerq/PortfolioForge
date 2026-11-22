@@ -1,4 +1,10 @@
-import { defaultChrome, THEME_OPTION_DEFAULTS, type PortfolioConfig, type ThemeId } from '@portfolioforge/schema';
+import {
+  defaultChrome,
+  THEME_OPTION_DEFAULTS,
+  type PortfolioConfig,
+  type ThemeId,
+  type ThemeOptions
+} from '@portfolioforge/schema';
 import { themes, type Theme } from '@portfolioforge/themes';
 import { messagesNow } from './i18n';
 
@@ -208,17 +214,27 @@ export function switchTheme(c: PortfolioConfig, theme: Theme, pickedMode?: Look[
  * Sets one of a theme's own choices (look.themeOptions). A value equal to the default, or an empty text, removes
  * the key, and an empty block with it, so a page left at the defaults has no block.
  */
+/** The theme choices with one set; a default or empty value removes it, and an empty list removes the key. */
+export function withThemeOption(
+  options: ThemeOptions | undefined,
+  theme: keyof typeof THEME_OPTION_DEFAULTS,
+  key: string,
+  value: string | boolean
+): ThemeOptions | undefined {
+  const own: Record<string, unknown> = { ...options?.[theme], [key]: value };
+  if (value === '' || value === (THEME_OPTION_DEFAULTS[theme] as Record<string, unknown>)[key]) delete own[key];
+  const all: Record<string, unknown> = { ...options, [theme]: own };
+  if (!Object.keys(own).length) delete all[theme];
+  return Object.keys(all).length ? (all as ThemeOptions) : undefined;
+}
+
 export function setThemeOption(
   c: PortfolioConfig,
   theme: keyof typeof THEME_OPTION_DEFAULTS,
   key: string,
   value: string | boolean
 ): PortfolioConfig {
-  const own: Record<string, unknown> = { ...c.look.themeOptions?.[theme], [key]: value };
-  if (value === '' || value === (THEME_OPTION_DEFAULTS[theme] as Record<string, unknown>)[key]) delete own[key];
-  const all: Record<string, unknown> = { ...c.look.themeOptions, [theme]: own };
-  if (!Object.keys(own).length) delete all[theme];
-  const look = { ...c.look, themeOptions: all as PortfolioConfig['look']['themeOptions'] };
-  if (!Object.keys(all).length) delete look.themeOptions;
+  const look = { ...c.look, themeOptions: withThemeOption(c.look.themeOptions, theme, key, value) };
+  if (!look.themeOptions) delete look.themeOptions;
   return { ...c, look };
 }

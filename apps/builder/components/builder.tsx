@@ -199,6 +199,8 @@ export function Builder() {
     setFocusTo('heading');
   };
   const slot = { config, issues: snap.issues, store, go, openAiHelper };
+  // A rail step may draw its own view in the middle pane (the README); the site preview stays loaded under it.
+  const Stage = selection.step === 'slot' ? RAIL_STEPS.find((s) => s.id === selection.id)?.Stage : undefined;
   const pickedSection = picked?.id ? config.sections.find((s) => s.id === picked.id) : undefined;
   const pickedName =
     picked && (pickedSection || !picked.id)
@@ -506,7 +508,9 @@ export function Builder() {
         )}
       </section>
       <main className="pf-pane pf-stage">
+        {Stage && <Stage {...slot} />}
         <PreviewFrame
+          hidden={!!Stage}
           device={device}
           config={snap.valid}
           selected={selection.step === 'section' ? selection.id : null}
@@ -726,12 +730,14 @@ function AddSection({ store, onAdded }: { store: Store; onAdded: (id: string) =>
 }
 
 function PreviewFrame({
+  hidden,
   device,
   config,
   selected,
   changed,
   onPick
 }: {
+  hidden: boolean;
   device: Device;
   config: PortfolioConfig;
   selected: string | null;
@@ -836,7 +842,7 @@ function PreviewFrame({
   const scale = size.w ? Math.min(1, size.w / width) : 1;
 
   return (
-    <div ref={box} className="pf-viewport" aria-busy={load === 'loading'}>
+    <div ref={box} className="pf-viewport" hidden={hidden} aria-busy={load === 'loading'}>
       <iframe
         key={attempt}
         ref={frame}
@@ -1074,7 +1080,9 @@ function SectionInspector({
         </Suspense>
       ) : (
         def && (
-          <TakesVideo.Provider value={section.kind === 'gallery' || section.kind === 'projects'}>
+          <TakesVideo.Provider
+            value={section.kind === 'gallery' || section.kind === 'projects' || section.kind === 'video'}
+          >
             <SchemaForm
               schema={toJson(def.schema)}
               value={section.content as Record<string, unknown>}

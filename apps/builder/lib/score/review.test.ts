@@ -3,7 +3,7 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import type { Ask } from '../ai/types';
 import { combine, localScore, type AiReview } from './index';
-import { configHash, keepReview, keptReview, review } from './review';
+import { configHash, dropKeptSuggestion, keepReview, keptReview, review } from './review';
 
 const good = {
   categories: { content: 80, seo: 60, accessibility: 90, design: 70 },
@@ -89,12 +89,19 @@ describe('configHash and the kept review', () => {
     );
   });
 
-  it('is kept until the config changes, so the number does not jump', async () => {
+  it('is kept after a change too, marked as no longer fresh, so its other suggestions stay', async () => {
     const r = await review(demoConfig, answers(good));
     if (!r.ok) throw new Error(r.message);
     keepReview(r.review);
-    expect(keptReview(structuredClone(demoConfig))).toBe(r.review);
-    expect(keptReview({ ...demoConfig, site: { ...demoConfig.site, title: 'Other' } })).toBeUndefined();
+    expect(keptReview(structuredClone(demoConfig))).toEqual({ ...r.review, fresh: true });
+    expect(keptReview({ ...demoConfig, site: { ...demoConfig.site, title: 'Other' } })).toEqual({
+      ...r.review,
+      fresh: false
+    });
+    dropKeptSuggestion(r.review.suggestions[0]!.id);
+    expect(keptReview(demoConfig)!.suggestions).toEqual(r.review.suggestions.slice(1));
+    keepReview(null);
+    expect(keptReview(demoConfig)).toBeUndefined();
   });
 
   it('tells apart two emoji that share a high surrogate', () => {

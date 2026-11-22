@@ -1,12 +1,4 @@
-import {
-  isHttps,
-  isSafeHref,
-  plain,
-  RICH_TOKEN,
-  type PortfolioConfig,
-  type ReadmeCard,
-  type SectionKind
-} from '@portfolioforge/schema';
+import { isHttps, isSafeHref, plain, RICH_TOKEN, type PortfolioConfig, type ReadmeCard } from '@portfolioforge/schema';
 import type { ExportFile } from '../types';
 import { SCENE_WEATHER } from '@portfolioforge/engine/scene-weather';
 import {
@@ -22,21 +14,9 @@ import {
   type Mode
 } from './cards';
 import { README_SCENES } from './scenes';
-import { readmeBlocks } from './blocks';
-
-type Item = Record<string, unknown>;
-
-/** The items of the first enabled section of a kind. Content is not typed here, so each item is checked. */
-function section(config: PortfolioConfig, kind: SectionKind) {
-  const s = config.sections.find((x) => x.enabled && x.kind === kind);
-  const items = (s?.content as { items?: unknown } | undefined)?.items;
-  const list = Array.isArray(items) ? items.filter((i): i is Item => !!i && typeof i === 'object') : [];
-  return { title: s?.title?.trim(), list };
-}
+import { readmeBlocks, readmeData, readmeLooked } from './blocks';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
-/** A text that takes marks (`MARKS`), without them: a card and a link label cannot draw them. */
-const words = (v: unknown) => plain(str(v));
 
 /** A text with marks as a reader sees it: the words alone, a link as its words. */
 const said = (s: string) => plain(s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1'));
@@ -87,27 +67,6 @@ function bio(text: string): string {
   return (out + md(text.slice(at), false)).trim();
 }
 
-const LABELS: Partial<Record<string, string>> = {
-  github: 'GitHub',
-  gitlab: 'GitLab',
-  linkedin: 'LinkedIn',
-  x: 'X',
-  youtube: 'YouTube',
-  codepen: 'CodePen',
-  stackoverflow: 'Stack Overflow',
-  devto: 'DEV',
-  huggingface: 'Hugging Face',
-  tiktok: 'TikTok',
-  whatsapp: 'WhatsApp',
-  soundcloud: 'SoundCloud',
-  npm: 'npm',
-  producthunt: 'Product Hunt',
-  researchgate: 'ResearchGate',
-  orcid: 'ORCID',
-  bitbucket: 'Bitbucket'
-};
-const label = (kind: string) => LABELS[kind] ?? kind[0]!.toUpperCase() + kind.slice(1);
-
 /**
  * The hero's scene, when it is a built-in one. An uploaded picture is left out: it is a WebP file, GitHub is not
  * known to show a WebP inside an SVG, and nothing here can turn it into a JPEG.
@@ -121,11 +80,12 @@ function heroScene(config: PortfolioConfig): CardScene | undefined {
 
 const MODES: Mode[] = ['light', 'dark'];
 
-export { readmeBlocks, type ReadmeBlock } from './blocks';
+export { readmeBlocks, readmeData, readmeFromPage, readmeLooked, type ReadmeBlock, type ReadmeData } from './blocks';
 
 /**
  * One block of the README as it is drawn: its Markdown, its SVG files (a card), and its words for a preview.
- * `empty` is true for a card whose page content is off or empty: it is left out of the README.
+ * `empty` is true for a card with nothing to show (its page section off or empty, and no own copy with
+ * content): it is left out of the README.
  */
 export type ReadmePart = {
   block: number;
@@ -141,8 +101,9 @@ export type ReadmePart = {
 };
 
 /** Every block of the README with what it draws, in order; blocks that are off are kept, drawn, but marked. */
-export function readmeParts(config: PortfolioConfig): ReadmePart[] {
-  const { profile, site } = config;
+export function readmeParts(page: PortfolioConfig): ReadmePart[] {
+  const config = readmeLooked(page);
+  const { site } = config;
   const siteUrl = site.url ? href(site.url) : undefined;
 
   // GitHub gives the dark file to a visitor whose GitHub theme is dark. This is HTML, so the alt text is escaped
@@ -160,18 +121,20 @@ export function readmeParts(config: PortfolioConfig): ReadmePart[] {
       (name === 'header' && siteUrl ? `<a href="${xml(siteUrl)}">${image(name, alt)}</a>` : image(name, alt)) + after
   });
   const none = (card: ReadmeCard) => ({ card, empty: true, label: card, lines: [], files: [], markdown: '' });
+  const words = (v: string) => clean(plain(v));
 
   const draw: Record<ReadmeCard, () => Omit<ReadmePart, 'block' | 'on'>> = {
     header: () => {
+      const { name, headline } = readmeData(config, 'header');
       const scene = heroScene(config);
-      return cardPart(
-        'header',
-        clean(profile.headline) ? `${profile.name}: ${profile.headline}` : profile.name,
-        (mode) => headerCard(config, mode, scene)
+      const shown = { ...config, profile: { ...config.profile, name, headline } };
+      return cardPart('header', clean(headline) ? `${name}: ${headline}` : name, (mode) =>
+        headerCard(shown, mode, scene)
       );
     },
     bio: () => {
-      const paras = profile.bio.map(bio).filter(Boolean);
+      const text = readmeData(config, 'bio').bio;
+      const paras = text.map(bio).filter(Boolean);
       if (!paras.length) return none('bio');
       return {
         card: 'bio',
@@ -179,31 +142,17 @@ export function readmeParts(config: PortfolioConfig): ReadmePart[] {
         label: 'bio',
         files: [],
         markdown: paras.join('\n\n'),
-        lines: profile.bio.map(said)
+        lines: text.map(said).filter((p) => clean(p))
       };
     },
     links: () => {
-      const links = [
-        ...(siteUrl
-          ? [
-              {
-                md: `- Portfolio: [${md(site.url!.replace(/^https:\/\//i, ''))}](${siteUrl})`,
-                text: `Portfolio: ${site.url}`
-              }
-            ]
-          : []),
-        ...profile.socials.flatMap((s) => {
-          const to = href(s.href);
-          return to
-            ? [
-                {
-                  md: `- ${md(label(s.kind))}: [${md(s.handle) || md(s.href)}](${to})`,
-                  text: `${label(s.kind)}: ${s.handle || s.href}`
-                }
-              ]
-            : [];
-        })
-      ];
+      const links = readmeData(config, 'links').links.flatMap((l) => {
+        const to = href(l.href);
+        const name = clean(l.handle) || l.href;
+        return to && clean(l.label)
+          ? [{ md: `- ${md(l.label)}: [${md(name)}](${to})`, text: `${clean(l.label)}: ${name}` }]
+          : [];
+      });
       if (!links.length) return none('links');
       return {
         card: 'links',
@@ -215,20 +164,20 @@ export function readmeParts(config: PortfolioConfig): ReadmePart[] {
       };
     },
     skills: () => {
-      const skills = section(config, 'skills');
-      const names = skills.list.map((i) => clean(str(i.name))).filter(Boolean);
+      const data = readmeData(config, 'skills');
+      const names = data.skills.map((n) => clean(n)).filter(Boolean);
       if (!names.length) return none('skills');
-      const title = skills.title || 'Skills';
+      const title = clean(data.title) || 'Skills';
       return cardPart('skills', `${title}: ${names.join(', ')}`, (mode) => skillsCard(config, mode, title, names));
     },
     stats: () => {
-      const stats = section(config, 'stats');
-      const numbers = stats.list
-        .filter((i) => typeof i.number === 'number' && Number.isFinite(i.number) && clean(words(i.label)))
+      const data = readmeData(config, 'stats');
+      const numbers = data.items
+        .filter((i) => Number.isFinite(i.number) && words(i.label))
         .slice(0, 8)
-        .map((i) => ({ label: words(i.label), number: i.number as number, suffix: str(i.suffix) }));
+        .map((i) => ({ label: words(i.label), number: i.number, suffix: str(i.suffix) }));
       if (!numbers.length) return none('stats');
-      const title = stats.title || 'In numbers';
+      const title = clean(data.title) || 'In numbers';
       return cardPart(
         'stats',
         `${title}: ${numbers.map((n) => `${n.number}${n.suffix} ${n.label}`).join(', ')}`,
@@ -236,18 +185,18 @@ export function readmeParts(config: PortfolioConfig): ReadmePart[] {
       );
     },
     projects: () => {
-      const projects = section(config, 'projects');
-      const work = projects.list
-        .filter((i) => clean(words(i.title)))
+      const data = readmeData(config, 'projects');
+      const work = data.items
+        .filter((i) => words(i.title))
         .map((i) => ({
           title: words(i.title),
-          role: str(i.role),
+          role: i.role,
           description: words(i.description) || undefined,
-          skills: Array.isArray(i.skills) ? i.skills.map(str) : [],
-          link: href(str(i.link))
+          skills: i.skills,
+          link: i.link ? href(i.link) : undefined
         }));
       if (!work.length) return none('projects');
-      const title = projects.title || 'Projects';
+      const title = clean(data.title) || 'Projects';
       const links = work.flatMap((p) => (p.link ? [`- [${md(p.title)}](${p.link})`] : []));
       return cardPart(
         'projects',
@@ -257,40 +206,38 @@ export function readmeParts(config: PortfolioConfig): ReadmePart[] {
       );
     },
     experience: () => {
-      const experience = section(config, 'experience');
-      const roles = experience.list.flatMap((job) =>
-        (Array.isArray(job.positions) ? job.positions : [])
-          .filter((p): p is Item => !!p && typeof p === 'object' && !!clean(words((p as Item).title)))
-          .map((p) => ({
-            title: words(p.title),
-            company: words(job.company),
-            where: str(p.where),
-            // A role with no end date is the one the person has now.
-            period: [str(p.start), str(p.end) || 'Present'].filter(Boolean).join(' – ')
-          }))
-      );
+      const data = readmeData(config, 'experience');
+      const roles = data.items
+        .filter((r) => words(r.title))
+        .map((r) => ({
+          title: words(r.title),
+          company: words(r.company),
+          where: r.where,
+          // A role with no end date is the one the person has now.
+          period: clean(r.start) ? `${clean(r.start)} – ${clean(r.end) || 'Present'}` : clean(r.end)
+        }));
       if (!roles.length) return none('experience');
-      const title = experience.title || 'Experience';
-      return cardPart('experience', `${title}: ${roles.map((r) => `${r.title}, ${r.company}`).join('; ')}`, (mode) =>
-        experienceCard(config, mode, title, roles)
+      const title = clean(data.title) || 'Experience';
+      return cardPart(
+        'experience',
+        `${title}: ${roles.map((r) => (r.company ? `${r.title}, ${r.company}` : r.title)).join('; ')}`,
+        (mode) => experienceCard(config, mode, title, roles)
       );
     },
     education: () => {
-      const education = section(config, 'education');
-      const s = config.sections.find((x) => x.enabled && x.kind === 'education');
-      const certs = (s?.content as { certifications?: unknown } | undefined)?.certifications;
-      const schools = education.list
-        .filter((i) => clean(words(i.school)))
+      const data = readmeData(config, 'education');
+      const schools = data.items
+        .filter((i) => words(i.school))
         .map((i) => ({
           school: words(i.school),
           degree: words(i.degree),
-          period: [str(i.start), str(i.end)].filter((t) => clean(t)).join(' – ')
+          period: [i.start, i.end].filter((t) => clean(t)).join(' – ')
         }));
-      const certificates = (Array.isArray(certs) ? certs : [])
-        .filter((i): i is Item => !!i && typeof i === 'object' && !!clean(words((i as Item).title)))
-        .map((i) => ({ title: words(i.title), by: str(i.by), date: str(i.date) }));
+      const certificates = data.certifications
+        .filter((i) => words(i.title))
+        .map((i) => ({ title: words(i.title), by: i.by, date: i.date }));
       if (!schools.length && !certificates.length) return none('education');
-      const title = education.title || 'Education';
+      const title = clean(data.title) || 'Education';
       return cardPart(
         'education',
         `${title}: ${[...schools.map((e) => [e.school, e.degree].filter(Boolean).join(', ')), ...certificates.map((c) => c.title)].join('; ')}`,
@@ -322,8 +269,17 @@ export function readmeParts(config: PortfolioConfig): ReadmePart[] {
  * off or empty. No network, no build: the same config gives the same files.
  */
 export function profileReadme(config: PortfolioConfig): ExportFile[] {
-  const parts = readmeParts(config).filter((p) => p.on && !p.empty);
+  const all = readmeParts(config);
+  const own = config.readme?.markdown;
+  // The person's own README.md: written as it is, with every card file it names, on or off in the blocks.
+  if (own !== undefined) {
+    const used = all.filter((p) => p.card && !p.empty && own.includes(`cards/${p.card}-`));
+    return [{ path: 'README.md', content: own.trimEnd() + '\n' }, ...used.flatMap((p) => p.files)];
+  }
+  const parts = all.filter((p) => p.on && !p.empty);
   // The headline is in the header card and its alt text, so it is not written twice.
-  const blocks = [`# ${md(config.profile.name)}`, ...parts.map((p) => p.markdown)];
+  // The header card shows the name, so the `# name` line is only there when the person asks for it.
+  const name = config.readme?.name === true ? `# ${md(readmeData(config, 'header').name)}` : '';
+  const blocks = [name, ...parts.map((p) => p.markdown)];
   return [{ path: 'README.md', content: blocks.filter(Boolean).join('\n\n') + '\n' }, ...parts.flatMap((p) => p.files)];
 }

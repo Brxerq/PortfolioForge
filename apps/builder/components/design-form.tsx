@@ -113,7 +113,11 @@ export function DesignForm({ config, store, ai }: Props) {
             />
           ))}
       </FieldGroup>
-      <ThemeOptionsGroup config={config} store={store} />
+      <ThemeOptionsGroup
+        theme={look.theme}
+        options={look.themeOptions}
+        onSet={(id, key, v) => store.change(`opt:${id}:${key}`, (c) => setThemeOption(c, id, key, v))}
+      />
       {presets.length > 0 && (
         <FieldGroup legend={m.presets}>
           <div className="pf-chips">
@@ -343,18 +347,24 @@ function Choice<T extends string>({
   );
 }
 
-type OptionTheme = keyof typeof THEME_OPTION_DEFAULTS;
+export type OptionTheme = keyof typeof THEME_OPTION_DEFAULTS;
 
-/** The current theme's own choices (look.themeOptions), under the theme's name. Nothing for a theme without any. */
-function ThemeOptionsGroup({ config, store }: Props) {
-  const { theme } = config.look;
+/** A theme's own choices (themeOptions), under the theme's name. Nothing for a theme without any. */
+export function ThemeOptionsGroup({
+  theme,
+  options,
+  onSet
+}: {
+  theme: string;
+  options: ThemeOptions | undefined;
+  onSet: (theme: OptionTheme, key: string, value: string | boolean) => void;
+}) {
   const hints = useT().hints;
   if (!Object.hasOwn(THEME_OPTION_DEFAULTS, theme)) return null;
   const id = theme as OptionTheme;
-  const values = themeOptionValues(config.look.themeOptions, id);
+  const values = themeOptionValues(options, id);
   const shape = ThemeOptions.shape[id].unwrap().shape as Record<string, { unwrap: () => unknown }>;
-  const set = (key: string, v: string | boolean) =>
-    store.change(`opt:${id}:${key}`, (c) => setThemeOption(c, id, key, v));
+  const set = (key: string, v: string | boolean) => onSet(id, key, v);
   return (
     <FieldGroup legend={getTheme(id).label}>
       {Object.entries(values).map(([key, value]) => {
@@ -371,7 +381,7 @@ function ThemeOptionsGroup({ config, store }: Props) {
               onChange={(v) => set(key, v)}
             />
           );
-        const text = (config.look.themeOptions?.[id] as Record<string, string> | undefined)?.[key] ?? '';
+        const text = (options?.[id] as Record<string, string> | undefined)?.[key] ?? '';
         const bad =
           text !== '' && !(field as { safeParse: (v: string) => { success: boolean } }).safeParse(text).success;
         return (

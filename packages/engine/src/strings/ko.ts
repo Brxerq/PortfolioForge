@@ -24,6 +24,7 @@ export const ko: Strings = {
     custom: '더 보기',
     gallery: '갤러리',
     highlights: '하이라이트',
+    video: '동영상',
     blog: '블로그'
   },
   shell: {
@@ -119,7 +120,9 @@ export const ko: Strings = {
     sendFailed: '메시지를 보내지 못했습니다.',
     writeByMail: '대신 이메일로 쓰기',
     cv: '이력서 내려받기',
-    notFound: '페이지를 찾을 수 없습니다'
+    notFound: '페이지를 찾을 수 없습니다',
+    playVideo: '동영상 재생: {title} ({host}에서)',
+    transcript: '대본'
   },
   game: {
     play: '플레이',

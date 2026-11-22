@@ -121,8 +121,12 @@ ${RULES}`,
 }
 
 // The last review, kept in memory outside the screen so it outlives a step change, not a reload (no browser
-// storage). Shown only while the config is the same.
+// storage). It stays after a change too, so acting on one suggestion does not take the others away; `fresh` says
+// whether the page is still the one it reviewed, and Review with AI works again once it is not.
 let kept: AiReview | null = null;
 export const keepReview = (r: AiReview | null) => void (kept = r);
-export const keptReview = (config: PortfolioConfig): AiReview | undefined =>
-  kept && kept.configHash === configHash(config) ? kept : undefined;
+/** A suggestion the person fixed leaves the kept review; the others stay. */
+export const dropKeptSuggestion = (id: string) =>
+  void (kept &&= { ...kept, suggestions: kept.suggestions.filter((s) => s.id !== id) });
+export const keptReview = (config: PortfolioConfig): (AiReview & { fresh: boolean }) | undefined =>
+  kept ? { ...kept, fresh: kept.configHash === configHash(config) } : undefined;

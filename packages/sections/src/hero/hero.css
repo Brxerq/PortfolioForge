@@ -257,6 +257,17 @@
 .pf-scene-motion:is([data-active='false'], [data-paused='true']) i {
   animation-play-state: paused;
 }
+/* With a mouse the Pause button shows only over the scene, on keyboard focus, or while paused (to resume).
+   A touch screen has no hover, so there it always shows. */
+@media (hover: hover) {
+  .pf-scene-motion[data-paused='false'] .pf-scene-toggle:not(:focus-visible) {
+    opacity: 0;
+    transition: opacity var(--dur-fast) ease;
+  }
+  .pf-hero-scene:hover .pf-scene-motion .pf-scene-toggle {
+    opacity: 1;
+  }
+}
 .pf-scene-toggle {
   position: absolute;
   inset-block-start: var(--space-2);

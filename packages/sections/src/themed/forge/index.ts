@@ -35,4 +35,7 @@ export const forge: ThemedLayouts = {
 };
 
 /** Kinds this theme leaves to the kind's own variant, each with its reason (`themed.test.ts` reads it). */
-export const exempt: Partial<Record<SectionKind, string>> = { ...tier2Exempt };
+export const exempt: Partial<Record<SectionKind, string>> = {
+  ...tier2Exempt,
+  video: 'One player in a panel: the panel and heading already take the theme look.'
+};

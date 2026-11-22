@@ -1,5 +1,6 @@
 import { parseConfig, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 import { fill, messagesNow } from './i18n';
+import { problemsOf } from './problems';
 
 /** `folder`: the site folder as the server names it. `none`: there is no saved site yet (the only failure that is safe to save over). */
 export type SiteResult =
@@ -8,7 +9,24 @@ export type SiteResult =
 // Read when it is shown, so it follows the builder's language.
 const fail = () => messagesNow().bar.noSite;
 
-async function reply(res: Response): Promise<SiteResult> {
+/** Where a picture is used, in the words of the builder's form ("Projects · item 2 · Cover"). */
+function usedAt(config: PortfolioConfig, id: string): string | undefined {
+  const paths: string[] = [];
+  const walk = (v: unknown, at: string) => {
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    else if (v && typeof v === 'object')
+      for (const [k, x] of Object.entries(v))
+        if (k === 'asset' && x === id) paths.push(at);
+        else if (k !== 'assets') walk(x, at ? `${at}.${k}` : k);
+  };
+  walk(config, '');
+  return problemsOf(
+    config,
+    paths.slice(0, 1).map((path) => ({ path, message: '' }))
+  )[0]?.where;
+}
+
+async function reply(res: Response, sent?: PortfolioConfig): Promise<SiteResult> {
   let body: { config?: unknown; folder?: string; issues?: Issue[]; error?: string; cv?: boolean; missing?: string[] } =
     {};
   try {
@@ -28,15 +46,19 @@ async function reply(res: Response): Promise<SiteResult> {
   }
   if (body.cv || body.missing?.length) {
     const m = messagesNow();
-    const list = [...(body.cv ? [m.cvFile.label] : []), ...(body.missing ?? [])].join(', ');
+    const named = (body.missing ?? []).map((id) => {
+      const at = sent && usedAt(sent, id);
+      return at ? `${at} (${id})` : id;
+    });
+    const list = [...(body.cv ? [m.cvFile.label] : []), ...named].join(', ');
     return { ok: false, message: fill(m.bar.missingFiles, { list }) };
   }
   return { ok: false, message: body.error ?? fail(), none: res.status === 404 };
 }
 
-const call = async (init?: RequestInit): Promise<SiteResult> => {
+const call = async (init?: RequestInit, sent?: PortfolioConfig): Promise<SiteResult> => {
   try {
-    return await reply(await fetch('/api/site', { cache: 'no-store', ...init }));
+    return await reply(await fetch('/api/site', { cache: 'no-store', ...init }), sent);
   } catch {
     return { ok: false, message: fail() };
   }
@@ -47,7 +69,10 @@ export const loadFromSite = () => call();
 
 /** Writes the config into apps/site, after the server checks it with the same rules as the site build. */
 export const saveToSite = (config: PortfolioConfig) => {
-  const run = call({ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) });
+  const run = call(
+    { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) },
+    config
+  );
   saving = run;
   return run;
 };

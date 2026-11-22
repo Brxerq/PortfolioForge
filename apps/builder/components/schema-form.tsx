@@ -126,7 +126,7 @@ const isPicture = (s: Json) => s.type === 'object' && Object.keys(s.properties ?
 const holdsPictures = (item: Json) =>
   isPicture(item) || (item.type === 'object' && !!item.properties?.image && isPicture(item.properties.image));
 
-/** True inside a section whose pictures may be short videos (a gallery, projects): every picture but a logo. */
+/** True inside a section whose pictures may be videos (a gallery, projects, a video section): not a logo or a poster. */
 export const TakesVideo = createContext(false);
 
 /** A label inside a sentence starts small, except in German, where nouns keep their capital, and an acronym ("CV"). */
@@ -153,7 +153,7 @@ function Field({ name, schema: s, required, value, path, errors, shot, onChange 
         // "Get logo" is for a company in a list (a job, a school, a certificate, a project), not the site's own logo.
         logo={/\]\.logo$/.test(path)}
         name={name}
-        video={video && !/\]\.logo$/.test(path)}
+        video={video && !/\]\.logo$/.test(path) && name !== 'poster'}
         {...(shot ? { shot } : {})}
         onChange={onChange}
         {...(name in PICTURE_LIMITS ? { uploadsOnly: true, limits: PICTURE_LIMITS[name] } : {})}

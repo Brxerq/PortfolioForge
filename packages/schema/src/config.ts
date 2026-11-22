@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 27;
+export const SCHEMA_VERSION = 30;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -48,7 +48,9 @@ export const SECTION_KINDS = [
   'gallery',
   // Added in schema version 21.
   'highlights',
-  'blog'
+  'blog',
+  // Added in schema version 30.
+  'video'
 ] as const;
 export const SOCIAL_KINDS = [
   'github',
@@ -404,8 +406,109 @@ export const README_CARDS = [
  * which only the README shows. The site never reads this. Without it the README shows every card. Added in
  * schema version 27.
  */
+const cardTitle = text(120);
+const words = (max: number) => z.array(text(max).min(1)).max(80);
+
+/**
+ * The README's own copy of a card's content, which only the README shows: each card starts from the page
+ * ("Edit for README" in the builder copies it) and then changes on its own. A card without one follows the page.
+ * The limits hold everything the page can give, so a copy is always valid. Added in schema version 28.
+ */
+export const ReadmeOwn = z.strictObject({
+  header: z.strictObject({ name: text(80).min(1), headline: text(160) }).optional(),
+  bio: z.strictObject({ bio: z.array(text(2000).describe(MARKS_LINK)).max(10) }).optional(),
+  links: z
+    .strictObject({
+      links: z.array(z.strictObject({ label: text(60).min(1), handle: text(200), href: Href })).max(21)
+    })
+    .optional(),
+  skills: z.strictObject({ title: cardTitle, skills: words(40) }).optional(),
+  stats: z
+    .strictObject({
+      title: cardTitle,
+      items: z
+        .array(
+          z.strictObject({
+            label: text(60).min(1),
+            number: z.number().min(0).max(1_000_000_000),
+            suffix: text(8).optional()
+          })
+        )
+        .max(8)
+    })
+    .optional(),
+  experience: z
+    .strictObject({
+      title: cardTitle,
+      items: z
+        .array(
+          z.strictObject({
+            title: text(120).min(1),
+            company: text(80),
+            where: text(120),
+            start: text(20),
+            end: text(20)
+          })
+        )
+        .max(240)
+    })
+    .optional(),
+  projects: z
+    .strictObject({
+      title: cardTitle,
+      items: z
+        .array(
+          z.strictObject({
+            title: text(80).min(1),
+            role: text(120),
+            description: text(1000),
+            skills: z.array(text(40).min(1)).max(20),
+            link: Href.optional()
+          })
+        )
+        .max(40)
+    })
+    .optional(),
+  education: z
+    .strictObject({
+      title: cardTitle,
+      items: z
+        .array(z.strictObject({ school: text(120).min(1), degree: text(160), start: text(12), end: text(12) }))
+        .max(20),
+      certifications: z.array(z.strictObject({ title: text(160).min(1), by: text(80), date: text(20) })).max(30)
+    })
+    .optional()
+});
+export type ReadmeOwn = z.infer<typeof ReadmeOwn>;
+
+/**
+ * The README's own design (schema version 29): the look parts its cards draw. Without it the cards wear the site's
+ * `look`. Every part is set, so the site's look never mixes in.
+ */
+export const ReadmeLook = Look.pick({
+  theme: true,
+  mode: true,
+  palette: true,
+  radius: true,
+  motion: true,
+  colors: true,
+  themeOptions: true
+});
+export type ReadmeLook = z.infer<typeof ReadmeLook>;
+
 export const Readme = z
   .strictObject({
+    look: ReadmeLook.optional(),
+    /** true adds a `# name` line at the top. Left out, there is none: the header card shows the name already. */
+    name: z.boolean().optional(),
+    /** false leaves out the accent bar beside the name on the header card (Classic) and the rule under it (Midnight). */
+    bar: z.boolean().optional(),
+    /**
+     * The person's own README.md, in place of the one made from the blocks. The cards it names are still
+     * written, with their content and design.
+     */
+    markdown: text(50000).optional(),
+    own: ReadmeOwn.optional(),
     blocks: z
       .array(
         z.discriminatedUnion('type', [

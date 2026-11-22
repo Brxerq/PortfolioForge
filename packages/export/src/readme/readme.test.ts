@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { SCENE_DATA, SCENE_WEATHER } from '@portfolioforge/engine';
-import { PortfolioConfig, type SectionInstance } from '@portfolioforge/schema';
+import { PortfolioConfig, README_CARDS, type SectionInstance } from '@portfolioforge/schema';
 import { contrast, themes } from '@portfolioforge/themes';
 import { SPOTLIGHT, wrap } from './cards';
-import { profileReadme, readmeBlocks, readmeParts } from './index';
+import { profileReadme, readmeBlocks, readmeFromPage, readmeLooked, readmeParts } from './index';
 import { README_SCENES } from './scenes';
 
 /** Fails unless the text is one well-formed element tree (as in packages/engine/src/export-svg.test.ts). */
@@ -244,6 +244,7 @@ describe('profileReadme', () => {
     const bare =
       'see https://example.com/a, http://example.com/b, www.example.com, hassaan@example.com, @example and #123';
     c.profile.name = `Hassaan ${bare}`;
+    c.readme = { blocks: readmeBlocks(c), name: true };
     c.profile.bio = [`Bio: ${bare}. Kept: [mine](https://example.com/mine).`];
     (c.sections[2]!.content as { items: { title: string }[] }).items[0]!.title = `Shop ${bare}`;
     const readme = profileReadme(c)[0]!.content;
@@ -262,6 +263,7 @@ describe('profileReadme', () => {
     const c = full();
     c.profile.name = 'Hassaan <script>&"\'\u0001\n# [x](javascript:1)';
     c.profile.headline = '<b>Full-stack</b> & "more"';
+    c.readme = { blocks: readmeBlocks(c), name: true };
     const [readme, ...cards] = profileReadme(c);
     expect(readme!.content).not.toMatch(/<script|<b>/);
     expect(readme!.content.split('\n')[0]).toBe('# Hassaan &lt;script&gt;&amp;"\' \\# \\[x\\]\\(javascript:1\\)');
@@ -304,8 +306,9 @@ describe('profileReadme', () => {
     delete c.site.url;
     const bare = profileReadme(c);
     expect(paths(bare)).toEqual(['README.md', ...both('header')]);
+    // No `# name` line by default: the header card shows the name.
     expect(bare[0]!.content).toBe(
-      '# Hassaan\n\n<picture><source media="(prefers-color-scheme: dark)" srcset="cards/header-dark.svg">' +
+      '<picture><source media="(prefers-color-scheme: dark)" srcset="cards/header-dark.svg">' +
         '<img src="cards/header-light.svg" alt="Hassaan"></picture>\n'
     );
     bare.slice(1).forEach((f) => checkSafe(f.content));
@@ -645,6 +648,158 @@ describe('profileReadme', () => {
     const stats = card(profileReadme(c), 'stats-light');
     expect(stats).toContain('>Bookings handled with</tspan>');
     expect(stats).toContain('<tspan x="24" dy="16">no admin work</tspan>');
+  });
+
+  it("draws each card's own README copy in place of the page, and never changes the page", () => {
+    const c = full();
+    const before = structuredClone(c.sections);
+    c.readme = {
+      blocks: readmeBlocks(c),
+      name: true,
+      own: {
+        header: { name: 'Hassaan README', headline: 'Only in the README' },
+        bio: { bio: ['A bio for **GitHub** only.'] },
+        links: { links: [{ label: 'Blog', handle: 'example.com/blog', href: 'https://example.com/blog' }] },
+        skills: { title: 'Tools', skills: ['Own skill'] },
+        stats: { title: '', items: [{ label: 'Own number', number: 7, suffix: '%' }] },
+        experience: {
+          title: '',
+          items: [{ title: 'Own role', company: 'Own Labs', where: '', start: '2020', end: '' }]
+        },
+        projects: { title: '', items: [{ title: 'Own project', role: '', description: 'Own words.', skills: [] }] },
+        education: {
+          title: '',
+          items: [{ school: 'Own School', degree: '', start: '', end: '2019' }],
+          certifications: []
+        }
+      }
+    };
+    const parsed = PortfolioConfig.parse(c);
+    const files = profileReadme(parsed);
+    const md = files[0]!.content;
+    expect(md).toContain('# Hassaan README');
+    expect(md).toContain('A bio for **GitHub** only.');
+    expect(md).toContain('https://example.com/blog');
+    expect(md).not.toContain('- Portfolio:');
+    expect(card(files, 'header-light')).toContain('Only in the README');
+    expect(card(files, 'skills-light')).toContain('Own skill');
+    expect(card(files, 'skills-light')).not.toContain('Skill number 0');
+    expect(card(files, 'stats-light')).toContain('Own number');
+    expect(card(files, 'experience-light')).toContain('>2020 – Present</text>');
+    expect(card(files, 'projects-light')).toContain('Own project');
+    expect(card(files, 'education-light')).toContain('Own School');
+    expect(parsed.sections).toEqual(before);
+    expect(parsed.profile.name).toBe(demoConfig.profile.name);
+  });
+
+  it('copies the page into a valid readme.own for every card, and the copy draws the same files', () => {
+    for (const config of [full(), PortfolioConfig.parse(demoConfig)]) {
+      const own = Object.fromEntries(README_CARDS.map((c) => [c, readmeFromPage(config, c)]));
+      const copied = PortfolioConfig.parse({ ...config, readme: { blocks: readmeBlocks(config), own } });
+      expect(profileReadme(copied)).toEqual(profileReadme(config));
+    }
+  });
+
+  it("keeps an own card when its page section is off, and escapes the person's own text", () => {
+    const c = full();
+    c.sections = c.sections.filter((s) => s.kind !== 'skills');
+    c.profile.name = '<b>&"</b>';
+    c.readme = { blocks: readmeBlocks(c), own: { skills: { title: '<x>', skills: ['a & b', '<script>'] } } };
+    const parsed = PortfolioConfig.parse(c);
+    expect(readmeParts(parsed).find((p) => p.card === 'skills')).toMatchObject({ empty: false });
+    const files = profileReadme(parsed);
+    files.slice(1).forEach((f) => checkSafe(f.content));
+    expect(card(files, 'skills-light')).toContain('a &amp; b');
+  });
+
+  it('refuses own text over its limits and links that are not https or mailto', () => {
+    const bad = (own: unknown) => !PortfolioConfig.safeParse({ ...demoConfig, readme: { blocks: [], own } }).success;
+    expect(bad({ bio: { bio: Array(11).fill('x') } })).toBe(true);
+    expect(bad({ header: { name: '', headline: '' } })).toBe(true);
+    expect(bad({ links: { links: [{ label: 'X', handle: '', href: 'javascript:alert(1)' }] } })).toBe(true);
+    expect(bad({ stats: { title: '', items: [{ label: 'n', number: -1 }] } })).toBe(true);
+    expect(bad({ links: { links: [{ label: 'X', handle: '', href: 'https://example.com' }] } })).toBe(false);
+    // tel: and anchors pass the schema but a README cannot carry them: they are left out when drawn.
+    const c = full();
+    c.readme = {
+      blocks: readmeBlocks(c),
+      own: {
+        links: {
+          links: [
+            { label: 'Phone', handle: 'call', href: 'tel:+10000000' },
+            { label: 'Top', handle: 'top', href: '#projects' }
+          ]
+        },
+        projects: {
+          title: '',
+          items: [{ title: 'Anchor project', role: '', description: '', skills: [], link: '#projects' }]
+        }
+      }
+    };
+    const all = profileReadme(PortfolioConfig.parse(c))
+      .map((f) => f.content)
+      .join(' ');
+    expect(all).not.toMatch(/tel:|#projects|Phone/);
+  });
+
+  it('wears its own design with readme.look, as the site would in that look, and the site keeps its own', () => {
+    const site = looked({ colors: { title: '#d62828' }, motion: 'subtle' });
+    const own = {
+      theme: 'terminal',
+      palette: themes.terminal!.palettes[1]!.id,
+      mode: 'dark',
+      radius: 'sharp',
+      motion: 'none'
+    } as const;
+    const c = PortfolioConfig.parse({ ...site, readme: { blocks: readmeBlocks(site), look: own } });
+    // The same cards as a site in that look, without the site's part colours.
+    const asSite = structuredClone(site);
+    delete asSite.look.colors;
+    asSite.look = { ...asSite.look, ...own };
+    expect(profileReadme(c)).toEqual(profileReadme(asSite));
+    expect(profileReadme(c)).not.toEqual(profileReadme(site));
+    expect(readmeLooked(c).look.colors).toBeUndefined();
+    expect(c.look).toEqual(site.look);
+    // Without readme.look the cards follow the site.
+    expect(readmeLooked(site)).toBe(site);
+  });
+
+  it('leaves out the accent bar on the header card with readme.bar false', () => {
+    for (const theme of ['classic', 'forge'] as const) {
+      const c = looked({ theme });
+      // Classic draws a tall bar left of the name, Forge a short line under it.
+      const bars = (x: PortfolioConfig) =>
+        card(profileReadme(x), 'header-light').match(/height="84" rx="3"|width="48" height="3"/g)?.length ?? 0;
+      const without = PortfolioConfig.parse({ ...c, readme: { blocks: readmeBlocks(c), bar: false } });
+      expect(card(profileReadme(without), 'header-light')).not.toEqual(card(profileReadme(c), 'header-light'));
+      expect(bars(without)).toBeLessThan(bars(c));
+    }
+  });
+
+  it('has no name line unless readme.name is true: the header card shows the name', () => {
+    const c = full();
+    const md = profileReadme(c)[0]!.content;
+    expect(md).not.toMatch(/^# /m);
+    expect(md.startsWith('<a href=')).toBe(true);
+    c.readme = { blocks: readmeBlocks(c), name: true };
+    expect(profileReadme(PortfolioConfig.parse(c))[0]!.content.startsWith('# Hassaan\n\n<a href=')).toBe(true);
+  });
+
+  it("writes the person's own README.md as it is, with every card file it names, on or off", () => {
+    const c = full();
+    const blocks = readmeBlocks(c).map((b) => ({ ...b, on: b.type === 'card' && b.card === 'header' }));
+    c.readme = {
+      blocks,
+      markdown: '# Mine\n\n<img src="cards/skills-light.svg">\n\nNo cards/nope-light.svg here.   \n\n'
+    };
+    const files = profileReadme(PortfolioConfig.parse(c));
+    expect(files[0]).toEqual({
+      path: 'README.md',
+      content: '# Mine\n\n<img src="cards/skills-light.svg">\n\nNo cards/nope-light.svg here.\n'
+    });
+    expect(paths(files.slice(1))).toEqual(both('skills'));
+    c.readme.markdown = '';
+    expect(profileReadme(PortfolioConfig.parse(c))).toEqual([{ path: 'README.md', content: '\n' }]);
   });
 
   it('uses demo data only', () => {

@@ -128,8 +128,10 @@ test('a Fix sends its skill, shows the diff, applies on Accept as one Undo step,
   await editor.getByRole('button', { name: 'Rewrite my bio' }).click();
   await expect(changes).toContainText(bio[0]!);
   await editor.getByRole('button', { name: 'Accept' }).click();
-  // The config changed: the AI part is gone, the local score counts again, and focus is on it.
-  await expect(editor.getByText('Local checks only')).toBeVisible();
+  // The fixed suggestion goes; the rest of the AI review stays, and Review with AI can ask again for the new page.
+  await expect(editor.getByText('Open your bio with what you do.')).toHaveCount(0);
+  await expect(editor.getByText(/^Local checks \d+, AI review 40$/)).toBeVisible();
+  await expect(editor.getByRole('button', { name: 'Review with AI' })).toBeEnabled();
   await expect(editor.locator('.pf-score-total')).toBeFocused();
   await expect(preview(page).getByText(bio[0]!)).toBeAttached();
   await page.getByRole('button', { name: 'Undo' }).click();

@@ -42,6 +42,7 @@ const en = {
     custom: 'More',
     gallery: 'Gallery',
     highlights: 'Highlights',
+    video: 'Video',
     blog: 'Blog'
   } as Partial<Record<SectionKind, string>>,
   /** What the theme's shell draws: nav, switches, command menu, dock. */

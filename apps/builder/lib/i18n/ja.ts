@@ -410,6 +410,8 @@ export const ja: Messages = {
     places: '場所',
     placeholder: 'プレースホルダー',
     poster: 'ポスター画像',
+    video: '動画',
+    transcript: '書き起こし',
     pointer: 'カーソル効果',
     positions: '役職',
     price: '料金',
@@ -484,6 +486,8 @@ export const ja: Messages = {
     marquee: '流れるスキルの帯'
   },
   hints: {
+    videoLink:
+      'YouTube または Vimeo のアドレス（例: https://www.youtube.com/watch?v=…）。動画をアップロードしていないときに使います。訪問者が再生を押すまで、そこからは何も読み込みません。',
     githubUser: 'example のような GitHub のユーザー名。',
     category: 'Logos のように、まとめるための一語。2 つ以上の項目で異なるとフィルターボタンが出ます。',
     levels: '1 日 1 桁で 0〜4。GitHub から取得で入ります。',
@@ -783,7 +787,7 @@ export const ja: Messages = {
     categories: { content: '内容', seo: 'SEO', accessibility: 'アクセシビリティ', design: 'デザイン' },
     review: 'AI でレビュー',
     whole: 'ポートフォリオ全体 (テキストと設定、画像は除く)',
-    kept: 'AI レビューは、ポートフォリオが変わるかページを再読み込みするまで残ります。',
+    kept: 'AI レビューは、ページを再読み込みするまで残ります。ポートフォリオを変えたら、もう一度レビューすると新しい結果になります。',
     suggestions: '提案',
     fix: '修正',
     passes: 'ポートフォリオはすべてのローカルチェックに合格しています。',

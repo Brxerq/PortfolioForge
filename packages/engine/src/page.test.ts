@@ -119,6 +119,19 @@ describe('look.visitorThemes', () => {
 });
 
 describe('renderIssues', () => {
+  it('checks the palette of readme.look against its own theme', () => {
+    const c: PortfolioConfig = {
+      ...demoConfig,
+      readme: {
+        blocks: [],
+        look: { theme: 'paper', palette: themes.classic!.palettes[0].id, mode: 'light', radius: 'soft', motion: 'none' }
+      }
+    };
+    expect(paths(c)).toEqual(['readme.look.palette']);
+    c.readme!.look!.palette = themes.paper!.palettes[0].id;
+    expect(paths(c)).toEqual([]);
+  });
+
   it('passes the demo config', () => {
     expect(renderIssues(demoConfig, registry)).toEqual([]);
   });

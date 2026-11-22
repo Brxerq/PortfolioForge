@@ -24,6 +24,7 @@ export const ar: Strings = {
     custom: 'المزيد',
     gallery: 'معرض الصور',
     highlights: 'أبرز اللحظات',
+    video: 'فيديو',
     blog: 'المدونة'
   },
   shell: {
@@ -119,7 +120,9 @@ export const ar: Strings = {
     sendFailed: 'تعذّر إرسال الرسالة.',
     writeByMail: 'أرسل بالبريد الإلكتروني بدلًا من ذلك',
     cv: 'تنزيل السيرة الذاتية',
-    notFound: 'الصفحة غير موجودة'
+    notFound: 'الصفحة غير موجودة',
+    playVideo: 'شغّل الفيديو: {title} (من {host})',
+    transcript: 'النص المكتوب'
   },
   game: {
     play: 'العب',

@@ -24,6 +24,7 @@ export const zhHans: Strings = {
     custom: '更多',
     gallery: '图库',
     highlights: '精彩瞬间',
+    video: '视频',
     blog: '博客'
   },
   shell: {
@@ -119,7 +120,9 @@ export const zhHans: Strings = {
     sendFailed: '消息发送失败。',
     writeByMail: '改用电子邮件发送',
     cv: '下载简历',
-    notFound: '页面未找到'
+    notFound: '页面未找到',
+    playVideo: '播放视频：{title}（来自 {host}）',
+    transcript: '文字稿'
   },
   game: {
     play: '开始',

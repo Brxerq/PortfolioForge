@@ -11,7 +11,7 @@ import { CATEGORIES, combine, localScore, type Found } from '../lib/score';
 import { stepFor } from '../lib/score/go';
 import { missing } from '../lib/score/missing';
 import type { Suggestion } from '../lib/score/types';
-import { keepReview, keptReview, review } from '../lib/score/review';
+import { dropKeptSuggestion, keepReview, keptReview, review } from '../lib/score/review';
 import { AiConnect, ConnectFirst, SendButton, useAiReady, useSend } from './ai-connect';
 import { MissingList } from './missing';
 import { ProposalView } from './proposal';
@@ -84,7 +84,7 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
       ) : (
         <>
           <AiConnect brief />
-          <SendButton busy={send.busy} disabled={!!ai} what={t.whole} onClick={reviewNow} onCancel={send.cancel}>
+          <SendButton busy={send.busy} disabled={!!ai?.fresh} what={t.whole} onClick={reviewNow} onCancel={send.cancel}>
             {t.review}
           </SendButton>
         </>
@@ -137,6 +137,10 @@ export function Score({ config, go, openAiHelper }: SlotProps) {
                   connect={noAi ? openAiHelper : undefined}
                   onDone={(accepted) => {
                     setFixing(null);
+                    if (accepted) {
+                      dropKeptSuggestion(s.id);
+                      setReviewed((n) => n + 1);
+                    }
                     // The suggestion is gone after a fix: the new score is where focus goes. After Reject, back to Fix.
                     if (accepted) total.current?.focus();
                     else document.getElementById(`${id}-${i}-fix`)?.focus();

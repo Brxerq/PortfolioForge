@@ -19,8 +19,17 @@ export type SlotProps = {
   openAiHelper: () => void;
 };
 
-/** A step in the rail, above the section list. Its component fills the editor pane. */
-export type RailStep = { id: string; label: string; icon: LucideIcon; Component: ComponentType<SlotProps> };
+/**
+ * A step in the rail, above the section list. Its component fills the editor pane. `Stage`, when given, takes the
+ * middle pane's place of the site preview while the step is open (the site preview stays loaded, hidden).
+ */
+export type RailStep = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  Component: ComponentType<SlotProps>;
+  Stage?: ComponentType<SlotProps>;
+};
 
 /** A button in the top bar, beside "Save to site". Its dialog opens on a press and calls `onClose` to go away. */
 export type BarAction = {

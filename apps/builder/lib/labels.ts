@@ -33,6 +33,8 @@ export const LINK_KEYS = new Set(['href', 'link', 'page']);
 // Input formats must be visible before the user gets them wrong.
 export function hintFor(key: string, s: Json): string | undefined {
   const h = messagesNow().hints;
+  // The video section's link (`VIDEO_LINK` in packages/sections/src/video/schema.ts) takes only YouTube or Vimeo.
+  if (key === 'link' && s.description === 'A YouTube or Vimeo address.') return h.videoLink;
   if (LINK_KEYS.has(key)) return h.link;
   if (key === 'bio' || s.description?.endsWith(MARKS_LINK)) return h.bio;
   if (s.description === MARKS) return h.marks;

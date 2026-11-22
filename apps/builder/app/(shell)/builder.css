@@ -600,6 +600,9 @@ svg.lucide {
   justify-content: center;
   overflow: hidden;
 }
+.pf-viewport[hidden] {
+  display: none;
+}
 .pf-frame {
   flex: none;
   transform-origin: top center;
@@ -1034,28 +1037,137 @@ svg.lucide {
   cursor: pointer;
 }
 
-/* GitHub README step: the cards as GitHub shows them, one under another. */
-.pf-readme-preview {
+/* GitHub README step: the cards as GitHub shows them, one under another, in the middle pane. */
+/* The GitHub README step's middle pane: the README as a file on GitHub, on a quiet canvas. */
+.pf-readme-stage {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  /* Each row as tall as its content: the file frame clips its corners, so it must not be squeezed. */
+  grid-auto-rows: max-content;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-6);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+}
+.pf-readme-stage > * {
+  inline-size: min(100%, 52rem);
+}
+.pf-readme-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+/* GitHub's own page colours: the system ones of the picked scheme, so light and dark follow the switch. */
+.pf-readme-file {
+  color-scheme: dark;
+  color: CanvasText;
+  background: Canvas;
+  border: var(--border-width) solid color-mix(in srgb, CanvasText 18%, Canvas);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--fg) 35%, transparent);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.pf-readme-file[data-mode='light'] {
+  color-scheme: light;
+}
+.pf-readme-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--step--1);
+  font-weight: 600;
+  border-block-end: var(--border-width) solid color-mix(in srgb, CanvasText 18%, Canvas);
+  background: color-mix(in srgb, CanvasText 4%, Canvas);
+}
+.pf-readme-head svg {
+  fill: currentColor;
+  opacity: 0.7;
+}
+.pf-readme-body {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  padding: var(--space-5) var(--space-5) var(--space-6);
 }
-.pf-readme-preview img {
+.pf-readme-body img {
   display: block;
   inline-size: 100%;
   block-size: auto;
 }
 .pf-readme-name,
 .pf-readme-title {
-  font-weight: 700;
+  margin: 0;
+  font-weight: 600;
+  padding-block-end: var(--space-1);
+  border-block-end: var(--border-width) solid color-mix(in srgb, CanvasText 18%, Canvas);
 }
 .pf-readme-name {
+  font-size: var(--step-2);
+}
+.pf-readme-title {
   font-size: var(--step-1);
 }
+.pf-readme-file .pf-empty {
+  color: color-mix(in srgb, CanvasText 72%, Canvas);
+}
+.pf-readme-text {
+  display: grid;
+  gap: var(--space-2);
+}
 .pf-readme-text p {
-  margin: 0 0 var(--space-1);
+  margin: 0;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .pf-readme-stage {
+    padding-inline: var(--space-2);
+  }
+  .pf-readme-body {
+    padding: var(--space-3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-readme-file {
+    transition: none;
+  }
+}
+.pf-readme-design {
+  display: grid;
+  gap: var(--space-3);
+}
+/* README.md as code: the builder's own colours, mono type, long lines scroll. */
+.pf-readme-code {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+}
+.pf-readme-code pre,
+.pf-readme-code textarea {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+.pf-readme-code pre {
+  max-block-size: 70vh;
+  overflow: auto;
+  padding: var(--space-3);
+  white-space: pre;
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+  border-radius: var(--radius-sm);
+}
+.pf-readme-code textarea {
+  min-block-size: 60vh;
+  white-space: pre;
+  overflow-wrap: normal;
 }

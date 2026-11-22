@@ -16,9 +16,9 @@ describe('PUT /api/site with files that are not there', () => {
     dir = await mkdtemp(path.join(os.tmpdir(), 'pf-site-'));
     vi.stubEnv('PF_SITE_DIR', dir);
     // The builder page's own fetch, answered by the route.
-    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
       PUT(
-        new Request('http://localhost:3321/api/site', {
+        new Request(new URL(url, 'http://localhost:3321'), {
           ...init,
           headers: { ...init.headers, host: 'localhost:3321', origin: 'http://localhost:3321' }
         })
@@ -41,7 +41,11 @@ describe('PUT /api/site with files that are not there', () => {
     };
     config.profile = { ...config.profile, avatar: { asset: 'me' } };
     const said = await saveToSite(config as typeof demoConfig);
-    expect(said).toEqual({ ok: false, message: en.bar.missingFiles.replace('{list}', `${en.cvFile.label}, me`) });
+    // Each picture says where the page uses it, so the person knows which one to upload again.
+    expect(said).toEqual({
+      ok: false,
+      message: en.bar.missingFiles.replace('{list}', `${en.cvFile.label}, ${en.bar.steps.profile} · Avatar (me)`)
+    });
     expect(existsSync(path.join(dir, 'portfolio.config.json'))).toBe(false);
   });
 

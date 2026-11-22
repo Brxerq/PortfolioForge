@@ -376,7 +376,7 @@ export type CardScene = { jpeg: string; weather?: SceneWeather };
 const HEAD: Record<Skin, number> = { classic: 140, terminal: 152, forge: 140, paper: 140, studio: 140 };
 
 /** The name and headline in the theme's own hand, `y` down from the card's top. */
-function nameplate(c: Ctx, name: string, line: string, y: number): string {
+function nameplate(c: Ctx, name: string, line: string, y: number, bar: boolean): string {
   const { paint } = c;
   const clip = (inner: string) => `<g clip-path="url(#c)">${inner}</g>`;
   if (c.skin === 'terminal') {
@@ -423,15 +423,17 @@ function nameplate(c: Ctx, name: string, line: string, y: number): string {
     return (
       ((px >= 3 && pixels(c, name, PAD, y + 30, px, 'fg')) ||
         `<text x="${PAD}" y="${y + 64}" font-size="34" font-weight="700"${paint('fg')}>${xml(fit(name, LINE, 34, true))}</text>`) +
-      `<rect x="${PAD}" y="${y + 80}" width="48" height="3" rx="1.5"${paint('ac')}/>` +
+      (bar ? `<rect x="${PAD}" y="${y + 80}" width="48" height="3" rx="1.5"${paint('ac')}/>` : '') +
       (line ? `<text x="${PAD}" y="${y + 112}" font-size="17"${paint('mu')}>${xml(fit(line, LINE, 17))}</text>` : '')
     );
   }
-  const text = WIDTH - 48 - PAD;
+  // Without the bar the name starts at the card's edge.
+  const x = bar ? 48 : PAD;
+  const text = WIDTH - x - PAD;
   return (
-    `<rect x="${PAD}" y="${y + 28}" width="6" height="84" rx="3"${paint('ac')}/>` +
-    `<text x="48" y="${y + (line ? 72 : 84)}" font-size="34" font-weight="700"${paint('fg')}>${xml(fit(name, text, 34, true))}</text>` +
-    (line ? `<text x="48" y="${y + 106}" font-size="18"${paint('mu')}>${xml(fit(line, text, 18))}</text>` : '')
+    (bar ? `<rect x="${PAD}" y="${y + 28}" width="6" height="84" rx="3"${paint('ac')}/>` : '') +
+    `<text x="${x}" y="${y + (line ? 72 : 84)}" font-size="34" font-weight="700"${paint('fg')}>${xml(fit(name, text, 34, true))}</text>` +
+    (line ? `<text x="${x}" y="${y + 106}" font-size="18"${paint('mu')}>${xml(fit(line, text, 18))}</text>` : '')
   );
 }
 
@@ -455,7 +457,7 @@ export function headerCard(config: PortfolioConfig, mode: Mode, scene?: CardScen
           (sky?.body ?? '') +
           `</svg><rect y="${SCENE}" width="${WIDTH}" height="1"${c.paint('rule')}/>`
       : undefined,
-    body: (c) => c.rise(0, nameplate(c, clean(name), line, top))
+    body: (c) => c.rise(0, nameplate(c, clean(name), line, top, config.readme?.bar !== false))
   });
 }
 

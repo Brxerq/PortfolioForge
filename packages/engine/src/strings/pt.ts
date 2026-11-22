@@ -24,6 +24,7 @@ export const pt: Strings = {
     custom: 'Mais',
     gallery: 'Galeria',
     highlights: 'Destaques',
+    video: 'Vídeo',
     blog: 'Blog'
   },
   shell: {
@@ -119,7 +120,9 @@ export const pt: Strings = {
     sendFailed: 'Não foi possível enviar a mensagem.',
     writeByMail: 'Escrever por e-mail',
     cv: 'Baixar CV',
-    notFound: 'Página não encontrada'
+    notFound: 'Página não encontrada',
+    playVideo: 'Reproduzir vídeo: {title} (do {host})',
+    transcript: 'Transcrição'
   },
   game: {
     play: 'Jogar',

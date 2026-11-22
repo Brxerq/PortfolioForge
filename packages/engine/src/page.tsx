@@ -30,8 +30,9 @@ export type PreparedSection = {
 
 /** Addresses a section's own page may not take: the blog's list and the folders of the built site. */
 const RESERVED_PAGES = ['blog', 'uploads', 'scenes'];
-/** Kinds that draw a video in place of a picture (not as a logo). */
-const VIDEO_KINDS = new Set(['gallery', 'projects']);
+/** Kinds that draw a video in place of a picture (not as a logo); the video section only in its `video` field. */
+const VIDEO_KINDS = new Set(['gallery', 'projects', 'video']);
+const VIDEO_ONLY = 'A video can only be a gallery picture, a project picture or the video of a video section';
 
 /** Checks each enabled section against its kind's schema. Returns parsed content or issues with paths. */
 export function prepareSections(config: PortfolioConfig, registry: SectionRegistry) {
@@ -64,6 +65,26 @@ export function prepareSections(config: PortfolioConfig, registry: SectionRegist
   return { sections, issues };
 }
 
+/** Is the theme built, and is the palette one of its own (or own colours, where the theme takes them)? */
+function themeIssues(look: Pick<PortfolioConfig['look'], 'theme' | 'palette'>, at: string): Issue[] {
+  const theme = themes[look.theme];
+  if (!theme)
+    return [
+      {
+        path: `${at}.theme`,
+        message: `Theme "${look.theme}" is not built yet. Use one of: ${Object.keys(themes).join(', ')}`
+      }
+    ];
+  if (typeof look.palette === 'string' ? !theme.palettes.some((p) => p.id === look.palette) : !theme.customPalette)
+    return [
+      {
+        path: `${at}.palette`,
+        message: `Use one of the ${theme.id} palettes: ${theme.palettes.map((p) => p.id).join(', ')}`
+      }
+    ];
+  return [];
+}
+
 /**
  * Everything the schema cannot know on its own: is this theme, palette, font pair or built-in picture
  * installed, and does each section's content fit its kind. Nothing may fall back silently.
@@ -72,16 +93,9 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
   const issues: Issue[] = [];
   const { look } = config;
   const theme = themes[look.theme];
-  if (!theme)
-    issues.push({
-      path: 'look.theme',
-      message: `Theme "${look.theme}" is not built yet. Use one of: ${Object.keys(themes).join(', ')}`
-    });
-  else if (typeof look.palette === 'string' ? !theme.palettes.some((p) => p.id === look.palette) : !theme.customPalette)
-    issues.push({
-      path: 'look.palette',
-      message: `Use one of the ${theme.id} palettes: ${theme.palettes.map((p) => p.id).join(', ')}`
-    });
+  issues.push(...themeIssues(look, 'look'));
+  // The README's own design (readme.look) follows the same rule.
+  if (config.readme?.look) issues.push(...themeIssues(config.readme.look, 'readme.look'));
   if (theme && !theme.fonts.some((f) => f.id === look.fonts))
     issues.push({ path: 'look.fonts', message: `Use one of: ${theme.fonts.map((f) => f.id).join(', ')}` });
   look.visitorThemes?.forEach((id, i, list) => {
@@ -103,9 +117,7 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
   for (const [id, meta] of Object.entries(config.assets))
     if (meta.poster && (!config.assets[meta.poster] || isVideo(meta.poster)))
       issues.push({ path: `assets.${id}.poster`, message: 'The poster must be an uploaded picture' });
-  for (const [ref, path] of refs)
-    if (ref && isVideo(ref.asset))
-      issues.push({ path, message: 'A video can only be a gallery picture or a project picture' });
+  for (const [ref, path] of refs) if (ref && isVideo(ref.asset)) issues.push({ path, message: VIDEO_ONLY });
   for (const [ref, path] of refs)
     if (ref?.asset.startsWith('builtin:') && !(ref.asset.slice(8) in BUILTINS))
       issues.push({
@@ -122,8 +134,13 @@ export function renderIssues(config: PortfolioConfig, registry: SectionRegistry)
           path,
           message: id.startsWith('builtin:') ? `No built-in picture "${id}"` : `Unknown asset "${id}"`
         });
+      else if (s.kind === 'video' ? path.endsWith('.content.video.asset') !== isVideo(id) : false)
+        issues.push({
+          path,
+          message: isVideo(id) ? VIDEO_ONLY : 'Pick an uploaded MP4 video here; a picture goes in "poster"'
+        });
       else if (isVideo(id) && (!VIDEO_KINDS.has(s.kind) || path.endsWith('.logo.asset')))
-        issues.push({ path, message: 'A video can only be a gallery picture or a project picture' });
+        issues.push({ path, message: VIDEO_ONLY });
     })
   );
   // A post's slug is its address (/blog/<slug>/), so two blog sections on the page may not share one. Inside one

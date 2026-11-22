@@ -24,6 +24,7 @@ export const zhHant: Strings = {
     custom: '更多',
     gallery: '相簿',
     highlights: '精彩瞬間',
+    video: '影片',
     blog: '部落格'
   },
   shell: {
@@ -119,7 +120,9 @@ export const zhHant: Strings = {
     sendFailed: '訊息傳送失敗。',
     writeByMail: '改用電子郵件傳送',
     cv: '下載履歷',
-    notFound: '找不到頁面'
+    notFound: '找不到頁面',
+    playVideo: '播放影片：{title}（來自 {host}）',
+    transcript: '逐字稿'
   },
   game: {
     play: '開始',

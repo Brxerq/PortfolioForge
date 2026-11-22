@@ -409,6 +409,8 @@ export const pt: Messages = {
     places: 'Lugares',
     placeholder: 'Texto de exemplo',
     poster: 'Pôster',
+    video: 'Vídeo',
+    transcript: 'Transcrição',
     pointer: 'Ponteiro',
     positions: 'Cargos',
     price: 'Preço',
@@ -483,6 +485,8 @@ export const pt: Messages = {
     marquee: 'Faixa animada de habilidades'
   },
   hints: {
+    videoLink:
+      'Um endereço do YouTube ou do Vimeo, como https://www.youtube.com/watch?v=… Usado quando nenhum vídeo é enviado. Nada carrega de lá até o visitante apertar Reproduzir.',
     githubUser: 'Um nome de usuário do GitHub, como example.',
     category: 'Uma palavra para agrupar, como Logos. Os botões de filtro aparecem quando 2 ou mais itens diferem.',
     levels: 'Um dígito por dia, de 0 a 4, preenchido por Buscar no GitHub.',
@@ -780,7 +784,7 @@ export const pt: Messages = {
     categories: { content: 'Conteúdo', seo: 'SEO', accessibility: 'Acessibilidade', design: 'Design' },
     review: 'Revisar com IA',
     whole: 'todo o seu portfólio (o texto e as configurações, não as imagens)',
-    kept: 'A revisão da IA fica guardada até seu portfólio mudar ou a página recarregar.',
+    kept: 'A revisão da IA fica até a página recarregar. Depois de mudar seu portfólio, revise de novo para ter uma nova.',
     suggestions: 'Sugestões',
     fix: 'Corrigir',
     passes: 'Seu portfólio passa em todas as verificações locais.',

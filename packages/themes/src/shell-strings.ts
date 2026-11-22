@@ -112,7 +112,10 @@ export const SECTION_EN = {
   sendFailed: 'Could not send the message.',
   writeByMail: 'Write by email instead',
   cv: 'Download CV',
-  notFound: 'Page not found'
+  notFound: 'Page not found',
+  /** A YouTube or Vimeo video before it plays: nothing loads from there until this is pressed. */
+  playVideo: 'Play video: {title} (from {host})',
+  transcript: 'Transcript'
 };
 
 /**

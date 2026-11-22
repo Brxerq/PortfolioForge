@@ -24,6 +24,7 @@ export const ja: Strings = {
     custom: 'その他',
     gallery: 'ギャラリー',
     highlights: 'ハイライト',
+    video: '動画',
     blog: 'ブログ'
   },
   shell: {
@@ -119,7 +120,9 @@ export const ja: Strings = {
     sendFailed: 'メッセージを送信できませんでした。',
     writeByMail: '代わりにメールで送る',
     cv: '履歴書をダウンロード',
-    notFound: 'ページが見つかりません'
+    notFound: 'ページが見つかりません',
+    playVideo: '動画を再生: {title}（{host} から）',
+    transcript: '書き起こし'
   },
   game: {
     play: 'プレイ',

@@ -407,6 +407,8 @@ export const ko: Messages = {
     places: '장소',
     placeholder: '안내 문구',
     poster: '포스터',
+    video: '동영상',
+    transcript: '대본',
     pointer: '포인터',
     positions: '직책',
     price: '가격',
@@ -481,6 +483,8 @@ export const ko: Messages = {
     marquee: '움직이는 기술 띠'
   },
   hints: {
+    videoLink:
+      'YouTube 또는 Vimeo 주소(예: https://www.youtube.com/watch?v=…). 업로드한 동영상이 없을 때 씁니다. 방문자가 재생을 누르기 전에는 그곳에서 아무것도 불러오지 않습니다.',
     githubUser: 'GitHub 사용자 이름, 예: example.',
     category: '묶을 한 단어, 예: Logos. 항목이 2개 이상 다르면 필터 버튼이 보입니다.',
     levels: '하루에 0~4 숫자 하나, GitHub에서 가져오기가 채웁니다.',
@@ -774,7 +778,7 @@ export const ko: Messages = {
     categories: { content: '내용', seo: 'SEO', accessibility: '접근성', design: '디자인' },
     review: 'AI로 검토',
     whole: '포트폴리오 전체(텍스트와 설정, 사진은 제외)',
-    kept: 'AI 검토 결과는 포트폴리오가 바뀌거나 페이지를 새로 고칠 때까지 남습니다.',
+    kept: 'AI 검토 결과는 페이지를 새로 고칠 때까지 남습니다. 포트폴리오를 바꾼 뒤에는 다시 검토하면 새 결과를 받습니다.',
     suggestions: '제안',
     fix: '고치기',
     passes: '포트폴리오가 모든 로컬 검사를 통과했습니다.',
