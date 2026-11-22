@@ -5,7 +5,8 @@ import { lensSwitch } from './lens-switch';
 import { OPTIONS, apply, useActivePalette } from './palette-switch';
 import styles from './scoreboard-dock.module.css';
 
-// shortcut: Classic is the only theme built so far; add a row here when Terminal and Forge land.
+// shortcut: the board lists only Classic, the theme this dock draws in; other themes (`look.visitorThemes`) are
+// reached by ThemeSwitch in the top bar. Add rows here if the dock should switch themes too.
 const THEMES = [{ title: 'Classic', href: '#main' }];
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const NAME_CELLS = Math.max(...OPTIONS.map((o) => o.name.length));

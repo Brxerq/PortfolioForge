@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import {
@@ -157,6 +158,18 @@ describe('parseConfig', () => {
     const c = clone();
     c.look.palette = { kind: 'custom', base: 'red;}body{x:', accent: '#fff' } as never;
     expect(parseConfig(c).ok).toBe(false);
+  });
+});
+
+// Real site files of older versions, frozen as they shipped (demo data only): the oldest, one from the middle and
+// the one before the current shape. Each must still load. Do not edit them; add a newer one when the shape changes.
+describe('frozen older site files', () => {
+  it.each([2, 15, 27])('loads the version %i file as the current version', (version) => {
+    const raw = JSON.parse(readFileSync(new URL(`./fixtures/v${version}.config.json`, import.meta.url), 'utf8'));
+    expect(raw.schemaVersion).toBe(version);
+    const r = parseConfig(raw);
+    expect(r.ok ? [] : r.issues).toEqual([]);
+    expect(r.ok && r.config.schemaVersion).toBe(SCHEMA_VERSION);
   });
 });
 

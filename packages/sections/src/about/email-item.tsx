@@ -33,7 +33,7 @@ export function EmailItem({ email, t }: { email: string; t: SectionStrings }) {
       >
         {/* the hit area is larger than the icon */}
         <span aria-hidden className="absolute -inset-2" />
-        {copied ? <CheckIcon className="text-emerald-500" /> : <CopyIcon />}
+        {copied ? <CheckIcon className="text-[var(--success)]" /> : <CopyIcon />}
       </button>
       <span className="sr-only" role="status">
         {copied ? t.emailCopied : ''}

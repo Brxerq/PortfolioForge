@@ -118,8 +118,8 @@ export default function Classic({ content, ctx }: VariantProps<AboutContent>) {
         {content.showAvailability && profile.availability ? (
           <IntroItem>
             <span className="relative flex size-6 shrink-0 items-center justify-center" aria-hidden>
-              <span className="absolute inline-flex size-2.5 animate-ping rounded-full bg-emerald-500 opacity-50 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+              <span className="absolute inline-flex size-2.5 animate-ping rounded-full bg-[var(--success)] opacity-50 motion-reduce:animate-none" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-[var(--success)]" />
             </span>
             <IntroItemContent>{profile.availability}</IntroItemContent>
           </IntroItem>

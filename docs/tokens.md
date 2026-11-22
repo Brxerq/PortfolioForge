@@ -1,6 +1,6 @@
 # Token contract
 
-Every section variant, theme, palette and decoration talks to the page only through these CSS custom properties. A variant must never use a raw colour, a raw font family, or a `px` font size. `packages/sections/src/sections.test.ts` rejects raw colours and `px` font sizes in every section file.
+Every section variant, theme, palette and decoration talks to the page only through these CSS custom properties. A variant must never use a raw colour, a raw font family, or a `px` font size. `packages/sections/src/sections.test.ts` rejects raw colours, `px` font sizes, Tailwind `text-[<n>px]` and Tailwind's default palette classes (`bg-emerald-500`, `bg-black`) in every section file (`.css`, `.ts`, `.tsx`); the files it lets keep fixed art colours are in `packages/sections/src/token-exempt.ts`, each with its reason. `packages/themes/src/themes.test.ts` does the same for every theme folder, Classic's too, with each theme's exceptions in `packages/themes/src/<id>/exempt.ts`; every exempt value must still be in its file.
 
 Themes and palettes set the values. Variants read them, directly or through the Tailwind classes in `packages/themes/tailwind-preset.cjs` (for example `text-muted-foreground`, `border-line`, `bg-accent-muted`, `rounded-md`). In Classic, `rounded-md`, `-lg` and `-xl` read `--pf-r-md`, `--pf-r-lg` and `--pf-r-xl`, which `look.radius` sets.
 

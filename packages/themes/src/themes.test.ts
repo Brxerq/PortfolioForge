@@ -49,40 +49,51 @@ describe('Classic own colours', () => {
   });
 });
 
-// The token rule (docs/tokens.md) for every theme folder but Classic's, which holds the shared kit: no raw colour
-// and no px font size in a theme's styles, markup or helpers.
+// The token rule (docs/tokens.md) for every theme folder, Classic's shared kit too: no raw colour and no px font
+// size in a theme's styles, markup or helpers.
 const ids = Object.keys(themes).filter((id) => id !== 'classic');
+const scanned = Object.keys(themes);
 // Each theme's own exceptions, with their reasons: `<theme>/exempt.ts` (a theme without one fails here).
 const exempts: Record<string, TokenExempt[]> = Object.fromEntries(
   await Promise.all(
-    ids.map(async (id) => [id, ((await import(`./${id}/exempt.ts`)) as { exempt: TokenExempt[] }).exempt])
+    scanned.map(async (id) => [id, ((await import(`./${id}/exempt.ts`)) as { exempt: TokenExempt[] }).exempt])
   )
 );
+// Classic's `:root` and `.dark` blocks in classic.css define the tokens themselves.
+const source = (here: string, file: string) => {
+  const src = readFileSync(join(here, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  return file === 'classic/classic.css' ? src.replace(/^(:root|\.dark) \{[\s\S]*?^\}/gm, '') : src;
+};
 describe('theme folders use tokens only', () => {
   const here = import.meta.dirname;
   // Palettes, the theme's own definition and its exceptions are where raw colours live; tests may name any.
   const skipped = /(^|\/)(palettes|theme|exempt)\.ts$|\.test\.tsx?$/;
-  const files = ids.flatMap((id) =>
+  const files = scanned.flatMap((id) =>
     readdirSync(join(here, id), { recursive: true, encoding: 'utf8' })
       .map((f) => f.replace(/\\/g, '/'))
       .filter((f) => /\.(css|tsx?)$/.test(f) && !skipped.test(f))
       .map((f) => `${id}/${f}`)
   );
-  it('gives every exempt value a reason and a file that exists', () => {
+  it('gives every exempt value a reason and a file that still holds it', () => {
     for (const [id, list] of Object.entries(exempts))
       for (const e of list) {
         expect(e.reason.trim(), e.value).not.toBe('');
         expect(files, e.value).toContain(`${id}/${e.file}`);
+        expect(source(here, `${id}/${e.file}`), `${id}/${e.file}`).toContain(e.value);
       }
   });
   it.each(files)('%s', (file) => {
-    let src = readFileSync(join(here, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    let src = source(here, file);
     const [id, ...rest] = file.split('/');
     for (const e of exempts[id!] ?? []) if (e.file === rest.join('/')) src = src.replaceAll(e.value, '');
     expect(src).not.toMatch(/#[0-9a-f]{3,8}\b(?![\w-])/i);
     expect(src).not.toMatch(/\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/i);
     expect(src).not.toMatch(/font-size:\s*[\d.]+px/i);
+    // Tailwind's raw values: an arbitrary px font size, and a default palette colour (as in sections.test.ts).
     expect(src).not.toMatch(/\btext-\[[\d.]+px\]/);
+    expect(src).not.toMatch(
+      /\b(?:text|bg|border|fill|stroke|ring|from|via|to|outline|shadow|decoration|divide|caret|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)\b/
+    );
   });
 });
 

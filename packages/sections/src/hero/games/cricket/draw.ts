@@ -492,7 +492,7 @@ function banner(ctx: G, text: string) {
   ctx.fillRect(x + w - 7, y + 4, 3, h - 8);
   ctx.fillText(label, (W * B) / 2, y + h / 2 - (big ? 4 : 0));
   if (big) {
-    ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '700 ' + 5 * B + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText(
       wicket ? text.replace('OUT - ', '').toUpperCase() : text === 'SIX' ? 'OVER THE ROPE' : 'BOUNDARY',
       (W * B) / 2,

@@ -147,11 +147,14 @@ async function lens(update: () => void | Promise<void>, tint: string, origin?: P
   }
 }
 
-/** The light/dark change, opened from `origin`. The rim is amber toward the day and blue toward the night. */
+/**
+ * The light/dark change, opened from `origin`. The rim is the palette's amber (`--info`) toward the day and its light
+ * accent toward the night.
+ */
 export const lensSwitch = (apply: () => void, origin?: Point, shape?: Shape) =>
   lens(
     () => flushSync(apply),
-    document.documentElement.classList.contains('dark') ? '#ffc24a' : '#5b84f7',
+    document.documentElement.classList.contains('dark') ? 'var(--info)' : 'var(--colors-accent-400)',
     origin,
     shape
   );
