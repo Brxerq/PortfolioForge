@@ -238,6 +238,7 @@ export const ko: Messages = {
     discard: '버리기',
     alt: '대체 텍스트',
     altHint: '그림이 무엇을 보여 주는지 쓰세요.',
+    videoAltHint: '동영상이 무엇에 관한 것인지 쓰세요. 화면 낭독기가 플레이어 이름으로 읽습니다.',
     decorativeBox: '장식용',
     fromLink: '라이브 링크에서 가져온 {label}',
     liveLink: '라이브 링크',

@@ -240,6 +240,7 @@ export const ja: Messages = {
     discard: '破棄',
     alt: '代替テキスト',
     altHint: '画像に何が写っているか書いてください。',
+    videoAltHint: '動画の内容を書いてください。スクリーンリーダーはプレーヤーの名前として読み上げます。',
     decorativeBox: '装飾',
     fromLink: '公開中のリンクから{label}',
     liveLink: '公開中のリンク',

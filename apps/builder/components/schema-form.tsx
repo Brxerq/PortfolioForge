@@ -154,6 +154,8 @@ function Field({ name, schema: s, required, value, path, errors, shot, onChange 
         logo={/\]\.logo$/.test(path)}
         name={name}
         video={video && !/\]\.logo$/.test(path) && name !== 'poster'}
+        // The video section's own video: a player with sound, never decorative.
+        player={video && name === 'video'}
         {...(shot ? { shot } : {})}
         onChange={onChange}
         {...(name in PICTURE_LIMITS ? { uploadsOnly: true, limits: PICTURE_LIMITS[name] } : {})}

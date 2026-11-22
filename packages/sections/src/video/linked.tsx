@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { PlayMark } from './player';
 
 /**
  * A YouTube or Vimeo video that loads nothing from there until the visitor presses Play: until then it is a link to
@@ -45,7 +46,7 @@ export function LinkedVideo({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${className} pf-video-play relative grid place-items-center no-underline`}
+      className={`${className} pf-video-play group relative grid place-items-center no-underline`}
       aria-label={play}
       onClick={(e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
@@ -54,14 +55,7 @@ export function LinkedVideo({
       }}
     >
       {children && <span className="absolute inset-0">{children}</span>}
-      <span
-        aria-hidden="true"
-        className="relative grid size-16 place-items-center rounded-full border border-line bg-background text-foreground shadow"
-      >
-        <svg viewBox="0 0 24 24" width="28" height="28">
-          <path fill="currentColor" d="M8 5v14l11-7Z" />
-        </svg>
-      </span>
+      <PlayMark />
     </a>
   );
 }

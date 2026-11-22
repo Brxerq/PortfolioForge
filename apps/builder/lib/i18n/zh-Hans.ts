@@ -235,6 +235,7 @@ export const zhHans: Messages = {
     discard: '舍弃',
     alt: '替代文本',
     altHint: '说明图片的内容。',
+    videoAltHint: '说明视频的内容。读屏软件会把它读作播放器的名称。',
     decorativeBox: '装饰性',
     fromLink: '从在线链接获取{label}',
     liveLink: '在线链接',

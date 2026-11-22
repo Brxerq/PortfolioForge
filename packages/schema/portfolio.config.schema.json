@@ -2769,7 +2769,9 @@
               "properties": {
                 "variant": {
                   "enum": [
-                    "classic"
+                    "classic",
+                    "split",
+                    "cinema"
                   ]
                 },
                 "content": {

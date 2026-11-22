@@ -240,6 +240,7 @@ export const pt: Messages = {
     discard: 'Descartar',
     alt: 'Texto alternativo',
     altHint: 'Diga o que a imagem mostra.',
+    videoAltHint: 'Diga do que trata o vídeo. Leitores de tela leem isso como o nome do player.',
     decorativeBox: 'Decorativa',
     fromLink: '{label} de um link ao vivo',
     liveLink: 'Link ao vivo',

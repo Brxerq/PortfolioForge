@@ -236,6 +236,7 @@ export const ar: Messages = {
     discard: 'تجاهل',
     alt: 'النص البديل',
     altHint: 'صف ما تظهره الصورة.',
+    videoAltHint: 'قل عمّ يتحدث الفيديو. تقرؤه قارئات الشاشة اسمًا للمشغّل.',
     decorativeBox: 'زخرفية',
     fromLink: '{label} من رابط مباشر',
     liveLink: 'الرابط المباشر',

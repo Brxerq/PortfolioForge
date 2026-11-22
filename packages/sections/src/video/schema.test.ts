@@ -100,5 +100,11 @@ describe('video section', () => {
     expect(linked).toContain('href="https://youtu.be/abcDEF12_-x"');
     expect(linked).toContain('aria-label="Play video:');
     expect(linked).not.toMatch(/<iframe|youtube-nocookie/);
+    for (const variant of ['split', 'cinema']) {
+      const c = video({ video: { asset: 'v' } }, { v: { ...mp4, decorative: true } });
+      const html = draw({ ...c, sections: c.sections.map((s) => ({ ...s, variant })) });
+      // A video the visitor plays is never decorative: its alt text names the player.
+      expect(html, variant).toMatch(/<video[^>]* controls[^>]*aria-label="Me saying hello"/);
+    }
   });
 });

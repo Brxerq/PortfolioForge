@@ -235,6 +235,7 @@ export const zhHant: Messages = {
     discard: '捨棄',
     alt: '替代文字',
     altHint: '說明圖片的內容。',
+    videoAltHint: '說明影片的內容。螢幕閱讀器會把它讀作播放器的名稱。',
     decorativeBox: '裝飾用',
     fromLink: '從線上連結取得{label}',
     liveLink: '線上連結',

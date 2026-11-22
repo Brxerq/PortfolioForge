@@ -239,6 +239,7 @@ export const es: Messages = {
     discard: 'Descartar',
     alt: 'Texto alternativo',
     altHint: 'Di qué muestra la imagen.',
+    videoAltHint: 'Di de qué trata el vídeo. Los lectores de pantalla lo leen como el nombre del reproductor.',
     decorativeBox: 'Decorativa',
     fromLink: '{label} desde un enlace en vivo',
     liveLink: 'Enlace en vivo',

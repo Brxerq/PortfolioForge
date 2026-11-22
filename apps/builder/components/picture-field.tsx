@@ -100,6 +100,7 @@ export function PictureField({
   name,
   shot,
   video = false,
+  player = false,
   onChange,
   children
 }: {
@@ -118,6 +119,8 @@ export function PictureField({
   shot?: { galleryRoom: boolean; addToGallery: (v: { asset: string }) => void };
   /** Also take a short MP4 video (a gallery picture, a project's cover or its pictures). */
   video?: boolean;
+  /** The video section's own video: a player the visitor starts, so it always needs words and is never decorative. */
+  player?: boolean;
   onChange: (v: unknown) => void;
   /** Shown right under the list, before the upload button (the hero's scene thumbnails). */
   children?: ReactNode;
@@ -564,20 +567,22 @@ export function PictureField({
             </p>
           )}
           {/* A decorative picture is skipped by screen readers: it needs no words. */}
-          {!meta.decorative && (
+          {(!meta.decorative || player) && (
             <TextField
               label={t.alt}
-              hint={t.altHint}
+              hint={player ? t.videoAltHint : t.altHint}
               value={meta.alt}
               error={altError}
-              onChange={(alt) => patch('alt', { alt })}
+              onChange={(alt) => patch('alt', player ? { alt, decorative: false } : { alt })}
             />
           )}
-          <CheckField
-            label={t.decorativeBox}
-            checked={meta.decorative === true}
-            onChange={(decorative) => patch('decorative', { decorative })}
-          />
+          {!player && (
+            <CheckField
+              label={t.decorativeBox}
+              checked={meta.decorative === true}
+              onChange={(decorative) => patch('decorative', { decorative })}
+            />
+          )}
         </div>
       )}
     </div>

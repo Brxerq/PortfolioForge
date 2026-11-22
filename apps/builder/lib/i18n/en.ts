@@ -241,6 +241,7 @@ export const en = {
     discard: 'Discard',
     alt: 'Alt text',
     altHint: 'Say what the picture shows.',
+    videoAltHint: 'Say what the video is about. Screen readers read it as the name of the player.',
     decorativeBox: 'Decorative',
     fromLink: '{label} from a live link',
     liveLink: 'Live link',

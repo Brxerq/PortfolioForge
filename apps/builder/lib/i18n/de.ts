@@ -240,6 +240,7 @@ export const de: Messages = {
     discard: 'Verwerfen',
     alt: 'Alternativtext',
     altHint: 'Sag, was das Bild zeigt.',
+    videoAltHint: 'Sag, worum es im Video geht. Screenreader lesen es als Namen des Players.',
     decorativeBox: 'Dekorativ',
     fromLink: '{label} von einem Live-Link',
     liveLink: 'Live-Link',

@@ -239,6 +239,7 @@ export const fr: Messages = {
     discard: 'Abandonner',
     alt: 'Texte alternatif',
     altHint: "Dites ce que montre l'image.",
+    videoAltHint: "Dites de quoi parle la vidéo. Les lecteurs d'écran le lisent comme le nom du lecteur.",
     decorativeBox: 'Décorative',
     fromLink: '{label} depuis un lien en ligne',
     liveLink: 'Lien en ligne',
