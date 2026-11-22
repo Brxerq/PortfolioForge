@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to PortfolioForge are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## Versions
+
+There is no tagged release yet. The first tag will be `0.1.0`; until then every package says `0.0.0` and `main` is the only version.
+
+From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The public interface is the config file (`apps/site/portfolio.config.json` and its schema) and the root `pnpm` scripts. While the version is below `1.0.0`, a minor version (`0.2.0`) may hold a breaking change, and the changelog will say so under "Changed" or "Removed"; a patch version (`0.1.1`) holds fixes only. Config changes are additive: an older config file still loads, and the schema version inside the file (`schemaVersion`) rises on its own count, apart from the release version.
+
+## Unreleased
+
+### Added
+
+- A static portfolio site built from one config file, checked by `pnpm validate`.
+- A local builder with a live preview, undo, picture upload with crop, video upload, a score with fixes, and a welcome wizard.
+- Five themes, each with its own palettes, fonts and section layouts: Classic, Terminal, Midnight, Paper and Studio. Light and dark mode, own colours, and a theme switch for visitors.
+- 22 section kinds, among them hero, experience, projects, skills, gallery, blog with post pages, video and a contact form.
+- Hero games and panoramic hero scenes.
+- Site translations: up to 7 more languages, each on its own page. The page's and the builder's own words in 11 languages, with right-to-left support.
+- An optional AI helper in the builder, with your own `claude` or `codex` program or an API key: Edit with AI, Fill from my CV, Translate, and Review with AI. Every change is shown before Accept.
+- Get logo, Get screenshot and Get from GitHub in the builder.
+- Search and share files in the build: favicon, share image, `sitemap.xml`, `robots.txt`, a 404 page and a print style.
+- Export of a ready-to-host folder or zip with a GitHub Pages workflow, and a GitHub profile README with picture cards.
+- Start files for Windows, macOS and Linux for people who do not use a terminal.

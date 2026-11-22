@@ -19,6 +19,8 @@ We want PortfolioForge to be a friendly place for everyone, whatever their exper
 
 Maintainers may remove comments, code or issues that break these rules, and may block people who keep breaking them.
 
-To report a problem, contact the maintainers privately through the repository's GitHub profile. Reports are kept confidential.
+To report a problem in private, use the repository's private report form: open the **Security** tab and choose **Report a vulnerability** (the repository's address followed by `/security/advisories/new`). Start the title with "Conduct". Only the maintainers can read it. If the form is not available to you, write to the maintainer through the contact details on the repository owner's GitHub profile.
+
+Do not report conduct problems in a public issue. Reports are kept confidential.
 
 This code takes ideas from the [Contributor Covenant](https://www.contributor-covenant.org/).

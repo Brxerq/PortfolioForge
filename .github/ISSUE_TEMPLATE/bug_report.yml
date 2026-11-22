@@ -1,0 +1,74 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A security problem? Do not report it here. See SECURITY.md.
+        Remove private details (names, emails, keys) from anything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw.
+      placeholder: |
+        1. I opened the builder and ...
+        2. I clicked ...
+        Expected: ...
+        Saw: ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The builder
+        - The built site
+        - A start file (start-windows.bat, start-mac.command, start-linux.sh)
+        - Export or the GitHub README
+        - pnpm validate or another script
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: start
+    attributes:
+      label: How you started it
+      options:
+        - A start file (double-click)
+        - pnpm in a terminal
+        - Not started (a built site, the docs)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: System
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Node and pnpm versions
+      description: The output of "node -v" and "pnpm -v". Leave empty if you used a start file and do not know.
+      placeholder: Node 22.12.0, pnpm 12.5.1
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 140
+  - type: input
+    id: commit
+    attributes:
+      label: Commit or download date
+      description: The output of "git rev-parse --short HEAD", or the day you downloaded the ZIP.
+  - type: textarea
+    id: log
+    attributes:
+      label: Error text
+      description: The text from the terminal window or the browser console.
+      render: text

@@ -1,0 +1,39 @@
+name: Feature request
+description: Something PortfolioForge should do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Check docs/ROADMAP.md first. It may be planned already.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The task you cannot do today, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How it could work. A sketch or a link to an example helps.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - A section
+        - A theme
+        - The builder
+        - The AI helper
+        - Export or deploy
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I can open a pull request for this.
