@@ -1,6 +1,6 @@
 # Panoramic scenes
 
-Twenty original 3:1 panoramas: twelve scenic landscapes and eight anime-style illustrations in black and red or black and white. Generated with the built-in imagegen tool for PortfolioForge; no externally sourced artwork. Distributed under this repository's MIT terms.
+Twenty original 3:1 panoramas: twelve scenic landscapes and eight anime-style illustrations in black and red or black and white. Generated with the built-in imagegen tool for PortfolioForge; no externally sourced artwork. Licence and terms: see "AI-generated artwork" in [assets.md](assets.md).
 
 Choose **Hero → Scene** in the builder: **Scenic landscapes**, **Anime · Black & red** or **Anime · Black & white**. The picture replaces the games; choosing **None** restores them. Each scene has matching rain, snow, leaves, embers or mist, clipped to that banner. Pause/Resume controls the motion, which stops for reduced motion, motion none, off-screen banners and hidden tabs. Other pictures on the page stay still. Every picture picker offers the panoramas and shows a preview. Older portraits, primitive covers, marks and pixel backgrounds remain readable in saved configs but are no longer offered. Built-in hero scenes are decorative; uploaded pictures keep their own alt text or decorative setting.
 

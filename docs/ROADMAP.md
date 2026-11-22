@@ -9,6 +9,7 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] Turn on private vulnerability reporting and Discussions on GitHub.
 - [ ] Run `pnpm check:demo-data` with the maintainers' list in CI. Today it skips there.
 - [ ] Tag `v0.1.0` and move the "Unreleased" notes in `CHANGELOG.md` under it.
+- [ ] Read the current terms of the `claude` and `codex` programs for use from another app, and say the result in `README.md`.
 
 ## Not checked yet
 
@@ -16,6 +17,7 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] The translations of the builder's and the page's own words, by a speaker of each language. They are machine written.
 - [ ] The start files on macOS and Linux.
 - [ ] The contact form with a real form service (Formspree, Web3Forms or Getform).
+- [ ] The game preview pictures on GitHub's Windows runner. The CI job does not fail the run until this passes once.
 
 ## Site
 
@@ -46,6 +48,8 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] Edit with AI: an instruction longer than 2,000 characters.
 - [ ] Build and export a site kept outside the repo (`PF_SITE_DIR`). Today both are refused.
 - [ ] Two builders at once from one checkout.
+- [ ] The themes' own layout names in the builder's language. Today only the kinds' own layout names are translated.
+- [ ] Server error messages in the builder's language. Today they are English.
 
 ## Hand check: the `claude` and `codex` programs
 

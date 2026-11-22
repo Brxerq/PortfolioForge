@@ -75,7 +75,7 @@ describe('saveVideo', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it('writes an MP4 byte for byte under its hash name, once for the same bytes, in small chunks', async () => {
+  it('writes an MP4 as sent, with its location boxes blanked, under its hash name, once for the same bytes, in small chunks', async () => {
     const bytes = mp4(1000);
     const saved = await saveVideo(stream(bytes));
     expect(saved?.path).toMatch(/^uploads\/[a-f0-9]{16}\.mp4$/);

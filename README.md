@@ -14,7 +14,7 @@ It is for anyone who wants their own portfolio site: developers, designers, stud
 
 ## Quick start
 
-You need Node 22.12 or newer and pnpm 12. Clone or download this repo, then run in its folder:
+You need Node 22.12 or newer and pnpm 12 (where your Node includes Corepack, `corepack enable` gives you the pnpm version named in `package.json`). Clone or download this repo, then run in its folder:
 
 ```bash
 pnpm install
@@ -39,13 +39,13 @@ Free. The code is under the MIT licence. Hosting on GitHub Pages is free too: se
 **The builder.** It runs on your computer and listens on `127.0.0.1` only. It contacts another site only when you press a button:
 
 - "Get logo": the company site you typed.
-- "Get screenshot": the project link you typed.
+- "Get screenshot": the project link you typed, and what that page loads.
 - "Get from GitHub": github.com, with the user name you typed.
 - An AI button: the provider you connected. The line under the button says what is sent.
 
-AI is optional. Connect your own `claude` (Claude Code) or `codex` (experimental) program with its own login, or an API key for Anthropic, OpenAI, Gemini or an OpenAI-compatible host. A key is saved in `.portfolioforge.local.json` in the repo root (gitignored), never in the browser or the site. Each AI change is shown first, and you accept or reject it. The built site never calls an AI. How the two programs are locked down, and what is not yet checked by hand, is in [SECURITY.md](SECURITY.md).
+AI is optional. Connect your own `claude` (Claude Code) or `codex` (experimental) program with its own login, or an API key for Anthropic, OpenAI, Gemini or an OpenAI-compatible host. The two programs run under your own login and plan. Whether your plan allows use from another app is the provider's rule: check its terms. A key is saved in `.portfolioforge.local.json` in the repo root (gitignored), never in the browser or the site. Each AI change is shown first, and you accept or reject it. The built site never calls an AI. How the two programs are locked down, and what is not yet checked by hand, is in [SECURITY.md](SECURITY.md).
 
-Next.js, which runs the builder and the dev server, has its own anonymous telemetry. [SECURITY.md](SECURITY.md) says how to turn it off.
+Next.js, which runs the builder and the dev server, has its own anonymous telemetry. This repo turns it off, with one exception that [SECURITY.md](SECURITY.md) names, with the command that closes it.
 
 ## What the builder does
 

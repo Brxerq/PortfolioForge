@@ -215,7 +215,7 @@ export function PictureField({
     }
   };
 
-  /** A video goes byte for byte, with a picture of its first moment as its poster. No crop. */
+  /** A video goes as sent, with its location boxes blanked, with a picture of its first moment as its poster. No crop. */
   const sendVideo = async (file: File) => {
     setBusy(true);
     setProblem('');

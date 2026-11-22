@@ -52,7 +52,7 @@ PortfolioForge runs on your own machine and makes a static site. Problems we car
 
 ## Next.js telemetry
 
-The builder and the dev server run on Next.js, which collects anonymous usage data unless it is turned off. To turn it off, run this once in the repo root:
+The builder and the dev server run on Next.js, which can send anonymous usage data to Vercel. This repo turns it off where it can: the start files and both `next.config.ts` files set `NEXT_TELEMETRY_DISABLED=1`, so the start files, `pnpm build:site` and `pnpm build:builder` send nothing. One case is left: `pnpm dev` or `pnpm dev:builder` typed in a terminal may still send usage data when it stops. To turn that off too, run this once in the repo root (it sets it for your user account):
 
 ```bash
 pnpm --filter @portfolioforge/site exec next telemetry disable

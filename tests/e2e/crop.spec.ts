@@ -246,7 +246,7 @@ test('a gallery picture takes a short MP4: no crop, a poster of its first moment
     mimeType: 'video/mp4',
     buffer: clip
   });
-  // The poster goes first, then the video byte for byte.
+  // The poster goes first, then the video as sent, with its location boxes blanked.
   await expect.poll(() => sent.length).toBe(2);
   expect(sent[1]).toBe('video/mp4');
   await expect(page.getByRole('dialog', { name: 'Crop the picture' })).toHaveCount(0);

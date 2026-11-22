@@ -637,7 +637,8 @@ test('save to site writes a checked config and load reads it back', async ({ pag
   const saved = () => fs.readFileSync(path.join(FIXTURE, 'portfolio.config.json'), 'utf8');
   await expect.poll(saved).toContain(`uploads/${file}`);
   // The builder serves the upload with a type decided from its bytes.
-  const served = await request.get(`/uploads/${file}`);
+  // The server may have closed this context's idle connection since the calls at the top of the test.
+  const served = await request.get(`/uploads/${file}`, { maxRetries: 2 });
   expect(served.headers()['content-type']).toBe('image/webp');
   expect((await request.get('/uploads/not-a-real-name.webp')).status()).toBe(404);
 

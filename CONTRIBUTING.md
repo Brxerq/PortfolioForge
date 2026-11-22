@@ -41,7 +41,7 @@ pnpm test:e2e
 
 `pnpm test:e2e` builds nothing itself: run both builds first. It serves the site on port 4173 and the builder on port 4174.
 
-`tests/e2e/game-previews.spec.ts` compares each hero game's still frame with stored Windows pictures (it skips on Linux CI). Never update those pictures to make a change pass: a change there is a change to what visitors see.
+`tests/e2e/game-previews.spec.ts` compares each hero game's still frame with stored Windows pictures (the Windows CI job compares them; the Linux job skips them). Never update those pictures to make a change pass: a change there is a change to what visitors see.
 
 ## Rules for every change
 

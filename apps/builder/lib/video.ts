@@ -1,5 +1,6 @@
-// Short MP4 videos for galleries and projects. The file goes to the site byte for byte, with no size limit: the
-// person decides. The builder only warns, as GitHub warns over 50 MB and refuses a file over 100 MB.
+// Short MP4 videos for galleries and projects. The file goes to the site as sent, with its location boxes blanked,
+// and with no size limit: the person decides.
+// The builder only warns, as GitHub warns over 50 MB and refuses a file over 100 MB.
 import { LIMITS } from './image';
 
 export const VIDEO_WARN_BYTES = 50 * 1024 * 1024;
