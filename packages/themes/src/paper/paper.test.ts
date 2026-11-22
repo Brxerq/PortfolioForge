@@ -88,7 +88,9 @@ describe('paper.css', () => {
       .replace(/ \)/g, ')')
       .split('}')
       .filter((b) => /font-variant-caps|initial-letter|hyphens/.test(b)))
-      expect(block).toContain(":not([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])");
+      expect(block).toContain(
+        ":not([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'], [lang|='ja'], [lang|='ko'])"
+      );
   });
   it('uses palette variables only', () => {
     expect(css.match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);

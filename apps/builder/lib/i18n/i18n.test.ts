@@ -64,7 +64,9 @@ describe('builder messages', () => {
   it('picks the saved language, else the browser one if shipped, else English', () => {
     expect(pickLang('ar', ['es-ES'])).toBe('ar');
     expect(pickLang('xx', ['es-MX', 'en'])).toBe('es');
-    expect(pickLang(null, ['ja', 'ko'])).toBe('en');
+    expect(pickLang(null, ['ja', 'ko'])).toBe('ja');
+    expect(pickLang(null, ['pt-BR'])).toBe('pt');
+    expect(pickLang(null, ['ur-PK', 'it'])).toBe('en');
     expect(pickLang(null, ['en-US'])).toBe('en');
   });
 
@@ -107,9 +109,10 @@ describe('builder messages', () => {
       return html;
     };
     expect(run('ar', ['en-US'])).toEqual({ lang: 'ar', dir: 'rtl' });
-    expect(run(null, ['ur-PK', 'en'])).toEqual({ lang: 'ur', dir: 'rtl' });
+    expect(run(null, ['ur-PK', 'en'])).toEqual({ lang: 'en', dir: 'ltr' });
+    expect(run(null, ['ru-RU'])).toEqual({ lang: 'ru', dir: 'ltr' });
     expect(run('xx', ['es-MX'])).toEqual({ lang: 'es', dir: 'ltr' });
-    expect(run(null, ['ja'])).toEqual({ lang: 'en', dir: 'ltr' });
+    expect(run(null, ['it'])).toEqual({ lang: 'en', dir: 'ltr' });
     expect(run('ar', ['de'], false)).toEqual({ lang: 'de', dir: 'ltr' });
   });
 
@@ -139,7 +142,10 @@ describe('builder messages', () => {
       'ZH-HANT-tw': 'zh-Hant',
       'es-MX': 'es',
       'en-US': 'en',
-      ja: 'en'
+      'pt-BR': 'pt',
+      'ko-KR': 'ko',
+      ja: 'ja',
+      it: 'en'
     };
     for (const [tag, want] of Object.entries(table)) {
       expect([tag, pickLang(null, [tag])]).toEqual([tag, want]);

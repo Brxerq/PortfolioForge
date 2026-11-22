@@ -27,17 +27,6 @@ export type Words = typeof en;
 
 export const words: ThemeWords<Words> = {
   en,
-  ur: {
-    ...tier2.ur,
-    paper: 'کاغذ: {name}',
-    nextPaper: 'کاغذ: {name}۔ اگلا: {next}',
-    contents: 'فہرست',
-    to: 'بنام',
-    top: 'اوپر واپس',
-    offline: 'اب آن لائن نہیں',
-    filed: 'زمرہ',
-    entries: 'اندراجات: {n}'
-  },
   ar: {
     ...tier2.ar,
     paper: 'الورق: {name}',
@@ -103,5 +92,49 @@ export const words: ThemeWords<Words> = {
     offline: '已不在線',
     filed: '歸類於',
     entries: '條目：{n}'
+  },
+  ja: {
+    ...tier2.ja,
+    paper: '用紙: {name}',
+    nextPaper: '用紙: {name}。次: {next}',
+    contents: '目次',
+    to: '宛先',
+    top: '先頭へ戻る',
+    offline: '公開終了',
+    filed: '分類',
+    entries: '項目数: {n}'
+  },
+  ko: {
+    ...tier2.ko,
+    paper: '종이: {name}',
+    nextPaper: '종이: {name}. 다음: {next}',
+    contents: '목차',
+    to: '받는 사람',
+    top: '맨 위로',
+    offline: '더 이상 온라인에 없음',
+    filed: '분류',
+    entries: '항목: {n}'
+  },
+  pt: {
+    ...tier2.pt,
+    paper: 'Papel: {name}',
+    nextPaper: 'Papel: {name}. Próximo: {next}',
+    contents: 'Índice',
+    to: 'Para',
+    top: 'Voltar ao topo',
+    offline: 'Não está mais on-line',
+    filed: 'Arquivado em',
+    entries: 'Entradas: {n}'
+  },
+  ru: {
+    ...tier2.ru,
+    paper: 'Бумага: {name}',
+    nextPaper: 'Бумага: {name}. Далее: {next}',
+    contents: 'Содержание',
+    to: 'Кому',
+    top: 'Наверх',
+    offline: 'Больше не в сети',
+    filed: 'Рубрика',
+    entries: 'Записи: {n}'
   }
 };

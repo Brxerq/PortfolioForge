@@ -27,16 +27,6 @@ export type Words = typeof en;
 
 export const words: ThemeWords<Words> = {
   en,
-  ur: {
-    menu: 'مینو',
-    closeMenu: 'مینو بند کریں',
-    now: 'ابھی',
-    letsTalk: 'آئیے بات کریں',
-    pauseMarquee: 'چلتے نام روکیں',
-    since: '{year} سے',
-    offline: 'ابھی آف لائن',
-    ...tier2.ur
-  },
   ar: {
     menu: 'القائمة',
     closeMenu: 'إغلاق القائمة',
@@ -96,5 +86,45 @@ export const words: ThemeWords<Words> = {
     since: '{year} 年至今',
     offline: '暫時下線',
     ...tier2['zh-Hant']
+  },
+  ja: {
+    ...tier2.ja,
+    menu: 'メニュー',
+    closeMenu: 'メニューを閉じる',
+    now: '現在',
+    letsTalk: '話しましょう',
+    pauseMarquee: '流れる名前を一時停止',
+    since: '{year} 年から',
+    offline: '現在オフライン'
+  },
+  ko: {
+    ...tier2.ko,
+    menu: '메뉴',
+    closeMenu: '메뉴 닫기',
+    now: '현재',
+    letsTalk: '이야기해요',
+    pauseMarquee: '움직이는 이름 멈추기',
+    since: '{year}년부터',
+    offline: '지금 오프라인'
+  },
+  pt: {
+    ...tier2.pt,
+    menu: 'Menu',
+    closeMenu: 'Fechar menu',
+    now: 'Agora',
+    letsTalk: 'Vamos conversar',
+    pauseMarquee: 'Pausar os nomes em movimento',
+    since: 'Desde {year}',
+    offline: 'Fora do ar agora'
+  },
+  ru: {
+    ...tier2.ru,
+    menu: 'Меню',
+    closeMenu: 'Закрыть меню',
+    now: 'Сейчас',
+    letsTalk: 'Давайте поговорим',
+    pauseMarquee: 'Остановить бегущие названия',
+    since: 'С {year} г.',
+    offline: 'Сейчас не в сети'
   }
 };

@@ -4,7 +4,10 @@ import { ar } from './strings/ar';
 import { de } from './strings/de';
 import { es } from './strings/es';
 import { fr } from './strings/fr';
-import { ur } from './strings/ur';
+import { ja } from './strings/ja';
+import { ko } from './strings/ko';
+import { pt } from './strings/pt';
+import { ru } from './strings/ru';
 import { zhHans } from './strings/zh-Hans';
 import { zhHant } from './strings/zh-Hant';
 
@@ -50,7 +53,19 @@ const en = {
 };
 
 export type Strings = typeof en;
-export const STRINGS: Record<string, Strings> = { en, ur, ar, es, fr, de, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
+export const STRINGS: Record<string, Strings> = {
+  en,
+  ar,
+  es,
+  fr,
+  de,
+  pt,
+  ru,
+  ja,
+  ko,
+  'zh-Hans': zhHans,
+  'zh-Hant': zhHant
+};
 
 /**
  * The key a tag's text is kept under: its primary subtag (`es-MX` is `es`), but Chinese goes by script. `zh`, `zh-CN`,

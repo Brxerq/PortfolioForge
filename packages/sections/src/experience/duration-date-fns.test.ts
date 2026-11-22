@@ -34,7 +34,7 @@ function dateFnsDuration(
   return months === 0 ? y(years) : `${y(years)} ${m(months)}`;
 }
 
-const LANGUAGES = ['en', 'ur', 'ar', 'es', 'fr', 'de', 'zh-Hans', 'zh-Hant'];
+const LANGUAGES = ['en', 'ar', 'es', 'fr', 'de', 'ja', 'ko', 'pt', 'ru', 'zh-Hans', 'zh-Hant'];
 const ZONES = [
   'UTC',
   'Asia/Karachi',

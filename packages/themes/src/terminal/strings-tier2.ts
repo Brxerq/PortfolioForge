@@ -14,12 +14,6 @@ const en = {
 
 export const tier2: ThemeWords<typeof en> = {
   en,
-  ur: {
-    t2Docs: 'دستاویز',
-    t2KindApp: 'ایپ',
-    t2KindModel: 'ماڈل',
-    t2CarouselKeys: 'بائیں اور دائیں تیر کی کلیدیں تصویریں بدلتی ہیں۔'
-  },
   ar: {
     t2Docs: 'التوثيق',
     t2KindApp: 'تطبيق',
@@ -55,5 +49,29 @@ export const tier2: ThemeWords<typeof en> = {
     t2KindApp: '應用',
     t2KindModel: '模型',
     t2CarouselKeys: '左右方向鍵可切換圖片。'
+  },
+  ja: {
+    t2Docs: 'docs',
+    t2KindApp: 'app',
+    t2KindModel: 'モデル',
+    t2CarouselKeys: '左右の矢印キーで画像を切り替えます。'
+  },
+  ko: {
+    t2Docs: '문서',
+    t2KindApp: '앱',
+    t2KindModel: '모델',
+    t2CarouselKeys: '왼쪽과 오른쪽 화살표 키로 사진을 넘깁니다.'
+  },
+  pt: {
+    t2Docs: 'docs',
+    t2KindApp: 'app',
+    t2KindModel: 'modelo',
+    t2CarouselKeys: 'As setas para a esquerda e para a direita passam as imagens.'
+  },
+  ru: {
+    t2Docs: 'docs',
+    t2KindApp: 'приложение',
+    t2KindModel: 'модель',
+    t2CarouselKeys: 'Стрелки влево и вправо листают изображения.'
   }
 };

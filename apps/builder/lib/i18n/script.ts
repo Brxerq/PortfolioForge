@@ -1,10 +1,10 @@
 /** The builder's own language is kept in this browser only: not in the config, not in the settings file. */
 export const BUILDER_LANG_KEY = 'pf-builder-lang';
 /** The shipped ids and the right-to-left ones; `i18n.test.ts` checks them against `MESSAGES` and `dirFor`. */
-export const SHIPPED_LANGS = ['en', 'ur', 'ar', 'es', 'fr', 'de', 'zh-Hans', 'zh-Hant'];
-export const RTL_LANGS = ['ur', 'ar'];
+export const SHIPPED_LANGS = ['en', 'ar', 'es', 'fr', 'de', 'pt', 'ru', 'ja', 'ko', 'zh-Hans', 'zh-Hant'];
+export const RTL_LANGS = ['ar'];
 /**
- * Runs before paint (shell layout), so an Arabic or Urdu builder does not flash left to right.
+ * Runs before paint (shell layout), so an Arabic builder does not flash left to right.
  * Same pick as `pickLang`: the saved language if shipped, else the first browser language shipped, else English.
  * `k` is a copy of `langKey` from the engine (Chinese goes by script); `i18n.test.ts` checks they agree.
  * Fixed string, no user data. Kept apart from `index.ts`, which uses React hooks the server layout cannot import.

@@ -25,9 +25,10 @@ describe('theme words', () => {
 
   it('falls back to English for a missing key and gives {} to a theme without words', () => {
     const saved = THEME_WORDS.terminal;
-    THEME_WORDS.terminal = { ...saved!, en: { hi: 'Hello', bye: 'Bye' }, ur: { hi: 'سلام' } } as never;
+    THEME_WORDS.terminal = { ...saved!, en: { hi: 'Hello', bye: 'Bye' }, ja: { hi: 'こんにちは' } } as never;
     try {
-      expect(themeWords('terminal', 'ur')).toEqual({ hi: 'سلام', bye: 'Bye' });
+      expect(themeWords('terminal', 'ja')).toEqual({ hi: 'こんにちは', bye: 'Bye' });
+      expect(themeWords('terminal', 'ur')).toEqual({ hi: 'Hello', bye: 'Bye' });
       expect(themeWords('terminal', 'xx')).toEqual({ hi: 'Hello', bye: 'Bye' });
     } finally {
       THEME_WORDS.terminal = saved;

@@ -21,19 +21,6 @@ const en = {
 
 export const tier2: ThemeWords<typeof en> = {
   en,
-  ur: {
-    osSeeAlso: 'یہ بھی دیکھیں',
-    showcaseModel: 'ماڈل',
-    showcaseApp: 'ڈیمو ایپ',
-    servicesEnquire: 'پوچھیں',
-    certsName: 'سند',
-    certsIssuer: 'جاری کنندہ',
-    certsDate: 'تاریخ',
-    certsVerify: 'تصدیق کریں',
-    galleryPlate: 'تصویر {n} از {count}',
-    galleryPrevious: 'پچھلی تصویر',
-    galleryNext: 'اگلی تصویر'
-  },
   ar: {
     osSeeAlso: 'انظر أيضًا',
     showcaseModel: 'نموذج',
@@ -111,5 +98,57 @@ export const tier2: ThemeWords<typeof en> = {
     galleryPlate: '第 {n} 幅，共 {count} 幅',
     galleryPrevious: '上一幅',
     galleryNext: '下一幅'
+  },
+  ja: {
+    osSeeAlso: '関連項目',
+    showcaseModel: 'モデル',
+    showcaseApp: 'デモアプリ',
+    servicesEnquire: '問い合わせる',
+    certsName: '資格',
+    certsIssuer: '発行元',
+    certsDate: '日付',
+    certsVerify: '確認する',
+    galleryPlate: '図版 {n} / {count}',
+    galleryPrevious: '前の図版',
+    galleryNext: '次の図版'
+  },
+  ko: {
+    osSeeAlso: '함께 보기',
+    showcaseModel: '모델',
+    showcaseApp: '데모 앱',
+    servicesEnquire: '문의하기',
+    certsName: '자격',
+    certsIssuer: '발급 기관',
+    certsDate: '날짜',
+    certsVerify: '확인하기',
+    galleryPlate: '도판 {n} / {count}',
+    galleryPrevious: '이전 도판',
+    galleryNext: '다음 도판'
+  },
+  pt: {
+    osSeeAlso: 'veja também',
+    showcaseModel: 'Modelo',
+    showcaseApp: 'App de demonstração',
+    servicesEnquire: 'Consultar',
+    certsName: 'Credencial',
+    certsIssuer: 'Emitido por',
+    certsDate: 'Data',
+    certsVerify: 'Verificar',
+    galleryPlate: 'Prancha {n} de {count}',
+    galleryPrevious: 'Prancha anterior',
+    galleryNext: 'Próxima prancha'
+  },
+  ru: {
+    osSeeAlso: 'см. также',
+    showcaseModel: 'Модель',
+    showcaseApp: 'Демо-приложение',
+    servicesEnquire: 'Узнать подробнее',
+    certsName: 'Документ',
+    certsIssuer: 'Кем выдан',
+    certsDate: 'Дата',
+    certsVerify: 'Проверить',
+    galleryPlate: 'Иллюстрация {n} из {count}',
+    galleryPrevious: 'Предыдущая иллюстрация',
+    galleryNext: 'Следующая иллюстрация'
   }
 };

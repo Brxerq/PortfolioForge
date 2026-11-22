@@ -55,7 +55,7 @@ html[data-theme='paper'][data-fonts='lora'] {
 html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa']) {
   --pp-script-serif: 'Noto Naskh Arabic', 'Geeza Pro', 'Sakkal Majalla', 'Traditional Arabic', 'Times New Roman';
 }
-html[data-theme='paper'][lang|='zh'] {
+html[data-theme='paper']:is([lang|='zh'], [lang|='ja'], [lang|='ko']) {
   --pp-script-serif: 'Noto Serif CJK SC', 'Noto Serif CJK TC', 'Songti SC', var(--font-cjk, serif);
 }
 html[data-theme='paper'][data-density='compact'] {
@@ -170,7 +170,15 @@ html[data-theme='paper'] [data-paper] .pp-standfirst {
 html[data-theme='paper'] [data-paper] :is(p, li) {
   text-wrap: pretty;
 }
-html[data-theme='paper']:not([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])
+html[data-theme='paper']:not(
+    [lang|='ar'],
+    [lang|='ur'],
+    [lang|='fa'],
+    [lang|='he'],
+    [lang|='zh'],
+    [lang|='ja'],
+    [lang|='ko']
+  )
   [data-paper]
   .pp-cols {
   hyphens: auto;
@@ -250,7 +258,7 @@ html[data-theme='paper'] [data-paper] .pp-name {
   text-wrap: balance;
   overflow-wrap: break-word;
 }
-html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='zh'])
+html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='zh'], [lang|='ja'], [lang|='ko'])
   [data-paper]
   .pp-name:not([data-latin]) {
   letter-spacing: 0;
@@ -391,7 +399,15 @@ html[data-theme='paper'] [data-paper] .pp-head-kicker {
   }
 }
 /* Tracked capitals for the kickers and labels in Latin script; Arabic script and Chinese keep their own letters. */
-html[data-theme='paper']:not([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])
+html[data-theme='paper']:not(
+    [lang|='ar'],
+    [lang|='ur'],
+    [lang|='fa'],
+    [lang|='he'],
+    [lang|='zh'],
+    [lang|='ja'],
+    [lang|='ko']
+  )
   [data-paper]
   :is(.pp-head-kicker, .pp-side-label, .pp-ledger h3, .pp-letter-form label, .pp-to) {
   text-transform: uppercase;
@@ -485,7 +501,9 @@ html[data-theme='paper'][data-opt-drop-cap='true']:not(
     [lang|='ur'],
     [lang|='fa'],
     [lang|='he'],
-    [lang|='zh']
+    [lang|='zh'],
+    [lang|='ja'],
+    [lang|='ko']
   )
   [data-paper]
   .pp-drop::first-letter {
@@ -503,7 +521,9 @@ html[data-theme='paper'][data-opt-drop-cap='true']:not(
     [lang|='ur'],
     [lang|='fa'],
     [lang|='he'],
-    [lang|='zh']
+    [lang|='zh'],
+    [lang|='ja'],
+    [lang|='ko']
   )
   [data-paper]
   .pp-drop {
@@ -569,7 +589,7 @@ html[data-theme='paper'][data-tag='mono']:is([lang|='ar'], [lang|='ur'], [lang|=
   + li::before {
   content: '، ';
 }
-html[data-theme='paper'][data-tag='mono'][lang|='zh'] [data-paper] .pp-runin > li + li::before {
+html[data-theme='paper'][data-tag='mono']:is([lang|='zh'], [lang|='ja']) [data-paper] .pp-runin > li + li::before {
   content: '、';
 }
 html[data-theme='paper']:not([data-tag='mono']) [data-paper] .pp-runin {
@@ -1393,7 +1413,15 @@ html[data-theme='paper'] [data-paper] .pp-smallcaps {
   font-weight: 600;
   line-height: var(--leading-tight);
 }
-html[data-theme='paper']:not([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])
+html[data-theme='paper']:not(
+    [lang|='ar'],
+    [lang|='ur'],
+    [lang|='fa'],
+    [lang|='he'],
+    [lang|='zh'],
+    [lang|='ja'],
+    [lang|='ko']
+  )
   [data-paper]
   .pp-smallcaps {
   font-variant-caps: small-caps;

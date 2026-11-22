@@ -23,13 +23,6 @@ export type Words = typeof en;
 
 export const words: ThemeWords<Words> = {
   en,
-  ur: {
-    ...tier2.ur,
-    moreSections: 'مزید حصے',
-    writeMessage: 'پیغام لکھیں',
-    viewAll: 'سب',
-    viewFewer: 'کم دکھائیں'
-  },
   ar: {
     ...tier2.ar,
     moreSections: 'أقسام أخرى',
@@ -71,5 +64,33 @@ export const words: ThemeWords<Words> = {
     writeMessage: '寫留言',
     viewAll: '全部',
     viewFewer: '收起'
+  },
+  ja: {
+    ...tier2.ja,
+    moreSections: 'ほかのセクション',
+    writeMessage: 'メッセージを書く',
+    viewAll: 'すべて',
+    viewFewer: '減らす'
+  },
+  ko: {
+    ...tier2.ko,
+    moreSections: '더 많은 섹션',
+    writeMessage: '메시지 쓰기',
+    viewAll: '전체',
+    viewFewer: '줄이기'
+  },
+  pt: {
+    ...tier2.pt,
+    moreSections: 'Mais seções',
+    writeMessage: 'Escrever uma mensagem',
+    viewAll: 'Tudo',
+    viewFewer: 'Ver menos'
+  },
+  ru: {
+    ...tier2.ru,
+    moreSections: 'Другие разделы',
+    writeMessage: 'Написать сообщение',
+    viewAll: 'Все',
+    viewFewer: 'Свернуть'
   }
 };

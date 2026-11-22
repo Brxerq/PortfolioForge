@@ -12,7 +12,7 @@ html {
 }
 
 /*
- * Chinese system fonts. Theme stacks whose own fonts have no CJK glyphs put var(--font-cjk) before their generic
+ * Chinese, Japanese and Korean system fonts. Theme stacks whose own fonts have no CJK glyphs put var(--font-cjk) before their generic
  * family, which would otherwise pick a bitmap-like serif (NSimSun) for Chinese in a monospace stack.
  */
 html:lang(zh) {
@@ -20,6 +20,12 @@ html:lang(zh) {
 }
 html:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK), :lang(zh-MO)) {
   --font-cjk: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Source Han Sans TC';
+}
+html:lang(ja) {
+  --font-cjk: 'Hiragino Sans', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'Source Han Sans JP';
+}
+html:lang(ko) {
+  --font-cjk: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Source Han Sans KR';
 }
 
 body {

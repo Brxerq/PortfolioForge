@@ -20,14 +20,6 @@ const en = {
 
 export const tier2: ThemeWords<typeof en> = {
   en,
-  ur: {
-    showcaseModel: 'ماڈل',
-    showcaseApp: 'ایپ',
-    servicesDetails: 'تفصیل',
-    labelled: '{label}: {text}',
-    comma: '، ',
-    basedIn: '{home} میں مقیم'
-  },
   ar: {
     showcaseModel: 'نموذج',
     showcaseApp: 'تطبيق',
@@ -75,5 +67,37 @@ export const tier2: ThemeWords<typeof en> = {
     labelled: '{label}：{text}',
     comma: '，',
     basedIn: '常駐{home}'
+  },
+  ja: {
+    showcaseModel: 'モデル',
+    showcaseApp: 'アプリ',
+    servicesDetails: '詳細',
+    labelled: '{label}: {text}',
+    comma: '、',
+    basedIn: '{home} を拠点に活動'
+  },
+  ko: {
+    showcaseModel: '모델',
+    showcaseApp: '앱',
+    servicesDetails: '자세히',
+    labelled: '{label}: {text}',
+    comma: ', ',
+    basedIn: '{home} 기반'
+  },
+  pt: {
+    showcaseModel: 'Modelo',
+    showcaseApp: 'App',
+    servicesDetails: 'Detalhes',
+    labelled: '{label}: {text}',
+    comma: ', ',
+    basedIn: 'Baseado em {home}'
+  },
+  ru: {
+    showcaseModel: 'Модель',
+    showcaseApp: 'Приложение',
+    servicesDetails: 'Подробнее',
+    labelled: '{label}: {text}',
+    comma: ', ',
+    basedIn: 'Работаю из: {home}'
   }
 };

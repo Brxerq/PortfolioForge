@@ -25,10 +25,26 @@ describe('site strings', () => {
   });
 
   it('ships the approved languages, and falls back by primary subtag, then to English', () => {
-    expect(Object.keys(STRINGS).sort()).toEqual(['ar', 'de', 'en', 'es', 'fr', 'ur', 'zh-Hans', 'zh-Hant']);
+    expect(Object.keys(STRINGS).sort()).toEqual([
+      'ar',
+      'de',
+      'en',
+      'es',
+      'fr',
+      'ja',
+      'ko',
+      'pt',
+      'ru',
+      'zh-Hans',
+      'zh-Hant'
+    ]);
     expect(stringsFor('zh-TW')).toBe(STRINGS['zh-Hant']);
     expect(stringsFor('zh-CN')).toBe(STRINGS['zh-Hans']);
     expect(stringsFor('es-MX')).toBe(STRINGS.es);
+    expect(stringsFor('pt-BR')).toBe(STRINGS.pt);
+    expect(stringsFor('ja-JP')).toBe(STRINGS.ja);
+    // Urdu is no longer shipped: a site in `ur` keeps dir="rtl" but its words are English.
+    expect(stringsFor('ur')).toBe(STRINGS.en);
     expect(stringsFor('xx')).toBe(STRINGS.en);
     for (const s of Object.values(STRINGS)) expect(s.avatarAlt('Hassaan')).toContain('Hassaan');
   });
@@ -42,6 +58,7 @@ describe('site strings', () => {
       expect(wordsFor('paper', 'zh-TW')).toEqual({ edition: 'edition zh-Hant' });
       expect(wordsFor('paper', 'es-MX')).toEqual({ edition: 'edition es' });
       expect(wordsFor('paper', 'xx')).toEqual({ edition: 'edition en' });
+      expect(wordsFor('paper', 'ur')).toEqual({ edition: 'edition en' });
     } finally {
       THEME_WORDS.paper = saved;
     }
@@ -55,7 +72,11 @@ describe('site strings', () => {
 
   it('sets dir="rtl" on <html> for right-to-left languages only', () => {
     expect(['ur', 'ar', 'ar-EG', 'fa', 'he'].map(dirFor)).toEqual(['rtl', 'rtl', 'rtl', 'rtl', 'rtl']);
-    expect(['en', 'es', 'fr', 'de', 'en-GB', 'zh-Hans', 'zh-Hant'].map(dirFor)).toEqual([
+    expect(['en', 'es', 'fr', 'de', 'en-GB', 'zh-Hans', 'zh-Hant', 'ja', 'ko', 'pt', 'ru'].map(dirFor)).toEqual([
+      'ltr',
+      'ltr',
+      'ltr',
+      'ltr',
       'ltr',
       'ltr',
       'ltr',

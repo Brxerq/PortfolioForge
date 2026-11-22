@@ -690,10 +690,10 @@
 :is(:lang(ar), :lang(ur), :lang(fa)) .pf-game-venue {
   letter-spacing: normal;
 }
-/* The mono stack has no Chinese glyphs either: Chinese text takes the body font too; key caps stay mono. */
-:lang(zh) :is(.pf-game-tab, .pf-game-board, .pf-game-result, .pf-game-bar, .pf-game-back) {
+/* The mono stack has no Chinese, Japanese or Korean glyphs either: that text takes the body font too; key caps stay mono. */
+:is(:lang(zh), :lang(ja), :lang(ko)) :is(.pf-game-tab, .pf-game-board, .pf-game-result, .pf-game-bar, .pf-game-back) {
   font-family: var(--font-body);
 }
-:lang(zh) .pf-game-keys kbd {
+:is(:lang(zh), :lang(ja), :lang(ko)) .pf-game-keys kbd {
   font-family: var(--font-mono);
 }

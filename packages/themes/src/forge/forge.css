@@ -268,7 +268,15 @@ html[data-theme='forge'][data-title='highlight'] [data-forge] .forge-heading .fo
 }
 /* Arabic, Urdu, Persian, Hebrew and CJK text: no pixels or tracking (Geist Pixel is latin only). */
 html[data-theme='forge'] [data-forge] [data-script='other'],
-html[data-theme='forge']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'])
+html[data-theme='forge']:is(
+    [lang|='ar'],
+    [lang|='ur'],
+    [lang|='fa'],
+    [lang|='he'],
+    [lang|='zh'],
+    [lang|='ja'],
+    [lang|='ko']
+  )
   [data-forge]
   :is(.forge-heading, .forge-label, .forge-num) {
   font-family: var(--font-inter);
@@ -807,7 +815,9 @@ html[data-theme='forge'] .forge-footer-name {
   text-transform: uppercase;
   color: var(--foreground);
 }
-html[data-theme='forge'] :is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh']) .forge-footer-name {
+html[data-theme='forge']
+  :is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'], [lang|='ja'], [lang|='ko'])
+  .forge-footer-name {
   text-transform: none;
 }
 /* chrome.footer columns and signature, and the docks (chrome.tsx): in the column, mono, the name in pixels. */

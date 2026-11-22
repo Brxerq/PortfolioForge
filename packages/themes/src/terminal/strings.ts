@@ -26,21 +26,6 @@ export type Words = typeof en;
 
 export const words: ThemeWords<Words> = {
   en,
-  ur: {
-    location: 'مقام',
-    status: 'حالت',
-    email: 'ای میل',
-    to: 'بنام',
-    client: 'کلائنٹ',
-    skills: 'مہارتیں',
-    total: 'کل {n}',
-    options: '{group} اختیارات',
-    usage: 'استعمال',
-    menu: 'مینو',
-    more: '{n} مزید',
-    top: 'اوپر',
-    ...tier2.ur
-  },
   ar: {
     location: 'الموقع',
     status: 'الحالة',
@@ -130,5 +115,65 @@ export const words: ThemeWords<Words> = {
     more: '還有 {n} 項',
     top: '頂部',
     ...tier2['zh-Hant']
+  },
+  ja: {
+    ...tier2.ja,
+    location: '所在地',
+    status: '状態',
+    email: 'メール',
+    to: '宛先',
+    client: 'クライアント',
+    skills: 'スキル',
+    total: '合計 {n}',
+    options: '{group} のオプション',
+    usage: '使い方',
+    menu: 'メニュー',
+    more: 'ほか {n}',
+    top: 'トップ'
+  },
+  ko: {
+    ...tier2.ko,
+    location: '위치',
+    status: '상태',
+    email: '이메일',
+    to: '받는 사람',
+    client: '클라이언트',
+    skills: '기술',
+    total: '총 {n}',
+    options: '{group} 옵션',
+    usage: '사용법',
+    menu: '메뉴',
+    more: '{n}개 더',
+    top: '맨 위로'
+  },
+  pt: {
+    ...tier2.pt,
+    location: 'local',
+    status: 'status',
+    email: 'e-mail',
+    to: 'Para',
+    client: 'cliente',
+    skills: 'habilidades',
+    total: 'total {n}',
+    options: 'opções de {group}',
+    usage: 'uso',
+    menu: 'menu',
+    more: 'mais {n}',
+    top: 'topo'
+  },
+  ru: {
+    ...tier2.ru,
+    location: 'место',
+    status: 'статус',
+    email: 'почта',
+    to: 'Кому',
+    client: 'клиент',
+    skills: 'навыки',
+    total: 'всего {n}',
+    options: 'параметры {group}',
+    usage: 'использование',
+    menu: 'меню',
+    more: 'ещё: {n}',
+    top: 'наверх'
   }
 };

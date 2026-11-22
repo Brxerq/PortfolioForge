@@ -5,7 +5,7 @@ import { words as studio } from './studio/strings';
 import { words as terminal } from './terminal/strings';
 
 /** The page languages that have their own text: the keys of the engine's STRINGS (`strings.test.ts` checks it). */
-export const WORD_LANGUAGES = ['en', 'ur', 'ar', 'es', 'fr', 'de', 'zh-Hans', 'zh-Hant'] as const;
+export const WORD_LANGUAGES = ['en', 'ar', 'es', 'fr', 'de', 'pt', 'ru', 'ja', 'ko', 'zh-Hans', 'zh-Hant'] as const;
 export type WordLanguage = (typeof WORD_LANGUAGES)[number];
 
 /**

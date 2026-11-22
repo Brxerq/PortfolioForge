@@ -30,7 +30,9 @@ html[data-theme='studio']:lang(ar),
 html[data-theme='studio']:lang(ur),
 html[data-theme='studio']:lang(fa),
 html[data-theme='studio']:lang(he),
-html[data-theme='studio']:lang(zh) {
+html[data-theme='studio']:lang(zh),
+html[data-theme='studio']:lang(ja),
+html[data-theme='studio']:lang(ko) {
   --st-track: 0;
 }
 html[data-theme='studio'][data-density='compact'] {
@@ -1801,7 +1803,9 @@ html[data-theme='studio']:lang(ar) .st-name,
 html[data-theme='studio']:lang(ur) .st-name,
 html[data-theme='studio']:lang(fa) .st-name,
 html[data-theme='studio']:lang(he) .st-name,
-html[data-theme='studio']:lang(zh) .st-name {
+html[data-theme='studio']:lang(zh) .st-name,
+html[data-theme='studio']:lang(ja) .st-name,
+html[data-theme='studio']:lang(ko) .st-name {
   letter-spacing: 0;
   line-height: 1.1;
 }

@@ -13,11 +13,26 @@ const en = {
 
 export const tier2: ThemeWords<typeof en> = {
   en,
-  ur: { kindModel: 'ماڈل', kindApp: 'ڈیمو ایپ' },
   ar: { kindModel: 'نموذج', kindApp: 'تطبيق تجريبي' },
   es: { kindModel: 'Modelo', kindApp: 'App de demostración' },
   fr: { kindModel: 'Modèle', kindApp: 'App de démo' },
   de: { kindModel: 'Modell', kindApp: 'Demo-App' },
   'zh-Hans': { kindModel: '模型', kindApp: '演示应用' },
-  'zh-Hant': { kindModel: '模型', kindApp: '示範應用' }
+  'zh-Hant': { kindModel: '模型', kindApp: '示範應用' },
+  ja: {
+    kindModel: 'モデル',
+    kindApp: 'デモアプリ'
+  },
+  ko: {
+    kindModel: '모델',
+    kindApp: '데모 앱'
+  },
+  pt: {
+    kindModel: 'Modelo',
+    kindApp: 'App de demonstração'
+  },
+  ru: {
+    kindModel: 'Модель',
+    kindApp: 'Демо-приложение'
+  }
 };

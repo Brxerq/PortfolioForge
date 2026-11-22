@@ -5,8 +5,11 @@ import { de } from './de';
 import { en, type Messages } from './en';
 import { es } from './es';
 import { fr } from './fr';
+import { ja } from './ja';
+import { ko } from './ko';
+import { pt } from './pt';
+import { ru } from './ru';
 import { BUILDER_LANG_KEY } from './script';
-import { ur } from './ur';
 import { zhHans } from './zh-Hans';
 import { zhHant } from './zh-Hant';
 
@@ -17,16 +20,31 @@ export { BUILDER_LANG_KEY };
 /** Each shipped language under its own name, as the switch lists it; `code` is the phone bar's short mark (else the id). */
 export const LANGUAGES = [
   { id: 'en', name: 'English' },
-  { id: 'ur', name: 'اردو' },
   { id: 'ar', name: 'العربية' },
   { id: 'es', name: 'Español' },
   { id: 'fr', name: 'Français' },
   { id: 'de', name: 'Deutsch' },
+  { id: 'pt', name: 'Português' },
+  { id: 'ru', name: 'Русский' },
+  { id: 'ja', name: '日本語' },
+  { id: 'ko', name: '한국어' },
   { id: 'zh-Hans', name: '简体中文', code: '简' },
   { id: 'zh-Hant', name: '繁體中文', code: '繁' }
 ] as const;
 export type Lang = (typeof LANGUAGES)[number]['id'];
-export const MESSAGES: Record<Lang, Messages> = { en, ur, ar, es, fr, de, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
+export const MESSAGES: Record<Lang, Messages> = {
+  en,
+  ar,
+  es,
+  fr,
+  de,
+  pt,
+  ru,
+  ja,
+  ko,
+  'zh-Hans': zhHans,
+  'zh-Hant': zhHant
+};
 
 const shipped = (l: string | null | undefined): l is Lang => !!l && Object.hasOwn(MESSAGES, l);
 
