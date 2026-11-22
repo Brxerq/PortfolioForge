@@ -20,6 +20,10 @@ function unusedThemes(): Record<string, string> {
   }
 }
 
+// No usage reports from Next.js to Vercel. Next reads this after it loads the config (`next build`, and the
+// `next dev` worker); the start files set it for the whole `next dev` too.
+process.env.NEXT_TELEMETRY_DISABLED = '1';
+
 export default function config(phase: string): NextConfig {
   return {
     // A plain static site in out/: no server, no runtime API.

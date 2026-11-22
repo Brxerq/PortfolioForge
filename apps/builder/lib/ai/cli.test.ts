@@ -190,15 +190,19 @@ describe('finding the program without a shell', () => {
     expect(found.prefix).toEqual([path.join(dir, 'bin', 'node_modules', 'fake', 'cli.js')]);
   });
 
-  it.runIf(WIN)('Windows: a real .exe anywhere on PATH, or in ~/.local/bin, wins over a shim', () => {
+  it.runIf(WIN)('Windows: PATH order wins, a shim before an .exe and an .exe before a shim', () => {
     const exeDir = path.join(dir, 'exe');
     mkdirSync(exeDir);
     writeFileSync(path.join(exeDir, 'claude.exe'), '');
-    const env = { PATH: `${path.join(dir, 'bin')};${exeDir}`, PATHEXT: '.COM;.EXE;.BAT;.CMD' };
-    expect(findCommand('claude', { env })).toEqual({ file: path.join(exeDir, 'claude.exe'), prefix: [] });
-    expect(findCommand('claude', { env: { PATH: path.join(dir, 'bin') }, extra: [exeDir] })!.file).toBe(
-      path.join(exeDir, 'claude.exe')
-    );
+    const bin = path.join(dir, 'bin');
+    expect(findCommand('claude', { env: { PATH: `${bin};${exeDir}` } })!.file).toBe(process.execPath);
+    expect(findCommand('claude', { env: { PATH: `${exeDir};${bin}` } })).toEqual({
+      file: path.join(exeDir, 'claude.exe'),
+      prefix: []
+    });
+    // ~/.local/bin comes after PATH, so it is used only when PATH has none.
+    expect(findCommand('claude', { env: { PATH: bin }, extra: [exeDir] })!.file).toBe(process.execPath);
+    expect(findCommand('claude', { env: { PATH: '' }, extra: [exeDir] })!.file).toBe(path.join(exeDir, 'claude.exe'));
   });
 
   it.runIf(WIN)('Windows: an older shim without the closing % after dp0 works too', () => {

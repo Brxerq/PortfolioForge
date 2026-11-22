@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { mkdir, rename, rm, stat } from 'node:fs/promises';
+import { mkdir, open, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { uploadsDir } from './site-files';
 
@@ -8,9 +8,51 @@ import { uploadsDir } from './site-files';
 export const isMp4 = (head: Uint8Array) =>
   head.length >= 12 && String.fromCharCode(head[4]!, head[5]!, head[6]!, head[7]!) === 'ftyp';
 
+/** Boxes that hold where, when and on what a video was made (`udta` with GPS in `©xyz`, the QuickTime `meta` keys). */
+const PRIVATE_BOXES = new Set(['udta', 'meta']);
+/** Boxes walked into: the file itself, the movie and each track. */
+const PARENT_BOXES = new Set(['moov', 'trak']);
+
+/**
+ * Blanks the metadata boxes of an MP4 in place: each becomes a `free` box of the same size, its bytes zeroed. No
+ * byte moves, so the chunk offsets stay right and the video still plays. Reads and writes in small parts.
+ */
+export async function blankMetadata(file: string): Promise<void> {
+  const fh = await open(file, 'r+');
+  try {
+    const head = Buffer.alloc(16);
+    const zeros = Buffer.alloc(64 * 1024);
+    const walk = async (start: number, end: number): Promise<void> => {
+      for (let at = start; at + 8 <= end;) {
+        const { bytesRead } = await fh.read(head, 0, 16, at);
+        let size = head.readUInt32BE(0);
+        let header = 8;
+        if (size === 1) {
+          if (bytesRead < 16) return;
+          size = Number(head.readBigUInt64BE(8));
+          header = 16;
+        } else if (size === 0) size = end - at; // the box runs to the end of its parent
+        // A broken size: stop here rather than guess.
+        if (size < header || at + size > end) return;
+        const type = head.toString('latin1', 4, 8);
+        if (PRIVATE_BOXES.has(type)) {
+          await fh.write(Buffer.from('free', 'latin1'), 0, 4, at + 4);
+          for (let p = at + header; p < at + size; p += zeros.length)
+            await fh.write(zeros, 0, Math.min(zeros.length, at + size - p), p);
+        } else if (PARENT_BOXES.has(type)) await walk(at + header, at + size);
+        at += size;
+      }
+    };
+    await walk(0, (await fh.stat()).size);
+  } finally {
+    await fh.close();
+  }
+}
+
 /**
  * Writes a video body to apps/site/public/uploads as it arrives, never all of it in memory, and names it by the
- * hash of its bytes like a picture. No size limit: the person decides. Null when the bytes are not an MP4.
+ * hash of its bytes like a picture, then blanks its metadata (`blankMetadata`). No size limit: the person decides.
+ * Null when the bytes are not an MP4.
  */
 export async function saveVideo(body: ReadableStream<Uint8Array>): Promise<{ path: string; bytes: number } | null> {
   const dir = uploadsDir();
@@ -33,9 +75,10 @@ export async function saveVideo(body: ReadableStream<Uint8Array>): Promise<{ pat
       await rm(tmp, { force: true });
       return null;
     }
+    await blankMetadata(tmp);
+    // Named by the bytes as sent, so the same video twice still makes one file.
     const name = `${hash.digest('hex').slice(0, 16)}.mp4`;
     const file = path.join(dir, name);
-    // The same video twice makes one file.
     if (await stat(file).catch(() => null)) await rm(tmp, { force: true });
     else await rename(tmp, file);
     return { path: `uploads/${name}`, bytes: size };

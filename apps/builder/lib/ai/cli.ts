@@ -57,9 +57,9 @@ export function untrustedDir(dir: string, root: string, platform = process.platf
 }
 
 /**
- * Finds `name` the way a shell would, without one: each PATH folder, then `extra` folders. On Windows a
- * real `.exe` anywhere wins over a `.cmd` shim. Never the current folder, the repo or a `node_modules`
- * folder. Null when it is not installed.
+ * Finds `name` the way a shell would, without one: each PATH folder, then `extra` folders, in order. On
+ * Windows each folder is tried for `.exe`, `.com`, `.cmd` and `.bat`, so a later folder never wins. Never
+ * the current folder, the repo or a `node_modules` folder. Null when it is not installed.
  */
 export function findCommand(
   name: string,
@@ -81,14 +81,16 @@ export function findCommand(
     }
     return null;
   }
+  // PATH order, as a shell: the first folder with a program wins, whatever its kind.
   for (const dir of dirs)
-    for (const ext of ['.exe', '.com'])
-      if (isFile(path.join(dir, name + ext))) return { file: path.join(dir, name + ext), prefix: [] };
-  for (const dir of dirs)
-    for (const ext of ['.cmd', '.bat']) {
-      const shim = path.join(dir, name + ext);
-      if (!existsSync(shim)) continue;
-      const found = shimCommand(shim);
+    for (const ext of ['.exe', '.com', '.cmd', '.bat']) {
+      const file = path.join(dir, name + ext);
+      if (ext === '.exe' || ext === '.com') {
+        if (isFile(file)) return { file, prefix: [] };
+        continue;
+      }
+      if (!existsSync(file)) continue;
+      const found = shimCommand(file);
       if (found) return found;
     }
   return null;

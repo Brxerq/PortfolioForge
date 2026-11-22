@@ -19,13 +19,13 @@ blob-report/
 apps/builder/AGENTS.md
 
 # Local secrets and the maintainer's own demo-data deny-list (never commit it)
-.env*.local
+.env
+.env.*
 .private-denylist.txt
 # The maintainer's build notes hold real details; keep them local
-BUILD_PROMPT.md
-AGENT_RUN_PROMPT.md
-ALL_IN_ONE_PROMPT.md
-NEXT_RUN_PROMPT.md
+/*_PROMPT.md
+# Agent worktrees
+/.claude/worktrees/
 
 # OS and editor files
 .DS_Store
@@ -33,7 +33,3 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
-THEMES_RUN_PROMPT.md
-LAUNCH_RUN_PROMPT.md
-DEPLOY_RUN_PROMPT.md
-DOCS_RUN_PROMPT.md

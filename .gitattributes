@@ -5,6 +5,10 @@
 *.avif binary
 *.gif binary
 *.woff2 binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.mp4 binary
 
 start-windows.bat text eol=crlf
 *.sh text eol=lf

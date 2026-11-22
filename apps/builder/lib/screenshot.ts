@@ -130,6 +130,9 @@ async function context(browser: Browser, size: BrowserContextOptions, allow: Ret
       const got = await follow(
         route.request().url(),
         async (url) => {
+          // shortcut: route.fetch looks the name up again in Playwright's own Node client (not Chromium, so
+          // --host-resolver-rules cannot pin it), so a rebinding name could swap the checked address before the
+          // connect; certificates are still checked. Pin it when Playwright's fetch takes a lookup or an address.
           const res = await route.fetch({ url, maxRedirects: 0 });
           return { status: res.status(), location: res.headers().location, res };
         },
