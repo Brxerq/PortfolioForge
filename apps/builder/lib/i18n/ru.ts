@@ -750,6 +750,7 @@ export const ru: Messages = {
     cvParts: {
       profile: 'Профиль',
       socials: 'Ссылки',
+      phone: 'Номер телефона',
       about: 'Обо мне',
       experience: 'Опыт',
       education: 'Образование',

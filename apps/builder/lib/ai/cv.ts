@@ -73,6 +73,7 @@ export type CvFound = CvFill & {
 export const CV_PARTS = {
   profile: 'Profile',
   socials: 'Links',
+  phone: 'Phone number',
   about: 'About',
   experience: 'Experience',
   education: 'Education',
@@ -87,6 +88,10 @@ export const CV_PARTS = {
   sample: 'Remove the sample content'
 } as const;
 export type CvPart = keyof typeof CV_PARTS;
+/** Parts left out until the person ticks them: a phone number is private, so it goes on the page only by choice. */
+export const CV_PARTS_OFF: readonly CvPart[] = ['phone'];
+/** The part a found link belongs to. */
+const linkPart = (s: Profile['socials'][number]): CvPart => (s.kind === 'phone' ? 'phone' : 'socials');
 
 /** The profile fields a fill has, without an empty bio: an empty list means the CV had nothing for it. */
 const profileOf = ({ profile }: Pick<CvFill, 'profile'>): CvFill['profile'] => {
@@ -98,7 +103,8 @@ const profileOf = ({ profile }: Pick<CvFill, 'profile'>): CvFill['profile'] => {
 export function cvParts(fill: CvFound): CvPart[] {
   const has: Record<CvPart, boolean> = {
     profile: Object.keys(profileOf(fill)).length > 0,
-    socials: fill.socials.length > 0,
+    socials: fill.socials.some((s) => linkPart(s) === 'socials'),
+    phone: fill.socials.some((s) => linkPart(s) === 'phone'),
     about: !!fill.about?.length,
     experience: fill.experience.length > 0,
     education: fill.education.length > 0,
@@ -121,7 +127,7 @@ export function pickCv(fill: CvFound, parts: CvPart[]): CvFound {
   const list = <T>(part: CvPart, items: T[] | undefined): T[] => (take.has(part) && items) || [];
   return {
     profile: take.has('profile') ? profileOf(fill) : {},
-    socials: list('socials', fill.socials),
+    socials: fill.socials.filter((s) => take.has(linkPart(s))),
     about: list('about', fill.about),
     experience: list('experience', fill.experience),
     education: list('education', fill.education),

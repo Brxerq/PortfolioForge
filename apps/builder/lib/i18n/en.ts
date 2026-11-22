@@ -767,6 +767,7 @@ export const en = {
     cvParts: {
       profile: 'Profile',
       socials: 'Links',
+      phone: 'Phone number',
       about: 'About',
       experience: 'Experience',
       education: 'Education',

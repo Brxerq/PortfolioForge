@@ -735,6 +735,7 @@ export const zhHant: Messages = {
     cvParts: {
       profile: '個人資料',
       socials: '連結',
+      phone: '電話號碼',
       about: '關於',
       experience: '經歷',
       education: '學歷',

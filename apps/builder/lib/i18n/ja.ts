@@ -754,6 +754,7 @@ export const ja: Messages = {
     cvParts: {
       profile: 'プロフィール',
       socials: 'リンク',
+      phone: '電話番号',
       about: '自己紹介',
       experience: '職歴',
       education: '学歴',

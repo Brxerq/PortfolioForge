@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
-import { applyCv, cvParts, pickCv, proposeCv, type CvFound, type CvPart } from '../lib/ai/cv';
+import { applyCv, CV_PARTS_OFF, cvParts, pickCv, proposeCv, type CvFound, type CvPart } from '../lib/ai/cv';
 import { proposalFrom, type Proposal } from '../lib/ai/propose';
 import { CV_MAX } from '../lib/ai/types';
 import { CV_FILE_MAX } from '../lib/cv/limits';
@@ -62,8 +62,12 @@ export function CvImport({ go }: { go: (path: string) => void }) {
     let fill: CvFound | undefined;
     const p = await run((ask, signal) => proposeCv({ config, text, ask, signal, onFill: (f) => (fill = f) }));
     if (!p || !fill) return;
-    setFound({ fill, base: p.base, parts: cvParts(fill) });
-    setProposal(p);
+    const parts = cvParts(fill).filter((part) => !CV_PARTS_OFF.includes(part));
+    setFound({ fill, base: p.base, parts });
+    // Without the parts that start off, the change shown is the one Accept makes.
+    const r = parts.length < cvParts(fill).length ? proposalFrom(p.base, applyCv(p.base, pickCv(fill, parts))) : null;
+    if (r && !r.ok) setError(r.message);
+    setProposal(r ? (r.ok ? r.proposal : null) : p);
     setArrived((n) => n + 1);
   };
   // A part taken out or put back: the same fill, applied again to the config it was asked for.

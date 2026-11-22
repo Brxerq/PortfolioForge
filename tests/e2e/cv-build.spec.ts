@@ -35,8 +35,10 @@ test('a CV builds the whole page; what it lacks is on the missing list until it 
   await cv.getByRole('button', { name: 'Read my CV' }).click();
   await expect(cv.getByRole('list', { name: 'Changes' })).toContainText('Northwind');
   const parts = cv.getByRole('group', { name: 'Parts to fill' });
-  await expect(parts.getByRole('checkbox')).toHaveCount(14);
+  await expect(parts.getByRole('checkbox')).toHaveCount(15);
   await expect(parts.getByLabel('Remove the sample content')).toBeChecked();
+  // A phone number is private: it goes on the page only when the person ticks it.
+  await expect(parts.getByLabel('Phone number')).not.toBeChecked();
   await cv.getByRole('button', { name: 'Accept' }).click();
   await expect(cv.getByText('Applied.')).toBeVisible();
 

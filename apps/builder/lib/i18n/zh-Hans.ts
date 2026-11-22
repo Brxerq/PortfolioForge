@@ -735,6 +735,7 @@ export const zhHans: Messages = {
     cvParts: {
       profile: '个人资料',
       socials: '链接',
+      phone: '电话号码',
       about: '关于',
       experience: '经历',
       education: '教育',

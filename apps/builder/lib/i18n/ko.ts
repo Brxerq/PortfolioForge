@@ -746,6 +746,7 @@ export const ko: Messages = {
     cvParts: {
       profile: '프로필',
       socials: '링크',
+      phone: '전화번호',
       about: '소개',
       experience: '경력',
       education: '학력',

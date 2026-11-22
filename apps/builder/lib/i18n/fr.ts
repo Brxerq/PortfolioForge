@@ -753,6 +753,7 @@ export const fr: Messages = {
     cvParts: {
       profile: 'Profil',
       socials: 'Liens',
+      phone: 'Numéro de téléphone',
       about: 'À propos',
       experience: 'Expérience',
       education: 'Formation',

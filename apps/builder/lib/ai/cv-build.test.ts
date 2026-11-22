@@ -9,7 +9,7 @@ import { FULL_CV, FULL_REPLY } from '../cv/fixtures/full-cv';
 import { removeSection, setProfile, updateSection } from '../history';
 import { suggestions } from '../score';
 import { missing } from '../score/missing';
-import { applyCv, cvParts, pickCv, proposeCv, type CvFound } from './cv';
+import { applyCv, CV_PARTS_OFF, cvParts, pickCv, proposeCv, type CvFound } from './cv';
 import type { Ask } from './types';
 
 // The whole portfolio from a CV: every part the CV has goes into the page, the demo person's content goes, and
@@ -31,12 +31,24 @@ const items = (c: PortfolioConfig, kind: string) => (section(c, kind).content as
 const ids = (c: PortfolioConfig) => missing(c).map((m) => m.id);
 
 describe('the whole portfolio from a CV', () => {
+  it('leaves the phone number out until the person ticks it', async () => {
+    const { found } = await built();
+    const parts = cvParts(found).filter((p) => !CV_PARTS_OFF.includes(p));
+    expect(parts).not.toContain('phone');
+    const socials = applyCv(demoConfig, pickCv(found, parts)).profile.socials;
+    expect(socials.some((s) => s.kind === 'phone')).toBe(false);
+    expect(socials.some((s) => s.kind === 'github')).toBe(true);
+    const ticked = applyCv(demoConfig, pickCv(found, ['phone'])).profile.socials;
+    expect(ticked.filter((s) => s.kind === 'phone')).toEqual(found.socials.filter((s) => s.kind === 'phone'));
+  });
+
   it('takes every part the CV has, into a page that passes check()', async () => {
     const { config, found } = await built();
     expect(check(config).issues).toEqual([]);
     expect(cvParts(found)).toEqual([
       'profile',
       'socials',
+      'phone',
       'about',
       'experience',
       'education',

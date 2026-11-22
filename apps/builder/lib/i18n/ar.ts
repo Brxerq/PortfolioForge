@@ -740,6 +740,7 @@ export const ar: Messages = {
     cvParts: {
       profile: 'الملف الشخصي',
       socials: 'الروابط',
+      phone: 'رقم الهاتف',
       about: 'نبذة',
       experience: 'الخبرة',
       education: 'التعليم',
