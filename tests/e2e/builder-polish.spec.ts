@@ -107,6 +107,8 @@ test('an empty page and an empty list each say so, above their Add action', asyn
       : route.fallback()
   );
   await page.goto('/');
+  // The demo person is still on the page, so the welcome wizard shows first.
+  await closeWizard(page);
   await showPane(page, isMobile, 'Sections');
   await expect(rail(page).getByText('No sections yet.')).toBeVisible();
   await expect(rail(page).getByLabel('Add a section')).toBeVisible();

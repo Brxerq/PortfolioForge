@@ -890,6 +890,29 @@ test('the wizard focuses each new step title, and the Editor after it closes', a
   else await expect(page.getByRole('heading', { level: 2, name: 'Profile' })).toBeFocused();
 });
 
+/** Answers the site read with the shipped apps/site config (replacing "no saved site"), its profile changed by `edit`. */
+async function shippedSite(page: Page, edit: (profile: Record<string, unknown>) => void = () => {}) {
+  const config = JSON.parse(fs.readFileSync('apps/site/portfolio.config.json', 'utf8')) as {
+    profile: Record<string, unknown>;
+  };
+  edit(config.profile);
+  await page.route('**/api/site', (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: { config } }) : route.fallback()
+  );
+}
+
+test('the shipped site, on a first start, shows the welcome wizard, and Skip closes it', async ({ page }) => {
+  await shippedSite(page);
+  await open(page);
+});
+
+test('a saved site with its own profile starts without the wizard', async ({ page }) => {
+  await shippedSite(page, (profile) => (profile.name = 'Hassaan Test'));
+  await page.goto('/');
+  await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan Test' })).toBeAttached();
+  await expect(page.locator('dialog.pf-wizard[open]')).toHaveCount(0);
+});
+
 test('a new headline in the wizard ends the demo rotating headlines', async ({ page }) => {
   await page.goto('/');
   // The demo's rotating headlines start with its headline.

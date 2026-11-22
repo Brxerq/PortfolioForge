@@ -172,8 +172,9 @@ function createStore() {
         snap = r.none ? { ...snap, site: 'ok' } : { ...snap, site: 'failed', siteError: r.message };
         return emit();
       }
-      // A site that is still the shipped demo keeps the welcome wizard; anything else is already someone's page.
-      const isDemo = serializeConfig(r.config) === serializeConfig(demoConfig);
+      // A site that still has the demo person keeps the welcome wizard; any other profile is already someone's
+      // page. Not the whole file: the shipped site adds sample sections on top of demoConfig.
+      const isDemo = JSON.stringify(r.config.profile) === JSON.stringify(demoConfig.profile);
       snap = { ...snap, site: 'ok', firstRun: snap.firstRun && isDemo, atSite: serializeConfig(r.config) };
       if (snap.history.config === first && !snap.history.past.length)
         snap = { ...snap, history: start(r.config), valid: r.config };

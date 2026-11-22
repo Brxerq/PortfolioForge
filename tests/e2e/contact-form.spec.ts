@@ -24,7 +24,8 @@ async function withForm(page: Page, theme: keyof typeof PALETTE) {
     return route.fulfill({ json: { config } });
   });
   await page.goto('/');
-  if (await page.locator('dialog.pf-wizard[open]').count()) await closeWizard(page);
+  // The demo person is still on the page, so the welcome wizard shows once the site is read.
+  await closeWizard(page);
 }
 
 for (const theme of ['classic', 'terminal', 'forge', 'paper', 'studio'] as const) {
