@@ -77,10 +77,6 @@ export const exempt: TokenExempt[] = [
     reason: "the default palette's swatch: the same colours as classic.css's :root and .dark tokens"
   })),
   { file: 'palette-switch.tsx', value: 'rgb(128 128 128 / 0.45)', reason: 'swatch rim: grey on every page colour' },
-  // command-menu.tsx is being changed in another branch; these go when that lands.
-  ...['text-[10px]', 'bg-black/40'].map((value) => ({
-    file: 'command-menu.tsx',
-    value,
-    reason: 'being changed in another branch'
-  }))
+  { file: 'command-menu.tsx', value: 'text-[10px]', reason: 'key cap hint: sized to its small fixed cap' },
+  { file: 'command-menu.tsx', value: 'bg-black/40', reason: 'backdrop: dims the page the same on every palette' }
 ];
