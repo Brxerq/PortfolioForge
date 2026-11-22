@@ -10,7 +10,7 @@ Do not open a public issue for a security problem.
 
 Use GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability** (the repository's address followed by `/security/advisories/new`). Include the steps to reproduce the problem and the commit you used.
 
-Maintainers: this form works only while private vulnerability reporting is on (**Settings**, **Advanced Security**, **Private vulnerability reporting**).
+Maintainers: this form works only while private vulnerability reporting is turned on in the repository's settings.
 
 We aim to reply within 7 days.
 

@@ -49,7 +49,7 @@ Every font, image, sound, video and sprite in the repo is listed here with its s
 The built-in scenes were made with an AI image tool. The repo records it only as "built-in imagegen": the tool's name, version and terms are not written down.
 
 - The repo offers these pictures under its MIT licence, as far as it holds any rights in them.
-- In many places a picture made by an AI has no copyright, so the MIT licence may add nothing there.
+- In many places a picture made by an AI may have no copyright, so the MIT licence may add nothing there.
 - The terms of the tool that made them may also apply. They have not been checked here.
 
 Maintainer: name the tool and check its terms before a release, then update this section.

@@ -21,7 +21,7 @@ pnpm install
 pnpm dev:builder
 ```
 
-The builder opens at `http://127.0.0.1:3200`. Click "Load from site" to start from the config, and "Save to site" to write it back.
+The builder runs at `http://127.0.0.1:3200`: open that address in your browser. Click "Load from site" to start from the config, and "Save to site" to write it back.
 
 To see the site itself, run `pnpm dev` and open `http://localhost:3100`.
 
