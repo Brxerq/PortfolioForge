@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ImageRef, isRealDate, MARKS } from '@portfolioforge/schema';
 import { BODY_FORMS } from './body';
 
-/** The limits of a blog section, in one place (docs/BACKLOG.md, round 7). */
+/** The limits of a blog section, in one place. */
 export const BLOG_LIMITS = { posts: 50, blocks: 200, block: 2000, body: 40000 } as const;
 
 const Post = z.strictObject({
