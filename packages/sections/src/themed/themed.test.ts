@@ -65,7 +65,7 @@ describe('theme layouts (themed/<theme>/)', () => {
       }
   });
 
-  it.todo('every kind is mapped in terminal, forge, paper and studio', () => {
+  it('every kind is mapped in terminal, forge, paper and studio', () => {
     for (const theme of ['terminal', 'forge', 'paper', 'studio'] as const)
       expect(unmappedKinds(theme).filter((k) => !exempt[theme]?.[k])).toEqual([]);
   });

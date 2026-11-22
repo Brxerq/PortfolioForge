@@ -184,7 +184,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.error(/** @type {Error} */ (error).message);
     process.exit(1);
   }
-  const gen = spawnSync('pnpm', ['gen:schema'], { cwd: root, stdio: 'inherit', shell: true });
+  // A shell on Windows only: pnpm is pnpm.cmd there, and Node refuses to spawn a .cmd without one (EINVAL).
+  // The arguments are fixed, so nothing reaches the shell from outside.
+  const gen = spawnSync('pnpm', ['gen:schema'], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
   if (gen.status !== 0) process.exit(gen.status ?? 1);
   console.log('Next: change the schema and the variant to fit the section, then run the checks in AGENTS.md.');
 }

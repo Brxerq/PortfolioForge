@@ -75,7 +75,7 @@ export default function Classic({ content, ctx }: HeroProps) {
       {/* Full width under the photo on a phone, beside it from sm up. */}
       <div
         className={cn(
-          'col-span-2 grid gap-3 border-t border-line px-4 py-4 text-[15px] leading-relaxed text-pretty text-muted-foreground',
+          'col-span-2 grid gap-3 border-t border-line px-4 py-4 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground',
           avatar && 'sm:col-span-1 sm:col-start-2'
         )}
       >

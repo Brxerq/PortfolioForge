@@ -27,10 +27,10 @@ export const ColorModeSwitcher = () => {
         '🌤'
       ) : (
         <svg viewBox="0 0 24 24" className="size-[1em]" aria-hidden="true">
-          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="#5b6bc0" />
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="var(--colors-accent-400)" />
           <path
             d="m16 3 .8 2.2L19 6l-2.2.8L16 9l-.8-2.2L13 6l2.2-.8Zm4.5 5 .4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4Z"
-            fill="#f59e0b"
+            fill="var(--info)"
           />
         </svg>
       )}

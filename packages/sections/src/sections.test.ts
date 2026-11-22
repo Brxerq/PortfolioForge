@@ -6,8 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { Page } from '@portfolioforge/engine';
 import { registry } from './index';
+import { tokenExempt } from './token-exempt';
 
 const here = import.meta.dirname;
+// Tailwind's raw values: an arbitrary px font size, and a default palette colour (the same rules as themes.test.ts).
+const TAILWIND_PX = /\btext-\[[\d.]+px\]/;
+const TAILWIND_PALETTE =
+  /\b(?:text|bg|border|fill|stroke|ring|from|via|to|outline|shadow|decoration|divide|caret|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)\b/;
 
 function filesIn(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -37,12 +42,24 @@ for (const def of Object.values(registry)) {
 }
 
 describe('token contract', () => {
-  // Raw colours and px font sizes are not allowed in section styles or markup (docs/tokens.md).
-  const files = filesIn(here).filter((f) => /\.(css|tsx)$/.test(f));
-  it.each(files.map((f) => [f.slice(here.length + 1), f]))('%s uses tokens only', (_, file) => {
-    const src = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(src).not.toMatch(/#[0-9a-f]{3,8}\b(?![\w-])/i);
-    expect(src).not.toMatch(/\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/i);
+  // Raw colours and px font sizes are not allowed in section styles, markup or helpers (docs/tokens.md).
+  const files = filesIn(here)
+    .map((f) => f.slice(here.length + 1).replace(/\\/g, '/'))
+    .filter((f) => /\.(css|tsx?)$/.test(f) && !/\.test\.tsx?$/.test(f) && f !== 'token-exempt.ts');
+  const exempt = new Map(tokenExempt.map((e) => [e.file, e.reason]));
+  const raw = /#[0-9a-f]{3,8}\b(?![\w-])|\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/i;
+  it('gives every exempt file a reason, and each still holds a raw colour', () => {
+    for (const [file, reason] of exempt) {
+      expect(reason.trim(), file).not.toBe('');
+      expect(files, file).toContain(file);
+      expect(readFileSync(join(here, file), 'utf8'), file).toMatch(raw);
+    }
+  });
+  it.each(files)('%s uses tokens only', (file) => {
+    const src = readFileSync(join(here, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    if (!exempt.has(file)) expect(src).not.toMatch(raw);
     expect(src).not.toMatch(/font-size:\s*[\d.]+px/i);
+    expect(src).not.toMatch(TAILWIND_PX);
+    expect(src).not.toMatch(TAILWIND_PALETTE);
   });
 });
