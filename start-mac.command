@@ -1,5 +1,7 @@
 #!/bin/bash
 cd "$(dirname "$0")" || exit 1
+# No usage reports from Next.js to Vercel.
+export NEXT_TELEMETRY_DISABLED=1
 
 fail() {
   echo

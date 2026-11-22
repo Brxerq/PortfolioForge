@@ -1,5 +1,7 @@
 @echo off
 setlocal
+rem No usage reports from Next.js to Vercel.
+set "NEXT_TELEMETRY_DISABLED=1"
 cd /d "%~dp0"
 title PortfolioForge
 
