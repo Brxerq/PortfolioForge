@@ -85,6 +85,18 @@ describe('saveVideo', () => {
     expect(readdirSync(path.join(dir, 'public', 'uploads'))).toHaveLength(1);
   });
 
+  it('saves a video without its location', async () => {
+    const bytes = Buffer.concat([
+      box('ftyp', Buffer.from('isom')),
+      box('moov', box('udta', box('©xyz', Buffer.from(GPS)))),
+      box('mdat', Buffer.alloc(10, 9))
+    ]);
+    const saved = await saveVideo(stream(Uint8Array.from(bytes)));
+    const out = readFileSync(path.join(dir, 'public', saved!.path));
+    expect(out.length).toBe(bytes.length);
+    expect(out.toString('latin1')).not.toContain(GPS);
+  });
+
   it('refuses bytes that are not an MP4 and leaves no file', async () => {
     expect(await saveVideo(stream(Uint8Array.from(Buffer.from('not a video at all'))))).toBeNull();
     expect(readdirSync(path.join(dir, 'public', 'uploads'))).toEqual([]);
