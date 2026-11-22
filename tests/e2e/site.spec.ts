@@ -37,6 +37,14 @@ test('an activity cell shows its tooltip on hover, above it, and drops it on lea
   await page.goto('/');
   const cell = page.locator('[data-heat] rect[data-level]').nth(200);
   await cell.scrollIntoViewIfNeeded();
+  // The section's entrance may still move the graph; hover only once the cell stands still.
+  await expect
+    .poll(async () => {
+      const before = await cell.boundingBox();
+      await page.waitForTimeout(100);
+      return JSON.stringify(before) === JSON.stringify(await cell.boundingBox());
+    })
+    .toBe(true);
   await cell.hover();
   const tip = page.locator('[data-slot=tooltip-content]');
   await expect(tip).toHaveText('7 contributions on 20 Aug 2025');
