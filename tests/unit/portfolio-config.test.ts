@@ -29,3 +29,31 @@ it('the CV file named by site.cv exists', () => {
       true
     );
 });
+
+// The builder never writes an SVG upload, but a hand-written config may name one. Opened at its own address, an SVG
+// runs its script on the site's domain. shortcut: a text check, not a sanitiser; odd encodings can pass it.
+const SVG_SCRIPT = /<script|<foreignObject|<[^>]*\son[a-z]+\s*=|javascript:/i;
+
+it('the SVG check finds script', () => {
+  expect(SVG_SCRIPT.test('<svg><circle r="1"/></svg>')).toBe(false);
+  expect(SVG_SCRIPT.test('<svg><text>one = 1</text></svg>')).toBe(false);
+  for (const bad of [
+    '<svg><script>x()</script></svg>',
+    '<svg onload="x()"/>',
+    '<svg><a href="javascript:x()"/></svg>',
+    '<svg><foreignObject/></svg>'
+  ])
+    expect(SVG_SCRIPT.test(bad), bad).toBe(true);
+});
+
+it('no SVG upload the config names holds script', () => {
+  const config = JSON.parse(readFileSync(CONFIG_FILE, 'utf8')) as { assets?: Record<string, { path?: string }> };
+  for (const [id, asset] of Object.entries(config.assets ?? {})) {
+    const file = asset.path && resolve(CONFIG_FILE, '../public', asset.path);
+    if (!file?.toLowerCase().endsWith('.svg') || !existsSync(file)) continue;
+    expect(
+      SVG_SCRIPT.test(readFileSync(file, 'utf8')),
+      `assets.${id}: ${asset.path} holds script, event handlers or javascript: links; remove them or use a PNG`
+    ).toBe(false);
+  }
+});
