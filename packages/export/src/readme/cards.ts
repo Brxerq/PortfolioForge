@@ -93,6 +93,23 @@ export function fit(s: string, px: number, size: number, bold = false): string {
   return chars.join('').trimEnd() + '…';
 }
 
+/**
+ * Breaks the text into at most `max` lines that fit `px`, at spaces; the last line is cut (`fit`) when the text
+ * is longer. A word wider than a line is cut too.
+ */
+export function wrap(s: string, px: number, size: number, max = 2): string[] {
+  const words = clean(s).split(' ');
+  const lines: string[] = [];
+  while (words.length && lines.length < max - 1) {
+    let n = 1;
+    while (n < words.length && textWidth(words.slice(0, n + 1).join(' '), size) <= px) n++;
+    if (textWidth(words.slice(0, n).join(' '), size) > px) break;
+    lines.push(words.splice(0, n).join(' '));
+  }
+  const rest = words.join(' ');
+  return rest ? [...lines, fit(rest, px, size)] : lines;
+}
+
 /** A card's accessible name, kept short. */
 const cut = (s: string) => [...s].slice(0, 300).join('');
 const textWidth = (s: string, size: number) => [...s].reduce((w, c) => w + em(c, false) * size, 0);
@@ -118,6 +135,10 @@ type Ctx = {
   rx: number;
   /** The theme's own choices (look.themeOptions), defaults filled in. */
   opts: Record<string, string | boolean>;
+  /** Fades and lifts `inner` in, `step` beats after the card shows. Unchanged with look.motion "none". */
+  rise: (step: number, inner: string) => string;
+  /** Grows `inner` from its left edge (`x`) or its top (`y`), `step` beats after the card shows. */
+  grow: (axis: 'x' | 'y', step: number, inner: string) => string;
 };
 type Card = {
   label: string;
@@ -130,6 +151,17 @@ type Card = {
   defs?: string;
   css?: string;
 };
+
+/**
+ * The entrance every card plays once when it loads: rows rise in one after another, bars and the timeline grow.
+ * The resting state is the drawn one: the rules only move from hidden, so with no animation (reduced motion, or a
+ * viewer that runs no CSS) the card is whole. Every moving group has class `w`, which the reduced-motion rule stops.
+ */
+const MOTION =
+  '.a{animation:a .6s ease-out both}@keyframes a{from{opacity:0;transform:translateY(8px)}}' +
+  '.b,.c{transform-box:fill-box;animation:b .8s ease-out both}.b{transform-origin:left}' +
+  '.c{transform-origin:top;animation-name:c}@keyframes b{from{transform:scaleX(0)}}@keyframes c{from{transform:scaleY(0)}}';
+const STILL = '@media (prefers-reduced-motion: reduce){.w{animation:none}}';
 
 /** Midnight's light from the top: how much accent lies over the page colour. Text must pass AA on the strongest. */
 export const SPOTLIGHT: Record<string, number> = { soft: 0.1, strong: 0.16, off: 0 };
@@ -163,6 +195,11 @@ function svg(config: PortfolioConfig, mode: Mode, card: Card): string {
   const skin = skinOf(config);
   // The person's own colour for a part, moved until text in it passes AA on the palette's pages (as on the site).
   const ink = (pick?: string) => (pick ? partInk(pick, [palette], shown) : undefined);
+  const animate = look.motion !== 'none';
+  const moved = (cls: string, step: number, inner: string) =>
+    animate
+      ? `<g class="w ${cls}" style="animation-delay:${Math.round((0.1 + step * 0.08) * 100) / 100}s">${inner}</g>`
+      : inner;
   const [title, tag] = [ink(look.colors?.title), ink(look.colors?.tag)];
   const c: Ctx = {
     skin,
@@ -171,8 +208,11 @@ function svg(config: PortfolioConfig, mode: Mode, card: Card): string {
       ...(tag && { tag: [tag], chip: [undefined, tag] })
     }),
     rx: Math.min(RADIUS[look.radius], 14),
-    opts: themeOptionValues(look.themeOptions, skin)
+    opts: themeOptionValues(look.themeOptions, skin),
+    rise: (step, inner) => moved('a', step, inner),
+    grow: (axis, step, inner) => moved(axis === 'x' ? 'b' : 'c', step, inner)
   };
+  const css = (card.css ?? '') + (animate ? MOTION : '');
   const label = xml(card.label);
   const h = card.height;
   const rx = RADIUS[look.radius];
@@ -199,7 +239,7 @@ function svg(config: PortfolioConfig, mode: Mode, card: Card): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${h}" viewBox="0 0 ${WIDTH} ${h}" role="img" aria-label="${label}" font-family="${FONT[skin]}">` +
     `<title>${label}</title>` +
-    (card.css ? `<style>${card.css}</style>` : '') +
+    (css ? `<style>${css}${STILL}</style>` : '') +
     `<defs><clipPath id="c"><rect width="${WIDTH}" height="${h}" rx="${rx}"/></clipPath>${defs}</defs>` +
     `<rect width="${WIDTH}" height="${h}" rx="${rx}"${c.paint('card')}/>` +
     (under ? `<g clip-path="url(#c)">${under}</g>` : '') +
@@ -288,16 +328,15 @@ const MIST = [
  * The scene's weather as plain shapes, placed from a fixed seed so the same config gives the same file. Each
  * layer is drawn twice, one scene height apart, and moves as one group by exactly that far, so the loop has no
  * seam. Without `animate` (look.motion "none") there is no rule and the shapes stand still; a visitor who asks
- * for reduced motion gets the same still picture from the media rule. CSS only: an image runs no script.
+ * for reduced motion gets the same still picture from the card's media rule (`STILL`). CSS only: an image runs no script.
  */
 function weather({ effect, ink }: SceneWeather, animate: boolean) {
-  const still = '@media (prefers-reduced-motion: reduce){.w{animation:none}}';
   if (effect === 'mist') {
     const css =
       MIST.map((m, i) => `.m${i}{animation:m ${m[4]}s ease-in-out -${i * 7}s infinite alternate}`).join('') +
       '@keyframes m{from{transform:translateX(-50px)}to{transform:translateX(50px)}}';
     return {
-      css: animate ? css + still : '',
+      css: animate ? css : '',
       defs: `<radialGradient id="m"><stop offset="0" stop-color="${ink}" stop-opacity="0.5"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></radialGradient>`,
       body: MIST.map(
         ([cx, cy, rx, ry], i) => `<ellipse class="w m${i}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#m)"/>`
@@ -328,7 +367,7 @@ function weather({ effect, ink }: SceneWeather, animate: boolean) {
     body += `<g class="w w${i}" opacity="${alpha}" ${paint}>${shapes}</g>`;
     css += `.w${i}{animation:w${i} ${seconds}s linear infinite}@keyframes w${i}{to{transform:translate(${dx}px,${n1(dir * SCENE)}px)}}`;
   });
-  return { css: animate ? css + still : '', defs: '', body };
+  return { css: animate ? css : '', defs: '', body };
 }
 
 /** A built-in hero scene for the header card: a small JPEG data URL (scenes.ts) and its weather, when it has one. */
@@ -416,7 +455,7 @@ export function headerCard(config: PortfolioConfig, mode: Mode, scene?: CardScen
           (sky?.body ?? '') +
           `</svg><rect y="${SCENE}" width="${WIDTH}" height="1"${c.paint('rule')}/>`
       : undefined,
-    body: (c) => nameplate(c, clean(name), line, top)
+    body: (c) => c.rise(0, nameplate(c, clean(name), line, top))
   });
 }
 
@@ -450,10 +489,12 @@ export function skillsCard(config: PortfolioConfig, mode: Mode, title: string, n
     body: (c) =>
       heading(c, title) +
       placed
-        .map(
-          (p) =>
+        .map((p, i) =>
+          c.rise(
+            i * 0.25,
             `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${CHIP.height}" rx="${c.rx}"${c.paint('chip')}/>` +
-            `<text x="${p.x + p.w / 2}" y="${p.y + 18.5}" font-size="${CHIP.size}" text-anchor="middle"${c.paint('tag')}>${xml(p.label)}</text>`
+              `<text x="${p.x + p.w / 2}" y="${p.y + 18.5}" font-size="${CHIP.size}" text-anchor="middle"${c.paint('tag')}>${xml(p.label)}</text>`
+          )
         )
         .join('')
   });
@@ -471,26 +512,46 @@ export function statsCard(
   const [gap, inset] = tiles ? [8, 12] : [0, 0];
   const cell = (LINE + gap) / cols;
   const room = cell - gap - 2 * inset - (tiles ? 0 : 16);
-  // The number as the site writes it (stats/count-up.tsx); a long one gets smaller type, never cut.
+  // The number as the site writes it (stats/count-up.tsx); a long one gets smaller type, never cut. The label
+  // takes two lines before it is cut.
   const shown = items.map((i) => {
     const value = String(i.number) + clean(i.suffix ?? '');
-    return { value, label: clean(i.label), size: Math.min(30, Math.floor(room / (textWidth(value, 1) * 1.07))) };
+    return {
+      value,
+      label: clean(i.label),
+      lines: wrap(i.label, room, 13),
+      size: Math.min(30, Math.floor(room / (textWidth(value, 1) * 1.07)))
+    };
   });
+  // Every row is as tall as its longest label.
+  const rows = Array.from({ length: Math.ceil(items.length / cols) }, (_, r) =>
+    Math.max(...shown.slice(r * cols, r * cols + cols).map((s) => s.lines.length))
+  );
+  const rowY = rows.map((_, r) => 72 + rows.slice(0, r).reduce((h, n) => h + 68 + 16 * n, 0));
   return svg(config, mode, {
     label: cut(`${title}: ${shown.map((s) => `${s.value} ${s.label}`).join(', ')}`),
-    height: 72 + Math.ceil(items.length / cols) * 76 + (tiles ? 16 : 8),
+    height: rowY.at(-1)! + 68 + 16 * rows.at(-1)! + (tiles ? 8 : 0),
     body: (c) =>
       heading(c, title) +
       shown
         .map((s, i) => {
+          const r = Math.floor(i / cols);
           const x = PAD + (i % cols) * cell;
-          const y = 72 + Math.floor(i / cols) * 76;
-          return (
+          const y = rowY[r]!;
+          return c.rise(
+            i,
             (tiles
-              ? `<rect x="${x}" y="${y}" width="${cell - gap}" height="68" rx="${c.rx}"${c.paint('tile')}/>`
+              ? `<rect x="${x}" y="${y}" width="${cell - gap}" height="${60 + 16 * rows[r]!}" rx="${c.rx}"${c.paint('tile')}/>`
               : '') +
-            `<text x="${x + inset}" y="${y + 32}" font-size="${s.size}" font-weight="700"${c.paint(tiles ? 'on' : 'ln')}>${xml(s.value)}</text>` +
-            `<text x="${x + inset}" y="${y + 56}" font-size="13"${c.paint(tiles ? 'on' : 'mu')}>${xml(fit(s.label, room, 13))}</text>`
+              `<text x="${x + inset}" y="${y + 32}" font-size="${s.size}" font-weight="700"${c.paint(tiles ? 'on' : 'ln')}>${xml(s.value)}</text>` +
+              c.grow(
+                'x',
+                i + 2,
+                `<rect x="${x + inset}" y="${y + 40}" width="24" height="2"${c.paint(tiles ? 'on' : 'ac')}/>`
+              ) +
+              `<text x="${x + inset}" y="${y + 60}" font-size="13"${c.paint(tiles ? 'on' : 'mu')}>` +
+              s.lines.map((l, k) => `<tspan x="${x + inset}" dy="${k ? 16 : 0}">${xml(l)}</tspan>`).join('') +
+              `</text>`
           );
         })
         .join('')
@@ -524,20 +585,150 @@ export function projectsCard(
             .map((s) => clean(s))
             .filter(Boolean)
             .join(' · ');
-          return (
+          return c.rise(
+            i,
             (i ? `<rect x="${PAD}" y="${y - 2}" width="${line}" height="1"${paint('rule')}/>` : '') +
-            `<text x="${PAD}" y="${y + 20}" font-size="15"><tspan font-weight="700"${paint('fg')}>${xml(name)}</tspan>` +
-            (roleText ? `<tspan dx="8" font-size="13"${paint('mu')}>${xml(roleText)}</tspan>` : '') +
-            `</text>` +
-            (p.description
-              ? `<text x="${PAD}" y="${y + 42}" font-size="13"${paint('mu')}>${xml(fit(p.description, line, 13))}</text>`
-              : '') +
-            (skills
-              ? `<text x="${PAD}" y="${y + 62}" font-size="12"${paint('ln')}>${xml(fit(skills, line, 12))}</text>`
-              : '')
+              `<text x="${PAD}" y="${y + 20}" font-size="15"><tspan font-weight="700"${paint('fg')}>${xml(name)}</tspan>` +
+              (roleText ? `<tspan dx="8" font-size="13"${paint('mu')}>${xml(roleText)}</tspan>` : '') +
+              `</text>` +
+              (p.description
+                ? `<text x="${PAD}" y="${y + 42}" font-size="13"${paint('mu')}>${xml(fit(p.description, line, 13))}</text>`
+                : '') +
+              (skills
+                ? `<text x="${PAD}" y="${y + 62}" font-size="12"${paint('ln')}>${xml(fit(skills, line, 12))}</text>`
+                : '')
           );
         })
         .join('') +
       (more > 0 ? `<text x="${PAD}" y="${end + 18}" font-size="13"${paint('mu')}>+${more} more</text>` : '')
+  });
+}
+
+const TIMELINE = { max: 6, row: 58, top: 68, rail: PAD + 6 };
+
+/** Jobs as a timeline: a rail that grows down, a dot for each role, the role and dates, then the company. */
+export function experienceCard(
+  config: PortfolioConfig,
+  mode: Mode,
+  title: string,
+  items: { title: string; company: string; where: string; period: string }[]
+): string {
+  const shown = items.slice(0, TIMELINE.max);
+  const more = items.length - shown.length;
+  const end = TIMELINE.top + shown.length * TIMELINE.row;
+  const x = TIMELINE.rail + 20;
+  return svg(config, mode, {
+    label: cut(`${title}: ${items.map((j) => `${clean(j.title)}, ${clean(j.company)}`).join('; ')}`),
+    height: end + (more > 0 ? 28 : 0) + 8,
+    body: (c, paint = c.paint) =>
+      heading(c, title) +
+      (shown.length > 1
+        ? c.grow(
+            'y',
+            0,
+            `<rect x="${TIMELINE.rail - 1}" y="${TIMELINE.top + 15}" width="2" height="${(shown.length - 1) * TIMELINE.row}"${paint('rule')}/>`
+          )
+        : '') +
+      shown
+        .map((j, i) => {
+          const y = TIMELINE.top + i * TIMELINE.row;
+          const period = fit(j.period, 180, 12);
+          const room = WIDTH - PAD - x - textWidth(period, 12) - 16;
+          const sub = [clean(j.company), clean(j.where)].filter(Boolean).join(' · ');
+          return c.rise(
+            i + 1,
+            `<circle cx="${TIMELINE.rail}" cy="${y + 15}" r="5"${paint('mark')}/>` +
+              `<text x="${x}" y="${y + 20}" font-size="15" font-weight="700"${paint('fg')}>${xml(fit(j.title, room, 15, true))}</text>` +
+              (period
+                ? `<text x="${WIDTH - PAD}" y="${y + 20}" font-size="12" text-anchor="end"${paint('mu')}>${xml(period)}</text>`
+                : '') +
+              (sub
+                ? `<text x="${x}" y="${y + 40}" font-size="13"${paint('mu')}>${xml(fit(sub, WIDTH - PAD - x, 13))}</text>`
+                : '')
+          );
+        })
+        .join('') +
+      (more > 0 ? `<text x="${x}" y="${end + 18}" font-size="13"${paint('mu')}>+${more} more</text>` : '')
+  });
+}
+
+const SCHOOL = { max: 4, height: 84, gap: 12, top: 68, cert: 22, certs: 4 };
+
+/** Schools as small cards, two a row, then certificates as lines. */
+export function educationCard(
+  config: PortfolioConfig,
+  mode: Mode,
+  title: string,
+  schools: { school: string; degree: string; period: string }[],
+  certificates: { title: string; by: string; date: string }[]
+): string {
+  const shown = schools.slice(0, SCHOOL.max);
+  const more = schools.length - shown.length;
+  const certs = certificates.slice(0, SCHOOL.certs);
+  const certMore = certificates.length - certs.length;
+  const w = (LINE - SCHOOL.gap) / 2;
+  const boxes = Math.ceil(shown.length / 2) * (SCHOOL.height + SCHOOL.gap);
+  const certTop = SCHOOL.top + boxes + (more > 0 ? 24 : 0);
+  const end = certs.length
+    ? certTop + 24 + (certs.length + (certMore > 0 ? 1 : 0)) * SCHOOL.cert
+    : certTop - SCHOOL.gap;
+  return svg(config, mode, {
+    label: cut(
+      `${title}: ${[
+        ...schools.map((s) =>
+          [s.school, s.degree]
+            .map((t) => clean(t))
+            .filter(Boolean)
+            .join(', ')
+        ),
+        ...certificates.map((t) => clean(t.title))
+      ].join('; ')}`
+    ),
+    height: end + 16,
+    body: (c, paint = c.paint) =>
+      heading(c, title) +
+      shown
+        .map((s, i) => {
+          const x = PAD + (i % 2) * (w + SCHOOL.gap);
+          const y = SCHOOL.top + Math.floor(i / 2) * (SCHOOL.height + SCHOOL.gap);
+          const room = w - 32;
+          return c.rise(
+            i,
+            `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${SCHOOL.height - 1}" rx="${c.rx}"${paint('edge')}/>` +
+              `<text x="${x + 16}" y="${y + 28}" font-size="15" font-weight="700"${paint('fg')}>${xml(fit(s.school, room, 15, true))}</text>` +
+              (s.degree
+                ? `<text x="${x + 16}" y="${y + 50}" font-size="13"${paint('mu')}>${xml(fit(s.degree, room, 13))}</text>`
+                : '') +
+              (s.period
+                ? `<text x="${x + 16}" y="${y + 70}" font-size="12"${paint('ln')}>${xml(fit(s.period, room, 12))}</text>`
+                : '')
+          );
+        })
+        .join('') +
+      (more > 0
+        ? `<text x="${PAD}" y="${SCHOOL.top + boxes + 8}" font-size="13"${paint('mu')}>+${more} more</text>`
+        : '') +
+      (certs.length
+        ? c.rise(
+            shown.length,
+            `<text x="${PAD}" y="${certTop + 14}" font-size="13" font-weight="700"${paint('fg')}>Certificates</text>` +
+              certs
+                .map((t, i) => {
+                  const by = [clean(t.by), clean(t.date)].filter(Boolean).join(', ');
+                  const name = fit(t.title, LINE * 0.65, 13);
+                  return (
+                    `<text x="${PAD}" y="${certTop + 38 + i * SCHOOL.cert}" font-size="13"><tspan${paint('fg')}>${xml(name)}</tspan>` +
+                    (by
+                      ? `<tspan dx="8"${paint('mu')}>${xml(fit(by, LINE - textWidth(name, 13) - 8, 13))}</tspan>`
+                      : '') +
+                    `</text>`
+                  );
+                })
+                .join('') +
+              (certMore > 0
+                ? `<text x="${PAD}" y="${certTop + 38 + certs.length * SCHOOL.cert}" font-size="13"${paint('mu')}>+${certMore} more</text>`
+                : '')
+          )
+        : '')
   });
 }

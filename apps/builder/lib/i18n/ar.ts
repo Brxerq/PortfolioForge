@@ -2,6 +2,34 @@
 import type { Messages } from './en';
 
 export const ar: Messages = {
+  readme: {
+    title: 'GitHub README',
+    apart: 'ملف README لملفك الشخصي على GitHub. التغييرات هنا لا تغيّر موقعك أبدًا.',
+    blocks: 'الكتل',
+    cards: {
+      header: 'ترويسة متحركة',
+      bio: 'نبذة',
+      links: 'روابط',
+      skills: 'المهارات',
+      stats: 'أرقام',
+      projects: 'المشاريع',
+      experience: 'الخبرة',
+      education: 'التعليم'
+    },
+    empty: 'غير معروض: قسمه في صفحتك متوقف أو فارغ.',
+    ownText: 'نصّك',
+    addText: 'إضافة نص',
+    textTitle: 'العنوان',
+    textBody: 'النص',
+    textHint: 'سطر فارغ يبدأ فقرة جديدة. يسمح بـ **عريض** و*مائل* و[رابط](https://...).',
+    headerOnly: 'الترويسة فقط',
+    reset: 'إعادة ضبط',
+    preview: 'معاينة',
+    light: 'فاتح',
+    dark: 'داكن',
+    nothing: 'لا شيء معروض. شغّل كتلة.',
+    toExport: 'للحصول على الملفات: تصدير، ثم GitHub README.'
+  },
   translate: {
     title: 'ترجمة الموقع',
     into: 'الترجمة إلى',
@@ -294,6 +322,9 @@ export const ar: Messages = {
     dock: 'الشريط السفلي',
     email: 'البريد الإلكتروني',
     enabled: 'مفعّل',
+    readme: 'ملف README على GitHub',
+    type: 'النوع',
+    on: 'ظاهر',
     end: 'النهاية',
     entrance: 'حركة الظهور',
     favicon: 'أيقونة الموقع',
@@ -441,7 +472,7 @@ export const ar: Messages = {
   },
   bar: {
     steps: { profile: 'الملف الشخصي', site: 'الموقع', design: 'التصميم', ai: 'مساعد الذكاء الاصطناعي' },
-    slots: { score: 'التقييم', export: 'تصدير', translate: 'ترجمة' },
+    slots: { score: 'التقييم', export: 'تصدير', translate: 'ترجمة', readme: 'GitHub README' },
     designAll: {
       button: 'تصميم كل الأزرار',
       tag: 'تصميم كل الوسوم',

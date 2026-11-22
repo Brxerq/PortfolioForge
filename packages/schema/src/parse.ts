@@ -87,6 +87,7 @@ export function migrate(raw: unknown): unknown {
   // v24 only adds the optional `category` on gallery pictures and on projects: a word to group by, drawn as filter buttons when 2 or more differ.
   // v25 only adds the optional `page` on a section: its full list on its own page, the first few on the home page.
   // v26 only adds MP4 videos as uploads (`.mp4` paths) and the optional `poster` of an upload: a video's still picture.
+  // v27 only adds the optional `readme`: the GitHub profile README's own blocks (cards on or off, in order, and the person's own text; the cards are header, bio, links, skills, stats, experience, projects and education). The site never reads it.
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };

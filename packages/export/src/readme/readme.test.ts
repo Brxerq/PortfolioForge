@@ -3,8 +3,8 @@ import { demoConfig } from '@portfolioforge/demo-data';
 import { SCENE_DATA, SCENE_WEATHER } from '@portfolioforge/engine';
 import { PortfolioConfig, type SectionInstance } from '@portfolioforge/schema';
 import { contrast, themes } from '@portfolioforge/themes';
-import { SPOTLIGHT } from './cards';
-import { profileReadme } from './index';
+import { SPOTLIGHT, wrap } from './cards';
+import { profileReadme, readmeBlocks, readmeParts } from './index';
 import { README_SCENES } from './scenes';
 
 /** Fails unless the text is one well-formed element tree (as in packages/engine/src/export-svg.test.ts). */
@@ -108,6 +108,33 @@ function full(): PortfolioConfig {
         skills: ['TypeScript', 'React'],
         client: false
       }))
+    }),
+    section('experience', 'experience', {
+      items: Array.from({ length: 4 }, (_, i) => ({
+        id: `job${i}`,
+        company: `Acme Labs ${i}`,
+        current: i === 0,
+        side: false,
+        positions: [
+          { title: 'Lead developer', start: '03.2024', where: 'Remote', highlights: [], skills: [] },
+          { title: 'Developer', start: '2021', end: '02.2024', highlights: [], skills: [] }
+        ]
+      }))
+    }),
+    section('education', 'education', {
+      items: Array.from({ length: 5 }, (_, i) => ({
+        school: `Example University ${i}`,
+        degree: 'BSc Computer Science',
+        start: '2015',
+        end: '2019',
+        open: false,
+        skills: []
+      })),
+      certifications: Array.from({ length: 6 }, (_, i) => ({
+        title: `Demo certificate ${i}`,
+        by: 'Acme Labs',
+        date: '2023'
+      }))
     })
   ];
   return PortfolioConfig.parse(c);
@@ -133,7 +160,10 @@ function looked(look: Partial<PortfolioConfig['look']>, scene?: string): Portfol
 
 describe('profileReadme', () => {
   it('gives README.md first, then a light and a dark file of each card in order', () => {
-    expect(paths(profileReadme(full()))).toEqual(['README.md', ...both('header', 'skills', 'stats', 'projects')]);
+    expect(paths(profileReadme(full()))).toEqual([
+      'README.md',
+      ...both('header', 'skills', 'stats', 'experience', 'projects', 'education')
+    ]);
   });
 
   it('gives the same files for the same config', () => {
@@ -157,7 +187,7 @@ describe('profileReadme', () => {
     );
     // One line each: a blank line inside would end the HTML block.
     const pictures = readme.split('\n').filter((l) => l.includes('<picture>'));
-    expect(pictures).toHaveLength(4);
+    expect(pictures).toHaveLength(6);
     for (const line of pictures)
       expect(line).toMatch(/^(<a href="[^"]+">)?<picture><source [^>]+><img [^>]+><\/picture>(<\/a>)?$/);
   });
@@ -262,6 +292,8 @@ describe('profileReadme', () => {
     c.sections[0]!.enabled = false;
     c.sections[1]!.content = { items: [] };
     c.sections[2]!.content = { nonsense: true };
+    c.sections[3]!.enabled = false;
+    c.sections[4]!.content = { items: [], certifications: [] };
     const files = profileReadme(c);
     expect(paths(files)).toEqual(['README.md', ...both('header')]);
     files.slice(1).forEach((f) => checkSafe(f.content));
@@ -432,14 +464,14 @@ describe('profileReadme', () => {
   });
 
   it('puts the hero scene in the header card only when the hero has one', () => {
-    for (const f of profileReadme(full()).slice(1)) expect(f.content).not.toMatch(/<image|<style|animation/);
+    for (const f of profileReadme(full()).slice(1)) expect(f.content).not.toContain('<image');
     const files = profileReadme(looked({}, 'pixel-scene-alpine-lake')).slice(1);
     for (const mode of ['light', 'dark']) {
       const header = card(files, `header-${mode}`);
       expect(header).toContain(`<image href="${README_SCENES['pixel-scene-alpine-lake']}"`);
       expect(header).toContain('height="420"');
     }
-    for (const f of files.slice(2)) expect(f.content).not.toMatch(/<image|<style|animation/);
+    for (const f of files.slice(2)) expect(f.content).not.toContain('<image');
     // A hero that is off, an uploaded picture and an unknown id: no scene.
     const off = looked({}, 'pixel-scene-alpine-lake');
     off.sections[0]!.enabled = false;
@@ -478,6 +510,141 @@ describe('profileReadme', () => {
           expect(f.content.length, `${theme} ${id} ${f.path}`).toBeLessThan(
             f.path.includes('header') ? 300_000 : 40_000
           );
+  });
+
+  it('without readme, gives the same files as every card on in the default order', () => {
+    const c = full();
+    const listed = { ...c, readme: { blocks: readmeBlocks(c) } };
+    expect(profileReadme(PortfolioConfig.parse(listed))).toEqual(profileReadme(c));
+  });
+
+  it('adds a card the readme does not name, off, after the card before it', () => {
+    const c = full();
+    c.readme = {
+      blocks: [
+        { type: 'card', card: 'header', on: true },
+        { type: 'text', on: true, body: ['Mine'] },
+        { type: 'card', card: 'stats', on: true },
+        { type: 'card', card: 'projects', on: true }
+      ]
+    };
+    const order = readmeBlocks(PortfolioConfig.parse(c)).map((b) => (b.type === 'card' ? `${b.card}:${b.on}` : 'text'));
+    expect(order).toEqual([
+      'header:true',
+      'bio:false',
+      'links:false',
+      'skills:false',
+      'text',
+      'stats:true',
+      'experience:false',
+      'projects:true',
+      'education:false'
+    ]);
+  });
+
+  it('follows the readme blocks: order, off, and the header alone', () => {
+    const c = full();
+    c.readme = {
+      blocks: [
+        { type: 'card', card: 'projects', on: true },
+        { type: 'card', card: 'header', on: true },
+        { type: 'card', card: 'skills', on: false }
+      ]
+    };
+    const files = profileReadme(PortfolioConfig.parse(c));
+    // Cards the list does not name are off.
+    expect(paths(files)).toEqual(['README.md', ...both('projects', 'header')]);
+    const readme = files[0]!.content;
+    expect(readme.indexOf('cards/projects-')).toBeLessThan(readme.indexOf('cards/header-'));
+    expect(readme).not.toContain('GitHub:');
+    c.readme = { blocks: [{ type: 'card', card: 'header', on: true }] };
+    expect(paths(profileReadme(PortfolioConfig.parse(c)))).toEqual(['README.md', ...both('header')]);
+  });
+
+  it("writes the person's own text as Markdown, escaped, with safe links only", () => {
+    const c = full();
+    c.readme = {
+      blocks: [
+        { type: 'card', card: 'header', on: true },
+        {
+          type: 'text',
+          on: true,
+          title: 'Now # [x](javascript:1)',
+          body: [
+            'I like **tea** and [my shop](https://example.com/shop).',
+            '',
+            'Not <b>html</b> or [bad](javascript:alert(1)).'
+          ]
+        },
+        { type: 'text', on: false, title: 'Hidden', body: ['Not shown'] },
+        { type: 'text', on: true, title: '', body: [''] }
+      ]
+    };
+    const readme = profileReadme(PortfolioConfig.parse(c))[0]!.content;
+    expect(readme).toContain('## Now \\# \\[x\\]\\(javascript:1\\)');
+    expect(readme).toContain('I like **tea** and [my shop](https://example.com/shop).');
+    expect(readme).toContain('Not &lt;b&gt;html&lt;/b&gt; or bad\\)');
+    expect(readme).not.toMatch(/javascript:alert|<b>|Hidden|Not shown/);
+    // An empty block writes nothing, so no blank heading.
+    expect(readme).not.toMatch(/\n\n\n|## \n/);
+  });
+
+  it('marks a card whose section is off or empty, and leaves it out', () => {
+    const c = full();
+    c.sections[1]!.content = { items: [] };
+    const parts = readmeParts(c);
+    expect(parts.find((p) => p.card === 'stats')).toMatchObject({ on: true, empty: true, files: [] });
+    expect(paths(profileReadme(c))).not.toContain('cards/stats-light.svg');
+  });
+
+  it('draws jobs as a timeline and schools as cards, capped with "+N more"', () => {
+    const files = profileReadme(full());
+    const jobs = card(files, 'experience-light');
+    // 4 jobs of 2 roles: 6 rows, the rest counted.
+    expect(jobs.match(/<circle /g)).toHaveLength(6);
+    expect(jobs).toContain('+2 more');
+    expect(jobs).toContain('>03.2024 – Present</text>');
+    expect(jobs).toContain('>2021 – 02.2024</text>');
+    expect(jobs).toContain('>Acme Labs 0 · Remote</text>');
+    const school = card(files, 'education-light');
+    expect(school.match(/Example University \d</g)).toHaveLength(4);
+    expect(school).toContain('+1 more');
+    expect(school).toContain('>2015 – 2019</text>');
+    expect(school.match(/Demo certificate \d</g)).toHaveLength(4);
+    expect(school).toContain('+2 more');
+    // Certificates alone still make the card.
+    const c = full();
+    c.sections[4]!.content = { items: [], certifications: [{ title: 'Demo certificate', by: 'Acme Labs', date: '' }] };
+    expect(card(profileReadme(c), 'education-dark')).toContain('>Demo certificate</tspan>');
+  });
+
+  it('plays a short entrance on every card, which reduced motion and look.motion "none" stop', () => {
+    for (const motion of ['subtle', 'lively'] as const)
+      for (const f of profileReadme(looked({ motion })).slice(1)) {
+        checkSafe(f.content);
+        expect(f.content, f.path).toMatch(/<style>[^<]*@keyframes a\{from\{opacity:0;[^<]*<\/style>/);
+        expect(f.content, f.path).toContain('@media (prefers-reduced-motion: reduce){.w{animation:none}}');
+        expect(f.content, f.path).toMatch(/<g class="w a" style="animation-delay:[\d.]+s">/);
+      }
+    const moving = profileReadme(looked({ motion: 'subtle' }));
+    expect(card(moving, 'experience-light')).toContain('<g class="w c"');
+    expect(card(moving, 'stats-light')).toContain('<g class="w b"');
+    for (const f of profileReadme(looked({ motion: 'none' })).slice(1))
+      expect(f.content, f.path).not.toMatch(/<style|animation|class="w /);
+  });
+
+  it('wraps a long numbers label onto a second line before cutting it', () => {
+    expect(wrap('Countries served', 200, 13)).toEqual(['Countries served']);
+    expect(wrap('Bookings with no admin work at all', 150, 13)).toEqual(['Bookings with no', 'admin work at all']);
+    expect(wrap('Bookings with no admin work at all for any of the clinics', 150, 13)[1]).toMatch(/…$/);
+    expect(wrap('Pneumonoultramicroscopicsilicovolcanoconiosis', 150, 13)).toHaveLength(1);
+    const c = full();
+    c.sections[1]!.content = {
+      items: [1, 2, 3, 4].map((n) => ({ label: 'Bookings handled with no admin work', number: n }))
+    };
+    const stats = card(profileReadme(c), 'stats-light');
+    expect(stats).toContain('>Bookings handled with</tspan>');
+    expect(stats).toContain('<tspan x="24" dy="16">no admin work</tspan>');
   });
 
   it('uses demo data only', () => {

@@ -2,6 +2,34 @@
 import type { Messages } from './en';
 
 export const ur: Messages = {
+  readme: {
+    title: 'GitHub README',
+    apart: 'آپ کے GitHub پروفائل کا README۔ یہاں کی تبدیلیاں آپ کی ویب سائٹ کبھی نہیں بدلتیں۔',
+    blocks: 'بلاکس',
+    cards: {
+      header: 'متحرک ہیڈر',
+      bio: 'تعارف',
+      links: 'لنکس',
+      skills: 'مہارتیں',
+      stats: 'اعداد',
+      projects: 'پروجیکٹس',
+      experience: 'تجربہ',
+      education: 'تعلیم'
+    },
+    empty: 'نہیں دکھایا گیا: آپ کے صفحے پر اس کا سیکشن بند یا خالی ہے۔',
+    ownText: 'آپ کا متن',
+    addText: 'متن شامل کریں',
+    textTitle: 'عنوان',
+    textBody: 'متن',
+    textHint: 'ایک خالی لائن نیا پیراگراف شروع کرتی ہے۔ **بولڈ**، *ترچھا* اور [لنک](https://...) کی اجازت ہے۔',
+    headerOnly: 'صرف ہیڈر',
+    reset: 'ری سیٹ',
+    preview: 'پیش نظارہ',
+    light: 'ہلکا',
+    dark: 'گہرا',
+    nothing: 'کچھ نہیں دکھایا جا رہا۔ کوئی بلاک آن کریں۔',
+    toExport: 'فائلیں لینے کے لیے: ایکسپورٹ، پھر GitHub README۔'
+  },
   translate: {
     title: 'سائٹ کا ترجمہ کریں',
     into: 'اس زبان میں ترجمہ',
@@ -296,6 +324,9 @@ export const ur: Messages = {
     dock: 'نیچے کی پٹی',
     email: 'ای میل',
     enabled: 'فعال',
+    readme: 'GitHub README',
+    type: 'قسم',
+    on: 'دکھائیں',
     end: 'اختتام',
     entrance: 'آمد کی حرکت',
     favicon: 'سائٹ آئیکن',
@@ -444,7 +475,7 @@ export const ur: Messages = {
   },
   bar: {
     steps: { profile: 'پروفائل', site: 'سائٹ', design: 'ڈیزائن', ai: 'اے آئی مددگار' },
-    slots: { score: 'اسکور', export: 'ایکسپورٹ', translate: 'ترجمہ' },
+    slots: { score: 'اسکور', export: 'ایکسپورٹ', translate: 'ترجمہ', readme: 'GitHub README' },
     designAll: {
       button: 'سب بٹن ڈیزائن کریں',
       tag: 'سب ٹیگ ڈیزائن کریں',

@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 26
+      "const": 27
     },
     "profile": {
       "type": "object",
@@ -2865,6 +2865,86 @@
         ],
         "additionalProperties": false
       }
+    },
+    "readme": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "maxItems": 24,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "card"
+                  },
+                  "card": {
+                    "type": "string",
+                    "enum": [
+                      "header",
+                      "bio",
+                      "links",
+                      "skills",
+                      "stats",
+                      "experience",
+                      "projects",
+                      "education"
+                    ]
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "type",
+                  "card",
+                  "on"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "text"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2000,
+                      "description": "Allows **bold**, *italic*, ==accent colour== and [link](https://…)."
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "on",
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "blocks"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -2,6 +2,34 @@
 import type { Messages } from './en';
 
 export const de: Messages = {
+  readme: {
+    title: 'GitHub-README',
+    apart: 'Das README deines GitHub-Profils. Änderungen hier ändern nie deine Website.',
+    blocks: 'Blöcke',
+    cards: {
+      header: 'Bewegter Kopf',
+      bio: 'Bio',
+      links: 'Links',
+      skills: 'Fähigkeiten',
+      stats: 'Zahlen',
+      projects: 'Projekte',
+      experience: 'Berufserfahrung',
+      education: 'Ausbildung'
+    },
+    empty: 'Nicht gezeigt: Sein Abschnitt auf deiner Seite ist aus oder leer.',
+    ownText: 'Dein Text',
+    addText: 'Text hinzufügen',
+    textTitle: 'Titel',
+    textBody: 'Text',
+    textHint: 'Eine leere Zeile beginnt einen neuen Absatz. Erlaubt **fett**, *kursiv* und [Link](https://...).',
+    headerOnly: 'Nur Kopf',
+    reset: 'Zurücksetzen',
+    preview: 'Vorschau',
+    light: 'Hell',
+    dark: 'Dunkel',
+    nothing: 'Nichts wird gezeigt. Schalte einen Block ein.',
+    toExport: 'Für die Dateien: Exportieren, dann GitHub-README.'
+  },
   translate: {
     title: 'Website übersetzen',
     into: 'Übersetzen in',
@@ -297,6 +325,9 @@ export const de: Messages = {
     dock: 'Leiste unten',
     email: 'E-Mail',
     enabled: 'Aktiv',
+    readme: 'GitHub-README',
+    type: 'Art',
+    on: 'Sichtbar',
     end: 'Ende',
     entrance: 'Einblend-Animation',
     favicon: 'Website-Symbol',
@@ -445,7 +476,7 @@ export const de: Messages = {
   },
   bar: {
     steps: { profile: 'Profil', site: 'Website', design: 'Design', ai: 'KI-Helfer' },
-    slots: { score: 'Bewertung', export: 'Exportieren', translate: 'Übersetzen' },
+    slots: { score: 'Bewertung', export: 'Exportieren', translate: 'Übersetzen', readme: 'GitHub-README' },
     designAll: {
       button: 'Alle Schaltflächen gestalten',
       tag: 'Alle Schlagwörter gestalten',

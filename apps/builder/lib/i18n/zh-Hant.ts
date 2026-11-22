@@ -2,6 +2,34 @@
 import type { Messages } from './en';
 
 export const zhHant: Messages = {
+  readme: {
+    title: 'GitHub README',
+    apart: '你的 GitHub 個人頁面 README。這裡的修改不會改變你的網站。',
+    blocks: '區塊',
+    cards: {
+      header: '動態頁首',
+      bio: '簡介',
+      links: '連結',
+      skills: '技能',
+      stats: '數字',
+      projects: '專案',
+      experience: '工作經歷',
+      education: '教育經歷'
+    },
+    empty: '未顯示：它在你頁面上的區段已關閉或為空。',
+    ownText: '你的文字',
+    addText: '新增文字',
+    textTitle: '標題',
+    textBody: '文字',
+    textHint: '空一行開始新段落。可用 **粗體**、*斜體* 和 [連結](https://...)。',
+    headerOnly: '只要頁首',
+    reset: '重設',
+    preview: '預覽',
+    light: '淺色',
+    dark: '深色',
+    nothing: '沒有顯示任何內容。請開啟一個區塊。',
+    toExport: '取得檔案：匯出，然後 GitHub README。'
+  },
   translate: {
     title: '翻譯網站',
     into: '翻譯成',
@@ -293,6 +321,9 @@ export const zhHant: Messages = {
     dock: '停駐列',
     email: '電子郵件',
     enabled: '啟用',
+    readme: 'GitHub README',
+    type: '類型',
+    on: '顯示',
     end: '結束',
     entrance: '進場',
     favicon: '網站圖示',
@@ -440,7 +471,7 @@ export const zhHant: Messages = {
   },
   bar: {
     steps: { profile: '個人資料', site: '網站', design: '設計', ai: 'AI 助手' },
-    slots: { score: '評分', export: '匯出', translate: '翻譯' },
+    slots: { score: '評分', export: '匯出', translate: '翻譯', readme: 'GitHub README' },
     designAll: {
       button: '設計所有按鈕',
       tag: '設計所有標籤',

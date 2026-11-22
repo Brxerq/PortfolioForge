@@ -3,6 +3,34 @@
  * (`i18n.test.ts` checks it). `{name}` marks a value filled in where it is drawn, with `fill`.
  */
 export const en = {
+  readme: {
+    title: 'GitHub README',
+    apart: 'Your GitHub profile README. Changes here never change your website.',
+    blocks: 'Blocks',
+    cards: {
+      header: 'Moving header',
+      bio: 'Bio',
+      links: 'Links',
+      skills: 'Skills',
+      stats: 'Numbers',
+      projects: 'Projects',
+      experience: 'Experience',
+      education: 'Education'
+    } as Record<string, string>,
+    empty: 'Not shown: its section on your page is off or empty.',
+    ownText: 'Your text',
+    addText: 'Add text',
+    textTitle: 'Title',
+    textBody: 'Text',
+    textHint: 'An empty line starts a new paragraph. Allows **bold**, *italic* and [link](https://...).',
+    headerOnly: 'Header only',
+    reset: 'Reset',
+    preview: 'Preview',
+    light: 'Light',
+    dark: 'Dark',
+    nothing: 'Nothing is shown. Turn a block on.',
+    toExport: 'To get the files: Export, then GitHub README.'
+  },
   translate: {
     title: 'Translate the site',
     into: 'Translate into',
@@ -300,6 +328,9 @@ export const en = {
     dock: 'Dock',
     email: 'Email',
     enabled: 'Enabled',
+    readme: 'GitHub README',
+    type: 'Type',
+    on: 'Shown',
     end: 'End',
     entrance: 'Entrance',
     favicon: 'Favicon',
@@ -451,7 +482,10 @@ export const en = {
   bar: {
     steps: { profile: 'Profile', site: 'Site', design: 'Design', ai: 'AI helper' },
     /** Rail steps and top-bar buttons from `components/slots`, by id. */
-    slots: { score: 'Score', export: 'Export', translate: 'Translate' } as Record<string, string>,
+    slots: { score: 'Score', export: 'Export', translate: 'Translate', readme: 'GitHub README' } as Record<
+      string,
+      string
+    >,
     designAll: {
       button: 'Design all buttons',
       tag: 'Design all tags',

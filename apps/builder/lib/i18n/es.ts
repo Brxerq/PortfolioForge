@@ -2,6 +2,34 @@
 import type { Messages } from './en';
 
 export const es: Messages = {
+  readme: {
+    title: 'README de GitHub',
+    apart: 'El README de tu perfil de GitHub. Los cambios aquí nunca cambian tu sitio web.',
+    blocks: 'Bloques',
+    cards: {
+      header: 'Cabecera animada',
+      bio: 'Bio',
+      links: 'Enlaces',
+      skills: 'Habilidades',
+      stats: 'Cifras',
+      projects: 'Proyectos',
+      experience: 'Experiencia',
+      education: 'Formación'
+    },
+    empty: 'No se muestra: su sección en tu página está apagada o vacía.',
+    ownText: 'Tu texto',
+    addText: 'Añadir texto',
+    textTitle: 'Título',
+    textBody: 'Texto',
+    textHint: 'Una línea vacía empieza un párrafo nuevo. Admite **negrita**, *cursiva* y [enlace](https://...).',
+    headerOnly: 'Solo cabecera',
+    reset: 'Restablecer',
+    preview: 'Vista previa',
+    light: 'Claro',
+    dark: 'Oscuro',
+    nothing: 'No se muestra nada. Activa un bloque.',
+    toExport: 'Para obtener los archivos: Exportar y luego README de GitHub.'
+  },
   translate: {
     title: 'Traducir el sitio',
     into: 'Traducir al',
@@ -297,6 +325,9 @@ export const es: Messages = {
     dock: 'Barra inferior',
     email: 'Correo electrónico',
     enabled: 'Activado',
+    readme: 'README de GitHub',
+    type: 'Tipo',
+    on: 'Visible',
     end: 'Fin',
     entrance: 'Animación de entrada',
     favicon: 'Icono del sitio',
@@ -445,7 +476,7 @@ export const es: Messages = {
   },
   bar: {
     steps: { profile: 'Perfil', site: 'Sitio', design: 'Diseño', ai: 'Asistente de IA' },
-    slots: { score: 'Puntuación', export: 'Exportar', translate: 'Traducir' },
+    slots: { score: 'Puntuación', export: 'Exportar', translate: 'Traducir', readme: 'README de GitHub' },
     designAll: {
       button: 'Diseñar todos los botones',
       tag: 'Diseñar todas las etiquetas',

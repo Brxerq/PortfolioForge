@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 26;
+export const SCHEMA_VERSION = 27;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -387,6 +387,53 @@ export const Translation = z.strictObject({
     .refine((t) => Object.keys(t).length <= 2000, { message: 'Keep 2000 or fewer texts' })
 });
 
+/** The cards a GitHub profile README can show, each drawn from the page's own content. Added in schema version 27. */
+export const README_CARDS = [
+  'header',
+  'bio',
+  'links',
+  'skills',
+  'stats',
+  'experience',
+  'projects',
+  'education'
+] as const;
+
+/**
+ * The GitHub profile README's own blocks, in order: a card from the page (on or off) or the person's own text,
+ * which only the README shows. The site never reads this. Without it the README shows every card. Added in
+ * schema version 27.
+ */
+export const Readme = z
+  .strictObject({
+    blocks: z
+      .array(
+        z.discriminatedUnion('type', [
+          z.strictObject({ type: z.literal('card'), card: z.enum(README_CARDS), on: z.boolean() }),
+          z.strictObject({
+            type: z.literal('text'),
+            on: z.boolean(),
+            title: text(120).optional(),
+            body: z.array(text(2000).describe(MARKS_LINK)).min(1).max(20)
+          })
+        ])
+      )
+      .max(24)
+  })
+  .superRefine((readme, ctx) => {
+    const seen = new Set<string>();
+    let texts = 0;
+    readme.blocks.forEach((b, i) => {
+      if (b.type === 'text') {
+        if (++texts > 12)
+          ctx.addIssue({ code: 'custom', message: 'Keep 12 or fewer text blocks', path: ['blocks', i] });
+        return;
+      }
+      if (seen.has(b.card)) ctx.addIssue({ code: 'custom', message: 'Duplicate card', path: ['blocks', i, 'card'] });
+      seen.add(b.card);
+    });
+  });
+
 export const PortfolioConfig = z
   .strictObject({
     schemaVersion: z.literal(SCHEMA_VERSION),
@@ -400,7 +447,8 @@ export const PortfolioConfig = z
       AssetId.refine((id) => !id.startsWith('builtin:'), { message: 'Reserved prefix' }),
       AssetMeta
     ),
-    translations: z.array(Translation).max(7).optional()
+    translations: z.array(Translation).max(7).optional(),
+    readme: Readme.optional()
   })
   .superRefine((config, ctx) => {
     const tags = new Set([config.site.language]);
@@ -441,6 +489,8 @@ export type SectionInstance = z.infer<typeof SectionInstance>;
 export type SectionStyle = z.infer<typeof SectionStyle>;
 export type AssetMeta = z.infer<typeof AssetMeta>;
 export type Translation = z.infer<typeof Translation>;
+export type Readme = z.infer<typeof Readme>;
+export type ReadmeCard = (typeof README_CARDS)[number];
 export type ThemeId = z.infer<typeof ThemeId>;
 export type SectionKind = z.infer<typeof SectionKind>;
 export type SocialKind = z.infer<typeof SocialKind>;

@@ -80,6 +80,20 @@ describe('parseConfig', () => {
     ]);
   });
 
+  it('takes README blocks, and reports a card twice or too many text blocks', () => {
+    const c = clone();
+    const text = { type: 'text' as const, on: true, title: 'Now', body: ['I like **tea**.'] };
+    c.readme = { blocks: [{ type: 'card', card: 'header', on: true }, text] };
+    expect(parseConfig(c).ok).toBe(true);
+    c.readme.blocks.push({ type: 'card', card: 'header', on: false }, ...Array.from({ length: 12 }, () => text));
+    const r = parseConfig(c);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.issues).toContainEqual({ path: 'readme.blocks[2].card', message: 'Duplicate card' });
+      expect(r.issues).toContainEqual({ path: 'readme.blocks[14]', message: 'Keep 12 or fewer text blocks' });
+    }
+  });
+
   it('reports duplicate section ids with a path', () => {
     const c = clone();
     c.sections.push({ ...c.sections[0]! });

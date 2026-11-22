@@ -1033,3 +1033,29 @@ svg.lucide {
   background: var(--bg);
   cursor: pointer;
 }
+
+/* GitHub README step: the cards as GitHub shows them, one under another. */
+.pf-readme-preview {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.pf-readme-preview img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.pf-readme-name,
+.pf-readme-title {
+  font-weight: 700;
+}
+.pf-readme-name {
+  font-size: var(--step-1);
+}
+.pf-readme-text p {
+  margin: 0 0 var(--space-1);
+  overflow-wrap: anywhere;
+}

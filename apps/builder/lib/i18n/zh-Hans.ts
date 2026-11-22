@@ -2,6 +2,34 @@
 import type { Messages } from './en';
 
 export const zhHans: Messages = {
+  readme: {
+    title: 'GitHub README',
+    apart: '你的 GitHub 个人主页 README。这里的修改不会改变你的网站。',
+    blocks: '区块',
+    cards: {
+      header: '动态页头',
+      bio: '简介',
+      links: '链接',
+      skills: '技能',
+      stats: '数字',
+      projects: '项目',
+      experience: '工作经历',
+      education: '教育经历'
+    },
+    empty: '未显示：它在你页面上的版块已关闭或为空。',
+    ownText: '你的文字',
+    addText: '添加文字',
+    textTitle: '标题',
+    textBody: '文字',
+    textHint: '空一行开始新段落。可用 **粗体**、*斜体* 和 [链接](https://...)。',
+    headerOnly: '只要页头',
+    reset: '重置',
+    preview: '预览',
+    light: '浅色',
+    dark: '深色',
+    nothing: '没有显示任何内容。请打开一个区块。',
+    toExport: '获取文件：导出，然后 GitHub README。'
+  },
   translate: {
     title: '翻译网站',
     into: '翻译成',
@@ -293,6 +321,9 @@ export const zhHans: Messages = {
     dock: '程序坞',
     email: '电子邮件',
     enabled: '已启用',
+    readme: 'GitHub README',
+    type: '类型',
+    on: '显示',
     end: '结束',
     entrance: '入场',
     favicon: '网站图标',
@@ -440,7 +471,7 @@ export const zhHans: Messages = {
   },
   bar: {
     steps: { profile: '个人资料', site: '网站', design: '设计', ai: 'AI 助手' },
-    slots: { score: '评分', export: '导出', translate: '翻译' } as Record<string, string>,
+    slots: { score: '评分', export: '导出', translate: '翻译', readme: 'GitHub README' } as Record<string, string>,
     designAll: {
       button: '设计所有按钮',
       tag: '设计所有标签',
