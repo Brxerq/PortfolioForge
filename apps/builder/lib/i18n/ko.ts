@@ -570,6 +570,14 @@ export const ko: Messages = {
     showOnPage: '페이지에 표시',
     ownPage: '모든 항목이 있는 별도 페이지(홈 페이지에는 처음 6개가 보임)',
     layout: '레이아웃',
+    layouts: {
+      classic: '클래식',
+      'hero.centered': '가운데 큰 글자',
+      'hero.split': '아바타와 분할',
+      'hero.editorial': '에디토리얼',
+      'video.split': '나란히',
+      'video.cinema': '전체 너비'
+    } as Record<string, string>,
     title: '섹션 제목',
     titleHint: '비워 두면 기본값을 씁니다.',
     heroText: '이름, 헤드라인, 소개글 편집',

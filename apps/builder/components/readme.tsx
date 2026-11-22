@@ -1,10 +1,11 @@
 'use client';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { CheckField, TextField } from '@portfolioforge/ui';
 import { Look, ReadmeOwn, type PortfolioConfig, type ReadmeCard, type ReadmeLook } from '@portfolioforge/schema';
 import { getTheme, themes } from '@portfolioforge/themes';
 import { readmeBlocks, readmeData, readmeFromPage, type ReadmeBlock } from '@portfolioforge/export/readme-blocks';
 import type { ReadmePart } from '@portfolioforge/export/readme';
+import { keepMoveFocus } from '../lib/focus';
 import { fill, useT } from '../lib/i18n';
 import { toJson, type Json } from '../lib/json-schema';
 import { Chips, ColorField, ThemeOptionsGroup } from './design-form';
@@ -89,10 +90,31 @@ export function Readme({ config, issues, store }: SlotProps) {
       key,
       blocks.map((b, k) => (k === i ? block : b))
     );
+  // A key per block that moves with it, so focus stays with the block a person moved (as the section list does).
+  // shortcut: a list changed from outside (Undo, AI) keeps keys by place; fine, nothing is focused then.
+  const keys = useRef<number[]>([]);
+  const nextKey = useRef(0);
+  while (keys.current.length < blocks.length) keys.current.push(nextKey.current++);
+  keys.current.length = blocks.length;
+  const list = useRef<HTMLDivElement>(null);
   const move = (i: number, by: number) => {
     const next = [...blocks];
     [next[i], next[i + by]] = [next[i + by]!, next[i]!];
+    const k = keys.current;
+    [k[i], k[i + by]] = [k[i + by]!, k[i]!];
     save('readme', next);
+  };
+  // The removed block took focus with it: the block before keeps it (its tick box), else the one after.
+  const remove = (i: number) => {
+    keys.current.splice(i, 1);
+    save(
+      'readme',
+      blocks.filter((_, k) => k !== i)
+    );
+    requestAnimationFrame(() => {
+      const items = list.current?.querySelectorAll(':scope > .pf-item');
+      (items?.[i - 1] ?? items?.[i])?.querySelector<HTMLElement>('input')?.focus();
+    });
   };
   const nameOf = (b: ReadmeBlock) => (b.type === 'card' ? (t.cards[b.card] ?? b.card) : b.title?.trim() || t.ownText);
   const errorAt = (path: string) => issues.find((i) => i.path === path || i.path.startsWith(path + '['))?.message;
@@ -117,7 +139,7 @@ export function Readme({ config, issues, store }: SlotProps) {
           })
         }
       />
-      <div className="pf-list" role="group" aria-labelledby={`${id}-blocks`}>
+      <div ref={list} className="pf-list" role="group" aria-labelledby={`${id}-blocks`}>
         <p id={`${id}-blocks`} className="pf-list-label">
           {t.blocks}
         </p>
@@ -125,7 +147,7 @@ export function Readme({ config, issues, store }: SlotProps) {
           const name = nameOf(b);
           const part = parts?.[i];
           return (
-            <div key={i} className="pf-item pf-item-plain" data-readme-block={i}>
+            <div key={keys.current[i]} className="pf-item pf-item-plain" data-readme-block={i}>
               <CheckField label={name} checked={b.on} onChange={(on) => put('readme', i, { ...b, on })} />
               {b.type === 'card' && b.on && part?.empty && <p className="pf-field-hint">{t.empty}</p>}
               {b.type === 'card' && b.card === 'header' && (
@@ -199,7 +221,10 @@ export function Readme({ config, issues, store }: SlotProps) {
                   type="button"
                   className="pf-button"
                   disabled={i === 0}
-                  onClick={() => move(i, -1)}
+                  onClick={(e) => {
+                    move(i, -1);
+                    keepMoveFocus(e.currentTarget, 'next');
+                  }}
                   aria-label={fill(f.moveUp, { name })}
                 >
                   {f.up}
@@ -208,7 +233,10 @@ export function Readme({ config, issues, store }: SlotProps) {
                   type="button"
                   className="pf-button"
                   disabled={i === blocks.length - 1}
-                  onClick={() => move(i, 1)}
+                  onClick={(e) => {
+                    move(i, 1);
+                    keepMoveFocus(e.currentTarget, 'previous');
+                  }}
                   aria-label={fill(f.moveDown, { name })}
                 >
                   {f.down}
@@ -217,12 +245,7 @@ export function Readme({ config, issues, store }: SlotProps) {
                   <button
                     type="button"
                     className="pf-button"
-                    onClick={() =>
-                      save(
-                        'readme',
-                        blocks.filter((_, k) => k !== i)
-                      )
-                    }
+                    onClick={() => remove(i)}
                     aria-label={fill(f.remove, { name })}
                   >
                     {f.removeButton}

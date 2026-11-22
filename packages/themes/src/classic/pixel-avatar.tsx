@@ -434,7 +434,7 @@ export default function PixelAvatar({
         className={`absolute inset-0 z-0 size-full motion-safe:transition-opacity ${show ? 'opacity-0' : 'opacity-100'}`}
         style={{ transitionDuration: REVEAL_MS + 'ms' }}
       />
-      <canvas ref={hoverRef} className="pointer-events-none absolute inset-0 z-[2] size-full" />
+      <canvas ref={hoverRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] size-full" />
     </div>
   );
 }

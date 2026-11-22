@@ -573,6 +573,14 @@ export const ru: Messages = {
     showOnPage: 'Показывать на странице',
     ownPage: 'Своя страница со всеми элементами (на главной первые 6)',
     layout: 'Макет',
+    layouts: {
+      classic: 'Классика',
+      'hero.centered': 'Крупный текст по центру',
+      'hero.split': 'Две колонки с аватаром',
+      'hero.editorial': 'Журнальный',
+      'video.split': 'Рядом',
+      'video.cinema': 'Во всю ширину'
+    } as Record<string, string>,
     title: 'Заголовок раздела',
     titleHint: 'Пустой: используется стандартный.',
     heroText: 'Изменить имя, заголовок и «О себе»',

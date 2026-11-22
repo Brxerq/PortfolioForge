@@ -51,7 +51,7 @@ export function VideoView({ content, ctx, layout }: VariantProps<VideoContent> &
   const words = (
     <>
       {content.caption && (
-        <p className={`text-pretty text-muted-foreground ${layout === 'split' ? 'text-lg' : ''}`}>
+        <p className={`text-pretty text-muted-foreground${layout === 'split' ? ' text-lg' : ''}`}>
           {marks(content.caption)}
         </p>
       )}

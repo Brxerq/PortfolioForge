@@ -584,6 +584,15 @@ export const en = {
     showOnPage: 'Show on page',
     ownPage: 'Own page with every item (the home page shows the first 6)',
     layout: 'Layout',
+    /** The kind's own layout names, as `<kind>.<variant>` or the variant alone; a theme's own layouts keep theirs. */
+    layouts: {
+      classic: 'Classic',
+      'hero.centered': 'Centred big type',
+      'hero.split': 'Split with avatar',
+      'hero.editorial': 'Editorial',
+      'video.split': 'Side by side',
+      'video.cinema': 'Full width'
+    } as Record<string, string>,
     title: 'Section title',
     titleHint: 'Empty uses the default.',
     /** The hero shows the profile's text: this button opens the Profile step. */

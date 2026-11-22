@@ -6,7 +6,7 @@ import { labelFor } from '../labels';
 export type StepFor = { step: 'profile' } | { step: 'site' } | { step: 'design' } | { step: 'section'; id: string };
 
 /** Section fields drawn above the content form (builder.tsx), by the message key of their label there. */
-const SECTION_FIELDS: Record<string, keyof Messages['section']> = { variant: 'layout', title: 'title' };
+const SECTION_FIELDS: Record<string, 'layout' | 'title'> = { variant: 'layout', title: 'title' };
 
 /**
  * The step that holds `path`, and the path inside that step's form: `sections[2].content.items[0].link` -> `items[0].link`.

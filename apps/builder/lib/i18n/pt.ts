@@ -573,6 +573,14 @@ export const pt: Messages = {
     showOnPage: 'Mostrar na página',
     ownPage: 'Página própria com todos os itens (a página inicial mostra os 6 primeiros)',
     layout: 'Layout',
+    layouts: {
+      classic: 'Clássico',
+      'hero.centered': 'Letra grande centrada',
+      'hero.split': 'Dividido com avatar',
+      'hero.editorial': 'Editorial',
+      'video.split': 'Lado a lado',
+      'video.cinema': 'Largura total'
+    } as Record<string, string>,
     title: 'Título da seção',
     titleHint: 'Vazio usa o padrão.',
     heroText: 'Editar nome, título e bio',

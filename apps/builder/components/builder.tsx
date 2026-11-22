@@ -1056,7 +1056,10 @@ function SectionInspector({
           >
             {Object.entries(layoutsFor(def, config.look.theme)).map(([v, { label }]) => (
               <option key={v} value={v}>
-                {label}
+                {/* A theme's own layout keeps its name; the kind's own one is in the builder's language. */}
+                {label === def.variants[v]?.label
+                  ? (t.layouts[`${section.kind}.${v}`] ?? t.layouts[v] ?? label)
+                  : label}
               </option>
             ))}
           </select>
