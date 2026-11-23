@@ -17,6 +17,14 @@ describe('check-demo-data', () => {
     expect(findHits([{ path: 'c.ts', text }], ['acme'])).toEqual([{ path: 'c.ts', line: 1, word: 'acme' }]);
   });
 
+  it('allows the name only on the LICENSE copyright line', () => {
+    const text = 'MIT License\n\nCopyright (c) 2026 Acme Real\nAcme Real again';
+    expect(findHits([{ path: 'LICENSE', text }], ['acme real'])).toEqual([
+      { path: 'LICENSE', line: 4, word: 'acme real' }
+    ]);
+    expect(findHits([{ path: 'README.md', text }], ['acme real'])).toHaveLength(2);
+  });
+
   it('passes clean files', () => {
     expect(findHits([{ path: 'b.ts', text: 'Hassaan at example.com' }], ['foo'])).toEqual([]);
   });

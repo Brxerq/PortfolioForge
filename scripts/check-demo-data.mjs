@@ -27,6 +27,8 @@ export function findHits(files, words) {
       .replace(/data:[a-z0-9.+/-]+;base64,[a-z0-9+/=]+/g, 'data:')
       .split(/\r?\n/);
     lines.forEach((line, i) => {
+      // The maintainer's own name is meant to be in the LICENSE copyright line, and only there.
+      if (path === 'LICENSE' && line.startsWith('copyright (c) ')) return;
       for (const word of words) if (line.includes(word)) hits.push({ path, line: i + 1, word });
     });
   }
