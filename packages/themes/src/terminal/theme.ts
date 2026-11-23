@@ -45,5 +45,7 @@ export const terminal: Theme = {
     };
   },
   Shell: TerminalShell,
-  Divider: BlankLine
+  Divider: BlankLine,
+  // Round, soft and glowing shapes that fight its sharp mono screen.
+  hide: { avatar: ['hexagon', 'blob'], tag: ['pill'], card: ['glass'], background: ['aurora', 'horizon'] }
 };

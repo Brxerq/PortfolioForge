@@ -46,10 +46,10 @@ describe('theme picker', () => {
   const classic = themes.classic!;
 
   it('keeps the content and gives the new theme a palette and font it has', () => {
-    const c = { ...base, look: { ...base.look, palette: 'nord', fonts: 'serif', style: { card: 'glass' as const } } };
+    const c = { ...base, look: { ...base.look, palette: 'nord', fonts: 'serif', style: { card: 'shadow' as const } } };
     const out = switchTheme(c, terminal);
     expect(out.look).toMatchObject({ theme: 'terminal', palette: 'phosphor', fonts: 'default', mode: 'dark' });
-    expect(out.look.style).toEqual({ card: 'glass' });
+    expect(out.look.style).toEqual({ card: 'shadow' });
     expect(out.sections).toBe(c.sections);
     expect(out.profile).toBe(c.profile);
     expect(out.assets).toBe(c.assets);
@@ -61,8 +61,11 @@ describe('theme picker', () => {
 
   it("keeps the person's part picks and fills only the others with the new theme's defaults", () => {
     const paper = themes.paper!;
-    const picked = switchTheme({ ...base, look: { ...base.look, style: { card: 'glass', avatar: 'blob' } } }, paper);
-    expect(picked.look.style).toMatchObject({ card: 'glass', avatar: 'blob', avatarRing: 'none' });
+    const picked = switchTheme({ ...base, look: { ...base.look, style: { card: 'shadow', avatar: 'blob' } } }, paper);
+    expect(picked.look.style).toMatchObject({ card: 'shadow', avatar: 'blob', avatarRing: 'none' });
+    // A pick the new theme leaves out of the builder (Paper's hide: glass cards) does not follow the page.
+    const glass = switchTheme({ ...base, look: { ...base.look, style: { card: 'glass' } } }, paper);
+    expect(glass.look.style?.card).toBeUndefined();
     const fresh = switchTheme({ ...base, look: { ...base.look, style: {} } }, paper);
     expect(fresh.look.style).toEqual(paper.defaults.look.style);
     // Paper's own defaults are not the person's picks, so they stay behind on the way back.

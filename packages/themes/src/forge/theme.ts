@@ -40,5 +40,7 @@ export const forge: Theme = {
   },
   Shell: ForgeShell,
   Divider: SeamDivider,
-  joined: ['about', 'activity']
+  joined: ['about', 'activity'],
+  // Its avatar frame draws rounded and blob as square; the frame rails draw nothing here (forge.css).
+  hide: { avatar: ['rounded', 'blob'], frame: ['rails'] }
 };

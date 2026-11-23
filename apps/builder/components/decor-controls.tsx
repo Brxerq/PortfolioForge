@@ -1,5 +1,6 @@
 'use client';
 import { Decor, type PortfolioConfig } from '@portfolioforge/schema';
+import { getTheme, offered } from '@portfolioforge/themes';
 import { FieldGroup, TextField } from '@portfolioforge/ui';
 import { fill, useT } from '../lib/i18n';
 import type { Store } from '../lib/store';
@@ -137,7 +138,11 @@ export function DecorControls({ config, store }: Props) {
         <Chips
           label={m.pattern}
           value={decor.frame.variant}
-          options={Decor.shape.frame.shape.variant.options}
+          options={offered(
+            getTheme(config.look.theme).hide?.frame,
+            Decor.shape.frame.shape.variant.options,
+            decor.frame.variant
+          )}
           names={{ none: all.none, rails: m.rails, outline: w.outline, brackets: w.brackets }}
           onChange={(v) => set('frame', 'variant', { variant: v as D['frame']['variant'] })}
         />

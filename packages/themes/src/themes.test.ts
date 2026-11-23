@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { COLOR_TOKENS, CONTRAST_PAIRS, contrast, themes, type TokenExempt } from './index';
+import { Chrome, Decor, STYLE_OPTIONS } from '@portfolioforge/schema';
+import { COLOR_TOKENS, CONTRAST_PAIRS, contrast, offered, themes, type TokenExempt } from './index';
 
 describe('contrast', () => {
   it('matches known WCAG values', () => {
@@ -120,5 +121,38 @@ describe('theme CSS is scoped to its theme', () => {
     for (const selector of selectors)
       for (const part of selector.split(/,(?![^(]*\))/))
         expect(part.trim(), selector).toMatch(new RegExp(`^html\\[data-theme='${id}'\\]`));
+  });
+});
+
+describe('theme.hide', () => {
+  const first = (key: string): string | undefined => (STYLE_OPTIONS as Record<string, readonly string[]>)[key]?.[0];
+  const choices: Record<string, readonly string[]> = {
+    ...STYLE_OPTIONS,
+    frame: Decor.shape.frame.shape.variant.options,
+    footer: Chrome.shape.footer.options,
+    dock: Chrome.shape.dock.options
+  };
+  for (const theme of Object.values(themes)) {
+    it(`${theme.id} hides only real options, never a default`, () => {
+      const own: Record<string, unknown> = {
+        ...theme.defaults.look.style,
+        frame: theme.defaults.decor?.frame?.variant,
+        footer: theme.defaults.chrome?.footer,
+        dock: theme.defaults.chrome?.dock
+      };
+      for (const [key, hidden] of Object.entries(theme.hide ?? {})) {
+        for (const option of hidden ?? []) {
+          expect(choices[key], `${key}: ${option}`).toContain(option);
+          expect(option, `${key}: unset means the first option`).not.toBe(first(key));
+          expect(option, `${key}: the theme's own default`).not.toBe(own[key]);
+        }
+      }
+    });
+  }
+
+  it('offers every option but the hidden ones, and always the one the page has', () => {
+    expect(offered(['glass'], STYLE_OPTIONS.card, 'lines')).toEqual(['lines', 'bordered', 'shadow', 'plain']);
+    expect(offered(['glass'], STYLE_OPTIONS.card, 'glass')).toEqual([...STYLE_OPTIONS.card]);
+    expect(offered(undefined, STYLE_OPTIONS.card, 'lines')).toEqual([...STYLE_OPTIONS.card]);
   });
 });

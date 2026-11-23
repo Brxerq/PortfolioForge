@@ -56,5 +56,8 @@ export const paper: Theme = {
     };
   },
   Shell: PaperShell,
-  Divider: DoubleRule
+  Divider: DoubleRule,
+  // A printed page: no glass or coloured skies. The rails, the line footer (drawn as columns) and its own dock (none)
+  // draw nothing new here.
+  hide: { card: ['glass'], background: ['aurora', 'horizon'], frame: ['rails'], footer: ['line'], dock: ['themed'] }
 };

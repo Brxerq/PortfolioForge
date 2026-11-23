@@ -55,5 +55,7 @@ export const studio: Theme = {
     };
   },
   Shell: StudioShell,
-  Divider: StudioDivider
+  Divider: StudioDivider,
+  // Flat poster tiles: no glass. The rails and its own dock (none) draw nothing here.
+  hide: { card: ['glass'], frame: ['rails'], dock: ['themed'] }
 };

@@ -12,7 +12,7 @@ import {
   type PortfolioConfig,
   type StylePart
 } from '@portfolioforge/schema';
-import { getTheme, namePlateSvg, namePlateUnknown, PART_COLOR_TARGETS, themes } from '@portfolioforge/themes';
+import { getTheme, namePlateSvg, namePlateUnknown, offered, PART_COLOR_TARGETS, themes } from '@portfolioforge/themes';
 import { CheckField, FieldGroup, TextField } from '@portfolioforge/ui';
 import { colorsNow, downloadSvg } from '../lib/download-svg';
 import { fill, messagesNow, useT } from '../lib/i18n';
@@ -274,7 +274,12 @@ export function DesignForm({ config, store, ai }: Props) {
               label={partLabel[part]}
               // The mode switch unset is the theme's own (Terminal and Forge: instant), so it has its own chip.
               value={look.style?.[part] ?? (part === 'modeSwitch' ? '' : STYLE_OPTIONS[part][0])}
-              options={part === 'modeSwitch' ? ['', ...STYLE_OPTIONS[part]] : STYLE_OPTIONS[part]}
+              // Without the options the theme leaves out (theme.hide), but with the one the page has now.
+              options={offered(
+                theme.hide?.[part],
+                part === 'modeSwitch' ? ['', ...STYLE_OPTIONS[part]] : STYLE_OPTIONS[part],
+                look.style?.[part] ?? (part === 'modeSwitch' ? '' : STYLE_OPTIONS[part][0])
+              )}
               names={{ '': m.themeDefault }}
               onChange={(v) =>
                 store.change(`style:${part}`, (c) => {

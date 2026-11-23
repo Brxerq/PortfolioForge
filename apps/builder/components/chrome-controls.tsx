@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Chrome, type PortfolioConfig } from '@portfolioforge/schema';
+import { getTheme, offered } from '@portfolioforge/themes';
 import { FieldGroup } from '@portfolioforge/ui';
 import { fill, useT } from '../lib/i18n';
 import { labelFor } from '../lib/labels';
@@ -38,9 +39,19 @@ function Select<T extends string>({
   );
 }
 
-/** The options of one chrome choice, in the schema's order, named in the builder's language. */
-const named = <K extends 'nav' | 'footer' | 'dock'>(key: K, names: Record<ChromeOf[K], string>) =>
-  Object.fromEntries(Chrome.shape[key].options.map((o) => [o, names[o as ChromeOf[K]]])) as Record<ChromeOf[K], string>;
+/**
+ * The options of one chrome choice, in the schema's order, named in the builder's language, without the ones the theme
+ * leaves out (theme.hide) but with the one the page has now.
+ */
+const named = <K extends 'nav' | 'footer' | 'dock'>(
+  key: K,
+  names: Record<ChromeOf[K], string>,
+  hidden?: readonly string[],
+  value = ''
+) =>
+  Object.fromEntries(
+    offered(hidden, Chrome.shape[key].options as readonly string[], value).map((o) => [o, names[o as ChromeOf[K]]])
+  ) as Record<ChromeOf[K], string>;
 
 /** The nav, footer and dock (chrome), and the sections the nav links to (chrome.navSections), in the Design step. */
 export function ChromeControls({ config, store }: Props) {
@@ -49,6 +60,7 @@ export function ChromeControls({ config, store }: Props) {
   const hintId = useId();
   const pickId = useId();
   const { chrome } = config;
+  const { hide } = getTheme(config.look.theme);
   const set = <K extends 'nav' | 'footer' | 'dock'>(key: K, value: ChromeOf[K]) =>
     store.change(`chrome:${key}`, (c) => ({ ...c, chrome: { ...c.chrome, [key]: value } }));
 
@@ -107,13 +119,13 @@ export function ChromeControls({ config, store }: Props) {
       <Select
         label={labelFor('footer')}
         value={chrome.footer}
-        options={named('footer', w.footers)}
+        options={named('footer', w.footers, hide?.footer, chrome.footer)}
         onChange={(v) => set('footer', v)}
       />
       <Select
         label={labelFor('dock')}
         value={chrome.dock}
-        options={named('dock', w.docks)}
+        options={named('dock', w.docks, hide?.dock, chrome.dock)}
         onChange={(v) => set('dock', v)}
       />
       <p className="pf-field-hint">{w.wide}</p>

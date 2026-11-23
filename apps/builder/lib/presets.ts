@@ -169,7 +169,11 @@ export function switchTheme(c: PortfolioConfig, theme: Theme, pickedMode?: Look[
     typeof palette === 'string' ? theme.palettes.some((p) => p.id === palette) : Boolean(theme.customPalette);
   const others = visitorThemes?.filter((id) => id !== theme.id);
   const oldDefaults: Record<string, unknown> = themes[c.look.theme]?.defaults.look.style ?? {};
-  const own = Object.fromEntries(Object.entries(had ?? {}).filter(([part, v]) => oldDefaults[part] !== v));
+  // A part the person picked stays, unless the new theme leaves that option out (theme.hide): then its own default.
+  const hidden: Record<string, readonly string[] | undefined> = theme.hide ?? {};
+  const own = Object.fromEntries(
+    Object.entries(had ?? {}).filter(([part, v]) => oldDefaults[part] !== v && !hidden[part]?.includes(v as string))
+  );
   const style = { ...theme.defaults.look.style, ...own };
   const oldMode = themes[c.look.theme]?.defaults.look.mode;
   const picked = pickedMode !== undefined && pickedMode === look.mode;

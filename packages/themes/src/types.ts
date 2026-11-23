@@ -65,7 +65,31 @@ export type Theme = {
    * choices (look.themeOptions) are the keys of THEME_OPTION_DEFAULTS[id] in the schema.
    */
   parts?: StylePart[];
+  /**
+   * Design choices the builder does not offer in this theme: ones that draw nothing in it, draw the same as another
+   * choice, or do not fit its look. Never a style part's first option (unset means first) or the theme's own default. A config
+   * may still hold one: it still draws as before, and the builder still shows the one it holds.
+   */
+  hide?: HiddenChoices;
 };
+
+/** Per look.style part, and per decor frame, footer and dock, the options a theme leaves out of the builder. */
+export type HiddenChoices = {
+  [P in StylePart]?: readonly NonNullable<NonNullable<Look['style']>[P]>[];
+} & {
+  frame?: readonly Decor['frame']['variant'][];
+  footer?: readonly Chrome['footer'][];
+  dock?: readonly Chrome['dock'][];
+};
+
+/** The options the builder offers: the theme's hidden ones left out, except the one the config holds now. */
+export function offered<T extends string>(
+  hidden: readonly string[] | undefined,
+  options: readonly T[],
+  value: string
+): T[] {
+  return options.filter((o) => o === value || !hidden?.includes(o));
+}
 
 /** What a theme's own page shell gets from the engine. Plain data and ready-made nodes only. */
 export type ShellProps = {
