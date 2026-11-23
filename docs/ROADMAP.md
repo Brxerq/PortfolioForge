@@ -6,7 +6,6 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 
 - [ ] Hand check of the `claude` and `codex` programs with a real login (the checklist is below).
 - [ ] Name the AI image tool that made the built-in scenes and check its terms (`docs/assets.md`).
-- [ ] The contribution graph is a port of Kibo UI, whose repository has no licence file. Get the author's OK, or rewrite the component (`docs/assets.md`).
 - [ ] Turn on private vulnerability reporting, Discussions and CodeQL default setup on GitHub.
 - [ ] Run `pnpm check:demo-data` with the maintainers' list in CI. Today it skips there.
 - [ ] Tag `v0.1.0` and move the "Unreleased" notes in `CHANGELOG.md` under it.

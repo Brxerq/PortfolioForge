@@ -1,5 +1,3 @@
-// Credit: https://www.kibo-ui.com/components/contribution-graph
-
 'use client';
 
 import {
@@ -29,6 +27,7 @@ type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 // The days are calendar dates (`2026-03-05`), so they are counted in UTC: no time zone or clock change moves one.
 const DAY_MS = 86_400_000;
 const utcDay = (date: string) => Date.parse(`${date}T00:00:00Z`);
+const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
 const monthOf = (date: string) => Number(date.slice(5, 7)) - 1;
 
 export type Labels = {
@@ -46,10 +45,10 @@ type MonthLabel = {
   label: string;
 };
 
-const DEFAULT_MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const DEFAULT_LABELS: Labels = {
-  months: DEFAULT_MONTH_LABELS,
+  months: DEFAULT_MONTHS,
   weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   totalCount: '{{count}} activities in {{year}}',
   legend: {
@@ -58,7 +57,7 @@ const DEFAULT_LABELS: Labels = {
   }
 };
 
-// The ramp is the --heat-* tokens in styles/globals.css: one set for light, one for dark.
+// The ramp is the --heat-* tokens in classic.css: one set for light, one for dark.
 const THEME = cn(
   'data-[level="0"]:fill-muted-foreground/5',
   'data-[level="1"]:fill-[var(--heat-1)]',
@@ -76,128 +75,70 @@ const CALENDAR_THEME = cn(
   "[&_rect[data-level='4']]:fill-[var(--heat-4)]"
 );
 
-type ContributionGraphContextType = {
-  data: Activity[];
+type GraphState = {
   weeks: Week[];
   blockMargin: number;
   blockRadius: number;
   blockSize: number;
-  fontSize: number;
   labels: Labels;
   labelHeight: number;
   maxLevel: number;
   totalCount: number;
-  weekStart: WeekDay;
   year: number;
   width: number;
   height: number;
 };
 
-const ContributionGraphContext = createContext<ContributionGraphContextType | null>(null);
+const GraphContext = createContext<GraphState | null>(null);
 
-const useContributionGraph = () => {
-  const context = useContext(ContributionGraphContext);
-
-  if (!context) {
-    throw new Error('ContributionGraph components must be used within a ContributionGraph');
-  }
-
-  return context;
+const useGraph = () => {
+  const graph = useContext(GraphContext);
+  if (!graph) throw new Error('ContributionGraph components must be used within a ContributionGraph');
+  return graph;
 };
 
-const fillHoles = (activities: Activity[]): Activity[] => {
-  if (activities.length === 0) {
-    return [];
+/** Every day from the first to the last activity, with a zero day wherever the data has none. */
+function fillDays(activities: Activity[]): Activity[] {
+  if (activities.length === 0) return [];
+  const byDate = new Map(activities.map((a) => [a.date, a]));
+  const sorted = [...activities].sort((a, b) => a.date.localeCompare(b.date));
+  const last = utcDay(sorted.at(-1)!.date);
+  const days: Activity[] = [];
+  for (let t = utcDay(sorted[0]!.date); t <= last; t += DAY_MS) {
+    const date = isoDay(t);
+    days.push(byDate.get(date) ?? { date, count: 0, level: 0 });
   }
-
-  // Sort activities by date to ensure correct date range
-  const sortedActivities = [...activities].sort((a, b) => a.date.localeCompare(b.date));
-
-  const calendar = new Map<string, Activity>(activities.map((a) => [a.date, a]));
-
-  const firstActivity = sortedActivities[0] as Activity;
-  const lastActivity = sortedActivities.at(-1);
-
-  if (!lastActivity) {
-    return [];
-  }
-
-  const days: string[] = [];
-  for (let t = utcDay(firstActivity.date); t <= utcDay(lastActivity.date); t += DAY_MS) {
-    days.push(new Date(t).toISOString().slice(0, 10));
-  }
-
-  return days.map((date) => {
-    if (calendar.has(date)) {
-      return calendar.get(date) as Activity;
-    }
-
-    return {
-      date,
-      count: 0,
-      level: 0
-    };
-  });
-};
+  return days;
+}
 
 export const groupByWeeks = (activities: Activity[], weekStart: WeekDay = 0): Week[] => {
-  if (activities.length === 0) {
-    return [];
-  }
-
-  const normalizedActivities = fillHoles(activities);
-  const firstActivity = normalizedActivities[0] as Activity;
-  // The days before the first one in its week, back to `weekStart`.
-  const padding = (new Date(utcDay(firstActivity.date)).getUTCDay() - weekStart + 7) % 7;
-
-  const paddedActivities = [...(new Array(padding).fill(undefined) as Activity[]), ...normalizedActivities];
-
-  const numberOfWeeks = Math.ceil(paddedActivities.length / 7);
-
-  return new Array(numberOfWeeks)
-    .fill(undefined)
-    .map((_, weekIndex) => paddedActivities.slice(weekIndex * 7, weekIndex * 7 + 7));
+  const days = fillDays(activities);
+  if (days.length === 0) return [];
+  // Empty cells before the first day, back to the first day of its week.
+  const padding = (new Date(utcDay(days[0]!.date)).getUTCDay() - weekStart + 7) % 7;
+  const cells: Week = [...new Array<undefined>(padding).fill(undefined), ...days];
+  const weeks: Week[] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
 };
 
-export const getMonthLabels = (weeks: Week[], monthNames: string[] = DEFAULT_MONTH_LABELS): MonthLabel[] => {
-  return weeks
-    .reduce<MonthLabel[]>((labels, week, weekIndex) => {
-      const firstActivity = week.find((activity) => activity !== undefined);
-
-      if (!firstActivity) {
-        throw new Error(`Unexpected error: Week ${weekIndex + 1} is empty: [${week}].`);
-      }
-
-      const month = monthNames[monthOf(firstActivity.date)];
-
-      if (!month) {
-        const monthName = new Date(firstActivity.date).toLocaleString('en-US', {
-          month: 'short'
-        });
-        throw new Error(`Unexpected error: undefined month label for ${monthName}.`);
-      }
-
-      const prevLabel = labels.at(-1);
-
-      if (weekIndex === 0 || !prevLabel || prevLabel.label !== month) {
-        return labels.concat({ weekIndex, label: month });
-      }
-
-      return labels;
-    }, [])
-    .filter(({ weekIndex }, index, labels) => {
-      const minWeeks = 3;
-
-      if (index === 0) {
-        return labels[1] && labels[1].weekIndex - weekIndex >= minWeeks;
-      }
-
-      if (index === labels.length - 1) {
-        return weeks.slice(weekIndex).length >= minWeeks;
-      }
-
-      return true;
-    });
+export const getMonthLabels = (weeks: Week[], monthNames: string[] = DEFAULT_MONTHS): MonthLabel[] => {
+  const starts: MonthLabel[] = [];
+  weeks.forEach((week, weekIndex) => {
+    const first = week.find((activity) => activity !== undefined);
+    if (!first) throw new Error(`Unexpected error: Week ${weekIndex + 1} is empty: [${week}].`);
+    const label = monthNames[monthOf(first.date)];
+    if (!label) throw new Error(`Unexpected error: undefined month label for ${first.date}.`);
+    // A month gets a label at the first week it starts in.
+    if (starts.at(-1)?.label !== label) starts.push({ weekIndex, label });
+  });
+  // A label at either end that has fewer than 3 weeks of room would be cut off, so it is left out.
+  const minWeeks = 3;
+  return starts.filter(({ weekIndex }, index, list) => {
+    if (index === 0) return list[1] !== undefined && list[1].weekIndex - weekIndex >= minWeeks;
+    if (index === list.length - 1) return weeks.length - weekIndex >= minWeeks;
+    return true;
+  });
 };
 
 export type ContributionGraphProps = HTMLAttributes<HTMLDivElement> & {
@@ -221,47 +162,37 @@ export const ContributionGraph = ({
   blockRadius = 2,
   blockSize = 12,
   fontSize = 14,
-  labels: labelsProp = undefined,
+  labels: labelsProp,
   maxLevel: maxLevelProp = 4,
   style = {},
-  totalCount: totalCountProp = undefined,
+  totalCount: totalCountProp,
   weekStart = 0,
   className,
   ...props
 }: ContributionGraphProps) => {
   const maxLevel = Math.max(1, maxLevelProp);
   const weeks = useMemo(() => groupByWeeks(data, weekStart), [data, weekStart]);
-  const LABEL_MARGIN = 8;
-
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
-  const labelHeight = fontSize + LABEL_MARGIN;
-
+  // Room under the grid for the month names: the font size plus a gap.
+  const labelHeight = fontSize + 8;
   const year = data.length > 0 ? Number(data[0]!.date.slice(0, 4)) : new Date().getFullYear();
-
-  const totalCount =
-    typeof totalCountProp === 'number' ? totalCountProp : data.reduce((sum, activity) => sum + activity.count, 0);
-
+  const totalCount = totalCountProp ?? data.reduce((sum, activity) => sum + activity.count, 0);
   const width = weeks.length * (blockSize + blockMargin) - blockMargin;
   const height = labelHeight + (blockSize + blockMargin) * 7 - blockMargin;
 
-  if (data.length === 0) {
-    return null;
-  }
+  if (data.length === 0) return null;
 
   return (
-    <ContributionGraphContext.Provider
+    <GraphContext.Provider
       value={{
-        data,
         weeks,
         blockMargin,
         blockRadius,
         blockSize,
-        fontSize,
         labels,
         labelHeight,
         maxLevel,
         totalCount,
-        weekStart,
         year,
         width,
         height
@@ -272,7 +203,7 @@ export const ContributionGraph = ({
         style={{ fontSize, ...style }}
         {...props}
       />
-    </ContributionGraphContext.Provider>
+    </GraphContext.Provider>
   );
 };
 
@@ -289,7 +220,7 @@ export const ContributionGraphBlock = ({
   className,
   ...props
 }: ContributionGraphBlockProps) => {
-  const { blockSize, blockMargin, blockRadius, labelHeight, maxLevel } = useContributionGraph();
+  const { blockSize, blockMargin, blockRadius, labelHeight, maxLevel } = useGraph();
 
   if (activity.level < 0 || activity.level > maxLevel) {
     throw new RangeError(
@@ -321,14 +252,12 @@ export type ContributionGraphCalendarProps = Omit<HTMLAttributes<HTMLDivElement>
 };
 
 export const ContributionGraphCalendar = ({
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept off the <svg>
-  title: _title,
   hideMonthLabels = false,
   className,
   children,
   ...props
 }: ContributionGraphCalendarProps) => {
-  const { weeks, width, height, blockSize, blockMargin, labels } = useContributionGraph();
+  const { weeks, width, height, blockSize, blockMargin, labels } = useGraph();
 
   const monthLabels = useMemo(() => getMonthLabels(weeks, labels.months), [weeks, labels.months]);
 
@@ -379,10 +308,7 @@ export const ContributionGraphCalendar = ({
         )}
         {weeks.map((week, weekIndex) =>
           week.map((activity, dayIndex) => {
-            if (!activity) {
-              return null;
-            }
-
+            if (!activity) return null;
             return <Fragment key={`${weekIndex}-${dayIndex}`}>{children({ activity, dayIndex, weekIndex })}</Fragment>;
           })
         )}
@@ -402,11 +328,9 @@ export type ContributionGraphTotalCountProps = Omit<HTMLAttributes<HTMLDivElemen
 };
 
 export const ContributionGraphTotalCount = ({ className, children, ...props }: ContributionGraphTotalCountProps) => {
-  const { totalCount, year, labels } = useContributionGraph();
+  const { totalCount, year, labels } = useGraph();
 
-  if (children) {
-    return <>{children({ totalCount, year })}</>;
-  }
+  if (children) return <>{children({ totalCount, year })}</>;
 
   return (
     <div className={cn('text-muted-foreground', className)} {...props}>
@@ -422,7 +346,7 @@ export type ContributionGraphLegendProps = Omit<HTMLAttributes<HTMLDivElement>, 
 };
 
 export const ContributionGraphLegend = ({ className, children, ...props }: ContributionGraphLegendProps) => {
-  const { labels, maxLevel, blockSize, blockRadius, blockMargin } = useContributionGraph();
+  const { labels, maxLevel, blockSize, blockRadius, blockMargin } = useGraph();
 
   return (
     <div className={cn('ms-auto flex items-center', className)} style={{ gap: blockMargin }} {...props}>
