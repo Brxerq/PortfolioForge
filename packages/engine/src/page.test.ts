@@ -590,3 +590,18 @@ describe('videos', () => {
     );
   });
 });
+
+describe('look.textSize', () => {
+  it('scales the root text size, also for a visitor theme, and writes nothing when unset', () => {
+    const c = structuredClone(demoConfig);
+    c.look.textSize = 20;
+    c.look.visitorThemes = ['terminal'];
+    const css = buildTokenCss(c);
+    expect(css).toContain(`--content-width:48rem;--text-scale:1.25`);
+    expect(css).toMatch(/:root\[data-theme='terminal'\]\{[^}]*--text-scale:1\.25/);
+    expect(buildTokenCss(demoConfig)).not.toContain('--text-scale');
+    expect(readFileSync(new URL('./page.css', import.meta.url), 'utf8')).toContain(
+      'font-size: calc(var(--text-scale, 1) * 100%);'
+    );
+  });
+});

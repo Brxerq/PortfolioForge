@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 30;
+export const SCHEMA_VERSION = 31;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -226,7 +226,12 @@ export const Look = z.strictObject({
    */
   visitorThemes: z.array(ThemeId).max(3).optional(),
   /** Each theme's own choices (schema version 15). */
-  themeOptions: ThemeOptions.optional()
+  themeOptions: ThemeOptions.optional(),
+  /**
+   * The page's base text size in px (schema version 31): every text, button and tag scales with it, in every theme.
+   * Unset is 16.
+   */
+  textSize: z.number().int().min(12).max(24).optional()
 });
 
 export const Decor = z.strictObject({

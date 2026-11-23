@@ -341,6 +341,28 @@ svg.lucide {
   min-width: var(--control);
   padding: 0;
 }
+/* A file picker's own button ("Choose file") looks like the builder's buttons, not the browser's grey one. */
+input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  color: var(--fg-muted);
+}
+input[type='file']::file-selector-button {
+  min-height: var(--control);
+  margin-inline-end: var(--space-3);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+input[type='file']:not(:disabled)::file-selector-button:hover {
+  background: var(--hover);
+}
 .pf-button:not(:disabled, [aria-disabled='true']):hover,
 .pf-icon-button:not(:disabled):hover,
 .pf-chip:hover {
@@ -475,7 +497,14 @@ svg.lucide {
   white-space: nowrap;
 }
 .pf-step svg {
+  flex-shrink: 0;
   color: var(--fg-muted);
+}
+/* The name in its own box, so a long one ends in "…" (a flex row does not draw the ellipsis itself). */
+.pf-step > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .pf-step:hover {
   background: var(--hover);
@@ -489,6 +518,8 @@ svg.lucide {
 }
 /* "Change the sections with AI" wraps in the narrow rail rather than clip. */
 .pf-rail > .pf-button {
+  /* Lined up with the Add row above it, with room between them. */
+  margin: var(--space-2) var(--space-1) 0;
   justify-content: start;
   padding-block: var(--space-1);
   text-align: start;
@@ -564,8 +595,13 @@ svg.lucide {
 }
 /* With a mouse the move arrows show on the row in use; they stay in the tab order and appear on focus. */
 @media (hover: hover) and (pointer: fine) {
+  /* Hidden, they also take no room, so the section's name has the row. */
   .pf-section-list li:not(:hover, :focus-within, :has([aria-current])) .pf-icon-button {
     opacity: 0;
+    width: 0;
+    min-width: 0;
+    border-width: 0;
+    overflow: hidden;
   }
   /* 24px, the AA target size: more room for the section's name in the rail. */
   .pf-section-list .pf-icon-button {

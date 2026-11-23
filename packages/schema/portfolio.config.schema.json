@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 30
+      "const": 31
     },
     "profile": {
       "type": "object",
@@ -586,6 +586,11 @@
             }
           },
           "additionalProperties": false
+        },
+        "textSize": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 24
         }
       },
       "required": [

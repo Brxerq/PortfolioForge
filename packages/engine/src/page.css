@@ -8,6 +8,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* look.textSize: every theme sizes text, buttons and tags in rem, so they all follow. */
+  font-size: calc(var(--text-scale, 1) * 100%);
   --pf-x: 1;
 }
 

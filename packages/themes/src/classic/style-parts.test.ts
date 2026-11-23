@@ -48,12 +48,12 @@ describe('Classic corners', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');
     expect(dock).toContain('var(--pf-dock-pad,');
   });
-  // The column follows look.width. The top bar, footer and rails follow it too, but never go under 48rem: the
-  // bar's links wrap in less.
+  // The column follows look.width, and the top bar, footer and rails are as wide: their lines meet. The bar's
+  // links that do not fit are cut off (cut-links.ts), not wrapped.
   it.each([
     ['shell.tsx', 'md:max-w-[var(--content-width,48rem)]'],
-    ['top-nav.tsx', 'md:max-w-[max(var(--content-width,48rem),48rem)]'],
-    ['footer.tsx', 'md:max-w-[max(var(--content-width,48rem),48rem)]']
+    ['top-nav.tsx', 'md:max-w-[var(--content-width,48rem)]'],
+    ['footer.tsx', 'md:max-w-[var(--content-width,48rem)]']
   ])('page width (look.width) reaches %s', (file, width) => {
     const src = readFileSync(fileURLToPath(new URL(`./${file}`, import.meta.url)), 'utf8');
     expect(src).toContain(width);
@@ -61,12 +61,8 @@ describe('Classic corners', () => {
   });
   it('page width (look.width) reaches the guide rails', () => {
     const rails = css.split('.guide-rails {')[1]?.split('}')[0] ?? '';
-    expect(rails).toContain('max(var(--content-width, 48rem), 48rem)');
-  });
-  // With narrow the rails stay at 48rem, so the nodes on their outer lines move out with them, not into the top bar.
-  it('the rail nodes follow the rails', () => {
-    const nodes = css.split('@media (min-width: 48rem) {\n  [data-classic] .rail-nodes {')[1]?.split('}')[0] ?? '';
-    expect(nodes).toContain('max(var(--content-width, 48rem), 48rem)');
+    expect(rails).toContain('var(--content-width, 48rem))');
+    expect(css).not.toContain('max(var(--content-width, 48rem), 48rem)');
   });
   it('the dock and its colour tiles follow them', () => {
     const dock = readFileSync(fileURLToPath(new URL('./scoreboard-dock.module.css', import.meta.url)), 'utf8');

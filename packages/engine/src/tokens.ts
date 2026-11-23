@@ -85,7 +85,7 @@ export function visitorConfig(config: PortfolioConfig, theme: Theme): PortfolioC
 
 const shapeOf = (look: Look) => {
   const [sm, md, lg] = RADIUS[look.radius];
-  return `--radius-sm:${sm};--radius-md:${md};--radius-lg:${lg};--section-gap:${GAP[look.density]};--content-width:${WIDTH[look.width]}`;
+  return `--radius-sm:${sm};--radius-md:${md};--radius-lg:${lg};--section-gap:${GAP[look.density]};--content-width:${WIDTH[look.width]}${look.textSize ? `;--text-scale:${look.textSize / 16}` : ''}`;
 };
 
 /**

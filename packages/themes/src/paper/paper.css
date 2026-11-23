@@ -249,7 +249,7 @@ html[data-theme='paper'] [data-paper] .pp-control:hover {
 html[data-theme='paper'] [data-paper] .pp-name {
   margin-block: clamp(1rem, 4cqi, 3rem) 0;
   font-family: var(--pp-serif);
-  font-size: clamp(3rem, calc(100cqi / (var(--pp-len, 8) * 0.56)), 10rem);
+  font-size: clamp(3rem, calc(100cqi / (var(--pp-len, 8) * 0.62)), 10rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.035em;
@@ -1159,9 +1159,10 @@ html[data-theme='paper'] [data-paper] .pp-letters-text {
   min-width: 0;
   container-type: inline-size;
 }
-/* Sized from the address's length (--pp-len) to fit the column on one line; never larger than step 5. */
+/* Sized from the address's length (--pp-len) to fit the column on one line; never larger than step 5. 0.62: the
+   widest font pair's mean letter width (about 0.56) with room to spare. */
 html[data-theme='paper'] [data-paper] .pp-address {
-  font-size: min(var(--step-5), calc(100cqi / (var(--pp-len, 20) * 0.5)));
+  font-size: min(var(--step-5), calc(100cqi / (var(--pp-len, 20) * 0.62)));
   line-height: 1.05;
   letter-spacing: -0.03em;
   overflow-wrap: break-word;

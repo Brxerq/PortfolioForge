@@ -105,7 +105,7 @@
  */
 @media (min-width: 62em) {
   html:has([data-classic]) {
-    font-size: 112.5%;
+    font-size: calc(var(--text-scale, 1) * 112.5%);
   }
 }
 
@@ -798,8 +798,8 @@ a.nav-link:hover {
   inset-block: 0;
   left: 50%;
   z-index: 51;
-  /* The top bar's width: the content column, but never under 48rem. --rails-room: the screen width the column may not use. */
-  width: min(100% - var(--rails-room, 1rem), max(var(--content-width, 48rem), 48rem));
+  /* The content column's width (look.width), like the top bar and the footer. --rails-room: the screen width the column may not use. */
+  width: min(100% - var(--rails-room, 1rem), var(--content-width, 48rem));
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -899,20 +899,6 @@ html[data-theme='classic']:not([data-decor-frame-tint='accent-50']) .guide-rails
 [data-classic] .rail-nodes {
   inset-inline: calc(-4px - 1.5rem);
   z-index: 51;
-}
-
-/* From md the column is --content-width, but the rails are never under 48rem (look.width narrow). Move the nodes out onto the rails, or they sit inside the top bar. */
-@media (min-width: 48rem) {
-  [data-classic] .rail-nodes {
-    inset-inline: calc(
-      -4px - 1.5rem -
-        (
-          min(100vw - var(--rails-room, 1rem), max(var(--content-width, 48rem), 48rem)) -
-            min(100vw - var(--rails-room, 1rem), var(--content-width, 48rem))
-        ) /
-        2
-    );
-  }
 }
 
 [data-classic] .site-frame {
@@ -1345,7 +1331,7 @@ html[data-lens]::view-transition-new(theme-dock) {
   html[data-theme='classic'] [data-nav='rail'] .pf-float-nav[data-place='rail'] {
     inset-inline-start: max(
       1.5rem,
-      50vw + 6rem - min(100vw - 16rem, max(var(--content-width, 48rem), 48rem)) / 2 - 1.5rem - 1rem - 10rem
+      50vw + 6rem - min(100vw - 16rem, var(--content-width, 48rem)) / 2 - 1.5rem - 1rem - 10rem
     );
   }
 }
@@ -1939,4 +1925,17 @@ html[data-theme='classic'] .pf-section[data-align='center'] :is(.flex, [data-slo
     opacity: 0;
     transform: translateY(1.5rem) scale(0.98);
   }
+}
+
+/* The top bar's links in one row (top-nav.tsx): a link that wraps is cut off and hidden (cut-links.ts), still in Search. */
+[data-classic] .pf-bar-links {
+  row-gap: 1rem;
+  /* Room for the focus ring inside the clip box: WebKit has no overflow-clip-margin. */
+  padding: 0.375rem;
+  margin: -0.375rem;
+  max-height: 2.25rem;
+  overflow: clip;
+}
+[data-classic] .pf-bar-links > [data-cut] {
+  visibility: hidden;
 }

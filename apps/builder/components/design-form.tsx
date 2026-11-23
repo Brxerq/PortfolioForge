@@ -39,6 +39,9 @@ export const PART_LABELS = Object.defineProperties(
   Object.fromEntries(STYLE_PARTS.map((p) => [p, { enumerable: true, get: () => messagesNow().parts[p] }]))
 ) as Record<StylePart, string>;
 /** For a choice with no word yet (`options` in lib/i18n): its id, capitalised. */
+/** look.textSize: the page's base text size in px, as the schema allows. */
+const TEXT_SIZES = Array.from({ length: 13 }, (_, i) => 12 + i);
+
 const optionLabel = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
 /** The parts that can have their own colour (look.colors). */
 const isColorPart = (part: StylePart): part is keyof NonNullable<PortfolioConfig['look']['colors']> & StylePart =>
@@ -201,6 +204,15 @@ export function DesignForm({ config, store, ai }: Props) {
           value={look.width}
           options={{ narrow: m.narrow, standard: m.standard, wide: m.wide }}
           onChange={(width) => setLook('width', { width })}
+        />
+        <Choice
+          label={m.textSize}
+          value={String(look.textSize ?? 16)}
+          options={Object.fromEntries(
+            TEXT_SIZES.map((n) => [String(n), n === 16 ? fill(m.textSizeDefault, { n: '16' }) : n + ' px'])
+          )}
+          // 16 is the default: left out of the config.
+          onChange={(px) => setLook('textSize', { textSize: px === '16' ? undefined : Number(px) })}
         />
         {theme.id === 'forge' && (
           <div className="pf-field">

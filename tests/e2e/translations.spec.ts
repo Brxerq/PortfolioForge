@@ -110,7 +110,10 @@ test('moving a section keeps its translations', async ({ page, isMobile }) => {
   await block.getByRole('button', { name: 'Preview' }).click();
 
   await showPane(page, isMobile, 'Sections');
-  await page.getByRole('button', { name: 'Move Live sites up' }).click();
+  const move = page.getByRole('button', { name: 'Move Live sites up' });
+  // With a mouse the arrows show on the row under the pointer.
+  await page.getByRole('listitem').filter({ has: move }).hover();
+  await move.click();
   await showPane(page, isMobile, 'Preview');
   await expect(preview(page).locator('html')).toHaveAttribute('lang', 'de');
   await expect(preview(page).getByRole('heading', { level: 2, name: 'Live-Seiten' })).toBeAttached();

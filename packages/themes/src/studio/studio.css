@@ -1829,7 +1829,7 @@ html[data-theme='studio'] .st-hero-name {
 }
 html[data-theme='studio'] .st-name {
   margin: 0;
-  font: 800 min(calc(100cqi / (var(--st-chars, 8) * 0.6)), 9.5rem) / 0.92 var(--st-display);
+  font: 800 min(calc(100cqi / (var(--st-chars, 8) * 0.66)), 9.5rem) / 0.92 var(--st-display);
   letter-spacing: -0.04em;
   overflow-wrap: normal;
 }
@@ -2332,7 +2332,8 @@ html[data-theme='studio'] .st-email {
   display: block;
   max-width: 100%;
   color: inherit;
-  font: 800 min(calc(100cqi / (var(--st-chars, 16) * 0.58)), 4.6rem) / 1 var(--st-display);
+  /* 0.66: the widest display font's mean letter width with @ and m, so an address never breaks. */
+  font: 800 min(calc(100cqi / (var(--st-chars, 16) * 0.66)), 4.6rem) / 1 var(--st-display);
   letter-spacing: var(--st-track);
   text-decoration: none;
   overflow-wrap: anywhere;

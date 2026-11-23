@@ -91,6 +91,7 @@ export function migrate(raw: unknown): unknown {
   // v28 only adds the optional `readme.own`: the README's own copy of a card's text, links and lists, so the README can change without the site.
   // v29 only adds the optional `readme.look` (the README's own design: theme, palette, mode, corners, motion, part colours and theme choices, apart from the site's), `readme.name` (true: a `# name` line at the top), `readme.bar` (false: no accent bar on the header card) and `readme.markdown` (the person's own README.md).
   // v30 only adds the video section kind.
+  // v31 only adds the optional `look.textSize`: the page's base text size in px (12 to 24), which scales all text, buttons and tags.
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };

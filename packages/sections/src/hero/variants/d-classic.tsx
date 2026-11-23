@@ -51,11 +51,12 @@ export default function Classic({ content, ctx }: HeroProps) {
         </div>
       ) : null}
 
-      <div className={cn('z-[1] flex flex-col justify-end pt-3.5 sm:justify-start', !avatar && 'col-span-2')}>
-        <div className="flex -translate-x-px items-center gap-2 ps-4">
+      <div className={cn('z-[1] flex min-w-0 flex-col justify-end pt-3.5 sm:justify-start', !avatar && 'col-span-2')}>
+        {/* A long name, or a large look.textSize on a phone, breaks rather than runs off the edge. */}
+        <div className="flex min-w-0 -translate-x-px items-center gap-2 ps-4">
           <h1
             id={headingId}
-            className="-translate-y-px text-2xl leading-none font-semibold tracking-tight sm:text-4xl sm:leading-none"
+            className="min-w-0 -translate-y-px [overflow-wrap:anywhere] text-2xl leading-none font-semibold tracking-tight sm:text-4xl sm:leading-none"
           >
             {profile.name}
           </h1>

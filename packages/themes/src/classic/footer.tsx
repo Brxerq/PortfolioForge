@@ -10,8 +10,8 @@ const Footer = ({ className, name, socials }: { className?: string; name: string
       <div
         className={cn(
           'screen-line-top site-frame mx-auto border-x border-line px-4 py-4',
-          // As wide as the content column (look.width), but never under 48rem: the bar's links do not fit in less.
-          'md:max-w-[max(var(--content-width,48rem),48rem)]'
+          // As wide as the content column (look.width), like the rails.
+          'md:max-w-[var(--content-width,48rem)]'
         )}
       >
         <div className="flex w-full flex-col-reverse items-center justify-center gap-3 md:flex-row md:justify-between">

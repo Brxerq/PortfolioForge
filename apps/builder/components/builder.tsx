@@ -569,7 +569,7 @@ function Rail({
               onClick={() => onSelect({ step } as Selection)}
             >
               <Icon aria-hidden />
-              {t.bar.steps[step]}
+              <span>{t.bar.steps[step]}</span>
             </button>
           </li>
         ))}
@@ -582,7 +582,7 @@ function Rail({
               onClick={() => onSelect({ step: 'slot', id })}
             >
               <Icon aria-hidden />
-              {t.bar.slots[id] ?? label}
+              <span>{t.bar.slots[id] ?? label}</span>
             </button>
           </li>
         ))}
@@ -629,18 +629,10 @@ function Rail({
                   className="pf-step"
                   aria-current={(selection.step === 'section' && selection.id === s.id) || undefined}
                   onClick={() => onSelect({ step: 'section', id: s.id })}
+                  title={label}
                 >
-                  {label}
+                  <span>{label}</span>
                 </button>
-                <input
-                  type="checkbox"
-                  className="pf-show"
-                  aria-label={fill(t.section.show, { label })}
-                  checked={s.enabled}
-                  onChange={(e) =>
-                    store.change(`show:${s.id}`, (c) => updateSection(c, s.id, { enabled: e.target.checked }))
-                  }
-                />
                 <button
                   type="button"
                   className="pf-icon-button"
@@ -665,6 +657,16 @@ function Rail({
                 >
                   <ChevronDown aria-hidden />
                 </button>
+                {/* Last in the row: the move arrows that show on hover open to its left, so it never moves. */}
+                <input
+                  type="checkbox"
+                  className="pf-show"
+                  aria-label={fill(t.section.show, { label })}
+                  checked={s.enabled}
+                  onChange={(e) =>
+                    store.change(`show:${s.id}`, (c) => updateSection(c, s.id, { enabled: e.target.checked }))
+                  }
+                />
               </li>
             );
           })}

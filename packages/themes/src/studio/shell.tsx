@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MenuIcon, XIcon } from 'lucide-react';
 import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
@@ -15,6 +15,7 @@ import { PointerFx } from '../classic/pointer-fx';
 import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
+import { useCutLinks } from '../classic/cut-links';
 import { STUDIO_PALETTES } from './palettes';
 import type { Words } from './strings';
 import { Strip } from './strip';
@@ -76,29 +77,6 @@ function useCurrent(ids: string[]) {
     return () => io.disconnect();
   }, [key]);
   return current;
-}
-
-/**
- * Marks the bar links that wrapped past the first row, or are wider than it (`data-cut`): studio.css cuts that row off and hides them, so
- * Tab never lands on a link nobody sees. They stay in the command menu.
- */
-function useCutLinks(list: RefObject<HTMLUListElement | null>, key: string) {
-  useEffect(() => {
-    const ul = list.current;
-    if (!ul) return;
-    const items = [...ul.children] as HTMLElement[];
-    const mark = () => {
-      const top = items[0]?.offsetTop ?? 0;
-      const s = getComputedStyle(ul);
-      // A link wider than the room (the first one never wraps) would show cut in half.
-      const room = ul.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
-      for (const li of items) li.toggleAttribute('data-cut', li.offsetTop > top || li.offsetWidth > room);
-    };
-    // The list (the bar's room) and each link (its font) can change size.
-    const ro = new ResizeObserver(mark);
-    for (const el of [ul, ...items]) ro.observe(el);
-    return () => ro.disconnect();
-  }, [list, key]);
 }
 
 /**

@@ -1,6 +1,6 @@
 'use client';
 import { useStrings } from './strings';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { GiHamburgerMenu } from 'react-icons/gi';
 import { AiOutlineClose } from 'react-icons/ai';
 import type { ReactNode } from 'react';
@@ -9,6 +9,7 @@ import { CommandMenu, type CommandMenuProps } from './command-menu';
 import { ThemeSwitch } from './theme-switch';
 import { LanguageSwitch } from './language-switch';
 import { cn } from './cn';
+import { useCutLinks } from './cut-links';
 
 interface NavLinkProps {
   name: string;
@@ -49,14 +50,16 @@ export default function TopNav({
   const [isOpen, setIsOpen] = useState(false);
   const strings = useStrings();
   const onClose = () => setIsOpen(false);
+  const links = useRef<HTMLElement>(null);
+  useCutLinks(links, pageLinks.map((link) => link.path + link.name).join(' '));
 
   return (
     <header className="sticky top-0 z-50 max-w-[100vw] overflow-x-clip bg-background px-2">
       <div
         className={cn(
           'screen-line-top screen-line-bottom mx-auto flex h-[var(--header-height)] items-center gap-2 border-x border-line screen-line-bottom-border screen-line-top-border ps-4 pe-2 after:z-[1] site-frame',
-          // As wide as the content column (look.width), but never under 48rem: the bar's links do not fit in less.
-          'md:max-w-[max(var(--content-width,48rem),48rem)]'
+          // As wide as the content column (look.width), like the rails.
+          'md:max-w-[var(--content-width,48rem)]'
         )}
       >
         {pageLinks.length > 0 ? (
@@ -76,11 +79,16 @@ export default function TopNav({
           {avatar}
         </a>
 
-        <div className="flex-1" />
+        {/* From md the links take this room themselves. */}
+        <div className={pageLinks.length > 0 ? 'flex-1 md:hidden' : 'flex-1'} />
 
         {pageLinks.length > 0 ? (
           <>
-            <nav className="hidden items-center gap-4 md:flex">
+            {/* One row: a link that does not fit is cut off and hidden (cut-links.ts, classic.css), still in Search. */}
+            <nav
+              ref={links}
+              className="pf-bar-links hidden min-w-0 flex-1 flex-wrap items-center justify-end gap-x-4 md:flex"
+            >
               {pageLinks.map((link) => (
                 <NavLink key={link.path} name={link.name} path={link.path} onClose={onClose} />
               ))}

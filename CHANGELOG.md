@@ -19,6 +19,7 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 - Five themes, each with its own palettes, fonts and section layouts: Classic, Terminal, Midnight, Paper and Studio. Light and dark mode, own colours, and a theme switch for visitors.
 - 22 section kinds, among them hero, experience, projects, skills, gallery, blog with post pages, video and a contact form.
 - Hero games and panoramic hero scenes.
+- A text size for the page (Design, Text): every text, button and tag scales with it.
 - Site translations: up to 7 more languages, each on its own page. The page's and the builder's own words in 11 languages, with right-to-left support.
 - An optional AI helper in the builder, with your own `claude` or `codex` program or an API key: Edit with AI, Fill from my CV, Translate, and Review with AI. Every change is shown before Accept.
 - Get logo, Get screenshot and Get from GitHub in the builder.
