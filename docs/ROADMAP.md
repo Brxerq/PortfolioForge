@@ -6,7 +6,8 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 
 - [ ] Hand check of the `claude` and `codex` programs with a real login (the checklist is below).
 - [ ] Name the AI image tool that made the built-in scenes and check its terms (`docs/assets.md`).
-- [ ] Turn on private vulnerability reporting and Discussions on GitHub.
+- [ ] The contribution graph is a port of Kibo UI, whose repository has no licence file. Get the author's OK, or rewrite the component (`docs/assets.md`).
+- [ ] Turn on private vulnerability reporting, Discussions and CodeQL default setup on GitHub.
 - [ ] Run `pnpm check:demo-data` with the maintainers' list in CI. Today it skips there.
 - [ ] Tag `v0.1.0` and move the "Unreleased" notes in `CHANGELOG.md` under it.
 - [ ] Read the current terms of the `claude` and `codex` programs for use from another app, and say the result in `README.md`.
@@ -24,6 +25,7 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 
 ## Site
 
+- [ ] A Content-Security-Policy on the built site. Each page has its own inline scripts, so it needs a hash per page; a wrong one would break every site, so it waits for a build step and a test that proves it.
 - [ ] The email address in an exported GitHub README: the hidden word joiner after `@` is copied with the address. A fix needs a check on GitHub itself.
 - [ ] Blog: an RSS feed, tag pages, a table of contents, pictures inside a post.
 - [ ] More layouts for projects, experience, skills and contact. Each has one layout plus one per theme; the hero has 4.
@@ -52,8 +54,10 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] Edit with AI: an instruction longer than 2,000 characters.
 - [ ] Build and export a site kept outside the repo (`PF_SITE_DIR`). Today both are refused.
 - [ ] Two builders at once from one checkout.
+- [ ] Fonts for Cyrillic and Latin Extended letters (Russian pages, names like Łukasz). Today only the Latin subset ships, and other letters use a system font. Fontsource's all-subset files would add about 4.7 MB to every site and 65 KB of CSS, so this needs a small CSS file of its own with just these subsets and their `unicode-range`.
 - [ ] The themes' own layout names in the builder's language. Today only the kinds' own layout names are translated.
 - [ ] Server error messages in the builder's language. Today they are English.
+- [ ] Dependabot for the npm packages, once it reads pnpm 12 lockfiles. Today only the GitHub Actions get updates.
 - [ ] "Remove the sample content" leaves the demo CV file (`site.cv`). Removing it today breaks one Undo path.
 - [ ] Clear messages while `PF_SITE_DIR` is set (a test setting). Today some of them are wrong.
 - [ ] `docs/screenshots/forge.png` and `studio.png` show the themes before the latest fixes, and no script makes them.

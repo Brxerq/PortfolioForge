@@ -23,3 +23,4 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 - Search and share files in the build: favicon, share image, `sitemap.xml`, `robots.txt`, a 404 page and a print style.
 - Export of a ready-to-host folder or zip with a GitHub Pages workflow, and a GitHub profile README with picture cards.
 - Start files for Windows, macOS and Linux for people who do not use a terminal.
+- Fill from my CV leaves the CV's phone number off the page until you tick "Phone number".

@@ -24,8 +24,9 @@ apps/builder/AGENTS.md
 .private-denylist.txt
 # The maintainer's build notes hold real details; keep them local
 /*_PROMPT.md
-# Agent worktrees
+# Agent worktrees and each contributor's own agent settings
 /.claude/worktrees/
+.claude/settings.local.json
 
 # OS and editor files
 .DS_Store

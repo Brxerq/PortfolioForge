@@ -18,6 +18,7 @@ export const demoProfile = {
   availability: 'Open to new projects',
   timeZone: 'Etc/UTC',
   socials: [
+    // `github.com/example` is a placeholder like `example.com`: the person's own links replace it.
     { kind: 'github', handle: 'example', href: 'https://github.com/example' },
     { kind: 'linkedin', handle: 'hassaan-example', href: 'https://example.com/linkedin' },
     { kind: 'x', handle: '@example', href: 'https://example.com/x' },
