@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck -- ported pixel maths, kept as written: noUncheckedIndexedAccess would need a ! on every array read.
 'use client';
 import { useEffect, useRef } from 'react';
 import { earthMask } from './earth';
@@ -118,9 +116,9 @@ export function useGlobe(home: { lon: number; lat: number }, places: GlobePlace[
           const u = (((((lam / (2 * Math.PI) + 0.5) % 1) + 1) % 1) * mw) | 0;
           const v = Math.min(mh - 1, ((0.5 - phi / Math.PI) * mh) | 0);
           const m = (v * mw + u) * 4;
-          const land = mask[m],
-            client = mask[m + 1],
-            home = mask[m + 2];
+          const land = mask[m]!,
+            client = mask[m + 1]!,
+            home = mask[m + 2]!;
           let c: RGB | null = null,
             a = 255;
           if (home > 128) c = HOME;

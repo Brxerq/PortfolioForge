@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck -- ported pixel maths, kept as written: noUncheckedIndexedAccess would need a ! on every array read.
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
@@ -79,7 +77,7 @@ export default function PixelAvatar({
       hReady = false,
       started = false,
       // A browser that never calls the observer or a frame (a hidden pane) must still show the picture.
-      rescue = 0;
+      rescue: ReturnType<typeof setTimeout> | number = 0;
     type Part = {
       tx: number;
       ty: number;
@@ -141,10 +139,10 @@ export default function PixelAvatar({
           for (let yy = y * c; yy < ye; yy++)
             for (let xx = x * c; xx < xe; xx++) {
               const i = (yy * W + xx) * 4,
-                al = src[i + 3];
-              r += src[i] * al;
-              gr += src[i + 1] * al;
-              b += src[i + 2] * al;
+                al = src[i + 3]!;
+              r += src[i]! * al;
+              gr += src[i + 1]! * al;
+              b += src[i + 2]! * al;
               a += al;
               n++;
             }
@@ -182,12 +180,12 @@ export default function PixelAvatar({
       const f = dt / 16.67;
       hctx.clearRect(0, 0, W, H);
       for (let n = hParts.length - 1; n >= 0; n--) {
-        const p = hParts[n];
+        const p = hParts[n]!;
         p.age += dt;
         const k = p.age / p.life;
         if (k >= 1) {
           hBusy[p.i] = 0;
-          hParts[n] = hParts[hParts.length - 1];
+          hParts[n] = hParts[hParts.length - 1]!;
           hParts.pop();
           continue;
         }
@@ -223,7 +221,7 @@ export default function PixelAvatar({
       for (let y = r0; y <= r1; y++)
         for (let x = c0; x <= c1; x++) {
           const i = y * hCols + x;
-          if (hBusy[i] || hCol[i * 4 + 3] < 10) continue;
+          if (hBusy[i] || hCol[i * 4 + 3]! < 10) continue;
           const px = x * C,
             py = y * C,
             d = Math.hypot(px + C / 2 - mx, py + C / 2 - my);
@@ -281,7 +279,7 @@ export default function PixelAvatar({
       for (let y = 0; y < rows; y++)
         for (let x = 0; x < cols; x++) {
           const i = (y * cols + x) * 4;
-          if (data[i + 3] < 10) continue;
+          if (data[i + 3]! < 10) continue;
           const tx = x * cell,
             ty = y * cell;
           parts.push({
