@@ -22,7 +22,7 @@ PortfolioForge needs Node.js 22.12 or newer. If you do not have it, the start fi
 
 The first run installs what the builder needs and takes a few minutes. Later runs are fast.
 
-If pnpm 12.5.1 is missing, the start file installs it for the whole computer (with corepack or `npm install -g`).
+If pnpm 12.5.1 is missing, the start file installs it for the whole computer (with corepack or `npm install -g`) and says so first. If an older pnpm is there, it says so and how to update it.
 
 ## What you see
 

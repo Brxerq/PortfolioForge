@@ -25,10 +25,16 @@ if ! command -v pnpm >/dev/null 2>&1; then
   command -v corepack >/dev/null 2>&1 && corepack enable
 fi
 if ! command -v pnpm >/dev/null 2>&1; then
-  echo "Installing pnpm 12.5.1 (the tool that runs PortfolioForge)..."
+  echo "Installing pnpm 12.5.1 (the tool that runs PortfolioForge) for this computer..."
   npm install -g pnpm@12.5.1 || true
 fi
 command -v pnpm >/dev/null 2>&1 || PNPM=(npx pnpm@12.5.1)
+# An older pnpm may fail the install; say so before it starts.
+PV=$("${PNPM[@]}" --version 2>/dev/null || true)
+case "$PV" in
+  12.* | "") ;;
+  *) echo "Note: this computer has pnpm $PV. PortfolioForge uses 12.5.1. If the install fails, run: npm install -g pnpm@12.5.1" ;;
+esac
 
 # .modules.yaml is written when an install ends: an install that stopped half way runs again.
 if [ ! -f node_modules/.modules.yaml ]; then

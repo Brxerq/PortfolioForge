@@ -22,12 +22,16 @@ if not errorlevel 1 (
   where pnpm >nul 2>nul
   if not errorlevel 1 goto havepnpm
 )
-echo Installing pnpm 12.5.1 (the tool that runs PortfolioForge)...
+echo Installing pnpm 12.5.1 (the tool that runs PortfolioForge) for this computer...
 call npm install -g pnpm@12.5.1
 where pnpm >nul 2>nul
 if not errorlevel 1 goto havepnpm
 set "PNPM=npx pnpm@12.5.1"
 :havepnpm
+rem An older pnpm may fail the install; say so before it starts.
+set "PV=none"
+for /f "delims=" %%v in ('%PNPM% --version 2^>nul') do set "PV=%%v"
+if not "%PV%"=="none" if not "%PV:~0,3%"=="12." echo Note: this computer has pnpm %PV%. PortfolioForge uses 12.5.1. If the install fails, run: npm install -g pnpm@12.5.1
 
 rem .modules.yaml is written when an install ends: an install that stopped half way runs again.
 if not exist node_modules\.modules.yaml (
