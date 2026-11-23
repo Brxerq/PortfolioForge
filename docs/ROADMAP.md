@@ -5,10 +5,8 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 ## Before the first release
 
 - [ ] Hand check of the `claude` and `codex` programs with a real login (the checklist is below).
-- [ ] Name the AI image tool that made the built-in scenes and check its terms (`docs/assets.md`).
-- [ ] Turn on private vulnerability reporting, Discussions and CodeQL default setup on GitHub.
+- [ ] Turn on private vulnerability reporting and CodeQL default setup on GitHub once the repo is public (Discussions is on).
 - [ ] Run `pnpm check:demo-data` with the maintainers' list in CI. Today it skips there.
-- [ ] Tag `v0.1.0` and move the "Unreleased" notes in `CHANGELOG.md` under it.
 - [ ] Read the current terms of the `claude` and `codex` programs for use from another app, and say the result in `README.md`.
 
 ## Not checked yet

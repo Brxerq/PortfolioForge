@@ -1,10 +1,9 @@
 blank_issues_enabled: false
-# Maintainer: put the repository's owner in place of OWNER and remove the "#" marks.
 # GitHub needs full addresses here.
-# contact_links:
-#   - name: Question or help
-#     url: https://github.com/OWNER/portfolioforge/discussions
-#     about: Ask how to do something, or show your portfolio.
-#   - name: Security problem
-#     url: https://github.com/OWNER/portfolioforge/security/advisories/new
-#     about: Do not open a public issue. Report it in private.
+contact_links:
+  - name: Question or help
+    url: https://github.com/Brxerq/portfolioforge/discussions
+    about: Ask how to do something, or show your portfolio.
+  - name: Security problem
+    url: https://github.com/Brxerq/portfolioforge/security/advisories/new
+    about: Do not open a public issue. Report it in private.

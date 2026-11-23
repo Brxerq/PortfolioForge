@@ -1,6 +1,6 @@
 {
   "name": "portfolioforge",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "A free, open source portfolio builder. No hosting, no accounts.",
   "license": "MIT",

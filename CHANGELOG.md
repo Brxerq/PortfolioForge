@@ -4,11 +4,13 @@ All notable changes to PortfolioForge are written here. The format follows [Keep
 
 ## Versions
 
-There is no tagged release yet. The first tag will be `0.1.0`; until then every package says `0.0.0` and `main` is the only version.
+The first release is `0.1.0`.
 
 From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The public interface is the config file (`apps/site/portfolio.config.json` and its schema) and the root `pnpm` scripts. While the version is below `1.0.0`, a minor version (`0.2.0`) may hold a breaking change, and the changelog will say so under "Changed" or "Removed"; a patch version (`0.1.1`) holds fixes only. Config changes are additive: an older config file still loads, and the schema version inside the file (`schemaVersion`) rises on its own count, apart from the release version.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-11-23
 
 ### Added
 
