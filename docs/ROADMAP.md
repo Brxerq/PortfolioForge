@@ -19,7 +19,7 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] The start files on macOS and Linux.
 - [ ] The contact form with a real form service (Formspree, Web3Forms or Getform).
 - [ ] The game preview pictures on GitHub's Windows runner. The CI job does not fail the run until this passes once.
-- [ ] The builder and the built site in Firefox and in Safari on a Mac. The e2e tests run in Chromium and Playwright's WebKit only.
+- [ ] The builder and the built site in Firefox and in Safari on a Mac. The e2e tests run in Chromium only.
 - [ ] A real deploy to GitHub Pages from an export.
 - [ ] Studio without JavaScript: Tab can reach the top bar links that are hidden because they do not fit.
 
@@ -57,7 +57,7 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] Fonts for Cyrillic and Latin Extended letters (Russian pages, names like Łukasz). Today only the Latin subset ships, and other letters use a system font. Fontsource's all-subset files would add about 4.7 MB to every site and 65 KB of CSS, so this needs a small CSS file of its own with just these subsets and their `unicode-range`.
 - [ ] The themes' own layout names in the builder's language. Today only the kinds' own layout names are translated.
 - [ ] Server error messages in the builder's language. Today they are English.
-- [ ] Dependabot for the npm packages, once it reads pnpm 12 lockfiles. Today only the GitHub Actions get updates.
+- [ ] Dependabot for the npm packages, once it is checked against the pnpm 12 lockfile. Today only the GitHub Actions get updates.
 - [ ] "Remove the sample content" leaves the demo CV file (`site.cv`). Removing it today breaks one Undo path.
 - [ ] Clear messages while `PF_SITE_DIR` is set (a test setting). Today some of them are wrong.
 - [ ] `docs/screenshots/forge.png` and `studio.png` show the themes before the latest fixes, and no script makes them.

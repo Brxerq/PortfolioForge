@@ -1,5 +1,5 @@
-# Weekly updates for the pinned GitHub Actions. npm packages are not listed here: Dependabot does not read this repo's
-# pnpm 12 lockfile yet, so they are updated by hand (`pnpm update`), with the release-age rule in pnpm-workspace.yaml.
+# Weekly updates for the pinned GitHub Actions. npm packages are not listed yet: Dependabot's support for this repo's
+# pnpm 12 lockfile is not checked, so they are updated by hand (`pnpm update`).
 version: 2
 updates:
   - package-ecosystem: github-actions
