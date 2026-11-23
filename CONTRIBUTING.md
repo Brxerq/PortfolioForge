@@ -12,7 +12,7 @@ Planned work is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Set up
 
-You need Node 22.12 or newer and pnpm 12.
+You need Node 22.12 or newer and pnpm 12.5.1.
 
 ```bash
 pnpm install
