@@ -18,9 +18,13 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] The start files on macOS and Linux.
 - [ ] The contact form with a real form service (Formspree, Web3Forms or Getform).
 - [ ] The game preview pictures on GitHub's Windows runner. The CI job does not fail the run until this passes once.
+- [ ] The builder and the built site in Firefox and in Safari on a Mac. The e2e tests run in Chromium and Playwright's WebKit only.
+- [ ] A real deploy to GitHub Pages from an export.
+- [ ] Studio without JavaScript: Tab can reach the top bar links that are hidden because they do not fit.
 
 ## Site
 
+- [ ] The email address in an exported GitHub README: the hidden word joiner after `@` is copied with the address. A fix needs a check on GitHub itself.
 - [ ] Blog: an RSS feed, tag pages, a table of contents, pictures inside a post.
 - [ ] More layouts for projects, experience, skills and contact. Each has one layout plus one per theme; the hero has 4.
 - [ ] A section's own card and title style. It has accent, align, density and frame today.
@@ -50,6 +54,9 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] Two builders at once from one checkout.
 - [ ] The themes' own layout names in the builder's language. Today only the kinds' own layout names are translated.
 - [ ] Server error messages in the builder's language. Today they are English.
+- [ ] "Remove the sample content" leaves the demo CV file (`site.cv`). Removing it today breaks one Undo path.
+- [ ] Clear messages while `PF_SITE_DIR` is set (a test setting). Today some of them are wrong.
+- [ ] `docs/screenshots/forge.png` and `studio.png` show the themes before the latest fixes, and no script makes them.
 
 ## Hand check: the `claude` and `codex` programs
 
