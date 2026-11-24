@@ -67,8 +67,14 @@ export function towers(w: number, floor: number, k: number, d: number) {
     out.bodies.push([x, floor - th, bw, th]);
     for (let wy = floor - th + 4 * k; wy < floor - 4 * k; wy += 5 * k)
       for (let wx = x + 3 * k; wx < x + bw - 2 * k; wx += 4 * k)
-        if (hash(i * 31 + wx * 0.37 + wy * 0.11) > 0.62)
-          (hash(i * 7 + wx * 0.21 + wy * 0.43) > 0.86 ? out.lit : out.windows).push([wx, wy, 1.4 * k, 1.4 * k]);
+        // Hashed on the window's place in its tower, so a tower keeps its windows as it scrolls.
+        if (hash(i * 31 + (wx - x) * 0.37 + (wy - floor) * 0.11) > 0.62)
+          (hash(i * 7 + (wx - x) * 0.21 + (wy - floor) * 0.43) > 0.86 ? out.lit : out.windows).push([
+            wx,
+            wy,
+            1.4 * k,
+            1.4 * k
+          ]);
     // A roof edge and an antenna on the taller towers, so they read as buildings, not boxes.
     out.roofs.push([x - 1 * k, floor - th - 1.5 * k, bw + 2 * k, 1.5 * k]);
     if (th > 38 * k) out.roofs.push([x + bw / 2, floor - th - 9 * k, 1 * k, 8 * k]);

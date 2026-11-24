@@ -5,7 +5,7 @@ import { fill } from '../../fill';
 import type { GameProps } from './registry';
 
 /** Eight 5 by 5 pixel pictures, drawn in this repo. One string per row; "x" is a lit pixel. */
-const GLYPHS: Record<string, string[]> = {
+export const GLYPHS: Record<string, string[]> = {
   heart: ['.x.x.', 'xxxxx', 'xxxxx', '.xxx.', '..x..'],
   star: ['..x..', '.xxx.', 'xxxxx', '.x.x.', 'x...x'],
   key: ['xx...', 'xxxxx', 'xx.x.', '.....', '.....'],

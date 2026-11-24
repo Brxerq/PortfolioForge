@@ -13,3 +13,5 @@ portfolio.config.json
 # Written by `pnpm gen:schema`; a test compares its exact bytes.
 portfolio.config.schema.json
 .claude/worktrees
+# Written by `pnpm gen:readme-games`: one line of recorded game data.
+packages/export/src/readme/games-data.ts

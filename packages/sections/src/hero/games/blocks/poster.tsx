@@ -1,7 +1,7 @@
 import { TONES } from './config';
 
 /** One geometric print across all nine pieces: each crop has a distinct place in the finished picture. */
-function Art() {
+export function Art() {
   const [a, b, c, d, e, f] = TONES.map((t) => t[0]);
   return (
     <g>

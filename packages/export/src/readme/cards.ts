@@ -1,4 +1,4 @@
-import { themeOptionValues, type PortfolioConfig } from '@portfolioforge/schema';
+import { themeOptionValues, type GameId, type PortfolioConfig } from '@portfolioforge/schema';
 import {
   getTheme,
   namePlatePath,
@@ -8,6 +8,7 @@ import {
   type Palette
 } from '@portfolioforge/themes';
 import type { SceneWeather } from '@portfolioforge/engine/scene-weather';
+import { gameClip } from './games';
 
 /** The width GitHub gives a README image on a desktop screen. */
 const WIDTH = 840;
@@ -53,6 +54,24 @@ const ROLES = {
   on: ['accent-fg']
 } as const satisfies Record<string, readonly [Token?, Token?]>;
 type Role = keyof typeof ROLES;
+
+/**
+ * The theme's own CSS variables for the picked palette and mode (Studio's poster tiles, `studio-tile-1` and on), read
+ * from the rules the theme writes for the page: a game clip paints with them as the game does.
+ */
+function paletteVars(config: PortfolioConfig, mode: Mode): Record<string, string> {
+  const theme = getTheme(config.look.theme);
+  const { palette } = config.look;
+  const own = typeof palette !== 'string';
+  const css = (own ? theme.customPalette?.(palette.base, palette.accent).css : theme.css) ?? '';
+  const open = `html[data-palette='${own ? 'custom' : cardPalette(config).id}']${mode === 'dark' ? '.dark' : ''}{`;
+  const vars: Record<string, string> = {};
+  for (let at = css.indexOf(open); at >= 0; at = css.indexOf(open, at + 1)) {
+    const body = css.slice(at + open.length, css.indexOf('}', at));
+    for (const [, k, v] of body.matchAll(/--([\w-]+):([^;]+);/g)) vars[k!] = v!.trim();
+  }
+  return vars;
+}
 
 /** The palette a config names, or the theme's first one (as the site does). */
 export function cardPalette(config: PortfolioConfig): Palette {
@@ -187,11 +206,16 @@ const SPARKS = [
  * One card as a file, in the picked theme's look. A look with a fixed mode draws the light and the dark file
  * alike, in that mode: its site shows that mode to every visitor.
  */
-function svg(config: PortfolioConfig, mode: Mode, card: Card): string {
+/** The colours a card file of this mode draws with: a look with a fixed mode draws both files in that mode. */
+function cardTokens(config: PortfolioConfig, mode: Mode): { palette: Palette; shown: Mode; tokens: ColorTokens } {
   const palette = cardPalette(config);
+  const shown = config.look.mode === 'system' ? mode : config.look.mode;
+  return { palette, shown, tokens: palette[shown] };
+}
+
+function svg(config: PortfolioConfig, mode: Mode, card: Card): string {
   const { look } = config;
-  const shown = look.mode === 'system' ? mode : look.mode;
-  const tokens = palette[shown];
+  const { palette, shown, tokens } = cardTokens(config, mode);
   const skin = skinOf(config);
   // The person's own colour for a part, moved until text in it passes AA on the palette's pages (as on the site).
   const ink = (pick?: string) => (pick ? partInk(pick, [palette], shown) : undefined);
@@ -437,17 +461,33 @@ function nameplate(c: Ctx, name: string, line: string, y: number, bar: boolean):
   );
 }
 
-/** The name and headline. With a scene, the hero's picture is on top and its weather moves over it. */
-export function headerCard(config: PortfolioConfig, mode: Mode, scene?: CardScene): string {
+/**
+ * The name and headline. With a scene, the hero's picture is on top and its weather moves over it; with a game
+ * (and no scene, as on the site), a short loop of that game in the palette's colours.
+ */
+export function headerCard(config: PortfolioConfig, mode: Mode, scene?: CardScene, game?: GameId): string {
   const { name, headline } = config.profile;
   const line = clean(headline);
-  const top = scene ? SCENE : 0;
-  const sky = scene?.weather && weather(scene.weather, config.look.motion !== 'none');
+  const animate = config.look.motion !== 'none';
+  const play =
+    !scene && game
+      ? gameClip(
+          game,
+          cardTokens(config, mode).tokens,
+          animate,
+          cardTokens(config, mode).shown,
+          MONO,
+          xml(fit(clean(name), 84, 13, true)),
+          paletteVars(config, cardTokens(config, mode).shown)
+        )
+      : undefined;
+  const top = scene ? SCENE : play ? (play.height ?? SCENE) : 0;
+  const sky = scene?.weather && weather(scene.weather, animate);
   return svg(config, mode, {
     label: line ? `${name}: ${line}` : name,
     height: top + HEAD[skinOf(config)],
     top,
-    css: sky?.css,
+    css: sky?.css ?? play?.css,
     defs: sky?.defs,
     // The inner <svg> cuts the weather to the picture; the card's own clip rounds the corners.
     under: scene
@@ -456,7 +496,11 @@ export function headerCard(config: PortfolioConfig, mode: Mode, scene?: CardScen
           `<image href="${scene.jpeg}" width="${WIDTH}" height="${SCENE}" preserveAspectRatio="xMidYMid slice"/>` +
           (sky?.body ?? '') +
           `</svg><rect y="${SCENE}" width="${WIDTH}" height="1"${c.paint('rule')}/>`
-      : undefined,
+      : play
+        ? (c) =>
+            `<svg width="${WIDTH}" height="${top}" viewBox="0 0 ${WIDTH} ${top}">${play.body}</svg>` +
+            `<rect y="${top}" width="${WIDTH}" height="1"${c.paint('rule')}/>`
+        : undefined,
     body: (c) => c.rise(0, nameplate(c, clean(name), line, top, config.readme?.bar !== false))
   });
 }
