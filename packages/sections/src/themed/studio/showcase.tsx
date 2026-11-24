@@ -1,35 +1,31 @@
 import { ArrowUpRightIcon } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
-import { plain } from '@portfolioforge/schema/marks';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';
+import { firstSentence, shelfHost } from './kit';
 import { ShowcaseList } from './showcase-view';
-import { Board, Sticker } from './tier2-board';
+import { Board } from './tier2-board';
 
-/** The demos as a list of large names: the kind and the line about it under each, the tags after. */
+/**
+ * A shelf: a head tile of the fifth ink naming where the demos live, then a row per demo on the paper, each one link:
+ * the kind and its line, the name, the first sentence of what it does and an arrow; the tags as a plain line.
+ */
 export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseContent>) {
   const words = ctx.words as Words;
   const kinds = { model: words.showcaseModel, app: words.showcaseApp };
+  const where = shelfHost(content.items.map((d) => d.href));
   return (
-    <Board ctx={ctx} kind="showcase">
+    <Board ctx={ctx} kind="showcase" count={content.items.length || undefined}>
+      {where ? (
+        <p className="st-tile st-shelf-head" data-tile="5" dir="ltr">
+          {where}
+        </p>
+      ) : null}
       <ShowcaseList
         items={content.items.map((demo, i) => (
-          <li key={i} data-pf-item={i} className="st-work">
-            <h3 className="st-row-title">
-              <a href={demo.href} target="_blank" rel="noopener noreferrer">
-                <bdi>
-                  {plain(demo.name).split(' ').slice(0, -1).join(' ')}{' '}
-                  {/* The last word and the arrow never part at a line end. */}
-                  <span className="whitespace-nowrap">
-                    {plain(demo.name).split(' ').at(-1)}
-                    <ArrowUpRightIcon aria-hidden className="st-flip-x st-arrow" />
-                  </span>
-                </bdi>
-                <span className="sr-only">{ctx.strings.section.newTab}</span>
-              </a>
-            </h3>
-            <p className="st-meta" dir="auto">
+          <li key={i} data-pf-item={i} className="st-entry">
+            <p className="st-label" dir="auto">
               {kinds[demo.kind]}
               {/* A meta that only repeats the kind ("Model") is said once. */}
               {demo.meta
@@ -37,18 +33,19 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
                 .filter((part) => part.toLowerCase() !== kinds[demo.kind].toLowerCase())
                 .map((part) => ` · ${part}`)}
             </p>
-            {demo.description ? <p dir="auto">{marks(demo.description)}</p> : null}
+            <h3 className="st-entry-title">
+              <a href={demo.href} target="_blank" rel="noopener noreferrer" className="st-cover">
+                <bdi>{marks(demo.name)}</bdi>
+                <span className="sr-only">{ctx.strings.section.newTab}</span>
+              </a>
+            </h3>
+            {demo.description ? <p dir="auto">{marks(firstSentence(demo.description))}</p> : null}
             {demo.tags.length ? (
-              <ul className="st-tags">
-                {demo.tags.map((tag, j) => (
-                  <li key={j}>
-                    <Sticker>
-                      <bdi>{tag}</bdi>
-                    </Sticker>
-                  </li>
-                ))}
-              </ul>
+              <p className="st-plain" dir="auto">
+                <bdi>{demo.tags.join(' · ')}</bdi>
+              </p>
             ) : null}
+            <ArrowUpRightIcon aria-hidden className="st-flip-x st-entry-arrow" />
           </li>
         ))}
       />

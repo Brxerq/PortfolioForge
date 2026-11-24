@@ -1,5 +1,5 @@
 // The pieces every Paper layout shares (both tiers). Their look is in packages/themes/src/paper/paper.css.
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { SectionKind } from '@portfolioforge/schema';
 import { cn } from '@portfolioforge/themes/classic';
@@ -10,7 +10,10 @@ import type { Words } from '@portfolioforge/themes/words/paper';
  * column, so a one-line text never hangs on a large letter. Counts the visible text: link targets, ** and == do not.
  */
 export const dropCap = (paragraph: string, index: number) =>
-  index === 0 && paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*|==/g, '').length >= 120
+  index === 0 &&
+  // ::first-letter takes the mark after the letter too: "I'm" would sink "I'" and leave the m behind.
+  !/^\P{L}*\p{L}['’]/u.test(paragraph) &&
+  paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*|==/g, '').length >= 120
     ? 'pp-drop'
     : undefined;
 
@@ -23,40 +26,62 @@ export function PaperPanel({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /**
- * How wide a section's body runs under its head on a wide screen: in the text column beside an empty margin
- * (margin, the default) or across the whole sheet (running, centred). Tier 2 layouts also key their own rules on it.
+ * How wide a section's body runs under its head: a hook for the layouts' own rules (Tier 2 keys on it). Every body
+ * runs across the whole sheet.
  */
 export type Opener = 'margin' | 'running' | 'centred';
 
+/** Kinds without a head of their own: the letters skip them, as the shell's index does (paper/shell.tsx). */
+const UNTITLED: SectionKind[] = ['hero', 'socials', 'about'];
+
+/** The section's letter: A, B, C … in the order of the page's titled sections, as the index strip letters them. */
+export function sectionLetter(ctx: Pick<SectionContext, 'headingId' | 'sections'>) {
+  const id = ctx.headingId.replace(/-title$/, '');
+  const i = ctx.sections.filter((s) => !UNTITLED.includes(s.kind)).findIndex((s) => s.id === id);
+  return i < 0 ? undefined : i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
+}
+
 /**
- * A section heading, one style for every section: a heavy rule over it, the person's title in the serif on the start
- * side, linked to its own section, and an optional small kicker (a count) on the end side. `opener` stays as a hook
- * for the layouts' own rules.
+ * A section head, one style for every section: a heavy rule over it, the person's title in the serif on the start
+ * side, linked to its own section, the section's letter on the end side (decoration: the index says it), then a thin
+ * rule. `opener` stays as a hook for the layouts' own rules.
  */
 export function PaperHeading({
   ctx,
   kind,
-  opener = 'margin',
-  kicker
+  opener = 'running'
 }: {
   ctx: SectionContext;
   kind: SectionKind;
   opener?: Opener;
-  kicker?: ReactNode;
 }) {
+  const letter = sectionLetter(ctx);
   return (
     <header className="pp-head" data-opener={opener}>
       <h2 id={ctx.headingId} data-slot="panel-title" dir="auto">
         <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>{ctx.title ?? ctx.strings.sections[kind]}</a>
       </h2>
-      {kicker ? <p className="pp-kicker pp-head-kicker">{kicker}</p> : null}
+      {letter ? (
+        <span aria-hidden className="pp-folio">
+          {letter}
+        </span>
+      ) : null}
     </header>
   );
 }
 
-/** The kicker of a list section: how many entries it has, in the page's own figures; none for an empty list. */
-export const entries = (ctx: SectionContext, n: number) =>
-  n ? paperWords(ctx).entries.replace('{n}', new Intl.NumberFormat(ctx.language).format(n)) : undefined;
+/** A link that leaves the page opens in a new tab. */
+export const away = (href: string) =>
+  /^https:/i.test(href) ? ({ target: '_blank', rel: 'noopener noreferrer' } as const) : {};
+
+/** The host of a web address, without www: the words of a link out. A mail or phone link shows its address. */
+export const host = (href: string) =>
+  URL.canParse(href) && /^https?:/i.test(href)
+    ? new URL(href).hostname.replace(/^www\./, '')
+    : href.replace(/^(mailto|tel):/i, '');
+
+/** A description runs to a paragraph; a classified ad prints its first sentence, whole. */
+export const firstSentence = (text: string) => text.match(/^.*?[.!?。！？](?=\s|$)/su)?.[0] ?? text;
 
 /** A config date ("03.2023" or "2023") in the page's language: "Mar 2023"; a year or any other text as it is. */
 export function dateText(date: string, language: string) {
@@ -106,15 +131,5 @@ export function Dates({
       {start ? ' – ' : ''}
       {end ? <bdi>{dateText(end, language)}</bdi> : present}
     </span>
-  );
-}
-
-/** "Filed under" and the tags run in after it, in one italic line. */
-export function Filed({ items, label }: { items: string[]; label: string }) {
-  if (!items.length) return null;
-  return (
-    <div className="pp-filed">
-      <span>{label}</span> <RunIn items={items} />
-    </div>
   );
 }

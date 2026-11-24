@@ -11,6 +11,7 @@ import { words } from '@portfolioforge/themes/words/paper';
 import { registry } from '../../index';
 import { expectEditHooks } from '../testing';
 import { paper } from './index';
+import { dropCap } from './kit';
 
 const TIER1: SectionKind[] = [
   'hero',
@@ -58,6 +59,16 @@ describe('Paper right to left', () => {
     // The one physical `left` cancels the shared separator's 200vw stripe.
     expect(css.match(/\bleft:\s*[^;]+/g) ?? []).toEqual(['left: 0']);
     expect(css).not.toMatch(/\bright:/);
+  });
+});
+
+describe('Paper drop cap', () => {
+  it('sinks a long first paragraph, but not one that opens on a letter and an apostrophe', () => {
+    const rest = ' a developer'.repeat(12);
+    expect(dropCap('I am' + rest, 0)).toBe('pp-drop');
+    expect(dropCap('I’m' + rest, 0)).toBeUndefined();
+    expect(dropCap("**I'm**" + rest, 0)).toBeUndefined();
+    expect(dropCap('I am' + rest, 1)).toBeUndefined();
   });
 });
 

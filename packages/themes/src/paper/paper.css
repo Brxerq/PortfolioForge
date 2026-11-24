@@ -1,22 +1,27 @@
 /* The Paper theme's own rules. Every rule is scoped to html[data-theme='paper'], so nothing reaches another theme.
    Tokens only (docs/tokens.md).
 
-   The idea: a title page and a typeset book. The name is set as large as the sheet allows, over one rule
-   (paper.rule sets its weight); every titled section is a chapter on a two-column spine, its heading hung in the
-   margin column and its text beside it. The colophon inverts the paper and sets the name across it once more.
+   The idea: a printed broadsheet. Ink on warm stock, one spot colour (the link colour) for links, the drop cap, quote
+   marks and section letters, and rules in place of boxes: a heavy rule opens every section, a double rule closes a
+   lead story, a hairline parts the items. Only the portrait and the notice have a box. Reading comes first: body type
+   is never under 1.1875rem at the default text size.
 
    Vocabulary for the layouts (themed/paper/, both tiers):
-   - .pp-panel      a section's block (with data-slot="panel"); .pp-head its heading (PaperHeading), hung in the margin
-   - .pp-label      small sans: dates, credits, notes; .pp-kicker the same in the ink, a little heavier
-   - .pp-title      an item title (serif 500, --step-1); .pp-standfirst a large serif statement
-   - .pp-cols       serif text set in the column grid (look.themeOptions.paper.columns); .pp-drop its first
-                    paragraph, which carries the drop cap (paper.dropCap)
-   - .pp-spread     text beside the margin column (.pp-margin); .pp-note one margin note
-   - .pp-chapters   a chapter list: years in the margin column (.pp-chapter-margin), the text beside it
+   - .pp-panel      a section's block (with data-slot="panel"); .pp-head its head (PaperHeading), .pp-folio its letter
+   - .pp-label      small sans: dates, credits, captions, links out; .pp-kicker the same in the ink, a little heavier
+   - .pp-title      an item title (serif 700, 1.5rem); .pp-lead-title the lead story's; .pp-second an italic second line
+   - .pp-standfirst a large serif statement; .pp-deck the italic deck under a headline
+   - .pp-cols       serif text set in columns (look.themeOptions.paper.columns); .pp-drop its first paragraph, which
+                    carries the drop cap (paper.dropCap)
+   - .pp-lead       a section's lead item, closed by a double rule; .pp-ruled a grid of items between column rules
+   - .pp-ledger     dotted rows: an item on the start side, its date or handle on the end side
+   - .pp-listhead   a list head over a 3px rule; .pp-dateline a place in small capitals that runs into the text
+   - .pp-more       a link out (a host and an arrow); .pp-grow a link whose underline grows in on hover
    - .pp-runin      a list of tags run in with commas (look.style.tag 'mono'); chips for the other options
    - .pp-list       a list with markers from look.style.nodes
-   - .pp-plate      a captioned picture (figure + figcaption.pp-label)
-   Variables: --pp-serif, --pp-sans, --pp-gutter (look.density), --pp-cols, --pp-rule-w, --pp-spot, --pp-len. */
+   - .pp-plate      a picture in a 1px ink frame, greyscale; .pp-spread text with its notes (.pp-margin) beside it
+   Variables: --pp-serif, --pp-sans, --pp-gutter (look.density), --pp-cols, --pp-rule-w (paper.rule), --pp-spot,
+   --pp-hair (the hairline's colour; look.style.card 'plain' takes it away), --pp-len and --pp-word. */
 @import './tier2.css';
 
 /* Geist for the Source Serif pair: Midnight's own file (OFL-1.1, forge/fonts/OFL.txt), under its own name. */
@@ -28,28 +33,44 @@
   font-display: swap;
 }
 
+/* The drop cap's ink: ::first-letter cannot animate, so the paragraph animates this colour and the letter reads it. */
+@property --pp-drop {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 html[data-theme='paper'] {
   --pp-serif: 'Newsreader', var(--pp-script-serif, Georgia), serif;
   --pp-sans: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --pp-display-weight: 800;
   --font-inter: var(--pp-sans);
   --pp-spot: var(--link-color);
   --pp-ink: var(--foreground);
+  --pp-hair: var(--border);
   --pp-gutter: 2rem;
   --pp-cols: 2;
-  --pp-rule-w: var(--border-width);
-  /* look.width (40, 48, 64rem) sets the sheet: 68, 80 and 104rem. */
-  --pp-measure: calc(var(--content-width, 48rem) * 1.5 + 8rem);
-  --pp-margin: 10rem;
-  /* The tone step between chapters: a few percent of ink on the paper, so every text colour keeps its contrast. */
+  --pp-rule-w: calc(var(--border-width) * 2);
+  --pp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* look.width (40, 48, 64rem) sets the sheet: 64, 76 and 100rem. */
+  --pp-measure: calc(var(--content-width, 48rem) * 1.5 + 4rem);
+  /* Kept for own colours (customPalette): a few percent of ink on the paper. */
   --pp-tone: color-mix(in oklab, var(--foreground) 4%, var(--background));
+}
+@media (min-width: 48rem) {
+  html[data-theme='paper'] {
+    --pp-gutter: 2.5rem;
+  }
 }
 html[data-theme='paper'][data-fonts='source'] {
   --pp-serif: 'Source Serif 4', var(--pp-script-serif, Georgia), serif;
   --pp-sans: 'Paper Geist', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --pp-display-weight: 700;
 }
 html[data-theme='paper'][data-fonts='lora'] {
   --pp-serif: 'Lora', var(--pp-script-serif, Georgia), serif;
   --pp-sans: 'Space Grotesk', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --pp-display-weight: 700;
 }
 /* The fonts are latin only: Arabic script and Chinese get a serif of the system. */
 html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa']) {
@@ -90,9 +111,9 @@ html[data-theme='paper'][data-opt-columns='one'] {
 html[data-theme='paper'][data-opt-columns='three'] {
   --pp-cols: 3;
 }
-/* hair, medium and heavy: 1, 3 and 6 px at the default border width, so each reads apart on screen. */
+/* paper.rule scales the heavy rule only: hair, medium and heavy are 2, 4 and 6 px at the default border width. */
 html[data-theme='paper'][data-opt-rule='medium'] {
-  --pp-rule-w: calc(var(--border-width) * 3);
+  --pp-rule-w: calc(var(--border-width) * 4);
 }
 html[data-theme='paper'][data-opt-rule='heavy'] {
   --pp-rule-w: calc(var(--border-width) * 6);
@@ -102,8 +123,8 @@ html[data-theme='paper'][data-opt-rule='heavy'] {
 html[data-theme='paper'] [data-paper] {
   background-color: var(--background);
   font-family: var(--pp-serif);
-  font-size: var(--step-0);
-  line-height: 1.55;
+  font-size: 1.1875rem;
+  line-height: 1.6;
   font-optical-sizing: auto;
 }
 html[data-theme='paper'][data-background='wash'] [data-paper] {
@@ -120,9 +141,10 @@ html[data-theme='paper'] [data-paper] .pp-sheet {
 }
 @media (min-width: 48rem) {
   html[data-theme='paper'] [data-paper] .pp-sheet {
-    padding-inline: var(--pp-gutter);
+    padding-inline: 2rem;
   }
 }
+/* The sheet's grain: a 160px noise tile fixed over the page, about 5% at the default intensity. */
 html[data-theme='paper'] [data-paper] .pp-grain {
   position: fixed;
   inset: 0;
@@ -136,14 +158,18 @@ html[data-theme='paper'] .pf-texture-grain,
 html[data-theme='paper']:not([data-decor-texture='grain']) [data-paper] .pp-grain {
   display: none;
 }
-html[data-theme='paper'].dark [data-paper] img {
-  filter: grayscale(0.15);
+html[data-theme='paper'] [data-paper] :focus-visible {
+  outline: 2px solid var(--pp-spot);
+  outline-offset: 2px;
+}
+html[data-theme='paper'] [data-paper] :where(p, li) {
+  text-wrap: pretty;
 }
 
-/* Small sans: dates, notes, credits, the top line. Sentence case, never tracked capitals. */
-html[data-theme='paper'] [data-paper] :is(.pp-label, .pp-kicker, .pp-control, .pp-nav, .pp-edition) {
+/* Small sans: dates, credits, captions, links out, the ears. Sentence case. */
+html[data-theme='paper'] [data-paper] :is(.pp-label, .pp-kicker, .pp-control, .pp-nav, .pp-edition, .pp-more) {
   font-family: var(--pp-sans);
-  font-size: var(--step--1);
+  font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.45;
   color: var(--muted-foreground);
@@ -152,23 +178,45 @@ html[data-theme='paper'] [data-paper] .pp-kicker {
   font-weight: 600;
   color: var(--foreground);
 }
-html[data-theme='paper'] [data-paper] .pp-num {
+html[data-theme='paper'] [data-paper] :is(.pp-num, .pp-dates) {
   font-family: var(--pp-sans);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
+html[data-theme='paper'] [data-paper] .pp-dates {
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+}
+/* Display steps: section title, lead title, story title, second line, lead text. */
 html[data-theme='paper'] [data-paper] .pp-title {
-  font-size: var(--step-1);
-  font-weight: 500;
-  line-height: var(--leading-tight);
+  font-family: var(--pp-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   text-wrap: balance;
+}
+html[data-theme='paper'] [data-paper] .pp-lead-title {
+  font-family: var(--pp-serif);
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+html[data-theme='paper'] [data-paper] .pp-second {
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.35;
+}
+html[data-theme='paper'] [data-paper] .pp-lead-text {
+  font-size: 1.375rem;
+  line-height: 1.45;
 }
 html[data-theme='paper'] [data-paper] .pp-standfirst {
-  font-size: var(--step-2);
-  line-height: 1.3;
+  font-size: 1.375rem;
+  line-height: 1.45;
   text-wrap: balance;
-}
-html[data-theme='paper'] [data-paper] :is(p, li) {
-  text-wrap: pretty;
 }
 html[data-theme='paper']:not(
     [lang|='ar'],
@@ -183,80 +231,163 @@ html[data-theme='paper']:not(
   .pp-cols {
   hyphens: auto;
 }
-html[data-theme='paper'] [data-paper] :is(.pp-cols, .pp-panel) a:not(.pf-btn, .pp-plain) {
+/* A dateline: a place in small capitals that runs into the text. Arabic script and Chinese keep their own letters. */
+html[data-theme='paper'] [data-paper] .pp-dateline {
+  display: inline;
+  font-family: var(--pp-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+html[data-theme='paper']:not(
+    [lang|='ar'],
+    [lang|='ur'],
+    [lang|='fa'],
+    [lang|='he'],
+    [lang|='zh'],
+    [lang|='ja'],
+    [lang|='ko']
+  )
+  [data-paper]
+  :is(.pp-dateline, .pp-ad-name) {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Links in running text are underlined in the spot colour. */
+html[data-theme='paper']
+  [data-paper]
+  :is(.pp-cols, .pp-panel, .pp-notice)
+  a:not(.pf-btn, .pp-plain, .pp-grow, .pp-more) {
   color: var(--link-color);
   text-decoration-line: underline;
   text-decoration-thickness: from-font;
-  text-underline-offset: 0.15em;
+  text-underline-offset: 0.2em;
 }
-html[data-theme='paper'] [data-paper] :is(.pp-cols, .pp-panel) a:not(.pf-btn, .pp-plain):hover {
-  color: var(--link-hover-color);
+@media (hover: hover) {
+  html[data-theme='paper']
+    [data-paper]
+    :is(.pp-cols, .pp-panel, .pp-notice)
+    a:not(.pf-btn, .pp-plain, .pp-grow, .pp-more):hover {
+    color: var(--link-hover-color);
+  }
 }
 html[data-theme='paper'] [data-paper] .pp-plain {
   color: inherit;
+  font-weight: inherit;
   text-decoration: none;
 }
-html[data-theme='paper'] [data-paper] .pp-plain:hover {
-  text-decoration: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: 0.15em;
+/* A name, host or handle link: no underline at rest; on hover one grows from the start side. */
+html[data-theme='paper'] [data-paper] :is(.pp-grow, .pp-more) {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 max(1px, 0.06em);
+}
+html[data-theme='paper'][dir='rtl'] [data-paper] :is(.pp-grow, .pp-more) {
+  background-position: 100% 100%;
+}
+html[data-theme='paper'] [data-paper] :is(.pp-grow, .pp-head [data-slot='panel-title'] a) {
+  color: inherit;
+  font-weight: inherit;
+}
+/* Flex, so the arrow keeps its gap after the host in either direction. */
+html[data-theme='paper'] [data-paper] .pp-more {
+  display: inline-flex;
+  align-items: baseline;
+  align-self: flex-start;
+  gap: 0.3em;
+  font-weight: 500;
+  color: var(--link-color);
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  html[data-theme='paper'] [data-paper] :is(.pp-grow, .pp-more):hover {
+    background-size: 100% max(1px, 0.06em);
+  }
+  html[data-theme='paper'] [data-paper] .pp-more:hover {
+    color: var(--link-hover-color);
+  }
+  html[data-theme='paper'] [data-paper] .pp-plain:hover {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+  }
+}
+html[data-theme='paper'][dir='rtl'] [data-paper] .pp-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
 }
 
-/* The title page: a quiet top line, the name as large as the sheet allows, one rule. It scrolls away. */
+/* ---- The masthead: ears, nameplate, edition strip, index. Nothing is fixed: it scrolls away. ---- */
 html[data-theme='paper'] [data-paper] .pp-masthead {
   position: relative;
   container-type: inline-size;
 }
+/* The ears: the menu on the start side, the switches on the end side, a hairline below. */
 html[data-theme='paper'] [data-paper] .pp-ears {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding-block: 1rem;
-}
-html[data-theme='paper'] [data-paper] .pp-edition {
-  color: var(--foreground);
+  gap: 0 1.25rem;
+  padding-block: 0.25rem;
+  border-block-end: var(--border-width) solid var(--pp-hair);
 }
 html[data-theme='paper'] [data-paper] .pp-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1.25rem;
+  gap: 0 1.25rem;
 }
+/* 2.75rem tall: a touch target. Taller than its text, so the hover underline is a plain one. */
 html[data-theme='paper'] [data-paper] .pp-control {
   display: inline-flex;
-  min-height: 2rem;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.375rem;
+  font-size: 0.875rem;
   cursor: pointer;
   color: var(--foreground);
   text-decoration: none;
 }
-/* The menu's key hint in the top line's own face, not Classic's mono. */
+html[data-theme='paper'] [data-paper] .pp-control[aria-current] {
+  font-weight: 700;
+}
+/* The menu's key hint in the ears' own face, not Classic's mono. */
 html[data-theme='paper'] [data-paper] .pp-control kbd {
   font-family: var(--pp-sans);
-  font-size: var(--step--1);
+  font-size: 0.8125rem;
   letter-spacing: 0;
 }
-html[data-theme='paper'] [data-paper] .pp-control:hover {
-  text-decoration: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: 0.2em;
+@media (hover: hover) {
+  html[data-theme='paper'] [data-paper] :is(.pp-control, .pp-index a, .pp-colophon a):hover {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+  }
 }
-/* The nameplate: centred and bold, sized from the name's length (--pp-len, set by the shell) to fit the sheet on one
-   line, never larger than a masthead. A long name wraps. */
+/* The nameplate: the full name, centred, sized from its length (--pp-len) to span the sheet on one line. The factor
+   0.68 is the mean letter width of a name in Newsreader 800 with room; the longest word (--pp-word) caps it too. */
 html[data-theme='paper'] [data-paper] .pp-name {
-  margin-block: clamp(1rem, 4cqi, 3rem) 0;
+  margin-block: clamp(1.25rem, 3cqi, 2.25rem) clamp(1rem, 2.5cqi, 1.75rem);
   font-family: var(--pp-serif);
-  font-size: clamp(3rem, calc(100cqi / (var(--pp-len, 8) * 0.62)), 10rem);
-  font-weight: 700;
-  line-height: 0.9;
+  font-size: clamp(
+    min(2.5rem, calc(100cqi / (var(--pp-word, 8) * 0.68))),
+    calc(100cqi / (var(--pp-len, 8) * 0.68)),
+    10rem
+  );
+  font-weight: var(--pp-display-weight);
+  line-height: 0.92;
   letter-spacing: -0.035em;
   text-align: center;
   font-kerning: normal;
   text-wrap: balance;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+/* On a phone one line would be too small to read as a nameplate: two balanced lines. */
+@container (max-width: 40rem) {
+  html[data-theme='paper'] [data-paper] .pp-name {
+    font-size: min(calc(100cqi / (var(--pp-len, 8) * 0.44)), calc(100cqi / (var(--pp-word, 8) * 0.68)), 3.5rem);
+  }
 }
 html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='zh'], [lang|='ja'], [lang|='ko'])
   [data-paper]
@@ -265,64 +396,84 @@ html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='zh
   line-height: 1.1;
 }
 /* A Latin name on a right-to-left page: the tracking after its last letter would push it past the margin. */
-html[data-theme='paper'][dir='rtl'] [data-paper] :is(.pp-name, .pp-colophon-name)[data-latin] > bdi {
+html[data-theme='paper'][dir='rtl'] [data-paper] .pp-name[data-latin] > bdi {
   padding-inline-end: 0.05em;
 }
-/* paper.rule under the name: 'hair' (the default) leaves space only; 'medium' and 'heavy' draw a 3 or 6 px rule. */
-html[data-theme='paper'] [data-paper] .pp-rule-thick {
+/* The edition strip: the place, the date, the time, between the heavy rule and a double rule. */
+html[data-theme='paper'] [data-paper] .pp-edition {
   position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  /* Holds its height before the date arrives from the visitor's clock. */
+  min-height: calc(1.45em + 1rem + var(--pp-rule-w) + 3px);
+  padding-block: calc(0.5rem + var(--pp-rule-w)) 0.5rem;
+  border-block-end: calc(var(--border-width) * 3) double var(--foreground);
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 40rem) {
+  html[data-theme='paper'] [data-paper] .pp-edition {
+    /* Three items wrap to two lines here. */
+    min-height: calc(2.9em + 1rem + var(--pp-rule-w) + 3px);
+    justify-content: center;
+    text-align: center;
+  }
+}
+/* The heavy rule is its own box, so it can draw in. look.style.nodes marks its ends. */
+html[data-theme='paper'] [data-paper] .pp-heavy,
+html[data-theme='paper'] [data-paper] .pp-head::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
   height: var(--pp-rule-w);
-  margin-block-start: clamp(1rem, 2.5cqi, 2rem);
   background: var(--foreground);
+  transform-origin: left;
 }
-html[data-theme='paper']:not([data-opt-rule='medium'], [data-opt-rule='heavy']) [data-paper] .pp-rule-thick {
-  background: none;
+html[data-theme='paper'][dir='rtl'] [data-paper] .pp-heavy,
+html[data-theme='paper'][dir='rtl'] [data-paper] .pp-head::before {
+  transform-origin: right;
 }
-/* look.style.nodes: a mark at each end of the rule, as Classic's rails draw them. */
-html[data-theme='paper'] [data-paper] .pp-rule-thick .rail-nodes {
+html[data-theme='paper'] [data-paper] .pp-heavy .rail-nodes {
   inset: 0;
   z-index: 1;
+  /* The spot colour has four jobs; the rule's nodes are ink, like the rule. */
+  --amber: var(--foreground);
 }
-/* No rule to sit on under hair: the marks stand alone at its ends, 7 px tall at the default border width, so look.style.nodes still shows. */
-html[data-theme='paper']:not([data-opt-rule='medium'], [data-opt-rule='heavy'])
-  [data-paper]
-  .pp-rule-thick
-  .rail-nodes {
-  inset-block: calc(var(--border-width) * -3);
-}
-/* The index strip under the rule: each section lettered A, B, C in page order, on one ruled line. */
+/* The index: each section lettered A, B, C in the spot colour, centred, a thin ink rule below. */
 html[data-theme='paper'] [data-paper] .pp-index {
-  padding-block: 0.625rem;
-  border-block-end: var(--border-width) solid var(--border);
-  border-block-start: calc(var(--border-width) * 3) double var(--foreground);
+  padding-block: 0.375rem;
+  border-block-end: var(--border-width) solid var(--foreground);
   color: var(--foreground);
 }
 html[data-theme='paper'] [data-paper] .pp-index ul {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.25rem 1.5rem;
+  gap: 0 1.5rem;
 }
+/* Flex, so the letter keeps its gap before the name in either direction, whatever script the name is in. */
 html[data-theme='paper'] [data-paper] .pp-index a {
-  display: inline-block;
-  padding-block: 0.25rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375em;
+  padding-block: 0.5rem;
   font-weight: 500;
   color: inherit;
   text-decoration: none;
 }
-html[data-theme='paper'] [data-paper] .pp-index a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: 0.2em;
-}
 html[data-theme='paper'] [data-paper] .pp-index-letter {
-  margin-inline-end: 0.375em;
-  font-weight: 600;
-  color: var(--muted-foreground);
+  font-family: var(--pp-serif);
+  font-size: 1.0625rem;
+  font-style: italic;
+  line-height: 1;
+  color: var(--pp-spot);
 }
-/* chrome.nav pill: the strip in a ruled capsule. */
+/* chrome.nav pill: the index in a ruled capsule. */
 html[data-theme='paper'] [data-paper][data-nav='pill'] .pp-index {
   width: fit-content;
+  max-width: 100%;
   margin: 0.75rem auto 0;
   padding: 0.25rem 1.5rem;
   border: var(--border-width) solid var(--foreground);
@@ -338,12 +489,14 @@ html[data-theme='paper'] [data-paper] :is(.pf-float-nav, .pf-dock) :is(a, button
   border-radius: 0;
   color: var(--foreground);
   font-family: var(--pp-serif);
-  font-size: var(--step-0);
+  font-size: 1rem;
 }
-html[data-theme='paper'] [data-paper] :is(.pf-float-nav, .pf-dock) :is(a, button):hover {
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (hover: hover) {
+  html[data-theme='paper'] [data-paper] :is(.pf-float-nav, .pf-dock) :is(a, button):hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 html[data-theme='paper'] [data-paper] .pf-dock[data-dock='themed'] {
   border-width: 3px 0 1px;
@@ -358,63 +511,53 @@ html[data-theme='paper'] [data-paper] .pf-dock[data-dock='themed'] a::before {
   color: var(--muted-foreground);
 }
 
-/* Sections: each opens on a heavy rule, its title on the start side and a small kicker on the end side. paper.rule
-   makes the rule heavier still. */
+/* ---- Sections: the heavy rule, the title, the section's letter on the end side, then a thin rule ---- */
 html[data-theme='paper'] [data-paper] .pf-section {
-  padding-block: calc(var(--pp-gutter) * 1.75);
+  padding-block: clamp(4rem, 9vw, 7.5rem) 0;
+  scroll-margin-top: 1rem;
 }
 html[data-theme='paper'] [data-paper] .pp-head {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 1rem;
-  margin-block-end: 1.75rem;
-  padding-block-start: 0.5rem;
-  border-block-start: calc(var(--pp-rule-w) + var(--border-width) * 3) solid var(--foreground);
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+  padding-block: calc(0.5rem + var(--pp-rule-w)) 0.625rem;
+  border-block-end: var(--border-width) solid var(--foreground);
+}
+html[data-theme='paper'] [data-paper] .pp-head::before {
+  content: '';
 }
 html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title'] {
+  min-width: 0;
   font-family: var(--pp-serif);
-  font-size: var(--step-3);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title'] a {
   color: var(--foreground);
   text-decoration: none;
 }
-html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title'] a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: 0.12em;
-}
-html[data-theme='paper'] [data-paper] .pp-head-kicker {
-  margin-inline-start: auto;
-  color: var(--muted-foreground);
-}
-@media (max-width: 47.99rem) {
-  html[data-theme='paper'] [data-paper] .pp-head-kicker {
-    display: none;
+@media (hover: hover) {
+  html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title'] a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.12em;
   }
 }
-/* Tracked capitals for the kickers and labels in Latin script; Arabic script and Chinese keep their own letters. */
-html[data-theme='paper']:not(
-    [lang|='ar'],
-    [lang|='ur'],
-    [lang|='fa'],
-    [lang|='he'],
-    [lang|='zh'],
-    [lang|='ja'],
-    [lang|='ko']
-  )
-  [data-paper]
-  :is(.pp-head-kicker, .pp-side-label, .pp-ledger h3, .pp-letter-form label, .pp-to) {
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+html[data-theme='paper'] [data-paper] .pp-folio {
+  font-family: var(--pp-serif);
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-style: italic;
+  line-height: 1;
+  color: var(--pp-spot);
 }
 html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa']) [data-paper] .pp-head [data-slot='panel-title'] {
-  font-weight: 700;
   letter-spacing: 0;
 }
 /* Text with dir auto aligns to the page's start edge, whatever its own script. */
@@ -423,34 +566,15 @@ html[data-theme='paper'] [data-paper] [dir='auto'] {
   text-align: -webkit-match-parent;
   text-align: match-parent;
 }
-/* look.style.title 'classic' (the default) ends each section head on a full stop in ink; the other titles drop it.
-   The head is dir auto, so the stop follows its own script's end; a right-to-left page has none. */
-html[data-theme='paper'] [data-paper] .pp-head [data-slot='panel-title']::after {
-  content: '.' / '';
-}
-html[data-theme='paper'][dir='rtl'] [data-paper] .pp-head [data-slot='panel-title']::after,
-html[data-theme='paper']:not([data-title='classic']) [data-paper] .pp-head [data-slot='panel-title']::after {
-  content: none;
-}
 /* The highlighter marks the words, not the column's full width. */
 html[data-theme='paper'][data-title='highlight'] [data-paper] .pp-head [data-slot='panel-title'] {
   inline-size: fit-content;
 }
-@media (min-width: 64rem) {
-  html[data-theme='paper'] [data-paper] .pp-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    column-gap: var(--pp-gutter);
-    align-items: start;
-  }
-  html[data-theme='paper'] [data-paper] .pp-panel > * {
-    grid-column: 2;
-  }
-  html[data-theme='paper'] [data-paper] .pp-panel > .pp-head {
-    grid-column: 1 / -1;
-  }
+/* 'plain': the head in the text weight, not the bold of 'classic'. */
+html[data-theme='paper'][data-title='plain'] [data-paper] .pp-head [data-slot='panel-title'] {
+  font-weight: 400;
 }
-/* Separators between sections (chrome.separator; none by default here: the card rule opens each chapter). */
+/* Separators between sections (chrome.separator; none by default here: the heavy rule opens each section). */
 html[data-theme='paper'] [data-paper] .pf-sep,
 html[data-theme='paper'] [data-paper] .pp-sep {
   position: relative;
@@ -480,21 +604,31 @@ html[data-theme='paper'] [data-paper] .pf-sep-ruler::before {
   border-block-start: 0.1875rem solid var(--foreground);
   border-block-end: var(--border-width) solid var(--foreground);
 }
-html[data-theme='paper'] [data-paper] .pp-sep-double {
+html[data-theme='paper'] [data-paper] :is(.pp-sep-double, .pf-sep-none) {
   height: 0;
 }
-html[data-theme='paper'] [data-paper] .pf-sep-none {
-  height: 0;
+/* No separator after the last section: the colophon closes the page. */
+html[data-theme='paper'] [data-paper] .pp-main > * > .pf-sep:last-child {
+  display: none;
 }
-/* Text in columns, with a drop cap on the first paragraph. Phone: one column. */
-@media (min-width: 48rem) {
+
+/* ---- Text in columns, with a drop cap on the first paragraph. Phone: one column. ---- */
+@media (min-width: 40rem) {
   html[data-theme='paper'] [data-paper] .pp-cols {
-    columns: var(--pp-cols);
+    /* No column under 16rem: beside a picture the text stays one column, not two thin ones. */
+    columns: var(--pp-cols) 16rem;
     column-gap: var(--pp-gutter);
+    column-rule: var(--border-width) solid var(--pp-hair);
+  }
+  html[data-theme='paper'] [data-paper] .pp-cols > p {
+    break-inside: avoid;
   }
 }
 html[data-theme='paper'] [data-paper] .pp-cols > p + p {
-  text-indent: 1.5em;
+  margin-block-start: 0.75rem;
+}
+html[data-theme='paper'] [data-paper] .pp-drop {
+  --pp-drop: var(--pp-spot);
 }
 html[data-theme='paper'][data-opt-drop-cap='true']:not(
     [lang|='ar'],
@@ -510,10 +644,10 @@ html[data-theme='paper'][data-opt-drop-cap='true']:not(
   float: inline-start;
   margin-block-start: 0.06em;
   margin-inline-end: 0.08em;
-  font-size: 3.4em;
-  font-weight: 400;
+  font-size: 3.5em;
+  font-weight: 600;
   line-height: 0.8;
-  color: var(--pp-spot);
+  color: var(--pp-drop);
 }
 /* A short paragraph keeps its sunk capital: nothing below slides under it. */
 html[data-theme='paper'][data-opt-drop-cap='true']:not(
@@ -528,52 +662,143 @@ html[data-theme='paper'][data-opt-drop-cap='true']:not(
   [data-paper]
   .pp-drop {
   display: flow-root;
-  break-inside: avoid;
 }
-/* A spread across the whole spine: the text in the text column, its notes (.pp-margin) in the margin column. */
-@media (min-width: 64rem) {
-  html[data-theme='paper'] [data-paper] .pp-panel > .pp-spread {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    column-gap: var(--pp-gutter);
-    align-items: start;
-  }
-  html[data-theme='paper'] [data-paper] .pp-spread > :not(.pp-margin) {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  html[data-theme='paper'] [data-paper] .pp-spread > .pp-margin {
-    grid-column: 1;
-    grid-row: 1;
-    margin-block-start: 0;
-  }
+
+/* ---- Shared parts: a lead closed by a double rule, ruled grids, ledgers, list heads, plates ---- */
+html[data-theme='paper'] [data-paper] .pp-lead {
+  padding-block-end: 2rem;
+  border-block-end: calc(var(--border-width) * 3) double var(--foreground);
 }
-html[data-theme='paper'] [data-paper] .pp-margin {
-  display: grid;
+/* A list head: a group's name over a 3px ink rule. */
+html[data-theme='paper'] [data-paper] .pp-listhead {
+  margin-block-end: 0.25rem;
+  padding-block-start: 0.375rem;
+  border-block-start: calc(var(--border-width) * 3) solid var(--foreground);
+  font-family: var(--pp-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+/* A ledger: the item on the start side, its date or handle on the end, a dotted line under each. */
+html[data-theme='paper'] [data-paper] .pp-ledger > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 1rem;
-  margin-block-start: 2rem;
-  align-content: start;
+  padding-block: 0.625rem;
+  border-block-end: var(--border-width) dotted var(--muted-foreground);
+  line-height: 1.3;
 }
-html[data-theme='paper'] [data-paper] .pp-note {
-  font-family: var(--pp-sans);
-  font-size: var(--step--1);
-  line-height: 1.5;
-  color: var(--muted-foreground);
+html[data-theme='paper'] [data-paper] .pp-ledger > li > :first-child {
+  min-width: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-ledger .pp-label {
+  display: block;
+}
+html[data-theme='paper'] [data-paper] .pp-ledger > li > :last-child:not(:first-child) {
+  flex-shrink: 0;
+  max-width: 60%;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+/* A grid of stories between column rules, the rule in the middle of the gutter. 2.5rem between rows. Phone: one
+   column, a hairline between items. The last row is always full: a lone last item takes the whole row (its plate
+   beside its words), two share it. The grid runs on 6 tracks so two can share a row of three. */
+html[data-theme='paper'] [data-paper] .pp-ruled {
+  display: grid;
+  gap: 2.5rem var(--pp-gutter);
+}
+html[data-theme='paper'] [data-paper] .pp-ruled > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-ruled > li + li {
+  padding-block-start: 2rem;
+  border-block-start: var(--border-width) solid var(--pp-hair);
+}
+@media (min-width: 40rem) {
+  html[data-theme='paper'] [data-paper] .pp-ruled {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme='paper'] [data-paper] .pp-ruled > li + li {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  html[data-theme='paper'] [data-paper] .pp-ruled > li:nth-child(even)::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--pp-gutter) / -2);
+    border-inline-start: var(--border-width) solid var(--pp-hair);
+  }
+  html[data-theme='paper'] [data-paper] .pp-ruled > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-theme='paper'] [data-paper] .pp-ruled[data-cols='3'] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-theme='paper'] [data-paper] .pp-ruled[data-cols='3'] > li {
+    grid-column: span 2;
+  }
+  html[data-theme='paper'] [data-paper] .pp-ruled[data-cols='3'] > li:nth-child(even)::before {
+    content: none;
+  }
+  html[data-theme='paper'] [data-paper] .pp-ruled[data-cols='3'] > li:not(:nth-child(3n + 1))::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--pp-gutter) / -2);
+    border-inline-start: var(--border-width) solid var(--pp-hair);
+  }
+  /* Two left over share the last row; one left over takes it whole. A third item is not the two-column lone one. */
+  html[data-theme='paper'] [data-paper] .pp-ruled[data-cols='3'] > li:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  html[data-theme='paper'] [data-paper] .pp-ruled[data-cols='3'] > li:nth-child(3n + 1):nth-last-child(2),
+  html[data-theme='paper'] [data-paper] .pp-ruled[data-cols='3'] > li:nth-child(3n + 2):last-child {
+    grid-column: span 3;
+  }
+  html[data-theme='paper'] [data-paper] .pp-ruled[data-cols='3'] > li:nth-child(3n + 1):last-child {
+    grid-column: 1 / -1;
+  }
+}
+/* A plate: the picture in a 1px ink frame, greyscale like newsprint. In colour while its story is hovered. */
+html[data-theme='paper'] [data-paper] .pp-plate {
+  margin: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+html[data-theme='paper'] [data-paper] .pp-shot :is(img, svg, video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  border: var(--border-width) solid var(--foreground);
+  filter: grayscale(1) contrast(1.05);
+}
+html[data-theme='paper'] [data-paper] .pp-plate figcaption {
+  margin-block-start: 0.5rem;
+}
+@media (hover: hover) {
+  html[data-theme='paper'] [data-paper] :is(.pp-lead, .pp-ruled > li):hover .pp-shot :is(img, svg, video) {
+    filter: none;
+  }
 }
 
-html[data-theme='paper'] [data-paper] .pp-dates {
-  font-family: var(--pp-sans);
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums lining-nums;
-  color: var(--muted-foreground);
-  white-space: nowrap;
-}
-
+/* ---- look.style parts on Paper's own markup ---- */
 /* Tags. 'mono' (the default here) runs them in with commas; the other options draw chips. */
 html[data-theme='paper'] [data-paper] .pp-runin {
   font-family: var(--pp-sans);
-  font-size: var(--step--1);
+  font-size: 0.9375rem;
   color: var(--muted-foreground);
 }
 html[data-theme='paper'] [data-paper] .pp-runin > li {
@@ -588,6 +813,14 @@ html[data-theme='paper'][data-tag='mono']:is([lang|='ar'], [lang|='ur'], [lang|=
   > li
   + li::before {
   content: '، ';
+}
+/* Latin tags keep the Latin comma on an Arabic, Urdu or Persian page. */
+html[data-theme='paper'][data-tag='mono']:is([lang|='ar'], [lang|='ur'], [lang|='fa'])
+  [data-paper]
+  .pp-runin[data-latin]
+  > li
+  + li::before {
+  content: ', ';
 }
 html[data-theme='paper'][data-tag='mono']:is([lang|='zh'], [lang|='ja']) [data-paper] .pp-runin > li + li::before {
   content: '、';
@@ -627,121 +860,81 @@ html[data-theme='paper'][data-tag='plain'] [data-paper] .pp-runin [data-slot='ta
   color: var(--muted-foreground);
   border: 0;
 }
-
-/* Cards (look.style.card) on Paper's own panels: 'lines' (the default) parts the chapters by a tone step, every
-   second titled one on a slightly darker paper from edge to edge of the sheet; no rules. The boxed options get room inside.
-   Classic's option rules draw the box, its corners follow look.radius (square with Paper's 'sharp'). */
-html[data-theme='paper'][data-card='lines']
-  [data-paper]
-  .pf-section:nth-child(even of .pf-section:has(> .pp-panel > .pp-head))
-  > .pp-panel {
-  margin-block: calc(var(--pp-gutter) * -1.75);
-  padding-block: calc(var(--pp-gutter) * 1.75);
-  background-color: var(--pp-tone);
-  box-shadow: 0 0 0 100vmax var(--pp-tone);
-  clip-path: inset(0 -100vmax);
-  /* Boxes on the tone (the form, the footnotes) step back to the paper, so they still read as boxes. */
-  --muted: var(--background);
+/* Cards (look.style.card): 'lines' (the default) is the sheet itself, rules in place of boxes. 'plain' takes the
+   hairlines between items away too. The boxed options get room inside; Classic's option rules draw the box. */
+html[data-theme='paper'][data-card='plain'] [data-paper] {
+  --pp-hair: transparent;
 }
 html[data-theme='paper']:is([data-card='bordered'], [data-card='shadow'], [data-card='glass']) [data-paper] .pp-panel {
   padding: 1.25rem;
 }
-
-/* List markers: look.style.nodes. */
-/* The marker is inline, so it stays at the start edge of its own text, whatever the page's direction. */
+/* List markers: look.style.nodes. The marker hangs in the item's own start padding, whatever the page's direction. */
 html[data-theme='paper'] [data-paper] .pp-list > li {
   position: relative;
+  padding-inline-start: 1.25rem;
 }
 html[data-theme='paper'] [data-paper] .pp-list > li + li {
   margin-block-start: 0.25rem;
 }
-html[data-theme='paper'] [data-paper] .pp-list > li::before {
-  display: inline-block;
-  min-width: 1.25rem;
-  /* Its own start edge, not the page's: the gap stays between the marker and the text. */
+html[data-theme='paper'] [data-paper] .pp-list > li[dir='auto'] {
   text-align: start;
+}
+html[data-theme='paper'] [data-paper] .pp-list > li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.35em;
   content: '■';
   content: '■' / '';
-  color: var(--pp-spot);
+  color: var(--foreground);
   font-size: 0.7em;
-  vertical-align: 0.15em;
 }
 html[data-theme='paper'][data-nodes='dot'] [data-paper] .pp-list > li::before {
   content: '•' / '';
-  min-width: 0.875rem;
+  inset-block-start: 0;
   font-size: 1em;
-  vertical-align: 0;
 }
 html[data-theme='paper'][data-nodes='ring'] [data-paper] .pp-list > li::before {
   content: '○' / '';
 }
 html[data-theme='paper'][data-nodes='plus'] [data-paper] .pp-list > li::before {
   content: '+' / '';
-  min-width: 0.875rem;
+  inset-block-start: 0;
   font-size: 1em;
-  vertical-align: 0;
+}
+html[data-theme='paper'][data-nodes='none'] [data-paper] .pp-list > li {
+  padding-inline-start: 0;
 }
 html[data-theme='paper'][data-nodes='none'] [data-paper] .pp-list > li::before {
   content: none;
 }
-
-/* Pictures: captioned plates, square as print. */
-html[data-theme='paper'] [data-paper] .pp-plate img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-html[data-theme='paper'] [data-paper] .pp-plate figcaption {
-  margin-block-start: 0.375rem;
-}
-
-/* Buttons: underlined sans links with an arrow; the other look.style.button options are blocks. */
+/* Buttons: underlined sans words; the other look.style.button options are blocks. */
 html[data-theme='paper'] [data-paper] .pf-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  min-height: 1.75rem;
+  min-height: 2.75rem;
   font-family: var(--pp-sans);
-  font-size: var(--step-0);
+  font-size: 1rem;
   font-weight: 500;
 }
 html[data-theme='paper']:not([data-button='classic']) [data-paper] .pf-btn {
   padding: 0.5rem 0.875rem;
   text-decoration-line: none;
 }
+/* 'solid' is picked, not Paper's default: it keeps the accent fill, so look.colors.button shows. */
 html[data-theme='paper'][data-button='solid'] [data-paper] .pf-btn {
   color: var(--background);
   background: var(--link-color);
 }
-html[data-theme='paper'][data-button-hover='sheen'] [data-paper] .pf-btn:hover {
-  text-decoration-line: underline;
-  text-decoration-thickness: 0.125em;
-}
-/* On the link-style button the thicker underline turns to ink, so sheen differs from none. */
-html[data-theme='paper'][data-button='classic'][data-button-hover='sheen'] [data-paper] .pf-btn:hover {
-  text-decoration-color: var(--foreground);
-}
-html[data-theme='paper'][dir='rtl'] [data-paper] .pp-arrow {
-  display: inline-block;
-  transform: scaleX(-1);
-}
-
-/* The portrait: look.style.avatar sets its shape ('square' by default here, 'circle' an oval). */
-html[data-theme='paper'][data-avatar='circle'] [data-paper] .pf-avatar {
-  border-radius: 50%;
-}
-html[data-theme='paper'] [data-paper] .pf-avatar {
-  position: relative;
-}
-
-/* Motion: print hardly moves. 'subtle' and 'lively' fade each section in once (the shared reveal). */
-html[data-theme='paper'][data-motion='lively'] [data-paper] [data-seen] {
-  animation-duration: 400ms;
-}
-
-/* Show more sits at the column's start edge, as a line of text would. */
-html[data-theme='paper'] [data-paper] div:has(> .pf-btn[aria-expanded]) {
-  justify-content: flex-start;
+@media (hover: hover) {
+  html[data-theme='paper'][data-button-hover='sheen'] [data-paper] .pf-btn:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.125em;
+  }
+  /* On the link-style button the thicker underline turns to ink, so sheen differs from none. */
+  html[data-theme='paper'][data-button='classic'][data-button-hover='sheen'] [data-paper] .pf-btn:hover {
+    text-decoration-color: var(--foreground);
+  }
 }
 /* Buttons drawn by the shared kit (Show more) lose Classic's glass here. */
 html[data-theme='paper'][data-button='classic'] [data-paper] .pf-btn {
@@ -757,6 +950,10 @@ html[data-theme='paper'][data-button='classic'] [data-paper] .pf-btn {
 html[data-theme='paper'] [data-paper] .pf-btn::after {
   display: none;
 }
+/* Show more sits at the column's start edge, as a line of text would. */
+html[data-theme='paper'] [data-paper] div:has(> .pf-btn[aria-expanded]) {
+  justify-content: flex-start;
+}
 /* 'classic' (Paper's default): the form's send button is filled with ink, square; the others stay underlined words. */
 html[data-theme='paper'][data-button='classic'] [data-paper] .pp-letter-form button[type='submit'] {
   width: auto;
@@ -767,438 +964,602 @@ html[data-theme='paper'][data-button='classic'] [data-paper] .pp-letter-form but
   border-radius: 0;
   text-decoration-line: none;
 }
-html[data-theme='paper'][data-button='classic'][data-button-hover='sheen']
-  [data-paper]
-  .pp-letter-form
-  button[type='submit']:hover {
-  background: var(--link-color);
+@media (hover: hover) {
+  html[data-theme='paper'][data-button='classic'][data-button-hover='sheen']
+    [data-paper]
+    .pp-letter-form
+    button[type='submit']:hover {
+    background: color-mix(in srgb, var(--foreground) 82%, var(--background));
+  }
 }
-/* The send button at the form's start edge at every width. */
-html[data-theme='paper'] [data-paper] .pp-letter-form form > div:has(> button[type='submit']) {
-  flex-direction: row;
-  justify-content: flex-start;
+/* The portrait: look.style.avatar sets its shape ('square' by default here, 'circle' an oval). */
+html[data-theme='paper'][data-avatar='circle'] [data-paper] .pf-avatar {
+  border-radius: 50%;
+}
+html[data-theme='paper'] [data-paper] .pf-avatar {
+  position: relative;
+}
+/* Motion: 'lively' plays the shared reveal a little longer. Paper's own motion is at the end of this file. */
+html[data-theme='paper'][data-motion='lively'] [data-paper] [data-seen] {
+  animation-duration: 400ms;
 }
 
-/* The untitled opening (hero, socials, about) reads as one block: little space between its sections. */
+/* ---- The colophon: a slim close under a double rule, the copyright line and back to top ---- */
+html[data-theme='paper'] [data-paper] .pp-colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--pp-gutter);
+  /* The sheet's width inside its padding, so the rule meets the text's edges. */
+  width: calc(100% - 2rem);
+  max-width: calc(var(--pp-measure) - 2rem);
+  margin: clamp(4rem, 9vw, 7.5rem) auto 0;
+  padding: 0.5rem 0 2rem;
+  border-block-start: calc(var(--border-width) * 3) double var(--foreground);
+  font-family: var(--pp-sans);
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+}
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper] .pp-colophon {
+    width: calc(100% - 4rem);
+    max-width: calc(var(--pp-measure) - 4rem);
+  }
+}
+html[data-theme='paper'] [data-paper] .pp-colophon a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.25em;
+  color: var(--foreground);
+  text-decoration: none;
+}
+html[data-theme='paper'] [data-paper] .pp-colophon :focus-visible {
+  outline-color: currentColor;
+}
+/* chrome.footer line and signature (chrome.tsx): under a double rule across the desk, in the serif. */
+html[data-theme='paper'] [data-paper] .pf-foot {
+  max-width: none;
+  margin-block-start: clamp(4rem, 9vw, 7.5rem);
+  padding: 1.5rem 1rem;
+  border-top: 3px double var(--foreground);
+  color: var(--foreground);
+  font-family: var(--pp-serif);
+  font-size: 1.1875rem;
+}
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper] .pf-foot {
+    padding-inline: var(--pp-gutter);
+  }
+}
+html[data-theme='paper'] [data-paper] .pf-foot .pf-foot-sign {
+  max-width: 100%;
+  font-size: clamp(3rem, 11vw, 8rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* The about sign-off names the place: the edition strip does not repeat it. */
+html[data-theme='paper']:has(.pp-signoff-place) [data-paper] .pp-edition-place {
+  display: none;
+}
+
+/* ---- Hero ("Cover"): the front page. Its headline is the h2: no section head. The game or scene first, across the
+   sheet. From 64rem the story on 2/3 and the rail on 1/3 behind a column rule; below, the rail sits between the
+   deck and the bio, the portrait (2/5) beside the figures (3/5). ---- */
 html[data-theme='paper'] [data-paper] .pf-section[data-kind='hero'] {
-  padding-block: 1rem 0;
+  padding-block: clamp(1.75rem, 4vw, 3rem) 0;
 }
 html[data-theme='paper'] [data-paper] .pf-section[data-kind='socials'] {
-  padding-block: 1rem 0;
+  padding-block: 1.5rem 0;
 }
 html[data-theme='paper'] [data-paper] .pf-section[data-kind='about'] {
-  padding-block-start: 2rem;
+  padding-block-start: clamp(2rem, 4vw, 3rem);
 }
-/* Hero: the front page. The game first, across the sheet; a dateline of the headlines; the lead story beside its plate. */
 html[data-theme='paper'] [data-paper] .pp-puzzle {
   margin-block-end: 2.5rem;
-}
-html[data-theme='paper'] [data-paper] .pp-puzzle > .pp-kicker {
-  margin-block-end: 0.5rem;
 }
 html[data-theme='paper'] [data-paper] .pp-puzzle .pf-game-tab {
   font-family: var(--pp-sans);
 }
-html[data-theme='paper'] [data-paper] .pp-dateline {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  padding-block: 0.5rem;
-  border-block-start: calc(var(--border-width) * 3) double var(--foreground);
-  border-block-end: var(--border-width) solid var(--foreground);
-  font-family: var(--pp-sans);
-  font-size: var(--step--1);
-  font-weight: 500;
-}
-html[data-theme='paper'] [data-paper] .pp-dateline > p:first-child {
-  font-weight: 600;
-}
-html[data-theme='paper'] [data-paper] .pp-availability {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-html[data-theme='paper'] [data-paper] .pp-availability::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--pp-spot);
-}
-html[data-theme='paper'] [data-paper] .pp-cover {
+html[data-theme='paper'] [data-paper] .pp-front {
   display: grid;
   gap: 2rem var(--pp-gutter);
-  align-items: start;
-  padding-block: 2rem;
-  border-block-end: var(--border-width) solid var(--foreground);
 }
-@media (min-width: 64rem) {
-  html[data-theme='paper'] [data-paper] .pp-cover[data-portrait] {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-  html[data-theme='paper'] [data-paper] .pp-cover[data-cover='plate'][data-portrait] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  html[data-theme='paper'] [data-paper] .pp-cover[data-cover='centred'][data-portrait] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  html[data-theme='paper'] [data-paper] .pp-cover[data-cover='inset'][data-portrait] {
-    grid-template-columns: 6rem minmax(0, 1fr);
-  }
-}
-html[data-theme='paper'] [data-paper] .pp-cover-text {
-  display: grid;
-  gap: 1rem;
-  align-content: start;
+html[data-theme='paper'] [data-paper] :is(.pp-front-head, .pp-rail, .pp-front-body) {
   min-width: 0;
 }
-html[data-theme='paper'] [data-paper] .pp-cover .pp-lead {
+html[data-theme='paper'] [data-paper] .pp-headline {
+  font-family: var(--pp-serif);
+  font-size: clamp(2.5rem, 1.4rem + 4.6vw, 5rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
   text-wrap: balance;
-  font-size: var(--step-4);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
-html[data-theme='paper'] [data-paper] .pp-dek {
-  max-width: 34em;
-  font-size: var(--step-1);
+html[data-theme='paper']:is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='zh'], [lang|='ja'], [lang|='ko'])
+  [data-paper]
+  .pp-headline {
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+html[data-theme='paper'] [data-paper] .pp-deck {
+  margin-block-start: 1rem;
+  font-size: clamp(1.375rem, 1rem + 1.4vw, 2rem);
   font-style: italic;
-  line-height: 1.45;
+  line-height: 1.3;
   color: var(--muted-foreground);
 }
-html[data-theme='paper'] [data-paper] .pp-cover-bio {
-  column-rule: var(--border-width) solid var(--border);
+html[data-theme='paper'] [data-paper] .pp-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-content: start;
+  gap: 1.25rem;
 }
-html[data-theme='paper'] [data-paper] .pp-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  margin-block-start: 0.5rem;
-  font-family: var(--pp-sans);
-  font-weight: 600;
+html[data-theme='paper'] [data-paper] .pp-rail:not([data-figures]),
+html[data-theme='paper'] [data-paper] .pp-rail:not(:has(.pp-portrait)) {
+  grid-template-columns: minmax(0, 1fr);
 }
-html[data-theme='paper'] [data-paper] .pp-actions .pp-cv {
-  display: contents;
+html[data-theme='paper'] [data-paper] .pp-rail:not([data-figures]) .pp-portrait {
+  max-width: 22rem;
 }
+/* The portrait: 4:5, greyscale, a 1px ink frame, a caption under it. */
 html[data-theme='paper'] [data-paper] .pp-portrait {
   min-width: 0;
   margin: 0;
 }
 html[data-theme='paper'] [data-paper] .pp-portrait .pf-avatar {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
+  border: var(--border-width) solid var(--foreground);
   background: var(--muted);
 }
-/* A frame of its own shape: a built-in picture fills it, a photo is cropped to it. */
 html[data-theme='paper'] [data-paper] .pp-portrait .pf-avatar > *,
-html[data-theme='paper'] [data-paper] .pp-portrait img {
+html[data-theme='paper'] [data-paper] .pp-portrait :is(img, svg) {
   width: 100%;
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
 }
-html[data-theme='paper'] [data-paper] .pp-caption {
-  padding-block: 0.5rem;
-  border-block-end: var(--border-width) solid var(--border);
-  font-size: var(--step--1);
-  font-style: italic;
-  color: var(--muted-foreground);
+html[data-theme='paper'] [data-paper] .pp-portrait figcaption {
+  margin-block-start: 0.5rem;
+  padding-block-end: 0.5rem;
+  border-block-end: var(--border-width) solid var(--pp-hair);
 }
-html[data-theme='paper']
-  [data-paper]
-  .pp-cover:is([data-cover='plate'], [data-cover='centred'], [data-cover='inset'])
-  .pp-portrait
-  .pf-avatar {
-  aspect-ratio: 1;
-}
-/* Centred: one column, the portrait small above a centred story. */
-html[data-theme='paper'] [data-paper] .pp-cover[data-cover='centred'] {
-  justify-items: center;
-  text-align: center;
-}
-html[data-theme='paper'] [data-paper] .pp-cover[data-cover='centred'] .pp-cover-text {
-  justify-items: center;
-}
-html[data-theme='paper'] [data-paper] .pp-cover[data-cover='centred'] .pp-actions {
-  justify-content: center;
-}
-html[data-theme='paper'] [data-paper] .pp-cover:is([data-cover='centred'], [data-cover='inset']) .pp-portrait {
-  order: -1;
-  width: min(100%, 12rem);
-}
-/* Inset: a small mark before the story. */
-html[data-theme='paper'] [data-paper] .pp-cover[data-cover='inset'] .pp-portrait {
-  width: 4.5rem;
-}
-
-/* About: the bio large in the text column, the about lines as notes in the margin column. */
-html[data-theme='paper'] [data-paper] .pp-letter .pp-cols {
-  font-size: var(--step-1);
-  line-height: 1.5;
-}
-html[data-theme='paper'] [data-paper] .pp-letter .pp-note {
-  font-family: var(--pp-serif);
-  font-size: var(--step-0);
-  color: var(--foreground);
-}
-html[data-theme='paper'] [data-paper] .pp-signoff {
-  margin-block-start: 1.25rem;
-  font-family: var(--pp-sans);
-  font-size: var(--step--1);
-  color: var(--muted-foreground);
-}
-html[data-theme='paper'] [data-paper] .pp-note a {
-  color: var(--link-color);
-}
-
-/* Socials: one row of plain words. */
-html[data-theme='paper'] [data-paper] .pp-findme {
-  display: grid;
-  /* row-gap only: the spine's column gap keeps the links on the text column's edge. */
-  row-gap: 0.75rem;
-}
-html[data-theme='paper'] [data-paper] .pp-line {
+/* The figures: the number in display type, its unit beside it, a hairline under each. */
+html[data-theme='paper'] [data-paper] .pp-figures > div {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 1rem;
+  gap: 0 0.75rem;
+  padding-block: 0.5rem;
+  border-block-end: var(--border-width) solid var(--pp-hair);
 }
+html[data-theme='paper'] [data-paper] .pp-figures dd {
+  order: -1;
+  margin: 0;
+  font-family: var(--pp-serif);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+html[data-theme='paper'] [data-paper] .pp-figures dt {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-front-body {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+}
+/* The notice: the one box on the page besides the portrait. */
+html[data-theme='paper'] [data-paper] .pp-notice {
+  display: grid;
+  gap: 0.375rem;
+  padding: 1rem 1.25rem;
+  border: var(--border-width) solid var(--foreground);
+  overflow-wrap: anywhere;
+}
+html[data-theme='paper'] [data-paper] .pp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+}
+html[data-theme='paper'] [data-paper] .pp-actions .pp-cv {
+  display: contents;
+}
+@media (min-width: 64rem) {
+  html[data-theme='paper'] [data-paper] .pp-front[data-rail] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    /* The rail spans both rows; 1fr gives its extra height to the body, not the headline. */
+    grid-template-rows: auto 1fr;
+  }
+  html[data-theme='paper'] [data-paper] .pp-front[data-rail] > .pp-rail {
+    grid-area: 1 / 2 / 3 / 3;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-start: var(--pp-gutter);
+    border-inline-start: var(--border-width) solid var(--pp-hair);
+  }
+  html[data-theme='paper'] [data-paper] .pp-front[data-cover='plate'][data-rail] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+/* Centred: one column, the rail small above a centred story. */
+html[data-theme='paper'] [data-paper] .pp-front[data-cover='centred'] {
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+}
+html[data-theme='paper'] [data-paper] .pp-front[data-cover='centred'] > .pp-rail {
+  order: -1;
+  grid-area: auto;
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  text-align: start;
+}
+html[data-theme='paper'] [data-paper] .pp-front[data-cover='centred'] .pp-actions {
+  justify-content: center;
+}
+/* Inset: a small portrait mark before the story. */
+html[data-theme='paper'] [data-paper] .pp-front[data-cover='inset'] .pp-portrait {
+  width: 6rem;
+}
+
+/* ---- Experience: the lead job, the ruled rows, side work ---- */
+html[data-theme='paper'] [data-paper] .pp-job-lead {
+  display: grid;
+  gap: 2rem var(--pp-gutter);
+}
+html[data-theme='paper'] [data-paper] .pp-job-lead-side > * + * {
+  margin-block-start: 0.75rem;
+}
+html[data-theme='paper'] [data-paper] .pp-results {
+  display: grid;
+  gap: 0 var(--pp-gutter);
+  align-content: start;
+}
+html[data-theme='paper'] [data-paper] .pp-results > li {
+  padding-block: 0.875rem;
+  border-block-start: var(--border-width) solid var(--pp-hair);
+}
+html[data-theme='paper'] [data-paper] .pp-products {
+  margin-block-start: 1rem;
+}
+html[data-theme='paper'] [data-paper] .pp-job {
+  display: grid;
+  gap: 0.5rem var(--pp-gutter);
+  padding-block: 2rem;
+  border-block-end: var(--border-width) solid var(--pp-hair);
+}
+html[data-theme='paper'] [data-paper] .pp-job-main > * + * {
+  margin-block-start: 0.75rem;
+}
+html[data-theme='paper'] [data-paper] .pp-job .pp-second {
+  margin-block-start: 0.375rem;
+}
+html[data-theme='paper'] [data-paper] .pp-side-head {
+  margin-block-start: 3rem;
+}
+@media (min-width: 48rem) {
+  html[data-theme='paper'] [data-paper] .pp-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme='paper'] [data-paper] .pp-job {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+  html[data-theme='paper'] [data-paper] .pp-job-main {
+    grid-column: 2;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-theme='paper'] [data-paper] .pp-job-lead {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  html[data-theme='paper'] [data-paper] .pp-job {
+    grid-template-columns: 12rem minmax(0, 1fr) minmax(0, 2fr);
+  }
+  html[data-theme='paper'] [data-paper] .pp-job-main {
+    grid-column: 3;
+  }
+}
+
+/* ---- Projects: the lead story with its plate, ruled stories in rows of three, the fold ---- */
+html[data-theme='paper'] [data-paper] .pp-story {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-story > .pp-shot {
+  margin-block-end: 0.5rem;
+}
+html[data-theme='paper'] [data-paper] .pp-story > :is(.pp-more, .pp-offline),
+html[data-theme='paper'] [data-paper] .pp-story-words > :is(.pp-more, .pp-offline) {
+  margin-block-start: auto;
+  padding-block-start: 0.5rem;
+}
+html[data-theme='paper'] [data-paper] .pp-offline {
+  font-family: var(--pp-sans);
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+html[data-theme='paper'] [data-paper] .pp-story-lead {
+  display: grid;
+  gap: 1.5rem var(--pp-gutter);
+  margin-block-end: 2.5rem;
+}
+html[data-theme='paper'] [data-paper] .pp-story-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+html[data-theme='paper'] [data-paper] .pp-plates > li {
+  inline-size: 4.5rem;
+}
+html[data-theme='paper'] [data-paper] .pp-plates button {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  cursor: zoom-in;
+}
+html[data-theme='paper'] [data-paper] .pp-plates :is(img, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: var(--border-width) solid var(--foreground);
+  filter: grayscale(1);
+}
+html[data-theme='paper'] [data-paper] .pp-fold {
+  display: flex;
+  margin-block-start: 2.5rem;
+  padding-block: 1rem;
+  border-block: calc(var(--border-width) * 2) solid var(--foreground);
+}
+html[data-theme='paper'] [data-paper] .pp-fold > .pf-btn {
+  inline-size: 100%;
+  justify-content: center;
+}
+/* A phone shows the lead's plate only. */
+@media (max-width: 39.99rem) {
+  html[data-theme='paper'] [data-paper] .pp-stories .pp-shot {
+    display: none;
+  }
+}
+@media (min-width: 40rem) {
+  /* The lone last story takes the row: its plate beside its words. */
+  html[data-theme='paper'] [data-paper] .pp-stories > li[data-shot]:last-child:nth-child(odd) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-auto-flow: dense;
+    align-content: center;
+    column-gap: var(--pp-gutter);
+  }
+  html[data-theme='paper'] [data-paper] .pp-stories > li[data-shot]:last-child:nth-child(odd) > * {
+    grid-column: 2;
+  }
+  html[data-theme='paper'] [data-paper] .pp-stories > li[data-shot]:last-child:nth-child(odd) > .pp-shot {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    margin: 0;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-theme='paper'] [data-paper] .pp-story-lead[data-shot] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+  }
+  html[data-theme='paper'] [data-paper] .pp-story-lead > .pp-shot {
+    margin: 0;
+  }
+  /* Three in a row: only the 3n+1 lone last story spans; a third odd one stays a column. */
+  html[data-theme='paper'] [data-paper] .pp-stories > li[data-shot]:last-child:nth-child(odd):not(:nth-child(3n + 1)) {
+    display: flex;
+  }
+  html[data-theme='paper'] [data-paper] .pp-stories > li[data-shot]:last-child:nth-child(3n + 1) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-auto-flow: dense;
+    align-content: center;
+    column-gap: var(--pp-gutter);
+  }
+  html[data-theme='paper'] [data-paper] .pp-stories > li[data-shot]:last-child:nth-child(3n + 1) > * {
+    grid-column: 2;
+  }
+  html[data-theme='paper'] [data-paper] .pp-stories > li[data-shot]:last-child:nth-child(3n + 1) > .pp-shot {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    margin: 0;
+  }
+}
+
+/* ---- About: the bio in columns, the about lines as notes beside it, the italic sign-off ---- */
+html[data-theme='paper'] [data-paper] .pp-spread {
+  display: grid;
+  gap: 2rem var(--pp-gutter);
+}
+@media (min-width: 64rem) {
+  html[data-theme='paper'] [data-paper] .pp-spread:has(> .pp-margin) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  html[data-theme='paper'] [data-paper] .pp-spread > .pp-margin {
+    padding-inline-start: var(--pp-gutter);
+    border-inline-start: var(--border-width) solid var(--pp-hair);
+  }
+}
+/* No bio here (the hero sets it): the notes run across the sheet in columns. */
+html[data-theme='paper'] [data-paper] .pp-spread:not(:has(.pp-cols)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-theme='paper'] [data-paper] .pp-spread:not(:has(.pp-cols)) > .pp-margin {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  column-gap: var(--pp-gutter);
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-margin {
+  display: grid;
+  gap: 0;
+  align-content: start;
+}
+html[data-theme='paper'] [data-paper] .pp-note {
+  padding-block: 0.75rem;
+  border-block-end: var(--border-width) solid var(--pp-hair);
+}
+html[data-theme='paper'] [data-paper] .pp-signoff {
+  margin-block-start: 1.25rem;
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+
+/* ---- Socials: one line of the links as words; three to a row on a phone, so none is left alone ---- */
 html[data-theme='paper'] [data-paper] .pp-dotted {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
 }
 html[data-theme='paper'] [data-paper] .pp-dotted a {
-  display: inline-block;
-  padding-block: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
   font-family: var(--pp-serif);
-  font-size: var(--step-1);
+  font-size: 1.25rem;
   color: var(--foreground);
   text-decoration-line: underline;
   text-decoration-thickness: from-font;
   text-underline-offset: 0.2em;
 }
-html[data-theme='paper'] [data-paper] .pp-dotted a:hover {
-  color: var(--link-color);
+@media (hover: hover) {
+  html[data-theme='paper'] [data-paper] .pp-dotted a:hover {
+    color: var(--link-color);
+  }
+}
+@media (max-width: 47.99rem) {
+  html[data-theme='paper'] [data-paper] .pp-dotted {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+  }
+  html[data-theme='paper'] [data-paper] .pp-dotted a {
+    overflow-wrap: anywhere;
+  }
 }
 
-/* Experience and education: the company or school in the serif, roles in italic, logos as grey marks. */
-html[data-theme='paper'] [data-paper] .pp-caps {
-  font-family: var(--pp-serif);
-  font-size: var(--step-2);
-  font-weight: 500;
-  line-height: var(--leading-tight);
-  letter-spacing: -0.01em;
+/* ---- Skills: the groups side by side (2 on a phone, 4 on a tablet, up to 7), dotted rows under each head ---- */
+html[data-theme='paper'] [data-paper] .pp-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 2.5rem var(--pp-gutter);
 }
-html[data-theme='paper'] [data-paper] .pp-role {
-  font-size: var(--step-1);
-  font-style: italic;
-  font-weight: 400;
-  line-height: var(--leading-tight);
-}
-html[data-theme='paper'] [data-paper] .pp-pre {
-  white-space: pre-wrap;
+html[data-theme='paper'] [data-paper] .pp-groups > div {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-/* Projects: a front page. The lead story wide, two more in a ruled side column, the rest in rows of three; client
-   sites in a shaded box. A story without a cover is a ruled notice. */
-html[data-theme='paper'] [data-paper] .pp-front {
+/* ---- Education: the schools as ruled stories on 7/12, the certifications as a ledger on 5/12 ---- */
+html[data-theme='paper'] [data-paper] .pp-schooling {
   display: grid;
-  gap: 1.5rem var(--pp-gutter);
+  gap: 3rem var(--pp-gutter);
+}
+html[data-theme='paper'] [data-paper] .pp-school {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 1.5rem;
+  border-block-end: var(--border-width) solid var(--pp-hair);
+}
+html[data-theme='paper'] [data-paper] .pp-school:first-child {
+  padding-block-start: 0;
+}
+html[data-theme='paper'] [data-paper] .pp-pre {
+  white-space: pre-line;
 }
 @media (min-width: 64rem) {
-  html[data-theme='paper'] [data-paper] .pp-front:has(> .pp-front-side) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  html[data-theme='paper'] [data-paper] .pp-schooling[data-certs]:has(.pp-schools) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
   }
-  html[data-theme='paper'] [data-paper] .pp-front-side {
+  html[data-theme='paper'] [data-paper] .pp-schooling[data-certs]:has(.pp-schools) > .pp-certs {
     padding-inline-start: var(--pp-gutter);
-    border-inline-start: var(--border-width) solid var(--border);
+    border-inline-start: var(--border-width) solid var(--pp-hair);
   }
-  html[data-theme='paper'] [data-paper] .pp-front-row {
-    grid-column: 1 / -1;
-  }
-}
-html[data-theme='paper'] [data-paper] .pp-front-side {
-  display: grid;
-  gap: 1.25rem;
-  align-content: start;
-}
-html[data-theme='paper'] [data-paper] .pp-front-side > * + * {
-  padding-block-start: 1.25rem;
-  border-block-start: var(--border-width) solid var(--border);
-}
-html[data-theme='paper'] [data-paper] .pp-front-row {
-  display: grid;
-  gap: 1.5rem var(--pp-gutter);
-  align-items: start;
-  padding-block-start: 1.5rem;
-  border-block-start: var(--border-width) solid var(--border);
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .pp-front-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-html[data-theme='paper'] [data-paper] .pp-story {
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
-  min-width: 0;
-}
-html[data-theme='paper'] [data-paper] .pp-story-cover img {
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: top;
-}
-html[data-theme='paper'] [data-paper] .pp-story[data-size='lead'] .pp-story-cover img {
-  aspect-ratio: 20 / 9;
-}
-html[data-theme='paper'] [data-paper] .pp-story-title {
-  font-size: var(--step-2);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-html[data-theme='paper'] [data-paper] .pp-story[data-size='lead'] .pp-story-title {
-  font-size: var(--step-4);
-  line-height: 1.05;
-}
-html[data-theme='paper'] [data-paper] .pp-story[data-size='lead'] > p[dir='auto'] {
-  font-size: var(--step-1);
-  line-height: 1.5;
-}
-html[data-theme='paper'] [data-paper] .pp-story[data-notice] {
-  padding: 1rem;
-  border: var(--border-width) solid var(--foreground);
-}
-html[data-theme='paper'] [data-paper] .pp-offline {
-  font-size: var(--step--1);
-  font-style: italic;
-  color: var(--muted-foreground);
-}
-html[data-theme='paper'] [data-paper] .pp-commissions {
-  display: grid;
-  gap: 1.25rem var(--pp-gutter);
-  margin-block-start: 2rem;
-  padding: 1.25rem;
-  border-block-start: calc(var(--border-width) * 2) solid var(--foreground);
-  background: var(--muted);
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .pp-commissions {
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  }
-}
-html[data-theme='paper'] [data-paper] .pp-commissions-head {
-  font-size: var(--step-1);
-  font-weight: 600;
-  line-height: var(--leading-tight);
-}
-html[data-theme='paper'] [data-paper] .pp-plates {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-  gap: 0.5rem;
-}
-html[data-theme='paper'] [data-paper] .pp-plates button {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--muted);
-}
-html[data-theme='paper'] [data-paper] .pp-plates img {
-  height: 100%;
-  object-fit: cover;
 }
 
-/* Skills: an index, one column per group under a heavy rule, each skill on a dotted row. */
-html[data-theme='paper'] [data-paper] .pp-ledger {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-  gap: 1.5rem var(--pp-gutter);
+/* ---- Certificates: a ledger; the name in the serif, the issuer under it, the date on the end side ---- */
+html[data-theme='paper'] [data-paper] .pp-credential {
+  font-family: var(--pp-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
-html[data-theme='paper'] [data-paper] .pp-ledger h3 {
-  margin-block-end: 0.25rem;
-  padding-block-end: 0.375rem;
-  border-block-end: calc(var(--border-width) * 2) solid var(--foreground);
+html[data-theme='paper'] [data-paper] .pp-credentials > li {
+  padding-block: 1rem;
 }
-html[data-theme='paper'] [data-paper] .pp-ledger li {
-  padding-block: 0.3rem;
-  border-block-end: var(--border-width) dotted var(--border);
+/* Services' rate titles. */
+html[data-theme='paper'] [data-paper] .pp-caps {
+  font-family: var(--pp-serif);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
-/* Words on a row: none of Classic's chip, whatever the tag option. */
-html[data-theme='paper'] [data-paper] .pp-ledger [data-slot='tag'] {
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-/* Contact: the address large and the links on the start side; the form as a cut-out coupon beside it. */
+
+/* ---- Contact: the address in display type, the form under it on 7/12; the handles as a ledger on 5/12 ---- */
 html[data-theme='paper'] [data-paper] .pp-letters {
   display: grid;
-  gap: 2rem var(--pp-gutter);
+  gap: 2.5rem var(--pp-gutter);
   align-items: start;
-}
-@media (min-width: 64rem) {
-  html[data-theme='paper'] [data-paper] .pp-letters:has(> .pp-letter-form) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
 }
 html[data-theme='paper'] [data-paper] .pp-letters-text {
   display: grid;
-  gap: 0.75rem;
+  justify-items: start;
+  gap: 1rem;
   min-width: 0;
   container-type: inline-size;
 }
-/* Sized from the address's length (--pp-len) to fit the column on one line; never larger than step 5. 0.62: the
-   widest font pair's mean letter width (about 0.56) with room to spare. */
+html[data-theme='paper'] [data-paper] .pp-letters-text > * {
+  max-inline-size: 100%;
+}
 html[data-theme='paper'] [data-paper] .pp-address {
-  font-size: min(var(--step-5), calc(100cqi / (var(--pp-len, 20) * 0.62)));
+  font-family: var(--pp-serif);
+  font-size: clamp(1.5rem, 8cqi, 4.5rem);
+  font-weight: var(--pp-display-weight);
   line-height: 1.05;
   letter-spacing: -0.03em;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 html[data-theme='paper'] [data-paper] .pp-address a {
   color: var(--foreground);
-  text-decoration-line: underline;
-  text-decoration-color: var(--pp-spot);
-  text-decoration-thickness: 0.05em;
-  text-underline-offset: 0.12em;
 }
-html[data-theme='paper'] [data-paper] .pp-address a:hover {
-  color: var(--link-color);
+html[data-theme='paper'] [data-paper] .pp-letters .pp-availability {
+  font-style: italic;
 }
 html[data-theme='paper'] [data-paper] .pp-letter-form {
-  position: relative;
-  padding: 1.25rem;
-  border: calc(var(--border-width) * 2) dashed var(--foreground);
-  background: var(--background);
+  inline-size: 100%;
+  margin-block-start: 1rem;
+  padding-block-start: 1.5rem;
+  border-block-start: calc(var(--border-width) * 3) double var(--foreground);
 }
-html[data-theme='paper'] [data-paper] .pp-letter-form::before {
-  content: '\2702\FE0E' / '';
-  position: absolute;
-  inset-block-start: -0.75em;
-  inset-inline-start: 1rem;
-  padding-inline: 0.25rem;
-  font-family: var(--pp-sans);
-  line-height: 1;
-  background: var(--background);
-}
-html[data-theme='paper'] [data-paper] .pp-letter-form [data-contact] {
+html[data-theme='paper'] [data-paper] .pp-letter-form [data-contact],
+html[data-theme='paper'] [data-paper] .pp-letter-form form {
   padding-inline: 0;
 }
 html[data-theme='paper'] [data-paper] .pp-letter-form form {
   grid-template-columns: minmax(0, 1fr);
-  padding-inline: 0;
 }
 /* The message's col-span-2 would add a second, implicit column: every line spans the one column instead. */
 html[data-theme='paper'] [data-paper] .pp-letter-form form > * {
@@ -1217,534 +1578,161 @@ html[data-theme='paper'] [data-paper] .pp-letter-form :is(input, textarea) {
   font-family: var(--pp-serif);
   color: var(--foreground);
 }
-html[data-theme='paper'] [data-paper] .pp-letter-form textarea {
-  line-height: 2rem;
-  background-image: linear-gradient(transparent calc(2rem - var(--border-width)), var(--border) 0);
-  background-size: 100% 2rem;
-  background-attachment: local;
-}
-
-/* Stats: large figures, a plain label under each. */
-html[data-theme='paper'] [data-paper] .pp-figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 2rem var(--pp-gutter);
-}
-html[data-theme='paper'] [data-paper] .pp-figures > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 0.5rem;
-  min-width: 0;
-  container-type: inline-size;
-}
-/* Sized by its column, so six long figures still fit a row. */
-html[data-theme='paper'] [data-paper] .pp-figure {
-  font-size: min(var(--step-5), 30cqi);
+html[data-theme='paper'] [data-paper] .pp-handles {
   overflow-wrap: anywhere;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: lining-nums proportional-nums;
 }
-html[data-theme='paper'] [data-paper] .pp-figures .pp-label {
-  color: var(--foreground);
-}
-
-/* The colophon: a slim close under a double rule: the name, the year and back to top, the links as words. */
-html[data-theme='paper'] [data-paper] .pp-colophon {
-  display: grid;
-  gap: 1rem var(--pp-gutter);
-  max-width: var(--pp-measure);
-  margin: calc(var(--pp-gutter) * 2) auto 0;
-  padding: 1rem 1rem 2rem;
-  border-block-start: calc(var(--border-width) * 3) double var(--foreground);
-  font-family: var(--pp-sans);
-  font-size: var(--step--1);
-  color: var(--muted-foreground);
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .pp-colophon {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding-inline: var(--pp-gutter);
-  }
-}
-html[data-theme='paper'] [data-paper] .pp-colophon-name {
-  font-family: var(--pp-serif);
-  font-size: var(--step-2);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--foreground);
-}
-html[data-theme='paper'] [data-paper] .pp-colophon a {
-  color: inherit;
-  text-decoration: none;
-}
-html[data-theme='paper'] [data-paper] .pp-colophon a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: 0.2em;
-}
-html[data-theme='paper'] [data-paper] .pp-colophon-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: start;
-  gap: 0 1rem;
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .pp-colophon-links {
-    justify-content: flex-end;
-  }
-}
-html[data-theme='paper'] [data-paper] .pp-colophon-links a {
+html[data-theme='paper'] [data-paper] .pp-handles a {
   display: inline-flex;
-  min-height: 2rem;
   align-items: center;
-  color: var(--foreground);
+  min-block-size: 2.75rem;
 }
-/* chrome.footer line and signature (chrome.tsx): under a double rule across the desk, in the serif. */
-html[data-theme='paper'] [data-paper] .pf-foot {
-  max-width: none;
-  margin-block-start: calc(var(--pp-gutter) * 2);
-  padding: 1.5rem 1rem;
-  border-top: 3px double var(--foreground);
-  color: var(--foreground);
-  font-family: var(--pp-serif);
-  font-size: var(--step-0);
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .pf-foot {
-    padding-inline: var(--pp-gutter);
-  }
-}
-html[data-theme='paper'] [data-paper] .pf-foot .pf-foot-sign {
-  font-size: clamp(3rem, 11vw, 8rem);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-html[data-theme='paper'] [data-paper] .pp-colophon :focus-visible {
-  outline-color: currentColor;
-}
-
-/* No separator after the last section: the colophon closes the page. */
-html[data-theme='paper'] [data-paper] .pp-main > * > .pf-sep:last-child {
-  display: none;
-}
-
-/* Under a running or centred head, the wide parts use the whole sheet. */
 @media (min-width: 64rem) {
-  html[data-theme='paper']
-    [data-paper]
-    .pp-panel:has(> .pp-head:not([data-opener='margin']))
-    > :is(
-      .pp-jobs,
-      .pp-side-label,
-      .pp-certs-block,
-      .pp-front,
-      .pp-commissions,
-      .pp-ledger,
-      .pp-letters,
-      .p2-quotes,
-      .p2-classifieds,
-      .p2-gallery,
-      .p2-runon
-    ) {
-    grid-column: 1 / -1;
-  }
-  /* Show more under the jobs or the projects. */
-  html[data-theme='paper']
-    [data-paper]
-    .pp-panel:has(> .pp-head:not([data-opener='margin']))
-    > div:has(> .pf-btn[aria-expanded]) {
-    grid-column: 1 / -1;
-  }
-  /* A margin note: the clients' home sits in the margin column beside the copy. */
-  html[data-theme='paper'] [data-paper] .pp-panel > .p2-home {
-    grid-column: 1;
-    grid-row: 2;
-    text-align: end;
+  html[data-theme='paper'] [data-paper] .pp-letters[data-links] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 }
-/* Jobs and schools: ruled rows, the span and the company on the start side, the roles beside them behind a rule. */
-html[data-theme='paper'] [data-paper] .pp-jobs > li {
-  display: grid;
-  gap: 0.5rem 1.5rem;
-  padding-block: 1.25rem;
-  border-block-end: var(--border-width) solid var(--border);
-}
-html[data-theme='paper'] [data-paper] .pp-jobs > li:last-child {
-  border-block-end: 0;
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .pp-job {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-  }
-  html[data-theme='paper'] [data-paper] .pp-roles {
-    padding-inline-start: 1.25rem;
-    border-inline-start: var(--border-width) solid var(--border);
-  }
-}
-html[data-theme='paper'] [data-paper] :is(.pp-job-side, .pp-roles, .pp-run) {
-  display: grid;
-  align-content: start;
-  min-width: 0;
-}
-html[data-theme='paper'] [data-paper] .pp-job-side,
-html[data-theme='paper'] [data-paper] .pp-run {
-  gap: 0.375rem;
-}
-html[data-theme='paper'] [data-paper] .pp-roles {
-  gap: 1.25rem;
-}
-html[data-theme='paper'] [data-paper] .pp-run > :is(p, ul) {
-  max-width: 40em;
-}
-html[data-theme='paper'] [data-paper] .pp-when {
-  font-family: var(--pp-sans);
-  font-size: var(--step--1);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-html[data-theme='paper'] [data-paper] .pp-when .pp-dates {
-  color: var(--foreground);
-  white-space: normal;
-}
-html[data-theme='paper'] [data-paper] .pp-smallcaps {
-  font-family: var(--pp-serif);
-  font-size: var(--step-2);
-  font-weight: 600;
-  line-height: var(--leading-tight);
-}
-html[data-theme='paper']:not(
-    [lang|='ar'],
-    [lang|='ur'],
-    [lang|='fa'],
-    [lang|='he'],
-    [lang|='zh'],
-    [lang|='ja'],
-    [lang|='ko']
-  )
-  [data-paper]
-  .pp-smallcaps {
-  font-variant-caps: small-caps;
-  letter-spacing: 0.02em;
-}
-html[data-theme='paper'] [data-paper] .pp-filed {
+
+/* ---- Stats: the figures in a row that wraps ---- */
+html[data-theme='paper'] [data-paper] .pp-numbers {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
-  font-size: var(--step--1);
-  font-style: italic;
-  color: var(--muted-foreground);
+  gap: 1.5rem var(--pp-gutter);
 }
-html[data-theme='paper'] [data-paper] .pp-filed > .pp-runin {
-  font-family: inherit;
-  font-size: inherit;
-}
-/* Highlights as a dashed list, unless look.style.nodes picks another marker. */
-html[data-theme='paper'][data-nodes='square'] [data-paper] .pp-roles .pp-list > li::before {
-  content: '—' / '';
-  font-size: 1em;
-  vertical-align: 0;
-  inset-block-start: 0;
-}
-html[data-theme='paper'] [data-paper] .pp-side-label {
-  margin-block: 2rem 0;
-  padding-block-start: 0.5rem;
+html[data-theme='paper'] [data-paper] .pp-numbers > div {
+  flex: 1 1 11rem;
+  flex-direction: column;
+  align-items: start;
+  border-block-end: 0;
   border-block-start: var(--border-width) solid var(--foreground);
-  color: var(--muted-foreground);
+  padding-block: 1rem 0;
 }
-/* Certificates: small ruled boxes. */
-html[data-theme='paper'] [data-paper] .pp-certs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-  margin-block-start: 1rem;
+html[data-theme='paper'] [data-paper] .pp-numbers dd {
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
 }
-html[data-theme='paper'] [data-paper] .pp-cert {
-  display: grid;
-  gap: 0.125rem;
-  align-content: start;
-  padding: 0.75rem 1rem;
-  border: var(--border-width) solid var(--border);
-}
-html[data-theme='paper'] [data-paper] .pp-cert-title {
-  font-size: var(--step-1);
-  font-weight: 600;
-  line-height: var(--leading-tight);
+html[data-theme='paper'] [data-paper] .pp-numbers dt {
+  flex: none;
 }
 
-/* List markers hang: the wrapped lines start under the text, not under the marker. */
-html[data-theme='paper'] [data-paper] .pp-list > li {
-  padding-inline-start: 1.25rem;
-  text-indent: -1.25rem;
+/* ---- Motion. Only transform, opacity, filter (plates), colours and background-size (underlines) move. Reduced
+   motion and look.motion 'none' remove all of it, and nothing stays hidden. Load effects are CSS only. ---- */
+html[data-theme='paper'][data-motion='none'] [data-classic] [data-wait] {
+  opacity: 1;
 }
-html[data-theme='paper'][data-nodes='none'] [data-paper] .pp-list > li {
-  padding-inline-start: 0;
-  text-indent: 0;
+html[data-theme='paper'][data-motion='none'] [data-classic] [data-seen] {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* On load: the nameplate settles, the heavy rule draws in, the front page's head, rail and body follow. */
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] .pp-name {
+    animation: pp-settle 600ms var(--pp-ease) backwards;
+  }
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] .pp-heavy {
+    animation: pp-draw 600ms var(--pp-ease) 150ms backwards;
+  }
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] .pp-front-head {
+    animation: pp-settle 500ms var(--pp-ease) 300ms backwards;
+  }
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] .pp-rail {
+    animation: pp-settle 500ms var(--pp-ease) 400ms backwards;
+  }
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] .pp-front-body {
+    animation: pp-settle 500ms var(--pp-ease) 500ms backwards;
+  }
+  /* The drop cap inks in after the page has settled. */
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] .pp-drop {
+    animation: pp-ink 600ms ease-out 800ms backwards;
+  }
+  /* The edition's clock: the colon blinks once a second. */
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] .pp-tick {
+    animation: pp-blink 2s steps(1) infinite;
+  }
+  /* A section head as it comes into view: its rule draws in, then the title and the letter follow. */
+  html[data-theme='paper']:not([data-motion='none'], [data-entrance='none']) [data-paper] .pp-head[data-wait]::before {
+    transform: scaleX(0);
+  }
+  html[data-theme='paper']:not([data-motion='none'], [data-entrance='none']) [data-paper] .pp-head[data-seen]::before {
+    animation: pp-draw 600ms var(--pp-ease) backwards;
+  }
+  html[data-theme='paper'][data-entrance='fade']:not([data-motion='none']) [data-paper] .pp-head[data-wait] {
+    opacity: 1;
+  }
+  html[data-theme='paper'][data-entrance='fade']:not([data-motion='none']) [data-paper] .pp-head[data-wait] > * {
+    opacity: 0;
+  }
+  html[data-theme='paper'][data-entrance='fade']:not([data-motion='none']) [data-paper] .pp-head[data-seen] {
+    animation: none;
+  }
+  html[data-theme='paper'][data-entrance='fade']:not([data-motion='none']) [data-paper] .pp-head[data-seen] > * {
+    animation: pp-fade 400ms var(--pp-ease) 250ms backwards;
+  }
+  /* A story fades and rises as it comes into view; its row's neighbours follow 70ms apart. */
+  html[data-theme='paper'][data-entrance='fade']:not([data-motion='none']) [data-paper] [data-pf-item][data-seen] {
+    animation: pp-rise 500ms var(--pp-ease) calc(var(--pp-i, 0) * 70ms) backwards;
+  }
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] .pp-shot :is(img, svg, video) {
+    transition: filter 300ms ease-out;
+  }
+  html[data-theme='paper']:not([data-motion='none']) [data-paper] :is(.pp-grow, .pp-more) {
+    transition: background-size 200ms ease-out;
+  }
+}
+@keyframes pp-settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@keyframes pp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@keyframes pp-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pp-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pp-ink {
+  from {
+    --pp-drop: transparent;
+  }
+}
+@keyframes pp-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
-/* Columns of bio: paragraphs parted by space, no first-line indent at the head of a column. */
-html[data-theme='paper'] [data-paper] .pp-cols > p + p {
-  margin-block-start: 0.75em;
-  text-indent: 0;
+/* ---- The category filter (a gallery or projects with categories): a line of words over the head, the picked one in ink
+   and underlined. No rules of its own, so it does not read as the end of the section before. ---- */
+html[data-theme='paper'] [data-paper] .pf-filter {
+  gap: 0 1.5rem;
+  margin-block: 2rem 0;
 }
-
-/* Testimonials: one centred pull quote to a spread, under a large hanging quote mark. */
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes {
-  gap: 4.5rem;
-}
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quote {
-  max-width: 44rem;
-  margin-inline: auto;
-  text-align: center;
-}
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quote blockquote {
-  text-indent: 0;
-}
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quote blockquote::before {
-  display: block;
-  content: '\201C' / '';
-  font-size: calc(var(--step-5) * 2);
-  line-height: 0.7;
-  color: var(--pp-spot);
-}
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quote blockquote p::before {
-  content: none;
-}
-
-/* Numbers: a newspaper fact box. */
-html[data-theme='paper'] [data-paper] .pp-factbox {
-  display: block;
+html[data-theme='paper'] [data-paper] .pf-filter button[data-slot='tag'] {
+  min-height: 2.75rem;
   padding: 0;
+  border: 0;
+  border-radius: 0;
   background: none;
-  font-size: var(--step-1);
+  box-shadow: none;
+  font-family: var(--pp-sans);
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  text-underline-offset: 0.3em;
 }
-
-/* Services: a single-column rate card, the rows on alternate tone steps, the price at the end of each title line. */
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .p2-rates {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-html[data-theme='paper'] [data-paper] .p2-rates {
-  gap: 0;
-}
-html[data-theme='paper'] [data-paper] .p2-rate {
-  padding: 1.25rem 1.5rem;
-}
-html[data-theme='paper'] [data-paper] .p2-rate:nth-child(odd) {
-  background: var(--muted);
-}
-
-/* Open source: three narrow newspaper columns. */
-html[data-theme='paper'] [data-paper] .p2-classifieds {
-  display: block;
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .p2-classifieds {
-    columns: 3;
-    column-gap: var(--pp-gutter);
-  }
-}
-html[data-theme='paper'] [data-paper] .p2-classifieds > li {
-  margin-block-end: 1.75rem;
-}
-
-/* AI demos: the first entry featured in two columns, the rest a run-in list. */
-html[data-theme='paper'] [data-paper] .p2-plates {
-  display: block;
-}
-html[data-theme='paper'] [data-paper] .p2-exhibit:first-child {
-  margin-block-end: 2.5rem;
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .p2-exhibit:first-child {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-auto-flow: row dense;
-    column-gap: var(--pp-gutter);
-  }
-  html[data-theme='paper'] [data-paper] .p2-exhibit:first-child > :not(.pp-title, .pp-label) {
-    grid-column: 2;
-  }
-  /* The lead description is the standfirst: across both columns, under its title. */
-  html[data-theme='paper'] [data-paper] .p2-exhibit:first-child > :is(p[dir='auto'], .pp-runin) {
-    grid-column: 1 / -1;
-  }
-}
-html[data-theme='paper'] [data-paper] .p2-exhibit:first-child .pp-title {
-  font-size: var(--step-4);
-}
-html[data-theme='paper'] [data-paper] .p2-exhibit:not(:first-child) {
-  display: block;
-  margin-block-end: 1rem;
-}
-html[data-theme='paper'] [data-paper] .p2-exhibit:not(:first-child) > * {
-  display: inline;
-  margin-inline-end: 0.5rem;
-}
-html[data-theme='paper'] [data-paper] .p2-exhibit:not(:first-child) .pp-title {
-  font-size: var(--step-1);
-  font-weight: 600;
-}
-
-/* Gallery (grid): one large plate and two small ones beside it, the second set in; captions under each. */
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .p2-gallery[data-layout='grid'] {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    align-items: start;
-  }
-  html[data-theme='paper'] [data-paper] .p2-gallery[data-layout='grid'] > li:first-child {
-    grid-row: span 2;
-  }
-}
-
-/* Certificates: the column heads at body contrast. */
-html[data-theme='paper'] [data-paper] .p2-ledger-head {
+html[data-theme='paper'] [data-paper] .pf-filter button[data-slot='tag'][aria-pressed='true'] {
   color: var(--foreground);
+  text-decoration-thickness: 0.125em;
 }
-
-/* A list item keeps its own start edge, so its marker stays at its text in either direction. */
-html[data-theme='paper'] [data-paper] .pp-list > li[dir='auto'] {
-  text-align: start;
-}
-
-/* r5. List markers hang inside the text column at every width: the marker sits in the item's own start padding. */
-html[data-theme='paper'] [data-paper] .pp-list > li {
-  padding-inline-start: 1.25rem;
-  text-indent: 0;
-}
-html[data-theme='paper'] [data-paper] .pp-list > li::before {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-block-start: 0.35em;
-  min-width: 0;
-}
-html[data-theme='paper'][data-nodes='none'] [data-paper] .pp-list > li {
-  padding-inline-start: 0;
-}
-
-/* r5. Numbers: the first figure large, the rest run in after it as one line of copy. */
-html[data-theme='paper'] [data-paper] .pp-factbox > div {
-  display: inline;
-  margin-inline-end: 1rem;
-}
-html[data-theme='paper'] [data-paper] .pp-factbox > div > :is(dt, dd) {
-  display: inline;
-  margin: 0;
-}
-html[data-theme='paper'] [data-paper] .pp-factbox > div > dd {
-  margin-inline-end: 0.35rem;
-  font-size: var(--step-2);
-}
-html[data-theme='paper'] [data-paper] .pp-factbox > div > dt {
-  font-size: var(--step-0);
-}
-/* Figure, a space, its label: each pair kept on one line, the figure first in either direction. */
-html[data-theme='paper'] [data-paper] .pp-factbox > div {
-  display: inline-flex;
-  gap: 0.35em;
-  flex-direction: row;
-  align-items: baseline;
-  white-space: nowrap;
-  /* A size container would collapse an inline pair to nothing. */
-  container-type: normal;
-}
-html[data-theme='paper'] [data-paper] .pp-factbox > div > dd {
-  order: -1;
-  margin-inline-end: 0;
-}
-
-/* r5. Testimonials: the first quote large, the others short run-in quotes in two columns below. */
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem var(--pp-gutter);
-}
-@media (min-width: 48rem) {
-  html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-html[data-theme='paper'] [data-paper] .pp-panel:has(> .pp-head[data-opener='centred']) .p2-quotes > li:first-child {
-  grid-column: 1 / -1;
-}
-html[data-theme='paper']
-  [data-paper]
-  .pp-panel:has(> .pp-head[data-opener='centred'])
-  .p2-quotes
-  > li:not(:first-child)
-  .p2-quote {
-  max-width: none;
-  text-align: start;
-}
-html[data-theme='paper']
-  [data-paper]
-  .pp-panel:has(> .pp-head[data-opener='centred'])
-  .p2-quotes
-  > li:not(:first-child)
-  blockquote {
-  font-size: var(--step-0);
-}
-html[data-theme='paper']
-  [data-paper]
-  .pp-panel:has(> .pp-head[data-opener='centred'])
-  .p2-quotes
-  > li:not(:first-child)
-  blockquote::before {
-  content: none;
-}
-html[data-theme='paper']
-  [data-paper]
-  .pp-panel:has(> .pp-head[data-opener='centred'])
-  .p2-quotes
-  > li:not(:first-child)
-  blockquote
-  p::before {
-  content: '\201C';
-}
-
-/* r7. No lone line: a lone last short quote takes both columns; the figures wrap in balanced lines. */
-@media (min-width: 48rem) {
-  html[data-theme='paper']
-    [data-paper]
-    .pp-panel:has(> .pp-head[data-opener='centred'])
-    .p2-quotes
-    > li:nth-child(even):last-child {
-    grid-column: 1 / -1;
-  }
-}
-html[data-theme='paper'] [data-paper] .pp-factbox {
-  text-wrap: balance;
-}
-
-/* r8. On a phone the links sit three to a row, so no link is left alone on the last row.
-   Three long names wrap inside their cells rather than run past the page. */
-@media (max-width: 47.99rem) {
-  html[data-theme='paper'] [data-paper] .pp-dotted {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, max-content));
-  }
-  html[data-theme='paper'] [data-paper] .pp-dotted a {
-    overflow-wrap: anywhere;
-  }
-}
-/* r8. Latin tags keep the Latin comma on an Arabic, Urdu or Persian page. */
-html[data-theme='paper'][data-tag='mono']:is([lang|='ar'], [lang|='ur'], [lang|='fa'])
-  [data-paper]
-  .pp-runin[data-latin]
-  > li
-  + li::before {
-  content: ', ';
-}
-
-/* The about sign-off names the place: the top line does not repeat it (its slot stays, so the line keeps its shape). */
-html[data-theme='paper']:has(.pp-signoff-place) [data-paper] .pp-edition {
-  visibility: hidden;
-}
-/* On a phone the top line stacks, so a hidden slot would leave an empty band: drop it there. */
-@media (max-width: 47.99rem) {
-  html[data-theme='paper']:has(.pp-signoff-place) [data-paper] .pp-edition {
-    display: none;
+@media (hover: hover) {
+  html[data-theme='paper'] [data-paper] .pf-filter button[data-slot='tag']:hover {
+    color: var(--foreground);
   }
 }

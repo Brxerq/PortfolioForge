@@ -62,12 +62,10 @@ describe('Paper keeps the tag, button and card options apart', () => {
       if (!/\[data-button=/.test(selector))
         expect(body, selector).not.toMatch(/(^|; )(color|background|border|border-radius|box-shadow):/);
   });
-  it("'lines' cards part the chapters by a tone step, not a rule", () => {
-    const body = bodyOf(
-      "html[data-theme='paper'][data-card='lines'] [data-paper] .pf-section:nth-child(even of .pf-section:has(> .pp-panel > .pp-head)) > .pp-panel"
-    );
-    expect(body).toContain('background-color: var(--pp-tone)');
-    expect(body).not.toContain('border');
+  // A printed sheet: rules in place of boxes, no tone step between sections. 'plain' also drops the hairlines.
+  it("'lines' cards are the sheet itself; 'plain' takes the hairlines away", () => {
+    expect(css).not.toContain("[data-card='lines']");
+    expect(bodyOf("html[data-theme='paper'][data-card='plain'] [data-paper]")).toBe('--pp-hair: transparent;');
   });
 });
 

@@ -1,10 +1,9 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
-
 import { ShowcasePlate } from './showcase-plate';
 
-/** A portfolio plate: a two-column grid, each entry with its kind as a kicker, a sans dateline and a comma line of tags. */
+/** Classified ads of demos and models, as the open-source section draws its repositories. */
 export default function PaperShowcase({ content, ctx }: VariantProps<ShowcaseContent>) {
   const w = paperWords(ctx);
   return (

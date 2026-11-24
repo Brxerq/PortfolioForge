@@ -27,7 +27,9 @@ test('theme Paper: every project story shows its link or says it is not online',
   const stories = preview(page).locator('.pp-story');
   await expect(stories.first()).toBeVisible();
   for (const story of await stories.all())
-    await expect(story.locator(':scope > .pf-btn, :scope > .pp-offline')).toHaveCount(1);
+    await expect(
+      story.locator(':scope > :is(.pp-more, .pp-offline), :scope > .pp-story-words > :is(.pp-more, .pp-offline)')
+    ).toHaveCount(1);
 });
 
 for (const language of ['en', 'ar'])

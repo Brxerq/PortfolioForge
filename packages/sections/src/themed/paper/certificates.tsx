@@ -5,34 +5,39 @@ import { marks } from '../../hero/rich';
 import { PaperHeading, PaperPanel, paperWords } from './kit';
 import { NewTab, outside } from './tier2-kit';
 
-/** A ruled credentials table: name, issuer, date and a verify link. Logos are left out. Rows stack on a phone. */
+/** A ledger of credentials: the name and issuer on the start side, the date (and a verify link) on the end. Logos are left out. */
 export default function PaperCertificates({ content, ctx }: VariantProps<CertificatesContent>) {
   const w = paperWords(ctx);
   return (
     <PaperPanel>
       <PaperHeading ctx={ctx} kind="certificates" />
-      {content.items.length ? (
-        <div className="pp-label p2-ledger-head" aria-hidden>
-          <span>{w.certsName}</span>
-          <span>{w.certsIssuer}</span>
-          <span>{w.certsDate}</span>
-        </div>
-      ) : null}
-      <ul className="p2-ledger">
+      <ul className="pp-ledger pp-credentials">
         {content.items.map((c, i) => (
-          <li key={i} data-pf-item={i} className="p2-ledger-row">
-            <h3 className="p2-ledger-name">{marks(c.name)}</h3>
-            <p className="pp-label">{c.issuer}</p>
-            <p className="pp-label p2-figures">{c.date}</p>
-            {c.link ? (
+          <li key={i} data-pf-item={i}>
+            <div>
+              <h3 className="pp-credential">{marks(c.name)}</h3>
               <p className="pp-label">
-                <a href={c.link} {...outside(c.link)}>
-                  {w.certsVerify}
-                  <span className="sr-only">: {plain(c.name)}</span>
-                  <NewTab href={c.link} ctx={ctx} />
-                </a>
+                <span className="sr-only">{w.certsIssuer}: </span>
+                <bdi>{c.issuer}</bdi>
               </p>
-            ) : null}
+            </div>
+            <div>
+              {c.date ? (
+                <p className="pp-dates">
+                  <span className="sr-only">{w.certsDate}: </span>
+                  {c.date}
+                </p>
+              ) : null}
+              {c.link ? (
+                <p className="pp-label">
+                  <a href={c.link} className="pp-grow" {...outside(c.link)}>
+                    {w.certsVerify}
+                    <span className="sr-only">: {plain(c.name)}</span>
+                    <NewTab href={c.link} ctx={ctx} />
+                  </a>
+                </p>
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>

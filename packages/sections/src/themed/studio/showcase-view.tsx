@@ -9,7 +9,7 @@ export function ShowcaseList({ items }: { items: ReactNode[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <ul className="st-works st-works-text" role="list">
+      <ul className="st-entries" role="list">
         {open ? items : items.slice(0, MAX)}
       </ul>
       {items.length > MAX ? (

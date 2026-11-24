@@ -9,8 +9,8 @@ import { registry } from '../../index';
 import { demoContent, expectEditHooks, renderSection } from '../testing';
 import { barHeight } from './activity';
 import { studio } from './index';
-import { mosaic } from './projects-board';
-import { fitChars, period, startsRtl } from './kit';
+import { SHOWN, folded } from './projects-board';
+import { firstSentence, fitChars, host, period, sectionNumber, shelfHost, startsRtl } from './kit';
 
 const TIER1: SectionKind[] = [
   'hero',
@@ -53,12 +53,21 @@ describe('Studio Tier 1 layouts', () => {
     }
   });
 
-  it('draws no counts, index numbers or tilts', () => {
+  it('numbers each titled section 01, 02 … on a tile of inks 1 to 5, and draws no tilts', () => {
     for (const kind of TIER1) {
       const { section } = renderSection('studio', kind, 'classic');
-      expect(section, kind).not.toMatch(/>0\d</);
       expect(section, kind).not.toContain('--st-tilt');
+      // One section on the page: a titled one is 01, the hero and the untitled kinds have no number.
+      if (['hero', 'about', 'socials'].includes(kind)) expect(section, kind).not.toContain('st-num');
+      else expect(section, kind).toMatch(/<span class="st-num" data-tile="1" aria-hidden="true">01<\/span>/);
     }
+    const sections = ['hero', 'a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({
+      id,
+      kind: id === 'hero' ? 'hero' : 'skills',
+      content: {}
+    }));
+    expect(sectionNumber({ headingId: 'f-title', sections } as never)).toBe(6);
+    expect(sectionNumber({ headingId: 'gone-title', sections } as never)).toBe(0);
   });
 });
 
@@ -87,27 +96,52 @@ describe('the field kit', () => {
   });
 
   it('shows the marquee only when themeOptions.studio.marquee is on (off by default)', () => {
-    expect(renderSection('studio', 'skills', 'classic').section).not.toContain('st-marquee');
+    expect(renderSection('studio', 'hero', 'classic').section).not.toContain('st-marquee');
     const on = { ...visitorConfig(demoConfig, themes.studio!) };
     on.look = { ...on.look, themeOptions: { studio: { marquee: true } } };
-    on.sections = [{ id: 'x', kind: 'skills', variant: 'classic', enabled: true, content: demoContent('skills') }];
+    on.sections = [{ id: 'x', kind: 'hero', variant: 'classic', enabled: true, content: demoContent('hero') }];
     expect(renderToStaticMarkup(createElement(Page, { config: on, registry }))).toContain('st-marquee');
   });
 });
 
 describe('the projects mosaic', () => {
-  const cells = (s: (string | undefined)[]) =>
-    s.reduce((n, x) => n + (x === 'big' || x === 'full' ? 4 : x === 'wide' ? 2 : 1), 0);
-  it('sets the first own project 2x2 and widens the last tiles, own ones first, to close the last row', () => {
-    expect(mosaic(6, 2)).toEqual(['big', undefined, undefined, undefined, undefined, 'wide', undefined, undefined]);
-    expect(mosaic(3, 3)).toEqual(['big', 'wide', 'wide', undefined, undefined, 'wide']);
-    expect(mosaic(1, 0)).toEqual(['full']);
-    expect(mosaic(2, 0)).toEqual(['wide', 'wide']);
+  const list = (own: number, clients: number) =>
+    [...Array(own)]
+      .map((_, i) => ({ id: `o${i}`, project: { client: false } }))
+      .concat([...Array(clients)].map((_, i) => ({ id: `c${i}`, project: { client: true } })));
+  it('shows the lead and two rows of three, client work kept in view', () => {
+    expect(SHOWN).toBe(7);
+    expect(folded(list(6, 2)).map((e) => e.id)).toEqual(['o0', 'o1', 'o2', 'o3', 'o4', 'c0', 'c1']);
+    expect(folded(list(13, 0))).toHaveLength(7);
+    expect(folded(list(1, 9)).map((e) => e.id)).toEqual(['o0', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5']);
+    expect(folded(list(3, 1))).toHaveLength(4);
   });
-  it('never leaves a hole in the last row', () => {
-    for (let own = 0; own <= 12; own++)
-      for (let clients = 0; clients <= 6; clients++)
-        expect(cells(mosaic(own, clients)) % 4, `${own} + ${clients}`).toBe(0);
+  it('folds past seven with "Show all", its total, aria-expanded and aria-controls; none at seven', () => {
+    const items = (n: number) =>
+      [...Array(n)].map((_, i) => ({ ...demoContent('projects').items[0]!, id: `p${i}`, client: false }));
+    const many = renderSection('studio', 'projects', 'classic', {
+      ...demoContent('projects'),
+      items: items(13)
+    }).section;
+    expect(many).toMatch(/aria-expanded="false" aria-controls="x-list"[^>]*>Show all 13 sites</);
+    expect(many).toContain('id="x-list"');
+    expect(many.match(/data-pf-item=/g)).toHaveLength(7);
+    const seven = renderSection('studio', 'projects', 'classic', {
+      ...demoContent('projects'),
+      items: items(7)
+    }).section;
+    expect(seven).not.toContain('aria-expanded');
+  });
+});
+
+describe('the lab and the site tiles', () => {
+  it('reads the host and the first sentence', () => {
+    expect(host('https://www.example.com/a/b')).toBe('example.com');
+    expect(host('#projects')).toBe('');
+    expect(firstSentence('Does one thing. Then more.')).toBe('Does one thing.');
+    expect(firstSentence('No stop at all')).toBe('No stop at all');
+    expect(shelfHost(['https://github.com/a', 'https://github.com/b', 'https://example.com'])).toBe('github.com');
+    expect(shelfHost(['https://a.example.com', 'https://b.example.com'])).toBeUndefined();
   });
 });
 

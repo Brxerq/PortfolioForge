@@ -1,11 +1,11 @@
 'use client';
-import { useRef, type CSSProperties } from 'react';
+import { useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
 import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
 import { fill } from '../shell-strings';
-import { StringsContext, socialLabel } from '../classic/strings';
+import { StringsContext } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
 import { lensSwitch, modeSwitch } from '../classic/lens-switch';
@@ -14,7 +14,6 @@ import { PaletteOptions, apply, paletteOption, useActivePalette } from '../class
 import { PointerFx } from '../classic/pointer-fx';
 import { ThemeSwitch } from '../classic/theme-switch';
 import { LanguageSwitch } from '../classic/language-switch';
-import { LocalTime } from '../classic/local-time';
 import { useReveal } from '../classic/use-reveal';
 import { PAPER_PALETTES } from './palettes';
 import type { Words } from './strings';
@@ -79,18 +78,82 @@ function StockSwitch({ words }: { words: Words }) {
   );
 }
 
-/** The index strip's letter for the section at `i`: A to Z, then figures. */
+/** The index strip's letter for the section at `i`: A to Z, then figures. The layouts' heads (themed/paper/kit.tsx) letter the same way. */
 const letter = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : String(i + 1));
 
+const everyHalfMinute = (tick: () => void) => {
+  const interval = window.setInterval(tick, 30_000);
+  return () => window.clearInterval(interval);
+};
+/** The minute now, as the store's snapshot: it changes once a minute, so the strip draws again only then. */
+const minute = () => Math.floor(Date.now() / 60_000);
+
 /**
- * The Paper page as a newspaper: a masthead (the place and time and the controls in the ears, the name set as large
- * as the sheet allows, a rule, and an index strip of the sections lettered A, B, C), the sections each under a heavy
- * rule, and a slim colophon above a double rule. Nothing is fixed: the masthead scrolls away, ⌘K opens the menu.
+ * The edition strip: the place, today's date and the time, from the visitor's clock, in the person's time zone when
+ * there is one. The date and time are empty on the server; the strip keeps its height until they come.
+ */
+function Edition({ location, timeZone, lang }: { location?: string; timeZone?: string; lang: string }) {
+  const now = useSyncExternalStore(everyHalfMinute, minute, () => 0);
+  const at = now ? new Date(now * 60_000) : undefined;
+  const date = at
+    ? new Intl.DateTimeFormat(lang, {
+        timeZone,
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(at)
+    : '';
+  // Each part of the time in the page's language; the mark between the hour and the minute is the one that blinks.
+  const time =
+    at && timeZone
+      ? new Intl.DateTimeFormat(lang, {
+          timeZone,
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+          timeZoneName: 'short'
+        }).formatToParts(at)
+      : [];
+  return (
+    <p className="pp-edition">
+      <span aria-hidden className="pp-heavy">
+        <span className="rail-nodes" />
+      </span>
+      {location ? (
+        <span className="pp-edition-place">
+          <bdi>{location}</bdi>
+        </span>
+      ) : null}
+      <span suppressHydrationWarning>{date}</span>
+      {timeZone ? (
+        <span suppressHydrationWarning dir="ltr">
+          {time.map((part, i) =>
+            part.type === 'literal' && time[i - 1]?.type === 'hour' ? (
+              <span key={i} className="pp-tick">
+                {part.value}
+              </span>
+            ) : (
+              part.value
+            )
+          )}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+/**
+ * The Paper page as a newspaper: a masthead (the menu and the controls in the ears, the name set as large as the
+ * sheet allows, a heavy rule, the edition strip with the place, date and time, and an index strip of the sections
+ * lettered A, B, C), the sections each under a ruled head with its letter, and a slim colophon above a double rule.
+ * Nothing is fixed: the masthead scrolls away, ⌘K opens the menu.
  */
 export function PaperShell({
   name,
   location,
   timeZone,
+  language,
   decor,
   chrome,
   socials,
@@ -106,12 +169,17 @@ export function PaperShell({
   // A post's page has the post's title as its h1.
   const Name = ownPage ? 'p' : 'h1';
   const key = sections.map((s) => s.id).join(' ');
-  useReveal(root, '[data-slot="panel"] > *', key);
+  // Heads draw their rule in; items rise in turn (paper.css, Motion).
+  useReveal(root, '.pp-head, [data-slot="panel"] [data-pf-item]', key);
   const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
   const linked = navSections(sections, chrome, titled);
   const grain = decor.texture.variant === 'none' ? 0 : decor.texture.intensity / 100;
   // The name is sized from its length so it spans the sheet on one line (two at most on a phone).
-  const length = { '--pp-len': Math.max(4, [...name].length) } as CSSProperties;
+  // The longest word caps it too, so one long word never runs past the sheet on a phone.
+  const length = {
+    '--pp-len': Math.max(4, [...name].length),
+    '--pp-word': Math.max(4, ...name.split(/\s+/).map((w) => [...w].length))
+  } as CSSProperties;
   // A Latin name keeps the display tracking on a right-to-left or Chinese page; other scripts set it plain.
   const latin = /^[\p{Script=Latin}\p{Zs}'’.-]+$/u.test(name) || undefined;
 
@@ -133,47 +201,35 @@ export function PaperShell({
           <div className="pp-sheet">
             <header className="pp-masthead">
               <div className="pp-ears">
-                {location ? (
-                  <p className="pp-edition">
-                    {location}
-                    {timeZone ? (
-                      <>
-                        {' · '}
-                        <LocalTime timeZone={timeZone} />
-                      </>
-                    ) : null}
-                  </p>
-                ) : (
-                  <span />
-                )}
+                <CommandMenu
+                  skin={MENU_SKIN}
+                  socials={socials}
+                  sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
+                />
                 <div className="pp-controls">
                   <ModeWord strings={strings} />
                   <StockSwitch words={words} />
                   <ThemeSwitch className={CONTROL} />
                   <LanguageSwitch className={CONTROL} menuClassName="rounded-none" />
-                  <CommandMenu
-                    skin={MENU_SKIN}
-                    socials={socials}
-                    sections={titled.map((s) => ({ title: s.title, href: `#${s.id}`, kind: s.kind }))}
-                  />
                 </div>
               </div>
               <Name className="pp-name" style={length} data-latin={latin}>
                 <bdi>{name}</bdi>
               </Name>
-              <div className="pp-rule-thick" aria-hidden>
-                <span className="rail-nodes" />
-              </div>
+              <Edition location={location} timeZone={timeZone} lang={language} />
               {linked.length ? (
                 <nav aria-label={words.contents} className="pp-nav pp-index">
                   <ul>
-                    {linked.map((s, i) => (
+                    {linked.map((s) => (
                       <li key={s.id}>
                         <a href={`#${s.id}`}>
-                          <span aria-hidden className="pp-index-letter">
-                            {letter(i)}
-                          </span>
-                          {s.title}
+                          {/* A section picked for the nav that has no head of its own has no letter either. */}
+                          {titled.includes(s) ? (
+                            <span aria-hidden className="pp-index-letter">
+                              {letter(titled.indexOf(s))}
+                            </span>
+                          ) : null}
+                          <bdi>{s.title}</bdi>
                         </a>
                       </li>
                     ))}
@@ -193,35 +249,15 @@ export function PaperShell({
           {/* 'line' too: the old builder footer switch wrote 'line' in every theme, and Paper drew its colophon for it. */}
           {chrome.footer === 'columns' || chrome.footer === 'line' ? (
             <footer className="pp-colophon">
-              <div>
-                <p className="pp-colophon-name">
-                  <bdi>{name}</bdi>
-                </p>
-                <p>
-                  © {new Date().getFullYear()} <bdi>{name}</bdi> ·{' '}
-                  <a href="#main">
-                    {words.top}{' '}
-                    <span aria-hidden className="pp-up">
-                      ↑
-                    </span>
-                  </a>
-                </p>
-              </div>
-              {socials.length ? (
-                <ul className="pp-colophon-links">
-                  {socials.map((sc) => (
-                    <li key={sc.href}>
-                      <a
-                        href={sc.href}
-                        target={sc.kind === 'email' ? undefined : '_blank'}
-                        rel={sc.kind === 'email' ? undefined : 'noopener noreferrer'}
-                      >
-                        {socialLabel(strings, sc.kind)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              <p suppressHydrationWarning>
+                © {new Date().getFullYear()} <bdi>{name}</bdi>
+              </p>
+              <a href="#main">
+                {words.top}{' '}
+                <span aria-hidden className="pp-up">
+                  ↑
+                </span>
+              </a>
             </footer>
           ) : chrome.footer !== 'none' ? (
             <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />

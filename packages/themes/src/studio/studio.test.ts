@@ -149,8 +149,8 @@ describe('Studio own colours', () => {
     // A section's own accent fills the section: its tags take the chip made for that fill (part-colors.ts).
     expect(css).toContain('--st-chip: var(--section-fill-chip);');
     expect(studio.css).toContain('--studio-tile-1-chip:');
-    // The paper, the ink tile, a plain card and the project dialog.
-    expect(css.match(/--st-chip: initial;/g)).toHaveLength(4);
+    // The paper, the ink tile and a plain card.
+    expect(css.match(/--st-chip: initial;/g)).toHaveLength(3);
   });
   it('writes the tiles for data-palette="custom"', () => {
     const { css: rules } = studio.customPalette!('#abc', '#f0f');

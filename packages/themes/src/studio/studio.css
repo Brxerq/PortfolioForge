@@ -16,13 +16,29 @@ html[data-theme='studio'] {
   --st-r: 0;
   --st-bar: 4rem;
   --header-height: 4rem;
+  /* The wall: a tile's padding and the gap between tiles; the side gutter of an edge-to-edge sheet. */
+  --st-pad-tile: clamp(1.5rem, 3vw, 2.25rem);
+  --st-tgap: 0.75rem;
+  --st-side: max(var(--st-m), (100% - var(--st-max)) / 2);
+  /* Type steps: small labels, a lede, M (strips, names), L (titles), and the display tracking at L and XL. */
+  --st-small: 0.875rem;
+  --st-lede: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --st-m-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --st-l-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  --st-track-l: -0.035em;
+  --st-track-xl: -0.045em;
+  /* The mean letter width at weight 800, in em, of a name and of an email address (fits the line to the box). */
+  --st-fit: 0.58;
+  --st-fit-mail: 0.6;
 }
 html[data-theme='studio'][data-fonts='archivo'] {
   --st-display: 'Archivo', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --st-fit: 0.64;
 }
 html[data-theme='studio'][data-fonts='grotesk'] {
   --font-inter: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
   --st-display: 'Space Grotesk', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --st-fit: 0.64;
 }
 /* Arabic, Urdu, Persian, Hebrew and Chinese: the display face stays first (a Latin name keeps it), the script's own
    letters come from the system; no tracking. */
@@ -81,13 +97,7 @@ html[data-theme='studio'] [data-studio] :focus-visible {
 
 /* ---- The paper and the tiles. A section and an outline tile are the paper; a tile with data-tile takes its ink and
    re-points the kit's variables, so text, tags and buttons on it stay readable. ---- */
-html[data-theme='studio']
-  [data-studio]
-  :is(
-    :where([data-kind='open-source'] .st-rows > .st-row, .st-works > .st-work, .st-quotes > li),
-    .pf-section,
-    .st-tile
-  ) {
+html[data-theme='studio'] [data-studio] :is(.pf-section, .st-tile) {
   --st-fill: var(--st-bg);
   --st-on: var(--st-ink);
   --st-off: var(--st-bg);
@@ -151,64 +161,6 @@ html[data-theme='studio'] [data-studio] [data-tile='ink'] {
   --st-off: var(--st-ink);
   --st-chip: initial;
 }
-/* Repos, works and quotes: each a tile, taking the inks in turn. */
-html[data-theme='studio']
-  [data-studio]
-  :is([data-kind='open-source'] .st-rows > .st-row, .st-works > .st-work, .st-quotes > li) {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-  padding: clamp(1.25rem, 2.6vw, 2.25rem);
-  border-radius: var(--st-r);
-  background: var(--st-fill);
-}
-html[data-theme='studio']
-  [data-studio]
-  :is([data-kind='open-source'] .st-rows > .st-row, .st-works > .st-work, .st-quotes > li):nth-child(5n + 1) {
-  --st-fill: var(--studio-tile-1);
-  --st-on: var(--studio-tile-1-fg);
-  --st-off: var(--studio-tile-1-off);
-  --st-chip: var(--studio-tile-1-chip);
-}
-html[data-theme='studio']
-  [data-studio]
-  :is([data-kind='open-source'] .st-rows > .st-row, .st-works > .st-work, .st-quotes > li):nth-child(5n + 2) {
-  --st-fill: var(--studio-tile-2);
-  --st-on: var(--studio-tile-2-fg);
-  --st-off: var(--studio-tile-2-off);
-  --st-chip: var(--studio-tile-2-chip);
-}
-html[data-theme='studio']
-  [data-studio]
-  :is([data-kind='open-source'] .st-rows > .st-row, .st-works > .st-work, .st-quotes > li):nth-child(5n + 3) {
-  --st-fill: var(--studio-tile-3);
-  --st-on: var(--studio-tile-3-fg);
-  --st-off: var(--studio-tile-3-off);
-  --st-chip: var(--studio-tile-3-chip);
-}
-html[data-theme='studio']
-  [data-studio]
-  :is([data-kind='open-source'] .st-rows > .st-row, .st-works > .st-work, .st-quotes > li):nth-child(5n + 4) {
-  --st-fill: var(--studio-tile-4);
-  --st-on: var(--studio-tile-4-fg);
-  --st-off: var(--studio-tile-4-off);
-  --st-chip: var(--studio-tile-4-chip);
-}
-html[data-theme='studio']
-  [data-studio]
-  :is([data-kind='open-source'] .st-rows > .st-row, .st-works > .st-work, .st-quotes > li):nth-child(5n) {
-  --st-fill: var(--studio-tile-5);
-  --st-on: var(--studio-tile-5-fg);
-  --st-off: var(--studio-tile-5-off);
-  --st-chip: var(--studio-tile-5-chip);
-}
-html[data-theme='studio']
-  [data-studio]
-  :is([data-kind='open-source'] .st-rows > .st-row, .st-works > .st-work, .st-quotes > li)
-  [data-slot='tag'] {
-  color: var(--st-on);
-}
 html[data-theme='studio'] [data-studio] .pf-section {
   margin: 0;
   padding: 0;
@@ -269,6 +221,14 @@ html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-boa
   color: var(--st-on);
   box-shadow: none;
   backdrop-filter: none;
+}
+/* The category buttons of a list (CategoryFilter) come before its board: on the page's margin, the board close under. */
+html[data-theme='studio'] [data-studio] .pf-filter {
+  margin: var(--st-block) 0 0;
+  padding-inline: max(var(--st-m), (100% - var(--st-max)) / 2);
+}
+html[data-theme='studio'] [data-classic][data-studio] .pf-filter + [data-slot='panel'].st-board {
+  padding-block-start: 1rem;
 }
 html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::before,
 html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::after {
@@ -571,18 +531,13 @@ html[data-theme='studio'] [data-studio] .st-board p {
 }
 html[data-theme='studio'] .st-lede {
   max-width: 30ch;
-  font: 600 clamp(1.5rem, 1.05rem + 1.5vw, 2.25rem) / 1.2 var(--st-display);
+  font: 500 clamp(1.5rem, 1.05rem + 1.5vw, 2.25rem) / 1.2 var(--st-display);
   letter-spacing: -0.015em;
 }
 html[data-theme='studio'] .st-meta {
   font-size: var(--step-0);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-html[data-theme='studio'] .st-sub {
-  margin: 0 0 1rem;
-  font: 700 var(--step-2) / 1.15 var(--st-display);
-  letter-spacing: -0.01em;
 }
 html[data-theme='studio'] .st-after {
   display: flex;
@@ -611,7 +566,7 @@ html[data-theme='studio'] .st-row-lead {
 }
 html[data-theme='studio'] .st-row-title {
   margin: 0;
-  font: 800 clamp(1.75rem, 1.2rem + 2vw, 3rem) / 1 var(--st-display);
+  font: 700 clamp(1.75rem, 1.2rem + 2vw, 3rem) / 1 var(--st-display);
   letter-spacing: var(--st-track);
   overflow-wrap: break-word;
 }
@@ -634,11 +589,6 @@ html[data-theme='studio'] .st-pos {
   display: grid;
   gap: 0.5rem;
 }
-html[data-theme='studio'] .st-pos-head {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
 html[data-theme='studio'] .st-pos-title {
   margin: 0;
   font: 700 var(--step-2) / 1.15 var(--st-display);
@@ -651,50 +601,11 @@ html[data-theme='studio'] .st-pos-title a {
 html[data-theme='studio'] .st-pos-title a:hover {
   text-decoration: underline;
 }
-html[data-theme='studio'] .st-years {
-  font: 800 clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem) / 1.05 var(--st-display);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-html[data-theme='studio'] .st-list {
-  display: grid;
-  gap: 0.375rem;
-  margin: 0.25rem 0 0;
-  padding-inline-start: 1.25rem;
-  list-style: square;
-}
-html[data-theme='studio'] .st-logo {
-  display: inline-grid;
-  flex-shrink: 0;
-  width: 2.75rem;
-  height: 2.75rem;
-  overflow: hidden;
-  border-radius: var(--st-r);
-  background: var(--st-off);
-}
-html[data-theme='studio'] .st-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
 html[data-theme='studio'] .st-clamp {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-}
-html[data-theme='studio'] .st-cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 2rem 2.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-html[data-theme='studio'] .st-cols > li {
-  display: grid;
-  align-content: start;
-  gap: 0.375rem;
 }
 html[data-theme='studio'] .st-text-link {
   color: inherit;
@@ -702,13 +613,6 @@ html[data-theme='studio'] .st-text-link {
   text-decoration: underline;
   text-decoration-thickness: 0.12em;
   text-underline-offset: 0.25em;
-}
-html[data-theme='studio'] .st-arrow {
-  display: inline-block;
-  width: 0.6em;
-  height: 0.6em;
-  margin-inline-start: 0.15em;
-  vertical-align: 0.05em;
 }
 @media (min-width: 64rem) {
   html[data-theme='studio'] .st-row {
@@ -783,7 +687,7 @@ html[data-theme='studio'] [data-classic][data-studio] .pf-btn {
   background: var(--foreground);
   color: var(--part-on, var(--st-off));
   box-shadow: none;
-  font: 800 var(--step-1) / 1 var(--st-display);
+  font: 800 1.125rem / 1.2 var(--st-display);
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -969,7 +873,7 @@ html[data-theme='studio'] .st-big-link svg {
   height: 1.75rem;
 }
 html[data-theme='studio'] .st-big-link-name {
-  font: 800 var(--step-3) / 1 var(--st-display);
+  font: 700 var(--step-2) / 1 var(--st-display);
   letter-spacing: -0.02em;
 }
 html[data-theme='studio'] .st-big-link .st-meta {
@@ -979,78 +883,6 @@ html[data-theme='studio'] .st-big-link .st-meta {
 html[data-theme='studio'] .st-big-link:hover .st-big-link-name {
   text-decoration: underline;
   text-decoration-thickness: 0.08em;
-}
-
-/* ---- Projects: the pictures large, two to a row ---- */
-html[data-theme='studio'] .st-works {
-  display: grid;
-  gap: var(--st-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-html[data-theme='studio'] .st-work {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  min-width: 0;
-  container-type: inline-size;
-}
-@media (min-width: 48rem) and (max-width: 63.99rem) {
-  html[data-theme='studio'] .st-works {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: calc(var(--st-gap) * 1.5);
-  }
-}
-html[data-theme='studio'] .st-dialog {
-  width: min(44rem, calc(100vw - 2rem));
-  max-height: calc(100svh - 2rem);
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-  border: 0;
-  border-radius: var(--st-r);
-  background: var(--st-bg);
-  color: var(--st-ink);
-  box-shadow: 0 2rem 4rem -1rem color-mix(in oklab, var(--st-ink) 50%, transparent);
-  --foreground: var(--st-ink);
-  --st-on: var(--st-ink);
-  --st-off: var(--st-bg);
-  --st-fill: var(--st-bg);
-  --st-chip: initial;
-}
-html[data-theme='studio'] .st-dialog[open] {
-  display: grid;
-  gap: 1rem;
-}
-html[data-theme='studio'] .st-dialog::backdrop {
-  background: color-mix(in oklab, var(--st-ink) 60%, transparent);
-}
-html[data-theme='studio'] .st-dialog [data-slot='tag'] {
-  background: var(--muted);
-}
-html[data-theme='studio'] .st-dialog-close {
-  justify-self: end;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin: -0.75rem -0.75rem 0 0;
-  margin-inline: 0 -0.75rem;
-}
-html[data-theme='studio'] .st-shots {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-html[data-theme='studio'] .st-shots button {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--st-r);
 }
 
 /* ---- Stats: the figures very large in a row ---- */
@@ -1067,7 +899,7 @@ html[data-theme='studio'] .st-figure {
 }
 html[data-theme='studio'] .st-figure dt {
   font-size: var(--step-1);
-  font-weight: 600;
+  font-weight: 500;
 }
 html[data-theme='studio'] .st-figure dd {
   margin: 0;
@@ -1076,25 +908,7 @@ html[data-theme='studio'] .st-figure dd {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Motion: the marquee runs, the ring turns; the entrance comes from Classic's [data-seen] rules ---- */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme='studio'][data-avatar-ring='spin'] .st-avatar-frame::after {
-    animation: st-spin 9s linear infinite;
-  }
-  html[data-theme='studio'][data-motion='none'] .st-avatar-frame::after {
-    animation: none;
-  }
-  /* Each item of a section comes in a little after the one before it (look.style.entrance draws it). */
-  html[data-theme='studio'] [data-studio] [data-pf-item][data-seen]:nth-child(2) {
-    animation-delay: 70ms;
-  }
-  html[data-theme='studio'] [data-studio] [data-pf-item][data-seen]:nth-child(3) {
-    animation-delay: 140ms;
-  }
-  html[data-theme='studio'] [data-studio] [data-pf-item][data-seen]:nth-child(n + 4) {
-    animation-delay: 210ms;
-  }
-}
+/* ---- Motion: the loops' keyframes; every rule that runs them is in the wall's motion block below ---- */
 @keyframes st-marquee {
   to {
     transform: translateX(calc(-50% * var(--pf-x, 1)));
@@ -1103,24 +917,6 @@ html[data-theme='studio'] .st-figure dd {
 @keyframes st-spin {
   to {
     transform: rotate(1turn);
-  }
-}
-
-/* ---- Quotes: notes pinned to the field, each a little askew (straight without motion) ---- */
-html[data-theme='studio'] .st-quotes {
-  gap: clamp(1rem, 2.5vw, 2rem);
-}
-@media (min-width: 48rem) {
-  html[data-theme='studio'] .st-quotes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme='studio']:not([data-motion='none']) .st-quotes > li:nth-child(odd) {
-    transform: rotate(calc(-1.25deg * var(--pf-x, 1)));
-  }
-  html[data-theme='studio']:not([data-motion='none']) .st-quotes > li:nth-child(even) {
-    transform: rotate(calc(1deg * var(--pf-x, 1))) translateY(0.75rem);
   }
 }
 
@@ -1140,51 +936,23 @@ html[data-theme='studio'] [data-kind='clients'] .st-row-title {
   font-size: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
 }
 
-/* ---- AI demos: the names as big words on posters, three to a row ---- */
-html[data-theme='studio'] .st-works-text > .st-work .st-row-title {
-  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
-}
-
 /* A list after a heading or "Show more" keeps the full width. */
 html[data-theme='studio'] .st-after > :is(ol, ul, div) {
   align-self: stretch;
 }
 
-/* ---- Open source and AI demos: tiles of unequal width, three columns, the last filling its row ---- */
-@media (min-width: 64rem) {
-  html[data-theme='studio'] [data-kind='open-source'] .st-rows,
-  html[data-theme='studio'] .st-works.st-works-text {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:nth-child(4n + 1),
-  html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:nth-child(4n),
-  html[data-theme='studio'] .st-works.st-works-text > .st-work:nth-child(4n + 1),
-  html[data-theme='studio'] .st-works.st-works-text > .st-work:nth-child(4n) {
-    grid-column: span 2;
-  }
-  html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:last-child,
-  html[data-theme='studio'] .st-works.st-works-text > .st-work:last-child {
-    grid-column-end: -1;
-  }
-  html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:nth-child(4n + 1) .st-row-title,
-  html[data-theme='studio'] .st-works.st-works-text > .st-work:nth-child(4n + 1) .st-row-title {
-    font-size: clamp(3rem, 1.5rem + 4vw, 6rem);
-  }
-}
-
-/* ---- Stats: two to a row, each number as wide as half the page ---- */
+/* ---- Stats: up to four to a row ---- */
 html[data-theme='studio'] .st-figures {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: clamp(2rem, 4vw, 3.5rem) var(--st-gap);
 }
 html[data-theme='studio'] .st-figure dd {
-  font-size: clamp(5rem, 15vw, 15rem);
   line-height: 0.82;
 }
 
 /* ---- Writing: each post's title large, the date over it, the cover beside ---- */
 html[data-theme='studio'] .st-post .st-pos-title {
-  font: 800 clamp(1.75rem, 1rem + 2.6vw, 3.5rem) / 1 var(--st-display);
+  font: 700 clamp(1.75rem, 1rem + 2.6vw, 3.5rem) / 1 var(--st-display);
   letter-spacing: var(--st-track);
 }
 
@@ -1241,28 +1009,6 @@ html[data-theme='studio']:lang(fa) :is([data-st-head], .st-name, .st-row-title) 
 html[data-theme='studio'] .st-after > div:has(> .pf-btn) {
   justify-content: flex-start;
 }
-/* A title's arrow stays with its last word. */
-html[data-theme='studio'] .st-row-title .st-arrow {
-  display: inline;
-  white-space: nowrap;
-}
-
-/* ---- r3: no holes. Tiles grow to fill each row, so a row never ends in an empty gap. ---- */
-html[data-theme='studio'] .st-works.st-works-text,
-html[data-theme='studio'] [data-kind='open-source'] .st-rows {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--st-gap);
-}
-html[data-theme='studio'] .st-works.st-works-text > .st-work,
-html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row {
-  flex: 1 1 20rem;
-  grid-column: auto;
-}
-html[data-theme='studio'] .st-works.st-works-text > .st-work:nth-child(3n + 1),
-html[data-theme='studio'] [data-kind='open-source'] .st-rows > .st-row:nth-child(3n + 1) {
-  flex-basis: 34rem;
-}
 
 /* ---- Writing: each post a full-width title at display size, its picture a field under it ---- */
 html[data-theme='studio'] .st-rows > .st-post {
@@ -1273,9 +1019,10 @@ html[data-theme='studio'] .st-rows > .st-post {
 html[data-theme='studio'] .st-post .st-row-body {
   max-width: none;
 }
+/* Under the section heading's size: a post is an item of the list, not a second heading. */
 html[data-theme='studio'] .st-post .st-pos-title {
-  font-size: clamp(2.5rem, 1rem + 5vw, 6rem);
-  line-height: 0.95;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  line-height: 1;
 }
 html[data-theme='studio'] .st-rows > .st-post > .st-post-cover,
 html[data-theme='studio'] .st-rows > .st-post > .st-post-cover img {
@@ -1326,12 +1073,12 @@ html[data-theme='studio'] [data-kind='clients'] .st-row-title {
 }
 
 /* ---- Certificates and socials: items grow to fill each row ---- */
-html[data-theme='studio'] :is(.st-cols:has(> .st-cert), .st-link-row) {
+html[data-theme='studio'] :is(.st-link-row) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--st-gap);
 }
-html[data-theme='studio'] :is(.st-cols > .st-cert, .st-link-row > li) {
+html[data-theme='studio'] :is(.st-link-row > li) {
   flex: 1 1 16rem;
 }
 
@@ -1347,9 +1094,9 @@ html[data-theme='studio'] [data-studio]:has([data-kind='socials']) :is(.st-hero,
   display: none;
 }
 
-/* ---- Numbers ---- */
+/* ---- Numbers: large, but under the name: four fit a row without touching ---- */
 html[data-theme='studio'] [data-studio] .st-figure dd {
-  font-size: clamp(5rem, 15vw, 15rem);
+  font-size: clamp(3.5rem, 1.5rem + 6vw, 7.5rem);
 }
 
 /* ---- Arabic, Urdu, Persian: heavier display type, labels and the email on the text side ---- */
@@ -1358,10 +1105,6 @@ html[data-theme='studio']:lang(ur) :is([data-st-head], .st-row-title, .st-pos-ti
 html[data-theme='studio']:lang(fa) :is([data-st-head], .st-row-title, .st-pos-title) {
   font-weight: 900;
   -webkit-text-stroke: 0.035em currentColor;
-}
-/* dir=auto turns a Latin label left; on a right-to-left page it keeps to the page's side. */
-html[data-theme='studio'][dir='rtl'] .st-sub {
-  text-align: right;
 }
 html[data-theme='studio'] .st-email {
   max-width: 100%;
@@ -1387,15 +1130,15 @@ html[data-theme='studio'] [data-kind='clients'] .st-rows > .st-row {
 }
 
 /* Arabic, Urdu, Persian: the email inside the margin, one text side per block, heavy sub-headings. */
-html[data-theme='studio'][dir='rtl'] :is(.st-row, .st-work, .st-form, .st-cert) :is(p, h3, h4, li, label) {
+html[data-theme='studio'][dir='rtl'] :is(.st-row, .st-form, .st-cert) :is(p, h3, h4, li, label) {
   text-align: right;
 }
 html[data-theme='studio'][dir='rtl'] .st-form :is(input, textarea) {
   direction: rtl;
 }
-html[data-theme='studio']:lang(ar) :is(.st-sub, h3, h4),
-html[data-theme='studio']:lang(ur) :is(.st-sub, h3, h4),
-html[data-theme='studio']:lang(fa) :is(.st-sub, h3, h4) {
+html[data-theme='studio']:lang(ar) :is(h3, h4),
+html[data-theme='studio']:lang(ur) :is(h3, h4),
+html[data-theme='studio']:lang(fa) :is(h3, h4) {
   font-weight: 900;
 }
 
@@ -1417,15 +1160,6 @@ html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img {
   max-height: 60vh;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-}
-
-html[data-theme='studio'] .st-cols:has(> .st-cert) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  align-items: start;
-}
-html[data-theme='studio'] .st-cols > .st-cert:not(:has(.st-logo)) {
-  padding-top: calc(2.75rem + 0.75rem);
 }
 
 /* Socials: one even row. */
@@ -1452,10 +1186,6 @@ html[data-theme='studio'] .st-bar-fill {
   html[data-theme='studio'] .st-month:nth-child(even) .st-bar-name {
     visibility: visible;
   }
-}
-/* A Latin line in a right-to-left list keeps its marker next to its words. */
-html[data-theme='studio'][dir='rtl'] .st-list {
-  list-style-position: inside;
 }
 html[data-theme='studio'] .st-links-band .st-link-row > li {
   flex: 1 1 auto;
@@ -1506,8 +1236,8 @@ html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img {
 
 /* About: the bio set larger, so it fills its column beside the facts. */
 html[data-theme='studio'] .st-about .st-bio .st-lede {
-  font-size: clamp(1.75rem, 1rem + 2.4vw, 3.25rem);
-  line-height: 1.1;
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+  line-height: 1.15;
 }
 
 /* Right-to-left: numbers and labels on one side, the custom text right, heavy ledes. */
@@ -1515,9 +1245,9 @@ html[data-theme='studio'][dir='rtl'] .st-figure :is(dt, dd),
 html[data-theme='studio'][dir='rtl'] .st-custom-text :is(p, li, h3) {
   text-align: right;
 }
-html[data-theme='studio']:lang(ar) :is(.st-lede, .st-sub),
-html[data-theme='studio']:lang(ur) :is(.st-lede, .st-sub),
-html[data-theme='studio']:lang(fa) :is(.st-lede, .st-sub) {
+html[data-theme='studio']:lang(ar) :is(.st-lede),
+html[data-theme='studio']:lang(ur) :is(.st-lede),
+html[data-theme='studio']:lang(fa) :is(.st-lede) {
   font-weight: 900;
 }
 /* The palette's yellow tile ink reads on paper and on the dark field alike. */
@@ -1569,9 +1299,9 @@ html[data-theme='studio'] .st-bars .st-bar-fill {
 }
 
 /* Arabic, Urdu, Persian: sub-headings and ledes as heavy as the display type. */
-html[data-theme='studio']:lang(ar) :is(.st-lede, .st-sub),
-html[data-theme='studio']:lang(ur) :is(.st-lede, .st-sub),
-html[data-theme='studio']:lang(fa) :is(.st-lede, .st-sub) {
+html[data-theme='studio']:lang(ar) :is(.st-lede),
+html[data-theme='studio']:lang(ur) :is(.st-lede),
+html[data-theme='studio']:lang(fa) :is(.st-lede) {
   -webkit-text-stroke: 0.035em currentColor;
 }
 
@@ -1646,25 +1376,6 @@ html[data-theme='studio'].dark [data-studio] .st-avatar.pf-avatar {
   --surface-2: color-mix(in oklab, var(--st-on) 82%, var(--st-fill));
   background: var(--surface-2);
 }
-/* Right to left: each bullet on the page's start side and every line at one indent, a Latin line too. */
-html[data-theme='studio'][dir='rtl'] .st-list {
-  list-style: none;
-  padding-inline-start: 0;
-  padding-right: 1.25rem;
-}
-html[data-theme='studio'][dir='rtl'] .st-list > li {
-  position: relative;
-  text-align: right;
-}
-html[data-theme='studio'][dir='rtl'] .st-list > li::before {
-  content: '';
-  position: absolute;
-  top: 0.55em;
-  right: -1.25rem;
-  width: 0.4em;
-  height: 0.4em;
-  background: currentColor;
-}
 /* ==words== in a text: a field has one ink, so the words are a marker stroke, the field's letters and fill swapped. */
 html[data-theme='studio'] [data-studio] .pf-mark {
   padding-inline: 0.15em;
@@ -1674,15 +1385,16 @@ html[data-theme='studio'] [data-studio] .pf-mark {
   box-decoration-break: clone;
 }
 
-/* ==== The wall: tiles, heads, the hero poster, tickets, the mosaic, strips, school tiles, the contact field, the
-   bar and the foot. ==== */
+/* ==== The wall (docs: the Studio spec): tiles, heads, the hero sheet, the ledger, the mosaic, quotes, the stack,
+   the lab, schools, the contact sheet, strips, the bar and the foot. ==== */
 
-/* A tile: a flat block of its ink (data-tile); without one it is an outline card on the paper. */
+/* A tile: a flat block of its ink (data-tile); without one it is paper with a 2px ink border. A paper tile may name
+   an ink (data-hue): it shows on one accent, and the tile fills with it on hover. */
 html[data-theme='studio'] [data-studio] .st-tile {
   position: relative;
   min-width: 0;
   margin: 0;
-  padding: clamp(1rem, 2vw, 1.375rem);
+  padding: var(--st-pad-tile);
   overflow: hidden;
   border: 2px solid var(--st-ink);
   border-radius: var(--st-r);
@@ -1691,6 +1403,30 @@ html[data-theme='studio'] [data-studio] .st-tile {
 }
 html[data-theme='studio'] [data-studio] .st-tile[data-tile] {
   border-color: transparent;
+}
+html[data-theme='studio'] [data-studio] [data-hue='1'] {
+  --st-hue: var(--studio-tile-1);
+  --st-hue-on: var(--studio-tile-1-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='2'] {
+  --st-hue: var(--studio-tile-2);
+  --st-hue-on: var(--studio-tile-2-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='3'] {
+  --st-hue: var(--studio-tile-3);
+  --st-hue-on: var(--studio-tile-3-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='4'] {
+  --st-hue: var(--studio-tile-4);
+  --st-hue-on: var(--studio-tile-4-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='5'] {
+  --st-hue: var(--studio-tile-5);
+  --st-hue-on: var(--studio-tile-5-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='6'] {
+  --st-hue: var(--studio-tile-6);
+  --st-hue-on: var(--studio-tile-6-fg);
 }
 /* Tile styles (look.style.card). "lines", the first, is the flat tile above. */
 html[data-theme='studio'][data-card='lines'] [data-studio] .st-tile[data-tile] {
@@ -1714,31 +1450,25 @@ html[data-theme='studio'][data-card='plain'] [data-studio] .st-tile[data-tile] {
   --st-chip: initial;
   border-color: var(--st-ink);
 }
+html[data-theme='studio'] [data-studio] .st-tile :focus-visible {
+  outline: 3px solid var(--st-on);
+  outline-offset: 2px;
+}
 
+/* Three levels in a tile or row: a label (small, 600), a title (display 800), body text. No capitals, no tracking. */
 html[data-theme='studio'] .st-label {
-  margin: 0;
-  font: 700 var(--step--1) / 1.25 var(--font-inter);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 0.75rem;
+  font: 600 var(--st-small) / 1.4 var(--font-inter);
+  letter-spacing: 0;
+  text-transform: none;
 }
 html[data-theme='studio'] :is(.st-socials, .st-foot-links) {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.375rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-html[data-theme='studio'] .st-social-icon {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  color: inherit;
-}
-html[data-theme='studio'] .st-social-icon svg {
-  width: 1.5rem;
-  height: 1.5rem;
 }
 html[data-theme='studio'] .st-flip-x {
   transform: scaleX(var(--pf-x, 1));
@@ -1753,47 +1483,142 @@ html[data-theme='studio'] .st-dot {
 }
 html[data-theme='studio'] .st-game {
   width: 100%;
+  padding: clamp(1rem, 3vw, 2rem) var(--st-side) 0.75rem;
 }
-/* A pill link: the outline of its letters, filled on hover. */
+/* Skills, products and tags: a plain line, never chips. */
+html[data-theme='studio'] .st-plain {
+  margin: 0.75rem 0 0;
+  font: 600 var(--st-small) / 1.4 var(--font-inter);
+}
+html[data-theme='studio'] .st-lines {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-role {
+  margin: 0;
+  font-weight: 700;
+}
+/* A pill: the outline of its letters, filled with them on hover. */
 html[data-theme='studio'] .st-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  padding: 0.3rem 0.9rem;
   border: 2px solid currentColor;
   border-radius: 999px;
   color: inherit;
-  font: 700 var(--step-0) / 1 var(--font-inter);
+  font: 700 var(--st-small) / 1.2 var(--st-display);
   text-decoration: none;
-}
-html[data-theme='studio'] .st-pill:hover {
-  background: var(--st-on);
-  color: var(--st-fill);
+  white-space: nowrap;
 }
 html[data-theme='studio'] .st-pill svg {
   width: 1.1rem;
   height: 1.1rem;
 }
+/* The status: a dot, then the words. */
+html[data-theme='studio'] .st-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  font-weight: 700;
+}
+html[data-theme='studio'] .st-status::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* A print sheet's four corner marks, inside its corners. */
+html[data-theme='studio'] .st-crop {
+  --st-inset: clamp(0.625rem, 1.6vw, 1.25rem);
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0 solid currentColor;
+  pointer-events: none;
+}
+html[data-theme='studio'] .st-crop[data-corner='ss'] {
+  inset-block-start: var(--st-inset);
+  inset-inline-start: var(--st-inset);
+  border-block-start-width: 2px;
+  border-inline-start-width: 2px;
+}
+html[data-theme='studio'] .st-crop[data-corner='se'] {
+  inset-block-start: var(--st-inset);
+  inset-inline-end: var(--st-inset);
+  border-block-start-width: 2px;
+  border-inline-end-width: 2px;
+}
+html[data-theme='studio'] .st-crop[data-corner='es'] {
+  inset-block-end: var(--st-inset);
+  inset-inline-start: var(--st-inset);
+  border-block-end-width: 2px;
+  border-inline-start-width: 2px;
+}
+html[data-theme='studio'] .st-crop[data-corner='ee'] {
+  inset-block-end: var(--st-inset);
+  inset-inline-end: var(--st-inset);
+  border-block-end-width: 2px;
+  border-inline-end-width: 2px;
+}
+/* A link that covers its whole tile or row: the title is its name, and the ring goes round the tile. */
+html[data-theme='studio'] .st-cover {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+html[data-theme='studio'] .st-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+html[data-theme='studio'] [data-studio] .st-cover:focus-visible {
+  outline: none;
+}
+html[data-theme='studio'] [data-studio] .st-cover:focus-visible::after {
+  /* Inside the tile: the tile clips what is outside it. */
+  outline: 3px solid var(--st-on);
+  outline-offset: -6px;
+}
+/* A control over a covering link. */
+html[data-theme='studio'] .st-over {
+  position: relative;
+  z-index: 1;
+}
 
-/* ---- The heading: large, over a thick rule, a count on a pill at the line's end ---- */
+/* ---- The heading: a numbered tile, the title huge, the count on a pill at the line's end, a heavy rule ---- */
 html[data-theme='studio'] [data-studio] .st-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0 0 clamp(0.75rem, 2vw, 1.25rem);
-  padding-block-end: 0.5rem;
+  gap: 0.5rem 1rem;
+  margin: 0 0 var(--st-tgap);
+  padding-block-end: 0.875rem;
   border-block-end: 3px solid var(--st-on);
 }
 html[data-theme='studio'] [data-studio] [data-st-head] {
   min-width: 0;
-  margin: 0;
+  margin: 0 0 -0.06em;
   color: var(--st-on);
-  font: 800 clamp(2.4rem, 1.4rem + 4vw, 4.4rem) / 0.95 var(--st-display);
-  letter-spacing: var(--st-track);
-  overflow-wrap: break-word;
+  /* 2.5rem under 375px, so a long word still fits a 320px screen whole. */
+  font: 800 clamp(2.5rem, 1.4rem + 6vw, 6.5rem) / 0.9 var(--st-display);
+  letter-spacing: var(--st-track-xl);
+  overflow-wrap: normal;
+}
+html[data-theme='studio'] .st-num {
+  align-self: flex-start;
+  padding: 0.35rem 0.55rem;
+  background: var(--st-fill);
+  color: var(--st-on);
+  font: 800 1rem / 1 var(--st-display);
+  font-variant-numeric: tabular-nums;
 }
 html[data-theme='studio'] .st-count {
   flex-shrink: 0;
@@ -1802,36 +1627,86 @@ html[data-theme='studio'] .st-count {
   border-radius: 999px;
   background: var(--st-on);
   color: var(--st-fill);
-  font: 800 var(--step-0) / 1.2 var(--st-display);
+  font: 800 1rem / 1.2 var(--st-display);
   white-space: nowrap;
 }
 
-/* ---- The hero: a poster board of tiles ---- */
+/* ---- The hero: one sheet of the first ink, edge to edge, the first name across its foot ---- */
 html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-hero {
   display: grid;
-  gap: 0.75rem;
-  padding-block-start: clamp(1.5rem, 4vw, 3rem);
+  gap: 0;
+  padding: 0;
 }
-html[data-theme='studio'] .st-poster {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'name' 'pic' 'cta';
-  gap: 0.75rem;
-}
-html[data-theme='studio'] .st-hero-name {
-  grid-area: name;
+html[data-theme='studio'] [data-studio] .st-hero-name {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(1.25rem, 3vw, 2rem);
-  padding: clamp(1.25rem, 3vw, 2rem);
+  gap: clamp(2.5rem, 6vw, 4rem);
+  /* The bar and the strip are about 4rem each: the sheet and the strip fill the first screen. */
+  min-height: min(calc(100svh - 8.5rem), 50rem);
+  padding: clamp(2.25rem, 5vw, 4rem) var(--st-side) clamp(2.75rem, 4vw, 3.25rem);
+  border: 0;
+  border-radius: 0;
 }
-html[data-theme='studio'] .st-name {
+html[data-theme='studio'] .st-hero-top {
+  display: grid;
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+@media (min-width: 700px) {
+  html[data-theme='studio'] .st-hero-name[data-picture] .st-hero-top {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+html[data-theme='studio'] .st-portrait {
+  width: clamp(6.5rem, 19vw, 16rem);
+}
+html[data-theme='studio'] .st-hero-text {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  min-width: 0;
+}
+html[data-theme='studio'] .st-hero-text p {
   margin: 0;
-  font: 800 min(calc(100cqi / (var(--st-chars, 8) * 0.66)), 9.5rem) / 0.92 var(--st-display);
-  letter-spacing: -0.04em;
-  overflow-wrap: normal;
+}
+html[data-theme='studio'] .st-hero-role {
+  font: 800 var(--st-l-size) / 1.05 var(--st-display);
+  letter-spacing: var(--st-track-l);
+  text-wrap: balance;
+}
+html[data-theme='studio'] .st-hero-bio {
+  max-width: 32em;
+  font: 500 var(--st-lede) / 1.5 var(--font-inter);
+  text-wrap: pretty;
+}
+html[data-theme='studio'] .st-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-tgap);
+  margin-block-start: 0.5rem;
+}
+/* The name: the rest small over the first name, which fills the sheet's width. */
+html[data-theme='studio'] .st-name {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--st-display);
+  font-weight: 800;
+}
+html[data-theme='studio'] .st-name-big {
+  /* --st-fit: the font's mean letter width at 800, in em; --st-chars counts M and W wider (kit.tsx fitChars). */
+  font-size: min(calc(100cqi / (var(--st-chars, 7) * var(--st-fit))), 26rem);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+html[data-theme='studio'] .st-name-rest {
+  order: -1;
+  font-size: clamp(1.5rem, 4.4cqi, 3.5rem);
+  line-height: 1;
+  letter-spacing: var(--st-track-l);
 }
 html[data-theme='studio']:lang(ar) .st-name,
 html[data-theme='studio']:lang(ur) .st-name,
@@ -1841,115 +1716,43 @@ html[data-theme='studio']:lang(zh) .st-name,
 html[data-theme='studio']:lang(ja) .st-name,
 html[data-theme='studio']:lang(ko) .st-name {
   letter-spacing: 0;
+}
+html[data-theme='studio']:lang(ar) .st-name-big,
+html[data-theme='studio']:lang(ur) .st-name-big,
+html[data-theme='studio']:lang(fa) .st-name-big {
   line-height: 1.1;
 }
-html[data-theme='studio']:lang(ar) :is(.st-label, .st-skill-group),
-html[data-theme='studio']:lang(ur) :is(.st-label, .st-skill-group),
-html[data-theme='studio']:lang(fa) :is(.st-label, .st-skill-group) {
-  letter-spacing: 0;
-}
-html[data-theme='studio'] .st-hero-bio {
-  max-width: 30em;
-  font: 600 clamp(1.05rem, 0.9rem + 0.6vw, 1.4rem) / 1.35 var(--font-inter);
-  text-wrap: pretty;
-}
-html[data-theme='studio'] .st-hero-pic {
-  grid-area: pic;
-  display: grid;
-  place-items: center;
-  min-height: 14rem;
-  padding: 1rem;
-}
-html[data-theme='studio'] .st-hero-pic .st-avatar-frame {
-  width: min(100%, 15rem);
-}
-/* Square (Studio's own): the picture fills its tile, edge to edge. */
-html[data-theme='studio'][data-avatar='square'] .st-hero-pic {
-  padding: 0;
-}
-html[data-theme='studio'][data-avatar='square'] .st-hero-pic .st-avatar-frame {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  padding: 0;
-}
-html[data-theme='studio'][data-avatar='square'] .st-hero-pic .st-avatar-frame::after {
-  content: none;
-}
-html[data-theme='studio'][data-avatar='square'] [data-studio] .st-hero-pic .st-avatar.pf-avatar {
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 0;
-}
-html[data-theme='studio'] .st-sticker {
-  position: absolute;
-  inset-block-start: 1rem;
-  inset-inline-end: 1rem;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 6.5rem;
-  aspect-ratio: 1;
-  margin: 0;
-  padding: 0.75rem;
-  overflow: hidden;
-  border: 2px solid var(--studio-tile-3-fg);
-  border-radius: 50%;
-  background: var(--studio-tile-3);
-  color: var(--studio-tile-3-fg);
-  font: 800 var(--step--1) / 1.1 var(--st-display);
-  text-align: center;
-  overflow-wrap: anywhere;
-  transform: rotate(calc(-12deg * var(--pf-x, 1)));
-}
-html[data-theme='studio'] .st-hero-cta {
-  grid-area: cta;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-html[data-theme='studio'] [data-classic][data-studio] .st-hero-cta .pf-btn {
-  justify-content: space-between;
-  width: 100%;
-}
-@media (min-width: 48rem) {
-  html[data-theme='studio'] .st-poster {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-areas: 'name pic' 'name cta';
-  }
-  html[data-theme='studio'] [data-hero='split'] .st-poster {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    grid-template-areas: 'pic name' 'pic cta';
-  }
-  html[data-theme='studio'] [data-hero='centered'] .st-poster {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'name name' 'pic cta';
-  }
-  html[data-theme='studio'] [data-hero='masthead'] .st-poster {
-    grid-template-areas: 'name name' 'cta pic';
-  }
-  html[data-theme='studio'] .st-poster:not([data-picture]) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-areas: 'name cta';
-  }
-  html[data-theme='studio'] :is([data-hero='centered'], [data-hero='masthead']) .st-poster:not([data-picture]) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'name' 'cta';
-  }
-  html[data-theme='studio'] .st-hero-name {
-    min-height: 22rem;
-  }
-  html[data-theme='studio'] :is([data-hero='centered'], [data-hero='masthead']) .st-hero-name {
-    min-height: 0;
-  }
-}
+/* The arrangements: centred, picture first (the picture at the end), masthead (the name on top). */
 html[data-theme='studio'] [data-hero='centered'] .st-hero-name {
   align-items: center;
   text-align: center;
 }
+html[data-theme='studio'] [data-hero='centered'] :is(.st-hero-top, .st-hero-text) {
+  justify-items: center;
+}
+html[data-theme='studio'] [data-hero='centered'] .st-ctas {
+  justify-content: center;
+}
+@media (min-width: 700px) {
+  html[data-theme='studio'] [data-hero='split'] .st-hero-name[data-picture] .st-hero-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-theme='studio'] [data-hero='split'] .st-portrait {
+    order: 1;
+  }
+}
+html[data-theme='studio'] [data-hero='masthead'] .st-name {
+  order: -1;
+}
+/* The strip under the sheet runs edge to edge, its words on the column. */
+html[data-theme='studio'] .st-hero > .st-strip {
+  border-radius: 0;
+}
+html[data-theme='studio'] .st-hero > .st-strip:not(.st-marquee) .st-strip-row {
+  padding-inline: var(--st-side);
+}
 
-/* ---- Strips: words on the ink, still by default; they run with themeOptions.studio.marquee and motion ---- */
+/* ---- Strips: words on the ink, a yellow star after each; still by default, running with the marquee option ---- */
 html[data-theme='studio'] .st-strip {
   position: relative;
   min-width: 0;
@@ -1969,8 +1772,8 @@ html[data-theme='studio'] .st-strip-track {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 800 clamp(1.4rem, 1rem + 1.6vw, 2.2rem) / 1.15 var(--st-display);
-  letter-spacing: -0.02em;
+  font: 800 var(--st-m-size) / 1.15 var(--st-display);
+  letter-spacing: -0.03em;
 }
 html[data-theme='studio'] .st-strip-track > li {
   display: inline-flex;
@@ -1990,7 +1793,7 @@ html[data-theme='studio'] .st-strip :is([data-fill], [data-copy]),
 html[data-theme='studio'] .st-marquee-pause {
   display: none;
 }
-/* The names are words, never chips, whatever the tag style. */
+/* The words are words, never chips, whatever the tag style. */
 html[data-theme='studio'][data-tag] [data-studio] .pf-section .st-strip [data-slot='tag'] {
   padding: 0;
   border: 0;
@@ -2000,354 +1803,461 @@ html[data-theme='studio'][data-tag] [data-studio] .pf-section .st-strip [data-sl
   letter-spacing: inherit;
 }
 
-/* ---- Experience: tickets and cards ---- */
-html[data-theme='studio'] :is(.st-tickets, .st-cards) {
-  display: grid;
-  gap: 0.75rem;
+/* ---- Experience: a ledger on the paper, one row a job, rules between ---- */
+html[data-theme='studio'] .st-ledger {
   margin: 0;
   padding: 0;
   list-style: none;
+  border-block-end: 2px solid var(--st-on);
 }
-html[data-theme='studio'] .st-tickets + .st-cards {
-  margin-block-start: 0.75rem;
+html[data-theme='studio'] .st-ledger > li + li {
+  border-block-start: 2px solid var(--st-on);
 }
-html[data-theme='studio'] .st-cards {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-}
-html[data-theme='studio'] .st-ticket {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem 1.25rem;
-}
-html[data-theme='studio'] .st-yr {
-  display: grid;
-  place-content: center;
-  width: 6rem;
-  aspect-ratio: 1;
+html[data-theme='studio'] .st-ledger p {
   margin: 0;
-  border: 2px solid currentColor;
+}
+html[data-theme='studio'] .st-job {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 900px) {
+  html[data-theme='studio'] .st-job {
+    grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 2rem;
+  }
+}
+html[data-theme='studio'] .st-when {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  font: 600 var(--st-small) / 1.4 var(--font-inter);
+}
+/* A current role: a dot of the first ink before its dates. "Present" carries the meaning. */
+html[data-theme='studio'] .st-job[data-now] .st-when > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: 0.5em;
   border-radius: 50%;
-  font: 800 var(--step-0) / 1.05 var(--st-display);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+  background: var(--studio-tile-1);
 }
-html[data-theme='studio'] .st-ticket-lead {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  min-width: 0;
-}
-html[data-theme='studio'] :is(.st-ticket-co, .st-card-title) {
-  margin: 0;
-  font: 800 clamp(1.8rem, 1.2rem + 2vw, 2.6rem) / 0.95 var(--st-display);
-  letter-spacing: var(--st-track);
+html[data-theme='studio'] .st-job-co {
+  margin: 0 0 0.5rem;
+  font: 800 var(--st-l-size) / 1 var(--st-display);
+  letter-spacing: var(--st-track-l);
   overflow-wrap: break-word;
 }
-html[data-theme='studio'] .st-card-title {
-  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.75rem);
-}
-html[data-theme='studio'] :is(.st-ticket-co, .st-card-title) a {
+html[data-theme='studio'] .st-job-co a {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 0.06em;
-  text-underline-offset: 0.12em;
+  font-weight: inherit;
+  text-decoration: none;
 }
-html[data-theme='studio'] :is(.st-ticket, .st-card) .st-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: var(--step--1);
+html[data-theme='studio'] .st-job-body {
+  max-width: 34em;
 }
-html[data-theme='studio'] .st-roles {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-html[data-theme='studio'] .st-roles .st-pos {
-  gap: 0.3rem;
-}
-html[data-theme='studio'] .st-roles .st-pos-title {
-  font: 700 var(--step-1) / 1.25 var(--font-inter);
-  letter-spacing: 0;
-}
-html[data-theme='studio'] .st-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-@media (min-width: 40rem) {
-  html[data-theme='studio'] .st-ticket {
-    grid-template-columns: 6rem minmax(0, 1fr);
-  }
-  html[data-theme='studio'] .st-roles {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 64rem) {
-  html[data-theme='studio'] .st-ticket {
-    grid-template-columns: 7rem minmax(0, 4fr) minmax(0, 7fr);
-  }
-  html[data-theme='studio'] .st-ticket:not(:has(.st-yr)) {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  }
-  html[data-theme='studio'] .st-roles {
-    grid-column: auto;
-  }
-  html[data-theme='studio'] .st-yr {
-    width: 7rem;
-  }
-  html[data-theme='studio'] .st-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+html[data-theme='studio'] .st-lines strong {
+  font-weight: 700;
 }
 
-/* ---- Projects: a mosaic, the first 2x2, covers edge to edge, a round arrow to the link ---- */
-html[data-theme='studio'] .st-mosaic {
+/* ---- Projects: a mosaic on six columns. The lead takes the full row; the last row always fills ---- */
+html[data-theme='studio'] .st-sites {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-auto-flow: row dense;
-  gap: 0.75rem;
+  gap: var(--st-tgap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-html[data-theme='studio'] [data-studio] .st-proj {
+html[data-theme='studio'] [data-studio] .st-site {
   display: flex;
   flex-direction: column;
-  padding: 0;
+  min-height: 15rem;
 }
-html[data-theme='studio'] .st-proj-cover {
-  aspect-ratio: 16 / 10;
+/* Without a picture the words are the whole tile: no floor, so a stacked tile has no empty space. */
+html[data-theme='studio'] [data-studio] .st-site[data-plain] {
+  min-height: 0;
+}
+html[data-theme='studio'] .st-shot {
+  position: relative;
+  flex-shrink: 0;
+  margin-block-end: 1.5rem;
+  padding-block-start: 1.25rem;
   overflow: hidden;
-  background: var(--st-off);
-}
-html[data-theme='studio'] .st-proj-cover :is(img, svg) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html[data-theme='studio']:not([data-motion='none']) .st-proj:hover .st-proj-cover :is(img, svg) {
-    transform: scale(1.04);
-  }
-}
-html[data-theme='studio'] .st-proj-text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1rem 1.1rem 1.1rem;
-}
-html[data-theme='studio'] .st-proj-title {
-  margin: 0;
-  font: 800 clamp(1.5rem, 1.1rem + 1.2vw, 1.85rem) / 1 var(--st-display);
-  letter-spacing: var(--st-track);
-  overflow-wrap: break-word;
-}
-html[data-theme='studio'] .st-proj-title button {
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-}
-html[data-theme='studio'] .st-proj-title button:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 0.06em;
-  text-underline-offset: 0.1em;
-}
-html[data-theme='studio'] .st-proj .st-tags {
-  margin-block-start: auto;
-  padding-block-start: 0.5rem;
-}
-html[data-theme='studio'] .st-go {
-  position: absolute;
-  inset-block-start: 0.75rem;
-  inset-inline-end: 0.75rem;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
   border: 2px solid var(--st-ink);
+  background: var(--st-ink);
+}
+/* The browser bar: three dots of the paper. */
+html[data-theme='studio'] .st-shot::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-start: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: var(--st-bg);
-  color: var(--st-ink);
+  box-shadow:
+    calc(0.8rem * var(--pf-x, 1)) 0 var(--st-bg),
+    calc(1.6rem * var(--pf-x, 1)) 0 var(--st-bg);
 }
-html[data-theme='studio'] .st-go:hover {
-  background: var(--st-ink);
-  color: var(--st-bg);
+/* A phone shows the top of the home page in a square window. */
+html[data-theme='studio'] .st-shot :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
 }
-/* No picture: the title set large on a striped tile; with no link either, a sticker says so. */
-html[data-theme='studio'] .st-proj[data-plain] .st-proj-text {
-  justify-content: space-between;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    transparent 0 0.875rem,
-    color-mix(in oklab, currentColor 12%, transparent) 0.875rem 1rem
-  );
+html[data-theme='studio'] .st-site-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
-html[data-theme='studio'] .st-proj[data-plain]:has(> .st-go) .st-proj-text {
-  padding-inline-end: 4rem;
+html[data-theme='studio'] .st-site-title {
+  margin: 0 0 0.5rem;
+  font: 800 var(--st-l-size) / 1 var(--st-display);
+  letter-spacing: var(--st-track-l);
+  overflow-wrap: break-word;
 }
-html[data-theme='studio'] .st-proj[data-plain] .st-proj-title {
-  margin-block: 1rem 0.25rem;
-  font-size: clamp(2.4rem, 1.2rem + 3vw, 4.4rem);
-  line-height: 0.92;
+html[data-theme='studio'] .st-site-text {
+  max-width: 34em;
+  margin: 0.375rem 0 0;
 }
-html[data-theme='studio'] .st-offline {
-  align-self: flex-start;
-  margin-block-start: 0.6rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  background: var(--st-on);
-  color: var(--st-fill);
-  font: 800 var(--step--1) / 1 var(--st-display);
-  transform: rotate(calc(-4deg * var(--pf-x, 1)));
-}
-html[data-theme='studio'] .st-proj[data-client] .st-proj-cover {
-  aspect-ratio: 16 / 9;
-}
-@media (min-width: 40rem) {
-  html[data-theme='studio'] .st-mosaic {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  html[data-theme='studio'] .st-proj:is([data-span='big'], [data-span='full']) {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 64rem) {
-  html[data-theme='studio'] .st-mosaic {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  html[data-theme='studio'] .st-proj[data-span='big'] {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-  html[data-theme='studio'] .st-proj[data-span='wide'] {
-    grid-column: span 2;
-  }
-  html[data-theme='studio'] .st-proj[data-span='big'] .st-proj-cover {
-    flex: 1 1 auto;
-    min-height: 16rem;
-    aspect-ratio: auto;
-  }
-  html[data-theme='studio'] .st-proj[data-span='big'] .st-proj-title {
-    font-size: clamp(2.2rem, 1.2rem + 2.5vw, 3.4rem);
-  }
-  html[data-theme='studio'] .st-proj:is([data-span='wide'], [data-span='full']) .st-proj-cover {
-    aspect-ratio: 16 / 7;
-  }
-}
-
-/* ---- Skills: a group's name on its ink, its names in a strip beside it ---- */
-html[data-theme='studio'] .st-skill-rows {
-  display: grid;
-  gap: 0.6rem;
-}
-html[data-theme='studio'] .st-skill-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.6rem;
-}
-html[data-theme='studio'] [data-studio] .st-skill-group {
+html[data-theme='studio'] .st-site-foot {
   display: flex;
   align-items: center;
-  margin: 0;
-  padding: 0.75rem 1rem;
-  font: 700 var(--step--1) / 1.2 var(--font-inter);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: 1rem;
+  margin-block-start: auto;
+  padding-block-start: 1.75rem;
+  font: 600 0.9375rem / 1.4 var(--font-inter);
+  overflow-wrap: anywhere;
 }
-html[data-theme='studio'] .st-skill-row .st-strip-track {
-  font-size: clamp(1.3rem, 1rem + 1.2vw, 1.9rem);
+html[data-theme='studio'] .st-host {
+  flex: 1;
+  min-width: 0;
 }
-@media (min-width: 40rem) {
-  html[data-theme='studio'] .st-skill-row {
-    grid-template-columns: 10rem minmax(0, 1fr);
+html[data-theme='studio'] .st-site-foot > .st-pics:last-child {
+  margin-inline-start: auto;
+}
+/* The round arrow: the tile's letters, or on a paper tile its ink. */
+html[data-theme='studio'] .st-round {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--st-on);
+  color: var(--st-fill);
+}
+html[data-theme='studio'] .st-site[data-hue] .st-round {
+  background: var(--st-hue);
+  color: var(--st-hue-on);
+}
+html[data-theme='studio'] .st-pics {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font: 700 var(--st-small) / 1.2 var(--st-display);
+}
+html[data-theme='studio'] .st-after {
+  margin-block-start: var(--st-tgap);
+}
+@media (min-width: 760px) {
+  html[data-theme='studio'] .st-sites {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] .st-sites > li {
+    grid-column: span 2;
+  }
+  html[data-theme='studio'] .st-sites > li:first-child,
+  html[data-theme='studio'] .st-sites > li:nth-child(n + 2):nth-child(3n + 2):last-child {
+    grid-column: span 6;
+  }
+  /* After the lead the rows hold three. One left over takes the row; two share it. */
+  html[data-theme='studio'] .st-sites > li:nth-child(n + 2):nth-child(3n + 2):nth-last-child(2),
+  html[data-theme='studio'] .st-sites > li:nth-child(n + 3):nth-child(3n):last-child {
+    grid-column: span 3;
+  }
+  html[data-theme='studio'] .st-shot :is(img, svg) {
+    aspect-ratio: 16 / 9;
+  }
+  /* A tile without a picture in a row of pictures: a solid block of its ink, its words at the foot and the title
+     larger, so the tile reads as a poster, not an empty space. */
+  html[data-theme='studio'] [data-studio] .st-site[data-plain][data-hue] {
+    --st-fill: var(--st-hue);
+    --st-on: var(--st-hue-on);
+    border-color: transparent;
+  }
+  html[data-theme='studio'] .st-site[data-plain][data-hue] .st-round {
+    background: var(--st-on);
+    color: var(--st-fill);
+  }
+  html[data-theme='studio'] .st-site[data-plain] .st-site-body {
+    justify-content: flex-end;
+  }
+  html[data-theme='studio'] .st-site[data-plain] .st-site-foot {
+    margin-block-start: 0;
+  }
+  html[data-theme='studio'] .st-sites > li:not(:first-child)[data-plain] .st-site-title {
+    font-size: clamp(2.25rem, 1.25rem + 2.5vw, 3.75rem);
+    line-height: 0.95;
+  }
+  /* A tile alone on its row sets the frame beside the words, so it has no empty space. */
+  html[data-theme='studio'] [data-studio] .st-sites > li:first-child,
+  html[data-theme='studio'] [data-studio] .st-sites > li:nth-child(n + 2):nth-child(3n + 2):last-child {
+    flex-direction: row;
+    gap: var(--st-pad-tile);
+  }
+  html[data-theme='studio'] .st-sites > li:first-child .st-shot,
+  html[data-theme='studio'] .st-sites > li:nth-child(n + 2):nth-child(3n + 2):last-child .st-shot {
+    flex: 0 0 min(50%, 36rem);
+    align-self: flex-start;
+    margin-block-end: 0;
+  }
+  html[data-theme='studio'] .st-sites > li:first-child .st-site-title {
+    font-size: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+  }
+  html[data-theme='studio'] .st-sites > li:first-child .st-site-text {
+    font: 500 var(--st-lede) / 1.45 var(--font-inter);
   }
 }
 
-/* ---- Education: school tiles beside a stack of certificates, each with its year on a seal ---- */
-html[data-theme='studio'] .st-edu {
+/* ---- Testimonials: whole quotes on paper tiles; a row shares one height, so the names line up ---- */
+html[data-theme='studio'] .st-quotes {
   display: grid;
-  gap: 0.75rem;
-}
-html[data-theme='studio'] :is(.st-schools, .st-cert-stack) {
-  display: grid;
-  gap: 0.75rem;
+  gap: var(--st-tgap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-html[data-theme='studio'] .st-schools {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-}
-html[data-theme='studio'] .st-school {
+html[data-theme='studio'] [data-studio] .st-quote {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  height: 100%;
 }
-html[data-theme='studio'] .st-cert-tile {
+html[data-theme='studio'] .st-quote blockquote {
+  max-width: 40em;
+  margin: 0 0 1.25rem;
+  text-wrap: pretty;
+}
+html[data-theme='studio'] .st-quote blockquote p {
+  margin: 0;
+}
+/* The quote mark on a square of the tile's ink. */
+html[data-theme='studio'] .st-quote blockquote::before {
+  content: '\201C';
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin-block-end: 1.25rem;
+  padding-block-start: 0.35rem;
+  background: var(--st-hue);
+  color: var(--st-hue-on);
+  font: 800 3.5rem / 1 var(--st-display);
+  text-align: center;
+}
+html[data-theme='studio'] .st-quote figcaption {
+  margin-block-start: auto;
+  padding-block-start: 0.875rem;
+  border-block-start: 2px solid currentColor;
+  font-size: 0.9375rem;
+}
+html[data-theme='studio'] .st-quote :is(.st-quote-name, .st-quote-co) {
+  display: block;
+}
+html[data-theme='studio'] .st-quote-name {
+  font: 800 1.5rem / 1.2 var(--st-display);
+  letter-spacing: -0.03em;
+}
+@media (min-width: 700px) and (max-width: 1099.98px) {
+  html[data-theme='studio'] .st-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] .st-quotes > li:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1100px) {
+  html[data-theme='studio'] .st-quotes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] .st-quotes > li {
+    grid-column: span 2;
+  }
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 1):last-child {
+    grid-column: span 6;
+  }
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 1):nth-last-child(2),
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 2):last-child {
+    grid-column: span 3;
+  }
+}
+
+/* ---- Skills: one filled tile a group, its names stacked large. The tiles grow, so every row fills ---- */
+html[data-theme='studio'] :is(.st-stack, .st-schools) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-tgap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-stack > li {
+  flex: 1 1 17rem;
+}
+html[data-theme='studio'] .st-stack-names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 800 var(--st-m-size) / 1.15 var(--st-display);
+  letter-spacing: -0.03em;
+}
+
+/* ---- Open source and AI demos: a shelf head of one ink, then rows on the paper, each one link ---- */
+html[data-theme='studio'] [data-studio] .st-shelf-head {
+  margin: 0;
+  padding-block: 0.875rem;
+  font: 800 1.5rem / 1.1 var(--st-display);
+  letter-spacing: -0.03em;
+}
+html[data-theme='studio'] .st-entries {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--st-tgap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-entry {
+  position: relative;
+  flex: 1 1 22rem;
+  min-width: 0;
+  padding-block: 1.5rem 1.75rem;
+  padding-inline-end: 3.5rem;
+  border-block-end: 2px solid var(--st-on);
+}
+html[data-theme='studio'] .st-entry p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-entry .st-label {
+  margin-block-end: 0.5rem;
+}
+html[data-theme='studio'] .st-entry-title {
+  margin: 0 0 0.625rem;
+  font: 800 1.5rem / 1.1 var(--st-display);
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+}
+html[data-theme='studio'] .st-entry-arrow {
+  position: absolute;
+  inset-block-start: 1.5rem;
+  inset-inline-end: 0;
+  width: 2rem;
+  height: 2rem;
+}
+html[data-theme='studio'] .st-entry .st-text-link {
+  display: inline-block;
+  margin-block-start: 0.75rem;
+  font-weight: 700;
+}
+
+/* ---- Education: school tiles of the fifth and sixth inks, then certificates with a yellow year seal ---- */
+html[data-theme='studio'] [data-studio] .st-edu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--st-tgap);
+}
+html[data-theme='studio'] .st-schools > li {
+  flex: 1 1 20rem;
+}
+html[data-theme='studio'] .st-school p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-school-title {
+  margin: 0 0 0.5rem;
+  font: 800 var(--st-l-size) / 1 var(--st-display);
+  letter-spacing: var(--st-track-l);
+  overflow-wrap: break-word;
+}
+html[data-theme='studio'] .st-certs-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--st-tgap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] [data-studio] .st-cert-tile {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+  line-height: 1.4;
+}
+html[data-theme='studio'] .st-cert-tile p,
+html[data-theme='studio'] .st-cert-name {
+  margin: 0;
+}
+html[data-theme='studio'] .st-cert-name {
+  font: 700 1rem / 1.4 var(--font-inter);
+}
+html[data-theme='studio'] .st-cert-name a {
+  color: inherit;
 }
 html[data-theme='studio'] .st-seal {
   display: grid;
-  flex: none;
+  flex-shrink: 0;
   place-items: center;
-  width: 3.6rem;
+  width: 3.25rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--st-on);
-  color: var(--st-fill);
-  font: 800 var(--step--1) / 1 var(--st-display);
+  background: var(--studio-tile-3);
+  color: var(--studio-tile-3-fg);
+  font: 800 0.9375rem / 1 var(--st-display);
   font-variant-numeric: tabular-nums;
 }
-@media (min-width: 64rem) {
-  html[data-theme='studio'] .st-edu:has(> .st-certs) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  }
-}
 
-/* ---- Contact: one field of the second ink, the email huge, the form on its own card ---- */
+/* ---- Contact: one sheet of the second ink with crop marks, the email across it ---- */
 html[data-theme='studio'] [data-studio] .st-contact-field {
   display: grid;
   gap: 1.5rem;
-  padding: clamp(1.25rem, 4vw, 2.5rem);
+  padding: clamp(2.25rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4.5rem);
 }
 html[data-theme='studio'] .st-contact-main {
   container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
   min-width: 0;
+}
+html[data-theme='studio'] .st-contact-main > p {
+  margin: 0;
 }
 html[data-theme='studio'] .st-email {
   display: block;
   max-width: 100%;
   color: inherit;
-  /* 0.66: the widest display font's mean letter width with @ and m, so an address never breaks. */
-  font: 800 min(calc(100cqi / (var(--st-chars, 16) * 0.66)), 4.6rem) / 1 var(--st-display);
-  letter-spacing: var(--st-track);
+  /* --st-fit-mail: a letter of an address at weight 800, with @ and m, in em. */
+  font: 800 min(calc(100cqi / (var(--st-chars, 22) * var(--st-fit-mail))), 7rem) / 1 var(--st-display);
+  letter-spacing: -0.04em;
   text-decoration: none;
-  overflow-wrap: anywhere;
-}
-html[data-theme='studio'] .st-email:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 0.06em;
-  text-underline-offset: 0.08em;
+  white-space: nowrap;
 }
 html[data-theme='studio'] .st-contact-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 1rem;
 }
 html[data-theme='studio'] [data-studio] .st-form {
   align-self: start;
@@ -2364,45 +2274,52 @@ html[data-theme='studio'] .st-form :is(input, textarea) {
   }
 }
 
-/* ---- The bar: the name on a pill, the links as pills ---- */
+/* ---- Links band: a long handle wraps on a narrow screen rather than running past the edge ---- */
+html[data-theme='studio'] .st-links-band .st-link-row > li {
+  min-width: min(100%, 11rem);
+}
+html[data-theme='studio'] .st-links-band .st-meta {
+  overflow-wrap: anywhere;
+}
+
+/* ---- The bar: the name on an ink pill, the links as outline pills ---- */
 html[data-theme='studio'] .st-wordmark {
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
   background: var(--st-ink);
   color: var(--st-bg);
-  font-size: var(--step-1);
+  font: 800 1.125rem / 1.2 var(--st-display);
+  letter-spacing: -0.02em;
 }
 html[data-theme='studio'] .st-links .st-link {
+  padding: 0.3rem 0.8rem;
   border: 2px solid var(--st-ink);
   border-radius: 999px;
+  font: 700 var(--st-small) / 1.2 var(--st-display);
 }
-html[data-theme='studio'] .st-links .st-link:is(:hover, [aria-current]) {
+html[data-theme='studio'] .st-links .st-link[aria-current] {
   background: var(--st-ink);
   color: var(--st-bg);
   text-decoration: none;
 }
 
-/* ---- The foot: the name in outline in a strip on the ink, the links under it ---- */
+/* ---- The foot: the name on a still strip of the ink, the year and the links under it ---- */
 html[data-theme='studio'] .st-foot {
-  padding: 0.75rem max(var(--st-m), (100% - var(--st-max)) / 2) 1.5rem;
+  padding: 0 var(--st-side) 1.5rem;
 }
 html[data-theme='studio'] .st-foot-strip .st-strip-track {
-  font-size: clamp(3rem, 1rem + 7vw, 7rem);
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 2px var(--st-bg);
-}
-html[data-theme='studio'] .st-foot-strip .st-strip-track > li::before {
-  -webkit-text-stroke: 0;
+  font-size: clamp(2.5rem, 1rem + 6vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
 }
 html[data-theme='studio'] .st-foot-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 1rem 0.25rem 0;
-  font: 600 var(--step--1) / 1.4 var(--font-inter);
+  gap: 0.75rem 1rem;
+  padding: 1rem 0 0;
+  font: 600 var(--st-small) / 1.4 var(--font-inter);
 }
 html[data-theme='studio'] .st-copy {
   margin: 0;
@@ -2414,15 +2331,134 @@ html[data-theme='studio'] .st-foot-links a {
   color: inherit;
 }
 
-/* ---- Motion: a strip with themeOptions.studio.marquee runs; a pointer on its words or its button holds it ---- */
+/* ---- Hover: fills and lines where a pointer hovers (a tap must not leave a tile filled) ---- */
+@media (hover: hover) {
+  html[data-theme='studio'] :is(.st-pill, .st-links .st-link, .st-pics):hover {
+    border-color: var(--st-on);
+    background: var(--st-on);
+    color: var(--st-fill);
+    text-decoration: none;
+  }
+  html[data-theme='studio'] .st-links .st-link:hover {
+    border-color: var(--st-ink);
+    background: var(--st-ink);
+    color: var(--st-bg);
+  }
+  html[data-theme='studio'] :is(.st-job-co a, .st-email):hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.12em;
+  }
+  /* A paper tile takes its ink. */
+  html[data-theme='studio'] [data-studio] .st-site[data-hue]:hover {
+    --st-fill: var(--st-hue);
+    --st-on: var(--st-hue-on);
+    border-color: transparent;
+  }
+  html[data-theme='studio'] .st-site:hover .st-round {
+    background: var(--st-on);
+    color: var(--st-fill);
+  }
+}
+
+/* ---- Motion: small and quick, ease-out; none with reduced motion or look.motion none ---- */
 @media (prefers-reduced-motion: no-preference) {
+  html[data-theme='studio']:not([data-motion='none']) [data-studio] {
+    --st-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* The hero on load: the top block, then the rest of the name, then the first name rise in turn. */
+  html[data-theme='studio']:not([data-motion='none']) :is(.st-hero-top, .st-name-rest, .st-name-big) {
+    animation: st-rise 0.6s var(--st-ease) backwards;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-name-rest {
+    animation-delay: 80ms;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-name-big {
+    animation-delay: 160ms;
+  }
+  /* A head, tile or row rises 1.25rem as it comes into view; its neighbours follow 70ms and 140ms later. */
+  html[data-theme='studio'][data-entrance='slide']:not([data-motion='none']) [data-classic] [data-seen] {
+    animation: st-rise 0.5s var(--st-ease) backwards;
+  }
+  html[data-theme='studio']:not([data-motion='none']) [data-studio] [data-pf-item][data-seen]:nth-child(3n + 2) {
+    animation-delay: 70ms;
+  }
+  html[data-theme='studio']:not([data-motion='none']) [data-studio] [data-pf-item][data-seen]:nth-child(3n) {
+    animation-delay: 140ms;
+  }
+  /* The count pops in after its title. */
+  html[data-theme='studio']:not([data-motion='none']) .st-head[data-seen] .st-count {
+    animation: st-pop 0.35s var(--st-ease) 0.3s backwards;
+  }
+  html[data-theme='studio']:not([data-motion='none']) :is(.st-site, .st-quote, .st-stack > li, .st-schools > li) {
+    transition:
+      transform 180ms var(--st-ease),
+      box-shadow 180ms var(--st-ease),
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+  html[data-theme='studio']:not([data-motion='none']) :is(.st-job-co, .st-entry-arrow, .st-round) {
+    transition:
+      transform 200ms var(--st-ease),
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-shot :is(img, svg) {
+    transition: transform 400ms var(--st-ease);
+  }
+  html[data-theme='studio']:not([data-motion='none']) :is(.st-pill, .st-links .st-link, .st-pics) {
+    transition:
+      background-color 120ms ease-out,
+      color 120ms ease-out;
+  }
+  html[data-theme='studio']:not([data-motion='none']) [data-classic][data-studio] .pf-btn {
+    transition:
+      transform 140ms var(--st-ease),
+      box-shadow 140ms var(--st-ease);
+  }
+  @media (hover: hover) {
+    /* A site tile lifts off the wall, tilts a touch and leaves a hard shadow. */
+    html[data-theme='studio']:not([data-motion='none']) .st-site:hover {
+      transform: translate(calc(-4px * var(--pf-x, 1)), -4px) rotate(calc(-0.4deg * var(--pf-x, 1)));
+      box-shadow: calc(8px * var(--pf-x, 1)) 8px 0 var(--st-ink);
+    }
+    html[data-theme='studio']:not([data-motion='none']) .st-site:hover .st-shot :is(img, svg) {
+      transform: scale(1.04);
+    }
+    html[data-theme='studio']:not([data-motion='none']) .st-site:hover .st-round,
+    html[data-theme='studio']:not([data-motion='none']) .st-entry:hover .st-entry-arrow {
+      transform: translate(calc(3px * var(--pf-x, 1)), -3px);
+    }
+    html[data-theme='studio']:not([data-motion='none']) .st-quote:hover {
+      transform: translate(calc(-3px * var(--pf-x, 1)), -3px);
+      box-shadow: calc(6px * var(--pf-x, 1)) 6px 0 var(--st-hue);
+    }
+    html[data-theme='studio']:not([data-motion='none']) :is(.st-stack > li, .st-schools > li):hover {
+      transform: translateY(-4px) rotate(calc(-0.8deg * var(--pf-x, 1)));
+    }
+    html[data-theme='studio']:not([data-motion='none']) .st-job:hover .st-job-co {
+      transform: translateX(calc(0.5rem * var(--pf-x, 1)));
+    }
+    html[data-theme='studio'][data-button-hover='lift']:not([data-motion='none'])
+      [data-classic][data-studio]
+      .pf-btn:hover {
+      transform: translate(calc(-3px * var(--pf-x, 1)), -3px);
+      box-shadow: calc(6px * var(--pf-x, 1)) 6px 0 var(--studio-tile-3);
+    }
+  }
+  html[data-theme='studio'][data-button-hover='lift'] [data-classic][data-studio] .pf-btn:active {
+    transform: none;
+    box-shadow: none;
+  }
+  /* The ring turns once a minute. */
+  html[data-theme='studio'][data-avatar-ring='spin']:not([data-motion='none']) .st-avatar-frame::after {
+    animation: st-spin 60s linear infinite;
+  }
+  /* A strip with themeOptions.studio.marquee runs; a pointer on its words or its button holds it. */
   html[data-theme='studio']:not([data-motion='none']) .st-marquee-row {
     width: max-content;
     padding-inline: 0;
-    animation: st-marquee 48s linear infinite;
-  }
-  html[data-theme='studio'][data-motion='lively'] .st-marquee-row {
-    animation-duration: 30s;
+    animation: st-marquee var(--st-run, 48s) linear infinite;
   }
   html[data-theme='studio']:not([data-motion='none']) .st-marquee[data-reverse] .st-marquee-row {
     animation-direction: reverse;
@@ -2443,21 +2479,38 @@ html[data-theme='studio'] .st-foot-links a {
     content: '\273A';
     margin-inline: 0.6em;
   }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee {
+    padding-inline-end: 3rem;
+  }
   html[data-theme='studio']:not([data-motion='none']) .st-marquee-pause {
     position: absolute;
-    inset-block-start: 50%;
-    inset-inline-end: 0.5rem;
+    inset-block: 0;
+    inset-inline-end: 0;
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 999px;
-    background: var(--st-bg);
-    color: var(--st-ink);
-    translate: 0 -50%;
+    width: 3rem;
+    border-inline-start: 2px solid var(--st-bg);
+    background: var(--st-ink);
+    color: var(--st-bg);
+  }
+  html[data-theme='studio'] [data-studio] .st-strip > button:focus-visible {
+    outline: 3px solid var(--st-bg);
+    outline-offset: -5px;
   }
   html[data-theme='studio'] .st-marquee[data-paused] .st-marquee-row,
   html[data-theme='studio'] .st-marquee-row:hover {
     animation-play-state: paused;
+  }
+}
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+@keyframes st-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
   }
 }

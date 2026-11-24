@@ -1,33 +1,28 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import type { Words } from '@portfolioforge/themes/words/studio';
 import { marks } from '../../hero/rich';
 import type { TestimonialsContent } from '../../testimonials/schema';
 import { startsRtl } from './kit';
 import { Board } from './tier2-board';
 
-/** Each quote set large, who said it under it; two to a row on a wide screen. */
+/**
+ * Each quote whole on a paper tile: a quote mark on a square of the tile's ink, the words, then a rule and who said
+ * it. Tiles in a row share one height, so the names line up; the inks go in turn from the third, skipping the ink.
+ */
 export default function StudioTestimonials({ content, ctx }: VariantProps<TestimonialsContent>) {
-  const words = ctx.words as Words;
   return (
-    <Board ctx={ctx} kind="testimonials">
+    <Board ctx={ctx} kind="testimonials" count={content.items.length || undefined}>
       <ul className="st-quotes" role="list">
         {content.items.map((item, i) => (
           <li key={i} data-pf-item={i}>
-            <figure className="st-quote">
+            <figure className="st-tile st-quote" data-hue={String(((i + 2) % 5) + 1)}>
               <blockquote>
                 <p dir="auto" data-rtl-text={startsRtl(item.quote) || undefined}>
                   {marks(item.quote)}
                 </p>
               </blockquote>
-              <figcaption className="st-meta">
-                <bdi className="font-bold">{item.name}</bdi>
-                {item.company ? (
-                  <>
-                    <span className="sr-only">{words.comma}</span>
-                    <span aria-hidden> · </span>
-                    <bdi>{item.company}</bdi>
-                  </>
-                ) : null}
+              <figcaption>
+                <bdi className="st-quote-name">{item.name}</bdi>
+                {item.company ? <bdi className="st-quote-co">{item.company}</bdi> : null}
               </figcaption>
             </figure>
           </li>

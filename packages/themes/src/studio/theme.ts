@@ -30,20 +30,20 @@ export const studio: Theme = {
       density: 'comfortable',
       width: 'wide',
       style: {
-        button: 'solid',
-        buttonHover: 'none',
+        button: 'classic',
+        buttonHover: 'lift',
         card: 'lines',
         tag: 'solid',
         entrance: 'slide',
         iconHover: 'none',
-        avatar: 'square',
-        avatarRing: 'none',
+        avatar: 'circle',
+        avatarRing: 'spin',
         nodes: 'none',
         background: 'flat'
       }
     },
     decor: { frame: { variant: 'none', intensity: 50, color: 'accent' } },
-    chrome: { footer: 'none', dock: 'none', separator: 'none' }
+    chrome: { footer: 'line', dock: 'none', separator: 'none' }
   },
   // Every palette's rules and tiles, so a visitor can switch without a reload.
   css: STUDIO_PALETTES.map((p) => paletteCss(p) + tileCss(p.id, STUDIO_TILES[p.id]!, HEAT[p.id]!)).join(''),
@@ -54,6 +54,21 @@ export const studio: Theme = {
       css: paletteCss(p) + tileCss('custom', customTiles(p, long(base), long(accent)), customHeat(p, long(accent)))
     };
   },
+  // No tag: Studio sets skills, products and tags as plain lines, never chips.
+  parts: [
+    'avatar',
+    'avatarRing',
+    'button',
+    'buttonHover',
+    'iconHover',
+    'card',
+    'title',
+    'entrance',
+    'nodes',
+    'background',
+    'canvas',
+    'modeSwitch'
+  ],
   Shell: StudioShell,
   Divider: StudioDivider,
   // Flat poster tiles: no glass. The rails and its own dock (none) draw nothing here.

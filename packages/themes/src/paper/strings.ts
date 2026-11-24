@@ -19,8 +19,9 @@ const en = {
   offline: 'Not online any more',
   /** Before the tags of a job or a school. */
   filed: 'Filed under',
-  /** The kicker of a list section's head: how many entries. */
-  entries: 'Entries: {n}'
+  /** The button under the projects when more than seven: it shows the rest, then folds them again. */
+  showAllSites: 'Show all {count} sites',
+  showFewerSites: 'Show fewer sites'
 };
 
 export type Words = typeof en;
@@ -36,7 +37,8 @@ export const words: ThemeWords<Words> = {
     top: 'العودة إلى الأعلى',
     offline: 'لم يعد متاحًا على الإنترنت',
     filed: 'ضمن',
-    entries: 'العناصر: {n}'
+    showAllSites: 'عرض كل المواقع ({count})',
+    showFewerSites: 'عرض مواقع أقل'
   },
   es: {
     ...tier2.es,
@@ -47,7 +49,8 @@ export const words: ThemeWords<Words> = {
     top: 'Volver arriba',
     offline: 'Ya no está en línea',
     filed: 'Archivado en',
-    entries: 'Entradas: {n}'
+    showAllSites: 'Ver los {count} sitios',
+    showFewerSites: 'Ver menos sitios'
   },
   fr: {
     ...tier2.fr,
@@ -58,7 +61,8 @@ export const words: ThemeWords<Words> = {
     top: 'Haut de page',
     offline: 'N’est plus en ligne',
     filed: 'Classé dans',
-    entries: 'Entrées : {n}'
+    showAllSites: 'Voir les {count} sites',
+    showFewerSites: 'Voir moins de sites'
   },
   de: {
     ...tier2.de,
@@ -69,7 +73,8 @@ export const words: ThemeWords<Words> = {
     top: 'Nach oben',
     offline: 'Nicht mehr online',
     filed: 'Abgelegt unter',
-    entries: 'Einträge: {n}'
+    showAllSites: 'Alle {count} Websites zeigen',
+    showFewerSites: 'Weniger Websites zeigen'
   },
   'zh-Hans': {
     ...tier2['zh-Hans'],
@@ -80,7 +85,8 @@ export const words: ThemeWords<Words> = {
     top: '回到顶部',
     offline: '已不在线',
     filed: '归类于',
-    entries: '条目：{n}'
+    showAllSites: '显示全部 {count} 个网站',
+    showFewerSites: '显示较少网站'
   },
   'zh-Hant': {
     ...tier2['zh-Hant'],
@@ -91,7 +97,8 @@ export const words: ThemeWords<Words> = {
     top: '回到頂部',
     offline: '已不在線',
     filed: '歸類於',
-    entries: '條目：{n}'
+    showAllSites: '顯示全部 {count} 個網站',
+    showFewerSites: '顯示較少網站'
   },
   ja: {
     ...tier2.ja,
@@ -102,7 +109,8 @@ export const words: ThemeWords<Words> = {
     top: '先頭へ戻る',
     offline: '公開終了',
     filed: '分類',
-    entries: '項目数: {n}'
+    showAllSites: '{count} 件のサイトをすべて表示',
+    showFewerSites: '表示するサイトを減らす'
   },
   ko: {
     ...tier2.ko,
@@ -113,7 +121,8 @@ export const words: ThemeWords<Words> = {
     top: '맨 위로',
     offline: '더 이상 온라인에 없음',
     filed: '분류',
-    entries: '항목: {n}'
+    showAllSites: '사이트 {count}개 모두 보기',
+    showFewerSites: '사이트 적게 보기'
   },
   pt: {
     ...tier2.pt,
@@ -124,7 +133,8 @@ export const words: ThemeWords<Words> = {
     top: 'Voltar ao topo',
     offline: 'Não está mais on-line',
     filed: 'Arquivado em',
-    entries: 'Entradas: {n}'
+    showAllSites: 'Ver todos os {count} sites',
+    showFewerSites: 'Ver menos sites'
   },
   ru: {
     ...tier2.ru,
@@ -135,6 +145,7 @@ export const words: ThemeWords<Words> = {
     top: 'Наверх',
     offline: 'Больше не в сети',
     filed: 'Рубрика',
-    entries: 'Записи: {n}'
+    showAllSites: 'Показать все сайты ({count})',
+    showFewerSites: 'Показать меньше сайтов'
   }
 };

@@ -75,7 +75,7 @@ describe('Paper Tier 2 layouts', () => {
     for (const kind of ['testimonials', 'writing', 'open-source', 'services', 'showcase', 'custom'] as const) {
       expect(page(kind, 'ar'), kind).toContain('dir="auto"');
     }
-    expect(page('testimonials', 'ar')).toContain('<bdi class="pp-caps p2-name">');
+    expect(page('testimonials', 'ar')).toMatch(/<figcaption class="pp-label"><b><bdi>/);
   });
 
   it('keeps every carousel plate in the list, all shown in the static HTML (no JavaScript)', () => {
@@ -104,7 +104,7 @@ describe('Paper Tier 2 layouts', () => {
     const activity = page('activity', 'en');
     expect(activity.match(/class="p2-month"/g)?.length).toBeGreaterThanOrEqual(12);
     expect(activity).toMatch(/class="pp-num">\d/);
-    expect(page('clients', 'en').match(/class="p2-place"/g)?.length).toBe(
+    expect(page('clients', 'en').match(/<h3 class="pp-dateline">/g)?.length).toBe(
       (demoContent('clients') as { places: unknown[] }).places.length
     );
   });

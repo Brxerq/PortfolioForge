@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { PauseIcon, PlayIcon } from 'lucide-react';
 import { Tag } from '../classic/kit';
 
@@ -70,7 +70,13 @@ export function Strip({
       </div>
     );
   return (
-    <div className={`${base} st-marquee`} data-reverse={reverse || undefined} data-paused={paused || undefined}>
+    <div
+      className={`${base} st-marquee`}
+      data-reverse={reverse || undefined}
+      data-paused={paused || undefined}
+      // 8s a word: the row moves by one track, `sets` copies of the words.
+      style={{ '--st-run': `${sets * items.length * 8}s` } as CSSProperties}
+    >
       <div className="st-strip-row st-marquee-row" aria-hidden={hidden || undefined}>
         {track(false)}
         {track(true)}

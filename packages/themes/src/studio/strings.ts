@@ -14,12 +14,15 @@ const en = {
   now: 'Now',
   /** The big line of the closing contact tile. */
   letsTalk: "Let's talk",
-  /** The button that stops and starts the skills marquee (it says whether it is pressed). */
-  pauseMarquee: 'Pause the moving names',
+  /** The button that stops and starts a running strip (it says whether it is pressed). */
+  pauseMarquee: 'Pause moving text',
   /** The count beside the experience heading: the first year of work. */
   since: 'Since {year}',
   /** The sticker on a project with neither a picture nor a link. */
   offline: 'Offline now',
+  /** The button under the projects when more than seven: it shows the rest, then folds them again. */
+  showAllSites: 'Show all {count} sites',
+  showFewerSites: 'Show fewer sites',
   ...tier2.en
 };
 
@@ -32,9 +35,11 @@ export const words: ThemeWords<Words> = {
     closeMenu: 'إغلاق القائمة',
     now: 'الآن',
     letsTalk: 'لنتحدث',
-    pauseMarquee: 'إيقاف الأسماء المتحركة',
+    pauseMarquee: 'إيقاف النص المتحرك',
     since: 'منذ {year}',
     offline: 'غير متاح الآن',
+    showAllSites: 'عرض كل المواقع ({count})',
+    showFewerSites: 'عرض مواقع أقل',
     ...tier2.ar
   },
   es: {
@@ -42,9 +47,11 @@ export const words: ThemeWords<Words> = {
     closeMenu: 'Cerrar menú',
     now: 'Ahora',
     letsTalk: 'Hablemos',
-    pauseMarquee: 'Pausar los nombres en movimiento',
+    pauseMarquee: 'Pausar el texto en movimiento',
     since: 'Desde {year}',
     offline: 'Sin conexión ahora',
+    showAllSites: 'Ver los {count} sitios',
+    showFewerSites: 'Ver menos sitios',
     ...tier2.es
   },
   fr: {
@@ -52,9 +59,11 @@ export const words: ThemeWords<Words> = {
     closeMenu: 'Fermer le menu',
     now: 'En cours',
     letsTalk: 'Parlons-en',
-    pauseMarquee: 'Mettre en pause les noms qui défilent',
+    pauseMarquee: 'Mettre en pause le texte qui défile',
     since: 'Depuis {year}',
     offline: 'Hors ligne',
+    showAllSites: 'Voir les {count} sites',
+    showFewerSites: 'Voir moins de sites',
     ...tier2.fr
   },
   de: {
@@ -62,9 +71,11 @@ export const words: ThemeWords<Words> = {
     closeMenu: 'Menü schließen',
     now: 'Jetzt',
     letsTalk: 'Lass uns reden',
-    pauseMarquee: 'Laufende Namen anhalten',
+    pauseMarquee: 'Laufenden Text anhalten',
     since: 'Seit {year}',
     offline: 'Gerade offline',
+    showAllSites: 'Alle {count} Websites zeigen',
+    showFewerSites: 'Weniger Websites zeigen',
     ...tier2.de
   },
   'zh-Hans': {
@@ -72,9 +83,11 @@ export const words: ThemeWords<Words> = {
     closeMenu: '关闭菜单',
     now: '现在',
     letsTalk: '聊聊吧',
-    pauseMarquee: '暂停滚动的名称',
+    pauseMarquee: '暂停滚动文字',
     since: '{year} 年至今',
     offline: '暂时下线',
+    showAllSites: '显示全部 {count} 个网站',
+    showFewerSites: '显示较少网站',
     ...tier2['zh-Hans']
   },
   'zh-Hant': {
@@ -82,48 +95,58 @@ export const words: ThemeWords<Words> = {
     closeMenu: '關閉選單',
     now: '現在',
     letsTalk: '聊聊吧',
-    pauseMarquee: '暫停捲動的名稱',
+    pauseMarquee: '暫停捲動文字',
     since: '{year} 年至今',
     offline: '暫時下線',
+    showAllSites: '顯示全部 {count} 個網站',
+    showFewerSites: '顯示較少網站',
     ...tier2['zh-Hant']
   },
   ja: {
     ...tier2.ja,
+    showAllSites: '{count} 件のサイトをすべて表示',
+    showFewerSites: '表示するサイトを減らす',
     menu: 'メニュー',
     closeMenu: 'メニューを閉じる',
     now: '現在',
     letsTalk: '話しましょう',
-    pauseMarquee: '流れる名前を一時停止',
+    pauseMarquee: '流れる文字を一時停止',
     since: '{year} 年から',
     offline: '現在オフライン'
   },
   ko: {
     ...tier2.ko,
+    showAllSites: '사이트 {count}개 모두 보기',
+    showFewerSites: '사이트 적게 보기',
     menu: '메뉴',
     closeMenu: '메뉴 닫기',
     now: '현재',
     letsTalk: '이야기해요',
-    pauseMarquee: '움직이는 이름 멈추기',
+    pauseMarquee: '움직이는 글자 멈추기',
     since: '{year}년부터',
     offline: '지금 오프라인'
   },
   pt: {
     ...tier2.pt,
+    showAllSites: 'Ver todos os {count} sites',
+    showFewerSites: 'Ver menos sites',
     menu: 'Menu',
     closeMenu: 'Fechar menu',
     now: 'Agora',
     letsTalk: 'Vamos conversar',
-    pauseMarquee: 'Pausar os nomes em movimento',
+    pauseMarquee: 'Pausar o texto em movimento',
     since: 'Desde {year}',
     offline: 'Fora do ar agora'
   },
   ru: {
     ...tier2.ru,
+    showAllSites: 'Показать все сайты ({count})',
+    showFewerSites: 'Показать меньше сайтов',
     menu: 'Меню',
     closeMenu: 'Закрыть меню',
     now: 'Сейчас',
     letsTalk: 'Давайте поговорим',
-    pauseMarquee: 'Остановить бегущие названия',
+    pauseMarquee: 'Остановить бегущий текст',
     since: 'С {year} г.',
     offline: 'Сейчас не в сети'
   }

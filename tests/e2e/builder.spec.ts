@@ -301,7 +301,9 @@ for (const theme of ['Classic', 'Terminal', 'Midnight', 'Paper', 'Studio']) {
     // A solid ring draws in every theme (a spinning one only in Classic's top bar).
     await page.getByRole('group', { name: 'Avatar ring' }).getByRole('button', { name: 'Solid' }).click();
     // A hard pick: pure yellow is unreadable on a light page and must be moved.
-    for (const part of ['avatar ring', 'buttons', 'tags', 'section titles']) {
+    // Studio draws no tags (its parts leave the tag out): skills and tags are plain lines there.
+    const tags = theme !== 'Studio';
+    for (const part of ['avatar ring', 'buttons', ...(tags ? ['tags'] : []), 'section titles']) {
       await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)}: own colour`, { exact: true }).check();
       await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)}: colour`, { exact: true }).fill('#ffff00');
     }
@@ -314,7 +316,7 @@ for (const theme of ['Classic', 'Terminal', 'Midnight', 'Paper', 'Studio']) {
         .first()
         .evaluate((el) => getComputedStyle(el).getPropertyValue('--colors-accent-500').trim());
     expect(await step('#main .pf-btn')).toBe('#ffff00');
-    expect(await step("[data-slot='tag']")).toBe('#ffff00');
+    if (tags) expect(await step("[data-slot='tag']")).toBe('#ffff00');
     expect(await step('#main')).not.toBe('#ffff00');
     // The ring takes the colour; the picture inside keeps the page's own.
     expect(await step('#main .pf-avatar')).toBe('#ffff00');

@@ -7,27 +7,25 @@ import { CvButton } from '../../cv-button';
 import { dropCap } from './kit';
 
 type Cover = 'after' | 'plate' | 'centred' | 'inset';
-/** The longest first bio paragraph set large as the lead, in characters. */
-const LEAD_MAX = 160;
+
+/** Taglines run on as one deck: as sentences when each ends on a stop, else with a dot between. */
+const deckOf = (lines: string[]) =>
+  lines.every((line) => /[.!?…。！？]$/u.test(line.trim())) ? lines.join(' ') : lines.join(' · ');
 
 /**
- * The front page under the nameplate (the shell's h1): a dateline of the headlines, then the lead story. The bio's
- * first paragraph is the lead (when short), the second the standfirst, the rest the body in columns with a drop cap; the buttons
- * are underlined words. The portrait is a captioned plate on the end side (after), a large one (plate), small above
- * a centred story (centred) or a small mark before it (inset). A game or scene sits first, across the sheet.
+ * The front page under the nameplate (the shell's h1). The story: the headline (the h2), the taglines as an italic
+ * deck, the bio in columns with a drop cap, and a notice box with the availability, the email, the buttons and the CV.
+ * The rail beside it: the portrait as a greyscale plate with the name as its caption. The figures are in the stats
+ * section only. A game or a scene sits first, across the sheet. The portrait sits after the story (after,
+ * the reference), large (plate), small above a centred story (centred) or small before it (inset).
  */
 function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
   const { profile, headingId } = ctx;
   const avatar = content.showAvatar ? profile.avatar : undefined;
-  // A long first paragraph would not read as a lead: then the headline leads and the whole bio is the body.
-  const short = (profile.bio[0]?.length ?? 0) <= LEAD_MAX;
-  const lead = short ? profile.bio[0] : undefined;
-  const standfirst = short ? profile.bio[1] : undefined;
-  const body = short ? profile.bio.slice(2) : profile.bio;
-  const lines = profile.flipHeadlines?.length ? profile.flipHeadlines : profile.headline ? [profile.headline] : [];
-  // Without a bio the headline is the lead: the dateline then shows only other headlines.
-  const dateline = lead ? lines : lines.filter((line) => line !== profile.headline);
+  const headline = profile.headline || profile.name;
+  const deck = (profile.flipHeadlines ?? []).filter((line) => line.trim() && line !== headline);
   const availability = content.showAvailability ? profile.availability : undefined;
+  const notice = availability || profile.email || content.ctas.length || ctx.cv;
   return (
     <div className="pp-cover-page">
       {content.scene || heroGames(content) ? (
@@ -35,84 +33,85 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
           <HeroMedia content={content} ctx={ctx} />
         </div>
       ) : null}
-      {dateline.length || availability ? (
-        <div className="pp-dateline">
-          {dateline.map((line, i) => (
-            <p key={i} dir="auto">
-              {line}
-            </p>
-          ))}
-          {availability ? (
-            <p className="pp-availability">
-              <bdi>{availability}</bdi>
+      <div className="pp-front" data-cover={cover} data-rail={avatar ? '' : undefined}>
+        <header className="pp-front-head">
+          <h2 id={headingId} dir="auto" className="pp-headline">
+            {headline}
+          </h2>
+          {deck.length ? (
+            <p dir="auto" className="pp-deck">
+              {deckOf(deck)}
             </p>
           ) : null}
-        </div>
-      ) : null}
-      <div className="pp-cover" data-cover={cover} data-portrait={avatar ? '' : undefined}>
-        <div className="pp-cover-text">
-          {/* A bio lead keeps the ink of the text: its ==words== wear the section's accent. A headline names the hero. */}
-          <p id={headingId} dir="auto" className={lead ? 'pp-lead' : 'pp-lead pp-standfirst'}>
-            {lead ? rich(lead) : profile.headline || profile.name}
-          </p>
-          {standfirst ? (
-            <p dir="auto" className="pp-dek">
-              {rich(standfirst)}
-            </p>
-          ) : null}
-          {body.length ? (
+        </header>
+        {avatar ? (
+          <aside className="pp-rail">
+            <figure className="pp-portrait">
+              <div className="pf-avatar">
+                <Picture
+                  image={avatar}
+                  assets={ctx.assets}
+                  basePath={ctx.basePath}
+                  fallbackAlt={ctx.strings.avatarAlt(profile.name)}
+                  eager
+                />
+              </div>
+              {cover === 'inset' ? null : (
+                <figcaption className="pp-label" dir="auto">
+                  <bdi>{profile.name}</bdi>
+                </figcaption>
+              )}
+            </figure>
+          </aside>
+        ) : null}
+        <div className="pp-front-body">
+          {profile.bio.length ? (
             <div className="pp-cols pp-cover-bio">
-              {body.map((paragraph, i) => (
+              {profile.bio.map((paragraph, i) => (
                 <p key={i} dir="auto" className={dropCap(paragraph, i)}>
                   {rich(paragraph)}
                 </p>
               ))}
             </div>
           ) : null}
-          {content.ctas.length || ctx.cv ? (
-            <div className="pp-actions">
-              {content.ctas.map((cta, i) => (
-                <a
-                  key={cta.href + i}
-                  href={cta.href}
-                  className="pf-btn"
-                  {...(isHttps(cta.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  {cta.label}
-                  {isHttps(cta.href) ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
-                  <span className="pp-arrow" aria-hidden>
-                    →
-                  </span>
-                </a>
-              ))}
-              <CvButton ctx={ctx} className="pf-btn" boxClassName="pp-cv" />
+          {notice ? (
+            <div className="pp-notice">
+              {availability ? (
+                <p className="pp-availability">
+                  <b>
+                    <bdi>{availability}</bdi>
+                  </b>
+                </p>
+              ) : null}
+              {profile.email ? (
+                <p>
+                  <a href={`mailto:${profile.email}`} className="pp-notice-email">
+                    {profile.email}
+                  </a>
+                </p>
+              ) : null}
+              {content.ctas.length || ctx.cv ? (
+                <div className="pp-actions">
+                  {content.ctas.map((cta, i) => (
+                    <a
+                      key={cta.href + i}
+                      href={cta.href}
+                      className="pf-btn"
+                      {...(isHttps(cta.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {cta.label}
+                      {isHttps(cta.href) ? <span className="sr-only">{ctx.strings.section.newTab}</span> : null}
+                      <span className="pp-arrow" aria-hidden>
+                        →
+                      </span>
+                    </a>
+                  ))}
+                  <CvButton ctx={ctx} className="pf-btn" boxClassName="pp-cv" />
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>
-        {avatar ? (
-          <figure className="pp-portrait">
-            <div className="pf-avatar">
-              <Picture
-                image={avatar}
-                assets={ctx.assets}
-                basePath={ctx.basePath}
-                fallbackAlt={ctx.strings.avatarAlt(profile.name)}
-                eager
-              />
-            </div>
-            {cover === 'inset' ? null : (
-              <figcaption className="pp-caption" dir="auto">
-                <bdi>{profile.name}</bdi>
-                {profile.headline ? (
-                  <>
-                    {' · '}
-                    <bdi>{profile.headline}</bdi>
-                  </>
-                ) : null}
-              </figcaption>
-            )}
-          </figure>
-        ) : null}
       </div>
     </div>
   );
