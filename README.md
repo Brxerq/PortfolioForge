@@ -1,5 +1,10 @@
 # PortfolioForge
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/portfolioforge-logo-dark.png">
+  <img alt="PortfolioForge logo" src="docs/portfolioforge-logo-light.png" width="420">
+</picture>
+
 A free, open source portfolio builder. Fill in one config file, or use the builder on your own computer, and get a static site you can host anywhere. No account, no hosting to pay for, no tracking.
 
 It is for anyone who wants their own portfolio site: developers, designers, students, freelancers. No coding? See [Start without coding](docs/start-without-coding.md).
