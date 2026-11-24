@@ -824,9 +824,9 @@ const GAME_PLAY = [
   { id: 'cricket', label: 'Pixel cricket', keys: ['KeyA', ' ', 'ArrowRight'] },
   { id: 'runner', label: 'Pixel runner', keys: ['ArrowUp', ' ', 'ArrowDown'] },
   { id: 'fold', label: 'Paper plane', keys: ['ArrowUp', ' ', 'ArrowUp'] },
-  { id: 'blocks', label: 'Poster puzzle', keys: [] },
   { id: 'anvil', label: 'Name forge', keys: [' ', 'Enter'] },
-  { id: 'snake', label: 'Byte snake', keys: ['ArrowUp', 'ArrowRight', 'ArrowDown'] }
+  { id: 'snake', label: 'Byte snake', keys: ['ArrowUp', 'ArrowRight', 'ArrowDown'] },
+  { id: 'chase', label: 'Poster chase', keys: ['ArrowUp', 'ArrowLeft', 'ArrowDown'] }
 ] as const;
 for (const g of GAME_PLAY) {
   test(`hero game ${g.id}: picked, loaded on Play, played by keyboard, paused`, async ({
@@ -845,17 +845,15 @@ for (const g of GAME_PLAY) {
     // Nothing loaded or moving before Play.
     await expect(game.locator('canvas, .pf-game-tile')).toHaveCount(0);
     await game.getByRole('button', { name: 'Play' }).click();
-    if (g.id === 'pairs' || g.id === 'blocks') {
+    if (g.id === 'pairs') {
       await game.getByRole('button', { name: /^Tile 1, / }).click();
       await game.getByRole('button', { name: /^Tile 2, / }).click();
       await expect(game.getByText('Moves 1')).toBeVisible();
-      // In pairs, a third tile turns at once, also while a wrong pair is still shown.
-      if (g.id === 'pairs') {
-        await game.getByRole('button', { name: /^Tile 3, / }).click();
-        await expect(game.getByRole('button', { name: /^Tile 3, / })).not.toHaveAccessibleName(/hidden/, {
-          timeout: 500
-        });
-      }
+      // A third tile turns at once, also while a wrong pair is still shown.
+      await game.getByRole('button', { name: /^Tile 3, / }).click();
+      await expect(game.getByRole('button', { name: /^Tile 3, / })).not.toHaveAccessibleName(/hidden/, {
+        timeout: 500
+      });
       // Tiles a finger can hit on a phone.
       const tile = (await game.locator('.pf-game-tile').first().boundingBox())!;
       if (isMobile) expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
@@ -873,7 +871,7 @@ for (const g of GAME_PLAY) {
       await page.keyboard.press('Enter');
       await expect(right).toBeFocused();
     }
-    if (['runner', 'snake', 'fold', 'blocks'].includes(g.id))
+    if (['runner', 'snake', 'fold', 'chase'].includes(g.id))
       await game.screenshot({ path: testInfo.outputPath(`${g.id}.png`) });
     await game.getByRole('button', { name: 'Pause' }).click();
     await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();

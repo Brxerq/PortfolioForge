@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 31;
+export const SCHEMA_VERSION = 32;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -18,9 +18,9 @@ export const GAME_IDS = [
   'cricket',
   'runner',
   'fold',
-  'blocks',
   'anvil',
-  'snake'
+  'snake',
+  'chase'
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 

@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 31
+      "const": 32
     },
     "profile": {
       "type": "object",
@@ -1116,9 +1116,9 @@
                         "cricket",
                         "runner",
                         "fold",
-                        "blocks",
                         "anvil",
-                        "snake"
+                        "snake",
+                        "chase"
                       ]
                     },
                     "games": {
@@ -1133,9 +1133,9 @@
                           "cricket",
                           "runner",
                           "fold",
-                          "blocks",
                           "anvil",
-                          "snake"
+                          "snake",
+                          "chase"
                         ]
                       }
                     },

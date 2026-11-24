@@ -1,7 +1,7 @@
 import type { GameId } from '@portfolioforge/schema';
 import { GAME_EN, type ColorTokens } from '@portfolioforge/themes';
 import { README_GAMES } from './games-data';
-import { blocks, cricket, football, pairs, themedGame, volleyball } from './recorded';
+import { cricket, football, pairs, themedGame, volleyball } from './recorded';
 
 /** The sans type of the card, for a game's body and display words. */
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
@@ -19,10 +19,9 @@ export function gameClip(
   animate: boolean,
   mode: 'light' | 'dark',
   font: string,
-  name: string,
-  vars: Record<string, string> = {}
+  name: string
 ) {
-  const clip = drawn(id, tokens, animate, mode === 'dark', font, name, vars);
+  const clip = drawn(id, tokens, animate, mode === 'dark', font, name);
   // The game's id on the clip, so a reader of the file (and the tests) can tell which game it shows.
   return { ...clip, body: `<g data-game="${id}">${clip.body}</g>` };
 }
@@ -33,8 +32,7 @@ function drawn(
   animate: boolean,
   dark: boolean,
   font: string,
-  name: string,
-  vars: Record<string, string>
+  name: string
 ): { css: string; body: string; height?: number } {
   if (id === 'football') return football(dark, tokens, font, name, animate);
   if (id === 'cricket') return cricket(dark, tokens, font, name, animate, GAME_EN);
@@ -48,7 +46,6 @@ function drawn(
       GAME_EN.firstTo.replace('{n}', String(README_GAMES.volleyball.target))
     );
   if (id === 'pairs') return pairs(tokens, font, name, animate, GAME_EN.moves);
-  if (id === 'blocks') return blocks(tokens, font, name, animate, GAME_EN.moves, vars);
   return themedGame(id, dark, tokens, { mono: font, body: SANS, display: SANS }, name, animate, GAME_EN.score);
 }
 

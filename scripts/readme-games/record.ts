@@ -1,5 +1,5 @@
 import { anvil } from './anvil';
-import { blocks } from './blocks';
+import { chase } from './chase';
 import { cricket } from './cricket';
 import { fold } from './fold';
 import { football } from './football';
@@ -18,5 +18,5 @@ import { volleyball } from './volleyball';
   fold,
   anvil,
   pairs,
-  blocks
+  chase
 };

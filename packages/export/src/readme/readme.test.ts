@@ -551,7 +551,7 @@ describe('profileReadme', () => {
     expect(card(profileReadme(playing({}, 'snake')), 'header-light')).toContain(label('snake'));
     // The ticked games: `game` when it is ticked, else the first.
     expect(card(profileReadme(playing({}, 'snake', ['pairs', 'snake'])), 'header-light')).toContain(label('snake'));
-    expect(card(profileReadme(playing({}, 'snake', ['blocks', 'fold'])), 'header-light')).toContain(label('blocks'));
+    expect(card(profileReadme(playing({}, 'snake', ['chase', 'fold'])), 'header-light')).toContain(label('chase'));
     expect(firstGame({})).toBeUndefined();
     // No game, a hero that is off, and a scene, which the site shows in place of the games.
     const none = playing({});

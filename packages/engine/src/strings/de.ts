@@ -255,6 +255,22 @@ export const de: Strings = {
         over: '{name} fraß {n} Käfer',
         overOne: '{name} fraß 1 Käfer'
       },
+      chase: {
+        label: 'Plakatjagd',
+        tab: 'Jagd',
+        help: 'Steuere den Stempel mit den Pfeiltasten oder W, A, S und D. Nutze am Handy Links drehen und Rechts drehen. Friss alle Punkte im Labyrinth, während dich drei Radiergummis jagen. Eine Farbdose lässt die Radiergummis ein paar Sekunden fliehen: Dann kannst du sie fangen. Eine Reihe führt von einer Seite zur anderen. Gefangen werden kostet eines von 3 Leben.',
+        keys: ['Steuern'],
+        touch: 'Tippe Links drehen oder Rechts drehen',
+        venue: 'Plakatlabyrinth / Solo',
+        rules: '{lives} Leben',
+        left: 'Links drehen',
+        right: 'Rechts drehen',
+        can: 'Farbdose. Die Radiergummis fliehen.',
+        caught: 'Radiergummi gefangen.',
+        hit: 'Gefangen. Noch {n} Leben.',
+        clear: 'Feld leer. Ein neues Labyrinth.',
+        over: '{name} holte {n} Punkte'
+      },
       fold: {
         label: 'Papierflieger',
         tab: 'Flieger',
@@ -268,16 +284,6 @@ export const de: Strings = {
         hit: 'Getroffen. Flieger übrig: {n}.',
         over: '{name} flog durch {n} Lücken',
         overOne: '{name} flog durch 1 Lücke'
-      },
-      blocks: {
-        label: 'Plakatpuzzle',
-        tab: 'Puzzle',
-        help: 'Setze das Plakat zusammen: Ordne die Teile 1 bis 9 von links nach rechts und oben nach unten. Tippe zwei Teile zum Tauschen an oder nutze Tab und Eingabe oder Leertaste. Tippe das ausgewählte Teil erneut zum Abwählen an. Ohne Zeitlimit und Leben: Löse es mit möglichst wenigen Tauschaktionen.',
-        keys: ['Teil wählen', 'Auswählen / tauschen'],
-        touch: 'Tippe zwei Teile zum Tauschen an',
-        venue: 'Plakat / Solo',
-        rules: '{tiles} Teile · Ohne Zeitlimit',
-        done: '{name} setzte das Plakat in {n} Tauschaktionen zusammen'
       },
       anvil: {
         label: 'Namensschmiede',

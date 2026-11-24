@@ -813,7 +813,7 @@ function plate(clip: Clip, name: string): Clip {
  * colours and fonts, and the frame's scoreboard with the score.
  */
 export function themedGame(
-  id: 'snake' | 'runner' | 'fold' | 'anvil',
+  id: 'snake' | 'runner' | 'fold' | 'anvil' | 'chase',
   dark: boolean,
   t: ColorTokens,
   fonts: { mono: string; body: string; display: string },
@@ -845,15 +845,6 @@ export function themedGame(
 
 /** The first letter of a name already written for XML: an entity such as `&amp;` is one letter. */
 const firstLetter = (name: string) => name.trim().match(/^&[^;]+;|^./u)?.[0] ?? '';
-
-/**
- * The game's CSS colours (`var(--studio-tile-1, var(--accent))`) as the card's own: the theme's own variable where it
- * has one (Studio's tiles, in `vars`), else the page tone after the comma.
- */
-const tokenColours = (svg: string, t: ColorTokens, vars: Record<string, string>) =>
-  svg
-    .replace(/var\(--(studio-tile-\d), (var\(--[a-z0-9-]+\))\)/g, (_, k: string, page: string) => vars[k] ?? page)
-    .replace(/var\(--([a-z0-9-]+)\)/g, (c, k: string) => t[k as keyof ColorTokens] ?? c);
 
 /**
  * Pairs as the game draws it (pairs.tsx, games.css): two rows of eight tiles under the scoreboard, the back with the
@@ -894,61 +885,6 @@ export function pairs(t: ColorTokens, font: string, name: string, animate: boole
   const scoreboard = board(r, seconds, t, font, name, {
     score: [],
     middle: g.score.map((v) => `${word} ${v}`),
-    other: []
-  });
-  return { css: animate ? r.css : '', body: field + scoreboard, height: h };
-}
-
-/**
- * The poster puzzle as the game draws it (blocks/game.tsx, games.css): nine crops of the poster in a 3 by 3 grid,
- * each with its number, the picked place outlined, swapped by the recorded bot until the poster is whole.
- */
-export function blocks(
-  t: ColorTokens,
-  font: string,
-  name: string,
-  animate: boolean,
-  word: string,
-  vars: Record<string, string>
-) {
-  const g = README_GAMES.blocks;
-  const r: Rules = { css: '', count: 0 };
-  const seconds = g.track.length / g.fps;
-  const [h, top, side, gap, wide] = [244, 48, 8, 4, 480];
-  const x0 = (SLOT.w - wide) / 2 + side;
-  const cw = (wide - 2 * side - 2 * gap) / 3;
-  const ch = (h - top - side - 2 * gap) / 3;
-  const place = (p: number) => [x0 + (p % 3) * (cw + gap), top + Math.floor(p / 3) * (ch + gap)] as const;
-  const art = tokenColours(g.art, t, vars);
-  const first = g.track[0]!;
-  const pieces = Array.from({ length: 9 }, (_, piece) => {
-    const at = g.track.map((s) => place(s.indexOf(piece)));
-    const [x, y] = at[0]!;
-    const inner =
-      `<svg width="${n1(cw)}" height="${n1(ch)}" viewBox="${(piece % 3) * 100} ${Math.floor(piece / 3) * 100} 100 100" preserveAspectRatio="none">${art}</svg>` +
-      `<rect x="0.5" y="0.5" width="${n1(cw - 1)}" height="${n1(ch - 1)}" rx="4" fill="none" stroke="${t['fg-muted']}"/>` +
-      `<rect x="4" y="4" width="${String(piece + 1).length * 8 + 8}" height="18" rx="4" fill="${t.bg}"/>` +
-      `<text x="8" y="17" font-size="13" fill="${t.fg}">${piece + 1}</text>`;
-    const id = track(
-      r,
-      seconds,
-      at.map(([ax, ay]) => [ax - x, ay - y]),
-      ([dx, dy]) => `transform:translate(${n1(dx!)}px,${n1(dy!)}px)`,
-      true
-    );
-    return `<g class="w ${id}"><g transform="translate(${n1(x)} ${n1(y)})">${inner}</g></g>`;
-  });
-  // The picked place: the focus ring the game draws, 3 wide and 2 out.
-  const rings = Array.from({ length: 9 }, (_, p) => {
-    const on = g.track.map((s) => s[9] === p);
-    if (!on.some(Boolean)) return '';
-    const [x, y] = place(p);
-    return `<g class="w ${shown(r, seconds, on)}" opacity="${first[9] === p ? 1 : 0}"><rect x="${n1(x - 3.5)}" y="${n1(y - 3.5)}" width="${n1(cw + 7)}" height="${n1(ch + 7)}" rx="6" fill="none" stroke="${t.focus}" stroke-width="3"/></g>`;
-  });
-  const field = `<rect width="${SLOT.w}" height="${h}" fill="${t.bg}"/><g font-family="${font}">${pieces.join('')}${rings.join('')}</g>`;
-  const scoreboard = board(r, seconds, t, font, name, {
-    score: [],
-    middle: g.track.map((s) => `${word} ${s[10]}`),
     other: []
   });
   return { css: animate ? r.css : '', body: field + scoreboard, height: h };

@@ -6,8 +6,8 @@ import { MATCH as CRICKET } from './cricket/config';
 import { MATCH as FOOTBALL, OPPONENT_NAME } from './football/config';
 import { MATCH as VOLLEYBALL } from './volleyball/config';
 import { ANVIL } from './anvil/rules';
-import { PUZZLE } from './blocks/config';
-import { BlocksPoster } from './blocks/poster';
+import { CHASE } from './chase/config';
+import { ChasePoster } from './chase/poster';
 import { PLANE } from './fold/config';
 import { FoldPoster } from './fold/poster';
 import { RUN } from './runner/config';
@@ -141,16 +141,6 @@ export const GAMES: Record<GameId, GameEntry> = {
     marks: { lives: PLANE.lives },
     poster: FoldPoster
   },
-  blocks: {
-    phone: '4 / 3',
-    tall: true,
-    theme: 'studio',
-    keys: [['Tab'], ['Enter', 'Space']],
-    realtime: false,
-    score: 'Moves',
-    marks: { tiles: PUZZLE.tiles },
-    poster: BlocksPoster
-  },
   anvil: {
     phone: '4 / 3',
     theme: 'forge',
@@ -166,6 +156,15 @@ export const GAMES: Record<GameId, GameEntry> = {
     realtime: true,
     score: 'Score',
     poster: SnakePoster
+  },
+  chase: {
+    phone: '4 / 3',
+    theme: 'studio',
+    keys: [['↑', '←', '↓', '→']],
+    realtime: true,
+    score: 'Score',
+    marks: { lives: CHASE.lives },
+    poster: ChasePoster
   }
 };
 

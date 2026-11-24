@@ -55,24 +55,6 @@ const ROLES = {
 } as const satisfies Record<string, readonly [Token?, Token?]>;
 type Role = keyof typeof ROLES;
 
-/**
- * The theme's own CSS variables for the picked palette and mode (Studio's poster tiles, `studio-tile-1` and on), read
- * from the rules the theme writes for the page: a game clip paints with them as the game does.
- */
-function paletteVars(config: PortfolioConfig, mode: Mode): Record<string, string> {
-  const theme = getTheme(config.look.theme);
-  const { palette } = config.look;
-  const own = typeof palette !== 'string';
-  const css = (own ? theme.customPalette?.(palette.base, palette.accent).css : theme.css) ?? '';
-  const open = `html[data-palette='${own ? 'custom' : cardPalette(config).id}']${mode === 'dark' ? '.dark' : ''}{`;
-  const vars: Record<string, string> = {};
-  for (let at = css.indexOf(open); at >= 0; at = css.indexOf(open, at + 1)) {
-    const body = css.slice(at + open.length, css.indexOf('}', at));
-    for (const [, k, v] of body.matchAll(/--([\w-]+):([^;]+);/g)) vars[k!] = v!.trim();
-  }
-  return vars;
-}
-
 /** The palette a config names, or the theme's first one (as the site does). */
 export function cardPalette(config: PortfolioConfig): Palette {
   const theme = getTheme(config.look.theme);
@@ -477,8 +459,7 @@ export function headerCard(config: PortfolioConfig, mode: Mode, scene?: CardScen
           animate,
           cardTokens(config, mode).shown,
           MONO,
-          xml(fit(clean(name), 84, 13, true)),
-          paletteVars(config, cardTokens(config, mode).shown)
+          xml(fit(clean(name), 84, 13, true))
         )
       : undefined;
   const top = scene ? SCENE : play ? (play.height ?? SCENE) : 0;

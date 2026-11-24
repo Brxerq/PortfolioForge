@@ -255,6 +255,22 @@ export const es: Strings = {
         over: '{name} comió {n} bichos',
         overOne: '{name} comió 1 bicho'
       },
+      chase: {
+        label: 'Persecución de cartel',
+        tab: 'Persecución',
+        help: 'Dirige el sello con las flechas o W, A, S y D. En el móvil, usa Girar a la izquierda y Girar a la derecha. Come todos los puntos del laberinto mientras tres gomas te persiguen. Un bote de pintura asusta a las gomas unos segundos: entonces puedes atraparlas. Una fila pasa de un lado al otro. Que te atrapen cuesta una de 3 vidas.',
+        keys: ['Dirigir'],
+        touch: 'Toca Girar a la izquierda o Girar a la derecha',
+        venue: 'Laberinto de cartel / Solo',
+        rules: '{lives} vidas',
+        left: 'Girar a la izquierda',
+        right: 'Girar a la derecha',
+        can: 'Bote de pintura. Las gomas huyen.',
+        caught: 'Goma atrapada.',
+        hit: 'Te atraparon. Quedan {n} vidas.',
+        clear: 'Tablero limpio. Un laberinto nuevo.',
+        over: '{name} hizo {n} puntos'
+      },
       fold: {
         label: 'Avión de papel',
         tab: 'Avión',
@@ -268,16 +284,6 @@ export const es: Strings = {
         hit: 'Golpe. Aviones restantes: {n}.',
         over: '{name} pasó {n} huecos',
         overOne: '{name} pasó 1 hueco'
-      },
-      blocks: {
-        label: 'Puzle de cartel',
-        tab: 'Puzle',
-        help: 'Reconstruye el cartel ordenando las piezas del 1 al 9, de izquierda a derecha y de arriba abajo. Toca dos piezas para intercambiarlas, o usa Tab y Entrar o Espacio. Vuelve a tocar una pieza seleccionada para desmarcarla. Sin tiempo ni vidas: usa el menor número de intercambios.',
-        keys: ['Elegir pieza', 'Seleccionar / cambiar'],
-        touch: 'Toca dos piezas para intercambiarlas',
-        venue: 'Cartel / Solo',
-        rules: '{tiles} piezas · Sin tiempo',
-        done: '{name} reconstruyó el cartel en {n} cambios'
       },
       anvil: {
         label: 'Forja de nombre',

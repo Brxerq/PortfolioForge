@@ -35,8 +35,7 @@ const readStill = () =>
 // null on the server and in the first paint: the motion setting is not known until the page runs.
 const useStill = () => useSyncExternalStore<boolean | null>(subscribeStill, readStill, () => null);
 
-// The poster puzzle counts swaps: neither the old breaker's points nor the old 3-swap puzzle's best compare.
-const bestKey = (id: GameId) => `pf-game-best-${id}${id === 'blocks' ? '-loop' : ''}`;
+const bestKey = (id: GameId) => `pf-game-best-${id}`;
 function readBest(id: GameId) {
   try {
     return Number(localStorage.getItem(bestKey(id))) || 0;

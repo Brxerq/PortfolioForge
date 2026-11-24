@@ -16,11 +16,14 @@ function dropOldGames(raw: object): object {
   return { ...raw, sections: (sections as Section[]).map(swap) };
 }
 
-/** v17 replaces the 'stack' game with 'snake': in each hero's `game` and `games`, then twice the same game is one. */
-function renameStack(raw: object): object {
+/**
+ * Gives a removed game's id to the game that took its place, in each hero's `game` and `games`; then twice the same
+ * game is one. v17 replaces 'stack' with 'snake', v32 'blocks' with 'chase'.
+ */
+function renameGame(raw: object, from: string, to: string): object {
   const sections = (raw as { sections?: unknown }).sections;
   if (!Array.isArray(sections)) return raw;
-  const rename = (id: unknown) => (id === 'stack' ? 'snake' : id);
+  const rename = (id: unknown) => (id === from ? to : id);
   const swap = (s: Section & { content?: { games?: unknown } }) => {
     if (s?.kind !== 'hero' || !s.content || typeof s.content !== 'object') return s;
     const content = { ...s.content };
@@ -56,9 +59,11 @@ export function migrate(raw: unknown): unknown {
   // v8 removes two games, so an older file needs this step first.
   const older = typeof version === 'number' && version < 8 ? dropOldGames(raw) : raw;
   // v17 renames a game, so an older file needs this step too.
-  const renamed = typeof version === 'number' && version < 17 ? renameStack(older) : older;
+  const renamed = typeof version === 'number' && version < 17 ? renameGame(older, 'stack', 'snake') : older;
   // v19 draws decor.texture in every theme, so an older file keeps the texture it drew (keepOldTexture above).
-  const file = typeof version === 'number' && version < 19 ? keepOldTexture(renamed) : renamed;
+  const kept = typeof version === 'number' && version < 19 ? keepOldTexture(renamed) : renamed;
+  // v32 renames a game too.
+  const file = typeof version === 'number' && version < 32 ? renameGame(kept, 'blocks', 'chase') : kept;
   // Apart from that, every version only adds things, so an older file is a valid current file once its number is
   // raised. A version that renames or removes something needs its own step here, before this line.
   // v2 only adds choices (social kinds, overview icons) and the optional site.logo.
@@ -77,7 +82,7 @@ export function migrate(raw: unknown): unknown {
   // v14 only adds the optional translations list (more languages of the site, each its own page).
   // v15 only adds look.themeOptions (each theme's own choices).
   // v16 only adds the themed games 'runner', 'stack', 'fold', 'blocks' and 'anvil' to GAME_IDS.
-  // v17 replaces the 'stack' game with 'snake' (renameStack above); 'runner', 'fold' and 'blocks' keep their ids with new games.
+  // v17 replaces the 'stack' game with 'snake' (renameGame above); 'runner', 'fold' and 'blocks' keep their ids with new games.
   // v18 only adds the optional hero `scene`: a still picture in place of the saved games.
   // v19 only adds the optional contact `form` (an https action address), the optional site.cv (a PDF upload) and the optional chrome.navSections (section ids for the nav); it draws decor.texture in every theme, so an older texture that did not draw becomes none (keepOldTexture above).
   // v20 only lets more text take inline marks: section text described with MARKS draws **bold**, *italic* and ==accent colour==, and the bio and the custom text draw ==accent colour== too. No field changes, so there is nothing to move: an older text draws as before unless it already held such a mark (a sign with a space beside it, like 2 * 3, stays text).
@@ -92,6 +97,7 @@ export function migrate(raw: unknown): unknown {
   // v29 only adds the optional `readme.look` (the README's own design: theme, palette, mode, corners, motion, part colours and theme choices, apart from the site's), `readme.name` (true: a `# name` line at the top), `readme.bar` (false: no accent bar on the header card) and `readme.markdown` (the person's own README.md).
   // v30 only adds the video section kind.
   // v31 only adds the optional `look.textSize`: the page's base text size in px (12 to 24), which scales all text, buttons and tags.
+  // v32 replaces the 'blocks' game (Poster puzzle) with 'chase' (Poster chase), in each hero's `game` and `games` (renameGame above).
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)
     return { ...file, schemaVersion: SCHEMA_VERSION };

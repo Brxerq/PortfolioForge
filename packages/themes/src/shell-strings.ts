@@ -254,6 +254,22 @@ export const GAME_EN = {
       over: '{name} ate {n} bugs',
       overOne: '{name} ate 1 bug'
     },
+    chase: {
+      label: 'Poster chase',
+      tab: 'Chase',
+      help: 'Steer the stamp with the arrow keys or W, A, S and D. On a phone, use Turn left and Turn right. Eat every dot in the maze while three erasers chase you. A paint can makes the erasers run for a few seconds: then you can catch them. One row wraps from side to side. Being caught costs one of 3 lives.',
+      keys: ['Steer'],
+      touch: 'Tap Turn left or Turn right',
+      venue: 'Poster maze / Solo',
+      rules: '{lives} lives',
+      left: 'Turn left',
+      right: 'Turn right',
+      can: 'Paint can. The erasers run.',
+      caught: 'Eraser caught.',
+      hit: 'Caught. {n} lives left.',
+      clear: 'Board cleared. A new maze.',
+      over: '{name} scored {n}'
+    },
     fold: {
       label: 'Paper plane',
       tab: 'Plane',
@@ -267,16 +283,6 @@ export const GAME_EN = {
       hit: 'Hit. Planes left: {n}.',
       over: '{name} passed {n} gaps',
       overOne: '{name} passed 1 gap'
-    },
-    blocks: {
-      label: 'Poster puzzle',
-      tab: 'Puzzle',
-      help: 'Rebuild the poster by putting tiles 1 to 9 in order, left to right, top to bottom. Tap two tiles to swap them, or use Tab and Enter or Space. Press a selected tile again to deselect it. No timer or lives: solve it in as few swaps as you can.',
-      keys: ['Pick a tile', 'Select / swap'],
-      touch: 'Tap two tiles to swap them',
-      venue: 'Poster / Solo',
-      rules: '{tiles} tiles · No timer',
-      done: '{name} rebuilt the poster in {n} swaps'
     },
     anvil: {
       label: 'Name forge',

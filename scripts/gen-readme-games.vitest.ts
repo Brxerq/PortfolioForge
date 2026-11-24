@@ -13,7 +13,7 @@ import { expect, it } from 'vitest';
  */
 const FPS = 30;
 /** The games with a recorder in scripts/readme-games/record.ts. */
-const GAMES = ['football', 'volleyball', 'cricket', 'snake', 'runner', 'fold', 'anvil', 'pairs', 'blocks'];
+const GAMES = ['football', 'volleyball', 'cricket', 'snake', 'runner', 'fold', 'anvil', 'pairs', 'chase'];
 
 it('writes the README game recordings', async () => {
   // Vite comes with Vitest; it bundles the recorders and the game code they import for the browser.
