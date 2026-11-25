@@ -11,7 +11,7 @@ export default function StudioSkills({ content, tokens, ctx }: VariantProps<Skil
   const inks = inkCount(tokens.themeOptions);
   return (
     <Board className="st-skills">
-      <HeadTile ctx={headOf(ctx, 'skills')} count={content.items.length || undefined} />
+      <HeadTile ctx={headOf(ctx, 'skills')} />
       {groups.length ? (
         <ul className="st-stack" role="list">
           {groups.map((group, g) => (

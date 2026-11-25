@@ -7,7 +7,7 @@ import { Board, away } from './tier2-board';
 /** Certificates as paper tiles, each with its year on a round yellow seal, the name and the issuer beside it. */
 export default function StudioCertificates({ content, ctx }: VariantProps<CertificatesContent>) {
   return (
-    <Board ctx={ctx} kind="certificates" count={content.items.length || undefined}>
+    <Board ctx={ctx} kind="certificates">
       <ul className="st-certs-list" role="list">
         {content.items.map((cert, i) => {
           const year = cert.date?.match(/\d{4}/)?.[0];

@@ -10,7 +10,7 @@ import { demoContent, expectEditHooks, renderSection } from '../testing';
 import { barHeight } from './activity';
 import { studio } from './index';
 import { SHOWN, folded } from './projects-board';
-import { firstSentence, fitChars, host, period, sectionNumber, shelfHost, startsRtl } from './kit';
+import { countOf, firstSentence, fitChars, host, period, sectionNumber, shelfHost, startsRtl } from './kit';
 
 const TIER1: SectionKind[] = [
   'hero',
@@ -95,12 +95,24 @@ describe('the field kit', () => {
     expect(period('Spring term', 'en')).toBe('Spring term');
   });
 
-  it('shows the marquee only when themeOptions.studio.marquee is on (off by default)', () => {
-    expect(renderSection('studio', 'hero', 'classic').section).not.toContain('st-marquee');
-    const on = { ...visitorConfig(demoConfig, themes.studio!) };
-    on.look = { ...on.look, themeOptions: { studio: { marquee: true } } };
-    on.sections = [{ id: 'x', kind: 'hero', variant: 'classic', enabled: true, content: demoContent('hero') }];
-    expect(renderToStaticMarkup(createElement(Page, { config: on, registry }))).toContain('st-marquee');
+  it('counts with a unit, one and more, in the page language', () => {
+    const units = { one: '{count} role', other: '{count} roles', language: 'en' };
+    expect(countOf(1, units)).toBe('1 role');
+    expect(countOf(7, units)).toBe('7 roles');
+    expect(countOf(0, units)).toBeUndefined();
+    expect(renderSection('studio', 'testimonials', 'classic').section).toMatch(/st-count[^>]*>\d+ clients?</);
+  });
+
+  it('shows the marquee only when themeOptions.studio.marquee is on; a switch to Studio turns it on', () => {
+    const page = (marquee?: boolean) => {
+      const c = { ...visitorConfig(demoConfig, themes.studio!) };
+      if (marquee !== undefined) c.look = { ...c.look, themeOptions: { studio: { marquee } } };
+      c.sections = [{ id: 'x', kind: 'hero', variant: 'classic', enabled: true, content: demoContent('hero') }];
+      return renderToStaticMarkup(createElement(Page, { config: c, registry }));
+    };
+    expect(page()).toContain('st-marquee');
+    expect(page(false)).not.toContain('st-marquee');
+    expect(page(true)).toContain('st-marquee');
   });
 });
 

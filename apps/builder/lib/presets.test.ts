@@ -59,6 +59,27 @@ describe('theme picker', () => {
     expect(back.sections).toBe(c.sections);
   });
 
+  it("starts a theme on its reference options, keeping the person's own and other themes' options", () => {
+    expect(switchTheme(base, themes.studio!).look.themeOptions).toEqual({ studio: { marquee: true } });
+    expect(switchTheme(base, themes.paper!).look.themeOptions).toEqual({ paper: { rule: 'heavy' } });
+    const own = {
+      ...base,
+      look: { ...base.look, themeOptions: { studio: { marquee: false }, terminal: { cursor: 'bar' as const } } }
+    };
+    expect(switchTheme(own, themes.studio!).look.themeOptions).toEqual({
+      studio: { marquee: false },
+      terminal: { cursor: 'bar' }
+    });
+    expect(switchTheme(base, themes.classic!).look.themeOptions).toBeUndefined();
+  });
+
+  it('keeps marquee off through a switch away and back', () => {
+    const off = setThemeOption(switchTheme(base, themes.studio!), 'studio', 'marquee', false);
+    expect(off.look.themeOptions).toEqual({ studio: { marquee: false } });
+    const back = switchTheme(switchTheme(off, themes.classic!), themes.studio!);
+    expect(back.look.themeOptions?.studio?.marquee).toBe(false);
+  });
+
   it("keeps the person's part picks and fills only the others with the new theme's defaults", () => {
     const paper = themes.paper!;
     const picked = switchTheme({ ...base, look: { ...base.look, style: { card: 'shadow', avatar: 'blob' } } }, paper);

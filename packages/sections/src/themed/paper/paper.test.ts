@@ -9,6 +9,7 @@ import type { SectionKind } from '@portfolioforge/schema';
 import { themes } from '@portfolioforge/themes';
 import { words } from '@portfolioforge/themes/words/paper';
 import { registry } from '../../index';
+import type { ExperienceContent } from '../../experience/schema';
 import { expectEditHooks } from '../testing';
 import { paper } from './index';
 import { dropCap } from './kit';
@@ -96,5 +97,26 @@ describe('Paper about sign-off', () => {
     expect(signOff(render({ showAvailability: true }, false))).toContain(availability);
     expect(signOff(render({ showAvailability: false }, false))).not.toContain(availability);
     expect(signOff(render({ showAvailability: true }, true))).not.toContain(availability);
+  });
+});
+
+describe('the front page headline', () => {
+  const page = (config: typeof demoConfig) =>
+    renderToStaticMarkup(createElement(Page, { config: visitorConfig(config, themes.paper!), registry }));
+  it('is the current main job title at its company, as the reference', () => {
+    const job = (demoConfig.sections.find((s) => s.kind === 'experience')!.content as ExperienceContent).items.find(
+      (item) => !item.side && !item.positions[0]?.end
+    )!;
+    expect(page(demoConfig)).toContain(
+      words.en.jobAt.replace('{role}', job.positions[0]!.title).replace('{company}', job.company)
+    );
+  });
+  it("keeps the person's own headline: first in the deck", () => {
+    const one = { ...demoConfig, profile: { ...demoConfig.profile, flipHeadlines: undefined } };
+    expect(page(one)).toMatch(new RegExp(`pp-deck[^>]*>${demoConfig.profile.headline}<`));
+  });
+  it('is the headline without a current job', () => {
+    const none = { ...demoConfig, sections: demoConfig.sections.filter((s) => s.kind !== 'experience') };
+    expect(page(none)).toMatch(new RegExp(`pp-headline[^>]*>${demoConfig.profile.headline}<`));
   });
 });

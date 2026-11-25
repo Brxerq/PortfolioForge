@@ -16,7 +16,7 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
   const kinds = { model: words.showcaseModel, app: words.showcaseApp };
   const where = shelfHost(content.items.map((d) => d.href));
   return (
-    <Board ctx={ctx} kind="showcase" count={content.items.length || undefined}>
+    <Board ctx={ctx} kind="showcase">
       {where ? (
         <p className="st-tile st-shelf-head" data-tile="5" dir="ltr">
           {where}

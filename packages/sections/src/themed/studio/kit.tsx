@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import { themeOptionValues, type SectionKind, type ThemeOptions } from '@portfolioforge/schema';
 import { isHttps } from '@portfolioforge/schema/marks';
+import type { Words } from '@portfolioforge/themes/words/studio';
 
 /**
  * Studio's kit (studio.css draws it). `Board` is the section's panel on the paper, its heading set large over a rule;
@@ -63,6 +64,21 @@ export function HeadTile({
       ) : null}
     </div>
   );
+}
+
+/** A count pill's unit words for one and for more, and the page's language: plain props for a client part too. */
+export type Units = { one: string; other: string; language: string };
+
+export function unitsOf(ctx: SectionContext, unit: 'Role' | 'Site' | 'Client'): Units {
+  const words = ctx.words as Words;
+  return { one: words[`count${unit}` as const], other: words[`count${unit}s` as const], language: ctx.language };
+}
+
+/** The pill's count with its unit ("7 roles"), in the page's language; none for 0. */
+export function countOf(n: number, units: Units) {
+  if (!n) return undefined;
+  const word = new Intl.PluralRules(units.language).select(n) === 'one' ? units.one : units.other;
+  return word.replace('{count}', new Intl.NumberFormat(units.language).format(n));
 }
 
 /** The heading props of a section: its id, its title and its number. */

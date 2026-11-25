@@ -3,7 +3,7 @@ import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import type { ProjectsContent } from '../../projects/schema';
 import type { Words } from '@portfolioforge/themes/words/studio';
-import { headOf, inkCount } from './kit';
+import { headOf, inkCount, unitsOf } from './kit';
 import { ProjectBoard } from './projects-board';
 
 /** The projects as a mosaic of site tiles (projects-board.tsx); the pictures are drawn here, on the server. */
@@ -16,6 +16,7 @@ export default function StudioProjects({ content, ctx, tokens }: VariantProps<Pr
       more={(ctx.words as Words).showAllSites}
       fewer={(ctx.words as Words).showFewerSites}
       inks={inkCount(tokens.themeOptions)}
+      units={unitsOf(ctx, 'Site')}
       entries={content.items.map((project, index) => ({
         project,
         index,

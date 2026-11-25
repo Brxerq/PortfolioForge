@@ -1,5 +1,5 @@
 'use client';
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { PauseIcon, PlayIcon } from 'lucide-react';
 import { Tag } from '../classic/kit';
 
@@ -17,7 +17,9 @@ export function Strip({
   hidden,
   tags,
   labelledBy,
-  className
+  className,
+  item,
+  drawn
 }: {
   items: string[];
   run: boolean;
@@ -30,18 +32,22 @@ export function Strip({
   tags?: boolean;
   labelledBy?: string;
   className?: string;
+  /** Marks each word of the set read out with data-pf-item (its index): the section's list items, for Edit with AI. */
+  item?: boolean;
+  /** What to draw for each word (its marks), when not the word itself; the words still size the loop. */
+  drawn?: ReactNode[];
 }) {
   const [paused, setPaused] = useState(false);
   // Enough words for one set to be wider than a wide screen, so the loop never shows a gap.
   const chars = items.reduce((n, s) => n + [...s].length + 3, 0);
   const sets = run ? Math.max(1, Math.ceil(90 / Math.max(chars, 1))) : 1;
-  const word = (s: string) =>
+  const word = (s: string, i: number) =>
     tags ? (
       <Tag>
-        <bdi>{s}</bdi>
+        <bdi>{drawn?.[i] ?? s}</bdi>
       </Tag>
     ) : (
-      <bdi>{s}</bdi>
+      <bdi>{drawn?.[i] ?? s}</bdi>
     );
   const track = (copy: boolean) => (
     <ul
@@ -53,8 +59,13 @@ export function Strip({
     >
       {Array.from({ length: sets }, (_, k) =>
         items.map((s, i) => (
-          <li key={`${k}-${i}`} data-fill={(!copy && k > 0) || undefined} aria-hidden={(!copy && k > 0) || undefined}>
-            {word(s)}
+          <li
+            key={`${k}-${i}`}
+            data-pf-item={item && !copy && k === 0 ? i : undefined}
+            data-fill={(!copy && k > 0) || undefined}
+            aria-hidden={(!copy && k > 0) || undefined}
+          >
+            {word(s, i)}
           </li>
         ))
       )}

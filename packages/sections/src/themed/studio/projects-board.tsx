@@ -7,7 +7,7 @@ import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { ProjectItemData } from '../../projects/schema';
-import { Board, HeadTile, away, host, tile } from './kit';
+import { Board, HeadTile, away, countOf, host, tile, type Units } from './kit';
 
 /** The lead tile and two rows of three show first; the rest wait behind "Show all". */
 export const SHOWN = 7;
@@ -30,7 +30,8 @@ export function ProjectBoard({
   t,
   more,
   fewer,
-  inks
+  inks,
+  units
 }: {
   ctx: { headingId: string; title: string; number?: number };
   entries: Entry[];
@@ -39,6 +40,8 @@ export function ProjectBoard({
   more: string;
   fewer: string;
   inks: number;
+  /** The count pill's words ("13 sites"). */
+  units: Units;
 }) {
   const [open, setOpen] = useState(false);
   // Only the picked category (CategoryFilter); each entry keeps its index for data-pf-item.
@@ -49,7 +52,7 @@ export function ProjectBoard({
   const list = `${ctx.headingId.replace(/-title$/, '')}-list`;
   return (
     <Board>
-      <HeadTile ctx={ctx} count={entries.length || undefined} />
+      <HeadTile ctx={ctx} count={countOf(entries.length, units)} />
       <ul id={list} className="st-sites" role="list">
         {shown.map((e, i) => (
           <Site key={e.project.id} entry={e} ink={tile(i, inks)} lead={i === 0} t={t} />

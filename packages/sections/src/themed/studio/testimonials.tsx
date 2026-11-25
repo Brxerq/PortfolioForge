@@ -1,7 +1,7 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import { marks } from '../../hero/rich';
 import type { TestimonialsContent } from '../../testimonials/schema';
-import { startsRtl } from './kit';
+import { countOf, startsRtl, unitsOf } from './kit';
 import { Board } from './tier2-board';
 
 /**
@@ -10,7 +10,7 @@ import { Board } from './tier2-board';
  */
 export default function StudioTestimonials({ content, ctx }: VariantProps<TestimonialsContent>) {
   return (
-    <Board ctx={ctx} kind="testimonials" count={content.items.length || undefined}>
+    <Board ctx={ctx} kind="testimonials" count={countOf(content.items.length, unitsOf(ctx, 'Client'))}>
       <ul className="st-quotes" role="list">
         {content.items.map((item, i) => (
           <li key={i} data-pf-item={i}>

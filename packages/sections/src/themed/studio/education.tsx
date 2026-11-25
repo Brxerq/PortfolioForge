@@ -11,7 +11,7 @@ export default function StudioEducation({ content, ctx }: VariantProps<Education
   const t = ctx.strings.section;
   return (
     <Board>
-      <HeadTile ctx={headOf(ctx, 'education')} count={content.items.length || undefined} />
+      <HeadTile ctx={headOf(ctx, 'education')} />
       <div className="st-edu">
         {content.items.length ? (
           <ol className="st-schools" role="list">

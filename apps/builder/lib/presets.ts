@@ -5,7 +5,7 @@ import {
   type ThemeId,
   type ThemeOptions
 } from '@portfolioforge/schema';
-import { themes, type Theme } from '@portfolioforge/themes';
+import { switchedThemeOptions, themes, type Theme } from '@portfolioforge/themes';
 import { messagesNow } from './i18n';
 
 type Look = PortfolioConfig['look'];
@@ -186,6 +186,7 @@ export function switchTheme(c: PortfolioConfig, theme: Theme, pickedMode?: Look[
       ...theme.defaults.look,
       ...(picked && { mode: pickedMode }),
       ...(Object.keys(style).length ? { style } : {}),
+      themeOptions: switchedThemeOptions(look.themeOptions, theme),
       theme: theme.id,
       palette: keepPalette ? palette : theme.palettes[0].id,
       fonts: theme.fonts.some((f) => f.id === fonts) ? fonts : theme.fonts[0].id,
@@ -226,7 +227,11 @@ export function withThemeOption(
   value: string | boolean
 ): ThemeOptions | undefined {
   const own: Record<string, unknown> = { ...options?.[theme], [key]: value };
-  if (value === '' || value === (THEME_OPTION_DEFAULTS[theme] as Record<string, unknown>)[key]) delete own[key];
+  // A value is left out only when it is both the schema's default and the theme's own start (its defaults.look), so
+  // turning off what a theme switch turns on (Studio's marquee) is kept.
+  const start = themes[theme]?.defaults.look.themeOptions?.[theme] as Record<string, unknown> | undefined;
+  const plain = (THEME_OPTION_DEFAULTS[theme] as Record<string, unknown>)[key];
+  if (value === '' || (value === plain && (start?.[key] ?? plain) === plain)) delete own[key];
   const all: Record<string, unknown> = { ...options, [theme]: own };
   if (!Object.keys(own).length) delete all[theme];
   return Object.keys(all).length ? (all as ThemeOptions) : undefined;

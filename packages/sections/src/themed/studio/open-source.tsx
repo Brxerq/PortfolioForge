@@ -14,7 +14,7 @@ export default function StudioOpenSource({ content, ctx }: VariantProps<OpenSour
   const t = ctx.strings.section;
   const where = shelfHost(content.items.map((r) => r.href));
   return (
-    <Board ctx={ctx} kind="open-source" count={content.items.length || undefined}>
+    <Board ctx={ctx} kind="open-source">
       {where ? (
         <p className="st-tile st-shelf-head" data-tile="4" dir="ltr">
           {where}

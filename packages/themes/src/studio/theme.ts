@@ -29,6 +29,8 @@ export const studio: Theme = {
       radius: 'sharp',
       density: 'comfortable',
       width: 'wide',
+      // The reference look: the strips run.
+      themeOptions: { studio: { marquee: true } },
       style: {
         button: 'classic',
         buttonHover: 'lift',

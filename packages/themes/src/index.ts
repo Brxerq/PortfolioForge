@@ -1,4 +1,4 @@
-import type { ThemeId } from '@portfolioforge/schema';
+import type { ThemeId, ThemeOptions } from '@portfolioforge/schema';
 import { classic } from './classic/theme';
 import { terminal } from './terminal/theme';
 import { forge } from './forge/theme';
@@ -19,3 +19,16 @@ export const themes: Partial<Record<ThemeId, Theme>> = { classic, terminal, forg
 
 /** Falls back to Classic for a theme that is not built yet. */
 export const getTheme = (id: ThemeId): Theme => themes[id] ?? classic;
+
+/**
+ * The page's theme options after a switch to `theme`: the theme's own starting choices (its `defaults.look.themeOptions`)
+ * under its key, with any the person already set for it on top. Other themes' options stay.
+ */
+export function switchedThemeOptions(had: ThemeOptions | undefined, theme: Theme): ThemeOptions | undefined {
+  const own = theme.defaults.look.themeOptions;
+  if (!own) return had;
+  const merged: Record<string, unknown> = { ...had };
+  for (const [key, value] of Object.entries(own))
+    merged[key] = { ...value, ...(had as Record<string, object | undefined> | undefined)?.[key] };
+  return merged as ThemeOptions;
+}

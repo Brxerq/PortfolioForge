@@ -5,7 +5,7 @@ import type { SectionStrings } from '@portfolioforge/themes';
 import { isHttps } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { ExperienceItemData } from '../../experience/schema';
-import { Board, HeadTile, away } from './kit';
+import { Board, HeadTile, away, countOf, type Units } from './kit';
 
 /** As many main jobs as the kind's own variant shows before "Show more". */
 const MAX = 3;
@@ -19,11 +19,14 @@ type Entry = { item: ExperienceItemData; index: number; dates: (string | null)[]
 export function Jobs({
   ctx,
   entries,
-  t
+  t,
+  units
 }: {
   ctx: { headingId: string; title: string; number?: number };
   entries: Entry[];
   t: SectionStrings;
+  /** The count pill's words ("7 roles"). */
+  units: Units;
 }) {
   const [open, setOpen] = useState(false);
   const id = ctx.headingId.replace(/-title$/, '');
@@ -31,7 +34,7 @@ export function Jobs({
   const shown = [...(open ? main : main.slice(0, MAX)), ...entries.filter((e) => e.item.side)];
   return (
     <Board>
-      <HeadTile ctx={ctx} count={entries.length || undefined} />
+      <HeadTile ctx={ctx} count={countOf(entries.length, units)} />
       {shown.length ? (
         <ol className="st-ledger" role="list">
           {shown.map((e) => (

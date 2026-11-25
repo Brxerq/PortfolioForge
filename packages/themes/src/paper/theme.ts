@@ -27,6 +27,8 @@ export const paper: Theme = {
       density: 'comfortable',
       width: 'standard',
       motion: 'subtle',
+      // The reference look: heavy rules over each section head.
+      themeOptions: { paper: { rule: 'heavy' } },
       style: { avatar: 'square', avatarRing: 'none', background: 'flat', modeSwitch: 'wipe' }
     },
     decor: {

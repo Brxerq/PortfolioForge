@@ -10,7 +10,8 @@ html[data-theme='studio'] {
   --st-display: 'Bricolage Grotesque', var(--font-cjk, system-ui), system-ui, sans-serif;
   --st-track: -0.035em;
   --st-m: clamp(1rem, 3.2vw, 2.5rem);
-  --st-max: calc(var(--content-width) * 1.5625);
+  /* look.width wide (64rem, the default) gives the reference's 82rem column. */
+  --st-max: calc(var(--content-width) * 1.28125);
   --st-block: clamp(2rem, 4vw, 3.5rem);
   --st-gap: clamp(1.5rem, 3vw, 2.5rem);
   --st-r: 0;
@@ -2513,4 +2514,35 @@ html[data-theme='studio'] .st-foot-links a {
     opacity: 0;
     transform: scale(0.5);
   }
+}
+
+/* ---- Clients: the count on a yellow tile beside the strip of place names ("12 countries") ---- */
+html[data-theme='studio'] .st-tally {
+  display: grid;
+  gap: var(--st-tgap);
+}
+@media (min-width: 47.5rem) {
+  html[data-theme='studio'] .st-tally {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+html[data-theme='studio'] .st-tally-count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  margin: 0;
+  padding: var(--st-pad-tile);
+  border-radius: var(--st-r);
+  background: var(--st-fill);
+  color: var(--st-on);
+  font: 800 var(--st-m-size) / 1 var(--st-display);
+}
+html[data-theme='studio'] .st-tally-count b {
+  font-size: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+html[data-theme='studio'] .st-tally > .st-strip {
+  display: flex;
+  align-items: center;
 }
