@@ -17,18 +17,19 @@ export default function Ruled({ content, ctx }: VariantProps<EducationContent>) 
           <ol className="pp-schools">
             {content.items.map((item, index) => (
               <li key={index} data-pf-item={index} className="pp-school">
+                {/* The dates first, over the degree, as the reference. */}
+                {item.start || item.end ? (
+                  <p className="pp-label">
+                    <span className="sr-only">{t.studyPeriod}: </span>
+                    <Dates start={item.start} end={item.end} present={t.present} language={ctx.language} />
+                  </p>
+                ) : null}
                 <h3 className="pp-title">
                   <bdi>{marks(item.degree || item.school)}</bdi>
                 </h3>
                 {item.degree ? (
                   <p className="pp-second">
                     <bdi>{marks(item.school)}</bdi>
-                  </p>
-                ) : null}
-                {item.start || item.end ? (
-                  <p className="pp-label">
-                    <span className="sr-only">{t.studyPeriod}: </span>
-                    <Dates start={item.start} end={item.end} present={t.present} language={ctx.language} />
                   </p>
                 ) : null}
                 {item.description ? (

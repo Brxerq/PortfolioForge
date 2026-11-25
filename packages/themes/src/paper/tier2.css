@@ -232,25 +232,22 @@ html[data-theme='paper'] [data-paper] .pp-briefs :is(h3, p) {
   font-size: inherit;
 }
 
-/* Testimonials: the first quote large, closed by a double rule; the rest in two ruled columns. A hanging spot mark. */
+/* Testimonials: the first quote large, closed by a double rule; the rest in two ruled columns. Upright type under a
+   spot mark, as the reference. */
 html[data-theme='paper'] [data-paper] .pp-quote {
-  position: relative;
   margin: 0;
-  padding-inline-start: 2.25rem;
 }
 html[data-theme='paper'] [data-paper] .pp-quote blockquote {
   margin: 0;
-  font-size: 1.25rem;
-  font-style: italic;
-  line-height: 1.5;
+  font-size: 1.1875rem;
+  line-height: 1.6;
 }
 html[data-theme='paper'] [data-paper] .pp-quote::before {
   content: '“';
-  position: absolute;
-  inset-block-start: -0.25rem;
-  inset-inline-start: -0.25rem;
+  display: block;
+  block-size: 2.25rem;
   font-family: var(--pp-serif);
-  font-size: 3rem;
+  font-size: 4rem;
   font-weight: 700;
   line-height: 1;
   color: var(--pp-spot);
@@ -270,14 +267,10 @@ html[data-theme='paper'] [data-paper] .pp-quote-lead {
 }
 html[data-theme='paper'] [data-paper] .pp-quote-lead .pp-quote {
   max-inline-size: 52rem;
-  padding-inline-start: 3rem;
 }
 html[data-theme='paper'] [data-paper] .pp-quote-lead blockquote {
-  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
-  line-height: 1.35;
-}
-html[data-theme='paper'] [data-paper] .pp-quote-lead .pp-quote::before {
-  font-size: 5rem;
+  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+  line-height: 1.4;
 }
 
 /* Classifieds (open source, showcase): narrow columns of ads, each name in capitals over an italic meta line. */
@@ -295,11 +288,12 @@ html[data-theme='paper'] [data-paper] .pp-ad {
   break-inside: avoid;
   overflow-wrap: anywhere;
 }
+/* Small bold sans capitals, as the reference's classified ads (the capitals in paper.css). */
 html[data-theme='paper'] [data-paper] .pp-ad-name {
-  font-family: var(--pp-serif);
-  font-size: 1.25rem;
+  font-family: var(--pp-sans);
+  font-size: 0.9375rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 html[data-theme='paper'] [data-paper] .pp-ad-meta {
   font-style: italic;

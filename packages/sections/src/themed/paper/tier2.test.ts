@@ -59,7 +59,7 @@ describe('Paper Tier 2 layouts', () => {
     expect(html).toMatch(new RegExp(`>${stringsFor('ar').sections[kind]}</(a|h2)>`));
     const items = (demoContent(kind) as { items?: unknown[]; places?: unknown[] }).items;
     const places = (demoContent(kind) as { places?: unknown[] }).places;
-    const count = kind === 'showcase' ? Math.min(3, items!.length) : (items ?? places ?? []).length;
+    const count = kind === 'showcase' ? items!.length : (items ?? places ?? []).length;
     expect(new Set(html.match(/data-pf-item="\d+"/g) ?? []).size).toBe(count);
   });
 

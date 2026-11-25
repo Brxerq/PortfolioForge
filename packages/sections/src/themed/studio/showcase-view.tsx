@@ -1,22 +1,11 @@
 'use client';
-import { useState, type ReactNode } from 'react';
-import { ShowMore } from '@portfolioforge/themes/classic';
+import type { ReactNode } from 'react';
 
-const MAX = 3;
-
-/** The first three demos until "Show more", as in Classic. Each item is drawn on the server. */
+/** Every demo, as the reference shelf. Each item is drawn on the server. */
 export function ShowcaseList({ items }: { items: ReactNode[] }) {
-  const [open, setOpen] = useState(false);
   return (
-    <>
-      <ul className="st-entries" role="list">
-        {open ? items : items.slice(0, MAX)}
-      </ul>
-      {items.length > MAX ? (
-        <div className="st-after">
-          <ShowMore open={open} onToggle={() => setOpen((v) => !v)} />
-        </div>
-      ) : null}
-    </>
+    <ul className="st-entries" role="list">
+      {items}
+    </ul>
   );
 }

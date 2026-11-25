@@ -1,14 +1,9 @@
 'use client';
-import { useState } from 'react';
-import { ShowMore } from '@portfolioforge/themes/classic';
 import { plain } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';
 import { firstSentence, host, RunIn } from './kit';
 import { outside } from './tier2-kit';
-
-// As in Classic: three entries and a "Show more" button.
-const MAX = 3;
 
 /** Classified ads in narrow columns: the name in capitals, the meta line in italic, the first sentence, a link out. */
 export function ShowcasePlate({
@@ -16,13 +11,10 @@ export function ShowcasePlate({
   kinds,
   newTab
 }: ShowcaseContent & { kinds: Record<ShowcaseContent['items'][number]['kind'], string>; newTab: string }) {
-  const [open, setOpen] = useState(false);
-  const visible = open ? items : items.slice(0, MAX);
   return (
     <>
       <ul className="pp-ads">
-        {/* `visible` is a start of `items`, so its index is the item's index. */}
-        {visible.map((demo, index) => (
+        {items.map((demo, index) => (
           <li key={index} data-pf-item={index} className="pp-ad">
             <h3 className="pp-ad-name">
               <bdi>{marks(demo.name)}</bdi>
@@ -44,7 +36,6 @@ export function ShowcasePlate({
           </li>
         ))}
       </ul>
-      {items.length > MAX ? <ShowMore open={open} onToggle={() => setOpen((v) => !v)} /> : null}
     </>
   );
 }

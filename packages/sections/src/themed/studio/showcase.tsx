@@ -3,7 +3,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';
-import { firstSentence, shelfHost } from './kit';
+import { firstSentence, platformOf, shelfHost, titleOf } from './kit';
 import { ShowcaseList } from './showcase-view';
 import { Board } from './tier2-board';
 
@@ -17,11 +17,11 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
   const where = shelfHost(content.items.map((d) => d.href));
   return (
     <Board ctx={ctx} kind="showcase">
-      {where ? (
-        <p className="st-tile st-shelf-head" data-tile="5" dir="ltr">
-          {where}
-        </p>
-      ) : null}
+      {/* As the reference: the shelf's name, and where the work lives at the right. The heading says the name. */}
+      <p className="st-tile st-shelf-head" data-tile="5">
+        <span aria-hidden="true">{titleOf(ctx, 'showcase')}</span>
+        {where ? <bdi dir="ltr">{platformOf(where)}</bdi> : null}
+      </p>
       <ShowcaseList
         items={content.items.map((demo, i) => (
           <li key={i} data-pf-item={i} className="st-entry">

@@ -111,14 +111,21 @@ export function expectEditHooks(theme: ThemeId, kind: SectionKind, variant = 'cl
       underClassicRoot(own.page, own.start),
       `${theme} ${kind}: the section sits under the data-classic shell root`
     ).toBe(true);
-    expect(items(own.section), `${theme} ${kind}: data-pf-item marks`).toEqual(items(classic.section));
+    // A layout may show more items than Classic (which folds some behind "Show more"), never fewer.
+    const marked = items(own.section);
+    expect(
+      items(classic.section).filter((i) => !marked.includes(i)),
+      `${theme} ${kind}: data-pf-item marks Classic has`
+    ).toEqual([]);
     const has = slots(own.section);
+    // Classic's "Show more" button is no part a layout must keep: a layout that shows every item has none.
+    const unfolded = classic.section.replace(/<button[^>]*aria-expanded="(true|false)"[^>]*>/g, '');
     for (const part of parts) {
       const slot = PART_SLOTS[part];
       if (slot && slots(classic.section).has(slot))
         expect(has.has(slot), `${theme} ${kind}: data-slot="${slot}" for look.style.${part}`).toBe(true);
       const name = PART_CLASSES[part];
-      if (name && hasClass(classic.section, name))
+      if (name && hasClass(unfolded, name))
         expect(hasClass(own.section, name), `${theme} ${kind}: .${name} for look.style.${part}`).toBe(true);
     }
     expect(own.section, `${theme} ${kind}: the heading id`).toContain('id="x-title"');

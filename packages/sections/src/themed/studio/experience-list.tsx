@@ -1,20 +1,16 @@
 'use client';
-import { useState } from 'react';
-import { ShowMore } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import { isHttps } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { ExperienceItemData } from '../../experience/schema';
 import { Board, HeadTile, away, countOf, type Units } from './kit';
 
-/** As many main jobs as the kind's own variant shows before "Show more". */
-const MAX = 3;
 type Entry = { item: ExperienceItemData; index: number; dates: (string | null)[][] };
 
 /**
  * The jobs as a ledger on the paper, one row a job parted by rules: the dates and the place, the company large with
  * the role, then what the role was. Later roles, highlights and skills are plain lines under it. Side work follows the
- * main jobs.
+ * main jobs. Every job shows, as the reference: a CV is short enough to read whole.
  */
 export function Jobs({
   ctx,
@@ -28,10 +24,8 @@ export function Jobs({
   /** The count pill's words ("7 roles"). */
   units: Units;
 }) {
-  const [open, setOpen] = useState(false);
   const id = ctx.headingId.replace(/-title$/, '');
-  const main = entries.filter((e) => !e.item.side);
-  const shown = [...(open ? main : main.slice(0, MAX)), ...entries.filter((e) => e.item.side)];
+  const shown = [...entries.filter((e) => !e.item.side), ...entries.filter((e) => e.item.side)];
   return (
     <Board>
       <HeadTile ctx={ctx} count={countOf(entries.length, units)} />
@@ -41,11 +35,6 @@ export function Jobs({
             <Job key={e.item.id} entry={e} anchor={`${id}-${e.item.id}`} t={t} />
           ))}
         </ol>
-      ) : null}
-      {main.length > MAX ? (
-        <div className="st-after">
-          <ShowMore open={open} onToggle={() => setOpen((v) => !v)} />
-        </div>
       ) : null}
     </Board>
   );

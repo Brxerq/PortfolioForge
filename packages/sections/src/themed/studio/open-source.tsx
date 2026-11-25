@@ -3,7 +3,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { OpenSourceContent } from '../../open-source/schema';
-import { firstSentence, shelfHost } from './kit';
+import { firstSentence, platformOf, shelfHost, titleOf } from './kit';
 import { Board } from './tier2-board';
 
 /**
@@ -15,11 +15,11 @@ export default function StudioOpenSource({ content, ctx }: VariantProps<OpenSour
   const where = shelfHost(content.items.map((r) => r.href));
   return (
     <Board ctx={ctx} kind="open-source">
-      {where ? (
-        <p className="st-tile st-shelf-head" data-tile="4" dir="ltr">
-          {where}
-        </p>
-      ) : null}
+      {/* As the reference: the shelf's name, and where the work lives at the right. The heading says the name. */}
+      <p className="st-tile st-shelf-head" data-tile="4">
+        <span aria-hidden="true">{titleOf(ctx, 'open-source')}</span>
+        {where ? <bdi dir="ltr">{platformOf(where)}</bdi> : null}
+      </p>
       <ul className="st-entries" role="list">
         {content.items.map((repo, i) => (
           <li key={i} data-pf-item={i} className="st-entry">

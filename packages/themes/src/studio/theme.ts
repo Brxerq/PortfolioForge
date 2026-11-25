@@ -29,8 +29,8 @@ export const studio: Theme = {
       radius: 'sharp',
       density: 'comfortable',
       width: 'wide',
-      // The reference look: the strips run.
-      themeOptions: { studio: { marquee: true } },
+      // The reference look: the strips run, and the tiles take all six inks in turn.
+      themeOptions: { studio: { marquee: true, tiles: 'six' } },
       style: {
         button: 'classic',
         buttonHover: 'lift',

@@ -60,14 +60,14 @@ describe('theme picker', () => {
   });
 
   it("starts a theme on its reference options, keeping the person's own and other themes' options", () => {
-    expect(switchTheme(base, themes.studio!).look.themeOptions).toEqual({ studio: { marquee: true } });
+    expect(switchTheme(base, themes.studio!).look.themeOptions).toEqual({ studio: { marquee: true, tiles: 'six' } });
     expect(switchTheme(base, themes.paper!).look.themeOptions).toEqual({ paper: { rule: 'heavy' } });
     const own = {
       ...base,
       look: { ...base.look, themeOptions: { studio: { marquee: false }, terminal: { cursor: 'bar' as const } } }
     };
     expect(switchTheme(own, themes.studio!).look.themeOptions).toEqual({
-      studio: { marquee: false },
+      studio: { marquee: false, tiles: 'six' },
       terminal: { cursor: 'bar' }
     });
     expect(switchTheme(base, themes.classic!).look.themeOptions).toBeUndefined();
@@ -75,7 +75,7 @@ describe('theme picker', () => {
 
   it('keeps marquee off through a switch away and back', () => {
     const off = setThemeOption(switchTheme(base, themes.studio!), 'studio', 'marquee', false);
-    expect(off.look.themeOptions).toEqual({ studio: { marquee: false } });
+    expect(off.look.themeOptions).toEqual({ studio: { marquee: false, tiles: 'six' } });
     const back = switchTheme(switchTheme(off, themes.classic!), themes.studio!);
     expect(back.look.themeOptions?.studio?.marquee).toBe(false);
   });

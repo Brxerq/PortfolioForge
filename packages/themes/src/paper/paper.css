@@ -1222,13 +1222,13 @@ html[data-theme='paper'] [data-paper] .pp-job-lead-side > * + * {
   margin-block-start: 0.75rem;
 }
 html[data-theme='paper'] [data-paper] .pp-results {
-  display: grid;
-  gap: 0 var(--pp-gutter);
-  align-content: start;
+  align-self: start;
+  column-gap: var(--pp-gutter);
 }
 html[data-theme='paper'] [data-paper] .pp-results > li {
   padding-block: 0.875rem;
   border-block-start: var(--border-width) solid var(--pp-hair);
+  break-inside: avoid;
 }
 html[data-theme='paper'] [data-paper] .pp-products {
   margin-block-start: 1rem;
@@ -1249,8 +1249,10 @@ html[data-theme='paper'] [data-paper] .pp-side-head {
   margin-block-start: 3rem;
 }
 @media (min-width: 48rem) {
+  /* Two columns of results with a hairline between them, as the reference. */
   html[data-theme='paper'] [data-paper] .pp-results {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    columns: 2;
+    column-rule: var(--border-width) solid var(--pp-hair);
   }
   html[data-theme='paper'] [data-paper] .pp-job {
     grid-template-columns: 12rem minmax(0, 1fr);

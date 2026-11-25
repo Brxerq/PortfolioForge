@@ -24,8 +24,8 @@ html[data-theme='studio'] {
   /* Type steps: small labels, a lede, M (strips, names), L (titles), and the display tracking at L and XL. */
   --st-small: 0.875rem;
   --st-lede: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
-  --st-m-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  --st-l-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  --st-m-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.125rem);
+  --st-l-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
   --st-track-l: -0.035em;
   --st-track-xl: -0.045em;
   /* The mean letter width at weight 800, in em, of a name and of an email address (fits the line to the box). */
@@ -2084,23 +2084,11 @@ html[data-theme='studio'] .st-quote-name {
   html[data-theme='studio'] .st-quotes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  html[data-theme='studio'] .st-quotes > li:nth-child(odd):last-child {
-    grid-column: 1 / -1;
-  }
 }
 @media (min-width: 1100px) {
+  /* As the reference: three to a row, a short last row left short. */
   html[data-theme='studio'] .st-quotes {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  html[data-theme='studio'] .st-quotes > li {
-    grid-column: span 2;
-  }
-  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 1):last-child {
-    grid-column: span 6;
-  }
-  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 1):nth-last-child(2),
-  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 2):last-child {
-    grid-column: span 3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -2126,14 +2114,25 @@ html[data-theme='studio'] .st-stack-names {
 
 /* ---- Open source and AI demos: a shelf head of one ink, then rows on the paper, each one link ---- */
 html[data-theme='studio'] [data-studio] .st-shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   margin: 0;
   padding-block: 0.875rem;
   font: 800 1.5rem / 1.1 var(--st-display);
   letter-spacing: -0.03em;
 }
+html[data-theme='studio'] [data-studio] .st-shelf-head > bdi {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+/* Rows of a fixed width: a last row left short keeps its rows a third wide, as the reference. */
 html[data-theme='studio'] .st-entries {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   column-gap: var(--st-tgap);
   margin: 0;
   padding: 0;
@@ -2141,7 +2140,6 @@ html[data-theme='studio'] .st-entries {
 }
 html[data-theme='studio'] .st-entry {
   position: relative;
-  flex: 1 1 22rem;
   min-width: 0;
   padding-block: 1.5rem 1.75rem;
   padding-inline-end: 3.5rem;
@@ -2545,4 +2543,9 @@ html[data-theme='studio'] .st-tally-count b {
 html[data-theme='studio'] .st-tally > .st-strip {
   display: flex;
   align-items: center;
+}
+
+/* About: what the person does, a strip under the bio. */
+html[data-theme='studio'] .st-about + .st-about-strip {
+  margin-block-start: var(--st-gap);
 }

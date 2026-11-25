@@ -164,6 +164,16 @@ export function period(text: string, language: string) {
 }
 
 /** The host most of these links share ("github.com"), for a shelf's head; none when no two agree, or one link alone. */
+/** The platform's own name for a host the shelves often name, else the host itself. */
+const PLATFORMS: Record<string, string> = {
+  'github.com': 'GitHub',
+  'gitlab.com': 'GitLab',
+  'codeberg.org': 'Codeberg',
+  'bitbucket.org': 'Bitbucket',
+  'huggingface.co': 'Hugging Face'
+};
+export const platformOf = (where: string | undefined) => (where ? (PLATFORMS[where] ?? where) : undefined);
+
 export function shelfHost(hrefs: string[]) {
   const counts = new Map<string, number>();
   for (const h of hrefs.map(host).filter(Boolean)) counts.set(h, (counts.get(h) ?? 0) + 1);

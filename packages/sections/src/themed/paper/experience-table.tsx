@@ -1,13 +1,8 @@
 'use client';
-import { useState } from 'react';
-import { ShowMore } from '@portfolioforge/themes/classic';
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ExperienceItemData } from '../../experience/schema';
 import { marks } from '../../hero/rich';
 import { away, Dates, RunIn } from './kit';
-
-/** As in Classic: the first three main jobs, the rest behind "Show more", side work under "Part-time". */
-const MAX = 3;
 
 type Entry = { item: ExperienceItemData; index: number };
 
@@ -168,7 +163,7 @@ function Rows({ entries, id, t, language }: { entries: Entry[]; id: string; t: S
 
 /**
  * The CV: the newest main job as the lead story, closed by a double rule; the other jobs as ruled rows; side work
- * under its own list head. After the third main job the rest wait behind "Show more", as in Classic. Logos are left out.
+ * under its own list head. Every job shows, as the reference. Logos are left out.
  */
 export function CvTable({
   id,
@@ -181,15 +176,12 @@ export function CvTable({
   t: SectionStrings;
   language: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const main = entries.filter((e) => !e.item.side);
-  const [lead, ...rest] = open ? main : main.slice(0, MAX);
+  const [lead, ...rest] = entries.filter((e) => !e.item.side);
   const side = entries.filter((e) => e.item.side);
   return (
     <>
       {lead ? <Lead entry={lead} id={id} t={t} language={language} /> : null}
       {rest.length ? <Rows entries={rest} id={id} t={t} language={language} /> : null}
-      {main.length > MAX ? <ShowMore open={open} onToggle={() => setOpen(!open)} /> : null}
       {side.length ? (
         <>
           <h3 className="pp-listhead pp-side-head">{t.partTime}</h3>
