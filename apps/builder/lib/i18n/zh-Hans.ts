@@ -272,6 +272,7 @@ export const zhHans: Messages = {
     lon: '经度',
     ctas: '按钮',
     flipHeadlines: '轮播标题',
+    shortName: '常用名',
     timeZone: '时区',
     url: '网址',
     ogImage: '分享图片',
@@ -607,7 +608,10 @@ export const zhHans: Messages = {
     tabs: '以标签页显示游戏',
     tabsHint: '选择 2 个或更多即显示标签页。上方选择的游戏最先打开。',
     tabsMax: '最多 {max} 个游戏。取消勾选一个才能选择其他游戏。',
-    gamesOf: '{theme} 游戏'
+    gamesOf: '{theme} 游戏',
+    quote: '引语',
+    quoteBy: '出自',
+    quoteHint: '你喜欢的一句话，显示在报纸主题的头版。'
   },
   wizardName: {
     name: '姓名',

@@ -10,7 +10,7 @@ export default function Index({ content, ctx }: VariantProps<SkillsContent>) {
   return (
     <PaperPanel>
       <PaperHeading ctx={ctx} kind="skills" />
-      <div className="pp-groups" style={{ '--pp-n': groups.size } as CSSProperties}>
+      <div className="pp-groups" style={{ '--pp-n': Math.min(groups.size, 7) } as CSSProperties}>
         {[...groups].map(([group, names]) => (
           <div key={group} data-pf-item={content.items.findIndex((item) => item.group === group)}>
             <h3 className="pp-listhead">

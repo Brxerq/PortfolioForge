@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import { themeOptionValues, type SectionKind, type ThemeOptions } from '@portfolioforge/schema';
 import { isHttps } from '@portfolioforge/schema/marks';
+import { joinedByNext, joinsPrevious, STUDIO_JOINS } from '@portfolioforge/themes/joins';
 import type { Words } from '@portfolioforge/themes/words/studio';
 
 /**
@@ -27,8 +28,23 @@ const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
 /** The section's place among the page's titled sections, from 1; 0 when it is not on the page (a section page). */
 export function sectionNumber(ctx: Pick<SectionContext, 'headingId' | 'sections'>) {
   const id = ctx.headingId.replace(/-title$/, '');
-  return ctx.sections.filter((s) => !UNTITLED.includes(s.kind)).findIndex((s) => s.id === id) + 1;
+  return (
+    ctx.sections
+      .filter((s, i, all) => !UNTITLED.includes(s.kind) && !joinsPrevious(STUDIO_JOINS, all, i))
+      .findIndex((s) => s.id === id) + 1
+  );
 }
+
+const placeOf = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  ctx.sections.findIndex((s) => s.id === ctx.headingId.replace(/-title$/, ''));
+
+/** True when this section is drawn as part of the one before it (joins.ts): no heading, number or link of its own. */
+export const isJoined = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  joinsPrevious(STUDIO_JOINS, ctx.sections, placeOf(ctx));
+
+/** True when the next section is drawn as part of this one: its shelf then takes the kind's own name. */
+export const hasJoined = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  joinedByNext(STUDIO_JOINS, ctx.sections, placeOf(ctx));
 
 /**
  * The section heading: a small numbered tile in the next ink (1 to 5 in turn), the person's title set huge and

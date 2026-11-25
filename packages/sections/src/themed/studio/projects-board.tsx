@@ -14,15 +14,8 @@ export const SHOWN = 7;
 type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 
-/**
- * The tiles shown before "Show all": own projects first, then client work, at most `SHOWN`. Client work stays in view
- * and the own projects after the first few fold, as the kind's own variant folds them.
- */
-export function folded<T extends { project: { client: boolean } }>(entries: T[]) {
-  const own = entries.filter((e) => !e.project.client);
-  const clients = entries.filter((e) => e.project.client);
-  return [...own.slice(0, Math.max(1, SHOWN - clients.length)), ...clients].slice(0, SHOWN);
-}
+/** The tiles shown before "Show all": the first `SHOWN` in order (own projects come before client work). */
+export const folded = <T,>(entries: T[]) => entries.slice(0, SHOWN);
 
 export function ProjectBoard({
   ctx,
@@ -123,11 +116,7 @@ function Site({
             {marks(project.description)}
           </p>
         ) : null}
-        {project.skills.length ? (
-          <p className="st-plain" dir="auto">
-            <bdi>{project.skills.join(' · ')}</bdi>
-          </p>
-        ) : null}
+        {/* No skills on a tile, as the reference: a label, the title, the description, the host. */}
         {gallery.length || project.link ? (
           <div className="st-site-foot">
             {gallery.length ? <Gallery title={name} shots={gallery} t={t} /> : null}

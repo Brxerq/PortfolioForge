@@ -272,6 +272,7 @@ export const zhHant: Messages = {
     lon: '經度',
     ctas: '按鈕',
     flipHeadlines: '輪播標語',
+    shortName: '常用名',
     timeZone: '時區',
     url: '網址',
     ogImage: '社群分享圖片',
@@ -607,7 +608,10 @@ export const zhHant: Messages = {
     tabs: '以分頁顯示遊戲',
     tabsHint: '選擇 2 個以上即顯示分頁。上方的「遊戲」會最先開啟。',
     tabsMax: '最多 {max} 個遊戲。取消勾選一個才能選擇其他遊戲。',
-    gamesOf: '{theme} 遊戲'
+    gamesOf: '{theme} 遊戲',
+    quote: '引語',
+    quoteBy: '出自',
+    quoteHint: '你喜歡的一句話，顯示在報紙主題的頭版。'
   },
   wizardName: {
     name: '名字',

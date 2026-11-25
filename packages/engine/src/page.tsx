@@ -437,6 +437,7 @@ function Body({
     const { profile } = config;
     const shared = {
       name: profile.name,
+      shortName: profile.shortName,
       // A logo keeps its own shape; an avatar is cropped to a circle.
       avatar: (config.site.logo ?? profile.avatar) && (
         <Picture

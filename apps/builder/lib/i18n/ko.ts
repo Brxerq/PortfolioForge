@@ -275,6 +275,7 @@ export const ko: Messages = {
     lon: '경도',
     ctas: '버튼',
     flipHeadlines: '바뀌는 헤드라인',
+    shortName: '불리는 이름',
     timeZone: '시간대',
     url: '웹 주소',
     ogImage: '공유 이미지',
@@ -614,7 +615,10 @@ export const ko: Messages = {
     tabs: '게임을 탭으로',
     tabsHint: '탭을 보이려면 2개 이상 고르세요. 위의 게임이 먼저 열립니다.',
     tabsMax: '게임은 최대 {max}개. 다른 게임을 고르려면 하나를 해제하세요.',
-    gamesOf: '{theme} 게임'
+    gamesOf: '{theme} 게임',
+    quote: '인용문',
+    quoteBy: '말한 사람',
+    quoteHint: '좋아하는 말. 신문 테마의 1면에 보입니다.'
   },
   wizardName: {
     name: '이름',

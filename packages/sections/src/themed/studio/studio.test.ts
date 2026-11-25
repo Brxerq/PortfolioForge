@@ -121,9 +121,9 @@ describe('the projects mosaic', () => {
     [...Array(own)]
       .map((_, i) => ({ id: `o${i}`, project: { client: false } }))
       .concat([...Array(clients)].map((_, i) => ({ id: `c${i}`, project: { client: true } })));
-  it('shows the lead and two rows of three, client work kept in view', () => {
+  it('shows the lead and two rows of three, in order', () => {
     expect(SHOWN).toBe(7);
-    expect(folded(list(6, 2)).map((e) => e.id)).toEqual(['o0', 'o1', 'o2', 'o3', 'o4', 'c0', 'c1']);
+    expect(folded(list(6, 2)).map((e) => e.id)).toEqual(['o0', 'o1', 'o2', 'o3', 'o4', 'o5', 'c0']);
     expect(folded(list(13, 0))).toHaveLength(7);
     expect(folded(list(1, 9)).map((e) => e.id)).toEqual(['o0', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5']);
     expect(folded(list(3, 1))).toHaveLength(4);

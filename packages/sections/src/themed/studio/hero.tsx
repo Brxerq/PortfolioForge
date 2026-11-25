@@ -2,8 +2,11 @@ import type { CSSProperties } from 'react';
 import { ArrowUpRightIcon } from 'lucide-react';
 import { Picture } from '@portfolioforge/engine';
 import { themeOptionValues } from '@portfolioforge/schema';
+import { plain } from '@portfolioforge/schema/marks';
 import { Strip } from '@portfolioforge/themes/studio-strip';
 import type { Words } from '@portfolioforge/themes/words/studio';
+import type { ExperienceContent } from '../../experience/schema';
+import { fill } from '../../fill';
 import { heroGames } from '../../hero/games/registry';
 import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { rich } from '../../hero/rich';
@@ -21,11 +24,26 @@ function Poster({ content, ctx, tokens }: HeroProps, arrangement: string) {
   const avatar = content.showAvatar ? profile.avatar : undefined;
   const status = content.showAvailability ? profile.availability : undefined;
   const lede = profile.bio[0];
-  const [first = profile.name, ...rest] = profile.name.trim().split(/\s+/);
+  // The big name: the name the person goes by (profile.shortName), else the first word; the rest of the name small.
+  const words = profile.name.trim().split(/\s+/);
+  const short = profile.shortName?.trim();
+  const at = short ? words.indexOf(short) : 0;
+  const first = short || words[0] || profile.name;
+  const rest = short ? words.filter((_, i) => i !== at) : words.slice(1);
   const run = Boolean(themeOptionValues(tokens.themeOptions, 'studio').marquee);
-  const strip = [...(profile.flipHeadlines?.length ? profile.flipHeadlines : []), profile.location].filter(
-    (s): s is string => Boolean(s)
-  );
+  // The reference's role line: the newest main job's title and company while it runs (Paper's headline does the
+  // same); the person's own headline then leads the strip. Without one, the headline is the role line.
+  const experience = ctx.sections.find((s) => s.kind === 'experience')?.content as ExperienceContent | undefined;
+  const lead = experience?.items.find((item) => !item.side);
+  const job = lead?.positions[0] && !lead.positions[0].end ? lead : undefined;
+  const role = job
+    ? fill((ctx.words as Words).jobAt, { role: plain(job.positions[0]!.title), company: plain(job.company) })
+    : profile.headline;
+  // Strip words without a closing stop ("AI Engineer." reads "AI Engineer"), each once.
+  const bare = (s: string | undefined) => s?.trim().replace(/[.。．!！]$/u, '') ?? '';
+  const strip = [job ? profile.headline : '', ...(profile.flipHeadlines ?? []), profile.location]
+    .map(bare)
+    .filter((s, i, all) => s && all.indexOf(s) === i);
   return (
     <Board className="st-hero" data-hero={arrangement}>
       {content.scene || heroGames(content) ? (
@@ -55,9 +73,9 @@ function Poster({ content, ctx, tokens }: HeroProps, arrangement: string) {
                 {status}
               </p>
             ) : null}
-            {profile.headline ? (
+            {role ? (
               <p className="st-hero-role" dir="auto">
-                {profile.headline}
+                {role}
               </p>
             ) : null}
             {lede ? (
@@ -77,8 +95,14 @@ function Poster({ content, ctx, tokens }: HeroProps, arrangement: string) {
           </div>
         </div>
         <h1 id={headingId} className="st-name" style={{ '--st-chars': fitChars(first) } as CSSProperties}>
+          {/* In reading order: the words before the big name come first (CSS sets the rest small above it). */}
+          {at > 0 ? (
+            <>
+              <bdi className="st-name-rest">{rest.join(' ')}</bdi>{' '}
+            </>
+          ) : null}
           <bdi className="st-name-big">{first}</bdi>
-          {rest.length ? (
+          {at <= 0 && rest.length ? (
             <>
               {' '}
               <bdi className="st-name-rest">{rest.join(' ')}</bdi>

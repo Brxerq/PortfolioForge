@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 32;
+export const SCHEMA_VERSION = 33;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -330,6 +330,8 @@ const isTimeZone = (tz: string) => {
 
 export const Profile = z.strictObject({
   name: text(80).min(1),
+  /** The name the person goes by ("Hassaan"), set large where a theme shows one name (schema version 33). */
+  shortName: text(40).min(1).optional(),
   headline: text(160),
   flipHeadlines: z.array(text(160)).max(8).optional(),
   /** Paragraphs in the safe Markdown subset: **bold**, *italic*, [link](https://...), lists. */

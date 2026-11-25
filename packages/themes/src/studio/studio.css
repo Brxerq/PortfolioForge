@@ -231,6 +231,10 @@ html[data-theme='studio'] [data-studio] .pf-filter {
 html[data-theme='studio'] [data-classic][data-studio] .pf-filter + [data-slot='panel'].st-board {
   padding-block-start: 1rem;
 }
+/* A clients tally joined to the projects before it (themed/studio/kit.tsx `joined`): it sits under their tiles. */
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-board.st-joined {
+  padding-block-start: 0;
+}
 html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::before,
 html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::after {
   content: none;

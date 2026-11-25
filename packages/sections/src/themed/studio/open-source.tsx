@@ -3,7 +3,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { OpenSourceContent } from '../../open-source/schema';
-import { firstSentence, platformOf, shelfHost, titleOf } from './kit';
+import { firstSentence, hasJoined, platformOf, shelfHost, titleOf } from './kit';
 import { Board } from './tier2-board';
 
 /**
@@ -17,7 +17,10 @@ export default function StudioOpenSource({ content, ctx }: VariantProps<OpenSour
     <Board ctx={ctx} kind="open-source">
       {/* As the reference: the shelf's name, and where the work lives at the right. The heading says the name. */}
       <p className="st-tile st-shelf-head" data-tile="4">
-        <span aria-hidden="true">{titleOf(ctx, 'open-source')}</span>
+        {/* With the demos joined under it, the heading names both shelves, so this shelf takes its kind's name. */}
+        <span aria-hidden="true">
+          {hasJoined(ctx) ? ctx.strings.sections['open-source'] : titleOf(ctx, 'open-source')}
+        </span>
         {where ? <bdi dir="ltr">{platformOf(where)}</bdi> : null}
       </p>
       <ul className="st-entries" role="list">

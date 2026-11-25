@@ -19,6 +19,7 @@ import { useCutLinks } from '../classic/cut-links';
 import { STUDIO_PALETTES } from './palettes';
 import type { Words } from './strings';
 import { Strip } from './strip';
+import { joinsPrevious, STUDIO_JOINS } from '../joins';
 
 /** Panels without a visible heading: not listed in the nav or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
@@ -83,7 +84,7 @@ function useCurrent(ids: string[]) {
  * The Studio page: a sticky bar (the name on a pill, the links as pills, the switches) over a wall of tiles on the
  * paper. The name closes the page again, in a strip on the ink.
  */
-export function StudioShell({ name, socials, sections, chrome, strings, words, children }: ShellProps) {
+export function StudioShell({ name, shortName, socials, sections, chrome, strings, words, children }: ShellProps) {
   const w = words as Words;
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -91,7 +92,8 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, c
   const key = sections.map((s) => s.id).join(' ');
   // The heading, then each item of each section rises in as it scrolls into view.
   useReveal(root, '[data-st-rise], [data-pf-item], .st-rise', key);
-  const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
+  // A section that joins the one before it has no link of its own (joins.ts).
+  const titled = sections.filter((s, i, all) => !UNTITLED.includes(s.kind) && !joinsPrevious(STUDIO_JOINS, all, i));
   // The person's own pick shows whole (at most 8); else the first few, the rest in the command menu.
   const linked = navSections(sections, chrome, titled.slice(0, IN_BAR));
   const sheetLinks = navSections(sections, chrome, titled);
@@ -114,7 +116,7 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, c
           </a>
           <header className="st-bar">
             <a href="#main" className="st-wordmark" aria-label={`${strings.home}: ${name}`}>
-              <bdi>{name}</bdi>
+              <bdi>{shortName ?? name}</bdi>
             </a>
             <nav aria-label={strings.sections} className="st-nav">
               <ul ref={links} className="st-links">

@@ -17,6 +17,7 @@ import { LanguageSwitch } from '../classic/language-switch';
 import { useReveal } from '../classic/use-reveal';
 import { PAPER_PALETTES } from './palettes';
 import type { Words } from './strings';
+import { joinsPrevious, PAPER_JOINS } from '../joins';
 
 /** Sections without a visible heading: not in the contents or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about'];
@@ -171,7 +172,10 @@ export function PaperShell({
   const key = sections.map((s) => s.id).join(' ');
   // Heads draw their rule in; items rise in turn (paper.css, Motion).
   useReveal(root, '.pp-head, [data-slot="panel"] [data-pf-item]', key);
-  const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
+  // A section that joins the one before it has no entry of its own (joins.ts); with a hero, A is the front page.
+  const titled = sections.filter((s, i, all) => !UNTITLED.includes(s.kind) && !joinsPrevious(PAPER_JOINS, all, i));
+  const front = sections.find((s) => s.kind === 'hero');
+  const first = front ? 1 : 0;
   const linked = navSections(sections, chrome, titled);
   const grain = decor.texture.variant === 'none' ? 0 : decor.texture.intensity / 100;
   // The name is sized from its length so it spans the sheet on one line (two at most on a phone).
@@ -220,13 +224,24 @@ export function PaperShell({
               {linked.length ? (
                 <nav aria-label={words.contents} className="pp-nav pp-index">
                   <ul>
+                    {/* The front page leads the theme's own index only; picked links (chrome.navSections) stay as picked. */}
+                    {front && linked === titled ? (
+                      <li>
+                        <a href="#main">
+                          <span aria-hidden className="pp-index-letter">
+                            {letter(0)}
+                          </span>
+                          <bdi>{words.frontPage}</bdi>
+                        </a>
+                      </li>
+                    ) : null}
                     {linked.map((s) => (
                       <li key={s.id}>
                         <a href={`#${s.id}`}>
                           {/* A section picked for the nav that has no head of its own has no letter either. */}
                           {titled.includes(s) ? (
                             <span aria-hidden className="pp-index-letter">
-                              {letter(titled.indexOf(s))}
+                              {letter(titled.indexOf(s) + first)}
                             </span>
                           ) : null}
                           <bdi>{s.title}</bdi>

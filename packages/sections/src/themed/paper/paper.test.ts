@@ -64,11 +64,11 @@ describe('Paper right to left', () => {
 });
 
 describe('Paper drop cap', () => {
-  it('sinks a long first paragraph, but not one that opens on a letter and an apostrophe', () => {
+  it('sinks a long first paragraph, one that opens on a letter and an apostrophe too (the reference sinks "I’")', () => {
     const rest = ' a developer'.repeat(12);
     expect(dropCap('I am' + rest, 0)).toBe('pp-drop');
-    expect(dropCap('I’m' + rest, 0)).toBeUndefined();
-    expect(dropCap("**I'm**" + rest, 0)).toBeUndefined();
+    expect(dropCap('I’m' + rest, 0)).toBe('pp-drop');
+    expect(dropCap("**I'm**" + rest, 0)).toBe('pp-drop');
     expect(dropCap('I am' + rest, 1)).toBeUndefined();
   });
 });

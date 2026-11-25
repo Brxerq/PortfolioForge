@@ -7,10 +7,27 @@ import { heroGames } from '../../hero/games/registry';
 import { HeroMedia, type HeroProps } from '../../hero/parts';
 import { marks, rich } from '../../hero/rich';
 import type { StatsContent } from '../../stats/schema';
+import type { ActivityContent } from '../../activity/schema';
+import type { ClientsContent } from '../../clients/schema';
+import type { ProjectsContent } from '../../projects/schema';
 import { CvButton } from '../../cv-button';
 import { dropCap } from './kit';
 
 type Cover = 'after' | 'plate' | 'centred' | 'inset';
+
+/** The front page's figures from the page itself: client countries, live sites (projects with a link), contributions. */
+function counted(sections: HeroProps['ctx']['sections'], words: Words): StatsContent['items'] {
+  const of = <T,>(kind: string) => sections.find((s) => s.kind === kind)?.content as T | undefined;
+  const places = of<ClientsContent>('clients')?.places.length ?? 0;
+  const sites = of<ProjectsContent>('projects')?.items.filter((p) => p.link).length ?? 0;
+  const days = of<ActivityContent>('activity')?.github?.counts ?? [];
+  const contributions = days.reduce((sum, n) => sum + n, 0);
+  return [
+    { label: words.figCountries, number: places },
+    { label: words.figSites, number: sites },
+    { label: words.figContributions, number: contributions }
+  ].filter((f) => f.number >= 2);
+}
 
 /** Taglines run on as one deck: as sentences when each ends on a stop, else with a dot between. */
 const deckOf = (lines: string[]) =>
@@ -43,13 +60,17 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
     : headline;
   // With the job as the headline, the person's own headline leads the deck (unless it is the job title).
   const lines = job && profile.headline && profile.headline !== job.positions[0]!.title ? [profile.headline] : [];
-  const deck = [...lines, ...(profile.flipHeadlines ?? [])].filter(
-    (line, i, all) => line.trim() && all.indexOf(line) === i && (job || line !== headline)
-  );
+  // Each line once: "AI Engineer" and "AI Engineer." are one line, kept with its stop so the deck reads as sentences.
+  const key = (line: string) => line.trim().replace(/[.。．!！]$/u, '');
+  const all = [...lines, ...(profile.flipHeadlines ?? [])].filter((line) => key(line) && (job || line !== headline));
+  const deck = all
+    .filter((line, i) => all.findIndex((l) => key(l) === key(line)) === i)
+    .map((line) => all.find((l) => key(l) === key(line) && l.trim() !== key(l)) ?? line);
   const availability = content.showAvailability ? profile.availability : undefined;
-  // The figures as the stats section has them; one without a number is left out, never a 0.
+  // The figures as the stats section has them; one without a number is left out, never a 0. Without a stats
+  // section, the reference's three, counted from the page: countries, live sites, GitHub contributions (2 or more).
   const stats = ctx.sections.find((s) => s.kind === 'stats')?.content as StatsContent | undefined;
-  const figures = (stats?.items ?? []).filter((stat) => stat.number > 0);
+  const figures = (stats?.items ?? counted(ctx.sections, ctx.words as Words)).filter((stat) => stat.number > 0);
   const number = new Intl.NumberFormat(ctx.language);
   const notice = availability || profile.email || content.ctas.length || ctx.cv;
   return (
@@ -123,6 +144,18 @@ function PaperCover({ content, ctx, cover }: HeroProps & { cover: Cover }) {
                 </p>
               ))}
             </div>
+          ) : null}
+          {content.quote ? (
+            <figure className="pp-pull">
+              <blockquote dir="auto">
+                <p>{content.quote.text}</p>
+              </blockquote>
+              {content.quote.by ? (
+                <figcaption className="pp-label" dir="auto">
+                  <bdi>{content.quote.by}</bdi>
+                </figcaption>
+              ) : null}
+            </figure>
           ) : null}
           {notice ? (
             <div className="pp-notice">

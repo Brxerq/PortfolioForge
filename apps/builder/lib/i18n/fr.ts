@@ -276,6 +276,7 @@ export const fr: Messages = {
     lon: 'Longitude',
     ctas: 'Boutons',
     flipHeadlines: 'Titres tournants',
+    shortName: 'Nom d’usage',
     timeZone: 'Fuseau horaire',
     url: 'Adresse web',
     ogImage: 'Image de partage',
@@ -618,7 +619,10 @@ export const fr: Messages = {
     tabs: 'Jeux en onglets',
     tabsHint: "Choisissez-en 2 ou plus pour afficher des onglets. Le jeu ci-dessus s'ouvre en premier.",
     tabsMax: '{max} jeux au plus. Décochez-en un pour en choisir un autre.',
-    gamesOf: 'Jeux {theme}'
+    gamesOf: 'Jeux {theme}',
+    quote: 'Citation',
+    quoteBy: 'Auteur',
+    quoteHint: 'Une phrase que vous aimez, en une du thème Journal.'
   },
   wizardName: {
     name: 'Nom',

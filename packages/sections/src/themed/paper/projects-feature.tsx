@@ -6,23 +6,13 @@ import type { SectionStrings } from '@portfolioforge/themes';
 import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { ProjectItemData } from '../../projects/schema';
-import { away, dropCap, host, RunIn } from './kit';
+import { away, host } from './kit';
 
 /** The lead story and two rows of three show first; the rest wait behind "Show all". */
 export const SHOWN = 7;
 type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 type Words = { offline: string; showAllSites: string; showFewerSites: string };
-
-/**
- * The stories shown before "Show all": own projects first, then client work, at most `SHOWN`. Client work stays in
- * view and the own projects after the first few fold, as the kind's own variant folds them.
- */
-const folded = (entries: Entry[]) => {
-  const own = entries.filter((e) => !e.project.client);
-  const clients = entries.filter((e) => e.project.client);
-  return [...own.slice(0, Math.max(1, SHOWN - clients.length)), ...clients].slice(0, SHOWN);
-};
 
 /**
  * A front page: own projects first, then client sites. The first is the lead story (the plate beside the words),
@@ -48,7 +38,7 @@ export function Feature({
   const entries = all.filter((e) => inPick(e.index));
   const ordered = [...entries.filter((e) => !e.project.client), ...entries.filter((e) => e.project.client)];
   const folds = fold && ordered.length > SHOWN;
-  const [lead, ...rest] = folds && !open ? folded(ordered) : ordered;
+  const [lead, ...rest] = folds && !open ? ordered.slice(0, SHOWN) : ordered;
   const list = `${id}-list`;
   return (
     <>
@@ -110,11 +100,10 @@ function Story({
         <bdi>{marks(project.title)}</bdi>
       </h3>
       {project.description ? (
-        <p dir="auto" className={lead ? `pp-lead-text ${dropCap(project.description, 0) ?? ''}`.trim() : undefined}>
+        <p dir="auto" className={lead ? 'pp-lead-text' : undefined}>
           {marks(project.description)}
         </p>
       ) : null}
-      <RunIn items={project.skills} />
       {gallery.length ? (
         <div>
           <ul className="pp-plates">

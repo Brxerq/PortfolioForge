@@ -16,7 +16,9 @@ import { Board, titleOf } from './kit';
 export default function StudioAbout({ content, ctx, tokens }: VariantProps<AboutContent>) {
   const { profile } = ctx;
   const hero = ctx.sections.some((s) => s.kind === 'hero');
-  const [lede, ...rest] = hero ? profile.bio.slice(1) : profile.bio;
+  // With nothing else to show, the section says the first paragraph again rather than stand empty.
+  const skip = hero && (profile.bio.length > 1 || content.items.length > 0);
+  const [lede, ...rest] = skip ? profile.bio.slice(1) : profile.bio;
   const line = (item: AboutContent['items'][number], draw: (s: string) => ReactNode) =>
     item.at ? [draw(item.text), ' @ ', draw(item.at.label)] : [draw(item.text)];
   return (

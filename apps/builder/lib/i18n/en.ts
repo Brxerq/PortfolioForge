@@ -279,6 +279,7 @@ export const en = {
     lon: 'Longitude',
     ctas: 'Buttons',
     flipHeadlines: 'Rotating headlines',
+    shortName: 'Goes by',
     timeZone: 'Time zone',
     url: 'Web address',
     ogImage: 'Social image',
@@ -631,7 +632,10 @@ export const en = {
     tabs: 'Games as tabs',
     tabsHint: 'Pick 2 or more to show tabs. The Game above opens first.',
     tabsMax: 'At most {max} games. Untick one to pick another.',
-    gamesOf: '{theme} games'
+    gamesOf: '{theme} games',
+    quote: 'Pull quote',
+    quoteBy: 'Said by',
+    quoteHint: 'A saying you like, shown on the Newspaper front page.'
   },
   /** The welcome wizard's first step (wizard-name.tsx). */
   wizardName: {

@@ -221,6 +221,8 @@ function fillCv(config: PortfolioConfig, fill: Fill, wrote: Set<string>): Portfo
   const profile: PortfolioConfig['profile'] = { ...config.profile, ...found, ...socials };
   // The rotating headlines were written for the old headline: none come from the CV, so none stay.
   if (found.headline) delete profile.flipHeadlines;
+  // The short name was the old person's.
+  if (found.name && found.name !== config.profile.name) delete profile.shortName;
   // The site's title and description named the old person; the same shape as the demo, from the CV only.
   // Without a bio, a description that names the old person gets the title: no other text is made up.
   const title = `${found.name} - ${found.headline}`.slice(0, 120);

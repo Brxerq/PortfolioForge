@@ -2,7 +2,7 @@
 import type { SectionStrings } from '@portfolioforge/themes';
 import type { ExperienceItemData } from '../../experience/schema';
 import { marks } from '../../hero/rich';
-import { away, Dates, RunIn } from './kit';
+import { away, Dates } from './kit';
 
 type Entry = { item: ExperienceItemData; index: number };
 
@@ -27,25 +27,38 @@ function span(item: ExperienceItemData) {
   return { start: first?.start, end: last?.end, where };
 }
 
-/** The other roles at the company: each on a dotted row, its dates on the end side. */
+/**
+ * The other roles at the company (its products): each on a dotted row, the name at the start, the role and the dates
+ * at the end ("Pulse Board" … "Founding Engineer, Jul 2025 – Present"), as the reference.
+ */
 function Roles({ item, t, language }: { item: ExperienceItemData; t: SectionStrings; language: string }) {
   const more = item.positions.slice(1);
   if (!more.length) return null;
   return (
     <ul className="pp-ledger pp-products">
-      {more.map((position, i) => (
-        <li key={i}>
-          <p>
-            <bdi>{marks(position.title)}</bdi>
-            {position.where ? (
-              <span className="pp-label">
-                <bdi>{position.where}</bdi>
-              </span>
-            ) : null}
-          </p>
-          <Dates start={position.start} end={position.end} present={t.present} language={language} />
-        </li>
-      ))}
+      {more.map((position, i) => {
+        const [name, role] = position.title.includes(': ') ? position.title.split(/: (.*)/s) : [position.title, ''];
+        return (
+          <li key={i}>
+            <p>
+              <bdi>{marks(name!)}</bdi>
+              {position.where ? (
+                <span className="pp-label">
+                  <bdi>{position.where}</bdi>
+                </span>
+              ) : null}
+            </p>
+            <span>
+              {role ? (
+                <>
+                  <bdi>{marks(role)}</bdi>,{' '}
+                </>
+              ) : null}
+              <Dates start={position.start} end={position.end} present={t.present} language={language} />
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -91,7 +104,6 @@ function Lead({
             {marks(role.description)}
           </p>
         ) : null}
-        <RunIn items={role?.skills ?? []} />
         <Roles item={item} t={t} language={language} />
       </div>
       {role?.highlights.length ? (
@@ -107,7 +119,10 @@ function Lead({
   );
 }
 
-/** The other jobs as ruled rows of three columns: dates and place (12rem), company and role, the summary. */
+/**
+ * The other jobs as ruled rows of three columns: dates and place (12rem), company and role, the summary and the
+ * products. Their highlights and every job's skills stay off the page, as the reference.
+ */
 function Rows({ entries, id, t, language }: { entries: Entry[]; id: string; t: SectionStrings; language: string }) {
   return (
     <ol className="pp-jobs">
@@ -141,17 +156,6 @@ function Rows({ entries, id, t, language }: { entries: Entry[]; id: string; t: S
             </div>
             <div className="pp-job-main">
               {role?.description ? <p dir="auto">{marks(role.description)}</p> : null}
-              {role?.highlights.length ? (
-                <ul className="pp-list">
-                  {role.highlights.map((h, j) => (
-                    // The item takes the page's direction (marker at its start); the text keeps its own.
-                    <li key={j}>
-                      <bdi>{marks(h)}</bdi>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <RunIn items={role?.skills ?? []} />
               <Roles item={item} t={t} language={language} />
             </div>
           </li>
@@ -162,8 +166,8 @@ function Rows({ entries, id, t, language }: { entries: Entry[]; id: string; t: S
 }
 
 /**
- * The CV: the newest main job as the lead story, closed by a double rule; the other jobs as ruled rows; side work
- * under its own list head. Every job shows, as the reference. Logos are left out.
+ * The CV: the newest main job as the lead story, closed by a double rule; the other jobs, then side work, as ruled
+ * rows. Every job shows, as the reference. Logos are left out.
  */
 export function CvTable({
   id,
@@ -177,17 +181,12 @@ export function CvTable({
   language: string;
 }) {
   const [lead, ...rest] = entries.filter((e) => !e.item.side);
-  const side = entries.filter((e) => e.item.side);
+  // Side work follows the main jobs in the same rows, as the reference.
+  const rows = [...rest, ...entries.filter((e) => e.item.side)];
   return (
     <>
       {lead ? <Lead entry={lead} id={id} t={t} language={language} /> : null}
-      {rest.length ? <Rows entries={rest} id={id} t={t} language={language} /> : null}
-      {side.length ? (
-        <>
-          <h3 className="pp-listhead pp-side-head">{t.partTime}</h3>
-          <Rows entries={side} id={id} t={t} language={language} />
-        </>
-      ) : null}
+      {rows.length ? <Rows entries={rows} id={id} t={t} language={language} /> : null}
     </>
   );
 }

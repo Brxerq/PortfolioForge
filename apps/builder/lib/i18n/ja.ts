@@ -278,6 +278,7 @@ export const ja: Messages = {
     lon: '経度',
     ctas: 'ボタン',
     flipHeadlines: '切り替わる見出し',
+    shortName: '呼び名',
     timeZone: 'タイムゾーン',
     url: 'ウェブアドレス',
     ogImage: 'SNS 用画像',
@@ -621,7 +622,10 @@ export const ja: Messages = {
     tabs: 'ゲームをタブで表示',
     tabsHint: 'タブを表示するには 2 つ以上選んでください。上のゲームが最初に開きます。',
     tabsMax: 'ゲームは最大 {max} 個です。ほかを選ぶには 1 つチェックを外してください。',
-    gamesOf: '{theme} のゲーム'
+    gamesOf: '{theme} のゲーム',
+    quote: '引用',
+    quoteBy: '発言者',
+    quoteHint: '好きな言葉。新聞テーマの一面に表示されます。'
   },
   wizardName: {
     name: '名前',

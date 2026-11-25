@@ -16,6 +16,8 @@ const en = {
   letsTalk: "Let's talk",
   /** The button that stops and starts a running strip (it says whether it is pressed). */
   pauseMarquee: 'Pause moving text',
+  /** The hero's role line while the newest main job runs: its title and its company. */
+  jobAt: '{role}, {company}',
   /** The count beside the experience heading: the first year of work. */
   since: 'Since {year}',
   /** The sticker on a project with neither a picture nor a link. */
@@ -43,6 +45,7 @@ export const words: ThemeWords<Words> = {
     now: 'الآن',
     letsTalk: 'لنتحدث',
     pauseMarquee: 'إيقاف النص المتحرك',
+    jobAt: '{role}، {company}',
     since: 'منذ {year}',
     offline: 'غير متاح الآن',
     showAllSites: 'عرض كل المواقع ({count})',
@@ -61,6 +64,7 @@ export const words: ThemeWords<Words> = {
     now: 'Ahora',
     letsTalk: 'Hablemos',
     pauseMarquee: 'Pausar el texto en movimiento',
+    jobAt: '{role}, {company}',
     since: 'Desde {year}',
     offline: 'Sin conexión ahora',
     showAllSites: 'Ver los {count} sitios',
@@ -79,6 +83,7 @@ export const words: ThemeWords<Words> = {
     now: 'En cours',
     letsTalk: 'Parlons-en',
     pauseMarquee: 'Mettre en pause le texte qui défile',
+    jobAt: '{role}, {company}',
     since: 'Depuis {year}',
     offline: 'Hors ligne',
     showAllSites: 'Voir les {count} sites',
@@ -97,6 +102,7 @@ export const words: ThemeWords<Words> = {
     now: 'Jetzt',
     letsTalk: 'Lass uns reden',
     pauseMarquee: 'Laufenden Text anhalten',
+    jobAt: '{role}, {company}',
     since: 'Seit {year}',
     offline: 'Gerade offline',
     showAllSites: 'Alle {count} Websites zeigen',
@@ -115,6 +121,7 @@ export const words: ThemeWords<Words> = {
     now: '现在',
     letsTalk: '聊聊吧',
     pauseMarquee: '暂停滚动文字',
+    jobAt: '{company} {role}',
     since: '{year} 年至今',
     offline: '暂时下线',
     showAllSites: '显示全部 {count} 个网站',
@@ -133,6 +140,7 @@ export const words: ThemeWords<Words> = {
     now: '現在',
     letsTalk: '聊聊吧',
     pauseMarquee: '暫停捲動文字',
+    jobAt: '{company} {role}',
     since: '{year} 年至今',
     offline: '暫時下線',
     showAllSites: '顯示全部 {count} 個網站',
@@ -160,6 +168,7 @@ export const words: ThemeWords<Words> = {
     now: '現在',
     letsTalk: '話しましょう',
     pauseMarquee: '流れる文字を一時停止',
+    jobAt: '{company} {role}',
     since: '{year} 年から',
     offline: '現在オフライン'
   },
@@ -178,6 +187,7 @@ export const words: ThemeWords<Words> = {
     now: '현재',
     letsTalk: '이야기해요',
     pauseMarquee: '움직이는 글자 멈추기',
+    jobAt: '{company} {role}',
     since: '{year}년부터',
     offline: '지금 오프라인'
   },
@@ -196,6 +206,7 @@ export const words: ThemeWords<Words> = {
     now: 'Agora',
     letsTalk: 'Vamos conversar',
     pauseMarquee: 'Pausar o texto em movimento',
+    jobAt: '{role}, {company}',
     since: 'Desde {year}',
     offline: 'Fora do ar agora'
   },
@@ -214,6 +225,7 @@ export const words: ThemeWords<Words> = {
     now: 'Сейчас',
     letsTalk: 'Давайте поговорим',
     pauseMarquee: 'Остановить бегущий текст',
+    jobAt: '{role}, {company}',
     since: 'С {year} г.',
     offline: 'Сейчас не в сети'
   }

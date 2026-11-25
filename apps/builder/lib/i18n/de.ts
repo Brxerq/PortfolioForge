@@ -277,6 +277,7 @@ export const de: Messages = {
     lon: 'Längengrad',
     ctas: 'Schaltflächen',
     flipHeadlines: 'Wechselnde Überschriften',
+    shortName: 'Rufname',
     timeZone: 'Zeitzone',
     url: 'Webadresse',
     ogImage: 'Vorschaubild',
@@ -619,7 +620,10 @@ export const de: Messages = {
     tabs: 'Spiele als Tabs',
     tabsHint: 'Wähle 2 oder mehr, um Tabs zu zeigen. Das Spiel oben öffnet zuerst.',
     tabsMax: 'Höchstens {max} Spiele. Entferne einen Haken, um ein anderes zu wählen.',
-    gamesOf: '{theme}-Spiele'
+    gamesOf: '{theme}-Spiele',
+    quote: 'Zitat',
+    quoteBy: 'Von',
+    quoteHint: 'Ein Spruch, den du magst, auf der Titelseite im Zeitungs-Design.'
   },
   wizardName: {
     name: 'Name',

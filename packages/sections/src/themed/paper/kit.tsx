@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { SectionKind } from '@portfolioforge/schema';
 import { cn } from '@portfolioforge/themes/classic';
+import { joinedByNext, joinsPrevious, PAPER_JOINS } from '@portfolioforge/themes/joins';
 import type { Words } from '@portfolioforge/themes/words/paper';
 
 /**
@@ -10,10 +11,8 @@ import type { Words } from '@portfolioforge/themes/words/paper';
  * column, so a one-line text never hangs on a large letter. Counts the visible text: link targets, ** and == do not.
  */
 export const dropCap = (paragraph: string, index: number) =>
-  index === 0 &&
-  // ::first-letter takes the mark after the letter too: "I'm" would sink "I'" and leave the m behind.
-  !/^\P{L}*\p{L}['’]/u.test(paragraph) &&
-  paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*|==/g, '').length >= 120
+  // ::first-letter takes the mark after the letter too: "I'm" sinks "I'", as the reference does.
+  index === 0 && paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*|==/g, '').length >= 120
     ? 'pp-drop'
     : undefined;
 
@@ -34,12 +33,31 @@ export type Opener = 'margin' | 'running' | 'centred';
 /** Kinds without a head of their own: the letters skip them, as the shell's index does (paper/shell.tsx). */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about'];
 
-/** The section's letter: A, B, C … in the order of the page's titled sections, as the index strip letters them. */
+/**
+ * The section's letter, as the index strip letters them: A is the front page when the page has a hero, then B, C … in
+ * the order of the titled sections. A section that joins the one before it (joins.ts) has none.
+ */
 export function sectionLetter(ctx: Pick<SectionContext, 'headingId' | 'sections'>) {
   const id = ctx.headingId.replace(/-title$/, '');
-  const i = ctx.sections.filter((s) => !UNTITLED.includes(s.kind)).findIndex((s) => s.id === id);
-  return i < 0 ? undefined : i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
+  const front = ctx.sections.some((s) => s.kind === 'hero') ? 1 : 0;
+  const i = ctx.sections
+    .filter((s, n, all) => !UNTITLED.includes(s.kind) && !joinsPrevious(PAPER_JOINS, all, n))
+    .findIndex((s) => s.id === id);
+  if (i < 0) return undefined;
+  const at = i + front;
+  return at < 26 ? String.fromCharCode(65 + at) : String(at + 1);
 }
+
+const placeOf = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  ctx.sections.findIndex((s) => s.id === ctx.headingId.replace(/-title$/, ''));
+
+/** True when this section is drawn as part of the one before it (joins.ts): a list head, no letter or index entry. */
+export const isJoined = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  joinsPrevious(PAPER_JOINS, ctx.sections, placeOf(ctx));
+
+/** True when the next section is drawn as part of this one: this one's list then takes a head of its kind's name. */
+export const hasJoined = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  joinedByNext(PAPER_JOINS, ctx.sections, placeOf(ctx));
 
 /**
  * A section head, one style for every section: a heavy rule over it, the person's title in the serif on the start

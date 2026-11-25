@@ -1166,6 +1166,29 @@ html[data-theme='paper'] [data-paper] .pp-notice {
   border: var(--border-width) solid var(--foreground);
   overflow-wrap: anywhere;
 }
+/* The front page's pull quote (hero quote): a heavy rule over it, a hairline under it, italic, a spot mark. */
+html[data-theme='paper'] [data-paper] .pp-pull {
+  margin: 0;
+  padding-block: 0.75rem 1rem;
+  border-block-start: calc(var(--border-width) * 4) solid var(--pp-ink);
+  border-block-end: var(--border-width) solid var(--pp-ink);
+}
+html[data-theme='paper'] [data-paper] .pp-pull blockquote {
+  margin: 0 0 0.75rem;
+  font: italic 400 clamp(1.625rem, 1.2rem + 1.2vw, 2.5rem) / 1.15 var(--pp-serif);
+}
+html[data-theme='paper'] [data-paper] .pp-pull blockquote::before {
+  content: '“';
+  display: block;
+  block-size: 0.75em;
+  font-size: 1.5em;
+  color: var(--pp-spot);
+  font-style: normal;
+  line-height: 1;
+}
+html[data-theme='paper'] [data-paper] .pp-pull figcaption {
+  font-weight: 700;
+}
 html[data-theme='paper'] [data-paper] .pp-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1468,6 +1491,12 @@ html[data-theme='paper'] [data-paper] .pp-groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: 2.5rem var(--pp-gutter);
+}
+/* On a wide sheet, one column per group, seven at most a row, as the reference (skills.tsx caps --pp-n). */
+@media (min-width: 64rem) {
+  html[data-theme='paper'] [data-paper] .pp-groups {
+    grid-template-columns: repeat(var(--pp-n, 4), minmax(0, 1fr));
+  }
 }
 html[data-theme='paper'] [data-paper] .pp-groups > div {
   min-width: 0;

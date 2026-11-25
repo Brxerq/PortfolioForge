@@ -273,6 +273,7 @@ export const ar: Messages = {
     lon: 'خط الطول',
     ctas: 'الأزرار',
     flipHeadlines: 'عناوين متناوبة',
+    shortName: 'الاسم الذي تُعرف به',
     timeZone: 'المنطقة الزمنية',
     url: 'عنوان الويب',
     ogImage: 'صورة المشاركة',
@@ -610,7 +611,10 @@ export const ar: Messages = {
     tabs: 'الألعاب كعلامات تبويب',
     tabsHint: 'اختر لعبتين أو أكثر لإظهار علامات التبويب. اللعبة أعلاه تُفتح أولًا.',
     tabsMax: '{max} ألعاب على الأكثر. ألغِ تحديد لعبة لاختيار أخرى.',
-    gamesOf: 'ألعاب {theme}'
+    gamesOf: 'ألعاب {theme}',
+    quote: 'اقتباس بارز',
+    quoteBy: 'القائل',
+    quoteHint: 'قول تحبه، يظهر في الصفحة الأولى لتصميم الصحيفة.'
   },
   wizardName: {
     name: 'الاسم',

@@ -1,7 +1,7 @@
 import type { VariantProps } from '@portfolioforge/engine';
 import { marks } from '../../hero/rich';
 import type { OpenSourceContent } from '../../open-source/schema';
-import { firstSentence, host, PaperHeading, PaperPanel, RunIn } from './kit';
+import { firstSentence, hasJoined, host, PaperHeading, PaperPanel, RunIn } from './kit';
 import { NewTab, outside } from './tier2-kit';
 
 /** Classifieds: narrow newspaper columns; the name in capitals, the language in italic, the first sentence, a link out. */
@@ -9,6 +9,8 @@ export default function PaperOpenSource({ content, ctx }: VariantProps<OpenSourc
   return (
     <PaperPanel>
       <PaperHeading ctx={ctx} kind="open-source" />
+      {/* With the demos joined under it, each list has its own head, as the reference. */}
+      {hasJoined(ctx) ? <h3 className="pp-listhead">{ctx.strings.sections['open-source']}</h3> : null}
       <ul className="pp-ads">
         {content.items.map((repo, i) => {
           const out = repo.page || repo.href;

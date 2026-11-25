@@ -3,7 +3,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';
-import { firstSentence, platformOf, shelfHost, titleOf } from './kit';
+import { Board as KitBoard, firstSentence, isJoined, platformOf, shelfHost, titleOf } from './kit';
 import { ShowcaseList } from './showcase-view';
 import { Board } from './tier2-board';
 
@@ -15,8 +15,8 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
   const words = ctx.words as Words;
   const kinds = { model: words.showcaseModel, app: words.showcaseApp };
   const where = shelfHost(content.items.map((d) => d.href));
-  return (
-    <Board ctx={ctx} kind="showcase">
+  const shelf = (
+    <>
       {/* As the reference: the shelf's name, and where the work lives at the right. The heading says the name. */}
       <p className="st-tile st-shelf-head" data-tile="5">
         <span aria-hidden="true">{titleOf(ctx, 'showcase')}</span>
@@ -49,6 +49,21 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
           </li>
         ))}
       />
+    </>
+  );
+  // Right after the open source, the shelf sits under it as the Lab's second shelf, as the reference.
+  if (isJoined(ctx))
+    return (
+      <KitBoard className="st-joined">
+        <h2 id={ctx.headingId} className="sr-only">
+          {titleOf(ctx, 'showcase')}
+        </h2>
+        {shelf}
+      </KitBoard>
+    );
+  return (
+    <Board ctx={ctx} kind="showcase">
+      {shelf}
     </Board>
   );
 }
