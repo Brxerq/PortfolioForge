@@ -635,7 +635,9 @@ export const ru: Messages = {
     blueprint: 'Чертёж',
     soft: 'Мягкий',
     bold: 'Яркий',
-    paper: 'Бумага'
+    paper: 'Бумага',
+    poster: 'Стена плакатов',
+    broadsheet: 'Газета'
   },
   ai: {
     title: 'Помощник ИИ',
@@ -909,7 +911,9 @@ export const ru: Messages = {
       split: 'Разделённый',
       editorial: 'Журнальный',
       terminal: 'Терминал',
-      orbit: 'Орбита'
+      orbit: 'Орбита',
+      poster: 'Плакат',
+      broadsheet: 'Газета'
     },
     noTitle: 'Добавьте название: результаты поиска и карточки ссылок показывают из него около {shown} симв.',
     longTitle: 'Длина названия: {n} симв. Результаты поиска показывают около {shown}; максимум: {max}.',

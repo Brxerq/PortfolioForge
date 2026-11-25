@@ -358,6 +358,31 @@ html[data-theme='studio'] .st-menu {
   border-radius: var(--st-r);
   box-shadow: 0 1.5rem 3rem -1rem color-mix(in oklab, var(--st-ink) 40%, transparent);
 }
+/* Under the wide bar, as the reference: the links in one row that scrolls sideways, the Menu button after it. */
+@media (max-width: 63.99rem) {
+  html[data-theme='studio'] .st-links {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  html[data-theme='studio'] .st-links::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* On a phone the Menu button is its icon, so the link row has room; the word stays its name for screen readers. */
+@media (max-width: 40rem) {
+  html[data-theme='studio'] .st-menu-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 @media (min-width: 64rem) {
   html[data-theme='studio'] .st-links,
   html[data-theme='studio'] .st-more,
@@ -2088,11 +2113,24 @@ html[data-theme='studio'] .st-quote-name {
   html[data-theme='studio'] .st-quotes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  html[data-theme='studio'] .st-quotes > li:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
 }
 @media (min-width: 1100px) {
-  /* As the reference: three to a row, a short last row left short. */
+  /* Three to a row; a short last row grows to fill it (docs: studio-paper-design.md, 10.4). */
   html[data-theme='studio'] .st-quotes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] .st-quotes > li {
+    grid-column: span 2;
+  }
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 1):last-child {
+    grid-column: span 6;
+  }
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 1):nth-last-child(2),
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 2):last-child {
+    grid-column: span 3;
   }
 }
 

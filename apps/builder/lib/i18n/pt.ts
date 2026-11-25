@@ -635,7 +635,9 @@ export const pt: Messages = {
     blueprint: 'Planta',
     soft: 'Suave',
     bold: 'Marcante',
-    paper: 'Papel'
+    paper: 'Papel',
+    poster: 'Mural de pôsteres',
+    broadsheet: 'Jornal'
   },
   ai: {
     title: 'Assistente de IA',
@@ -911,7 +913,9 @@ export const pt: Messages = {
       split: 'Dividido',
       editorial: 'Editorial',
       terminal: 'Terminal',
-      orbit: 'Órbita'
+      orbit: 'Órbita',
+      poster: 'Pôster',
+      broadsheet: 'Jornal'
     },
     noTitle:
       'Adicione um título: os resultados de busca e os cartões de link mostram cerca de {shown} caracteres dele.',

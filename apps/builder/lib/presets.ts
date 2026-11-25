@@ -22,7 +22,28 @@ export type Preset = {
   grid: Partial<Grid>;
   chrome: Partial<Chrome>;
   pointer?: PortfolioConfig['decor']['pointer']['variant'];
+  /** The page texture; without one the preset leaves it as it is. */
+  texture?: PortfolioConfig['decor']['texture'];
 };
+
+/**
+ * A theme's reference look, from its own defaults (themes/<id>/theme.ts): its first palette and font pair, its
+ * corners, spacing, width, choices and parts, subtle motion, its texture. The mode stays the person's.
+ */
+function reference(id: ThemeId, presetId: string, label: string): Preset {
+  const theme = themes[id]!;
+  const look = { ...theme.defaults.look };
+  delete look.mode;
+  return {
+    id: presetId,
+    label,
+    theme: id,
+    look: { ...look, palette: theme.palettes[0].id, fonts: theme.fonts[0].id, motion: 'subtle' },
+    grid: { variant: 'none' },
+    chrome: { ...theme.defaults.chrome },
+    ...(theme.defaults.decor?.texture && { texture: theme.defaults.decor.texture })
+  };
+}
 
 export const PRESETS: Preset[] = [
   {
@@ -126,7 +147,9 @@ export const PRESETS: Preset[] = [
     },
     grid: { variant: 'none' },
     chrome: { separator: 'dotted' }
-  }
+  },
+  reference('studio', 'poster', 'Poster wall'),
+  reference('paper', 'broadsheet', 'Broadsheet')
 ];
 
 // Each name is read when used, so it follows the builder's language (`lib/i18n`, `presets`).
@@ -146,7 +169,8 @@ export function applyPreset(c: PortfolioConfig, p: Preset): PortfolioConfig {
     decor: {
       ...c.decor,
       grid: { ...c.decor.grid, variant: 'none', ...p.grid },
-      pointer: { ...c.decor.pointer, variant: p.pointer ?? 'none' }
+      pointer: { ...c.decor.pointer, variant: p.pointer ?? 'none' },
+      ...(p.texture && { texture: { ...p.texture } })
     },
     chrome: { ...c.chrome, separator: 'hatch', ...p.chrome }
   };

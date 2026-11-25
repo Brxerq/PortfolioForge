@@ -9,7 +9,7 @@ import { Board } from './tier2-board';
 
 /**
  * A shelf: a head tile of the fifth ink naming where the demos live, then a row per demo on the paper, each one link:
- * the kind and its line, the name, the first sentence of what it does and an arrow; the tags as a plain line.
+ * the kind and its line, the name, the first sentence of what it does and an arrow, as the reference (no tags).
  */
 export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseContent>) {
   const words = ctx.words as Words;
@@ -40,11 +40,6 @@ export default function StudioShowcase({ content, ctx }: VariantProps<ShowcaseCo
               </a>
             </h3>
             {demo.description ? <p dir="auto">{marks(firstSentence(demo.description))}</p> : null}
-            {demo.tags.length ? (
-              <p className="st-plain" dir="auto">
-                <bdi>{demo.tags.join(' · ')}</bdi>
-              </p>
-            ) : null}
             <ArrowUpRightIcon aria-hidden className="st-flip-x st-entry-arrow" />
           </li>
         ))}

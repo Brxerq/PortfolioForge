@@ -283,10 +283,15 @@ html[data-theme='paper'] [data-paper] .pp-ad {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding-block: 1.25rem;
+  padding-block: 0.875rem;
   border-block-end: var(--border-width) solid var(--pp-hair);
   break-inside: avoid;
   overflow-wrap: anywhere;
+}
+/* The ad's text a step under the body, as the reference. */
+html[data-theme='paper'] [data-paper] .pp-ad > p:not(.pp-ad-meta) {
+  font-size: 0.9em;
+  line-height: 1.5;
 }
 /* Small bold sans capitals, as the reference's classified ads (the capitals in paper.css). */
 html[data-theme='paper'] [data-paper] .pp-ad-name {

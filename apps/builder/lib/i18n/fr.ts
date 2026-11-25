@@ -636,7 +636,9 @@ export const fr: Messages = {
     blueprint: 'Plan',
     soft: 'Doux',
     bold: 'Affirmé',
-    paper: 'Papier'
+    paper: 'Papier',
+    poster: "Mur d'affiches",
+    broadsheet: 'Journal'
   },
   ai: {
     title: 'Assistant IA',
@@ -913,7 +915,9 @@ export const fr: Messages = {
       split: 'Partagé',
       editorial: 'Éditorial',
       terminal: 'Terminal',
-      orbit: 'Orbite'
+      orbit: 'Orbite',
+      poster: 'Affiche',
+      broadsheet: 'Journal'
     },
     noTitle:
       'Ajoutez un titre : les résultats de recherche et les cartes de lien en montrent environ {shown} caractères.',

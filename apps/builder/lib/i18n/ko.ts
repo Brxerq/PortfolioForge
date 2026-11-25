@@ -632,7 +632,9 @@ export const ko: Messages = {
     blueprint: '청사진',
     soft: '부드럽게',
     bold: '굵게',
-    paper: '종이'
+    paper: '종이',
+    poster: '포스터 벽',
+    broadsheet: '신문'
   } as Record<string, string>,
   ai: {
     title: 'AI 도우미',
@@ -904,7 +906,9 @@ export const ko: Messages = {
       split: '나눔',
       editorial: '에디토리얼',
       terminal: '터미널',
-      orbit: '궤도'
+      orbit: '궤도',
+      poster: '포스터',
+      broadsheet: '신문'
     } as Record<string, string>,
     noTitle: '제목을 추가하세요: 검색 결과와 링크 카드에 약 {shown}자가 보입니다.',
     longTitle: '제목이 {n}자입니다. 검색 결과에는 약 {shown}자가 보이며, 최대 {max}자까지 쓸 수 있습니다.',

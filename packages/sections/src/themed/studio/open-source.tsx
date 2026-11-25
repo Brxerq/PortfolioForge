@@ -1,6 +1,5 @@
 import { ArrowUpRightIcon } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
-import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { OpenSourceContent } from '../../open-source/schema';
 import { firstSentence, hasJoined, platformOf, shelfHost, titleOf } from './kit';
@@ -36,12 +35,6 @@ export default function StudioOpenSource({ content, ctx }: VariantProps<OpenSour
               </a>
             </h3>
             {repo.description ? <p dir="auto">{marks(firstSentence(repo.description))}</p> : null}
-            {repo.page ? (
-              <a href={repo.page} target="_blank" rel="noopener noreferrer" className="st-text-link st-over">
-                <span aria-hidden="true">{t.openPage}</span>
-                <span className="sr-only">{fill(t.openPageOf, { title: repo.name })}</span>
-              </a>
-            ) : null}
             <ArrowUpRightIcon aria-hidden className="st-flip-x st-entry-arrow" />
           </li>
         ))}

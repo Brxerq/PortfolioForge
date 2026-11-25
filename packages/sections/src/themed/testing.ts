@@ -102,7 +102,7 @@ export function underClassicRoot(html: string, at: number) {
  * Runs with the demo content and with the kind's defaults, unless `content` is given.
  */
 /** Layouts that draw no skills, so no tags, as their theme's reference: look.style.tag has nothing to reach there. */
-const NO_TAGS: Partial<Record<ThemeId, SectionKind[]>> = { paper: ['experience', 'projects'] };
+const NO_TAGS: Partial<Record<ThemeId, SectionKind[]>> = { paper: ['experience', 'projects', 'showcase'] };
 
 export function expectEditHooks(theme: ThemeId, kind: SectionKind, variant = 'classic', content?: unknown) {
   const def = registry[kind]!;

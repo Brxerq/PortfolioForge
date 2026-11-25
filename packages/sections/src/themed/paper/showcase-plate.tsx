@@ -2,7 +2,7 @@
 import { plain } from '@portfolioforge/schema/marks';
 import { marks } from '../../hero/rich';
 import type { ShowcaseContent } from '../../showcase/schema';
-import { firstSentence, host, RunIn } from './kit';
+import { firstSentence, host } from './kit';
 import { outside } from './tier2-kit';
 
 /** Classified ads in narrow columns: the name in capitals, the meta line in italic, the first sentence, a link out. */
@@ -24,7 +24,6 @@ export function ShowcasePlate({
               {demo.meta || kinds[demo.kind]}
             </p>
             {demo.description ? <p dir="auto">{marks(firstSentence(demo.description))}</p> : null}
-            <RunIn items={demo.tags} />
             <a href={demo.href} className="pp-more" {...outside(demo.href)}>
               <span className="sr-only">{plain(demo.name)}: </span>
               <bdi dir="ltr">{host(demo.href)}</bdi>

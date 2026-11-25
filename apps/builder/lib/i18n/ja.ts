@@ -639,7 +639,9 @@ export const ja: Messages = {
     blueprint: '設計図',
     soft: 'ソフト',
     bold: 'ボールド',
-    paper: 'ペーパー'
+    paper: 'ペーパー',
+    poster: 'ポスターの壁',
+    broadsheet: '新聞'
   },
   ai: {
     title: 'AI ヘルパー',
@@ -914,7 +916,9 @@ export const ja: Messages = {
       split: '分割',
       editorial: 'エディトリアル',
       terminal: 'ターミナル',
-      orbit: '軌道'
+      orbit: '軌道',
+      poster: 'ポスター',
+      broadsheet: '新聞'
     },
     noTitle: 'タイトルを追加してください: 検索結果とリンクカードには約 {shown} 文字が表示されます。',
     longTitle: 'タイトルは {n} 文字です。検索結果に表示されるのは約 {shown} 文字で、上限は {max} 文字です。',

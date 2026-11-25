@@ -637,7 +637,9 @@ export const de: Messages = {
     blueprint: 'Bauplan',
     soft: 'Sanft',
     bold: 'Kräftig',
-    paper: 'Papier'
+    paper: 'Papier',
+    poster: 'Plakatwand',
+    broadsheet: 'Zeitung'
   },
   ai: {
     title: 'KI-Helfer',
@@ -914,7 +916,9 @@ export const de: Messages = {
       split: 'Geteilt',
       editorial: 'Editorial',
       terminal: 'Terminal',
-      orbit: 'Orbit'
+      orbit: 'Orbit',
+      poster: 'Plakat',
+      broadsheet: 'Zeitung'
     },
     noTitle: 'Füge einen Titel hinzu: Suchergebnisse und Link-Karten zeigen etwa {shown} Zeichen davon.',
     longTitle: 'Der Titel hat {n} Zeichen. Suchergebnisse zeigen etwa {shown}; erlaubt sind höchstens {max}.',

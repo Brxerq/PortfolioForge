@@ -86,7 +86,10 @@ for (const { name, id, palettes } of THEMES)
         const html = preview(page).locator('html');
         await expect(html).toHaveAttribute('data-theme', id);
         await expect(html).toHaveAttribute('data-palette', palettes[0].toLowerCase());
-        await expect(page.getByRole('group', { name: 'Ready-made looks' })).toHaveCount(0);
+        // Studio and Paper have their reference look as a ready-made look (lib/presets.ts); the others have none.
+        await expect(page.getByRole('group', { name: 'Ready-made looks' })).toHaveCount(
+          ['studio', 'paper'].includes(id) ? 1 : 0
+        );
         await page.getByLabel('Mode').selectOption(colorScheme);
         await page.getByRole('button', { name: palette, exact: true }).click();
         await expect(html).toHaveAttribute('data-palette', palette.toLowerCase());

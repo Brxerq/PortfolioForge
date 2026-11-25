@@ -625,7 +625,9 @@ export const zhHant: Messages = {
     blueprint: '藍圖',
     soft: '柔和',
     bold: '醒目',
-    paper: '紙張'
+    paper: '紙張',
+    poster: '海報牆',
+    broadsheet: '報紙'
   },
   ai: {
     title: 'AI 助手',
@@ -887,7 +889,16 @@ export const zhHant: Messages = {
       shield: '盾牌',
       ticket: '票券'
     },
-    templates: { band: '橫帶', centered: '置中', split: '分割', editorial: '雜誌', terminal: '終端', orbit: '軌道' },
+    templates: {
+      band: '橫帶',
+      centered: '置中',
+      split: '分割',
+      editorial: '雜誌',
+      terminal: '終端',
+      orbit: '軌道',
+      poster: '海報',
+      broadsheet: '報紙'
+    },
     noTitle: '請加入標題：搜尋結果和連結卡片大約會顯示其中 {shown} 個字元。',
     longTitle: '標題有 {n} 個字元。搜尋結果大約顯示 {shown} 個；上限為 {max} 個。',
     noDescription: '請加入說明：搜尋結果和連結卡片大約會顯示其中 {shown} 個字元。',

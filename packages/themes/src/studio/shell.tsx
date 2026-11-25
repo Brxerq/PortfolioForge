@@ -142,7 +142,7 @@ export function StudioShell({ name, shortName, socials, sections, chrome, string
                 onClick={() => sheet.current?.showModal()}
               >
                 <MenuIcon aria-hidden className="size-4" />
-                {w.menu}
+                <span className="st-menu-word">{w.menu}</span>
               </button>
             </nav>
             <div className="st-controls">

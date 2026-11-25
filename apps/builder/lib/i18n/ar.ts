@@ -628,7 +628,9 @@ export const ar: Messages = {
     blueprint: 'المخطط',
     soft: 'ناعم',
     bold: 'جريء',
-    paper: 'ورقي'
+    paper: 'ورقي',
+    poster: 'جدار ملصقات',
+    broadsheet: 'صحيفة'
   },
   ai: {
     title: 'مساعد الذكاء الاصطناعي',
@@ -899,7 +901,9 @@ export const ar: Messages = {
       split: 'مقسوم',
       editorial: 'تحريري',
       terminal: 'طرفية',
-      orbit: 'مدار'
+      orbit: 'مدار',
+      poster: 'ملصق',
+      broadsheet: 'صحيفة'
     },
     noTitle: 'أضف عنوانًا: تعرض نتائج البحث وبطاقات الروابط نحو {shown} حرفًا منه.',
     longTitle: 'في العنوان {n} حرفًا. تعرض نتائج البحث نحو {shown}؛ والحد الأقصى المسموح {max}.',

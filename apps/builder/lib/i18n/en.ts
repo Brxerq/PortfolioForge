@@ -651,7 +651,9 @@ export const en = {
     blueprint: 'Blueprint',
     soft: 'Soft',
     bold: 'Bold',
-    paper: 'Paper'
+    paper: 'Paper',
+    poster: 'Poster wall',
+    broadsheet: 'Broadsheet'
   } as Record<string, string>,
   /** The AI helper, Edit with AI, a proposal and Fill from my CV. */
   ai: {
@@ -931,7 +933,9 @@ export const en = {
       split: 'Split',
       editorial: 'Editorial',
       terminal: 'Terminal',
-      orbit: 'Orbit'
+      orbit: 'Orbit',
+      poster: 'Poster',
+      broadsheet: 'Broadsheet'
     } as Record<string, string>,
     noTitle: 'Add a title: search results and link cards show about {shown} characters of it.',
     longTitle: 'The title has {n} characters. Search results show about {shown}; the most allowed is {max}.',

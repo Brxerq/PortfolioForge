@@ -625,7 +625,9 @@ export const zhHans: Messages = {
     blueprint: '蓝图',
     soft: '柔和',
     bold: '醒目',
-    paper: '纸张'
+    paper: '纸张',
+    poster: '海报墙',
+    broadsheet: '报纸'
   } as Record<string, string>,
   ai: {
     title: 'AI 助手',
@@ -893,7 +895,9 @@ export const zhHans: Messages = {
       split: '分栏',
       editorial: '杂志',
       terminal: '终端',
-      orbit: '轨道'
+      orbit: '轨道',
+      poster: '海报',
+      broadsheet: '报纸'
     } as Record<string, string>,
     noTitle: '添加标题：搜索结果和链接卡片大约显示其中 {shown} 个字符。',
     longTitle: '标题有 {n} 个字符。搜索结果大约显示 {shown} 个；最多允许 {max} 个。',

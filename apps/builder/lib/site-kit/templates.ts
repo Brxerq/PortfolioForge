@@ -220,6 +220,98 @@ export const SHARE_TEMPLATES = {
         )
       };
     }
+  },
+  // Studio's poster: the first ink as the sheet, crop marks at the corners, the name in heavy type across the width,
+  // the headline on a dark strip at the foot (docs: studio-paper-design.md, 8).
+  poster: {
+    label: 'Poster',
+    draw: (p, c) => {
+      const photo = p.photo ? { cx: W - 190, cy: 190, r: 110 } : undefined;
+      const name = wrap(p.name, p.photo ? 12 : 16, 2);
+      const longest = Math.max(...name.map((row) => [...row].length), 4);
+      // About 0.62 em a letter in a heavy sans: the longest row spans the room left of the photo, at most 240px.
+      const room = p.photo ? 760 : W - 144;
+      const size = Math.min(name.length > 1 ? 150 : 240, Math.floor(room / (longest * 0.62)));
+      const top = 470 - (name.length - 1) * size * 0.95;
+      const mark = (x: number, y: number, dx: number, dy: number) =>
+        `<path d="M${x + dx * 36} ${y}H${x}V${y + dy * 36}" fill="none" stroke="${c.accentFg}" stroke-width="3"/>`;
+      return {
+        photo,
+        svg: svg(
+          W,
+          H,
+          `<rect width="${W}" height="${H}" fill="${c.accent}"/>` +
+            mark(28, 28, 1, 1) +
+            mark(W - 28, 28, -1, 1) +
+            mark(28, H - 28, 1, -1) +
+            mark(W - 28, H - 28, -1, -1) +
+            (photo ? `<circle cx="${photo.cx}" cy="${photo.cy}" r="${photo.r + 8}" fill="${c.fg}"/>` : '') +
+            lines(
+              72,
+              top,
+              size * 0.95,
+              name,
+              `font-family="${FONT}" font-weight="800" font-size="${size}" letter-spacing="-4" fill="${c.accentFg}"`
+            ) +
+            `<rect x="72" y="${H - 130}" width="${W - 144}" height="72" fill="${c.fg}"/>` +
+            lines(
+              96,
+              H - 82,
+              0,
+              wrap(p.headline, 52, 1),
+              `font-family="${FONT}" font-weight="700" font-size="32" fill="${c.bg}"`
+            )
+        )
+      };
+    }
+  },
+  // Paper's front page: grain on the paper, the nameplate centred over a heavy rule, the edition strip with the
+  // headline in italic, then a double rule (docs: studio-paper-design.md, 8).
+  broadsheet: {
+    label: 'Broadsheet',
+    draw: (p, c) => {
+      const photo = p.photo ? { cx: W / 2, cy: 530, r: 62 } : undefined;
+      const name = wrap(p.name, 24, 1)[0] ?? '';
+      // About 0.6 em a letter in a bold serif, so the nameplate stays inside the rules.
+      const size = Math.min(130, Math.floor(1060 / Math.max([...name].length, 4) / 0.6));
+      const serif = `font-family="Georgia, 'Times New Roman', serif"`;
+      return {
+        photo,
+        svg: svg(
+          W,
+          H,
+          `<defs><pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse">` +
+            `<rect x="1" y="2" width="1" height="1" fill="${c.fg}" opacity="0.08"/>` +
+            `<rect x="5" y="5" width="1" height="1" fill="${c.fg}" opacity="0.06"/></pattern></defs>` +
+            `<rect width="${W}" height="${H}" fill="${c.bg}"/><rect width="${W}" height="${H}" fill="url(#grain)"/>` +
+            lines(
+              W / 2,
+              270,
+              0,
+              [name],
+              `text-anchor="middle" ${serif} font-weight="700" font-size="${size}" letter-spacing="-2" fill="${c.fg}"`
+            ) +
+            `<rect x="60" y="306" width="${W - 120}" height="8" fill="${c.fg}"/>` +
+            lines(
+              W / 2,
+              366,
+              0,
+              wrap(p.headline, 64, 1),
+              `text-anchor="middle" ${serif} font-style="italic" font-size="34" fill="${c.fg}"`
+            ) +
+            `<path d="M60 402H${W - 60}M60 410H${W - 60}" stroke="${c.fg}" stroke-width="2"/>` +
+            (photo
+              ? ''
+              : lines(
+                  W / 2,
+                  540,
+                  0,
+                  [p.site],
+                  `text-anchor="middle" font-family="${FONT}" font-size="24" fill="${c.muted}"`
+                ))
+        )
+      };
+    }
   }
 } satisfies Record<string, Share>;
 export type ShareTemplate = keyof typeof SHARE_TEMPLATES;
