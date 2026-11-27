@@ -16,6 +16,8 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 
 ### Changed
 
+- Studio and Paper are rebuilt to their reference design: new sections and front page, the reference look when a visitor or the builder switches to them, share images in the theme's colours, and better phone layout and spacing.
+- Launch audit fixes: accessibility, privacy of uploads, page speed and builder saves, and the docs now match what the code does.
 - The Studio hero game Poster puzzle is replaced by Poster chase: steer a stamp through a maze, eat the dots and keep away from three erasers. A page that had the puzzle opens with the chase.
 
 ## [0.1.0] - 2026-11-23
