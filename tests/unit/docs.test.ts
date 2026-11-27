@@ -57,5 +57,10 @@ describe('docs match the code', () => {
     expect(read('apps/builder/lib/screenshot.ts')).toContain('--proxy-server=http://127.0.0.1:9');
     expect(read('SECURITY.md')).toContain('--proxy-server=http://127.0.0.1:9');
     expect(read('SECURITY.md')).not.toContain('10 s and 5 MB in all');
+    expect(read('AGENTS.md')).not.toContain('within 10 s and 5 MB,');
+  });
+  it('says Origin is checked on every request but GET', () => {
+    expect(read('apps/builder/lib/guard.ts')).toMatch(/GET/);
+    expect(read('SECURITY.md')).not.toContain('routes that only read');
   });
 });
