@@ -49,13 +49,13 @@ test('an activity cell shows its tooltip on hover, above it, and drops it on lea
   const tip = page.locator('[data-slot=tooltip-content]');
   await expect(tip).toHaveText('7 contributions on 20 Aug 2025');
   await expect(tip).toHaveAttribute('data-side', 'top');
-  // Centred over the cell, 8 px off, once its fade-in has played.
+  // Centred over the cell (1 px for sub-pixel rounding, which differs on Linux), 8 px off, once its fade-in has played.
   await expect
     .poll(async () => {
       const [t, c] = [(await tip.boundingBox())!, (await cell.boundingBox())!];
-      return [Math.abs(Math.round(t.x + t.width / 2 - (c.x + c.width / 2))), Math.round(c.y - (t.y + t.height))];
+      return [Math.abs(t.x + t.width / 2 - (c.x + c.width / 2)) <= 1, Math.round(c.y - (t.y + t.height))];
     })
-    .toEqual([0, 8]);
+    .toEqual([true, 8]);
   await page.mouse.move(2, 2);
   await expect(tip).toHaveCount(0);
 });
