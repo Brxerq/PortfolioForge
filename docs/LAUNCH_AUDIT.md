@@ -22,6 +22,17 @@ Run started 2026-11-27 03:40 (PST). Branch `run/final-audit`, from `studio-paper
 - **Firefox:** installed as a Playwright browser at the repo's Playwright version, run ad hoc. No Firefox project added to the e2e config. Reason: Gecko is the one engine not yet covered.
 - **Secret scan:** a git-grep pattern scan over every commit of every branch and tag (`git rev-list --all`), with commit, path and pattern name only, never the value. Reason: no scanner is installed, and going public publishes the whole history. It is a pattern scan, so it can miss secrets with no known shape.
 
+- **Ranking (Fable, 05:30):** 41 fix now, 26 fix later, 4 need the author, 1 not a problem.
+  - Needs the author: SEC-1, SEC-2 (only a fresh repository fixes history), OSS-4, OSS-5 (wait for the publish step).
+  - Fix later: BLD-2, BLD-3, BLD-7, OPT-6, SHR-3, SHR-9, A11Y-12 (new strings in 11 languages or new UI, too wide for this run, nothing breaks); SPD-4 (font fallback needs tuning per theme and the author's eyes); SPD-5, SPD-6, SPD-7, SPD-9, SEC-13 (refactors with no exact test); A11Y-11 (44 px is AAA and restyles every theme); SHR-2, SHR-7 (tags are correct today); SHR-5 (see the apple icon); OSS-1, SEC-12 (a workflow change cannot be proven without a real Actions run); SEC-5 (documented limit, TLS still blocks it); SEC-9, SEC-14 (low, safe); BLD-10, BLD-11, BLD-12 (contributor only, not reproduced, or nothing written); OSS-6 (no test for a `.bat` wording).
+  - Not a problem: OSS-7 (the fixed port is documented and the start files handle it).
+- **apple-touch-icon:** stays a copy of the PNG favicon. AGENTS.md says so, and resizing at build time needs an image library.
+- **GitHub action versions:** later. A deploy workflow change cannot be proven without a real Actions run. The author checks the first real Pages deploy before the launch.
+- **SEC-2:** stays "Needs the author" as a publish gate, not a security hole. It is not a credential and no file matches.
+- **Tap target size:** fix to 24 px, the WCAG 2.2 AA minimum. 44 px is AAA and would restyle every theme.
+- **SPD-1:** real, not only a Lighthouse artefact. It is fixed only if one hero part explains most of the cost and an exact test exists. Otherwise it goes to later with the numbers.
+- **Clock:** no new fixer after 09:45. A fix that is not merged and green by 10:15 goes to "Left for later".
+
 ## 8. Gates
 
 ## Findings
