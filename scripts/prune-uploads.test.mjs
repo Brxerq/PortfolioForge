@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -25,6 +25,14 @@ describe('prune-uploads', () => {
       'cccccccccccccccc.pdf',
       'own-file.txt'
     ]);
+  });
+
+  it('knows the same upload names as the builder', async () => {
+    const name = (text) => /const NAME = (\/.*\/);/.exec(text)?.[1];
+    const own = name(await readFile(new URL('./prune-uploads.mjs', import.meta.url), 'utf8'));
+    const builder = name(await readFile(new URL('../apps/builder/lib/site-files.ts', import.meta.url), 'utf8'));
+    expect(own).toBeTruthy();
+    expect(own).toBe(builder);
   });
 
   it('does nothing when the build has no uploads folder', async () => {
