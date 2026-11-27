@@ -1,40 +1,100 @@
-# PortfolioForge
+<div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/portfolioforge-logo-dark.png">
-  <img alt="PortfolioForge logo" src="docs/portfolioforge-logo-light.png" width="420">
+  <img alt="PortfolioForge" src="docs/portfolioforge-logo-light.png" width="460">
 </picture>
 
-A free, open source portfolio builder. Fill in one config file, or use the builder on your own computer, and get a static site you can host anywhere. No account, no hosting to pay for, no tracking.
+**Your own portfolio site, from one config file. Free, open source and private.**<br>
+Build it in a builder on your computer, or let an AI agent write it. Host the static site anywhere.
 
-It is for anyone who wants their own portfolio site: developers, designers, students, freelancers. No coding? See [Start without coding](docs/start-without-coding.md).
+**English** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
+
+[Quick start](#quick-start) · [Themes](#themes) · [Features](#features) · [Privacy](#privacy) · [Deploy](#build-and-deploy) · [Help](#help) · [Contributing](#contributing)
+
+[![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#quick-start)
+[![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
+[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
+[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
+</div>
 
 ![The builder: sections on the left, live preview in the middle, the Profile form on the right](docs/screenshots/builder.png)
 
-|                                                                          |                                                                               |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| ![Classic theme, dark mode](docs/screenshots/classic.png)                | ![Terminal theme, Phosphor palette, dark mode](docs/screenshots/terminal.png) |
-| ![Midnight theme, Ember palette, dark mode](docs/screenshots/forge.png)  | ![Paper theme, Ivory palette, light mode](docs/screenshots/paper.png)         |
+## Why PortfolioForge
+
+- **One file is the whole site.** Everything lives in `apps/site/portfolio.config.json`. `pnpm validate` checks it and names every problem.
+- **A builder on your computer.** Live preview, undo, drag to reorder, your own pictures, and a score with suggestions you can fix.
+- **5 themes, 22 section kinds.** Classic, Terminal, Midnight, Paper and Studio, each with its own palettes, fonts and layouts, in light and dark.
+- **11 languages.** The builder and the page words come in 11 languages, right to left included. A site can add up to 7 more languages of its own.
+- **AI if you want it.** Fill the page from your CV, edit any part with AI, or translate the whole site. Use your own `claude` or `codex` program, or an API key. The built site never calls an AI.
+- **No tracking, no account, no bill.** The site is static, with no analytics. GitHub Pages hosts it for free.
+- **Extras.** 9 playable hero games, a blog with its own pages, galleries, an intro video, and a GitHub profile README with cards in your theme.
+
+## Themes
+
+|                                 Classic                                  |                                   Terminal                                    |
+| :----------------------------------------------------------------------: | :---------------------------------------------------------------------------: |
+|        ![Classic theme, dark mode](docs/screenshots/classic.png)         | ![Terminal theme, Phosphor palette, dark mode](docs/screenshots/terminal.png) |
+|                               **Midnight**                               |                                   **Paper**                                   |
+| ![Midnight theme, Ember palette, dark mode](docs/screenshots/forge.png)  |     ![Paper theme, Ivory palette, light mode](docs/screenshots/paper.png)     |
+|                                **Studio**                                |                                                                               |
 | ![Studio theme, Poster palette, light mode](docs/screenshots/studio.png) |                                                                               |
+
+You can let visitors switch to up to 3 other themes, and between light and dark. Every screenshot shows the demo person, Hassaan.
 
 ## Quick start
 
-You need Node 22.12 or newer and pnpm 12.5.1. To get pnpm, run `corepack enable` if your Node includes Corepack, or `npm install -g pnpm@12.5.1`. Clone or download this repo, then run these in its folder:
+You need Node 22.12 or newer and pnpm 12.5.1. To get pnpm, run `corepack enable` if your Node includes Corepack, or `npm install -g pnpm@12.5.1`.
 
-```bash
-pnpm install
-pnpm dev:builder
-```
+1. Clone or download this repo.
+2. In its folder, run:
 
-Open `http://127.0.0.1:3200` in your browser. The first open can take up to a minute while the builder compiles; the tab stays blank until then. The builder loads your saved site (`apps/site/portfolio.config.json`) by itself. While that site still shows the demo person, a short welcome comes first: your name and headline (or your CV, with an AI connected), then a theme. You can skip each step. "Save to site" writes your page back to the config. "Load from site" reads the file again after you edit it by hand.
+   ```bash
+   pnpm install
+   pnpm dev:builder
+   ```
 
-To see the site itself, run `pnpm dev` and open `http://127.0.0.1:3100`.
+3. Open `http://127.0.0.1:3200` in your browser. The first open can take up to a minute while the builder compiles; the tab stays blank until then.
+4. A short welcome asks for your name and headline (or your CV, with an AI connected), then a theme. You can skip each step.
+5. Press "Save to site" to write your page to the config. "Load from site" reads the file again after you edit it by hand.
 
-## Cost
+To see the site itself, run `pnpm dev` and open `http://127.0.0.1:3100`. No coding? Read [Start without coding](docs/start-without-coding.md).
 
-Free. The code is under the MIT licence. Hosting on GitHub Pages is free too.
+## Features
 
-## What goes where
+**Build**
+
+- Start from your name and headline, then pick a theme.
+- Edit every section with a live preview. Upload your own pictures (with a crop) and videos.
+- Get company logos and project screenshots with one button.
+- Make a favicon and a share image from your initials and theme colours.
+- Add up to 4 games to the hero as tabs, and pick a light and dark switch effect.
+
+**Check**
+
+- A score from 0 to 100 for content, SEO, accessibility and design, with a fix for each suggestion.
+- A list of what your page still lacks.
+
+**With an AI (optional)**
+
+- Fill the whole page from your CV (PDF, Word, `.txt` or `.md`).
+- Edit with AI on any part, or on one list item.
+- Translate the whole site into another language.
+- You see each change first, and you accept or reject it.
+
+**Languages**
+
+- Use the builder in English, Arabic, Spanish, French, German, Portuguese, Russian, Japanese, Korean, Simplified Chinese or Traditional Chinese.
+- Set the site's own language. Arabic, Urdu, Persian and Hebrew read right to left.
+
+**Publish**
+
+- Export a ready-to-host folder or zip with `DEPLOY.md` and a GitHub Pages workflow.
+- Export a GitHub profile README with picture cards in your theme.
+
+## Privacy
 
 **Your site.** No analytics and no third-party requests, with two exceptions that you choose:
 
@@ -53,20 +113,9 @@ Free. The code is under the MIT licence. Hosting on GitHub Pages is free too.
 - Your own `claude` (Claude Code) or `codex` (experimental) program. It runs under your own login and plan. Whether your plan allows use from another app is the provider's rule: check its terms.
 - An API key for Anthropic, OpenAI, Gemini or an OpenAI-compatible host. The key is saved in `.portfolioforge.local.json` in the repo root (gitignored), never in the browser or the site.
 
-The builder shows each AI change first, and you accept or reject it. [SECURITY.md](SECURITY.md) says how the two programs are locked down and what is not yet checked by hand.
+[SECURITY.md](SECURITY.md) says how the two programs are locked down and what is not yet checked by hand.
 
 **Next.js telemetry.** Next.js runs the builder and the dev server, and can send anonymous usage data. This repo turns that off, with one case left: `pnpm dev` or `pnpm dev:builder` typed in a terminal may still send usage data. [SECURITY.md](SECURITY.md) has the command that turns that off too.
-
-## What the builder does
-
-- Start from your name and headline, then pick a theme.
-- Edit every section with a live preview, and upload your own pictures.
-- See a score with suggestions, and fix them.
-- Make a favicon and a share image, and get company logos.
-- Use the builder in English, Arabic, Spanish, French, German, Portuguese, Russian, Japanese, Korean, Simplified Chinese or Traditional Chinese, and set the site's own language (right to left for Arabic, Urdu, Persian or Hebrew).
-- With an AI: fill the page from your CV (PDF, Word, `.txt` or `.md`), Edit with AI on any part or one list item, and Translate the whole site into one language.
-- Pick a light and dark switch effect, and add up to 4 games to the hero as tabs.
-- Export a ready-to-host folder or zip with `DEPLOY.md`, and a GitHub profile README with picture cards.
 
 ## Other ways to edit
 
@@ -78,13 +127,13 @@ The builder shows each AI change first, and you accept or reject it. [SECURITY.m
 - Check the file: `pnpm validate`. It names the path of each problem and the allowed values.
 - Tidy the file: `pnpm format:config`.
 
-## Build
+## Build and deploy
 
 ```bash
 pnpm build:site
 ```
 
-The static site is in `apps/site/out`. To put it online, see [Deploy to GitHub Pages](docs/deploy-github-pages.md), or press Export in the builder.
+The static site is in `apps/site/out`. To put it online for free, see [Deploy to GitHub Pages](docs/deploy-github-pages.md), or press Export in the builder.
 
 ## Help
 
@@ -96,7 +145,8 @@ The static site is in `apps/site/out`. To put it online, see [Deploy to GitHub P
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Planned work is in the [roadmap](docs/ROADMAP.md), and changes are in the [changelog](CHANGELOG.md).
 
-Repo layout:
+<details>
+<summary>Repo layout</summary>
 
 - `apps/site`: the site, built from the config.
 - `apps/builder`: the local builder.
@@ -108,6 +158,8 @@ Repo layout:
 - `packages/ui`: form controls for the builder.
 - `packages/export`: the export's extra files and the GitHub profile README.
 - `packages/demo-data`: the demo person, Hassaan.
+
+</details>
 
 ## Licence
 
