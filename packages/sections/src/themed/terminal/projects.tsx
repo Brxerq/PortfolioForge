@@ -83,8 +83,12 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
             ) : null}
             {p.link ? (
               <p className="term-proj-link">
-                <a href={p.link} {...ext(p.link)} aria-label={fill(t.openProject, { title: plain(p.title) })}>
+                <a href={p.link} {...ext(p.link)}>
                   <bdi dir="ltr">{p.link.replace(/^https:\/\//i, '')}</bdi>
+                  <span className="sr-only">
+                    : {plain(p.title)}
+                    {t.newTab}
+                  </span>
                 </a>
               </p>
             ) : null}

@@ -94,7 +94,8 @@ export default function Classic({ content, ctx }: VariantProps<AboutContent>) {
               {item.at ? (
                 <>
                   {' '}
-                  <span aria-label={ctx.strings.section.at}>@</span>
+                  <span aria-hidden="true">@</span>
+                  <span className="sr-only">{ctx.strings.section.at}</span>
                   <IntroItemLink className="ms-0.5" href={item.at.href}>
                     {marks(item.at.label)}
                   </IntroItemLink>

@@ -112,7 +112,8 @@ export default function ForgeAbout({ content, ctx }: VariantProps<AboutContent>)
               {item.at ? (
                 <>
                   {' '}
-                  <span aria-label={strings.section.at}>@</span>{' '}
+                  <span aria-hidden="true">@</span>
+                  <span className="sr-only">{strings.section.at}</span>{' '}
                   {item.at.href ? (
                     <a href={item.at.href} target="_blank" rel="noopener noreferrer">
                       <bdi>{marks(item.at.label)}</bdi>

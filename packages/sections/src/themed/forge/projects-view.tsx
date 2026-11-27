@@ -35,14 +35,12 @@ export function ForgeWork({ entries: all, t, fold }: { entries: Entry[]; t: Sect
               <div className="forge-proj-head">
                 <h3 dir="auto">{marks(project.title)}</h3>
                 {project.link ? (
-                  <a
-                    className="forge-ghost"
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={fill(t.openProject, { title: plain(project.title) })}
-                  >
+                  <a className="forge-ghost" href={project.link} target="_blank" rel="noopener noreferrer">
                     {t.openSite} <ArrowUpRightIcon aria-hidden className="inline size-4 rtl:-scale-x-100" />
+                    <span className="sr-only">
+                      : {plain(project.title)}
+                      {t.newTab}
+                    </span>
                   </a>
                 ) : null}
               </div>
