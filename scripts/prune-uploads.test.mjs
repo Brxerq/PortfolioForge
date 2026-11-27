@@ -28,7 +28,7 @@ describe('prune-uploads', () => {
   });
 
   it('knows the same upload names as the builder', async () => {
-    const name = (text) => /const NAME = (\/.*\/);/.exec(text)?.[1];
+    const name = (/** @type {string} */ text) => /const NAME = (\/.*\/);/.exec(text)?.[1];
     const own = name(await readFile(new URL('./prune-uploads.mjs', import.meta.url), 'utf8'));
     const builder = name(await readFile(new URL('../apps/builder/lib/site-files.ts', import.meta.url), 'utf8'));
     expect(own).toBeTruthy();
