@@ -13,6 +13,15 @@ const FlipMotion = lazy(() =>
   }))
 );
 
+/** Calls `onTurn` every 3 s and returns the stop. With reduced motion or look.motion "none" the first line stays (WCAG 2.2.2). */
+export function startTurns(onTurn: () => void): (() => void) | undefined {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'none') {
+    return;
+  }
+  const id = window.setInterval(onTurn, 3000);
+  return () => window.clearInterval(id);
+}
+
 export function FlipSentences({
   children,
   className,
@@ -28,11 +37,9 @@ export function FlipSentences({
     if (!isInView || !turns) {
       return;
     }
-    setAnimate(true);
-    const id = window.setInterval(() => {
-      setIndex((current) => (current + 1) % children.length);
-    }, 3000);
-    return () => window.clearInterval(id);
+    const stop = startTurns(() => setIndex((current) => (current + 1) % children.length));
+    if (stop) setAnimate(true);
+    return stop;
   }, [isInView, turns, children.length]);
 
   const still = <p className={LINE}>{children[index]}</p>;
