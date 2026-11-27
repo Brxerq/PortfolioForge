@@ -205,7 +205,7 @@ html[data-theme='terminal'] .term2-thumb:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-html[data-theme='terminal'] .term2-gallery:not([data-layout='masonry']) .term2-thumb img {
+html[data-theme='terminal'] .term2-gallery:not([data-layout='masonry']) .term2-thumb img:not([data-scene]) {
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }

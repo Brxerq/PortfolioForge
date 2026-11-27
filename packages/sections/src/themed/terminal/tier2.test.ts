@@ -122,7 +122,7 @@ describe('Terminal Tier 2 layouts', () => {
     const html = page(kind, 'en');
     const at = html.indexOf('<section id="x"');
     // Picture links are not drawn text: a scene's file is named <id>.webp.
-    const section = html.slice(at, html.indexOf('</section>', at)).replace(/ href="[^"]*"/g, '');
+    const section = html.slice(at, html.indexOf('</section>', at)).replace(/ (?:href|src)="[^"]*"/g, '');
     for (const fake of [
       'curl',
       'HTTP/',
