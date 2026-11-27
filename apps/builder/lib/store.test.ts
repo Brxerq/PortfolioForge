@@ -232,3 +232,41 @@ describe('unsavedToSite (the warning on leaving)', () => {
     expect(third.unsavedToSite(none.store.get())).toBe(false);
   });
 });
+
+describe('the draft in this browser', () => {
+  it('a picture replaced in one field does not stop the draft saving (BLD-1)', async () => {
+    vi.useFakeTimers();
+    const { store } = await makeStore(serializeConfig(saved), undefined, { 'pf-builder-at-site': '1' });
+    const fresh = (hex: string) => ({ ...meta(hex), alt: '' });
+    store.stage('aaaaaaaaaaaaaaaa', fresh('aaaaaaaaaaaaaaaa'));
+    store.change('avatar', (c) => setProfile(c, { avatar: { asset: 'aaaaaaaaaaaaaaaa' } }));
+    store.stage('bbbbbbbbbbbbbbbb', fresh('bbbbbbbbbbbbbbbb'));
+    store.change('avatar', (c) => setProfile(c, { avatar: { asset: 'bbbbbbbbbbbbbbbb' } }));
+    // The picture in use still asks for its alt text; the replaced one no longer does.
+    expect(store.get().issues.map((i) => i.path)).toEqual(['assets.bbbbbbbbbbbbbbbb.alt']);
+    store.change('alt', (c) => ({
+      ...c,
+      assets: { ...c.assets, bbbbbbbbbbbbbbbb: meta('bbbbbbbbbbbbbbbb') }
+    }));
+    store.change('profile', (c) => setProfile(c, { headline: 'Edited after the new picture' }));
+    expect(store.get().issues).toEqual([]);
+    vi.runAllTimers();
+    expect(store.get().save).toBe('saved');
+    const again = await makeStore(localStorage.getItem('pf-builder-config'), undefined, { 'pf-builder-at-site': '1' });
+    expect(again.store.get().restoreFailed).toBe(false);
+    expect(again.store.get().history.config.profile.headline).toBe('Edited after the new picture');
+    expect(again.store.get().history.config.profile.avatar).toEqual({ asset: 'bbbbbbbbbbbbbbbb' });
+  });
+
+  it('a save still waiting is written when the page goes away (BLD-8)', async () => {
+    vi.useFakeTimers();
+    const page = new EventTarget();
+    vi.stubGlobal('window', page);
+    const { store } = await makeStore(serializeConfig(saved), undefined, { 'pf-builder-at-site': '1' });
+    store.change('profile', (c) => setProfile(c, { headline: 'Typed just before a reload' }));
+    expect(store.get().save).toBe('pending');
+    page.dispatchEvent(new Event('pagehide'));
+    expect(store.get().save).toBe('saved');
+    expect(localStorage.getItem('pf-builder-config')).toContain('Typed just before a reload');
+  });
+});

@@ -4,6 +4,14 @@ import { registry } from '@portfolioforge/sections';
 
 /** Every problem the site build would report, so the builder, the save route and the build agree. */
 export function check(raw: unknown): { config: PortfolioConfig | null; issues: Issue[] } {
+  const full = checkAll(raw);
+  const assets = (raw as { assets?: unknown } | null)?.assets;
+  // Uploads nothing uses (a picture replaced in a field) are dropped as Save drops them: one without alt text
+  // must not stop the draft saving. Only then, so unused uploads that pass stay offered in the picture picker.
+  return full.config || !assets || typeof assets !== 'object' ? full : checkAll(pruneAssets(raw as PortfolioConfig));
+}
+
+function checkAll(raw: unknown): { config: PortfolioConfig | null; issues: Issue[] } {
   const parsed = parseConfig(raw);
   if (!parsed.ok) return { config: null, issues: parsed.issues };
   const issues = renderIssues(parsed.config, registry);
