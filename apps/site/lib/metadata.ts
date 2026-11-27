@@ -13,10 +13,11 @@ const file = (config: PortfolioConfig, image: PortfolioConfig['site']['favicon']
     ? { url: `/${meta.path}`, width: meta.width, height: meta.height, alt: meta.decorative ? '' : meta.alt }
     : null;
 };
-// Link cards take a PNG or JPEG; most cannot show WebP, SVG or a video, so those are no share image.
-const shareFile = (config: PortfolioConfig, image: PortfolioConfig['site']['ogImage']) => {
+// Every link card takes a PNG or JPEG. SVG, GIF and video are never a share image. A post cover may also be WebP:
+// the builder saves covers as WebP, and most cards show it.
+const shareFile = (config: PortfolioConfig, image: PortfolioConfig['site']['ogImage'], types = /\.(png|jpg)$/) => {
   const f = file(config, image);
-  return f && /\.(png|jpg)$/.test(f.url) ? f : null;
+  return f && types.test(f.url) ? f : null;
 };
 /** The address of a language's page under the site: '/' for the main language, '/<tag>/' for the others. */
 const pathOf = (main: PortfolioConfig, tag: string) => (tag === main.site.language ? '/' : `/${tag}/`);
@@ -71,7 +72,8 @@ export function metadataFor(main: PortfolioConfig, language = main.site.language
 /**
  * The metadata of one blog post's page in `language`, over the layout's (`metadataFor`): the post's own title,
  * description (its summary), canonical address, the same post in each language, and share tags with its cover when
- * that is an upload. Next replaces `alternates`, `openGraph` and `twitter` whole, so each is complete here.
+ * that is a PNG, JPEG or WebP upload (else the site's share image). Next replaces `alternates`, `openGraph` and
+ * `twitter` whole, so each is complete here.
  */
 export function postMetadata(main: PortfolioConfig, language: string, slug: string): Metadata {
   const config = translateConfig(main, language, registry);
@@ -80,7 +82,9 @@ export function postMetadata(main: PortfolioConfig, language: string, slug: stri
   const { site } = config;
   const title = `${plain(post.title)} · ${site.title}`;
   const description = post.summary ? plain(post.summary) : site.description;
-  const share = site.url ? (shareFile(config, post.cover) ?? shareFile(config, site.ogImage)) : null;
+  const share = site.url
+    ? (shareFile(config, post.cover, /\.(png|jpg|webp)$/) ?? shareFile(config, site.ogImage))
+    : null;
   const alternates = site.url ? alternatesOf(main, language, postPath(slug)) : null;
   return {
     title,

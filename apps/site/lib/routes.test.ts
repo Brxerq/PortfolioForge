@@ -39,7 +39,7 @@ const config: PortfolioConfig = {
   ],
   assets: {
     ...demo.assets,
-    cover: { path: 'uploads/cover.jpg', width: 1200, height: 400, alt: 'A cover', decorative: false, bytes: 10 }
+    cover: { path: 'uploads/cover.webp', width: 1200, height: 400, alt: 'A cover', decorative: false, bytes: 10 }
   },
   translations: [
     { language: 'ar', texts: { 'About ==first==': 'عن ==الأول==' } },
@@ -104,7 +104,7 @@ describe('the pages of the site', () => {
       title: m.title,
       publishedTime: '2026-03-14',
       url: '/blog/first/',
-      images: [{ url: '/uploads/cover.jpg', alt: 'A cover' }]
+      images: [{ url: '/uploads/cover.webp', alt: 'A cover' }]
     });
     expect(m.twitter).toMatchObject({ card: 'summary_large_image' });
 
@@ -122,8 +122,8 @@ describe('the pages of the site', () => {
     const noUrl = postMetadata({ ...config, site: { ...config.site, url: undefined } }, 'en', 'first');
     expect(noUrl.alternates).toBeUndefined();
     expect(noUrl.openGraph).not.toHaveProperty('url');
-    // A cover that is not a PNG or JPEG is no share image: most link cards cannot show WebP or SVG.
-    for (const path of ['uploads/cover.webp', 'uploads/cover.svg']) {
+    // An SVG or video cover is no share image: link cards cannot show it.
+    for (const path of ['uploads/cover.svg', 'uploads/cover.mp4']) {
       const cover = { ...config.assets.cover!, path };
       const m = postMetadata({ ...config, assets: { ...config.assets, cover } }, 'en', 'first');
       expect(m.openGraph).not.toHaveProperty('images');
