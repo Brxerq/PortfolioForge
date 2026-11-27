@@ -35,3 +35,27 @@ describe.each(DOCS)('%s', (doc) => {
     expect(names.filter((n) => !scripts.includes(n))).toEqual([]);
   });
 });
+
+describe('docs match the code', () => {
+  const read = (f: string) => readFileSync(resolve(root, f), 'utf8');
+  it('names the site dev address the dev script binds', () => {
+    expect(read('apps/site/package.json')).toContain('--hostname 127.0.0.1 --port 3100');
+    for (const f of ['AGENTS.md', 'README.md']) {
+      expect(read(f)).not.toContain('localhost:3100');
+      expect(read(f)).toContain('127.0.0.1:3100');
+    }
+  });
+  it('says the video upload also blanks the XMP uuid box', () => {
+    expect(read('apps/builder/lib/video-file.ts')).toContain("type === 'uuid'");
+    for (const f of ['AGENTS.md', 'SECURITY.md']) expect(read(f)).toMatch(/XMP `uuid`/);
+  });
+  it("gives Terminal's dock its own width", () => {
+    expect(read('packages/themes/src/terminal/terminal.css')).toContain('min-width: 101.25rem');
+    expect(read('AGENTS.md')).toContain('101.25rem');
+  });
+  it('states the screenshot proxy and the logo limits', () => {
+    expect(read('apps/builder/lib/screenshot.ts')).toContain('--proxy-server=http://127.0.0.1:9');
+    expect(read('SECURITY.md')).toContain('--proxy-server=http://127.0.0.1:9');
+    expect(read('SECURITY.md')).not.toContain('10 s and 5 MB in all');
+  });
+});
