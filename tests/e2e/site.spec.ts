@@ -118,6 +118,27 @@ test('print shows blocks that wait for a scroll reveal', async ({ page }) => {
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
   expect(waiting.length).toBeGreaterThan(0);
   expect(waiting.filter((o) => o !== '1')).toEqual([]);
+  // Paper's own rules (paper.css, not in the demo's bundle) hide a waiting head's children and scale its rule to 0, with higher specificity than print.css.
+  const paper = await page.evaluate(() => {
+    document.head.insertAdjacentHTML(
+      'beforeend',
+      `<style>html[data-theme] [data-paper] .pp-head[data-wait] > * { opacity: 0 }
+      html[data-theme] [data-paper] .pp-head[data-wait]::before { content: ''; transform: scaleX(0) }</style>`
+    );
+    document.documentElement.dataset.theme = 'paper';
+    document
+      .querySelector('main')!
+      .insertAdjacentHTML(
+        'beforeend',
+        '<div data-paper><div class="pp-head" data-wait><span id="pp-child">x</span></div></div>'
+      );
+    return {
+      child: getComputedStyle(document.getElementById('pp-child')!).opacity,
+      rule: getComputedStyle(document.querySelector('.pp-head')!, '::before').transform
+    };
+  });
+  expect(paper.child).toBe('1');
+  expect(paper.rule).toBe('none');
 });
 
 test('the search button name holds its visible text', async ({ page }) => {
@@ -159,8 +180,10 @@ test('the menu button reports its state and Escape closes it', async ({ page }) 
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('header nav:visible a').first().focus();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

@@ -51,12 +51,17 @@ export default function TopNav({
   const strings = useStrings();
   const onClose = () => setIsOpen(false);
   const links = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   useCutLinks(links, pageLinks.map((link) => link.path + link.name).join(' '));
 
   return (
     <header
       className="sticky top-0 z-50 max-w-[100vw] overflow-x-clip bg-background px-2"
-      onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !isOpen) return;
+        setIsOpen(false);
+        menuButton.current?.focus();
+      }}
     >
       <div
         className={cn(
@@ -70,6 +75,7 @@ export default function TopNav({
             type="button"
             aria-label={strings.openMenu}
             aria-expanded={isOpen}
+            ref={menuButton}
             className="inline-flex size-8 items-center justify-center rounded-md md:hidden"
             onClick={() => setIsOpen((open) => !open)}
           >
