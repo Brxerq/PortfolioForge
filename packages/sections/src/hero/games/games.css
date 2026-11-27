@@ -886,17 +886,15 @@ html[data-game-full] :has(.pf-game[data-full]) {
   container-type: normal !important;
 }
 
-/* Sideways on a phone: the field takes the whole height, and the bar's buttons stand in a column in the top left corner, over the run buttons' side. */
+/*
+ * Sideways on a phone: the bar is one short row of buttons on top, and the field takes the rest of the height. The
+ * touch buttons lie in the screen's bottom corners, under the bar at every size and height.
+ */
 @media (orientation: landscape) and (max-height: 32rem) {
   .pf-game[data-full] .pf-game-bar {
-    position: absolute;
-    top: max(var(--space-1), env(safe-area-inset-top));
-    inset-inline-start: max(var(--space-1), env(safe-area-inset-left));
-    z-index: 3;
+    flex-wrap: nowrap;
     min-height: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
+    padding-block: var(--space-1);
   }
 
   .pf-game[data-full] :is(.pf-game-venue, .pf-game-how, .pf-game-rules) {
@@ -904,16 +902,29 @@ html[data-game-full] :has(.pf-game[data-full]) {
   }
 
   .pf-game[data-full] .pf-game-side {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: nowrap;
+    margin-inline-start: auto;
     gap: var(--space-1);
   }
 
-  .pf-game[data-full] .pf-game-small {
-    background: color-mix(in srgb, var(--surface) 70%, transparent);
+  .pf-game[data-full] .pf-game-field {
+    width: min(100%, calc((100dvh - 3.5rem) * 2));
   }
 
-  .pf-game[data-full] .pf-game-field {
-    width: min(100%, 200dvh);
+  /* The height is short: the raise and the size give way, so the biggest, highest buttons stay under the bar. */
+  .pf-game[data-full] .pf-game-pad {
+    bottom: calc(max(var(--space-2), env(safe-area-inset-bottom)) + min(var(--pf-pad-raise, 0rem), 12dvh));
+  }
+
+  .pf-game[data-full] .pf-game-disc {
+    width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 22cqi, 30dvh));
+  }
+
+  .pf-game[data-full] .pf-game-touchpad[data-cluster] > .pf-game-disc {
+    width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 19cqi, 20dvh));
+  }
+
+  .pf-game[data-full] .pf-game-touchpad[data-cluster] > .pf-game-disc[data-main] {
+    width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 27cqi, 30dvh));
   }
 }
