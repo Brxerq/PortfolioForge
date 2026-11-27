@@ -69,6 +69,13 @@ for (const width of WIDTHS)
       .evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height));
     expect(heights.length).toBeGreaterThan(0);
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
+    // Each link starts on its bullet's line, not under it.
+    const drop = await page
+      .locator('.term-proj-link')
+      .evaluateAll((ps) =>
+        ps.map((p) => p.querySelector('a')!.getBoundingClientRect().top - p.getBoundingClientRect().top)
+      );
+    expect(Math.max(...drop)).toBeLessThan(4);
   });
 
 for (const width of WIDTHS)
@@ -80,12 +87,28 @@ for (const width of WIDTHS)
     expect(box!.width).toBeGreaterThanOrEqual(24);
   });
 
-test('Studio at 320 px: the link strip leaves the Menu button alone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await showConfig(page, demo());
-  await expect(page.locator('.st-menu-button')).toBeVisible();
-  await expect(page.locator('.st-links')).toBeHidden();
+test('Studio at 320 and 390 px: the link strip is gone, the sheet has the links', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await showConfig(page, demo());
+    await expect(page.locator('.st-menu-button')).toBeVisible();
+    await expect(page.locator('.st-links')).toBeHidden();
+  }
 });
+
+for (const width of [481, 640])
+  test(`Studio at ${width} px: the link strip keeps clear of the Menu button`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await showConfig(page, demo());
+    await expect(page.locator('.st-links')).toBeVisible();
+    const gap = await page.evaluate(() => {
+      const links = [...document.querySelectorAll('.st-links .st-link')].map((l) => l.getBoundingClientRect());
+      const list = document.querySelector('.st-links')!.getBoundingClientRect();
+      const button = document.querySelector('.st-menu-button')!.getBoundingClientRect();
+      return { list: list.right <= button.left + 1, shown: links.some((r) => r.width > 0) };
+    });
+    expect(gap).toEqual({ list: true, shown: true });
+  });
 
 test('Studio: chrome.footer none draws no footer', async ({ page }) => {
   const config = demo();

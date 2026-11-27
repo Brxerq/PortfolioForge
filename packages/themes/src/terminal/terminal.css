@@ -1437,9 +1437,7 @@ html[data-theme='terminal'] [data-terminal] .term-proj-link::before {
   vertical-align: 0.15em;
 }
 html[data-theme='terminal'] [data-terminal] .term-proj-link a:not(.pf-btn) {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 1.5rem;
+  padding-block: 0.25rem; /* 24 px tall (WCAG 2.5.8); inline, so the link stays on its bullet's line */
   overflow-wrap: anywhere;
   color: var(--foreground);
   font-weight: 400;

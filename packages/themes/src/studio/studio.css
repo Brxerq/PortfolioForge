@@ -373,12 +373,12 @@ html[data-theme='studio'] .st-menu {
   }
 }
 /* On a phone the sheet lists every section: a strip a few letters wide beside the Menu button only gets in its way. */
-@media (max-width: 40rem) {
+@media (max-width: 30rem) {
   html[data-theme='studio'] .st-links {
     display: none;
   }
 }
-/* On a phone the Menu button is its icon, so the link row has room; the word stays its name for screen readers. */
+/* On a phone the Menu button is its icon, so the link row (from 30rem) has more room; the word stays its name for screen readers. */
 @media (max-width: 40rem) {
   html[data-theme='studio'] .st-menu-word {
     position: absolute;
