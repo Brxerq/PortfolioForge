@@ -16,8 +16,8 @@ No blockers found. 0 high, 4 medium, 6 low.
 ### Screenshots of Paper and Studio are older than the rebuild
 
 - Severity: medium
-- Where: `docs/screenshots/paper.png`, `docs/screenshots/studio.png` (shown in `README.md`)
-- Proof: `git log -1 -- docs/screenshots/studio.png` is 2eb9415, 16 Nov. `git log -1 -- packages/themes/src/studio` is 94ba49c, 25 Nov. `studio.png` shows the old hero (a nav of nine numbered tiles at the bottom). The screenshots are demo-only (Hassaan, example.com): checked builder.png and studio.png by eye; not every one.
+- Where: `docs/images/screenshots/paper.png`, `docs/images/screenshots/studio.png` (shown in `README.md`)
+- Proof: `git log -1 -- docs/images/screenshots/studio.png` is 2eb9415, 16 Nov. `git log -1 -- packages/themes/src/studio` is 94ba49c, 25 Nov. `studio.png` shows the old hero (a nav of nine numbered tiles at the bottom). The screenshots are demo-only (Hassaan, example.com): checked builder.png and studio.png by eye; not every one.
 - Who it hurts: a visitor to the repo, who sees a look that no longer matches the theme.
 - Suggested fix: retake paper.png and studio.png (and builder.png if its theme cards changed) from the final build with the demo data.
 
@@ -134,7 +134,7 @@ No blockers found. 0 high, 4 medium, 6 low.
 1. No blockers, no high. 4 medium, 6 low. The fresh-clone flow works: install 46 s, builder up (3300 used), `build:site` 60 s, Windows start file runs.
 2. Export (site and readme) works through the real route. Sub-path and root output have no broken or missing-base URLs; served pages load clean in Chromium.
 3. Top 1 (medium): exported and repo workflows pin old action majors (checkout v4 vs v7, upload-pages-artifact v3 vs v5, and so on); SHAs are valid but on the Node 20 runtime.
-4. Top 2 (medium): `docs/screenshots/paper.png` and `studio.png` date from 16 Nov, before the 25 Nov rebuild; studio.png shows the old hero.
+4. Top 2 (medium): `docs/images/screenshots/paper.png` and `studio.png` date from 16 Nov, before the 25 Nov rebuild; studio.png shows the old hero.
 5. Top 3 (medium): CHANGELOG "Unreleased" leaves out the Studio and Paper rebuild.
 6. Medium (needs the author): the project repo address returns 404 now; issue-form contact links and the SECURITY report route need the repo public with Discussions and private reporting on; ROADMAP "Before the first release" is still open.
 7. Low: no repository/homepage/bugs in package.json; `compare/` and the junk root file are not in `.gitignore`; the bat file reports an error on a normal Ctrl+C; cold first request 22 s.

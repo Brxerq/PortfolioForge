@@ -57,7 +57,7 @@ What is open. Nothing here has a date. To pick one up, open an issue first so tw
 - [ ] Dependabot for the npm packages, once it is checked against the pnpm 12 lockfile. Today only the GitHub Actions get updates.
 - [ ] "Remove the sample content" leaves the demo CV file (`site.cv`). Removing it today breaks one Undo path.
 - [ ] Clear messages while `PF_SITE_DIR` is set (a test setting). Today some of them are wrong.
-- [ ] `docs/screenshots/forge.png` and `studio.png` show the themes before the latest fixes, and no script makes them.
+- [ ] `docs/images/screenshots/forge.png` and `studio.png` show the themes before the latest fixes, and no script makes them.
 
 ## Hand check: the `claude` and `codex` programs
 

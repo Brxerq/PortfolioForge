@@ -136,7 +136,7 @@ This report names patterns, commits and paths only. It holds no secret value, pr
   - The email-like matches are URL userinfo or test placeholders.
   - Deny-list matches in content: only `LICENSE` (#1, #2, intended) and `.github/ISSUE_TEMPLATE/config.yml` (#6, the repo address, intended).
   - No file ever committed is named `.env*`, `.portfolioforge.local.json`, `.private-denylist.txt` or `*_PROMPT.md`, and none is under `compare/`.
-  - The media in history are `docs/` logos and screenshots and the e2e game snapshots only. `apps/site/public/uploads` never held a photo. Every historic version of `docs/screenshots/*.png` (one each) was saved to `SCRATCH/security/imgs/` and viewed. All of them show only the demo person: the pixel avatar, `Hassaan`, `hassaan@example.com` and Acme Labs.
+  - The media in history are `docs/` logos and screenshots and the e2e game snapshots only. `apps/site/public/uploads` never held a photo. Every historic version of `docs/images/screenshots/*.png` (one each) was saved to `SCRATCH/security/imgs/` and viewed. All of them show only the demo person: the pixel avatar, `Hassaan`, `hassaan@example.com` and Acme Labs.
   - The three blobs over 3 MB are generated data (`landscapes.ts`, `games-data.ts`).
   - The demo config's `profile.name` is the demo name in all 35 historic versions, with no non-demo emails.
   - The text of every historic PDF and DOCX version (`hassaan-cv.pdf`, `lib/cv/fixtures/*`, made by `make.mjs`) has no deny-list hit and no non-demo email.
