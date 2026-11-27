@@ -79,11 +79,11 @@ This run changed no repo setting. The maintainer sets these when the repo goes p
 6. **Pages:** Source "GitHub Actions", after the repo is public. Then wait for one green run of `pages.yml`.
 7. **About box:** a description, the topics (for example `portfolio`, `static-site`, `nextjs`) and the site address once it is live.
 
-The README's own links that start with `../../` (the CI badge, Discussions, new issue) point at GitHub's pages for the repo. They work on github.com only, by design. Every other link and picture in `README.md` resolves to a file in the repo. Not checked: the README as github.com draws it.
+The README's own links that start with `../../` (the CI badge, Discussions, new issue) point at GitHub's pages for the repo. They work on github.com only, by design. Every other link and picture in `README.md` resolves to a file in the repo. GitHub's own render of `README.md` on `go-live` (its API, HTML) has every heading and picture and no raw Markdown left.
 
 ## 8. Not checked
 
-- **The real Fullscreen API.** The builder's preview frame has no `allow="fullscreen"`, so every e2e test uses the laid-over fallback. The Fullscreen API path (`requestFullscreen`, the landscape lock) was not run in a test.
+- **The real Fullscreen API in a test.** The builder's preview frame has no `allow="fullscreen"`, so the e2e tests use the laid-over fallback. One live run on the built site (football in the hero, the config restored after) in headless Chrome at Pixel 7 size with touch: the game became `document.fullscreenElement`, the page was not laid over, focus went to Leave full screen and came back to Full screen. That run is not an e2e test, and the landscape lock was not seen (Chrome refuses it outside a real phone).
 - **A real phone.** All phone checks ran in Chrome with phone size and touch input (Pixel 7), not on a device. iPhone Safari was not tried.
 - **Dark mode, reduced motion and axe on the new game parts.** The touch e2e test runs light mode with motion on. The games' frame keeps its reduced-motion rule (a game that moves does not start), unchanged by the port.
 - **Volleyball and cricket sideways.** Only football is checked sideways; the three games share the same pad and frame CSS.

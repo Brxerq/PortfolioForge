@@ -212,8 +212,9 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
       try {
         await el.requestFullscreen({ navigationUI: 'hide' });
         // Sideways where the browser allows it; most refuse, and that is fine.
-        const turn = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-        await turn.lock?.('landscape').catch(() => {});
+        // Older browsers have no screen.orientation: then the game stays in real full screen, upright.
+        const turn = screen.orientation as (ScreenOrientation & { lock?: (o: string) => Promise<void> }) | undefined;
+        await turn?.lock?.('landscape').catch(() => {});
       } catch {
         laidOver.current = true;
         setFull(true);
