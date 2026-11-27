@@ -140,7 +140,7 @@ Classic, Paper and the blog post did not get slower. Midnight was slower after i
 - **Section pages (OPT-3):** a page that holds only one section never folds its list behind "Show more". Reason: the fix knows a section's own page by "one section on the page". A real home page with one section is rare, and then every item shows, so nothing is hidden.
 - **Phone width fix scope (A11Y-4):** the fix also changed the classes in `intro-item.tsx` and in the clients and experience views, not only theme CSS. Reason: a long About line or name could not wrap at 320 px without them.
 - **SPD-1:** accepted as fixed in part. The headline stops after one round, but the first round on a slow phone costs the same. Reason: the rest is the page size (SPD-5 to SPD-7), a larger rebuild.
-- **Commit ids in audit notes:** removed from `docs/LAUNCH_AUDIT.md` and `docs/audit/security.md` where they point at the deny-list matches. Reason: they lead straight to the private words.
+- **Commit ids in audit notes:** removed from `docs/audit/LAUNCH_AUDIT.md` and `docs/audit/security.md` where they point at the deny-list matches. Reason: they lead straight to the private words.
 - **Share template test name:** the test name changed from a three-part full name to "Hassaan Studio Lab". Reason: the demo person has a first name only.
 - **Terminal layout shift on a phone:** an early Lighthouse run showed 0 before and 0.095 after. It is not from a fix. The same-hour runs show 0.095 before and after on the plain server (0.095 and 0.088 with gzip). With the web font held back 1.5 s, the code from before shifts 0.091 and the code after 0.092. It stays in SPD-4.
 - **Speed numbers:** part 6 uses only the same-hour pair of runs. Reason: the earlier pair was made hours apart on a busy computer and showed gains the same-hour pair does not confirm.
@@ -466,7 +466,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 
 - Severity: medium
 - Status: fixed, merge `89a7251`, no test (new pictures only)
-- Where: `docs/screenshots/paper.png`, `docs/screenshots/studio.png` (shown in `README.md`).
+- Where: `docs/images/screenshots/paper.png`, `docs/images/screenshots/studio.png` (shown in `README.md`).
 - Proof: `studio.png` last changed 16 Nov, the Studio theme 25 Nov; it shows the old hero.
 - Fix: retake paper.png and studio.png (and builder.png if its theme cards changed) from the final build with demo data.
 - Areas: oss-deploy
