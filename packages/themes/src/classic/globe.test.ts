@@ -7,7 +7,8 @@ function page({ reduce = false, motion }: { reduce?: boolean; motion?: string })
   vi.stubGlobal('requestAnimationFrame', raf);
   vi.stubGlobal('cancelAnimationFrame', () => {});
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: reduce && q.includes('reduce') }));
-  vi.stubGlobal('document', { documentElement: { dataset: motion ? { motion } : {} } });
+  const dataset: DOMStringMap = motion ? { motion } : {};
+  vi.stubGlobal('document', { documentElement: { dataset } });
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '#336699' }));
   // The globe is on screen from the start.
   vi.stubGlobal(
@@ -20,9 +21,14 @@ function page({ reduce = false, motion }: { reduce?: boolean; motion?: string })
       disconnect() {}
     }
   );
+  // Keeps the callback, so a test can play an attribute change on <html>.
+  const watch = { changed: () => {} };
   vi.stubGlobal(
     'MutationObserver',
     class {
+      constructor(cb: () => void) {
+        watch.changed = cb;
+      }
       observe() {}
       disconnect() {}
     }
@@ -43,7 +49,7 @@ function page({ reduce = false, motion }: { reduce?: boolean; motion?: string })
     getContext: () => ctx
   } as unknown as HTMLCanvasElement;
   const stop = mountGlobe(cv, 0, 0, { current: null }, { current: [] }, { current: () => {} });
-  return { raf, ctx, cv, stop };
+  return { raf, ctx, cv, stop, dataset, watch };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -53,6 +59,16 @@ describe('globe motion', () => {
     const { raf, cv } = page({});
     expect(cv.width).toBe(GLOBE_SIZE);
     expect(raf).toHaveBeenCalled();
+  });
+
+  it('stops when look.motion turns none on a spinning globe', () => {
+    const { raf, dataset, watch } = page({});
+    const frame = (raf.mock.calls[0] as unknown as [FrameRequestCallback])[0];
+    dataset.motion = 'none';
+    watch.changed();
+    raf.mockClear();
+    frame(100);
+    expect(raf).not.toHaveBeenCalled();
   });
 
   for (const [name, opts] of [

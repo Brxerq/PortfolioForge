@@ -6,9 +6,13 @@ import { FlipSentences, startTurns } from './flip-sentences';
 /** The page parts the turns read, in plain objects (the tests run in Node). */
 function page({ reduce = false, motion }: { reduce?: boolean; motion?: string }) {
   vi.useFakeTimers();
-  vi.stubGlobal('window', globalThis);
-  vi.stubGlobal('matchMedia', (q: string) => ({ matches: reduce && q.includes('reduce') }));
-  vi.stubGlobal('document', { documentElement: { dataset: motion ? { motion } : {} } });
+  const win = new EventTarget();
+  vi.stubGlobal('window', Object.assign(win, { setInterval, clearInterval }));
+  const media = { reduce };
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: media.reduce && q.includes('reduce') }));
+  const dataset: DOMStringMap = motion ? { motion } : {};
+  vi.stubGlobal('document', { documentElement: { dataset } });
+  return { win, media, dataset };
 }
 
 afterEach(() => {
@@ -17,14 +21,40 @@ afterEach(() => {
 });
 
 describe('FlipSentences turns', () => {
-  it('turns every 3 s with motion on', () => {
+  it('plays one round of N turns, rests on the first line and stops', () => {
     page({});
-    const onTurn = vi.fn();
-    const stop = startTurns(onTurn);
-    vi.advanceTimersByTime(9000);
-    expect(onTurn).toHaveBeenCalledTimes(3);
-    stop?.();
+    const show = vi.fn();
+    startTurns(3, show);
+    vi.advanceTimersByTime(30_000);
+    expect(show.mock.calls).toEqual([[1], [2], [0]]);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  for (const type of ['keydown', 'pointerdown', 'wheel', 'touchstart']) {
+    it(`stops at once on ${type}`, () => {
+      const { win } = page({});
+      const show = vi.fn();
+      startTurns(3, show);
+      vi.advanceTimersByTime(3000);
+      win.dispatchEvent(new Event(type));
+      expect(show.mock.calls).toEqual([[1], [0]]);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+  }
+
+  it('stops and shows the first line when motion goes off during the round', () => {
+    const { dataset, media } = page({});
+    const show = vi.fn();
+    startTurns(5, show);
+    vi.advanceTimersByTime(3000);
+    dataset.motion = 'none';
+    vi.advanceTimersByTime(3000);
+    expect(show.mock.calls).toEqual([[1], [0]]);
+    expect(vi.getTimerCount()).toBe(0);
+
+    media.reduce = true;
+    delete dataset.motion;
+    expect(startTurns(5, show)).toBeUndefined();
   });
 
   for (const [name, opts] of [
@@ -33,13 +63,22 @@ describe('FlipSentences turns', () => {
   ] as const) {
     it(`sets no interval and keeps the first line with ${name}`, () => {
       page(opts);
-      const onTurn = vi.fn();
-      expect(startTurns(onTurn)).toBeUndefined();
+      const show = vi.fn();
+      expect(startTurns(3, show)).toBeUndefined();
       expect(vi.getTimerCount()).toBe(0);
       vi.advanceTimersByTime(30_000);
-      expect(onTurn).not.toHaveBeenCalled();
+      expect(show).not.toHaveBeenCalled();
     });
   }
+
+  it('the stop removes the timer and the listeners', () => {
+    const { win } = page({});
+    const show = vi.fn();
+    startTurns(3, show)?.();
+    expect(vi.getTimerCount()).toBe(0);
+    win.dispatchEvent(new Event('keydown'));
+    expect(show).not.toHaveBeenCalled();
+  });
 
   it('draws the first line before any turn', () => {
     const html = renderToString(createElement(FlipSentences, { children: ['First line', 'Second line'] }));
