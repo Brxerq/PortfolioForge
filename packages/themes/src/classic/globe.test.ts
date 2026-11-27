@@ -22,14 +22,16 @@ function page({ reduce = false, motion }: { reduce?: boolean; motion?: string })
     }
   );
   // Keeps the callback, so a test can play an attribute change on <html>.
-  const watch = { changed: () => {} };
+  const watch = { changed: () => {}, options: undefined as MutationObserverInit | undefined };
   vi.stubGlobal(
     'MutationObserver',
     class {
       constructor(cb: () => void) {
         watch.changed = cb;
       }
-      observe() {}
+      observe(_target: unknown, options: MutationObserverInit) {
+        watch.options = options;
+      }
       disconnect() {}
     }
   );
@@ -63,6 +65,7 @@ describe('globe motion', () => {
 
   it('stops when look.motion turns none on a spinning globe', () => {
     const { raf, dataset, watch } = page({});
+    expect(watch.options?.attributeFilter).toContain('data-motion');
     const frame = (raf.mock.calls[0] as unknown as [FrameRequestCallback])[0];
     dataset.motion = 'none';
     watch.changed();

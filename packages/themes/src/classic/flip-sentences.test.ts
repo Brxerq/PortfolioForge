@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import FlipMotion from './flip-motion';
 import { FlipSentences, startTurns } from './flip-sentences';
 
 /** The page parts the turns read, in plain objects (the tests run in Node). */
@@ -78,6 +79,21 @@ describe('FlipSentences turns', () => {
     expect(vi.getTimerCount()).toBe(0);
     win.dispatchEvent(new Event('keydown'));
     expect(show).not.toHaveBeenCalled();
+  });
+
+  it('gives screen readers the first line only, and hides the turning line from them', () => {
+    const html = renderToString(createElement(FlipSentences, { children: ['First line', 'Second line'] }));
+    expect(html).toContain('<span class="sr-only">First line</span>');
+    expect(html).toMatch(/<p[^>]*aria-hidden="true"[^>]*>First line<\/p>/);
+    expect(renderToString(createElement(FlipMotion, { line: 'Second line', index: 1 }))).toMatch(
+      /<p[^>]*aria-hidden="true"[^>]*>Second line<\/p>/
+    );
+  });
+
+  it('starts over, on the first line, when the lines change (a builder edit)', () => {
+    // The key remounts the turning part, so its round and its place reset.
+    const el = FlipSentences({ children: ['First line', 'Second line'] });
+    expect(el.key).toBe('First line\nSecond line');
   });
 
   it('draws the first line before any turn', () => {

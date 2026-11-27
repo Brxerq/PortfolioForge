@@ -9,7 +9,11 @@ export const LINE = 'min-w-0 w-full font-mono text-sm text-balance text-muted-fo
 // A failed fetch (offline, an old page after a redeploy) keeps the lines turning without motion.
 const FlipMotion = lazy(() =>
   import('./flip-motion').catch(() => ({
-    default: ({ line }: { line: string; index: number }) => <p className={LINE}>{line}</p>
+    default: ({ line }: { line: string; index: number }) => (
+      <p className={LINE} aria-hidden>
+        {line}
+      </p>
+    )
   }))
 );
 
@@ -43,11 +47,14 @@ export function startTurns(count: number, show: (index: number) => void): (() =>
   return stop;
 }
 
-export function FlipSentences({
-  children,
-  className,
-  ...props
-}: Omit<React.ComponentProps<'div'>, 'children'> & { children: string[] }) {
+type Props = Omit<React.ComponentProps<'div'>, 'children'> & { children: string[] };
+
+/** The headlines one at a time. New lines (a builder edit) start a new round on the first one. */
+export function FlipSentences(props: Props) {
+  return <Turning key={props.children.join('\n')} {...props} />;
+}
+
+function Turning({ children, className, ...props }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref);
   const [index, setIndex] = useState(0);
@@ -67,9 +74,15 @@ export function FlipSentences({
     return stop;
   }, [isInView, turns, children.length]);
 
-  const still = <p className={LINE}>{children[index]}</p>;
+  // Screen readers get the first line once; the turning line is hidden from them, as it changes by itself.
+  const still = (
+    <p className={LINE} aria-hidden>
+      {children[index]}
+    </p>
+  );
   return (
     <div ref={ref} className={cn('flex items-center overflow-hidden', className)} {...props}>
+      <span className="sr-only">{children[0]}</span>
       {animate ? (
         <Suspense fallback={still}>
           <FlipMotion line={children[index]!} index={index} />
