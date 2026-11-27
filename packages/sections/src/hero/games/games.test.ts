@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_IDS } from '@portfolioforge/schema';
 import { contrast, GAME_EN as t, themes } from '@portfolioforge/themes';
 import { HeroGame, HeroGames } from './frame';
+import { TouchPad } from './touch';
 import { LOAD } from './loaders';
 import { GAMES, gameText, heroGames } from './registry';
 import { play, TUNES } from './sound';
@@ -114,10 +115,37 @@ describe('hero games', () => {
     expect(one).not.toContain('pf-game-tab');
   });
 
+  it('draws touch buttons as real named buttons, the main one last in a cluster, all off while not running', () => {
+    const buttons = [
+      { name: t.chip, label: t.chip, icon: 'chip', down: () => {} },
+      { name: t.jump, label: t.jump, icon: 'jump', down: () => {} },
+      { name: t.kick, label: t.kick, icon: 'kick', down: () => {} }
+    ] as const;
+    const on = renderToStaticMarkup(createElement(TouchPad, { buttons: [...buttons], on: true, cluster: true }));
+    expect(on.match(/<button type="button" class="pf-game-disc"/g)).toHaveLength(3);
+    for (const b of buttons) expect(on).toContain(`aria-label="${b.name}"`);
+    expect(on.match(/data-main/g)).toHaveLength(1);
+    expect(on).toMatch(/data-main="" aria-label="Kick"/);
+    expect(on).not.toContain('disabled');
+    const off = renderToStaticMarkup(createElement(TouchPad, { buttons: [...buttons], on: false }));
+    expect(off.match(/disabled=""/g)).toHaveLength(3);
+    expect(off).not.toContain('data-main');
+  });
+
+  it.each(GAME_IDS)('%s: Full screen and touch Buttons only for the games with round touch buttons', (id) => {
+    const html = renderToStaticMarkup(createElement(HeroGame, { id, name: 'Hassaan', t }));
+    const pads = id === 'football' || id === 'volleyball' || id === 'cricket';
+    expect(GAMES[id].pads === true).toBe(pads);
+    expect(html.includes(`>${t.fullScreen}</button>`)).toBe(pads);
+    expect(html.includes(`aria-haspopup="dialog" aria-expanded="false">${t.buttons}</button>`)).toBe(pads);
+  });
+
   it('draws Arabic-script text in the body font, so its letters join', () => {
-    const css = readFileSync(fileURLToPath(new URL('./games.css', import.meta.url)), 'utf8');
+    // One line per rule, however the formatter wraps a long selector.
+    const css = readFileSync(fileURLToPath(new URL('./games.css', import.meta.url)), 'utf8').replace(/\s+/g, ' ');
     const rule = css.split(':is(:lang(ar), :lang(ur), :lang(fa)) :is(')[1]?.split('}')[0] ?? '';
-    for (const part of ['.pf-game-tab', '.pf-game-board', '.pf-game-bar']) expect(rule).toContain(part);
+    for (const part of ['.pf-game-tab', '.pf-game-board', '.pf-game-bar', '.pf-game-sheet', '.pf-game-disc'])
+      expect(rule).toContain(part);
     expect(rule).toContain('font-family: var(--font-body)');
   });
 

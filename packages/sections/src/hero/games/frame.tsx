@@ -2,6 +2,7 @@
 import {
   type ComponentType,
   type CSSProperties,
+  type KeyboardEvent,
   useEffect,
   useId,
   useRef,
@@ -35,6 +36,70 @@ const readStill = () =>
 // null on the server and in the first paint: the motion setting is not known until the page runs.
 const useStill = () => useSyncExternalStore<boolean | null>(subscribeStill, readStill, () => null);
 
+/** The visitor's touch buttons (`touch.tsx`), kept in this browser for every game: size and opacity in %, raise in px. */
+type Pads = { size: number; opacity: number; raise: number };
+const PADS_KEY = 'pf-game-buttons';
+const PADS: Pads = { size: 100, opacity: 100, raise: 0 };
+const SLIDERS = [
+  ['size', 'buttonSize', 70, 150, '%'],
+  ['opacity', 'buttonOpacity', 20, 100, '%'],
+  ['raise', 'raiseButtons', 0, 120, 'px']
+] as const;
+let padsCache: [string | null, Pads] = [null, PADS];
+const padsWatch = new Set<() => void>();
+function readPads(): Pads {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(PADS_KEY);
+  } catch {
+    // Storage blocked: the defaults.
+  }
+  if (raw !== padsCache[0]) {
+    let saved: Partial<Pads> = {};
+    try {
+      saved = JSON.parse(raw ?? '{}') as Partial<Pads>;
+    } catch {
+      // A bad value: the defaults.
+    }
+    const pick = (k: keyof Pads, min: number, max: number) =>
+      typeof saved[k] === 'number' ? Math.min(max, Math.max(min, saved[k])) : PADS[k];
+    padsCache = [raw, { size: pick('size', 70, 150), opacity: pick('opacity', 20, 100), raise: pick('raise', 0, 120) }];
+  }
+  return padsCache[1];
+}
+function savePads(pads: Pads) {
+  try {
+    localStorage.setItem(PADS_KEY, JSON.stringify(pads));
+  } catch {
+    // Storage blocked: not kept.
+  }
+  padsWatch.forEach((fn) => fn());
+}
+const usePads = () =>
+  useSyncExternalStore(
+    (fn) => {
+      padsWatch.add(fn);
+      return () => padsWatch.delete(fn);
+    },
+    readPads,
+    () => PADS
+  );
+
+/** Keeps Tab inside `box`: from the last control it goes to the first, and back. */
+function trapTab(e: KeyboardEvent<HTMLElement>, box: HTMLElement) {
+  if (e.key !== 'Tab') return;
+  const items = [
+    ...box.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), [tabindex="0"]')
+  ].filter((el) => el.getClientRects().length > 0);
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) return;
+  if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  }
+}
+
 const bestKey = (id: GameId) => `pf-game-best-${id}`;
 function readBest(id: GameId) {
   try {
@@ -47,7 +112,8 @@ function readBest(id: GameId) {
 /**
  * The frame around a hero game: name, how to play, score, best score, Play and Pause. The game module is
  * loaded on the first Play. A round pauses when the game leaves the screen or the tab is hidden. A game that
- * moves by itself does not run with reduced motion. The only stored data is the best score, in this browser.
+ * moves by itself does not run with reduced motion. The only stored data is the best score and the touch buttons'
+ * size, opacity and height, in this browser.
  */
 export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStrings }) {
   const game = GAMES[id];
@@ -65,6 +131,14 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
   const [said, setSaid] = useState('');
   const [result, setResult] = useState('');
   const [loud, setLoud] = useState(true);
+  const pads = usePads();
+  const [sheet, setSheet] = useState(false);
+  const sheetId = useId();
+  const sheetButton = useRef<HTMLButtonElement>(null);
+  // Full screen: the Fullscreen API on the game, or where it is missing (iPhone Safari) the game laid over the page.
+  const [full, setFull] = useState(false);
+  const laidOver = useRef(false);
+  const fullButton = useRef<HTMLButtonElement>(null);
   // Set when Pause or the end of a round came from the visitor's own play, not from an automatic pause.
   const handFocus = useRef(false);
   // False once the frame is gone, for example when the visitor picks another tab while a game module loads.
@@ -107,6 +181,59 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
   useEffect(() => {
     if (stopped && state === 'playing') setState('paused');
   }, [stopped, state]);
+
+  // Leaving full screen by the browser's own way (Esc) comes back here too; then the focus goes to Full screen.
+  useEffect(() => {
+    let was = false;
+    const sync = () => {
+      const on = document.fullscreenElement === root.current || laidOver.current;
+      setFull(on);
+      // Only this game leaving full screen moves the focus, not a video elsewhere on the page.
+      if (was && !on) fullButton.current?.focus({ preventScroll: true });
+      was = on;
+    };
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  // The laid-over game: <html> knows, so the page behind does not scroll and nothing above the game traps it.
+  useEffect(() => {
+    if (!full || !laidOver.current) return;
+    const html = document.documentElement;
+    html.setAttribute('data-game-full', '');
+    return () => html.removeAttribute('data-game-full');
+  }, [full]);
+  const toggleFull = async () => {
+    const el = root.current!;
+    if (full) {
+      laidOver.current = false;
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+      setFull(false);
+    } else if (document.fullscreenEnabled && el.requestFullscreen) {
+      try {
+        await el.requestFullscreen({ navigationUI: 'hide' });
+        // Sideways where the browser allows it; most refuse, and that is fine.
+        const turn = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+        await turn.lock?.('landscape').catch(() => {});
+      } catch {
+        laidOver.current = true;
+        setFull(true);
+      }
+    } else {
+      laidOver.current = true;
+      setFull(true);
+    }
+    fullButton.current?.focus({ preventScroll: true });
+  };
+  // The first slider takes the focus when the settings open.
+  useEffect(() => {
+    if (sheet) root.current?.querySelector<HTMLElement>('.pf-game-sheet input')?.focus({ preventScroll: true });
+  }, [sheet]);
+  const openSheet = (open: boolean) => {
+    // The settings cover the field: a round in play pauses first.
+    if (open && state === 'playing') setState('paused');
+    setSheet(open);
+    if (!open) requestAnimationFrame(() => sheetButton.current?.focus({ preventScroll: true }));
+  };
 
   useEffect(() => {
     if (state === 'paused') setSaid(fill(t.paused, { score: text.score, n: scoreRef.current }));
@@ -192,7 +319,30 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
   const ownBoard = game.board && Game && state !== 'idle';
   return (
     // tabIndex -1: a click on the bar's text keeps the focus, and so the keys, in the game.
-    <div ref={root} className="pf-game" role="group" aria-labelledby={titleId} aria-describedby={helpId} tabIndex={-1}>
+    <div
+      ref={root}
+      className="pf-game"
+      role="group"
+      aria-labelledby={titleId}
+      aria-describedby={helpId}
+      tabIndex={-1}
+      data-full={full ? '' : undefined}
+      style={
+        game.pads
+          ? ({
+              '--pf-pad-scale': pads.size / 100,
+              '--pf-pad-opacity': pads.opacity / 100,
+              '--pf-pad-raise': `${pads.raise / 16}rem`
+            } as CSSProperties)
+          : undefined
+      }
+      // Full screen keeps Tab inside the game; Esc leaves the laid-over game (the browser's own full screen has Esc).
+      onKeyDown={(e) => {
+        if (!full) return;
+        if (e.key === 'Escape' && laidOver.current && !sheet) void toggleFull();
+        else trapTab(e, e.currentTarget);
+      }}
+    >
       {/* The field: a wide strip with the scoreboard on top and Play in the middle, as on a pitch. */}
       <div
         className="pf-game-field"
@@ -292,8 +442,71 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
               {t.pause}
             </button>
           )}
+          {game.pads && !stopped && (
+            <>
+              {/* Touch screens only (CSS): the buttons' size, opacity and height. */}
+              <button
+                ref={sheetButton}
+                type="button"
+                className="pf-button pf-game-small pf-game-touch-only"
+                aria-haspopup="dialog"
+                aria-expanded={sheet}
+                onClick={() => openSheet(true)}
+              >
+                {t.buttons}
+              </button>
+              <button
+                ref={fullButton}
+                type="button"
+                className="pf-button pf-game-small"
+                aria-pressed={full}
+                onClick={() => void toggleFull()}
+              >
+                {full ? t.leaveFullScreen : t.fullScreen}
+              </button>
+            </>
+          )}
         </span>
       </div>
+      {sheet && (
+        <div
+          className="pf-game-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={sheetId}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.key === 'Escape') openSheet(false);
+            else trapTab(e, e.currentTarget);
+          }}
+        >
+          <p id={sheetId} className="pf-game-sheet-title">
+            {t.buttonsTitle}
+          </p>
+          {SLIDERS.map(([key, word, min, max, unit]) => (
+            <label key={key} className="pf-game-slider">
+              <span>{t[word]}</span>
+              <input
+                type="range"
+                min={min}
+                max={max}
+                step={10}
+                value={pads[key]}
+                onChange={(e) => savePads({ ...pads, [key]: Number(e.target.value) })}
+              />
+              <output>{pads[key] + unit}</output>
+            </label>
+          ))}
+          <span className="pf-game-sheet-actions">
+            <button type="button" className="pf-button pf-game-small" onClick={() => savePads(PADS)}>
+              {t.resetButtons}
+            </button>
+            <button type="button" className="pf-button pf-game-small" onClick={() => openSheet(false)}>
+              {t.done}
+            </button>
+          </span>
+        </div>
+      )}
       <p className="sr-only" aria-live="polite">
         {said}
       </p>
