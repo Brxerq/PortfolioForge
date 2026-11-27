@@ -1,7 +1,6 @@
 import { ArrowUpRightIcon } from 'lucide-react';
 import type { VariantProps } from '@portfolioforge/engine';
 import { Tag } from '@portfolioforge/themes/classic';
-import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import type { OpenSourceContent } from '../../open-source/schema';
 import { Scene, SceneTitle, titleOf } from './tier2-scene';
@@ -30,14 +29,12 @@ export default function ForgeOpenSource({ content, ctx }: VariantProps<OpenSourc
                 </a>
               </h3>
               {r.page ? (
-                <a
-                  className="forge-ghost"
-                  href={r.page}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={fill(t.openPageOf, { title: r.name })}
-                >
+                <a className="forge-ghost" href={r.page} target="_blank" rel="noopener noreferrer">
                   {t.openSite} <ArrowUpRightIcon aria-hidden className="inline size-4 rtl:-scale-x-100" />
+                  <span className="sr-only">
+                    : {r.name}
+                    {t.newTab}
+                  </span>
                 </a>
               ) : null}
             </div>
