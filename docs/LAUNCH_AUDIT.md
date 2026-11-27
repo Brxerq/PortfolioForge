@@ -31,6 +31,9 @@ Run started 2026-11-27 03:40 (PST). Branch `run/final-audit`, from `studio-paper
 - **SEC-2:** stays "Needs the author" as a publish gate, not a security hole. It is not a credential and no file matches.
 - **Tap target size:** fix to 24 px, the WCAG 2.2 AA minimum. 44 px is AAA and would restyle every theme.
 - **SPD-1:** real, not only a Lighthouse artefact. It is fixed only if one hero part explains most of the cost and an exact test exists. Otherwise it goes to later with the numbers.
+- **Rotating headline (A11Y-5):** it now plays one round, rests on the first line, and stops at the first key press, tap or scroll. Reason: an endless rotation with no way to stop it fails WCAG 2.2.2 (Level A), and this copies the pattern the Terminal hero already uses.
+- **Avatar intro (SPD-3):** the pixel intro stays. The picture is visible in the page HTML, and the intro plays only when the picture has not painted yet. Reason: removing a feature is not allowed in this run, and the bug can be fixed without it.
+- **Blog post share picture (SHR-6):** a post cover may be WebP, because the builder saves post covers as WebP. The site share image stays PNG or JPEG. Reason: without this, no post made in the builder would keep its own share picture.
 - **Clock:** no new fixer after 09:45. A fix that is not merged and green by 10:15 goes to "Left for later".
 
 ## 8. Gates
