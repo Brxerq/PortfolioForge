@@ -6,7 +6,7 @@ Run started 2026-11-27 03:40 (PST). Branch `run/final-audit`, from `studio-paper
 
 **The code: yes.** Of the 41 problems ranked "fix now", 38 are fixed and 3 are fixed in part (SPD-1, SPD-2, BLD-5; the rest of each is in part 5). Seven of the 38 are fixes to the docs only (SEC-7, SEC-8, SEC-10, OPT-8, BLD-13, SHR-8, OSS-3): the docs now say what the code does, and the code is the same. Each merge of a code fix adds or changes tests, and each fixer saved a run of the new test failing on the old code (in the run's scratch folder, not in the repo). All nine checks pass (part 8). Fable reviewed the full change; what it found is fixed in the last code commit.
 
-**Not proven by this run:** the speed score (part 6 shows no clear change), Firefox (it did not start here), Safari's engine beyond a short test on an older build, the macOS and Linux start files, and the builder's "Download zip" and "GitHub README" buttons. See "Not checked" under Findings.
+**Not proven by this run:** the speed score (part 6 shows no clear change, and Midnight on a phone may be a little slower), Firefox (it did not start here), Safari's engine beyond a short test on an older build, the macOS and Linux start files, and the builder's "Download zip" and "GitHub README" buttons. See "Not checked" under Findings.
 
 **The repo: not yet. You must do part 2 first.** The history holds your name, your email and words from your private list. Only you can decide how to publish it. Then wait for one green GitHub Pages run.
 
@@ -64,6 +64,10 @@ None of these stop the launch. Each one has a reason from Fable's ranking (see D
 - SEC-9, SEC-14: low risk and safe today.
 - BLD-10, BLD-11, BLD-12, OSS-6: contributor paths, not reproduced, or nothing is written.
 
+**Found after the fixes, left as is:**
+
+- Midnight on a phone: blocking time 301 ms before, 655 ms after (middle of 3 runs each), score 56 to 46. The cause is not known. No single script grew. Merges that touch Midnight's page: `fb4b268` (scenes load late, so the page starts its scripts sooner), `e1ded4a` (motion) and `0aa2ad2` (focus). Profile Midnight on a slow phone before the next release.
+
 **Found by the reviews, small, left as is:**
 
 - SPD-1: the rotating headline now stops after one round. Main-thread time after the round is the same as with no headline. During the first 12 to 20 seconds on a slow phone it is unchanged.
@@ -90,7 +94,18 @@ Lighthouse 12.8.2 on the demo page. The code before (`94ba49c`) and after (`b672
 | Studio           | 50 to 51     | 87 to 91       | 40 to 59    | 94 to 98      |
 | Blog post        | 58 to 42     | 92 to 84       | 52 to 45    | 94 to 90      |
 
-**What these numbers say:** the speed score did not clearly change. On this computer the score moves by up to 35 points between two runs of the same code. Most of that is main-thread blocking time, which changes from run to run. An earlier pair of runs, made at different times while other work ran, showed large gains. This same-hour pair does not confirm them, so this report does not claim them.
+**What these numbers say:** the speed score did not clearly change. On this computer the score moves by up to 35 points between two runs of the same code. Most of that is main-thread blocking time (the time the phone cannot answer a tap), which changes from run to run. An earlier pair of runs, made at different times while other work ran, showed large gains. This same-hour pair does not confirm them, so this report does not claim them.
+
+In this pair, phone blocking time was higher after in 11 of 12 runs. All "before" runs went first, so a busier computer could explain it. To check, phone runs were made again for four pages, before and after in turns, 3 rounds each (middle value of 3):
+
+| Page, phone, plain | Blocking time before | Blocking time after | Score before | Score after |
+| ------------------ | -------------------- | ------------------- | ------------ | ----------- |
+| Classic            | 4,450 ms             | 3,788 ms            | 30           | 30          |
+| Midnight (Forge)   | 301 ms               | 655 ms              | 56           | 46          |
+| Paper              | 412 ms               | 350 ms              | 55           | 57          |
+| Blog post          | 366 ms               | 313 ms              | 57           | 62          |
+
+Classic, Paper and the blog post did not get slower. Midnight was slower after in all 3 rounds. No single script explains it. It is in "Left for later".
 
 **What did change, and does not move by chance:**
 
@@ -178,7 +193,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### BLD-1 A replaced picture keeps asking for alt text, the draft stops saving, and a reload loses every edit since
 
 - Severity: high
-- Status: fixed, merge `7ac5aa3`, test `check.test.ts`, `store.test.ts`
+- Status: fixed, merge `7ac5aa3`, tests in that merge: `check.test.ts`, `store.test.ts`
 - Where: `apps/builder/lib/store.ts:105-107`, `apps/builder/lib/check.ts` (`pruneAssets` runs only on Save to site, `app/api/site/route.ts:48`).
 - Proof: `probe5.mjs`: upload picture A, then B into one field, describe only B, edit, reload: status "Not saved: fix the problems", edits gone.
 - Fix: run the draft check on the config with unused uploads dropped; add a store test (upload A, then B, describe B, expect `saved`).
@@ -187,7 +202,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### OPT-1 Printing the page gives mostly blank pages in every theme
 
 - Severity: high
-- Status: fixed, merge `ccbd618`, test `strings.test.ts`, `languages.spec.ts`, `site.spec.ts`
+- Status: fixed, merge `ccbd618`, tests in that merge: `strings.test.ts`, `languages.spec.ts`, `site.spec.ts`
 - Where: `packages/engine/src/print.css:65` loses to `packages/themes/src/classic/classic.css:212` (`[data-wait] { opacity: 0; }`).
 - Proof: `printall.mjs`: pages with no text, classic 9 of 10, terminal 6 of 8, forge 10 of 12, paper 9 of 13, studio 9 of 14; fine after scrolling first.
 - Fix: in `print.css` set `[data-wait] { opacity: 1 !important; transform: none !important; }` and extend the print e2e test to check the last heading in each theme.
@@ -196,7 +211,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-1 Search button's accessible name does not contain its visible text (WCAG 2.5.3)
 
 - Severity: high
-- Status: fixed, merge `ccbd618`, test `strings.test.ts`, `languages.spec.ts`, `site.spec.ts`
+- Status: fixed, merge `ccbd618`, tests in that merge: `strings.test.ts`, `languages.spec.ts`, `site.spec.ts`
 - Where: `packages/themes/src/classic/command-menu.tsx:153` (`aria-label={t.openCommandMenu}`), used by every theme.
 - Proof: axe `label-content-name-mismatch` (serious) on all 5 themes, light and dark; visible "Search... Ctrl K", name "Open command menu".
 - Fix: start the name with the visible word, for example "Search (Ctrl K)", in every language.
@@ -205,7 +220,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SPD-1 Classic and Forge keep a phone's main thread busy, mostly from hero motion
 
 - Severity: high
-- Status: fixed in part, merge `e1ded4a`, test `flip-sentences.test.ts`, `globe.test.ts`; the rest is in "Left for later"
+- Status: fixed in part, merge `e1ded4a`, tests in that merge: `flip-sentences.test.ts`, `globe.test.ts`; the rest is in "Left for later"
 - Where: `packages/themes/src/classic/flip-sentences.tsx` with `flip-motion.tsx`; `classic.css:733-784` (`avatar-ring-spin`); Forge sparks (`forge-drift`).
 - Proof: Playwright 4x CPU: long tasks 12.4 s (classic) and 9.8 s (forge) in 13 s; classic 1,449-1,874 ms busy per 5 s at rest, 329 ms with reduced motion; the single cause is not proven.
 - Fix: flip line with opacity and transform only (or plain CSS, which drops framer-motion); pause the avatar ring off-screen; profile with each part removed in a build.
@@ -214,7 +229,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SPD-2 Every built-in scene downloads at once, even far below the fold, and each is large
 
 - Severity: high
-- Status: fixed in part, merge `fb4b268`, test `picture.test.ts`, `tier2.test.ts`; the rest is in "Left for later"
+- Status: fixed in part, merge `fb4b268`, tests in that merge: `picture.test.ts`, `tier2.test.ts`; the rest is in "Left for later"
 - Where: `packages/engine/src/builtins.tsx:226-238` (SVG `<image href>` has no lazy loading); `packages/engine/src/landscapes.ts`, `pixel-scenes.ts` (20 scenes, 1440x480 WebP, 144-315 KiB).
 - Proof: 676 KiB of images at load on every theme (461 KiB on the blog post), 0 bytes more after scrolling; Lighthouse "est savings 548 KiB"; the 1440x480 file is drawn at 180x180 as an avatar. Mobile LCP 6.0-8.3 s gzipped.
 - Fix: draw scenes outside the hero as `<img loading="lazy" decoding="async" width height>`; re-encode lower or add a ~720 px copy for cards and avatars.
@@ -234,7 +249,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-4 Screenshot browser: a Web Worker can still open a WebSocket to local or LAN addresses
 
 - Severity: medium
-- Status: fixed, merge `4a3e9f0`, test `guard.test.ts`, `screenshot.test.ts`, `local-only.test.ts`
+- Status: fixed, merge `4a3e9f0`, tests in that merge: `guard.test.ts`, `screenshot.test.ts`, `local-only.test.ts`
 - Where: `apps/builder/lib/screenshot.ts:119` (`routeWebSocket` covers page frames only); SECURITY.md says "WebSockets are closed".
 - Proof: `wsprobe/probe.cjs` printed `["ws /worker"]` against a local server with the same flags and routes.
 - Fix: launch Chromium with a dead proxy (`--proxy-server=127.0.0.1:9`, `<-loopback>` in bypass), or delete `Worker` and `SharedWorker` in the init script; add a probe test.
@@ -261,7 +276,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### BLD-4 Video upload: XMP location in a `uuid` box (and GPS tracks) survive the metadata blanking
 
 - Severity: medium
-- Status: fixed, merge `31f09a8`, test `video-file.test.ts`, `head.test.ts`, `routes.test.ts`
+- Status: fixed, merge `31f09a8`, tests in that merge: `video-file.test.ts`, `head.test.ts`, `routes.test.ts`
 - Where: `apps/builder/lib/video-file.ts:12-14` (`PRIVATE_BOXES = udta, meta`).
 - Proof: a test MP4 with a top-level XMP `uuid` box stored byte for byte with `GPS` and `48,51.4N` still inside; timed GPS tracks in `mdat` are never touched.
 - Fix: also blank `uuid` boxes with the XMP UUID (root and `moov`), and say in AGENTS.md and SECURITY.md that a GPS track in the stream is not removed (or drop `meta`/`gpmd` tracks).
@@ -270,7 +285,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### BLD-5 An upload lands in `apps/site/public/uploads` at once and stays there when unused and not saved
 
 - Severity: medium
-- Status: fixed in part, merge `b5508e9` (and `bd8ed82`), test `prune-uploads.test.mjs`; the rest is in "Left for later"
+- Status: fixed in part, merge `b5508e9` (and `bd8ed82`), tests in that merge: `prune-uploads.test.mjs`; the rest is in "Left for later"
 - Where: `apps/builder/app/api/assets/route.ts:27-37` writes on upload; only `PUT /api/site` (`route.ts:70-72`) deletes unused files.
 - Proof: after upload runs with no Save, `public/uploads` held every tried picture and three videos; `docs/deploy-github-pages.md:7` says to push the repo and `build:site` copies `public/`.
 - Fix: stage new uploads outside the published folder until Save, or prune unused hash-named files at builder start and before `build:site`.
@@ -279,7 +294,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### BLD-6 The problem bar shows raw config paths for pictures
 
 - Severity: medium
-- Status: fixed, merge `d765666`, test `problems.test.ts`
+- Status: fixed, merge `d765666`, tests in that merge: `problems.test.ts`
 - Where: `apps/builder/lib/problems.ts:44-47`.
 - Proof: `assets.0756ef10d991a71c.alt: Add alt text or mark the image as decorative`; no field opens; a bad theme value gives no hint to open Design.
 - Fix: name the picture by where it is used (`usedAt`, `lib/site-api.ts:13`) and make the item open that field.
@@ -288,7 +303,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### OPT-2 A long word in a blog post widens the whole post on a phone, so text, cover and code are cut off
 
 - Severity: medium
-- Status: fixed, merge `ccbd618`, test `strings.test.ts`, `languages.spec.ts`, `site.spec.ts`
+- Status: fixed, merge `ccbd618`, tests in that merge: `strings.test.ts`, `languages.spec.ts`, `site.spec.ts`
 - Where: `packages/sections/src/blog/post-page.tsx:40` (`<PanelContent className="grid gap-4">`).
 - Proof: `blog50` build, 320 px: `pre` and column 929-931 px wide in a 304 px frame; `main` clips so the right two thirds is lost.
 - Fix: `grid-cols-[minmax(0,1fr)]` and `overflow-wrap: anywhere` on the post's text blocks.
@@ -297,7 +312,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### OPT-3 A section's own page does not show every item: some stay behind "Show more" and are missing without JavaScript
 
 - Severity: medium
-- Status: fixed, merge `b70d1cb`, test `cv-build.test.ts`, `own-page.test.ts`, `site.spec.ts`
+- Status: fixed, merge `b70d1cb`, tests in that merge: `cv-build.test.ts`, `own-page.test.ts`, `site.spec.ts`
 - Where: `packages/sections/src/projects/view.tsx:104` (`main.slice(0, MAX)`), same in `experience/view.tsx` and `showcase/view.tsx`.
 - Proof: `/portfolio/projects/` has 7 of 10 items in its HTML; `/experience/` 9 of 30; `/ai-demos/` 3 of 30; AGENTS.md says "every item". The home page also shows both "Show more" and "View all".
 - Fix: on an own page (`only` set) draw the whole list; on the home page with `page: true` drop Show more and keep View all.
@@ -306,7 +321,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-2 Project and prompt links: accessible name does not contain the visible text (2.5.3), Forge and Terminal
 
 - Severity: medium
-- Status: fixed, merge `5b6396d`, test `link-names.test.ts`
+- Status: fixed, merge `5b6396d`, tests in that merge: `link-names.test.ts`
 - Where: `packages/sections/src/themed/forge/projects-view.tsx:43`, `forge/open-source.tsx:34`, `forge/hero.tsx:170`; `themed/terminal/projects.tsx:85`, `terminal/open-source.tsx:29`, `terminal/services.tsx:23`; `packages/themes/src/terminal/shell.tsx:271`.
 - Proof: axe `label-content-name-mismatch` on `.forge-ghost`, `.term-proj-link > a`, `.term-ps` (visible "Open site", name "Open Pulse Board (opens in a new tab)").
 - Fix: put the visible text first in the name ("Open site: Pulse Board (opens in a new tab)").
@@ -315,7 +330,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-3 Target size below 24 px with no spacing (2.5.8): section page "Home" link and Terminal project links
 
 - Severity: medium
-- Status: fixed, merge `b6721e2`, test `phone-css.spec.ts`, `paper-hide.test.ts`
+- Status: fixed, merge `b6721e2`, tests in that merge: `phone-css.spec.ts`, `paper-hide.test.ts`
 - Where: `packages/engine/src/page.tsx:429` (40x17 px at 390 wide); Terminal `.term-proj-link a` (269x18) and the open-source "docs" link (34x18).
 - Proof: axe `target-size` (serious) on `/projects/` pages; own 24 px circle check flags Terminal at 320-768.
 - Fix: `min-block-size: 1.5rem` with `inline-flex` and `align-items: center`.
@@ -324,7 +339,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-4 `look.textSize: 24` cuts text off at phone widths (1.4.4, 1.4.10)
 
 - Severity: medium
-- Status: fixed, merge `b6721e2`, test `phone-css.spec.ts`, `paper-hide.test.ts`
+- Status: fixed, merge `b6721e2`, tests in that merge: `phone-css.spec.ts`, `paper-hide.test.ts`
 - Where: `<main class="max-w-[100vw]">` clips sideways; Classic client grid, Terminal readme and link column, Studio top bar.
 - Proof: `layout-ts24.log` (field `clipped`): Terminal 390 link at 75..416 in a 13..377 box; Classic 320 client buttons and durations cut; Studio 320 email cut.
 - Fix: `overflow-wrap: anywhere` on links and descriptions; Classic client grid `repeat(auto-fit, minmax(10rem, 1fr))`; `min-width: 0` on Terminal's text and link column.
@@ -333,7 +348,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-5 `look.motion: none` and reduced motion do not stop the Classic globe and the rotating headlines (2.2.2)
 
 - Severity: medium
-- Status: fixed, merge `e1ded4a`, test `flip-sentences.test.ts`, `globe.test.ts`
+- Status: fixed, merge `e1ded4a`, tests in that merge: `flip-sentences.test.ts`, `globe.test.ts`
 - Where: `packages/themes/src/classic/globe.tsx:57` (checks only `prefers-reduced-motion`); `packages/themes/src/classic/flip-sentences.tsx:32` (`setInterval`, no motion check, no pause), used by the Classic and Forge heroes.
 - Proof: with `look.motion: none` the globe runs a 60 fps rAF loop and `#clients` changes 1.2 s apart; the headline turns through three lines for 12 s under reduced motion and motion none.
 - Fix: stop the globe on `html[data-motion='none']`; show only the first headline (no interval) under reduced motion or motion none, optionally pause on hover and focus.
@@ -342,7 +357,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-6 Forge phone dock hides the focused link (2.4.11)
 
 - Severity: medium
-- Status: fixed, merge `0aa2ad2`, test `forge-focus.spec.ts`
+- Status: fixed, merge `0aa2ad2`, tests in that merge: `forge-focus.spec.ts`
 - Where: Forge fixed bottom dock on phones (`.forge-dock`, 776..836 px in an 844 px viewport) and `.forge-nav`.
 - Proof: `lb.mjs`, `obsc.mjs`: 8 page-content stops covered (for example "Open Corner Shop" at 813..844).
 - Fix: `scroll-padding-bottom` on `html` equal to the dock height plus a gap, and `scroll-padding-top` for the bar.
@@ -351,7 +366,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-7 Forge desktop: keyboard focus lands on nav links scrolled out of the top bar (2.4.7, 2.4.11)
 
 - Severity: medium
-- Status: fixed, merge `0aa2ad2`, test `forge-focus.spec.ts`
+- Status: fixed, merge `0aa2ad2`, tests in that merge: `forge-focus.spec.ts`
 - Where: `a.forge-slot` strip in `packages/themes/src/forge/shell.tsx` at 1440 wide.
 - Proof: `obsc.mjs`: 4 focused links outside the viewport ("In numbers" at -401 px, "Experience" -282, "Clients" -163, "Live sites" -76..25); no focus ring on screen.
 - Fix: `scrollIntoView({ inline: 'nearest', block: 'nearest' })` on focus, or leave out links that do not fit (as Classic's `cut-links.ts`).
@@ -360,7 +375,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SPD-3 Classic's hero avatar stays invisible until JavaScript runs (LCP waits for hydration)
 
 - Severity: medium
-- Status: fixed, merge `c41a067`, test `pixel-avatar.test.ts`
+- Status: fixed, merge `c41a067`, tests in that merge: `pixel-avatar.test.ts`
 - Where: `packages/themes/src/classic/pixel-avatar.tsx:429,434` (`<img>` at `opacity-0` until a `useEffect`).
 - Proof: Lighthouse classic mobile LCP element render delay 7,227 ms; Fast 3G screenshot at 3 s shows an empty circle; never shows with JS off.
 - Fix: render the `<img>` visible in server HTML and start the pixel intro only once hydrated.
@@ -396,7 +411,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SHR-1 `og:url` is never written
 
 - Severity: medium
-- Status: fixed, merge `31f09a8`, test `video-file.test.ts`, `head.test.ts`, `routes.test.ts`
+- Status: fixed, merge `31f09a8`, tests in that merge: `video-file.test.ts`, `head.test.ts`, `routes.test.ts`
 - Where: `apps/site/lib/metadata.ts` (`metadataFor`, `postMetadata`, `listMetadata`).
 - Proof: no `og:url` on all 17 pages of the `media` build; canonical is correct.
 - Fix: add `url` to `openGraph` (same as canonical) when `site.url` is set.
@@ -423,7 +438,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SHR-4 Share-image templates break on long single words, CJK text and the band photo
 
 - Severity: medium
-- Status: fixed, merge `802daec`, test `templates.test.ts`
+- Status: fixed, merge `802daec`, tests in that merge: `templates.test.ts`
 - Where: `apps/builder/lib/site-kit/templates.ts` `wrap()` (lines 17-31) and the band, orbit, editorial, poster, split, centered, terminal draw functions.
 - Proof: 8 templates x 6 cases rendered: a 40-letter one-word name overflows in 7 templates, Japanese overflows in all 8, an 18-character name runs into the band photo ring, Arabic stays left-aligned.
 - Fix: break over-long words and CJK by estimated width, shrink the font to fit, narrow the band name when the photo is on; test a 40-letter word and a CJK string.
@@ -459,7 +474,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### OSS-3 CHANGELOG "Unreleased" does not list the Studio and Paper rebuild
 
 - Severity: medium
-- Status: fixed, merge `9cc0e5a`, test `docs.test.ts`
+- Status: fixed, merge `9cc0e5a`, tests in that merge: `docs.test.ts`
 - Where: `CHANGELOG.md:11-19`.
 - Proof: two lines only; commits `7120b6b` to `94ba49c` (rebuild, reference presets, share images) are missing.
 - Fix: add one or two lines, or fold them into 0.1.0 if the first release is not cut.
@@ -488,7 +503,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-6 The site dev server (`pnpm dev`) listens on every network interface
 
 - Severity: low
-- Status: fixed, merge `4a3e9f0`, test `guard.test.ts`, `screenshot.test.ts`, `local-only.test.ts`
+- Status: fixed, merge `4a3e9f0`, tests in that merge: `guard.test.ts`, `screenshot.test.ts`, `local-only.test.ts`
 - Where: `apps/site/package.json:8` (`next dev --port 3100`, no `--hostname`).
 - Proof: netstat showed `0.0.0.0:3301` and `[::]:3301` for the same command; the builder binds 127.0.0.1 only.
 - Fix: add `--hostname 127.0.0.1`.
@@ -497,7 +512,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-7 GET routes skip the Origin check
 
 - Severity: low
-- Status: fixed, merge `9cc0e5a`, test `docs.test.ts`
+- Status: fixed, merge `9cc0e5a`, tests in that merge: `docs.test.ts`
 - Where: `apps/builder/lib/guard.ts:11`; SECURITY.md says every route refuses other sites.
 - Proof: code reading; the Host check works (foreign Host 403, cross-origin POST 403); all four GET handlers only read.
 - Fix: refuse `Sec-Fetch-Site: cross-site` on GET, or reword SECURITY.md.
@@ -506,7 +521,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-8 Video upload: type checked only after the whole body is written; SECURITY.md says it has a size limit
 
 - Severity: low
-- Status: fixed, merge `9cc0e5a`, test `docs.test.ts`
+- Status: fixed, merge `9cc0e5a`, tests in that merge: `docs.test.ts`
 - Where: `apps/builder/app/api/assets/route.ts:19-22`, `apps/builder/lib/video-file.ts:57-75`, SECURITY.md:46.
 - Proof: code reading; no limit is intended (AGENTS.md "No size limit").
 - Fix: check `ftyp` in the first chunk and fix the SECURITY.md line.
@@ -524,7 +539,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-10 Get logo: the 5 MB limit is per file, not per run
 
 - Severity: low
-- Status: fixed, merge `9cc0e5a`, test `docs.test.ts`
+- Status: fixed, merge `9cc0e5a`, tests in that merge: `docs.test.ts`
 - Where: `apps/builder/lib/logo.ts:281,298,309-315`; SECURITY.md:47 says "5 MB in all".
 - Proof: code reading; up to about 6 files of 5 MB in one run; time is bounded at 10 s.
 - Fix: keep a running byte total, or reword the doc.
@@ -533,7 +548,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-11 No test checks that every route calls the guard
 
 - Severity: low
-- Status: fixed, merge `4a3e9f0`, test `guard.test.ts`, `screenshot.test.ts`, `local-only.test.ts`
+- Status: fixed, merge `4a3e9f0`, tests in that merge: `guard.test.ts`, `screenshot.test.ts`, `local-only.test.ts`
 - Where: `apps/builder/lib/guard.ts` (no `guard.test.ts`).
 - Proof: today all 12 `route.ts` handlers start with `refuse(req)`.
 - Fix: a test that globs `app/**/route.ts` and expects 403 for a foreign Host and Origin.
@@ -578,7 +593,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### BLD-8 A reload within 0.3 s of typing loses the last change
 
 - Severity: low
-- Status: fixed, merge `7ac5aa3`, test `check.test.ts`, `store.test.ts`
+- Status: fixed, merge `7ac5aa3`, tests in that merge: `check.test.ts`, `store.test.ts`
 - Where: `apps/builder/lib/store.ts:16,150` (`SAVE_DELAY_MS = 300`, no flush on `pagehide`).
 - Proof: `b-edits.mjs`: immediate reload keeps the old name; a 1 s wait keeps the new one.
 - Fix: call `persist()` from a `pagehide` listener when a save is pending.
@@ -587,7 +602,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### BLD-9 Score: "Stats: replace the sample text" opens the section heading, not a field
 
 - Severity: low
-- Status: fixed, merge `b70d1cb`, test `cv-build.test.ts`, `own-page.test.ts`, `site.spec.ts`
+- Status: fixed, merge `b70d1cb`, tests in that merge: `cv-build.test.ts`, `own-page.test.ts`, `site.spec.ts`
 - Where: `apps/builder/lib/score/missing.ts:48,63`.
 - Proof: `e-score.mjs`: 16 of 17 suggestions land on the right field; this one lands on the H2.
 - Fix: point the path at `sections[i].content.items[0].label`.
@@ -623,7 +638,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### BLD-13 Cold first screen of `pnpm dev:builder` takes 22-28 s with a blank tab
 
 - Severity: low
-- Status: fixed, merge `9cc0e5a`, test `docs.test.ts`
+- Status: fixed, merge `9cc0e5a`, tests in that merge: `docs.test.ts`
 - Where: `pnpm dev:builder`, first request.
 - Proof: wizard after 28.3 s on first open, 4.9 s warm (builder); `curl` first `GET /` 22.0 s after "Ready in 3.9s" (oss-deploy); the start files wait up to 4 minutes.
 - Fix: say in README and `docs/start-without-coding.md` that the first open can take up to a minute, or offer a `next build && next start` script.
@@ -632,7 +647,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### OPT-4 Studio's footer "none" still draws the whole footer
 
 - Severity: low
-- Status: fixed, merge `b6721e2`, test `phone-css.spec.ts`, `paper-hide.test.ts`
+- Status: fixed, merge `b6721e2`, tests in that merge: `phone-css.spec.ts`, `paper-hide.test.ts`
 - Where: `packages/themes/src/studio/shell.tsx:185-211`; `none` not in `hide` at `studio/theme.ts:76`.
 - Proof: `.st-foot` height 182 for both `line` and `none`; page diff 0.0001.
 - Fix: draw no `.st-foot` for `none`, or add `footer: ['none']` to Studio's `hide`.
@@ -641,7 +656,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### OPT-5 Paper's avatar ring "dashed" draws nothing
 
 - Severity: low
-- Status: fixed, merge `b6721e2`, test `phone-css.spec.ts`, `paper-hide.test.ts`
+- Status: fixed, merge `b6721e2`, tests in that merge: `phone-css.spec.ts`, `paper-hide.test.ts`
 - Where: Paper `.pf-avatar` (`overflow: hidden`) clips the `::after` ring at `inset: -4px`.
 - Proof: `avshot.mjs`: dashed differs from none in 2 pixels; `dashed` not in Paper's `hide`.
 - Fix: draw the ring inside the portrait or as an outline, or hide `dashed` for Paper.
@@ -659,7 +674,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### OPT-7 The 404 page's tab title does not say the page was not found, and its content sits flush on the column edge
 
 - Severity: low
-- Status: fixed, merge `b70d1cb`, test `cv-build.test.ts`, `own-page.test.ts`, `site.spec.ts`
+- Status: fixed, merge `b70d1cb`, tests in that merge: `cv-build.test.ts`, `own-page.test.ts`, `site.spec.ts`
 - Where: `apps/site/app/global-not-found.tsx:12`, `apps/site/lib/not-found-body.tsx`.
 - Proof: `/portfolio/nope/` title is the site title; h1 and Home button touch the left rail.
 - Fix: title `Page not found · <site title>`; padding on `.pf-not-found`.
@@ -668,7 +683,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### OPT-8 Terminal's own dock needs a 1620 px screen, not the 80rem AGENTS.md states
 
 - Severity: low
-- Status: fixed, merge `9cc0e5a`, test `docs.test.ts`
+- Status: fixed, merge `9cc0e5a`, tests in that merge: `docs.test.ts`
 - Where: `packages/themes/src/terminal/terminal.css:449` (`min-width: 101.25rem`); AGENTS.md "80rem and up".
 - Proof: `dock: themed` draws no dock at 1280 px, one at 1700 px.
 - Fix: say so in AGENTS.md and the builder hint.
@@ -677,7 +692,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-8 `aria-label="at"` on a plain `<span>`
 
 - Severity: low
-- Status: fixed, merge `5b6396d`, test `link-names.test.ts`
+- Status: fixed, merge `5b6396d`, tests in that merge: `link-names.test.ts`
 - Where: `packages/sections/src/about/variants/classic.tsx:97`, `themed/forge/about.tsx:115`, `themed/paper/about.tsx:67`.
 - Proof: axe `aria-prohibited-attr` (incomplete) on Classic, Forge, Paper.
 - Fix: `<span aria-hidden="true">@</span><span className="sr-only">{at}</span>`.
@@ -686,7 +701,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-9 Studio phone top bar: the nav strip is 41 px wide at 320 and sits under the menu button
 
 - Severity: low
-- Status: fixed, merge `b6721e2`, test `phone-css.spec.ts`, `paper-hide.test.ts`
+- Status: fixed, merge `b6721e2`, tests in that merge: `phone-css.spec.ts`, `paper-hide.test.ts`
 - Where: Studio `.st-nav ul` beside `.st-menu-button` (`packages/themes/src/studio/shell.tsx:138`).
 - Proof: `hdr.mjs`: strip shows "In nu" at 320; at 390 "Live sites" is focused under the button.
 - Fix: hide the strip below a minimum width; the sheet already lists every section.
@@ -695,7 +710,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### A11Y-10 Classic phone menu button: no expanded state, name stays "Open Menu", Escape does not close it
 
 - Severity: low
-- Status: fixed, merge `ccbd618`, test `strings.test.ts`, `languages.spec.ts`, `site.spec.ts`
+- Status: fixed, merge `ccbd618`, tests in that merge: `strings.test.ts`, `languages.spec.ts`, `site.spec.ts`
 - Where: `packages/themes/src/classic/top-nav.tsx:65-73`.
 - Proof: `menu.mjs`: `aria-expanded=null` after Enter; Escape does nothing.
 - Fix: `aria-expanded`, `aria-controls`, close on Escape and return focus.
@@ -731,7 +746,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SPD-8 The LCP image has no `fetchpriority=high`, and the avatar img has no width and height
 
 - Severity: low
-- Status: fixed, merge `c41a067`, test `pixel-avatar.test.ts`
+- Status: fixed, merge `c41a067`, tests in that merge: `pixel-avatar.test.ts`
 - Where: `pixel-avatar.tsx:419` (Classic) and the Terminal hero scene `<image>`.
 - Proof: Lighthouse lcp-discovery-insight; `net-classic.json` width and height null; no layout shift today.
 - Fix: add `fetchPriority="high"` after SPD-3.
@@ -749,7 +764,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SHR-6 Share image file types are not checked for hand-edited configs
 
 - Severity: low
-- Status: fixed, merge `31f09a8`, test `video-file.test.ts`, `head.test.ts`, `routes.test.ts`
+- Status: fixed, merge `31f09a8`, tests in that merge: `video-file.test.ts`, `head.test.ts`, `routes.test.ts`
 - Where: `packages/schema/src/config.ts:583-584`, `apps/site/lib/metadata.ts` `file()`.
 - Proof: `site.ogImage` or a post `cover` pointing at WebP, GIF, SVG or MP4 is emitted as `og:image` and passes `pnpm validate`.
 - Fix: in `file()` skip the image unless it ends in .png or .jpg, and test it.
@@ -767,7 +782,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SHR-8 With a base path, `robots.txt` sits where crawlers do not read it
 
 - Severity: low
-- Status: fixed, merge `9cc0e5a`, test `docs.test.ts`
+- Status: fixed, merge `9cc0e5a`, tests in that merge: `docs.test.ts`
 - Where: `apps/site/lib/site-files.ts` `sitemap()`, built `robots.txt`.
 - Proof: `/portfolio/robots.txt` is ignored on GitHub Pages project sites, so the Sitemap line is not found.
 - Fix: one line in `docs/deploy-github-pages.md` to submit the sitemap in Search Console.
