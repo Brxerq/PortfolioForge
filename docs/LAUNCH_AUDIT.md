@@ -4,7 +4,9 @@ Run started 2026-11-27 03:40 (PST). Branch `run/final-audit`, from `studio-paper
 
 ## 1. Ready to go live?
 
-**The code: yes.** Of the 41 problems ranked "fix now", 38 are fixed and 3 are fixed in part (SPD-1, SPD-2, BLD-5; the rest of each is in part 5). Each code fix has its own test, and all nine checks pass (part 8). The final review by Fable found no clash between the fixes and no broken rule.
+**The code: yes.** Of the 41 problems ranked "fix now", 38 are fixed and 3 are fixed in part (SPD-1, SPD-2, BLD-5; the rest of each is in part 5). Seven of the 38 are fixes to the docs only (SEC-7, SEC-8, SEC-10, OPT-8, BLD-13, SHR-8, OSS-3): the docs now say what the code does, and the code is the same. Each merge of a code fix adds or changes tests, and each fixer saved a run of the new test failing on the old code (in the run's scratch folder, not in the repo). All nine checks pass (part 8). Fable reviewed the full change; what it found is fixed in the last code commit.
+
+**Not proven by this run:** the speed score (part 6 shows no clear change), Firefox (it did not start here), Safari's engine beyond a short test on an older build, the macOS and Linux start files, and the builder's "Download zip" and "GitHub README" buttons. See "Not checked" under Findings.
 
 **The repo: not yet. You must do part 2 first.** The history holds your name, your email and words from your private list. Only you can decide how to publish it. Then wait for one green GitHub Pages run.
 
@@ -23,7 +25,7 @@ Only you can do these. Do them before you make the repo public.
 
 ## 3. What was fixed
 
-Each line says what was wrong, what changed, and the merge commit on `run/final-audit`. Every code fix has a test that failed before and passes now. Full details are under "Findings" below.
+Each line says what was wrong, what changed, and the merge commit on `run/final-audit`. Each merge of a code fix adds or changes tests. Each fixer saved a run of the new test failing on the old code, in the run's scratch folder. Full details are under "Findings" below.
 
 - **Builder saves (BLD-1, BLD-8)** `7ac5aa3`: a replaced picture no longer blocks saving; a reload right after typing keeps the last change.
 - **Scenes load late (SPD-2, part)** `fb4b268`: a built-in scene outside the hero now loads when it comes near the screen.
@@ -77,7 +79,7 @@ None of these stop the launch. Each one has a reason from Fable's ranking (see D
 
 ## 6. Numbers
 
-Lighthouse 12.8.2 on the demo page. The code before (`94ba49c`) and after (`b6721e2`) were built and measured one after the other, on the same computer, in the same hour, with nothing else running. One run each. "Plain" is a server with no compression. "Gzip" compresses files, as GitHub Pages does. The score is out of 100; higher is better.
+Lighthouse 12.8.2 on the demo page. The code before (`94ba49c`) and after (`b6721e2`) were built and measured one after the other, on the same computer, in the same hour, with no other test running. One run each. "Plain" is a server with no compression. "Gzip" compresses files, as GitHub Pages does. The score is out of 100; higher is better.
 
 | Page             | Phone, plain | Desktop, plain | Phone, gzip | Desktop, gzip |
 | ---------------- | ------------ | -------------- | ----------- | ------------- |
@@ -88,14 +90,14 @@ Lighthouse 12.8.2 on the demo page. The code before (`94ba49c`) and after (`b672
 | Studio           | 50 to 51     | 87 to 91       | 40 to 59    | 94 to 98      |
 | Blog post        | 58 to 42     | 92 to 84       | 52 to 45    | 94 to 90      |
 
-**What these numbers say:** the speed score did not clearly change. On this computer the score moves by up to 30 points between two runs of the same page. Most of that is main-thread blocking time, which changes from run to run. An earlier pair of runs, made at different times while other work ran, showed large gains. This same-hour pair does not confirm them, so this report does not claim them.
+**What these numbers say:** the speed score did not clearly change. On this computer the score moves by up to 35 points between two runs of the same code. Most of that is main-thread blocking time, which changes from run to run. An earlier pair of runs, made at different times while other work ran, showed large gains. This same-hour pair does not confirm them, so this report does not claim them.
 
 **What did change, and does not move by chance:**
 
-- Page weight on a phone, gzip: Midnight 1,197 KiB to 712 KiB, Paper 1,207 KiB to 722 KiB, Studio 1,176 KiB to 691 KiB, Terminal 1,074 KiB to 859 KiB. The cause is SPD-2: two scenes below the first screen no longer load at the start. Classic and the blog post are the same weight.
+- Page weight on a phone, gzip: Midnight 1,197 KiB to 712 KiB, Paper 1,207 KiB to 722 KiB, Studio 1,176 KiB to 691 KiB (two scenes each), Terminal 1,074 KiB to 859 KiB (one scene). The cause is SPD-2: scenes below the first screen no longer load at the start. On desktop Midnight shows the same weight. Classic and the blog post are the same weight.
 - Time until the largest content shows (LCP) on a phone, gzip: Classic 7.1 s to 5.3 s, Terminal 7.4 s to 4.8 s, Midnight 7.8 s to 4.8 s, Paper 8.3 s to 5.5 s, Studio 8.1 s to 5.2 s, blog post 6.0 s both.
 - Accessibility, Best Practices and SEO: 100 on every page, before and after.
-- Layout shift: the same before and after. Terminal (0.095 on a phone, 0.127 on desktop) and the blog post move while fonts load (SPD-4, left for later).
+- Layout shift did not clearly change; it varies from run to run. Terminal and the blog post still move while fonts load (SPD-4, left for later).
 - Classic on a phone is still slow (28 plain, 40 gzip). The rotating headline's first round and the large page cost the most (SPD-1, SPD-5 to SPD-7 in "Left for later").
 - Accessibility checks (axe) run inside the e2e tests on every theme, palette and mode. They all pass.
 
@@ -125,13 +127,13 @@ Lighthouse 12.8.2 on the demo page. The code before (`94ba49c`) and after (`b672
 - **SPD-1:** accepted as fixed in part. The headline stops after one round, but the first round on a slow phone costs the same. Reason: the rest is the page size (SPD-5 to SPD-7), a larger rebuild.
 - **Commit ids in audit notes:** removed from `docs/LAUNCH_AUDIT.md` and `docs/audit/security.md` where they point at the deny-list matches. Reason: they lead straight to the private words.
 - **Share template test name:** the test name changed from a three-part full name to "Hassaan Studio Lab". Reason: the demo person has a first name only.
-- **Terminal layout shift on a phone:** an early Lighthouse run showed 0 before and 0.095 after. It is not from a fix. The same-hour runs show 0.095 before and after. With the web font held back 1.5 s, the code from before shifts 0.091 and the code after 0.092. It stays in SPD-4.
+- **Terminal layout shift on a phone:** an early Lighthouse run showed 0 before and 0.095 after. It is not from a fix. The same-hour runs show 0.095 before and after on the plain server (0.095 and 0.088 with gzip). With the web font held back 1.5 s, the code from before shifts 0.091 and the code after 0.092. It stays in SPD-4.
 - **Speed numbers:** part 6 uses only the same-hour pair of runs. Reason: the earlier pair was made hours apart on a busy computer and showed gains the same-hour pair does not confirm.
 - **Clock:** no new fixer after 09:45. A fix that is not merged and green by 10:15 goes to "Left for later".
 
 ## 8. Gates
 
-All nine gates ran on `run/final-audit` at `858f174` (the code is the same as `b6721e2`; later commits change only the report, the audit notes and one demo name in a test; the quick gates ran again after them and passed, 4192 tests). All passed.
+All nine gates ran on `run/final-audit` at `858f174` (the code is the same as `b6721e2`; later commits change only the report, the audit notes and one demo name in a test; the quick gates (format, lint, typecheck, unit tests, validate, demo data) ran again at 08:04 after the test rename and passed, 4192 tests; both builds and e2e did not run again after it; the two commits after 08:04 change only this report). All passed.
 
 | Gate                   | Result                                           | Time     |
 | ---------------------- | ------------------------------------------------ | -------- |
@@ -223,7 +225,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-3 `compare/` (the author's real photo) is ignored only by a local exclude; a junk root file is not ignored
 
 - Severity: medium
-- Status: fixed, merge `4a3e9f0`, test `guard.test.ts`, `screenshot.test.ts`, `local-only.test.ts`
+- Status: fixed, merge `4a3e9f0`, test `local-only.test.ts`; the junk file stays for the author to delete (part 2)
 - Where: `.gitignore` (no `/compare/` line); ignored only by `.git/info/exclude:10`. Same for `.audit/` and `.taste-skill/`. The junk file named `]` plus odd bytes shows as `??`.
 - Proof: `git check-ignore -v --no-index compare/x` gives `.git/info/exclude:10:compare/`; `grep compare .gitignore` gives nothing.
 - Fix: add `/compare/` (and `.audit/`, `.taste-skill/`) to `.gitignore`; the author deletes the junk file.
@@ -364,7 +366,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 - Fix: render the `<img>` visible in server HTML and start the pixel intro only once hydrated.
 - Areas: speed
 
-#### SPD-4 Web fonts shift the layout on Terminal desktop (CLS 0.289) and the blog post (0.143)
+#### SPD-4 Web fonts shift the layout on Terminal desktop (CLS 0.289 in the audit run) and the blog post (0.143)
 
 - Severity: medium
 - Status: left for later (part 5)
@@ -814,7 +816,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 - builder: welcome wizard, Connect an AI screens, undo and redo, Load from site, preview speed (504-844 ms), no memory leak over 90 edits, photo uploads re-encoded to WebP with EXIF and GPS removed, GIF and CV limits, strange file names, export to new, repeated and refused folders.
 - options: 540 section x layout x theme renders, every `look.style`, `decor`, `chrome` and `themeOptions` choice, all 9 hero games, translations, blog, section pages, contact form, CV link and 404 behave as documented apart from the findings.
 - phone-a11y: no sideways scroll from 320 to 1920 in 5 themes (light, dark, toggled); no text below contrast in a pixel check; skip link, focus ring, no focus trap, dialogs and lightbox, names on buttons and images; reduced motion holds apart from A11Y-5; 200 percent zoom clean.
-- speed: Accessibility, Best Practices and SEO score 100 on all 24 Lighthouse runs; games load only on Play; video loads nothing before Play; fonts use `font-display: swap`; no third-party requests; all themes are readable at 3 s on Fast 3G; the page renders without JavaScript.
+- speed: Accessibility, Best Practices and SEO score 100 on all 24 Lighthouse runs of the audit (and on the 72 later runs); games load only on Play; video loads nothing before Play; fonts use `font-display: swap`; no third-party requests; all themes are readable at 3 s on Fast 3G; the page renders without JavaScript.
 - share-head: canonical, hreflang, `lang`, `dir`, `favicon.ico`, manifest, sitemap, `robots.txt`, JSON-LD, 404 head, and post and list tags are correct; `og:image` sizes match the files.
 
 ### Not checked
@@ -830,4 +832,4 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 - Build-time: only the demo (Classic) was built under the sub-path; a favicon with its own file, a full site build with hostile values, two generated blobs over 3 MB and the e2e snapshot PNGs were not scanned or viewed.
 - Share platforms: Facebook, LinkedIn, X, Slack, Discord and WhatsApp rules came from the auditor's knowledge, not re-checked online.
 - Contrast was measured from pixels, since axe could not judge most text; text over pictures was skipped.
-- Lighthouse numbers are single runs on a loaded machine; the empty long task in TBT looks like a headless artefact.
+- The audit's Lighthouse numbers are single runs on a loaded machine (part 6 uses a later, quieter same-hour pair); the empty long task in TBT looks like a headless artefact.
