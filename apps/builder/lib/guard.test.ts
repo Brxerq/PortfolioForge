@@ -16,10 +16,15 @@ function handlers(src: string): Record<string, boolean> {
   for (const m of src.matchAll(new RegExp(`export\\s+async\\s+function\\s+(${METHODS})\\s*\\(\\s*(\\w+)`, 'g'))) {
     const [all, method = '', p = ''] = m;
     // The body starts at the first `{` after the closing `)` of the parameters (a parameter may hold braces).
-    let i = m.index + all.length - p.length - 1;
-    for (let depth = 0; ; i++) {
+    let i = m.index + all.lastIndexOf('(');
+    for (let depth = 0; i < src.length; i++) {
       if (src[i] === '(') depth++;
       if (src[i] === ')' && --depth === 0) break;
+    }
+    // No closing `)`: not a handler this check can read, so it counts as unguarded.
+    if (i >= src.length) {
+      found[method] = false;
+      continue;
     }
     const body = src.slice(src.indexOf('{', i) + 1).trimStart();
     const first = new RegExp(
@@ -65,6 +70,13 @@ describe('handlers', () => {
     expect(handlers('export const POST = async (req: Request) => handle(req);')).toEqual({ POST: false });
     expect(handlers('async function PUT(req) {}\nexport { PUT };')).toMatchObject({ 'export { ... }': false });
   });
+
+  it('reads a signature wrapped over lines, as Prettier writes a long one', () => {
+    const wrapped = (first: string) =>
+      `export async function GET(\n  req: Request,\n  { params }: { params: Promise<{ f: string }> }\n) {\n  ${first}\n}`;
+    expect(handlers(wrapped('return refuse(req) ?? handle(req);'))).toEqual({ GET: true });
+    expect(handlers(wrapped('return handle(req);'))).toEqual({ GET: false });
+  }, 2000);
 
   it('takes both guard patterns, a parameter with braces and an alias', () => {
     const src = `export async function GET(req: Request, { params }: { params: Promise<{ f: string }> }) {
