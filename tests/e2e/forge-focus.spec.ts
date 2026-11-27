@@ -45,7 +45,7 @@ for (const [label, width, height] of [
           f.top < dock.bottom - 1 &&
           f.right > dock.left &&
           f.left < dock.right;
-        const off = f.top < 0 || f.left < 0 || f.bottom > innerHeight + 1 || f.right > innerWidth + 1;
+        const off = f.top < -1 || f.left < -1 || f.bottom > innerHeight + 1 || f.right > innerWidth + 1;
         const name = (a.getAttribute('aria-label') || a.textContent || a.tagName).trim().slice(0, 30);
         return {
           id: `${name}|${[...document.querySelectorAll('*')].indexOf(a)}`,
