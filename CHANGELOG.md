@@ -12,7 +12,7 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 
 ### Added
 
-- Light and dark PortfolioForge logos for the project README and a matching favicon.
+- Light and dark PortfolioForge logos for the project README and a matching favicon. The builder shows the PortfolioForge mark in its top bar and uses the favicon.
 
 ### Changed
 
