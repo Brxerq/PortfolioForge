@@ -30,7 +30,8 @@ export default function PixelAvatar({
   const introRef = useRef<HTMLCanvasElement>(null);
   const hoverRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  const [show, setShow] = useState(false); // reveal the sharp image
+  // The picture is the page's first big paint: it shows in the server HTML, and the intro plays only on replay.
+  const [show, setShow] = useState(true);
   const [cors, setCors] = useState(true); // fall back to a plain <img> if CORS fails
 
   useEffect(() => {
@@ -76,7 +77,7 @@ export default function PixelAvatar({
       hLast = 0,
       hReady = false,
       started = false,
-      // A browser that never calls the observer or a frame (a hidden pane) must still show the picture.
+      // A browser that never calls a frame (a hidden pane) must still show the picture after a replay.
       rescue: ReturnType<typeof setTimeout> | number = 0;
     type Part = {
       tx: number;
@@ -109,7 +110,6 @@ export default function PixelAvatar({
       hRows = 0,
       hCol = new Uint8ClampedArray(0),
       hBusy = new Uint8Array(0);
-    let io: IntersectionObserver | undefined;
 
     const img = new Image();
     img.crossOrigin = 'anonymous'; // required so the canvas can read the pixels
@@ -361,34 +361,20 @@ export default function PixelAvatar({
       if (replayOnPress && (e as PointerEvent).pointerType === 'touch') replay();
     };
 
-    const watch = () => {
-      io = new IntersectionObserver(
-        (entries) => {
-          // One call can hold an old entry and the current one: the last is the current state.
-          const en = entries[entries.length - 1]!;
-          clearTimeout(rescue);
-          if (en.isIntersecting && !started) {
-            started = true;
-            io?.disconnect();
-            if (still()) showFinal();
-            else runIntro();
-          }
-        },
-        { threshold: 0.35 }
-      );
-      io.observe(wrap);
-      rescue = setTimeout(() => {
-        started = true;
-        io?.disconnect();
-        showFinal();
-      }, 1500);
-    };
+    // The picture is already on screen: only get the hover effect ready, never hide it to play the intro.
     img.onload = () => {
-      if (still()) {
-        showFinal();
-        return;
+      started = true;
+      if (still()) return;
+      const rect = wrap.getBoundingClientRect();
+      W = Math.round(rect.width);
+      H = Math.round(rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!W || !H) return;
+      try {
+        initHover();
+      } catch {
+        // no hover effect (a picture the canvas cannot read), the picture still shows
       }
-      watch();
     };
     img.onerror = () => {
       setCors(false);
@@ -403,7 +389,6 @@ export default function PixelAvatar({
       cancelAnimationFrame(raf);
       cancelAnimationFrame(hRaf);
       clearTimeout(rescue);
-      io?.disconnect();
       wrap.removeEventListener('pointermove', onMove);
       wrap.removeEventListener('pointerdown', onDown);
       wrap.removeEventListener('click', onClick);
@@ -422,6 +407,9 @@ export default function PixelAvatar({
         src={src}
         alt={alt}
         draggable={false}
+        width={320}
+        height={320}
+        fetchPriority="high"
         crossOrigin={cors ? 'anonymous' : undefined}
         onError={() => {
           if (cors) setCors(false);
