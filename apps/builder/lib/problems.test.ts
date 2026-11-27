@@ -53,6 +53,27 @@ describe('problemsOf', () => {
     expect(problemsOf(demoConfig, odd)[0]!.message).toBe(odd[0]!.message);
   });
 
+  it('names a picture by the field that uses it and opens that field (BLD-6)', () => {
+    const at = demoConfig.sections.findIndex((s) => s.kind === 'projects');
+    const id = '0756ef10d991a71c';
+    const config = structuredClone(demoConfig);
+    (config.sections[at]!.content as { items: { cover?: unknown }[] }).items[1]!.cover = { asset: id };
+    const [p] = problemsOf(config, [{ path: `assets.${id}.alt`, message: 'Add alt text' }]);
+    expect(p).toEqual({
+      path: `sections[${at}].content.items[1].cover`,
+      where: expect.stringMatching(/^[^·]+ · item 2 · Cover$/),
+      message: 'Add alt text',
+      opens: true
+    });
+    // A picture nothing uses stays as it is.
+    expect(problemsOf(demoConfig, [{ path: `assets.${id}.alt`, message: 'x' }])[0]!.opens).toBe(false);
+  });
+
+  it('a palette the theme does not have opens Design', () => {
+    const issues = check({ ...demoConfig, look: { ...demoConfig.look, theme: 'classic', palette: 'phosphor' } }).issues;
+    expect(problemsOf(demoConfig, issues)[0]).toMatchObject({ where: expect.stringMatching(/^Design/), opens: true });
+  });
+
   it('an empty page has no problems', () => {
     expect(check({ ...demoConfig, sections: [] }).issues).toEqual([]);
   });
