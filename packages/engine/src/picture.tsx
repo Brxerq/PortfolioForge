@@ -25,8 +25,24 @@ export function Picture({ image, assets, basePath, fallbackAlt, className, eager
   if (image.asset.startsWith('builtin:')) {
     const id = image.asset.slice('builtin:'.length);
     const Builtin = BUILTINS[id];
+    const src = sceneUrl(image.asset, basePath);
+    // An SVG <image> cannot load lazily, so a scene outside the hero is an <img>, cropped as the drawing crops it.
+    if (src && !eager) {
+      return (
+        <img
+          className={className}
+          src={src}
+          width={1440}
+          height={480}
+          alt={fallbackAlt}
+          loading="lazy"
+          decoding="async"
+          style={{ objectFit: 'cover', objectPosition: '50% 0', background: 'var(--surface)' }}
+        />
+      );
+    }
     // A scene links its picture file, which the site writes once; other built-ins are small drawings.
-    return Builtin ? <Builtin label={fallbackAlt} className={className} src={sceneUrl(image.asset, basePath)} /> : null;
+    return Builtin ? <Builtin label={fallbackAlt} className={className} src={src} /> : null;
   }
   const meta = assets[image.asset];
   if (!meta) return null;
