@@ -4,7 +4,7 @@ GitHub Pages hosts your portfolio for free. You do not need a domain. The workfl
 
 ## Steps
 
-1. Put the repo on your own GitHub account. Fork it, or push your copy to a new repo.
+1. Put the repo on your own GitHub account. Fork it, or push your copy to a new repo. Before you push, press **Save to site** in the builder: it removes the pictures you tried but did not keep from `apps/site/public/uploads`, so they do not go into your repo.
 2. On GitHub, open your repo. Go to **Settings**, then **Pages**.
 3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 4. If you forked the repo, open the **Actions** tab and turn workflows on.
