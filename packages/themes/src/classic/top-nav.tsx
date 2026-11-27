@@ -54,7 +54,10 @@ export default function TopNav({
   useCutLinks(links, pageLinks.map((link) => link.path + link.name).join(' '));
 
   return (
-    <header className="sticky top-0 z-50 max-w-[100vw] overflow-x-clip bg-background px-2">
+    <header
+      className="sticky top-0 z-50 max-w-[100vw] overflow-x-clip bg-background px-2"
+      onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}
+    >
       <div
         className={cn(
           'screen-line-top screen-line-bottom mx-auto flex h-[var(--header-height)] items-center gap-2 border-x border-line screen-line-bottom-border screen-line-top-border ps-4 pe-2 after:z-[1] site-frame',
@@ -66,6 +69,7 @@ export default function TopNav({
           <button
             type="button"
             aria-label={strings.openMenu}
+            aria-expanded={isOpen}
             className="inline-flex size-8 items-center justify-center rounded-md md:hidden"
             onClick={() => setIsOpen((open) => !open)}
           >

@@ -107,6 +107,36 @@ test('prints as a plain page: no nav, dock, games or canvas, dark text on white,
   expect(after).toContain('https://');
 });
 
+test('print shows blocks that wait for a scroll reveal', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Hassaan' })).toBeVisible();
+  // Print straight after load: nothing has scrolled in yet.
+  await page.locator('main [data-wait]').first().waitFor({ state: 'attached' });
+  await page.emulateMedia({ media: 'print' });
+  const waiting = await page
+    .locator('main [data-wait]')
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
+  expect(waiting.length).toBeGreaterThan(0);
+  expect(waiting.filter((o) => o !== '1')).toEqual([]);
+});
+
+test('the search button name holds its visible text', async ({ page }) => {
+  await page.goto('/');
+  const results = await new AxeBuilder({ page }).withRules(['label-content-name-mismatch']).analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test('the menu button reports its state and Escape closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto('/');
+  const menu = page.locator('header > div > button').first();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the 404 page passes axe, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
