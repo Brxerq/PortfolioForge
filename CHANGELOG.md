@@ -17,6 +17,7 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 - Football, volleyball and cricket on a phone: round touch buttons (arrows for the left thumb, the actions for the right thumb with the main one big in the corner), a press goes to the nearest button and a thumb can slide.
 - Full screen for football, volleyball and cricket: the Fullscreen API, or the game laid over the page where it is missing (iPhone Safari). Esc or the button leaves, and Tab stays inside while it is open.
 - A Buttons settings sheet on touch screens: size, opacity and height of the touch buttons, kept in that browser only.
+- Football, volleyball and cricket keep the look of their pixel art in every theme: a dark panel, white touch buttons with an amber main button, and a near-black full screen.
 
 ### Changed
 

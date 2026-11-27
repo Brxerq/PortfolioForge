@@ -328,6 +328,7 @@ export function HeroGame({ id, name, t }: { id: GameId; name: string; t: GameStr
       aria-describedby={helpId}
       tabIndex={-1}
       data-full={full ? '' : undefined}
+      data-pads={game.pads ? '' : undefined}
       style={
         game.pads
           ? ({

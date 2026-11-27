@@ -149,6 +149,20 @@ describe('hero games', () => {
     expect(rule).toContain('font-family: var(--font-body)');
   });
 
+  // The pads games' own dark panel (pads.css): its text and Play pass AA too.
+  it('keeps the text of the pads games readable on their fixed dark panel', () => {
+    const css = readFileSync(fileURLToPath(new URL('./pads.css', import.meta.url)), 'utf8');
+    const v = (name: string) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))![1]!;
+    for (const [fg, bg] of [
+      ['fg', 'surface'],
+      ['fg-muted', 'surface'],
+      ['fg', 'surface-2'],
+      ['fg-muted', 'bg'],
+      ['accent-fg', 'accent']
+    ])
+      expect(contrast(v(fg!), v(bg!)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+
   // Text in the game and the colours under it (games.css): each pair must pass AA on every Classic palette.
   const TEXT = [
     ['fg-muted', 'surface', 'bar text, how to play, scoreboard sides'],

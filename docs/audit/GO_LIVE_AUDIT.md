@@ -12,13 +12,14 @@ Severity: **high** blocks the launch, **medium** fix soon after, **low** fix whe
 
 ## 2. Phone games port
 
-Ported from the maintainer's own app (six commits: touch buttons, full screen, button settings). Only mechanics and controls were ported: no art, names or sounds.
+Ported from the maintainer's own app (six commits: touch buttons, full screen, button settings). Mechanics and controls were ported first. Then, on the maintainer's word, the look too (see "App look" below).
 
 - Round touch buttons in `.pf-game-pad`, real `<button>`s with names from the strings (`packages/sections/src/hero/games/touch.tsx`). A press goes to the nearest button; a thumb can slide; two fingers hold two buttons.
 - Football: arrows left, Chip, Jump and Kick right. Volleyball: arrows left, Set (dives while running), Jump and Hit right. Cricket: aim arrows left, Loft and Swing right. The main action is the biggest, in the corner.
 - Full screen in the frame (`frame.tsx`): the Fullscreen API, else the game laid over the page (iPhone Safari). Esc or the button leaves. Tab stays inside while open. Focus goes back to the button. Sideways, the bar is one short row of buttons on top and the field takes the rest; the touch buttons give way to the short height, so the biggest and highest ones never cover the bar.
 - Buttons settings on touch screens: size 70 to 150 %, opacity 20 to 100 %, height 0 to 120 px, Reset. Kept in that browser only (`localStorage` `pf-game-buttons`). No schema change.
-- New words in all 11 languages. Colours from tokens only; no new token-exempt file.
+- New words in all 11 languages.
+- **App look (needs the maintainer's yes or revert).** The maintainer asked to copy the games' look from the app. Football, volleyball and cricket now keep the app's fixed colours in every theme and mode: a dark panel, white see-through touch buttons, an amber main button, dark bar buttons and a near-black full screen. The colours are in one new file, `packages/sections/src/hero/games/pads.css`, with one new entry in `packages/sections/src/token-exempt.ts`. AGENTS.md says not to add files to that list, so this needs the maintainer's yes; to revert, delete `pads.css`, its import in `packages/sections/src/hero/index.ts`, the `data-pads` line in `frame.tsx` and the entry. The other games stay on tokens. A unit test checks the panel's text colours pass 4.5:1. The game art was checked again: no name, city, handle or link of the maintainer (the stadium says HOME ARENA, the banners PASS, SHOOT, SCORE, TEAMWORK, WIN; the scoreboard shows Hassaan and CPU).
 - Reduced motion, Pause and the best score are unchanged.
 
 Proof: unit tests for the pad markup, the Full screen and Buttons only on pad games, cricket aim steps and one-tap loft (`cricket/rules.test.ts`). The e2e test `tests/e2e/touch-games.spec.ts` (Pixel 7, real touch input through Chrome) plays each game with the buttons only, checks sizes (44 px or more), full screen in and out with focus, the Tab trap, the settings sheet, and the fallback without the Fullscreen API, upright and sideways (780x360, the game filling the screen: no bar button off screen or under a touch button, at the default and at 150 % size with the highest raise). The `game-previews` snapshots pass unchanged. The README game clips need no new recording: rules and stills are unchanged.
@@ -87,7 +88,7 @@ The README's own links that start with `../../` (the CI badge, Discussions, new 
 - **A real phone.** All phone checks ran in Chrome with phone size and touch input (Pixel 7), not on a device. iPhone Safari was not tried.
 - **Dark mode, reduced motion and axe on the new game parts.** The touch e2e test runs light mode with motion on. The games' frame keeps its reduced-motion rule (a game that moves does not start), unchanged by the port.
 - **Volleyball and cricket sideways.** Only football is checked sideways; the three games share the same pad and frame CSS.
-- **A side-by-side look with the reference app.** The controls and their places match the port plan; sizes were not compared to the pixel.
+- **A side-by-side look with the reference app.** The colours and places match the app's screenshots by eye; sizes were not compared to the pixel.
 
 ## 9. Gates
 

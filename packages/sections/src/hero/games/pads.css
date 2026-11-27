@@ -1,0 +1,77 @@
+/*
+ * Football, volleyball and cricket (the games with touch buttons, `data-pads`) keep the look of their pixel art in every
+ * theme and mode: a dark panel, white see-through touch buttons and an amber main button. The colours are fixed, as
+ * in the art (token-exempt.ts). The text colours pass 4.5:1 on the panel colours (games.test.ts).
+ */
+.pf-game[data-pads] {
+  --bg: #0b0d1a;
+  --surface: #15182b;
+  --surface-2: #2b2b48;
+  --fg: #f9efdb;
+  --fg-muted: #c9c3d8;
+  --border: #3a3d63;
+  --accent: #ffc873;
+  --accent-fg: #1b182a;
+  --focus: #ffd166;
+  --danger: #ff8a8a;
+  background: var(--surface);
+  color: var(--fg);
+}
+
+/* The bar's buttons: small dark boxes with a light edge. */
+.pf-game[data-pads] .pf-game-bar .pf-button {
+  background: var(--surface-2);
+  border-color: #8990a9;
+  color: var(--fg);
+}
+
+/* Touch buttons: a white ring over the field, the glyph and word in white with a dark shadow. */
+.pf-game[data-pads] .pf-game-disc {
+  border-color: #ffffffcc;
+  background: #ffffff26;
+  box-shadow: 0 0.125rem 0.5rem #00000088;
+  color: #ffffff;
+  text-shadow: 0 0.0625rem 0.125rem #000000;
+}
+
+.pf-game[data-pads] .pf-game-disc svg {
+  filter: drop-shadow(0 0.0625rem 0.0625rem #000000cc);
+}
+
+.pf-game[data-pads] .pf-game-touchpad[data-cluster] > .pf-game-disc[data-main] {
+  border-color: #ffd166;
+  background: #ffb70347;
+}
+
+.pf-game[data-pads] .pf-game-disc[data-down='true'] {
+  background: #ffffff80;
+  box-shadow:
+    0 0 0 0.5rem #ffffff59,
+    0 0 1.75rem 0.75rem #ffffffb3;
+}
+
+.pf-game[data-pads] .pf-game-disc[data-main][data-down='true'] {
+  background: #ffb703cc;
+  color: #ffffff;
+  box-shadow:
+    0 0 0 0.5rem #ffd16673,
+    0 0 1.75rem 0.75rem #ffd166cc;
+}
+
+/* Full screen: a near-black room, the field in the middle. */
+.pf-game[data-pads][data-full] {
+  background: var(--bg);
+}
+
+.pf-game[data-pads][data-full] .pf-game-bar {
+  background: var(--bg);
+  border-bottom-color: transparent;
+}
+
+@media (forced-colors: active) {
+  .pf-game[data-pads] .pf-game-disc {
+    border-color: ButtonText;
+    background: Canvas;
+    color: ButtonText;
+  }
+}
