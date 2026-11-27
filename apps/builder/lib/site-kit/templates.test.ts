@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sanitizeSvg } from './svg';
 import { initials, SHARE_TEMPLATES, textWidth, type Colors, type ShareTemplate } from './templates';
 
 const C: Colors = { bg: '#ffffff', fg: '#111111', muted: '#555555', accent: '#2d6a4f', accentFg: '#ffffff' };
@@ -93,9 +94,9 @@ describe('share templates fit their text', () => {
     '%s sets Arabic from the right where it sets text left',
     (t) => {
       const people = { name: 'حسان عبد الرحمن', headline: 'مطور برمجيات متكامل يبني منتجات ويب', site: 'example.com' };
-      const arabic = texts(SHARE_TEMPLATES[t].draw({ ...people, photo: false }, C).svg).filter(
-        (b) => /[؀-ۿ]/.test(b.text) && b.text !== initials(people.name)
-      );
+      const { svg } = SHARE_TEMPLATES[t].draw({ ...people, photo: false }, C);
+      expect(sanitizeSvg(svg, 1200, 630).removed).toEqual([]);
+      const arabic = texts(svg).filter((b) => /[؀-ۿ]/.test(b.text) && b.text !== initials(people.name));
       expect(arabic.length).toBeGreaterThan(0);
       for (const box of arabic) {
         expect(box.anchor, `${t}: "${box.text}"`).toBe(t === 'centered' || t === 'broadsheet' ? 'middle' : 'end');
