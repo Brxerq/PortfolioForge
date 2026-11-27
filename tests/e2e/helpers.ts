@@ -27,7 +27,8 @@ export async function closeWizard(page: Page) {
 export async function open(page: Page) {
   await page.goto('/');
   await closeWizard(page);
-  await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeAttached();
+  // The first preview of a run can take longer than the 5 s default on a cold CI runner.
+  await expect(preview(page).getByRole('heading', { level: 1, name: 'Hassaan' })).toBeAttached({ timeout: 30_000 });
 }
 
 /** On a phone only one pane shows at a time. */
