@@ -8,11 +8,67 @@ Run started 2026-11-27 03:40 (PST). Branch `run/final-audit`, from `studio-paper
 
 ## 2. Needs the author
 
+Only you can do these. Do them before you make the repo public.
+
+1. **Your name and email are in the history (SEC-1).** Your full name and your commit email are on 827 of 828 commits and on the `v0.1.0` tag. Anyone can read them when the repo is public. To hide them, publish from a fresh repository with new history, or rewrite the history yourself. This run did not change history.
+2. **Two commit messages match your private deny-list (SEC-2).** Commits `02d9357` and `72d305b` match "denylist #3" in `.private-denylist.txt`. It is not a password or a key. It is a word you asked never to make public. A fresh repository also fixes this.
+3. **Repo name and links (OSS-4, OSS-5).** The files point at the repo address, but the repo is not public yet. When you publish, check the address, turn on Discussions and private vulnerability reporting, and add `repository`, `homepage` and `bugs` to `package.json` if you want them.
+4. **Check the first real deploy.** Nothing here ran a real GitHub Actions job or a real GitHub Pages deploy. After you push, open the Actions tab and the live site once.
+5. **Before every push, press "Save to site" in the builder.** It removes pictures you tried but did not keep from `apps/site/public/uploads`. The built site now leaves them out by itself, but the repo still holds them until you save.
+
 ## 3. What was fixed
+
+Each line says what was wrong, what changed, and the merge commit on `run/final-audit`. Every fix has a test that failed before and passes now. Full details are under "Findings" below.
+
+- **Builder saves (BLD-1, BLD-8)** `7ac5aa3`: a replaced picture no longer blocks saving; a reload right after typing keeps the last change.
+- **Scenes load late (SPD-2, part)** `fb4b268`: a built-in scene outside the hero now loads when it comes near the screen.
+- **Print and search (OPT-1, OPT-2, A11Y-1, A11Y-10)** `ccbd618`: printing shows all content; a long word no longer widens a blog post on a phone; the search button's name contains its visible text; the Classic phone menu says if it is open, closes on Escape and gives focus back.
+- **Security (SEC-3, SEC-4, SEC-6, SEC-11)** `4a3e9f0`: `compare/` and other local folders are in `.gitignore`; the screenshot browser cannot reach local addresses by WebSocket; the site dev server listens on this computer only; a test checks that every builder route calls the guard.
+- **Privacy and share tags (BLD-4, SHR-1, SHR-6)** `31f09a8`: video uploads also lose the XMP location box; pages write `og:url`; share pictures of a wrong type are not used.
+- **Avatar (SPD-3, SPD-8)** `c41a067`: the Classic avatar shows before JavaScript runs and loads first; the pixel intro stays.
+- **Share picture templates (SHR-4)** `802daec`: long words, Chinese, Japanese, Korean and right-to-left names fit their boxes.
+- **Section pages, 404, Score (OPT-3, OPT-7, BLD-9)** `b70d1cb`: a section's own page shows every item; the 404 tab title says "not found"; the Score suggestion opens the right field.
+- **Motion (A11Y-5, SPD-1 in part)** `e1ded4a`: the rotating headline plays one round and stops on the first key, tap or scroll; it and the globe stop when motion is off.
+- **Link names (A11Y-2, A11Y-8)** `5b6396d`: every link's spoken name starts with its visible words.
+- **Docs say what the code does (SEC-7, SEC-8, SEC-10, OPT-8, BLD-13, SHR-8, OSS-3)** `9cc0e5a`: `SECURITY.md`, `AGENTS.md`, the README, the deploy guide and the CHANGELOG.
+- **Screenshots (OSS-2)** `89a7251`: new Paper and Studio pictures for the README, demo data only.
+- **Problem bar (BLD-6)** `d765666`: a picture problem names the field that uses the picture and opens it.
+- **Unused uploads (BLD-5)** `b5508e9`, `bd8ed82`: the built site leaves out uploads the page does not use.
+- **Forge focus (A11Y-6, A11Y-7)** `0aa2ad2`: in Midnight, the focused link is never under the top bar or the phone dock.
+- **Phones and large text (A11Y-3, A11Y-4, A11Y-9, OPT-4, OPT-5)** `b6721e2`: small links are at least 24 px tall; text size 24 no longer cuts text at 320 and 390 px wide in Classic, Terminal and Studio; Studio's phone link strip no longer sits under the Menu button; Studio's footer "none" draws no footer; Paper no longer offers the dashed ring, which drew nothing there.
 
 ## 4. What was checked and is fine
 
+Seven auditors checked security, the builder, every option, phones and access, speed, sharing tags and the open-source files. What they found fine is listed under "Checked and fine" below. What nobody could check is under "Not checked".
+
 ## 5. Left for later
+
+None of these stop the launch. Each one has a reason from Fable's ranking (see Decisions).
+
+**Ranked "fix later" before the fixes started:**
+
+- BLD-2, BLD-3, BLD-7, OPT-6, SHR-3, SHR-9, A11Y-12: they need new words in 11 languages or new screens. Too big for one run, and nothing breaks.
+- SPD-4 (fonts move the page while they load): the fallback font needs tuning per theme, by eye.
+- SPD-5, SPD-6, SPD-7, SPD-9, SEC-13 (page weight, unused CSS, content policy): larger rebuilds with no exact test.
+- A11Y-11 (44 px tap targets): that is the AAA level and would restyle every theme. The AA level, 24 px, is fixed.
+- SHR-2, SHR-7: the share tags are correct today. SHR-5: the apple icon stays a copy of the favicon.
+- OSS-1, SEC-12 (GitHub Actions versions and rights): a workflow change cannot be proven without a real Actions run.
+- SEC-5 (DNS rebinding window in the screenshot browser): documented, and TLS still blocks it.
+- SEC-9, SEC-14: low risk and safe today.
+- BLD-10, BLD-11, BLD-12, OSS-6: contributor paths, not reproduced, or nothing is written.
+
+**Found by the reviews, small, left as is:**
+
+- SPD-1: the rotating headline now stops after one round. Main-thread time after the round is the same as with no headline. During the first 12 to 20 seconds on a slow phone it is unchanged.
+- SPD-2: scenes outside the hero load late, but the demo page has none there, so the demo shows no byte saving.
+- BLD-5: a tried upload still sits in `apps/site/public/uploads` until "Save to site". The deploy guide now says so.
+- Share templates: a long row of emoji can still overflow; a cut can split a joined emoji.
+- Section pages: with "Own page" on and 6 or fewer items, the home page shows "Show more" (it has no "View all" then). Midnight's wide experience track still shows one job at a time on the own page.
+- Score: for a gallery's sample text the suggestion opens the Layout list, not a caption.
+- Problem bar: two unused uploads that point at each other could loop; only a hand-written config can do that.
+- Midnight: with the pill bar, a focused element can sit up to 0.75rem under the capsule (partial, allowed by WCAG 2.4.11).
+- The builder's AI error says `http://localhost:…`; the docs say `127.0.0.1`. The draft is kept per address, so open the builder at the address the start file prints.
+- Studio on a phone 480 px wide or less: the link strip is hidden and the Menu button lists the sections. Without JavaScript the menu cannot open, so there is no section list there.
 
 ## 6. Numbers
 
