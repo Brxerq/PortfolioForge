@@ -27,6 +27,8 @@ export const paper: Theme = {
       density: 'comfortable',
       width: 'standard',
       motion: 'subtle',
+      // The reference look: heavy rules over each section head.
+      themeOptions: { paper: { rule: 'heavy' } },
       style: { avatar: 'square', avatarRing: 'none', background: 'flat', modeSwitch: 'wipe' }
     },
     decor: {
@@ -59,5 +61,12 @@ export const paper: Theme = {
   Divider: DoubleRule,
   // A printed page: no glass or coloured skies. The rails, the line footer (drawn as columns) and its own dock (none)
   // draw nothing new here.
-  hide: { card: ['glass'], background: ['aurora', 'horizon'], frame: ['rails'], footer: ['line'], dock: ['themed'] }
+  hide: {
+    avatarRing: ['dashed'],
+    card: ['glass'],
+    background: ['aurora', 'horizon'],
+    frame: ['rails'],
+    footer: ['line'],
+    dock: ['themed']
+  }
 };

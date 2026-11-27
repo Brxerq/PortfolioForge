@@ -150,7 +150,12 @@ export function ChromeDock({
       </nav>
     ) : null;
   const search = (
-    <button type="button" className="pf-dock-search" aria-label={strings.openCommandMenu} onClick={openMenu}>
+    <button
+      type="button"
+      className="pf-dock-search"
+      aria-label={variant === 'command' ? `${strings.search} ${isMac ? '⌘K' : 'Ctrl K'}` : strings.openCommandMenu}
+      onClick={openMenu}
+    >
       <SearchIcon aria-hidden />
       {variant === 'command' ? (
         <>

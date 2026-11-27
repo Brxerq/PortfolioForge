@@ -277,6 +277,7 @@ export const de: Messages = {
     lon: 'Längengrad',
     ctas: 'Schaltflächen',
     flipHeadlines: 'Wechselnde Überschriften',
+    shortName: 'Rufname',
     timeZone: 'Zeitzone',
     url: 'Webadresse',
     ogImage: 'Vorschaubild',
@@ -333,10 +334,11 @@ export const de: Messages = {
     cover: 'Titelbild',
     cricket: 'Cricket',
     anvil: 'Namensschmiede',
-    blocks: 'Plakatbrecher',
+    blocks: 'Blöcke',
     fold: 'Papierflieger',
     runner: 'Pixelläufer',
     snake: 'Byte-Schlange',
+    chase: 'Plakatjagd',
     data: 'Daten',
     date: 'Datum',
     decor: 'Dekor',
@@ -618,7 +620,10 @@ export const de: Messages = {
     tabs: 'Spiele als Tabs',
     tabsHint: 'Wähle 2 oder mehr, um Tabs zu zeigen. Das Spiel oben öffnet zuerst.',
     tabsMax: 'Höchstens {max} Spiele. Entferne einen Haken, um ein anderes zu wählen.',
-    gamesOf: '{theme}-Spiele'
+    gamesOf: '{theme}-Spiele',
+    quote: 'Zitat',
+    quoteBy: 'Von',
+    quoteHint: 'Ein Spruch, den du magst, auf der Titelseite im Zeitungs-Design.'
   },
   wizardName: {
     name: 'Name',
@@ -632,7 +637,9 @@ export const de: Messages = {
     blueprint: 'Bauplan',
     soft: 'Sanft',
     bold: 'Kräftig',
-    paper: 'Papier'
+    paper: 'Papier',
+    poster: 'Plakatwand',
+    broadsheet: 'Zeitung'
   },
   ai: {
     title: 'KI-Helfer',
@@ -909,7 +916,9 @@ export const de: Messages = {
       split: 'Geteilt',
       editorial: 'Editorial',
       terminal: 'Terminal',
-      orbit: 'Orbit'
+      orbit: 'Orbit',
+      poster: 'Plakat',
+      broadsheet: 'Zeitung'
     },
     noTitle: 'Füge einen Titel hinzu: Suchergebnisse und Link-Karten zeigen etwa {shown} Zeichen davon.',
     longTitle: 'Der Titel hat {n} Zeichen. Suchergebnisse zeigen etwa {shown}; erlaubt sind höchstens {max}.',

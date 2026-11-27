@@ -150,7 +150,7 @@ export function CommandMenu({ skin, sections, socials, showMode = true }: Comman
         onPointerEnter={loadPanel}
         onFocus={loadPanel}
         className={s.trigger}
-        aria-label={t.openCommandMenu}
+        aria-label={`${t.search} ${isMac ? '⌘K' : 'Ctrl K'}`}
       >
         <SearchIcon className="size-3.5" />
         <span className="hidden sm:inline">{t.search}</span>

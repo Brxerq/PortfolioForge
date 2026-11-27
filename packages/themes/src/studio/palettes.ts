@@ -15,26 +15,26 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
     light: {
       background: '#eef0f2',
       foreground: '#111214',
-      border: '#c9ced6',
+      border: '#111214',
       muted: '#e1e5ea',
-      mutedForeground: '#4a505a',
+      mutedForeground: '#111214',
       popover: '#f8f9fb',
       popoverForeground: '#111214',
       info: '#1f45c7',
-      link: '#b8290f',
-      linkHover: '#7e1a08'
+      link: '#111214',
+      linkHover: '#111214'
     },
     dark: {
       background: '#0f1012',
       foreground: '#eef0f2',
-      border: '#33373e',
+      border: '#eef0f2',
       muted: '#1b1d21',
-      mutedForeground: '#a9b0bb',
+      mutedForeground: '#eef0f2',
       popover: '#17191c',
       popoverForeground: '#eef0f2',
       info: '#ffd400',
-      link: '#ff8366',
-      linkHover: '#ffb4a3'
+      link: '#eef0f2',
+      linkHover: '#eef0f2'
     }
   },
   {
@@ -46,26 +46,26 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
     light: {
       background: '#f7f3ea',
       foreground: '#1b1a2e',
-      border: '#d8d1c0',
+      border: '#1b1a2e',
       muted: '#ece6d8',
-      mutedForeground: '#57536a',
+      mutedForeground: '#1b1a2e',
       popover: '#fffcf5',
       popoverForeground: '#1b1a2e',
       info: '#9a5d08',
-      link: '#b0186f',
-      linkHover: '#7d0f4f'
+      link: '#1b1a2e',
+      linkHover: '#1b1a2e'
     },
     dark: {
       background: '#13121c',
       foreground: '#f2eee6',
-      border: '#34324a',
+      border: '#f2eee6',
       muted: '#1d1c2a',
-      mutedForeground: '#b3aec4',
+      mutedForeground: '#f2eee6',
       popover: '#1a1925',
       popoverForeground: '#f2eee6',
       info: '#ffe800',
-      link: '#ff7cc6',
-      linkHover: '#ffb0dd'
+      link: '#f2eee6',
+      linkHover: '#f2eee6'
     }
   },
   {
@@ -77,26 +77,26 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
     light: {
       background: '#fff8fb',
       foreground: '#2a1f33',
-      border: '#ecd9e6',
+      border: '#2a1f33',
       muted: '#f8ebf3',
-      mutedForeground: '#6a5a72',
+      mutedForeground: '#2a1f33',
       popover: '#ffffff',
       popoverForeground: '#2a1f33',
       info: '#9a5d08',
-      link: '#a8327a',
-      linkHover: '#78204f'
+      link: '#2a1f33',
+      linkHover: '#2a1f33'
     },
     dark: {
       background: '#18131c',
       foreground: '#f7eef5',
-      border: '#3b3040',
+      border: '#f7eef5',
       muted: '#241d29',
-      mutedForeground: '#c4b5c9',
+      mutedForeground: '#f7eef5',
       popover: '#1f1924',
       popoverForeground: '#f7eef5',
       info: '#fdf3a7',
-      link: '#ff9fcf',
-      linkHover: '#ffc8e3'
+      link: '#f7eef5',
+      linkHover: '#f7eef5'
     }
   },
   {
@@ -108,26 +108,26 @@ export const STUDIO_PALETTES: [Palette, ...Palette[]] = [
     light: {
       background: '#f4f3f0',
       foreground: '#141414',
-      border: '#d4d2cc',
+      border: '#141414',
       muted: '#e9e7e2',
-      mutedForeground: '#55534e',
+      mutedForeground: '#141414',
       popover: '#fbfaf8',
       popoverForeground: '#141414',
       info: '#8a5a00',
-      link: '#2448d8',
-      linkHover: '#172f99'
+      link: '#141414',
+      linkHover: '#141414'
     },
     dark: {
       background: '#0e0e0e',
       foreground: '#f0efec',
-      border: '#333230',
+      border: '#f0efec',
       muted: '#1a1a19',
-      mutedForeground: '#b0aea8',
+      mutedForeground: '#f0efec',
       popover: '#161615',
       popoverForeground: '#f0efec',
       info: '#ffd166',
-      link: '#8aa4ff',
-      linkHover: '#b8c8ff'
+      link: '#f0efec',
+      linkHover: '#f0efec'
     }
   }
 ];
@@ -173,14 +173,17 @@ export function customHeat(p: Palette, accent: string): Heat {
  */
 export function tiles(fills: string[], m: Mode): [string, string, string][] {
   return fills.map((fill) => {
-    const fg = contrast(m.foreground, fill) >= contrast(m.background, fill) ? m.foreground : m.background;
+    let fg = contrast(m.foreground, fill) >= contrast(m.background, fill) ? m.foreground : m.background;
+    // Close to the limit (paper on cobalt, 4.53:1): pure white or black reads better, so the fill keeps its hue.
+    const pure = contrast(fg, '#000000') > contrast(fg, '#ffffff') ? '#ffffff' : '#000000';
+    if (contrast(fg, fill) < 5 && contrast(pure, fill) > contrast(fg, fill)) fg = pure;
     // Light text: darken the fill; dark text: lighten it.
     const away = contrast(fg, '#000000') > contrast(fg, '#ffffff') ? '#000000' : '#ffffff';
     let bg = fill;
     // Whole steps up to t = 1 exactly, so pure black or white is always tried.
     for (let i = 1; i <= 20 && contrast(fg, bg) < 4.5; i++) bg = mix(fill, away, i / 20);
     // The other page colour: a button on the field is filled with the field's text and lettered in this one.
-    return [bg, fg, fg === m.foreground ? m.background : m.foreground];
+    return [bg, fg, contrast(m.foreground, fg) >= contrast(m.background, fg) ? m.foreground : m.background];
   });
 }
 

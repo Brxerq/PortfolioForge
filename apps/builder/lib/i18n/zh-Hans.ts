@@ -272,6 +272,7 @@ export const zhHans: Messages = {
     lon: '经度',
     ctas: '按钮',
     flipHeadlines: '轮播标题',
+    shortName: '常用名',
     timeZone: '时区',
     url: '网址',
     ogImage: '分享图片',
@@ -328,10 +329,11 @@ export const zhHans: Messages = {
     cover: '封面',
     cricket: '板球',
     anvil: '名字锻造',
-    blocks: '海报砖块',
+    blocks: '区块',
     fold: '纸飞机',
     runner: '像素跑者',
     snake: '字节蛇',
+    chase: '海报追逐',
     data: '数据',
     date: '日期',
     decor: '装饰',
@@ -606,7 +608,10 @@ export const zhHans: Messages = {
     tabs: '以标签页显示游戏',
     tabsHint: '选择 2 个或更多即显示标签页。上方选择的游戏最先打开。',
     tabsMax: '最多 {max} 个游戏。取消勾选一个才能选择其他游戏。',
-    gamesOf: '{theme} 游戏'
+    gamesOf: '{theme} 游戏',
+    quote: '引语',
+    quoteBy: '出自',
+    quoteHint: '你喜欢的一句话，显示在报纸主题的头版。'
   },
   wizardName: {
     name: '姓名',
@@ -620,7 +625,9 @@ export const zhHans: Messages = {
     blueprint: '蓝图',
     soft: '柔和',
     bold: '醒目',
-    paper: '纸张'
+    paper: '纸张',
+    poster: '海报墙',
+    broadsheet: '报纸'
   } as Record<string, string>,
   ai: {
     title: 'AI 助手',
@@ -888,7 +895,9 @@ export const zhHans: Messages = {
       split: '分栏',
       editorial: '杂志',
       terminal: '终端',
-      orbit: '轨道'
+      orbit: '轨道',
+      poster: '海报',
+      broadsheet: '报纸'
     } as Record<string, string>,
     noTitle: '添加标题：搜索结果和链接卡片大约显示其中 {shown} 个字符。',
     longTitle: '标题有 {n} 个字符。搜索结果大约显示 {shown} 个；最多允许 {max} 个。',

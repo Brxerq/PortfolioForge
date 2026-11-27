@@ -67,6 +67,14 @@
     transform: none;
   }
 
+  /* Scroll-reveal blocks (use-reveal's [data-wait]) beat main * on specificity: force them visible. */
+  main [data-wait],
+  main [data-wait] > *,
+  main [data-wait]::before {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .pf-section {
     padding-block: var(--space-5);
   }

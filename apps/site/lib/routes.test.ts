@@ -103,6 +103,7 @@ describe('the pages of the site', () => {
       type: 'article',
       title: m.title,
       publishedTime: '2026-03-14',
+      url: '/blog/first/',
       images: [{ url: '/uploads/cover.webp', alt: 'A cover' }]
     });
     expect(m.twitter).toMatchObject({ card: 'summary_large_image' });
@@ -110,6 +111,7 @@ describe('the pages of the site', () => {
     const ar = postMetadata(config, 'ar', 'first');
     expect(ar.title).toBe(`عن الأول · ${demo.site.title}`);
     expect(ar.alternates?.canonical).toBe('/ar/blog/first/');
+    expect(ar.openGraph).toMatchObject({ url: '/ar/blog/first/' });
 
     // A month alone is no date for a crawler; no cover and no share image is a small card.
     const second = postMetadata(config, 'en', 'second');
@@ -117,9 +119,17 @@ describe('the pages of the site', () => {
     expect(second.twitter).toMatchObject({ card: 'summary' });
     // A draft has no page, so no tags.
     expect(postMetadata(config, 'en', 'unfinished')).toEqual({});
-    expect(
-      postMetadata({ ...config, site: { ...config.site, url: undefined } }, 'en', 'first').alternates
-    ).toBeUndefined();
+    const noUrl = postMetadata({ ...config, site: { ...config.site, url: undefined } }, 'en', 'first');
+    expect(noUrl.alternates).toBeUndefined();
+    expect(noUrl.openGraph).not.toHaveProperty('url');
+    // An SVG or video cover is no share image: link cards cannot show it.
+    for (const path of ['uploads/cover.svg', 'uploads/cover.mp4']) {
+      const cover = { ...config.assets.cover!, path };
+      const m = postMetadata({ ...config, assets: { ...config.assets, cover } }, 'en', 'first');
+      expect(m.openGraph).not.toHaveProperty('images');
+      expect(m.twitter).toMatchObject({ card: 'summary' });
+      expect(m.twitter).not.toHaveProperty('images');
+    }
   });
 
   it('gives a list page the section name before the site title, and its own canonical', () => {
@@ -127,6 +137,14 @@ describe('the pages of the site', () => {
     const name = config.sections.find((s) => s.id === 'projects')!.title ?? 'Projects';
     expect(m.title).toBe(`${name} · ${demo.site.title}`);
     expect(m.alternates?.canonical).toBe('/projects/');
-    expect(listMetadata(config, 'ar', { path: 'blog/', ids: ['blog'] }).alternates?.canonical).toBe('/ar/blog/');
+    expect(m.openGraph).toMatchObject({ url: '/projects/' });
+    const ar = listMetadata(config, 'ar', { path: 'blog/', ids: ['blog'] });
+    expect(ar.alternates?.canonical).toBe('/ar/blog/');
+    expect(ar.openGraph).toMatchObject({ url: '/ar/blog/' });
+    const noUrl = listMetadata({ ...config, site: { ...config.site, url: undefined } }, 'en', {
+      path: 'blog/',
+      ids: ['blog']
+    });
+    expect(noUrl.openGraph).not.toHaveProperty('url');
   });
 });

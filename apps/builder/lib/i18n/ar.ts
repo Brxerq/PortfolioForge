@@ -273,6 +273,7 @@ export const ar: Messages = {
     lon: 'خط الطول',
     ctas: 'الأزرار',
     flipHeadlines: 'عناوين متناوبة',
+    shortName: 'الاسم الذي تُعرف به',
     timeZone: 'المنطقة الزمنية',
     url: 'عنوان الويب',
     ogImage: 'صورة المشاركة',
@@ -329,10 +330,11 @@ export const ar: Messages = {
     cover: 'صورة الغلاف',
     cricket: 'كريكيت',
     anvil: 'حدادة الاسم',
-    blocks: 'محطّم الملصق',
+    blocks: 'الكتل',
     fold: 'طائرة ورقية',
     runner: 'عدّاء البكسل',
     snake: 'ثعبان البايت',
+    chase: 'مطاردة الملصق',
     data: 'بيانات',
     date: 'التاريخ',
     decor: 'الزخرفة',
@@ -609,7 +611,10 @@ export const ar: Messages = {
     tabs: 'الألعاب كعلامات تبويب',
     tabsHint: 'اختر لعبتين أو أكثر لإظهار علامات التبويب. اللعبة أعلاه تُفتح أولًا.',
     tabsMax: '{max} ألعاب على الأكثر. ألغِ تحديد لعبة لاختيار أخرى.',
-    gamesOf: 'ألعاب {theme}'
+    gamesOf: 'ألعاب {theme}',
+    quote: 'اقتباس بارز',
+    quoteBy: 'القائل',
+    quoteHint: 'قول تحبه، يظهر في الصفحة الأولى لتصميم الصحيفة.'
   },
   wizardName: {
     name: 'الاسم',
@@ -623,7 +628,9 @@ export const ar: Messages = {
     blueprint: 'المخطط',
     soft: 'ناعم',
     bold: 'جريء',
-    paper: 'ورقي'
+    paper: 'ورقي',
+    poster: 'جدار ملصقات',
+    broadsheet: 'صحيفة'
   },
   ai: {
     title: 'مساعد الذكاء الاصطناعي',
@@ -894,7 +901,9 @@ export const ar: Messages = {
       split: 'مقسوم',
       editorial: 'تحريري',
       terminal: 'طرفية',
-      orbit: 'مدار'
+      orbit: 'مدار',
+      poster: 'ملصق',
+      broadsheet: 'صحيفة'
     },
     noTitle: 'أضف عنوانًا: تعرض نتائج البحث وبطاقات الروابط نحو {shown} حرفًا منه.',
     longTitle: 'في العنوان {n} حرفًا. تعرض نتائج البحث نحو {shown}؛ والحد الأقصى المسموح {max}.',

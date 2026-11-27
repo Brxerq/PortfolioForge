@@ -30,7 +30,7 @@ function glow(ctx: CanvasRenderingContext2D, ink: Ink, x: number, y: number, r: 
   ctx.globalAlpha = 1;
 }
 
-function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }: View, cold: string) {
+export function paint(ctx: CanvasRenderingContext2D, ink: Ink, f: Forge, { w, h, top }: View, cold: string) {
   const px = w < 400 ? 4.5 : 3.4;
   const bar = { x: 20, w: w - 40, y: h - 9 - ANVIL_ROWS.length * px - 4 };
   const mark = bar.x + bar.w * ANVIL.mark;

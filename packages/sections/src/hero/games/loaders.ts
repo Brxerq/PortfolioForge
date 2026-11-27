@@ -14,7 +14,7 @@ export const LOAD: Record<GameId, () => Promise<{ default: ComponentType<GamePro
   cricket: () => import('./cricket/game'),
   runner: () => import('./runner/game'),
   fold: () => import('./fold/game'),
-  blocks: () => import('./blocks/game'),
   anvil: () => import('./anvil/game'),
-  snake: () => import('./snake/game')
+  snake: () => import('./snake/game'),
+  chase: () => import('./chase/game')
 };

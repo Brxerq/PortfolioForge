@@ -4,7 +4,7 @@ GitHub Pages hosts your portfolio for free. You do not need a domain. The workfl
 
 ## Steps
 
-1. Put the repo on your own GitHub account. Fork it, or push your copy to a new repo.
+1. Put the repo on your own GitHub account. Fork it, or push your copy to a new repo. Before you push, press **Save to site** in the builder: it removes the pictures you tried but did not keep from `apps/site/public/uploads`, so they do not go into your repo.
 2. On GitHub, open your repo. Go to **Settings**, then **Pages**.
 3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 4. If you forked the repo, open the **Actions** tab and turn workflows on.
@@ -44,6 +44,6 @@ To build for a sub-path yourself, set the variable to the repo name, for example
 
 A site with `translations` has one page per language: the main language at the root, each other language in its own folder (`/<repo>/ar/` for example). Each page links to the others for search engines, and the sitemap lists every page. Nothing extra is needed to host them.
 
-Search engines read `robots.txt` only at the root of a host. Under a sub-path the file is still written, but it has no effect; the sitemap still works when you submit its address yourself.
+Search engines read `robots.txt` only at the root of a host. Under a sub-path the file is still written, but it has no effect; the sitemap still works when you submit its address yourself. Because crawlers do not read the `Sitemap` line in that file, submit `sitemap.xml` in Google Search Console (and Bing Webmaster Tools).
 
 The build writes its own `404.html`. GitHub Pages shows it for any address that has no page.

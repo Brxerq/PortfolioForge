@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import { SCENE_DATA, SCENE_WEATHER } from '@portfolioforge/engine';
-import { PortfolioConfig, README_CARDS, type SectionInstance } from '@portfolioforge/schema';
+import { GAME_IDS, PortfolioConfig, README_CARDS, type GameId, type SectionInstance } from '@portfolioforge/schema';
 import { contrast, themes } from '@portfolioforge/themes';
 import { SPOTLIGHT, wrap } from './cards';
 import { profileReadme, readmeBlocks, readmeFromPage, readmeLooked, readmeParts } from './index';
 import { README_SCENES } from './scenes';
+import { firstGame } from './games';
 
 /** Fails unless the text is one well-formed element tree (as in packages/engine/src/export-svg.test.ts). */
 function checkXml(xml: string) {
@@ -25,10 +26,10 @@ function checkXml(xml: string) {
       expect(open.pop()).toBe(tag.slice(1));
     } else {
       const selfClosing = tag.endsWith('/');
-      const [, name, attrs] = /^([a-zA-Z]+)((?: [a-zA-Z:-]+="[^"<]*")*) ?\/?$/.exec(tag) ?? [];
+      const [, name, attrs] = /^([a-zA-Z]+)((?: [a-zA-Z][a-zA-Z0-9:-]*="[^"<]*")*) ?\/?$/.exec(tag) ?? [];
       expect(name, `bad tag <${tag}>`).toBeTruthy();
       for (const amp of attrs!.matchAll(/&/g)) expect(attrs!.slice(amp.index)).toMatch(/^&(amp|lt|gt|quot|apos);/);
-      const names = [...attrs!.matchAll(/ ([a-zA-Z:-]+)=/g)].map((m) => m[1]);
+      const names = [...attrs!.matchAll(/ ([a-zA-Z][a-zA-Z0-9:-]*)=/g)].map((m) => m[1]);
       expect(new Set(names).size, `attribute twice in <${tag}>`).toBe(names.length);
       if (!open.length) roots++;
       if (!selfClosing) open.push(name!);
@@ -40,8 +41,8 @@ function checkXml(xml: string) {
 }
 
 /**
- * No script, no event attribute, no foreign content, no SMIL, nothing loaded from elsewhere. The only link is the
- * scene's own JPEG inside the file, and the only `url()` points at a gradient or clip in the same file.
+ * No script, no event attribute, no foreign content, no SMIL, nothing loaded from elsewhere. The only links are
+ * pictures inside the file and shapes, clips or gradients of the same file.
  */
 function checkSafe(svg: string) {
   checkXml(svg);
@@ -49,8 +50,14 @@ function checkSafe(svg: string) {
   expect(svg).not.toMatch(/\son[a-z]+\s*=/i);
   expect(svg).not.toMatch(/foreignObject/i);
   expect(svg).not.toMatch(/<(animate|set)\b/i);
-  expect(svg.replace(/ href="data:image\/jpeg;base64,[A-Za-z0-9+/=]+"/g, '')).not.toMatch(/href/i);
-  expect(svg.replace(/url\(#[a-z]\)/g, '')).not.toMatch(/url\(|@import/i);
+  // A picture inside the file, or a shape, clip or gradient of the same file (a game's own art).
+  const local = [...svg.matchAll(/ href="#([\w-]+)"|url\(#([\w-]+)\)/g)].map((m) => m[1] ?? m[2]!);
+  const ids = new Set([...svg.matchAll(/ id="([\w-]+)"/g)].map((m) => m[1]!));
+  expect(local.filter((id) => !ids.has(id))).toEqual([]);
+  expect(
+    svg.replace(/ href="data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+"/g, '').replace(/ href="#[\w-]+"/g, '')
+  ).not.toMatch(/href/i);
+  expect(svg.replace(/url\(#[\w-]+\)/g, '')).not.toMatch(/url\(|@import/i);
   // The namespace is the only address in the file.
   expect(svg.replace('xmlns="http://www.w3.org/2000/svg"', '')).not.toMatch(/https?:/i);
 }
@@ -137,6 +144,15 @@ function full(): PortfolioConfig {
       }))
     })
   ];
+  return PortfolioConfig.parse(c);
+}
+
+/** `looked()` with the demo hero and its games: `game` and, when given, the ticked `games`. */
+function playing(look: Partial<PortfolioConfig['look']>, game?: GameId, games?: GameId[]): PortfolioConfig {
+  const c = looked(look);
+  const hero = structuredClone(demoConfig.sections.find((s) => s.kind === 'hero')!);
+  Object.assign(hero.content as object, { game, games });
+  c.sections.unshift(hero);
   return PortfolioConfig.parse(c);
 }
 
@@ -504,6 +520,47 @@ describe('profileReadme', () => {
       expect(still, id).not.toMatch(/<style|animation|@keyframes/);
       expect(still, id).toContain('class="w ');
     }
+  });
+
+  // Every game in every theme, light and dark, moving and still: 90 header cards, so a longer time limit.
+  it('draws a moving loop of every game in the header card, safe and small, in every theme', () => {
+    for (const theme of Object.keys(themes) as (keyof typeof themes)[])
+      for (const game of GAME_IDS) {
+        const files = profileReadme(playing({ theme, motion: 'subtle' }, game)).slice(1);
+        files.forEach((f) => checkSafe(f.content));
+        for (const mode of ['light', 'dark']) {
+          const header = card(files, `header-${mode}`);
+          const at = `${theme} ${game} ${mode}`;
+          expect(header, at).toContain(`<g data-game="${game}">`);
+          expect(header.length, at).toBeLessThan(300_000);
+          expect(header, at).toContain('@media (prefers-reduced-motion: reduce){.w{animation:none}}');
+          // Every group that moves has the class the reduced-motion rule stops.
+          const moving = [...header.matchAll(/\.(g\d+)\{animation:/g)].map((m) => m[1]!);
+          expect(moving.length, at).toBeGreaterThan(0);
+          for (const cls of moving) expect(header, at).toContain(`class="w ${cls}"`);
+        }
+        // look.motion "none": the same clip, standing still.
+        const still = card(profileReadme(playing({ theme, motion: 'none' }, game)), 'header-light');
+        expect(still, `${theme} ${game}`).not.toMatch(/<style|animation|@keyframes/);
+        expect(still, game).toContain(`<g data-game="${game}">`);
+      }
+  }, 120_000);
+
+  it('shows the game the hero opens with, and only with an enabled hero, a game and no scene', () => {
+    const label = (id: GameId) => `<g data-game="${id}">`;
+    expect(card(profileReadme(playing({}, 'snake')), 'header-light')).toContain(label('snake'));
+    // The ticked games: `game` when it is ticked, else the first.
+    expect(card(profileReadme(playing({}, 'snake', ['pairs', 'snake'])), 'header-light')).toContain(label('snake'));
+    expect(card(profileReadme(playing({}, 'snake', ['chase', 'fold'])), 'header-light')).toContain(label('chase'));
+    expect(firstGame({})).toBeUndefined();
+    // No game, a hero that is off, and a scene, which the site shows in place of the games.
+    const none = playing({});
+    const off = playing({}, 'snake');
+    off.sections[0]!.enabled = false;
+    const scene = playing({}, 'snake');
+    (scene.sections[0]!.content as { scene?: unknown }).scene = { asset: 'builtin:pixel-scene-alpine-lake' };
+    for (const c of [none, off, scene]) expect(card(profileReadme(c), 'header-light')).not.toContain('data-game=');
+    expect(card(profileReadme(scene), 'header-light')).toContain('<image href=');
   });
 
   it('keeps every card small', () => {

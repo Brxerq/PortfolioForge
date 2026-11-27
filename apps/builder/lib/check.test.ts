@@ -32,4 +32,13 @@ describe('check', () => {
     bad.look.fonts = 'comic';
     expect(check(bad).issues.map((i) => i.path)).toContain('look.fonts');
   });
+
+  it('drops an unused upload only when it has a problem, so one that passes stays offered', () => {
+    const c = structuredClone(demoConfig);
+    c.assets = { loose: meta('loose') };
+    expect(Object.keys(check(c).config!.assets)).toEqual(['loose']);
+    c.assets = { loose: { ...meta('loose'), alt: '' } };
+    expect(check(c)).toMatchObject({ issues: [] });
+    expect(check(c).config!.assets).toEqual({});
+  });
 });

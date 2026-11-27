@@ -268,7 +268,7 @@ export function TerminalShell({
           </a>
           <header className="term-promptline">
             <div className="term-bar">
-              <a href="#main" aria-label={strings.home} className="term-ps">
+              <a href="#main" aria-label={`~/${prompt} $: ${strings.home}`} className="term-ps">
                 <bdi dir="ltr">
                   <span className="term-ps-dim">~/</span>
                   {prompt}

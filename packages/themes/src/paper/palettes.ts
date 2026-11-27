@@ -11,7 +11,7 @@ export const PAPER_PALETTES: [Palette, ...Palette[]] = [
     name: 'Ivory',
     source: 'PortfolioForge',
     note: 'Warm white with a near-black ink and a petrol blue spot; night is warm black with paper-white type.',
-    accent: ramp('#0c6a8f', '#f6f4ef', '#141311'),
+    accent: ramp('#0b5373', '#f6f4ef', '#141311'),
     light: {
       background: '#f6f4ef',
       foreground: '#161514',

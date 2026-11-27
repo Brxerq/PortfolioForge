@@ -16,7 +16,7 @@ import './hero-editor.css';
 import type { HeroContent } from '../../../packages/sections/src/hero/schema';
 
 // The limits come from the hero's schema, as the generated forms read theirs.
-const { ctas, games: gameList } = toJson(registry.hero!.schema).properties!;
+const { ctas, games: gameList, quote: quoteSchema } = toJson(registry.hero!.schema).properties!;
 const MAX_CTAS = ctas!.maxItems!;
 const MAX_LABEL = ctas!.items!.properties!.label!.maxLength;
 const MAX_GAMES = gameList!.maxItems!;
@@ -42,6 +42,13 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
   const setScene = (scene: unknown) => {
     const next = { ...value, scene: scene as HeroContent['scene'] };
     if (!scene) delete next.scene;
+    onChange(next);
+  };
+  // An empty quote removes the key: no quote is no pull quote.
+  const setQuote = (patch: Partial<NonNullable<HeroContent['quote']>>) => {
+    const quote = { text: '', by: '', ...value.quote, ...patch };
+    const next: HeroContent = { ...value, quote };
+    if (!quote.text.trim() && !quote.by.trim()) delete next.quote;
     onChange(next);
   };
   const setCta = (i: number, patch: Partial<HeroContent['ctas'][number]>) =>
@@ -119,6 +126,23 @@ export default function HeroEditor({ value, onChange, errors }: EditorProps<Hero
           </FieldGroup>
         ))}
       </div>
+      <FieldGroup legend={t.quote}>
+        <p className="pf-field-hint">{t.quoteHint}</p>
+        <TextField
+          label={t.quote}
+          value={value.quote?.text ?? ''}
+          maxLength={quoteSchema!.properties!.text!.maxLength}
+          error={errors['quote.text']}
+          onChange={(text) => setQuote({ text })}
+        />
+        <TextField
+          label={t.quoteBy}
+          value={value.quote?.by ?? ''}
+          maxLength={quoteSchema!.properties!.by!.maxLength}
+          error={errors['quote.by']}
+          onChange={(by) => setQuote({ by })}
+        />
+      </FieldGroup>
       <div className="pf-field">
         <label htmlFor={gameId}>{t.game}</label>
         <select

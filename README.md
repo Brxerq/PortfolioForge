@@ -1,5 +1,10 @@
 # PortfolioForge
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/portfolioforge-logo-dark.png">
+  <img alt="PortfolioForge logo" src="docs/portfolioforge-logo-light.png" width="420">
+</picture>
+
 A free, open source portfolio builder. Fill in one config file, or use the builder on your own computer, and get a static site you can host anywhere. No account, no hosting to pay for, no tracking.
 
 It is for anyone who wants their own portfolio site: developers, designers, students, freelancers. No coding? See [Start without coding](docs/start-without-coding.md).
@@ -21,9 +26,9 @@ pnpm install
 pnpm dev:builder
 ```
 
-Open `http://127.0.0.1:3200` in your browser. The builder loads your saved site (`apps/site/portfolio.config.json`) by itself. While that site still shows the demo person, a short welcome comes first: your name and headline (or your CV, with an AI connected), then a theme. You can skip each step. "Save to site" writes your page back to the config. "Load from site" reads the file again after you edit it by hand.
+Open `http://127.0.0.1:3200` in your browser. The first open can take up to a minute while the builder compiles; the tab stays blank until then. The builder loads your saved site (`apps/site/portfolio.config.json`) by itself. While that site still shows the demo person, a short welcome comes first: your name and headline (or your CV, with an AI connected), then a theme. You can skip each step. "Save to site" writes your page back to the config. "Load from site" reads the file again after you edit it by hand.
 
-To see the site itself, run `pnpm dev` and open `http://localhost:3100`.
+To see the site itself, run `pnpm dev` and open `http://127.0.0.1:3100`.
 
 ## Cost
 

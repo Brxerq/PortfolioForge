@@ -275,6 +275,7 @@ export const ko: Messages = {
     lon: '경도',
     ctas: '버튼',
     flipHeadlines: '바뀌는 헤드라인',
+    shortName: '불리는 이름',
     timeZone: '시간대',
     url: '웹 주소',
     ogImage: '공유 이미지',
@@ -331,10 +332,11 @@ export const ko: Messages = {
     cover: '표지',
     cricket: '크리켓',
     anvil: '이름 대장간',
-    blocks: '포스터 퍼즐',
+    blocks: '블록',
     fold: '종이비행기',
     runner: '픽셀 러너',
     snake: '바이트 스네이크',
+    chase: '포스터 추격',
     data: '데이터',
     date: '날짜',
     decor: '장식',
@@ -613,7 +615,10 @@ export const ko: Messages = {
     tabs: '게임을 탭으로',
     tabsHint: '탭을 보이려면 2개 이상 고르세요. 위의 게임이 먼저 열립니다.',
     tabsMax: '게임은 최대 {max}개. 다른 게임을 고르려면 하나를 해제하세요.',
-    gamesOf: '{theme} 게임'
+    gamesOf: '{theme} 게임',
+    quote: '인용문',
+    quoteBy: '말한 사람',
+    quoteHint: '좋아하는 말. 신문 테마의 1면에 보입니다.'
   },
   wizardName: {
     name: '이름',
@@ -627,7 +632,9 @@ export const ko: Messages = {
     blueprint: '청사진',
     soft: '부드럽게',
     bold: '굵게',
-    paper: '종이'
+    paper: '종이',
+    poster: '포스터 벽',
+    broadsheet: '신문'
   } as Record<string, string>,
   ai: {
     title: 'AI 도우미',
@@ -899,7 +906,9 @@ export const ko: Messages = {
       split: '나눔',
       editorial: '에디토리얼',
       terminal: '터미널',
-      orbit: '궤도'
+      orbit: '궤도',
+      poster: '포스터',
+      broadsheet: '신문'
     } as Record<string, string>,
     noTitle: '제목을 추가하세요: 검색 결과와 링크 카드에 약 {shown}자가 보입니다.',
     longTitle: '제목이 {n}자입니다. 검색 결과에는 약 {shown}자가 보이며, 최대 {max}자까지 쓸 수 있습니다.',

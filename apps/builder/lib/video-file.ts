@@ -10,21 +10,24 @@ export const isMp4 = (head: Uint8Array) =>
 
 /** Boxes that hold where, when and on what a video was made (`udta` with GPS in `©xyz`, the QuickTime `meta` keys). */
 const PRIVATE_BOXES = new Set(['udta', 'meta']);
+/** A `uuid` box with this id is XMP, which may hold the place (GPS) and the camera. Other `uuid` boxes stay. */
+const XMP_UUID = Buffer.from('be7acfcb97a942e89c71999491e3afac', 'hex');
 /** Boxes walked into: the file itself, the movie and each track. */
 const PARENT_BOXES = new Set(['moov', 'trak']);
 
 /**
  * Blanks the metadata boxes of an MP4 in place: each becomes a `free` box of the same size, its bytes zeroed. No
  * byte moves, so the chunk offsets stay right and the video still plays. Reads and writes in small parts.
+ * A GPS track inside the media data (as some action cameras write) is not removed.
  */
 export async function blankMetadata(file: string): Promise<void> {
   const fh = await open(file, 'r+');
   try {
-    const head = Buffer.alloc(16);
+    const head = Buffer.alloc(32);
     const zeros = Buffer.alloc(64 * 1024);
     const walk = async (start: number, end: number): Promise<void> => {
       for (let at = start; at + 8 <= end;) {
-        const { bytesRead } = await fh.read(head, 0, 16, at);
+        const { bytesRead } = await fh.read(head, 0, 32, at);
         let size = head.readUInt32BE(0);
         let header = 8;
         if (size === 1) {
@@ -35,7 +38,8 @@ export async function blankMetadata(file: string): Promise<void> {
         // A broken size: stop here rather than guess.
         if (size < header || at + size > end) return;
         const type = head.toString('latin1', 4, 8);
-        if (PRIVATE_BOXES.has(type)) {
+        const xmp = type === 'uuid' && bytesRead >= header + 16 && head.subarray(header, header + 16).equals(XMP_UUID);
+        if (PRIVATE_BOXES.has(type) || xmp) {
           await fh.write(Buffer.from('free', 'latin1'), 0, 4, at + 4);
           for (let p = at + header; p < at + size; p += zeros.length)
             await fh.write(zeros, 0, Math.min(zeros.length, at + size - p), p);

@@ -608,6 +608,14 @@ html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
     border-radius: 0;
     background: var(--background);
   }
+  /* A focused link scrolls clear of the sticky bar. */
+  html[data-theme='forge']:has([data-dock-at='top']) {
+    scroll-padding-top: var(--forge-bar);
+  }
+  /* The padding already clears the bar: keep a nav click landing where it did (bar + 1rem). */
+  html[data-theme='forge']:has([data-dock-at='top']) [data-forge] .pf-section {
+    scroll-margin-top: 1rem;
+  }
   /* chrome.nav pill: the bar as a bracketed capsule a little below the top edge, as wide as the column. */
   html[data-theme='forge'] [data-nav='pill'][data-dock-at='top'] .forge-dock {
     top: 0.75rem;
@@ -634,6 +642,7 @@ html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
   html[data-theme='forge'] [data-dock-at='top'] .forge-nav {
     flex: 0 1 auto;
     justify-content: flex-end;
+    justify-content: safe flex-end;
     column-gap: 0.25rem;
     height: var(--forge-bar);
     margin-block: 0;
@@ -736,6 +745,9 @@ html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
 html[data-theme='forge'] :is([data-dock-at='floating'], [data-dock-at='rail']) .forge-main {
   padding-block-end: 5rem;
 }
+html[data-theme='forge']:has([data-dock-at='floating']) {
+  scroll-padding-bottom: 5rem;
+}
 /* A phone: the dock at the bottom, the full width less 1rem; the first 3 sections, each its icon over its name. */
 @media (max-width: 47.99em) {
   html[data-theme='forge'] {
@@ -787,6 +799,10 @@ html[data-theme='forge'] :is([data-dock-at='floating'], [data-dock-at='rail']) .
   }
   html[data-theme='forge'] [data-forge] .forge-main {
     padding-block-end: 4.5rem;
+  }
+  /* A focused link scrolls clear of the fixed dock. */
+  html[data-theme='forge'] {
+    scroll-padding-bottom: 4.5rem;
   }
 }
 

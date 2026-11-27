@@ -1,34 +1,30 @@
-import { Fragment } from 'react';
 import type { VariantProps } from '@portfolioforge/engine';
 import type { ClientsContent } from '../../clients/schema';
 import { marks } from '../../hero/rich';
 import { PaperHeading, PaperPanel } from './kit';
 
-/** Where the work went, set as copy: one run-on paragraph of places in newspaper columns. */
+/** Briefs: where the work went, in newspaper columns; each place a small-capital dateline that runs into its note. */
 export default function PaperClients({ content, ctx }: VariantProps<ClientsContent>) {
   const { places } = content;
   return (
     <PaperPanel>
-      <PaperHeading ctx={ctx} kind="clients" opener="running" />
+      <PaperHeading ctx={ctx} kind="clients" />
       {places.length ? (
-        <p className="p2-runon">
+        <ul className="pp-briefs">
           {places.map((p, i) => (
-            <Fragment key={i}>
-              {i ? ' ' : null}
-              <bdi data-pf-item={i} className="p2-place">
-                <strong className="p2-place-name">
-                  <bdi>{marks(p.name)}</bdi>
-                </strong>
-                {p.description ? (
-                  <>
-                    {' '}
-                    <bdi>{marks(p.description)}</bdi>
-                  </>
-                ) : null}
-              </bdi>
-            </Fragment>
+            <li key={i} data-pf-item={i} dir="auto">
+              <h3 className="pp-dateline">
+                <bdi>{marks(p.name)}</bdi>
+              </h3>
+              {p.description ? (
+                <p>
+                  <span aria-hidden>{' — '}</span>
+                  <bdi>{marks(p.description)}</bdi>
+                </p>
+              ) : null}
+            </li>
           ))}
-        </p>
+        </ul>
       ) : null}
     </PaperPanel>
   );

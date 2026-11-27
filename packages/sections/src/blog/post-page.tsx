@@ -37,7 +37,7 @@ export function PostPage({
   return (
     <section className="pf-section" data-kind="blog" data-post={post.slug} aria-labelledby="post-title">
       <Panel>
-        <PanelContent className="grid gap-4">
+        <PanelContent className="grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere]">
           <p className="text-sm">
             <a className="link" href={`${home}blog/`}>
               {back}

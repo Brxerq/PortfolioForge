@@ -101,6 +101,9 @@ export function underClassicRoot(html: string, at: number) {
  * - the heading id the section is labelled by (`ctx.headingId`).
  * Runs with the demo content and with the kind's defaults, unless `content` is given.
  */
+/** Layouts that draw no skills, so no tags, as their theme's reference: look.style.tag has nothing to reach there. */
+const NO_TAGS: Partial<Record<ThemeId, SectionKind[]>> = { paper: ['experience', 'projects', 'showcase'] };
+
 export function expectEditHooks(theme: ThemeId, kind: SectionKind, variant = 'classic', content?: unknown) {
   const def = registry[kind]!;
   const parts = themes[theme]?.parts ?? STYLE_PARTS;
@@ -111,14 +114,23 @@ export function expectEditHooks(theme: ThemeId, kind: SectionKind, variant = 'cl
       underClassicRoot(own.page, own.start),
       `${theme} ${kind}: the section sits under the data-classic shell root`
     ).toBe(true);
-    expect(items(own.section), `${theme} ${kind}: data-pf-item marks`).toEqual(items(classic.section));
+    // A layout may show more items than Classic (which folds some behind "Show more"), never fewer, unless it folds
+    // its own behind a closed "Show all" button (aria-expanded="false"), where a press shows the rest.
+    const marked = items(own.section);
+    const folds = /<button[^>]*aria-expanded="false"/.test(own.section);
+    expect(
+      folds ? [] : items(classic.section).filter((i) => !marked.includes(i)),
+      `${theme} ${kind}: data-pf-item marks Classic has`
+    ).toEqual([]);
     const has = slots(own.section);
+    // Classic's "Show more" button is no part a layout must keep: a layout that shows every item has none.
+    const unfolded = classic.section.replace(/<button[^>]*aria-expanded="(true|false)"[^>]*>/g, '');
     for (const part of parts) {
       const slot = PART_SLOTS[part];
-      if (slot && slots(classic.section).has(slot))
+      if (slot && slots(classic.section).has(slot) && !(part === 'tag' && NO_TAGS[theme]?.includes(kind)))
         expect(has.has(slot), `${theme} ${kind}: data-slot="${slot}" for look.style.${part}`).toBe(true);
       const name = PART_CLASSES[part];
-      if (name && hasClass(classic.section, name))
+      if (name && hasClass(unfolded, name))
         expect(hasClass(own.section, name), `${theme} ${kind}: .${name} for look.style.${part}`).toBe(true);
     }
     expect(own.section, `${theme} ${kind}: the heading id`).toContain('id="x-title"');

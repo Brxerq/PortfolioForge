@@ -3,6 +3,7 @@ import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import type { ExperienceContent } from '../schema';
 import { ExperienceView } from '../view';
+import { folds } from '../../folds';
 
 export default function Classic({ content, ctx }: VariantProps<ExperienceContent>) {
   return (
@@ -10,6 +11,7 @@ export default function Classic({ content, ctx }: VariantProps<ExperienceContent
       id={ctx.headingId.replace(/-title$/, '')}
       title={ctx.title ?? 'Experience'}
       t={ctx.strings.section}
+      fold={folds(ctx, content)}
       entries={content.items.map((item, index) => ({
         item,
         index,

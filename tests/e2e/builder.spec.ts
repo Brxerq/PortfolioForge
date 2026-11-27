@@ -86,7 +86,10 @@ for (const { name, id, palettes } of THEMES)
         const html = preview(page).locator('html');
         await expect(html).toHaveAttribute('data-theme', id);
         await expect(html).toHaveAttribute('data-palette', palettes[0].toLowerCase());
-        await expect(page.getByRole('group', { name: 'Ready-made looks' })).toHaveCount(0);
+        // Studio and Paper have their reference look as a ready-made look (lib/presets.ts); the others have none.
+        await expect(page.getByRole('group', { name: 'Ready-made looks' })).toHaveCount(
+          ['studio', 'paper'].includes(id) ? 1 : 0
+        );
         await page.getByLabel('Mode').selectOption(colorScheme);
         await page.getByRole('button', { name: palette, exact: true }).click();
         await expect(html).toHaveAttribute('data-palette', palette.toLowerCase());
@@ -301,7 +304,9 @@ for (const theme of ['Classic', 'Terminal', 'Midnight', 'Paper', 'Studio']) {
     // A solid ring draws in every theme (a spinning one only in Classic's top bar).
     await page.getByRole('group', { name: 'Avatar ring' }).getByRole('button', { name: 'Solid' }).click();
     // A hard pick: pure yellow is unreadable on a light page and must be moved.
-    for (const part of ['avatar ring', 'buttons', 'tags', 'section titles']) {
+    // Studio draws no tags (its parts leave the tag out): skills and tags are plain lines there.
+    const tags = theme !== 'Studio';
+    for (const part of ['avatar ring', 'buttons', ...(tags ? ['tags'] : []), 'section titles']) {
       await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)}: own colour`, { exact: true }).check();
       await page.getByLabel(`${part[0]!.toUpperCase()}${part.slice(1)}: colour`, { exact: true }).fill('#ffff00');
     }
@@ -314,7 +319,7 @@ for (const theme of ['Classic', 'Terminal', 'Midnight', 'Paper', 'Studio']) {
         .first()
         .evaluate((el) => getComputedStyle(el).getPropertyValue('--colors-accent-500').trim());
     expect(await step('#main .pf-btn')).toBe('#ffff00');
-    expect(await step("[data-slot='tag']")).toBe('#ffff00');
+    if (tags) expect(await step("[data-slot='tag']")).toBe('#ffff00');
     expect(await step('#main')).not.toBe('#ffff00');
     // The ring takes the colour; the picture inside keeps the page's own.
     expect(await step('#main .pf-avatar')).toBe('#ffff00');
@@ -824,9 +829,9 @@ const GAME_PLAY = [
   { id: 'cricket', label: 'Pixel cricket', keys: ['KeyA', ' ', 'ArrowRight'] },
   { id: 'runner', label: 'Pixel runner', keys: ['ArrowUp', ' ', 'ArrowDown'] },
   { id: 'fold', label: 'Paper plane', keys: ['ArrowUp', ' ', 'ArrowUp'] },
-  { id: 'blocks', label: 'Poster puzzle', keys: [] },
   { id: 'anvil', label: 'Name forge', keys: [' ', 'Enter'] },
-  { id: 'snake', label: 'Byte snake', keys: ['ArrowUp', 'ArrowRight', 'ArrowDown'] }
+  { id: 'snake', label: 'Byte snake', keys: ['ArrowUp', 'ArrowRight', 'ArrowDown'] },
+  { id: 'chase', label: 'Poster chase', keys: ['ArrowUp', 'ArrowLeft', 'ArrowDown'] }
 ] as const;
 for (const g of GAME_PLAY) {
   test(`hero game ${g.id}: picked, loaded on Play, played by keyboard, paused`, async ({
@@ -845,17 +850,15 @@ for (const g of GAME_PLAY) {
     // Nothing loaded or moving before Play.
     await expect(game.locator('canvas, .pf-game-tile')).toHaveCount(0);
     await game.getByRole('button', { name: 'Play' }).click();
-    if (g.id === 'pairs' || g.id === 'blocks') {
+    if (g.id === 'pairs') {
       await game.getByRole('button', { name: /^Tile 1, / }).click();
       await game.getByRole('button', { name: /^Tile 2, / }).click();
       await expect(game.getByText('Moves 1')).toBeVisible();
-      // In pairs, a third tile turns at once, also while a wrong pair is still shown.
-      if (g.id === 'pairs') {
-        await game.getByRole('button', { name: /^Tile 3, / }).click();
-        await expect(game.getByRole('button', { name: /^Tile 3, / })).not.toHaveAccessibleName(/hidden/, {
-          timeout: 500
-        });
-      }
+      // A third tile turns at once, also while a wrong pair is still shown.
+      await game.getByRole('button', { name: /^Tile 3, / }).click();
+      await expect(game.getByRole('button', { name: /^Tile 3, / })).not.toHaveAccessibleName(/hidden/, {
+        timeout: 500
+      });
       // Tiles a finger can hit on a phone.
       const tile = (await game.locator('.pf-game-tile').first().boundingBox())!;
       if (isMobile) expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
@@ -873,7 +876,7 @@ for (const g of GAME_PLAY) {
       await page.keyboard.press('Enter');
       await expect(right).toBeFocused();
     }
-    if (['runner', 'snake', 'fold', 'blocks'].includes(g.id))
+    if (['runner', 'snake', 'fold', 'chase'].includes(g.id))
       await game.screenshot({ path: testInfo.outputPath(`${g.id}.png`) });
     await game.getByRole('button', { name: 'Pause' }).click();
     await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();

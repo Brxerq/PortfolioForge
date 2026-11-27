@@ -277,6 +277,7 @@ export const ru: Messages = {
     lon: 'Долгота',
     ctas: 'Кнопки',
     flipHeadlines: 'Сменяющиеся заголовки',
+    shortName: 'Как вас называют',
     timeZone: 'Часовой пояс',
     url: 'Веб-адрес',
     ogImage: 'Изображение для соцсетей',
@@ -333,10 +334,11 @@ export const ru: Messages = {
     cover: 'Обложка',
     cricket: 'Крикет',
     anvil: 'Кузница имени',
-    blocks: 'Пазл-плакат',
+    blocks: 'Блоки',
     fold: 'Бумажный самолётик',
     runner: 'Пиксельный бегун',
     snake: 'Байтовая змейка',
+    chase: 'Погоня по плакату',
     data: 'Данные',
     date: 'Дата',
     decor: 'Декор',
@@ -616,7 +618,10 @@ export const ru: Messages = {
     tabs: 'Игры вкладками',
     tabsHint: 'Выберите 2 или больше, чтобы показать вкладки. Игра выше открывается первой.',
     tabsMax: 'Максимум игр: {max}. Снимите одну, чтобы выбрать другую.',
-    gamesOf: 'Игры темы {theme}'
+    gamesOf: 'Игры темы {theme}',
+    quote: 'Цитата',
+    quoteBy: 'Автор',
+    quoteHint: 'Любимое высказывание, на первой полосе темы «Газета».'
   },
   wizardName: {
     name: 'Имя',
@@ -630,7 +635,9 @@ export const ru: Messages = {
     blueprint: 'Чертёж',
     soft: 'Мягкий',
     bold: 'Яркий',
-    paper: 'Бумага'
+    paper: 'Бумага',
+    poster: 'Стена плакатов',
+    broadsheet: 'Газета'
   },
   ai: {
     title: 'Помощник ИИ',
@@ -904,7 +911,9 @@ export const ru: Messages = {
       split: 'Разделённый',
       editorial: 'Журнальный',
       terminal: 'Терминал',
-      orbit: 'Орбита'
+      orbit: 'Орбита',
+      poster: 'Плакат',
+      broadsheet: 'Газета'
     },
     noTitle: 'Добавьте название: результаты поиска и карточки ссылок показывают из него около {shown} симв.',
     longTitle: 'Длина названия: {n} симв. Результаты поиска показывают около {shown}; максимум: {max}.',

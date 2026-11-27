@@ -20,7 +20,7 @@ PortfolioForge needs Node.js 22.12 or newer. If you do not have it, the start fi
 | Mac      | `start-mac.command`                                                                               |
 | Linux    | `start-linux.sh` (from a file manager that runs scripts, or in a terminal: `bash start-linux.sh`) |
 
-The first run installs what the builder needs and takes a few minutes. Later runs are fast.
+The first run installs what the builder needs and takes a few minutes. Later runs are fast. The first time the page opens in the browser it can take up to a minute while the builder compiles; the tab stays blank until then.
 
 If pnpm 12.5.1 is missing, the start file installs it for the whole computer (with corepack or `npm install -g`) and says so first.
 

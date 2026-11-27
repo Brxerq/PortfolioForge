@@ -24,12 +24,13 @@ export function NotFoundBody({
     setText(found);
     document.documentElement.lang = found.tag;
     document.documentElement.dir = found.dir;
+    document.title = document.title.replace(texts[0]!.title, found.title);
   }, [texts, basePath]);
   const home = text === texts[0] ? `${basePath}/` : `${basePath}/${text.tag}/`;
   return (
     <StringsProvider value={text.shell}>
       <VisitorThemes.Provider value={themes}>
-        <main id="main" className="pf-column pf-not-found">
+        <main id="main" className="pf-column pf-not-found" style={{ paddingInline: 'var(--space-5)' }}>
           <h1>{text.title}</h1>
           <a className="pf-button" data-primary="" href={home}>
             {text.home}

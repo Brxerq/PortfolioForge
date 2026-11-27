@@ -278,6 +278,7 @@ export const ja: Messages = {
     lon: '経度',
     ctas: 'ボタン',
     flipHeadlines: '切り替わる見出し',
+    shortName: '呼び名',
     timeZone: 'タイムゾーン',
     url: 'ウェブアドレス',
     ogImage: 'SNS 用画像',
@@ -334,10 +335,11 @@ export const ja: Messages = {
     cover: 'カバー',
     cricket: 'クリケット',
     anvil: '名前の鍛冶',
-    blocks: 'ポスターパズル',
+    blocks: 'ブロック',
     fold: '紙飛行機',
     runner: 'ピクセルランナー',
     snake: 'バイトスネーク',
+    chase: 'ポスターチェイス',
     data: 'データ',
     date: '日付',
     decor: '装飾',
@@ -620,7 +622,10 @@ export const ja: Messages = {
     tabs: 'ゲームをタブで表示',
     tabsHint: 'タブを表示するには 2 つ以上選んでください。上のゲームが最初に開きます。',
     tabsMax: 'ゲームは最大 {max} 個です。ほかを選ぶには 1 つチェックを外してください。',
-    gamesOf: '{theme} のゲーム'
+    gamesOf: '{theme} のゲーム',
+    quote: '引用',
+    quoteBy: '発言者',
+    quoteHint: '好きな言葉。新聞テーマの一面に表示されます。'
   },
   wizardName: {
     name: '名前',
@@ -634,7 +639,9 @@ export const ja: Messages = {
     blueprint: '設計図',
     soft: 'ソフト',
     bold: 'ボールド',
-    paper: 'ペーパー'
+    paper: 'ペーパー',
+    poster: 'ポスターの壁',
+    broadsheet: '新聞'
   },
   ai: {
     title: 'AI ヘルパー',
@@ -909,7 +916,9 @@ export const ja: Messages = {
       split: '分割',
       editorial: 'エディトリアル',
       terminal: 'ターミナル',
-      orbit: '軌道'
+      orbit: '軌道',
+      poster: 'ポスター',
+      broadsheet: '新聞'
     },
     noTitle: 'タイトルを追加してください: 検索結果とリンクカードには約 {shown} 文字が表示されます。',
     longTitle: 'タイトルは {n} 文字です。検索結果に表示されるのは約 {shown} 文字で、上限は {max} 文字です。',

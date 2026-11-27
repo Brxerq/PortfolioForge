@@ -7,13 +7,17 @@ import { demoContent, renderSection } from './testing';
 const THEMES: ThemeId[] = ['classic', 'terminal', 'forge', 'paper', 'studio'];
 
 describe('lists of equal strings', () => {
-  it.each(THEMES)('%s draws two equal bullet points and two equal skills', (theme) => {
+  // Studio's Work ledger draws no highlights and Paper's no skills, as the references (themed/<theme>/experience-*).
+  it.each(THEMES.filter((t) => t !== 'studio'))('%s draws two equal bullet points', (theme) => {
     const content = structuredClone(demoContent('experience')) as ExperienceContent;
-    const position = content.items[0]!.positions[0]!;
-    position.highlights = ['Same bullet twice', 'Same bullet twice'];
-    position.skills = ['Twin', 'Twin'];
+    content.items[0]!.positions[0]!.highlights = ['Same bullet twice', 'Same bullet twice'];
     const { section } = renderSection(theme, 'experience', 'classic', content);
     expect(section.split('Same bullet twice').length - 1).toBeGreaterThanOrEqual(2);
+  });
+  it.each(THEMES.filter((t) => t !== 'studio' && t !== 'paper'))('%s draws two equal skills', (theme) => {
+    const content = structuredClone(demoContent('experience')) as ExperienceContent;
+    content.items[0]!.positions[0]!.skills = ['Twin', 'Twin'];
+    const { section } = renderSection(theme, 'experience', 'classic', content);
     expect(section.split('Twin').length - 1).toBeGreaterThanOrEqual(2);
   });
 });

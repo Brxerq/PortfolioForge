@@ -30,11 +30,13 @@ export default function PixelAvatar({
   const introRef = useRef<HTMLCanvasElement>(null);
   const hoverRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  const [show, setShow] = useState(false); // reveal the sharp image
+  // Visible in the server HTML, so it paints before scripts; the intro hides it only if it has not painted yet.
+  const [show, setShow] = useState(true);
   const [cors, setCors] = useState(true); // fall back to a plain <img> if CORS fails
 
   useEffect(() => {
     if (!src) return;
+    const painted = imgRef.current?.complete;
     const wrap = wrapRef.current!,
       intro = introRef.current!;
     const hover = hoverRef.current!;
@@ -383,12 +385,29 @@ export default function PixelAvatar({
         showFinal();
       }, 1500);
     };
+    // A picture not painted yet plays the intro; a painted one is never hidden, it only gets the hover effect.
+    const playIntro = !painted && !still();
+    if (playIntro) {
+      setShow(false);
+      rescue = setTimeout(showFinal, 1500);
+    }
     img.onload = () => {
-      if (still()) {
-        showFinal();
+      if (playIntro) {
+        watch();
         return;
       }
-      watch();
+      started = true;
+      if (still()) return;
+      const rect = wrap.getBoundingClientRect();
+      W = Math.round(rect.width);
+      H = Math.round(rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!W || !H) return;
+      try {
+        initHover();
+      } catch {
+        // no hover effect (a picture the canvas cannot read), the picture still shows
+      }
     };
     img.onerror = () => {
       setCors(false);
@@ -422,6 +441,9 @@ export default function PixelAvatar({
         src={src}
         alt={alt}
         draggable={false}
+        width={320}
+        height={320}
+        fetchPriority="high"
         crossOrigin={cors ? 'anonymous' : undefined}
         onError={() => {
           if (cors) setCors(false);
@@ -432,7 +454,8 @@ export default function PixelAvatar({
         ref={introRef}
         aria-hidden="true"
         className={`absolute inset-0 z-0 size-full motion-safe:transition-opacity ${show ? 'opacity-0' : 'opacity-100'}`}
-        style={{ transitionDuration: REVEAL_MS + 'ms' }}
+        // Fade only on the reveal: when the intro hides the picture, the canvas takes its place at once.
+        style={{ transitionDuration: show ? REVEAL_MS + 'ms' : '0ms' }}
       />
       <canvas ref={hoverRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] size-full" />
     </div>

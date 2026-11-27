@@ -255,6 +255,22 @@ export const zhHant: Strings = {
         over: '{name} 吃了 {n} 隻蟲子',
         overOne: '{name} 吃了 1 隻蟲子'
       },
+      chase: {
+        label: '海報追逐',
+        tab: '追逐',
+        help: '用方向鍵或 W、A、S、D 控制印章。在手機上，使用「向左轉」和「向右轉」。在三塊橡皮擦的追趕下吃掉迷宮裡的所有圓點。油漆罐會讓橡皮擦逃跑幾秒：這時你可以抓住它們。有一列從一側通到另一側。被抓住會失去 3 條命中的一條。',
+        keys: ['轉向'],
+        touch: '點按左轉或右轉',
+        venue: '海報迷宮 / 單人',
+        rules: '{lives} 條命',
+        left: '左轉',
+        right: '右轉',
+        can: '油漆罐。橡皮擦逃跑了。',
+        caught: '抓住一塊橡皮擦。',
+        hit: '被抓住了。還剩 {n} 條命。',
+        clear: '清空了。新的迷宮。',
+        over: '{name} 得了 {n} 分'
+      },
       fold: {
         label: '紙飛機',
         tab: '紙飛機',
@@ -268,16 +284,6 @@ export const zhHant: Strings = {
         hit: '被撞到。剩餘飛機：{n}。',
         over: '{name} 穿過了 {n} 個空隙',
         overOne: '{name} 穿過了 1 個空隙'
-      },
-      blocks: {
-        label: '海報拼圖',
-        tab: '拼圖',
-        help: '按從左到右、從上到下的順序將拼塊 1 至 9 排好，重建海報。點擊兩個拼塊即可交換，也可使用 Tab 和 Enter 或空白鍵。再次點擊選中的拼塊可取消選取。沒有倒數計時和生命限制，盡量用最少的交換次數完成。',
-        keys: ['選擇拼塊', '選取 / 交換'],
-        touch: '點擊兩個拼塊進行交換',
-        venue: '海報 / 單人',
-        rules: '{tiles} 塊拼圖 · 無倒數',
-        done: '{name} 用 {n} 次交換完成了海報'
       },
       anvil: {
         label: '名字鍛造',

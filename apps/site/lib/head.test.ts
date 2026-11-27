@@ -24,14 +24,28 @@ describe('head tags', () => {
     expect(m.alternates?.languages).toEqual({ en: '/', ar: '/ar/', 'x-default': '/' });
     expect(m.openGraph).toMatchObject({ images: [{ url: '/uploads/og.png', width: 1200, height: 630 }] });
     expect(m.twitter).toMatchObject({ card: 'summary_large_image' });
+    expect(m.openGraph).toMatchObject({ url: '/' });
     expect(metadataFor(withUrl, 'ar').alternates?.canonical).toBe('/ar/');
+    expect(metadataFor(withUrl, 'ar').openGraph).toMatchObject({ url: '/ar/' });
   });
 
   it('sets no canonical or og:image without the site address', () => {
     const m = metadataFor({ ...withUrl, site: { ...withUrl.site, url: undefined } });
     expect(m.alternates).toBeUndefined();
     expect(m.openGraph).not.toHaveProperty('images');
+    expect(m.openGraph).not.toHaveProperty('url');
     expect(m.twitter).toMatchObject({ card: 'summary' });
+  });
+
+  it('shares only a PNG or JPEG file as the share image', () => {
+    const withPath = (path: string) => metadataFor({ ...withUrl, assets: { og: { ...withUrl.assets.og!, path } } });
+    expect(withPath('uploads/og.jpg').openGraph).toMatchObject({ images: [{ url: '/uploads/og.jpg' }] });
+    for (const path of ['uploads/og.webp', 'uploads/og.svg', 'uploads/og.mp4']) {
+      const m = withPath(path);
+      expect(m.openGraph).not.toHaveProperty('images');
+      expect(m.twitter).toMatchObject({ card: 'summary' });
+      expect(m.twitter).not.toHaveProperty('images');
+    }
   });
 
   it('lists every language page once in the sitemap', () => {

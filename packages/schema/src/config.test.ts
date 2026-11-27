@@ -226,6 +226,17 @@ describe('schema version 3', () => {
     });
   });
 
+  it('gives a v31 hero with the removed game blocks the chase, once, in game and games', () => {
+    const old = { ...clone(), schemaVersion: 31 };
+    const hero = old.sections.find((s) => s.kind === 'hero')!;
+    Object.assign(hero.content as object, { game: 'blocks', games: ['blocks', 'chase', 'runner'] });
+    const r = parseConfig(old);
+    expect(r.ok && r.config.sections.find((s) => s.kind === 'hero')?.content).toMatchObject({
+      game: 'chase',
+      games: ['chase', 'runner']
+    });
+  });
+
   it('accepts look.style parts and rejects an unknown option', () => {
     const c = structuredClone(demoConfig);
     c.look.style = { avatar: 'hexagon', nodes: 'plus', background: 'aurora' };

@@ -16,18 +16,22 @@ export function ExperienceView({
   id,
   title,
   entries,
-  t
+  t,
+  fold
 }: {
   id: string;
   title: string;
   entries: Entry[];
   t: SectionStrings;
+  /** False on a section's own page and on a home page with a View all link (`folds`): every item shows. */
+  fold: boolean;
 }) {
   const [open, setOpen] = useState(false);
   /** Two groups, each in data order. The main roles past the first three stay behind "Show more". */
   const main = entries.filter((e) => !e.item.side);
   const side = entries.filter((e) => e.item.side);
-  const visible = open ? main : main.slice(0, MAX);
+  const max = fold ? MAX : Infinity;
+  const visible = open ? main : main.slice(0, max);
   const list = (group: Entry[]) =>
     group.map(({ item, index, logo }) => (
       <ExperienceItem key={item.id} anchor={`${id}-${item.id}`} index={index} experience={item} logo={logo} t={t} />
@@ -39,7 +43,7 @@ export function ExperienceView({
 
       <div className="px-4">{list(visible)}</div>
 
-      {main.length > MAX ? <ShowMore open={open} onToggle={() => setOpen((value) => !value)} /> : null}
+      {main.length > max ? <ShowMore open={open} onToggle={() => setOpen((value) => !value)} /> : null}
 
       {side.length > 0 ? (
         <div className="screen-line-top px-4">
@@ -123,7 +127,7 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
         <h4 className="flex-1 font-medium text-balance">{marks(position.title)}</h4>
       </div>
 
-      <dl className="flex items-center gap-2 ps-9 text-sm text-muted-foreground">
+      <dl className="flex flex-wrap items-center gap-2 ps-9 text-sm text-muted-foreground">
         <div>
           <dt className="sr-only">{t.employmentPeriod}</dt>
           <dd className="flex items-center gap-0.5 tabular-nums">

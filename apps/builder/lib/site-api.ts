@@ -1,6 +1,6 @@
 import { parseConfig, type Issue, type PortfolioConfig } from '@portfolioforge/schema';
 import { fill, messagesNow } from './i18n';
-import { problemsOf } from './problems';
+import { problemsOf, useOf } from './problems';
 
 /** `folder`: the site folder as the server names it. `none`: there is no saved site yet (the only failure that is safe to save over). */
 export type SiteResult =
@@ -11,19 +11,8 @@ const fail = () => messagesNow().bar.noSite;
 
 /** Where a picture is used, in the words of the builder's form ("Projects · item 2 · Cover"). */
 function usedAt(config: PortfolioConfig, id: string): string | undefined {
-  const paths: string[] = [];
-  const walk = (v: unknown, at: string) => {
-    if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
-    else if (v && typeof v === 'object')
-      for (const [k, x] of Object.entries(v))
-        if (k === 'asset' && x === id) paths.push(at);
-        else if (k !== 'assets') walk(x, at ? `${at}.${k}` : k);
-  };
-  walk(config, '');
-  return problemsOf(
-    config,
-    paths.slice(0, 1).map((path) => ({ path, message: '' }))
-  )[0]?.where;
+  const path = useOf(config, id);
+  return path ? problemsOf(config, [{ path, message: '' }])[0]?.where : undefined;
 }
 
 async function reply(res: Response, sent?: PortfolioConfig): Promise<SiteResult> {

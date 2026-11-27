@@ -426,7 +426,7 @@ function Body({
     <div className="pf-section pf-back pb-0">
       <h1 className="sr-only">{config.profile.name}</h1>
       <p className="px-4 pt-4 text-sm">
-        <a className="link" href={`${home}#${only[0]}`}>
+        <a className="link inline-flex min-h-6 items-center" href={`${home}#${only[0]}`}>
           {strings.shell.home}
         </a>
       </p>
@@ -437,6 +437,7 @@ function Body({
     const { profile } = config;
     const shared = {
       name: profile.name,
+      shortName: profile.shortName,
       // A logo keeps its own shape; an avatar is cropped to a circle.
       avatar: (config.site.logo ?? profile.avatar) && (
         <Picture

@@ -255,6 +255,22 @@ export const pt: Strings = {
         over: '{name} comeu {n} bugs',
         overOne: '{name} comeu 1 bug'
       },
+      chase: {
+        label: 'Perseguição no pôster',
+        tab: 'Perseguição',
+        help: 'Guie o carimbo com as setas ou W, A, S e D. No celular, use Virar à esquerda e Virar à direita. Coma todos os pontos do labirinto enquanto três borrachas perseguem você. Uma lata de tinta assusta as borrachas por alguns segundos: então você pode pegá-las. Uma fileira passa de um lado para o outro. Ser pego custa uma de 3 vidas.',
+        keys: ['Guiar'],
+        touch: 'Toque em Virar à esquerda ou Virar à direita',
+        venue: 'Labirinto do pôster / Solo',
+        rules: '{lives} vidas',
+        left: 'Virar à esquerda',
+        right: 'Virar à direita',
+        can: 'Lata de tinta. As borrachas fogem.',
+        caught: 'Borracha pega.',
+        hit: 'Pego. Restam {n} vidas.',
+        clear: 'Tabuleiro limpo. Um labirinto novo.',
+        over: '{name} fez {n} pontos'
+      },
       fold: {
         label: 'Avião de papel',
         tab: 'Avião',
@@ -268,16 +284,6 @@ export const pt: Strings = {
         hit: 'Batida. Aviões restantes: {n}.',
         over: '{name} passou {n} vãos',
         overOne: '{name} passou 1 vão'
-      },
-      blocks: {
-        label: 'Quebra-cabeça de pôster',
-        tab: 'Quebra-cabeça',
-        help: 'Remonte o pôster colocando as peças de 1 a 9 em ordem, da esquerda para a direita e de cima para baixo. Toque em duas peças para trocá-las, ou use Tab e Enter ou Espaço. Toque de novo numa peça selecionada para desmarcá-la. Sem tempo nem vidas: resolva com o menor número de trocas.',
-        keys: ['Escolher peça', 'Selecionar / trocar'],
-        touch: 'Toque em duas peças para trocá-las',
-        venue: 'Pôster / Solo',
-        rules: '{tiles} peças · Sem tempo',
-        done: '{name} remontou o pôster em {n} trocas'
       },
       anvil: {
         label: 'Forja de nome',

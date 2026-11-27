@@ -255,6 +255,22 @@ export const fr: Strings = {
         over: '{name} a mangé {n} bogues',
         overOne: '{name} a mangé 1 bogue'
       },
+      chase: {
+        label: 'Poursuite d’affiche',
+        tab: 'Poursuite',
+        help: 'Dirigez le tampon avec les flèches ou W, A, S et D. Sur un téléphone, utilisez Tourner à gauche et Tourner à droite. Mangez tous les points du labyrinthe pendant que trois gommes vous poursuivent. Un pot de peinture effraie les gommes quelques secondes : vous pouvez alors les attraper. Une rangée passe d’un côté à l’autre. Être attrapé coûte une de 3 vies.',
+        keys: ['Diriger'],
+        touch: 'Touchez Tourner à gauche ou Tourner à droite',
+        venue: 'Labyrinthe d’affiche / Solo',
+        rules: '{lives} vies',
+        left: 'Tourner à gauche',
+        right: 'Tourner à droite',
+        can: 'Pot de peinture. Les gommes fuient.',
+        caught: 'Gomme attrapée.',
+        hit: 'Attrapé. Encore {n} vies.',
+        clear: 'Plateau vidé. Un nouveau labyrinthe.',
+        over: '{name} a marqué {n} points'
+      },
       fold: {
         label: 'Avion en papier',
         tab: 'Avion',
@@ -268,16 +284,6 @@ export const fr: Strings = {
         hit: 'Touché. Avions restants : {n}.',
         over: '{name} a passé {n} ouvertures',
         overOne: '{name} a passé 1 ouverture'
-      },
-      blocks: {
-        label: 'Puzzle affiche',
-        tab: 'Puzzle',
-        help: 'Reconstruisez l’affiche en classant les pièces de 1 à 9, de gauche à droite et de haut en bas. Touchez deux pièces pour les échanger, ou utilisez Tab puis Entrée ou Espace. Touchez à nouveau une pièce sélectionnée pour l’annuler. Sans chrono ni vies : faites le moins d’échanges possible.',
-        keys: ['Choisir', 'Sélectionner / échanger'],
-        touch: 'Touchez deux pièces pour les échanger',
-        venue: 'Affiche / Solo',
-        rules: '{tiles} pièces · Sans chrono',
-        done: '{name} a reconstruit l’affiche en {n} échanges'
       },
       anvil: {
         label: 'Forge du nom',

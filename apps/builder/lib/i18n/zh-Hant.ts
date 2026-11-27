@@ -272,6 +272,7 @@ export const zhHant: Messages = {
     lon: '經度',
     ctas: '按鈕',
     flipHeadlines: '輪播標語',
+    shortName: '常用名',
     timeZone: '時區',
     url: '網址',
     ogImage: '社群分享圖片',
@@ -328,10 +329,11 @@ export const zhHant: Messages = {
     cover: '封面',
     cricket: '板球',
     anvil: '名字鍛造',
-    blocks: '海報磚塊',
+    blocks: '區塊',
     fold: '紙飛機',
     runner: '像素跑者',
     snake: '位元組蛇',
+    chase: '海報追逐',
     data: '資料',
     date: '日期',
     decor: '裝飾',
@@ -606,7 +608,10 @@ export const zhHant: Messages = {
     tabs: '以分頁顯示遊戲',
     tabsHint: '選擇 2 個以上即顯示分頁。上方的「遊戲」會最先開啟。',
     tabsMax: '最多 {max} 個遊戲。取消勾選一個才能選擇其他遊戲。',
-    gamesOf: '{theme} 遊戲'
+    gamesOf: '{theme} 遊戲',
+    quote: '引語',
+    quoteBy: '出自',
+    quoteHint: '你喜歡的一句話，顯示在報紙主題的頭版。'
   },
   wizardName: {
     name: '名字',
@@ -620,7 +625,9 @@ export const zhHant: Messages = {
     blueprint: '藍圖',
     soft: '柔和',
     bold: '醒目',
-    paper: '紙張'
+    paper: '紙張',
+    poster: '海報牆',
+    broadsheet: '報紙'
   },
   ai: {
     title: 'AI 助手',
@@ -882,7 +889,16 @@ export const zhHant: Messages = {
       shield: '盾牌',
       ticket: '票券'
     },
-    templates: { band: '橫帶', centered: '置中', split: '分割', editorial: '雜誌', terminal: '終端', orbit: '軌道' },
+    templates: {
+      band: '橫帶',
+      centered: '置中',
+      split: '分割',
+      editorial: '雜誌',
+      terminal: '終端',
+      orbit: '軌道',
+      poster: '海報',
+      broadsheet: '報紙'
+    },
     noTitle: '請加入標題：搜尋結果和連結卡片大約會顯示其中 {shown} 個字元。',
     longTitle: '標題有 {n} 個字元。搜尋結果大約顯示 {shown} 個；上限為 {max} 個。',
     noDescription: '請加入說明：搜尋結果和連結卡片大約會顯示其中 {shown} 個字元。',

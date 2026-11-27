@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { MenuIcon, XIcon } from 'lucide-react';
-import { themeOptionValues, type SectionKind } from '@portfolioforge/schema';
+import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
 import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
@@ -19,6 +19,7 @@ import { useCutLinks } from '../classic/cut-links';
 import { STUDIO_PALETTES } from './palettes';
 import type { Words } from './strings';
 import { Strip } from './strip';
+import { joinsPrevious, STUDIO_JOINS } from '../joins';
 
 /** Panels without a visible heading: not listed in the nav or the menu. */
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
@@ -83,16 +84,16 @@ function useCurrent(ids: string[]) {
  * The Studio page: a sticky bar (the name on a pill, the links as pills, the switches) over a wall of tiles on the
  * paper. The name closes the page again, in a strip on the ink.
  */
-export function StudioShell({ name, socials, sections, chrome, strings, words, themeOptions, children }: ShellProps) {
+export function StudioShell({ name, shortName, socials, sections, chrome, strings, words, children }: ShellProps) {
   const w = words as Words;
-  const run = Boolean(themeOptionValues(themeOptions, 'studio').marquee);
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   useSyncDark();
   const key = sections.map((s) => s.id).join(' ');
   // The heading, then each item of each section rises in as it scrolls into view.
-  useReveal(root, '[data-st-head], [data-pf-item], .st-rise', key);
-  const titled = sections.filter((s) => !UNTITLED.includes(s.kind));
+  useReveal(root, '[data-st-rise], [data-pf-item], .st-rise', key);
+  // A section that joins the one before it has no link of its own (joins.ts).
+  const titled = sections.filter((s, i, all) => !UNTITLED.includes(s.kind) && !joinsPrevious(STUDIO_JOINS, all, i));
   // The person's own pick shows whole (at most 8); else the first few, the rest in the command menu.
   const linked = navSections(sections, chrome, titled.slice(0, IN_BAR));
   const sheetLinks = navSections(sections, chrome, titled);
@@ -114,8 +115,8 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, t
             {strings.skipToContent}
           </a>
           <header className="st-bar">
-            <a href="#main" className="st-wordmark" aria-label={`${strings.home}: ${name}`}>
-              <bdi>{name}</bdi>
+            <a href="#main" className="st-wordmark" aria-label={`${shortName ?? name}: ${strings.home}`}>
+              <bdi>{shortName ?? name}</bdi>
             </a>
             <nav aria-label={strings.sections} className="st-nav">
               <ul ref={links} className="st-links">
@@ -141,7 +142,7 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, t
                 onClick={() => sheet.current?.showModal()}
               >
                 <MenuIcon aria-hidden className="size-4" />
-                {w.menu}
+                <span className="st-menu-word">{w.menu}</span>
               </button>
             </nav>
             <div className="st-controls">
@@ -181,12 +182,12 @@ export function StudioShell({ name, socials, sections, chrome, strings, words, t
               {children}
             </div>
           </main>
-          {/* The close: the name again in a strip on the ink, the links under it (chrome.footer none and line). */}
+          {/* The close: the name again on a still strip of the ink, the year and the links under it (chrome.footer line; none draws no footer). */}
           {chrome.footer === 'columns' || chrome.footer === 'signature' ? (
             <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
-          ) : (
+          ) : chrome.footer === 'none' ? null : (
             <footer className="st-foot">
-              <Strip items={[name]} run={run} pause={w.pauseMarquee} hidden className="st-foot-strip" />
+              <Strip items={[name]} run={false} pause={w.pauseMarquee} hidden className="st-foot-strip" />
               <div className="st-foot-line">
                 <p className="st-copy" suppressHydrationWarning>
                   {chrome.footer === 'line' ? <>© {new Date().getFullYear()} </> : null}

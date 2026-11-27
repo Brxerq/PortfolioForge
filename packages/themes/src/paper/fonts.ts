@@ -5,6 +5,8 @@ import '@fontsource/newsreader/latin-400-italic.css';
 import '@fontsource/newsreader/latin-500.css';
 import '@fontsource/newsreader/latin-600.css';
 import '@fontsource/newsreader/latin-700.css';
+// The nameplate's weight.
+import '@fontsource/newsreader/latin-800.css';
 import '@fontsource/source-serif-4/latin-400.css';
 import '@fontsource/source-serif-4/latin-400-italic.css';
 import '@fontsource/source-serif-4/latin-500.css';

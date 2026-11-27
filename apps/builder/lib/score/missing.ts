@@ -6,7 +6,7 @@ import { sectionLabel } from '../problems';
 import { filled, FROM_ELSEWHERE } from './checks/empty-sections';
 import { suggestions } from './index';
 import type { Suggestion } from './types';
-import { blank } from './walk';
+import { blank, record } from './walk';
 
 /** One thing the page still lacks: what to add, and the config path of its field for a jump there. */
 export type Missing = Pick<Suggestion, 'id' | 'message' | 'path'>;
@@ -19,6 +19,19 @@ export type Missing = Pick<Suggestion, 'id' | 'message' | 'path'>;
 const FROM_SCORE = /^(bio-empty$|contact-none$|empty-section:|project-link:|demo-|site-url$)/;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The path of the first text under `value` (`sections[3].content.items[0].label`), so a jump opens a field. */
+function firstText(value: unknown, path: string): string | undefined {
+  if (typeof value === 'string') return path;
+  const entries = Array.isArray(value)
+    ? value.map((v, i) => [`${path}[${i}]`, v] as const)
+    : Object.entries(record(value) ?? {}).map(([k, v]) => [`${path}.${k}`, v] as const);
+  for (const [at, v] of entries) {
+    const hit = firstText(v, at);
+    if (hit) return hit;
+  }
+  return undefined;
+}
 
 /**
  * What the page still lacks, from the config alone: nothing is stored, so the list is the same after a reload, and
@@ -60,7 +73,11 @@ export function missing(config: PortfolioConfig): Missing[] {
       out.push({ id: `missing-section:${s.id}`, message: fill(t.missSection, { name: sectionLabel(s) }), path });
     // The sample items a new section starts with ("Add a section"), which the demo text check does not know.
     if (s.enabled && filled(defaults) && same(s.content, defaults) && !out.some((o) => o.path?.startsWith(path)))
-      out.push({ id: `missing-sample:${s.id}`, message: fill(t.sample, { where: sectionLabel(s) }), path });
+      out.push({
+        id: `missing-sample:${s.id}`,
+        message: fill(t.sample, { where: sectionLabel(s) }),
+        path: firstText(s.content, path) ?? path
+      });
   });
   return out;
 }

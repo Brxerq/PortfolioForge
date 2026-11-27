@@ -14,6 +14,7 @@ import {
   getTheme,
   partColorCss,
   sectionAccentCss,
+  switchedThemeOptions,
   themes,
   type ColorTokens,
   type Palette,
@@ -67,6 +68,7 @@ export function visitorConfig(config: PortfolioConfig, theme: Theme): PortfolioC
     look: {
       ...config.look,
       ...theme.defaults.look,
+      themeOptions: switchedThemeOptions(config.look.themeOptions, theme),
       theme: theme.id,
       palette: theme.palettes[0].id,
       fonts: theme.fonts[0].id

@@ -101,10 +101,11 @@
 
 /*
  * Classic and Terminal: on a desktop the whole page (column, type, icons, all in rem) is one step
- * larger. Midnight is sized in px and zooms its own column, so the rule keys on these two layouts.
+ * larger. Midnight is sized in px and zooms its own column, so the rule keys on these two layouts. Paper and Studio
+ * keep data-classic for the section kit but are sized to their reference at 16px, so they stay out.
  */
 @media (min-width: 62em) {
-  html:has([data-classic]) {
+  html:has([data-classic]):not([data-theme='paper'], [data-theme='studio']) {
     font-size: calc(var(--text-scale, 1) * 112.5%);
   }
 }

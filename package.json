@@ -27,6 +27,7 @@
     "format:config": "vitest run --root . --config scripts/format-config.vitest.config.ts",
     "gen:schema": "vitest run --root . --config scripts/gen-schema.vitest.config.ts",
     "gen:readme-scenes": "vitest run --root . --config scripts/gen-readme-scenes.vitest.config.ts",
+    "gen:readme-games": "vitest run --root . --config scripts/gen-readme-games.vitest.config.ts",
     "new:section": "node scripts/new-section.mjs",
     "new:theme": "node scripts/new-theme.mjs"
   },

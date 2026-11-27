@@ -10,6 +10,16 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 
 ## [Unreleased]
 
+### Added
+
+- Light and dark PortfolioForge logos for the project README and a matching favicon.
+
+### Changed
+
+- Studio and Paper are rebuilt to their reference design: new sections and front page, the reference look when a visitor or the builder switches to them, share images in the theme's colours, and better phone layout and spacing.
+- Launch audit fixes: accessibility, privacy of uploads, page speed and builder saves, and the docs now match what the code does.
+- The Studio hero game Poster puzzle is replaced by Poster chase: steer a stamp through a maze, eat the dots and keep away from three erasers. A page that had the puzzle opens with the chase.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added
@@ -24,6 +34,6 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 - An optional AI helper in the builder, with your own `claude` or `codex` program or an API key: Edit with AI, Fill from my CV, Translate, and Review with AI. Every change is shown before Accept.
 - Get logo, Get screenshot and Get from GitHub in the builder.
 - Search and share files in the build: favicon, share image, `sitemap.xml`, `robots.txt`, a 404 page and a print style.
-- Export of a ready-to-host folder or zip with a GitHub Pages workflow, and a GitHub profile README with picture cards.
+- Export of a ready-to-host folder or zip with a GitHub Pages workflow, and a GitHub profile README with picture cards. Its header card shows the hero's scene, or a few seconds of the hero's game, with the game's own art and real play.
 - Start files for Windows, macOS and Linux for people who do not use a terminal.
 - Fill from my CV leaves the CV's phone number off the page until you tick "Phone number".

@@ -64,7 +64,8 @@ export default function Letter({ content, ctx }: VariantProps<AboutContent>) {
                 {item.at ? (
                   <>
                     {' '}
-                    <span aria-label={ctx.strings.section.at}>@</span>{' '}
+                    <span aria-hidden="true">@</span>
+                    <span className="sr-only">{ctx.strings.section.at}</span>{' '}
                     {item.at.href ? (
                       <a href={item.at.href}>
                         <bdi>{marks(item.at.label)}</bdi>

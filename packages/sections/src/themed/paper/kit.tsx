@@ -1,8 +1,9 @@
 // The pieces every Paper layout shares (both tiers). Their look is in packages/themes/src/paper/paper.css.
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import type { SectionContext } from '@portfolioforge/engine';
 import type { SectionKind } from '@portfolioforge/schema';
 import { cn } from '@portfolioforge/themes/classic';
+import { joinedByNext, joinsPrevious, PAPER_JOINS } from '@portfolioforge/themes/joins';
 import type { Words } from '@portfolioforge/themes/words/paper';
 
 /**
@@ -10,6 +11,7 @@ import type { Words } from '@portfolioforge/themes/words/paper';
  * column, so a one-line text never hangs on a large letter. Counts the visible text: link targets, ** and == do not.
  */
 export const dropCap = (paragraph: string, index: number) =>
+  // ::first-letter takes the mark after the letter too: "I'm" sinks "I'", as the reference does.
   index === 0 && paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*|==/g, '').length >= 120
     ? 'pp-drop'
     : undefined;
@@ -23,40 +25,81 @@ export function PaperPanel({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /**
- * How wide a section's body runs under its head on a wide screen: in the text column beside an empty margin
- * (margin, the default) or across the whole sheet (running, centred). Tier 2 layouts also key their own rules on it.
+ * How wide a section's body runs under its head: a hook for the layouts' own rules (Tier 2 keys on it). Every body
+ * runs across the whole sheet.
  */
 export type Opener = 'margin' | 'running' | 'centred';
 
+/** Kinds without a head of their own: the letters skip them, as the shell's index does (paper/shell.tsx). */
+const UNTITLED: SectionKind[] = ['hero', 'socials', 'about'];
+
 /**
- * A section heading, one style for every section: a heavy rule over it, the person's title in the serif on the start
- * side, linked to its own section, and an optional small kicker (a count) on the end side. `opener` stays as a hook
- * for the layouts' own rules.
+ * The section's letter, as the index strip letters them: A is the front page when the page has a hero, then B, C … in
+ * the order of the titled sections. A section that joins the one before it (joins.ts) has none.
+ */
+export function sectionLetter(ctx: Pick<SectionContext, 'headingId' | 'sections'>) {
+  const id = ctx.headingId.replace(/-title$/, '');
+  const front = ctx.sections.some((s) => s.kind === 'hero') ? 1 : 0;
+  const i = ctx.sections
+    .filter((s, n, all) => !UNTITLED.includes(s.kind) && !joinsPrevious(PAPER_JOINS, all, n))
+    .findIndex((s) => s.id === id);
+  if (i < 0) return undefined;
+  const at = i + front;
+  return at < 26 ? String.fromCharCode(65 + at) : String(at + 1);
+}
+
+const placeOf = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  ctx.sections.findIndex((s) => s.id === ctx.headingId.replace(/-title$/, ''));
+
+/** True when this section is drawn as part of the one before it (joins.ts): a list head, no letter or index entry. */
+export const isJoined = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  joinsPrevious(PAPER_JOINS, ctx.sections, placeOf(ctx));
+
+/** True when the next section is drawn as part of this one: this one's list then takes a head of its kind's name. */
+export const hasJoined = (ctx: Pick<SectionContext, 'headingId' | 'sections'>) =>
+  joinedByNext(PAPER_JOINS, ctx.sections, placeOf(ctx));
+
+/**
+ * A section head, one style for every section: a heavy rule over it, the person's title in the serif on the start
+ * side, linked to its own section, the section's letter on the end side (decoration: the index says it), then a thin
+ * rule. `opener` stays as a hook for the layouts' own rules.
  */
 export function PaperHeading({
   ctx,
   kind,
-  opener = 'margin',
-  kicker
+  opener = 'running'
 }: {
   ctx: SectionContext;
   kind: SectionKind;
   opener?: Opener;
-  kicker?: ReactNode;
 }) {
+  const letter = sectionLetter(ctx);
   return (
     <header className="pp-head" data-opener={opener}>
       <h2 id={ctx.headingId} data-slot="panel-title" dir="auto">
         <a href={`#${ctx.headingId.replace(/-title$/, '')}`}>{ctx.title ?? ctx.strings.sections[kind]}</a>
       </h2>
-      {kicker ? <p className="pp-kicker pp-head-kicker">{kicker}</p> : null}
+      {letter ? (
+        <span aria-hidden className="pp-folio">
+          {letter}
+        </span>
+      ) : null}
     </header>
   );
 }
 
-/** The kicker of a list section: how many entries it has, in the page's own figures; none for an empty list. */
-export const entries = (ctx: SectionContext, n: number) =>
-  n ? paperWords(ctx).entries.replace('{n}', new Intl.NumberFormat(ctx.language).format(n)) : undefined;
+/** A link that leaves the page opens in a new tab. */
+export const away = (href: string) =>
+  /^https:/i.test(href) ? ({ target: '_blank', rel: 'noopener noreferrer' } as const) : {};
+
+/** The host of a web address, without www: the words of a link out. A mail or phone link shows its address. */
+export const host = (href: string) =>
+  URL.canParse(href) && /^https?:/i.test(href)
+    ? new URL(href).hostname.replace(/^www\./, '')
+    : href.replace(/^(mailto|tel):/i, '');
+
+/** A description runs to a paragraph; a classified ad prints its first sentence, whole. */
+export const firstSentence = (text: string) => text.match(/^.*?[.!?。！？](?=\s|$)/su)?.[0] ?? text;
 
 /** A config date ("03.2023" or "2023") in the page's language: "Mar 2023"; a year or any other text as it is. */
 export function dateText(date: string, language: string) {
@@ -106,15 +149,5 @@ export function Dates({
       {start ? ' – ' : ''}
       {end ? <bdi>{dateText(end, language)}</bdi> : present}
     </span>
-  );
-}
-
-/** "Filed under" and the tags run in after it, in one italic line. */
-export function Filed({ items, label }: { items: string[]; label: string }) {
-  if (!items.length) return null;
-  return (
-    <div className="pp-filed">
-      <span>{label}</span> <RunIn items={items} />
-    </div>
   );
 }

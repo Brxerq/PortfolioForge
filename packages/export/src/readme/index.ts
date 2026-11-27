@@ -1,4 +1,12 @@
-import { isHttps, isSafeHref, plain, RICH_TOKEN, type PortfolioConfig, type ReadmeCard } from '@portfolioforge/schema';
+import {
+  isHttps,
+  isSafeHref,
+  plain,
+  RICH_TOKEN,
+  type GameId,
+  type PortfolioConfig,
+  type ReadmeCard
+} from '@portfolioforge/schema';
 import type { ExportFile } from '../types';
 import { SCENE_WEATHER } from '@portfolioforge/engine/scene-weather';
 import {
@@ -14,6 +22,7 @@ import {
   type Mode
 } from './cards';
 import { README_SCENES } from './scenes';
+import { firstGame } from './games';
 import { readmeBlocks, readmeData, readmeLooked } from './blocks';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -78,6 +87,13 @@ function heroScene(config: PortfolioConfig): CardScene | undefined {
   return { jpeg: README_SCENES[id]!, weather: Object.hasOwn(SCENE_WEATHER, id) ? SCENE_WEATHER[id] : undefined };
 }
 
+/** The game the hero opens with, when it has one and no scene: the site shows a scene in place of the games. */
+function heroGame(config: PortfolioConfig) {
+  const hero = config.sections.find((s) => s.enabled && s.kind === 'hero');
+  const content = hero?.content as { scene?: unknown; game?: GameId; games?: GameId[] } | undefined;
+  return content && !content.scene ? firstGame(content) : undefined;
+}
+
 const MODES: Mode[] = ['light', 'dark'];
 
 export { readmeBlocks, readmeData, readmeFromPage, readmeLooked, type ReadmeBlock, type ReadmeData } from './blocks';
@@ -129,7 +145,7 @@ export function readmeParts(page: PortfolioConfig): ReadmePart[] {
       const scene = heroScene(config);
       const shown = { ...config, profile: { ...config.profile, name, headline } };
       return cardPart('header', clean(headline) ? `${name}: ${headline}` : name, (mode) =>
-        headerCard(shown, mode, scene)
+        headerCard(shown, mode, scene, heroGame(config))
       );
     },
     bio: () => {
@@ -264,7 +280,7 @@ export function readmeParts(page: PortfolioConfig): ReadmePart[] {
 
 /**
  * The files of a GitHub profile README for this config: `README.md` first, then the SVG cards it shows, each as
- * a light and a dark file in the picked theme's look. The header card carries the hero's scene when it has one.
+ * a light and a dark file in the picked theme's look. The header card carries the hero's scene or a clip of its game.
  * The blocks follow `readme` (order, on or off, the person's own text); a card is left out when its section is
  * off or empty. No network, no build: the same config gives the same files.
  */

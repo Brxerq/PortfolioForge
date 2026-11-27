@@ -276,6 +276,7 @@ export const es: Messages = {
     lon: 'Longitud',
     ctas: 'Botones',
     flipHeadlines: 'Titulares rotativos',
+    shortName: 'Nombre por el que te llaman',
     timeZone: 'Zona horaria',
     url: 'Dirección web',
     ogImage: 'Imagen para redes',
@@ -332,10 +333,11 @@ export const es: Messages = {
     cover: 'Portada',
     cricket: 'Críquet',
     anvil: 'Forja de nombre',
-    blocks: 'Rompecarteles',
+    blocks: 'Bloques',
     fold: 'Avión de papel',
     runner: 'Corredor de píxeles',
     snake: 'Serpiente de bytes',
+    chase: 'Persecución de cartel',
     data: 'Datos',
     date: 'Fecha',
     decor: 'Decoración',
@@ -617,7 +619,10 @@ export const es: Messages = {
     tabs: 'Juegos en pestañas',
     tabsHint: 'Elige 2 o más para mostrar pestañas. El juego de arriba se abre primero.',
     tabsMax: 'Como máximo {max} juegos. Desmarca uno para elegir otro.',
-    gamesOf: 'Juegos de {theme}'
+    gamesOf: 'Juegos de {theme}',
+    quote: 'Cita destacada',
+    quoteBy: 'Autor',
+    quoteHint: 'Una frase que te gusta, en la portada del diseño Periódico.'
   },
   wizardName: {
     name: 'Nombre',
@@ -631,7 +636,9 @@ export const es: Messages = {
     blueprint: 'Plano',
     soft: 'Suave',
     bold: 'Intenso',
-    paper: 'Papel'
+    paper: 'Papel',
+    poster: 'Muro de pósters',
+    broadsheet: 'Periódico'
   },
   ai: {
     title: 'Asistente de IA',
@@ -907,7 +914,9 @@ export const es: Messages = {
       split: 'Dividido',
       editorial: 'Editorial',
       terminal: 'Terminal',
-      orbit: 'Órbita'
+      orbit: 'Órbita',
+      poster: 'Póster',
+      broadsheet: 'Periódico'
     },
     noTitle: 'Añade un título: los resultados de búsqueda y las tarjetas de enlace muestran unos {shown} caracteres.',
     longTitle:

@@ -276,6 +276,7 @@ export const fr: Messages = {
     lon: 'Longitude',
     ctas: 'Boutons',
     flipHeadlines: 'Titres tournants',
+    shortName: 'Nom d’usage',
     timeZone: 'Fuseau horaire',
     url: 'Adresse web',
     ogImage: 'Image de partage',
@@ -332,10 +333,11 @@ export const fr: Messages = {
     cover: 'Couverture',
     cricket: 'Cricket',
     anvil: 'Forge du nom',
-    blocks: 'Casse-affiche',
+    blocks: 'Blocs',
     fold: 'Avion en papier',
     runner: 'Coureur pixel',
     snake: 'Serpent d’octets',
+    chase: 'Poursuite d’affiche',
     data: 'Données',
     date: 'Date',
     decor: 'Décor',
@@ -617,7 +619,10 @@ export const fr: Messages = {
     tabs: 'Jeux en onglets',
     tabsHint: "Choisissez-en 2 ou plus pour afficher des onglets. Le jeu ci-dessus s'ouvre en premier.",
     tabsMax: '{max} jeux au plus. Décochez-en un pour en choisir un autre.',
-    gamesOf: 'Jeux {theme}'
+    gamesOf: 'Jeux {theme}',
+    quote: 'Citation',
+    quoteBy: 'Auteur',
+    quoteHint: 'Une phrase que vous aimez, en une du thème Journal.'
   },
   wizardName: {
     name: 'Nom',
@@ -631,7 +636,9 @@ export const fr: Messages = {
     blueprint: 'Plan',
     soft: 'Doux',
     bold: 'Affirmé',
-    paper: 'Papier'
+    paper: 'Papier',
+    poster: "Mur d'affiches",
+    broadsheet: 'Journal'
   },
   ai: {
     title: 'Assistant IA',
@@ -908,7 +915,9 @@ export const fr: Messages = {
       split: 'Partagé',
       editorial: 'Éditorial',
       terminal: 'Terminal',
-      orbit: 'Orbite'
+      orbit: 'Orbite',
+      poster: 'Affiche',
+      broadsheet: 'Journal'
     },
     noTitle:
       'Ajoutez un titre : les résultats de recherche et les cartes de lien en montrent environ {shown} caractères.',

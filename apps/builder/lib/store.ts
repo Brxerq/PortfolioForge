@@ -151,6 +151,14 @@ function createStore() {
     emit();
   };
 
+  // A reload or a closed tab within SAVE_DELAY_MS of an edit would lose it: write the waiting save now.
+  if (typeof window !== 'undefined')
+    window.addEventListener('pagehide', () => {
+      if (snap.save !== 'pending') return;
+      clearTimeout(timer);
+      persist();
+    });
+
   // A draft without the at-site mark (an older builder, or the mark could not be written): read the site only to
   // compare, so leaving warns only when the draft differs from it. The draft itself stays as it is.
   if (snap.site === 'ok' && snap.atSite === undefined) {

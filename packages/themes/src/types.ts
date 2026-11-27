@@ -94,6 +94,8 @@ export function offered<T extends string>(
 /** What a theme's own page shell gets from the engine. Plain data and ready-made nodes only. */
 export type ShellProps = {
   name: string;
+  /** The name the person goes by (profile.shortName), for a bar with room for one word. */
+  shortName?: string;
   /** The person's picture for the top bar, already drawn: the site logo (site.logo) when there is one. */
   avatar: ReactNode;
   /** True when `avatar` is the site logo, not the person's picture. */

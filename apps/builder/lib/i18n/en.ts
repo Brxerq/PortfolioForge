@@ -279,6 +279,7 @@ export const en = {
     lon: 'Longitude',
     ctas: 'Buttons',
     flipHeadlines: 'Rotating headlines',
+    shortName: 'Goes by',
     timeZone: 'Time zone',
     url: 'Web address',
     ogImage: 'Social image',
@@ -336,10 +337,11 @@ export const en = {
     cover: 'Cover',
     cricket: 'Cricket',
     anvil: 'Name forge',
-    blocks: 'Poster breaker',
+    blocks: 'Blocks',
     fold: 'Paper plane',
     runner: 'Pixel runner',
     snake: 'Byte snake',
+    chase: 'Poster chase',
     data: 'Data',
     date: 'Date',
     decor: 'Decor',
@@ -630,7 +632,10 @@ export const en = {
     tabs: 'Games as tabs',
     tabsHint: 'Pick 2 or more to show tabs. The Game above opens first.',
     tabsMax: 'At most {max} games. Untick one to pick another.',
-    gamesOf: '{theme} games'
+    gamesOf: '{theme} games',
+    quote: 'Pull quote',
+    quoteBy: 'Said by',
+    quoteHint: 'A saying you like, shown on the Newspaper front page.'
   },
   /** The welcome wizard's first step (wizard-name.tsx). */
   wizardName: {
@@ -646,7 +651,9 @@ export const en = {
     blueprint: 'Blueprint',
     soft: 'Soft',
     bold: 'Bold',
-    paper: 'Paper'
+    paper: 'Paper',
+    poster: 'Poster wall',
+    broadsheet: 'Broadsheet'
   } as Record<string, string>,
   /** The AI helper, Edit with AI, a proposal and Fill from my CV. */
   ai: {
@@ -926,7 +933,9 @@ export const en = {
       split: 'Split',
       editorial: 'Editorial',
       terminal: 'Terminal',
-      orbit: 'Orbit'
+      orbit: 'Orbit',
+      poster: 'Poster',
+      broadsheet: 'Broadsheet'
     } as Record<string, string>,
     noTitle: 'Add a title: search results and link cards show about {shown} characters of it.',
     longTitle: 'The title has {n} characters. Search results show about {shown}; the most allowed is {max}.',
