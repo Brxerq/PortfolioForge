@@ -90,17 +90,19 @@ class Refused extends Error {}
 /** Thrown when the page itself redirects to a link that is not public https. */
 class Blocked extends Error {}
 
+// No prefetching of names a page only mentions; no QUIC, so WebTransport (which skips the filter) cannot connect.
+// A dead proxy, loopback too: whatever the route below does not answer (a worker's or a WebSocketStream's
+// WebSocket) cannot connect. The route answers through Playwright's own client, which skips this proxy.
+export const BROWSER_ARGS = [
+  '--dns-prefetch-disable',
+  '--disable-quic',
+  '--proxy-server=http://127.0.0.1:9',
+  '--proxy-bypass-list=<-loopback>'
+];
+
 export const launch = async () =>
   (await import('@playwright/test')).chromium.launch({
-    // No prefetching of names a page only mentions; no QUIC, so WebTransport (which skips the filter) cannot connect.
-    // A dead proxy, loopback too: whatever the route below does not answer (a worker's or a WebSocketStream's
-    // WebSocket) cannot connect. The route answers through Playwright's own client, which skips this proxy.
-    args: [
-      '--dns-prefetch-disable',
-      '--disable-quic',
-      '--proxy-server=http://127.0.0.1:9',
-      '--proxy-bypass-list=<-loopback>'
-    ]
+    args: BROWSER_ARGS
   });
 
 /** A context with nothing kept and nothing granted; every request goes through the filter. */

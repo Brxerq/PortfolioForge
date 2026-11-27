@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { chromium } from '@playwright/test';
 import { describe, expect, it } from 'vitest';
-import { context, follow, INSTALL_MESSAGE, launch, linkOf, requestFilter, takeShots } from './screenshot';
+import { BROWSER_ARGS, context, follow, INSTALL_MESSAGE, launch, linkOf, requestFilter, takeShots } from './screenshot';
 
 // A fake DNS: no test looks a real name up.
 const DNS: Record<string, string[]> = {
@@ -167,6 +167,13 @@ async function listen(server: Server): Promise<number> {
   }
   throw new Error('No free port in 5501-5599');
 }
+
+// Runs everywhere, also where the browser test below is skipped.
+it('launches the browser behind a dead proxy, loopback included', () => {
+  expect(BROWSER_ARGS).toEqual(
+    expect.arrayContaining(['--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>'])
+  );
+});
 
 // shortcut: needs the Playwright Chromium (CI installs it only for the e2e job), so it is skipped without one.
 describe.skipIf(!hasChromium)('the screenshot browser', () => {
