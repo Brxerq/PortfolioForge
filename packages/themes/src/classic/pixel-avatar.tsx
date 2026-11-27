@@ -30,12 +30,13 @@ export default function PixelAvatar({
   const introRef = useRef<HTMLCanvasElement>(null);
   const hoverRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  // The picture is the page's first big paint: it shows in the server HTML, and the intro plays only on replay.
+  // Visible in the server HTML, so it paints before scripts; the intro hides it only if it has not painted yet.
   const [show, setShow] = useState(true);
   const [cors, setCors] = useState(true); // fall back to a plain <img> if CORS fails
 
   useEffect(() => {
     if (!src) return;
+    const painted = imgRef.current?.complete;
     const wrap = wrapRef.current!,
       intro = introRef.current!;
     const hover = hoverRef.current!;
@@ -77,7 +78,7 @@ export default function PixelAvatar({
       hLast = 0,
       hReady = false,
       started = false,
-      // A browser that never calls a frame (a hidden pane) must still show the picture after a replay.
+      // A browser that never calls the observer or a frame (a hidden pane) must still show the picture.
       rescue: ReturnType<typeof setTimeout> | number = 0;
     type Part = {
       tx: number;
@@ -110,6 +111,7 @@ export default function PixelAvatar({
       hRows = 0,
       hCol = new Uint8ClampedArray(0),
       hBusy = new Uint8Array(0);
+    let io: IntersectionObserver | undefined;
 
     const img = new Image();
     img.crossOrigin = 'anonymous'; // required so the canvas can read the pixels
@@ -361,8 +363,39 @@ export default function PixelAvatar({
       if (replayOnPress && (e as PointerEvent).pointerType === 'touch') replay();
     };
 
-    // The picture is already on screen: only get the hover effect ready, never hide it to play the intro.
+    const watch = () => {
+      io = new IntersectionObserver(
+        (entries) => {
+          // One call can hold an old entry and the current one: the last is the current state.
+          const en = entries[entries.length - 1]!;
+          clearTimeout(rescue);
+          if (en.isIntersecting && !started) {
+            started = true;
+            io?.disconnect();
+            if (still()) showFinal();
+            else runIntro();
+          }
+        },
+        { threshold: 0.35 }
+      );
+      io.observe(wrap);
+      rescue = setTimeout(() => {
+        started = true;
+        io?.disconnect();
+        showFinal();
+      }, 1500);
+    };
+    // A picture not painted yet plays the intro; a painted one is never hidden, it only gets the hover effect.
+    const playIntro = !painted && !still();
+    if (playIntro) {
+      setShow(false);
+      rescue = setTimeout(showFinal, 1500);
+    }
     img.onload = () => {
+      if (playIntro) {
+        watch();
+        return;
+      }
       started = true;
       if (still()) return;
       const rect = wrap.getBoundingClientRect();
@@ -389,6 +422,7 @@ export default function PixelAvatar({
       cancelAnimationFrame(raf);
       cancelAnimationFrame(hRaf);
       clearTimeout(rescue);
+      io?.disconnect();
       wrap.removeEventListener('pointermove', onMove);
       wrap.removeEventListener('pointerdown', onDown);
       wrap.removeEventListener('click', onClick);
@@ -420,7 +454,8 @@ export default function PixelAvatar({
         ref={introRef}
         aria-hidden="true"
         className={`absolute inset-0 z-0 size-full motion-safe:transition-opacity ${show ? 'opacity-0' : 'opacity-100'}`}
-        style={{ transitionDuration: REVEAL_MS + 'ms' }}
+        // Fade only on the reveal: when the intro hides the picture, the canvas takes its place at once.
+        style={{ transitionDuration: show ? REVEAL_MS + 'ms' : '0ms' }}
       />
       <canvas ref={hoverRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] size-full" />
     </div>
