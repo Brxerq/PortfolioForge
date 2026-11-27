@@ -126,6 +126,32 @@ test('the search button name holds its visible text', async ({ page }) => {
   expect(results.violations).toEqual([]);
 });
 
+test('a long unbroken word stays inside the blog post at 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/blog/before-i-ship/');
+  const post = page.locator('section[data-post]');
+  await post
+    .locator('p')
+    .nth(1)
+    .evaluate((p) => {
+      p.textContent = 'x'.repeat(60);
+    });
+  const box = await post
+    .locator('p')
+    .nth(1)
+    .evaluate((p) => {
+      const el = p.closest('.grid')!;
+      return {
+        right: el.getBoundingClientRect().right,
+        inner: window.innerWidth,
+        scroll: el.scrollWidth,
+        client: el.clientWidth
+      };
+    });
+  expect(box.right).toBeLessThanOrEqual(box.inner);
+  expect(box.scroll).toBeLessThanOrEqual(box.client);
+});
+
 test('the menu button reports its state and Escape closes it', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   await page.goto('/');
