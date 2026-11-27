@@ -133,7 +133,7 @@ Lighthouse 12.8.2 on the demo page. The code before (`94ba49c`) and after (`b672
 
 ## 8. Gates
 
-All nine gates ran on `run/final-audit` at `858f174` (the code is the same as `b6721e2`; later commits change only the report, the audit notes and one demo name in a test; the quick gates (format, lint, typecheck, unit tests, validate, demo data) ran again at 08:04 after the test rename and passed, 4192 tests; both builds and e2e did not run again after it; the commits after 08:04 change only this report, and the quick gates passed again on them at 08:45). All passed.
+All nine gates ran on `run/final-audit` at `858f174` (the code is the same as `b6721e2`; later commits change only the report, the audit notes and one demo name in a test; the quick gates (format, lint, typecheck, unit tests, validate, demo data) ran again at 08:04 after the test rename and passed, 4192 tests; both builds and e2e did not run again after it; the commits after 08:04 change only this report, and the quick gates passed again on them at 08:36). All passed.
 
 | Gate                   | Result                                           | Time     |
 | ---------------------- | ------------------------------------------------ | -------- |
