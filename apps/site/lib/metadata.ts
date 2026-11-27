@@ -13,6 +13,11 @@ const file = (config: PortfolioConfig, image: PortfolioConfig['site']['favicon']
     ? { url: `/${meta.path}`, width: meta.width, height: meta.height, alt: meta.decorative ? '' : meta.alt }
     : null;
 };
+// Link cards take a PNG or JPEG; most cannot show WebP, SVG or a video, so those are no share image.
+const shareFile = (config: PortfolioConfig, image: PortfolioConfig['site']['ogImage']) => {
+  const f = file(config, image);
+  return f && /\.(png|jpg)$/.test(f.url) ? f : null;
+};
 /** The address of a language's page under the site: '/' for the main language, '/<tag>/' for the others. */
 const pathOf = (main: PortfolioConfig, tag: string) => (tag === main.site.language ? '/' : `/${tag}/`);
 
@@ -31,7 +36,7 @@ export function metadataFor(main: PortfolioConfig, language = main.site.language
   // The home-screen icon is the favicon PNG copied at build time; without that copy there is no apple icon link.
   const apple = files(config).includes('apple-touch-icon.png');
   // Crawlers need a full address for the share image, so it needs the site address.
-  const share = site.url ? file(config, site.ogImage) : null;
+  const share = site.url ? shareFile(config, site.ogImage) : null;
 
   return {
     title: site.title,
@@ -47,7 +52,13 @@ export function metadataFor(main: PortfolioConfig, language = main.site.language
         ? undefined
         : { icon: { url: defaultFavicon(config), type: 'image/svg+xml' } },
     manifest: `${basePath}/site.webmanifest`,
-    openGraph: { type: 'website', title: site.title, description: site.description, ...(share && { images: [share] }) },
+    openGraph: {
+      type: 'website',
+      ...(site.url && { url: pathOf(main, site.language) }),
+      title: site.title,
+      description: site.description,
+      ...(share && { images: [share] })
+    },
     twitter: {
       card: share ? 'summary_large_image' : 'summary',
       title: site.title,
@@ -69,13 +80,15 @@ export function postMetadata(main: PortfolioConfig, language: string, slug: stri
   const { site } = config;
   const title = `${plain(post.title)} · ${site.title}`;
   const description = post.summary ? plain(post.summary) : site.description;
-  const share = site.url ? (file(config, post.cover) ?? file(config, site.ogImage)) : null;
+  const share = site.url ? (shareFile(config, post.cover) ?? shareFile(config, site.ogImage)) : null;
+  const alternates = site.url ? alternatesOf(main, language, postPath(slug)) : null;
   return {
     title,
     description,
-    ...(site.url && { alternates: alternatesOf(main, language, postPath(slug)) }),
+    ...(alternates && { alternates }),
     openGraph: {
       type: 'article',
+      ...(alternates && { url: alternates.canonical }),
       title,
       description,
       // A month alone is no date for a crawler.
@@ -117,12 +130,19 @@ export function listMetadata(main: PortfolioConfig, language: string, list: List
   if (!section) return {};
   const name = section.title ?? stringsFor(site.language).sections[section.kind] ?? section.kind;
   const title = `${plain(name)} · ${site.title}`;
-  const share = site.url ? file(config, site.ogImage) : null;
+  const share = site.url ? shareFile(config, site.ogImage) : null;
+  const alternates = site.url ? alternatesOf(main, language, list.path) : null;
   return {
     title,
     description: site.description,
-    ...(site.url && { alternates: alternatesOf(main, language, list.path) }),
-    openGraph: { type: 'website', title, description: site.description, ...(share && { images: [share] }) },
+    ...(alternates && { alternates }),
+    openGraph: {
+      type: 'website',
+      ...(alternates && { url: alternates.canonical }),
+      title,
+      description: site.description,
+      ...(share && { images: [share] })
+    },
     twitter: {
       card: share ? 'summary_large_image' : 'summary',
       title,
