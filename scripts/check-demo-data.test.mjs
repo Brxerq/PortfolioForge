@@ -32,11 +32,12 @@ describe('check-demo-data', () => {
     ]);
   });
 
-  it('allows the profile only on the README example link line', () => {
-    const text = 'See [it][profile-example]\n[profile-example]: https://github.com/acmereal\nby acmereal';
+  it('allows the profile and portfolio only on the README example link lines', () => {
+    const text =
+      'See [it][profile-example]\n[profile-example]: https://github.com/acmereal\n[live-example]: https://acmereal.dev\nby acmereal';
     for (const path of ['README.md', 'docs/i18n/README.zh-Hans.md'])
-      expect(findHits([{ path, text }], ['acmereal'])).toEqual([{ path, line: 3, word: 'acmereal' }]);
-    expect(findHits([{ path: 'docs/other.md', text }], ['acmereal'])).toHaveLength(2);
+      expect(findHits([{ path, text }], ['acmereal'])).toEqual([{ path, line: 4, word: 'acmereal' }]);
+    expect(findHits([{ path: 'docs/other.md', text }], ['acmereal'])).toHaveLength(3);
   });
 
   it('passes clean files', () => {

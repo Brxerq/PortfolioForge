@@ -31,11 +31,11 @@ export function findHits(files, words) {
       // issue form's links; only there.
       if (path === 'LICENSE' && line.startsWith('copyright (c) ')) return;
       if (path === '.github/ISSUE_TEMPLATE/config.yml' && line.trim().startsWith('url: https://github.com/')) return;
-      // The maintainer's own GitHub profile, shown as a real example in the README and its translations; only on
-      // that one link definition line.
+      // The maintainer's own GitHub profile and portfolio, shown as real examples in the README and its
+      // translations; only on those link definition lines.
       if (
         /^(readme\.md|docs\/i18n\/readme\.[a-z-]+\.md)$/i.test(path) &&
-        line.startsWith('[profile-example]: https://github.com/')
+        /^\[(profile-example|live-example)\]: https:\/\//.test(line)
       )
         return;
       for (const word of words) if (line.includes(word)) hits.push({ path, line: i + 1, word });

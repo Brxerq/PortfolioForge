@@ -13,6 +13,7 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 ### Added
 
 - Light and dark PortfolioForge logos for the project README and a matching favicon.
+- `DEPLOY.md` in an export now has steps for Vercel.
 
 ### Changed
 
