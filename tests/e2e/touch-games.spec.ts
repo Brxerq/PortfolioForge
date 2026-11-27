@@ -121,7 +121,7 @@ for (const g of GAMES) {
   });
 }
 
-test('full screen without the Fullscreen API lays the game over the page; Esc leaves', async ({ page }) => {
+test('full screen without the Fullscreen API lays the game over the page; Esc leaves', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await open(page);
   const game = await pick(page, 'football', 'Pixel football');
@@ -140,6 +140,16 @@ test('full screen without the Fullscreen API lays the game over the page; Esc le
   expect(box).toEqual([0, 0, 0, 0]);
   // The round still plays: the off-screen pause did not fire.
   await expect(game.getByRole('button', { name: 'Pause' })).toBeVisible();
+  // Sideways: the buttons lie in the screen's bottom corners, over the field. A picture to look at (not compared).
+  await page.setViewportSize({ width: 780, height: 360 });
+  const kick = await game.getByRole('button', { name: 'Kick', exact: true }).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { right: innerWidth - r.right, bottom: innerHeight - r.bottom };
+  });
+  expect(kick.right).toBeLessThan(40);
+  expect(kick.bottom).toBeLessThan(40);
+  await game.screenshot({ path: testInfo.outputPath('football-sideways.png') });
+  await page.setViewportSize({ width: 360, height: 780 });
   await page.keyboard.press('Escape');
   await expect(game).not.toHaveAttribute('data-full');
   await expect(game.getByRole('button', { name: 'Full screen' })).toBeFocused();
