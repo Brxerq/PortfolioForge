@@ -22,7 +22,7 @@ const CASES = {
     name: '山田太郎ハッサン',
     headline: 'フルスタック開発者として、速くて使いやすいウェブ製品を小さなチームと大きな非営利団体のために作っています'
   },
-  'an 18-character name': { name: 'Hassaan Ahmed Khan', headline: 'Designer and front-end developer' },
+  'an 18-character name': { name: 'Hassaan Studio Lab', headline: 'Designer and front-end developer' },
   'a long headline': {
     name: 'Hassaan',
     headline:

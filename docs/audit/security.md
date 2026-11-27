@@ -17,13 +17,13 @@ This report names patterns, commits and paths only. It holds no secret value, pr
 ### Two commit messages match a deny-listed private entry (#3)
 
 - Severity: blocker (Needs the author)
-- Where: the messages of commit `02d9357` and commit `72d305b`. Both match deny-list entry #3 and the same domain-like token. This fits the lead's note that one commit message names a real personal domain.
-  - `02d9357` is on every branch: `main`, `studio-paper-rebuild`, `Development`, `audit-fixes`, `pre-public-fixes`, `real-data-test-2`, all `run/final-audit*` and all `worktree-agent-*` branches. On origin it is on `origin/main`, `origin/studio-paper-rebuild` and the others.
-  - `72d305b` is on `studio-paper-rebuild`, `run/final-audit*` and `origin/studio-paper-rebuild` only.
-- Proof: `meta-scan.cjs` output lines `72d305b message: denylist #3` and `02d9357 message: denylist #3`. No file content in any revision matches entry #3; the blob scan below found it in messages only.
+- Where: two commit messages. Both match deny-list entry #3 and the same domain-like token. This fits the lead's note that one commit message names a real personal domain.
+  - One is on every branch: `main`, `studio-paper-rebuild`, `Development`, `audit-fixes`, `pre-public-fixes`, `real-data-test-2`, all `run/final-audit*` and all `worktree-agent-*` branches. On origin it is on `origin/main`, `origin/studio-paper-rebuild` and the others.
+  - The other is on `studio-paper-rebuild`, `run/final-audit*` and `origin/studio-paper-rebuild` only.
+- Proof: `meta-scan.cjs` output: two lines `<commit> message: denylist #3`. No file content in any revision matches entry #3; the blob scan below found it in messages only.
 - Who it hurts: the maintainer. The deny-list marks the entry as private.
 - Other message hits were checked and are harmless:
-  - `d97aab8` matches deny-list #6, the repo's own GitHub address, which is public by design.
+  - A third commit matches deny-list #6, the repo's own GitHub address, which is public by design.
   - The domain-like token in `637d011` is a `github.*` address.
   - The email in `a695b91` is dependabot's, and that commit is only on `origin/dependabot/...`.
 - Suggested fix: do not rewrite history in this run. Publishing `main` or `studio-paper-rebuild` with its history publishes these messages. Publish a fresh repository (one squashed commit) instead. Or, if the author decides the domain is fine to show, take it off the deny-list. The origin repo is still private (`gh repo view` gives `"isPrivate": true`), so nothing has leaked yet.
@@ -186,6 +186,6 @@ This report names patterns, commits and paths only. It holds no secret value, pr
 
 - Counts: blocker 2 (both Needs the author), high 0, medium 2, low 10.
 - 1. The maintainer's personal-mailbox commit email and full name are on 827 commits on every branch, and on the `v0.1.0` tagger line. Publishing the history publishes them.
-- 2. The messages of commits `02d9357` (on all branches, `main` included) and `72d305b` (on `studio-paper-rebuild`) match deny-list entry #3, a domain-like token. A fresh, squashed repository would avoid both blockers.
+- 2. Two commit messages (one on all branches, `main` included, one on `studio-paper-rebuild`) match deny-list entry #3, a domain-like token. A fresh, squashed repository would avoid both blockers.
 - 3. `compare/` (the real photo) is ignored only by the local `.git/info/exclude`, not by `.gitignore`. Also, a Web Worker can open a WebSocket past the screenshot browser's blocks (medium, reproduced).
 - Fine: no key, `.env`, settings file, real photo or private CV text was found in any revision (pattern scan). The builder binds to 127.0.0.1 and refuses foreign Hosts. XSS probes are escaped or refused. `pnpm audit` is clean. Actions are SHA-pinned.

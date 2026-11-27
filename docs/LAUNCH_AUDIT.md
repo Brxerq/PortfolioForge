@@ -4,21 +4,26 @@ Run started 2026-11-27 03:40 (PST). Branch `run/final-audit`, from `studio-paper
 
 ## 1. Ready to go live?
 
-(Filled in at the end.)
+**The code: yes.** All 41 problems ranked "fix now" are fixed, each with its own test, and all nine checks pass (part 8). The final review by Fable found no clash between the fixes and no broken rule.
+
+**The repo: not yet. You must do part 2 first.** The history holds your name, your email and words from your private list. Only you can decide how to publish it. Then wait for one green GitHub Pages run.
+
+Nothing in "Left for later" stops the launch. Nothing was pushed or merged into `main`. Everything is on the branch `run/final-audit`.
 
 ## 2. Needs the author
 
 Only you can do these. Do them before you make the repo public.
 
-1. **Your name and email are in the history (SEC-1).** Your full name and your commit email are on 827 of 828 commits and on the `v0.1.0` tag. Anyone can read them when the repo is public. To hide them, publish from a fresh repository with new history, or rewrite the history yourself. This run did not change history.
-2. **Two commit messages match your private deny-list (SEC-2).** Commits `02d9357` and `72d305b` match "denylist #3" in `.private-denylist.txt`. It is not a password or a key. It is a word you asked never to make public. A fresh repository also fixes this.
+1. **Your name and email are in the history (SEC-1).** Your full name and your commit email are on nearly every commit, this run's commits too, and on the `v0.1.0` tag. Anyone can read them when the repo is public. To hide them, publish from a fresh repository with new history, or rewrite the history yourself. This run did not change history.
+2. **Old commit messages match your private deny-list (SEC-2).** Two older commit messages match entry #3 of `.private-denylist.txt`. (One more matches entry #6, but that is the repo's own GitHub address, which is public anyway.) They are not passwords or keys. They are words you asked never to make public. A fresh repository fixes this. If you keep the history, find them with `git log --all -i --grep="<the word>"` and decide.
 3. **Repo name and links (OSS-4, OSS-5).** The files point at the repo address, but the repo is not public yet. When you publish, check the address, turn on Discussions and private vulnerability reporting, and add `repository`, `homepage` and `bugs` to `package.json` if you want them.
-4. **Check the first real deploy.** Nothing here ran a real GitHub Actions job or a real GitHub Pages deploy. After you push, open the Actions tab and the live site once.
-5. **Before every push, press "Save to site" in the builder.** It removes pictures you tried but did not keep from `apps/site/public/uploads`. The built site now leaves them out by itself, but the repo still holds them until you save.
+4. **Wait for one green deploy before the launch.** Nothing here ran a real GitHub Actions job or a real GitHub Pages deploy. After you push, the launch waits until one real Pages run is green, for this repo and for one exported site. If it fails on an action version, do OSS-1 first.
+5. **Delete the junk file in the repo root.** Its name starts with `]` and it holds nothing. Nothing ignores it, so do not run `git add -A` before you delete it.
+6. **Before every push, press "Save to site" in the builder.** It removes pictures you tried but did not keep from `apps/site/public/uploads`. The built site now leaves them out by itself, but the repo still holds them until you save.
 
 ## 3. What was fixed
 
-Each line says what was wrong, what changed, and the merge commit on `run/final-audit`. Every fix has a test that failed before and passes now. Full details are under "Findings" below.
+Each line says what was wrong, what changed, and the merge commit on `run/final-audit`. Every code fix has a test that failed before and passes now. Full details are under "Findings" below.
 
 - **Builder saves (BLD-1, BLD-8)** `7ac5aa3`: a replaced picture no longer blocks saving; a reload right after typing keeps the last change.
 - **Scenes load late (SPD-2, part)** `fb4b268`: a built-in scene outside the hero now loads when it comes near the screen.
@@ -72,10 +77,28 @@ None of these stop the launch. Each one has a reason from Fable's ranking (see D
 
 ## 6. Numbers
 
+Lighthouse 12.8.2 on the demo page, built from the code before (`94ba49c`) and after (`b6721e2`). One run each, on a busy computer, so a number can move a few points by chance. "Plain" is a server with no compression. "Gzip" compresses files, as GitHub Pages does. The score is out of 100; higher is better.
+
+| Page             | Phone, plain | Desktop, plain | Phone, gzip | Desktop, gzip |
+| ---------------- | ------------ | -------------- | ----------- | ------------- |
+| Classic          | 27 to 30     | 49 to 59       | 36 to 46    | 58 to 68      |
+| Terminal         | 51 to 63     | 80 to 87       | 54 to 74    | 51 to 91      |
+| Midnight (Forge) | 31 to 59     | 55 to 90       | 39 to 74    | 64 to 98      |
+| Paper            | 48 to 63     | 84 to 92       | 43 to 71    | 80 to 98      |
+| Studio           | 44 to 59     | 86 to 92       | 51 to 72    | 80 to 98      |
+| Blog post        | 34 to 67     | 61 to 86       | 44 to 74    | 59 to 92      |
+
+- Accessibility, Best Practices and SEO: 100 on every page, before and after.
+- Main-thread blocking time on a phone (plain): Classic 11,050 ms to 3,810 ms, Midnight 4,370 ms to 240 ms, blog post 5,460 ms to 140 ms.
+- Page weight on a phone (plain): Midnight 2,125 KiB to 1,641 KiB; Paper 1,959 KiB to 1,475 KiB; Studio 2,043 KiB to 1,558 KiB.
+- Classic on a phone is still slow (30 plain, 46 gzip). Most of the cost is the rotating headline during its one round, and the large page (SPD-1, SPD-5 to SPD-7 in "Left for later").
+- Layout shift: Terminal and the blog post still move a little while fonts load (SPD-4, left for later).
+- Accessibility checks (axe) run inside the e2e tests on every theme, palette and mode. They all pass.
+
 ## 7. Decisions
 
 - **Lighthouse:** installed in a scratch folder outside the repo, one pinned version (12.8.2), run on Playwright's Chromium with error reporting off. Reason: the run needs real scores, and the repo's `package.json` and lockfile stay untouched.
-- **Firefox:** installed as a Playwright browser at the repo's Playwright version, run ad hoc. No Firefox project added to the e2e config. Reason: Gecko is the one engine not yet covered.
+- **Firefox:** installed as a Playwright browser at the repo's Playwright version, run ad hoc. No Firefox project added to the e2e config. Reason: Gecko is the one engine not yet covered. It did not start on this computer; see "Not checked".
 - **Secret scan:** a git-grep pattern scan over every commit of every branch and tag (`git rev-list --all`), with commit, path and pattern name only, never the value. Reason: no scanner is installed, and going public publishes the whole history. It is a pattern scan, so it can miss secrets with no known shape.
 
 - **Ranking (Fable, 05:30):** 41 fix now, 26 fix later, 4 need the author, 1 not a problem.
@@ -94,6 +117,22 @@ None of these stop the launch. Each one has a reason from Fable's ranking (see D
 
 ## 8. Gates
 
+All nine gates ran on `run/final-audit` at `858f174` (the code is the same as `b6721e2`; later commits change only the report, the audit notes and one demo name in a test; the quick gates ran again after them and passed, 4192 tests). All passed.
+
+| Gate                   | Result                                           | Time     |
+| ---------------------- | ------------------------------------------------ | -------- |
+| `pnpm format:check`    | pass                                             | 17 s     |
+| `pnpm lint`            | pass                                             | 15 s     |
+| `pnpm typecheck`       | pass                                             | 45 s     |
+| `pnpm test`            | pass: 4192 tests passed, 3 skipped, in 143 files | 61 s     |
+| `pnpm validate`        | pass                                             | 4 s      |
+| `pnpm check:demo-data` | pass                                             | 1 s      |
+| `pnpm build:site`      | pass                                             | 34 s     |
+| `pnpm build:builder`   | pass                                             | 35 s     |
+| `pnpm test:e2e`        | pass: 615 passed, 61 skipped, none flaky         | 12.9 min |
+
+The fixes added or changed tests in 26 test files (unit and e2e).
+
 ## Findings
 
 One merged list from the seven area reports in `docs/audit/` (builder, options, oss-deploy, phone-a11y, security, share-head, speed). Ids: SEC security, BLD builder, OPT options, A11Y phone and accessibility, SPD speed, SHR share and head files, OSS open source and deploy. Sorted by severity, then by id. Counts: 2 blocker, 5 high, 28 medium, 37 low. "Needs the author" marks a decision only the maintainer can make.
@@ -103,7 +142,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-1 The maintainer's commit email and full name are on every commit (needs the author)
 
 - Severity: blocker
-- Where: commit metadata of 827 of 828 commits on every branch; tagger line of tag `v0.1.0`.
+- Where: commit metadata of nearly every commit on every branch; tagger line of tag `v0.1.0`.
 - Proof: `meta-scan.cjs` counts 827 authors and 827 committers with a personal-mailbox address, not a noreply address.
 - Fix: author decides: keep it, or publish a fresh repository with one squashed commit made with the GitHub noreply email, and turn on "Keep my email addresses private".
 - Areas: security
@@ -111,7 +150,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 #### SEC-2 Two commit messages match a private deny-list entry (needs the author)
 
 - Severity: blocker
-- Where: messages of commits `02d9357` (on `main` and all branches) and `72d305b` (on `studio-paper-rebuild`).
+- Where: two commit messages (one on `main` and all branches, one on `studio-paper-rebuild`) match entry #3; a third matches entry #6, the repo's own public address, so it is fine. Commit ids are left out of this file on purpose.
 - Proof: `meta-scan.cjs` reports "denylist #3" for both; no file content in any revision matches.
 - Fix: do not rewrite history in this run; publish a fresh squashed repository, or the author takes the entry off the deny-list.
 - Areas: security
@@ -697,7 +736,7 @@ One merged list from the seven area reports in `docs/audit/` (builder, options, 
 - Firefox: the installed Playwright Firefox would not start (`spawn UNKNOWN`), so no run used Gecko.
 - WebKit: ran only at 390 and 1440 on an older build (`webkit-2359`, Playwright expects 2388); smoke only.
 - macOS and Linux start files: read only, never run on those systems.
-- Get logo and Get screenshot: never live-tested; the worker WebSocket gap came from a standalone probe.
+- Get logo and Get screenshot: not tested against a real outside site (a unit test now takes a picture through the dead proxy); the worker WebSocket gap came from a standalone probe.
 - The `claude` and `codex` sandbox flags, AI prompt fencing and reply checks, README card XML escaping, the AI SVG allow-list and the Translate rules.
 - A real GitHub Actions run, Pages deploy and the profile README cards on GitHub; actionlint was not installed.
 - Builder: the `Download zip` and `GitHub README` buttons, Safari and Firefox.
