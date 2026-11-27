@@ -91,4 +91,18 @@ The README's own links that start with `../../` (the CI badge, Discussions, new 
 
 ## 9. Gates
 
-GATES
+One full run on commit `d485dd6` (the code of this branch; only this part of the audit changed after it). All pass:
+
+| Gate                   | Result                                                                   |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `pnpm format:check`    | pass                                                                     |
+| `pnpm lint`            | pass                                                                     |
+| `pnpm typecheck`       | pass                                                                     |
+| `pnpm test`            | pass                                                                     |
+| `pnpm validate`        | pass                                                                     |
+| `pnpm check:demo-data` | pass                                                                     |
+| `pnpm build:site`      | pass                                                                     |
+| `pnpm build:builder`   | pass                                                                     |
+| `pnpm test:e2e`        | pass: 619 passed, 65 skipped (tests for the other screen size), 0 failed |
+
+`git diff apps/site` is empty. An earlier full run on `4d31a63` failed two gates: `format:check` (two Markdown files) and one e2e test, the CSS weight budget (GL-11). Both are fixed. The baseline on `main` before this run: `pnpm test` and `pnpm test:e2e` each failed once on load flakes (GL-2, GL-3).
