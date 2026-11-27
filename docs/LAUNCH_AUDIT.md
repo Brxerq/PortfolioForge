@@ -65,7 +65,7 @@ None of these stop the launch. Each one has a reason from Fable's ranking (see D
 **Found by the reviews, small, left as is:**
 
 - SPD-1: the rotating headline now stops after one round. Main-thread time after the round is the same as with no headline. During the first 12 to 20 seconds on a slow phone it is unchanged.
-- SPD-2: scenes outside the hero load late. The demo page has no scene outside the hero, so this fix saves no bytes on the demo. The smaller files for cards and avatars are not made.
+- SPD-2: scenes below the first screen now load late. On a phone this saves about 485 KiB on the demo page in Midnight, Paper and Studio (two scenes). The smaller scene files for cards and avatars are not made.
 - BLD-5: a tried upload still sits in `apps/site/public/uploads` until "Save to site". The deploy guide now says so.
 - Share templates: a long row of emoji can still overflow; a cut can split a joined emoji.
 - Section pages: with "Own page" on and 6 or fewer items, the home page shows "Show more" (it has no "View all" then). Midnight's wide experience track still shows one job at a time on the own page.
@@ -77,22 +77,26 @@ None of these stop the launch. Each one has a reason from Fable's ranking (see D
 
 ## 6. Numbers
 
-Lighthouse 12.8.2 on the demo page, built from the code before (`94ba49c`) and after (`b6721e2`). One run each, on a busy computer, so a number can move a few points by chance. "Plain" is a server with no compression. "Gzip" compresses files, as GitHub Pages does. The score is out of 100; higher is better.
+Lighthouse 12.8.2 on the demo page. The code before (`94ba49c`) and after (`b6721e2`) were built and measured one after the other, on the same computer, in the same hour, with nothing else running. One run each. "Plain" is a server with no compression. "Gzip" compresses files, as GitHub Pages does. The score is out of 100; higher is better.
 
 | Page             | Phone, plain | Desktop, plain | Phone, gzip | Desktop, gzip |
 | ---------------- | ------------ | -------------- | ----------- | ------------- |
-| Classic          | 27 to 30     | 49 to 59       | 36 to 46    | 58 to 68      |
-| Terminal         | 51 to 63     | 80 to 87       | 54 to 74    | 51 to 91      |
-| Midnight (Forge) | 31 to 59     | 55 to 90       | 39 to 74    | 64 to 98      |
-| Paper            | 48 to 63     | 84 to 92       | 43 to 71    | 80 to 98      |
-| Studio           | 44 to 59     | 86 to 92       | 51 to 72    | 80 to 98      |
-| Blog post        | 34 to 67     | 61 to 86       | 44 to 74    | 59 to 92      |
+| Classic          | 29 to 28     | 66 to 54       | 44 to 40    | 63 to 61      |
+| Terminal         | 59 to 58     | 83 to 86       | 60 to 62    | 80 to 86      |
+| Midnight (Forge) | 55 to 36     | 87 to 57       | 42 to 46    | 61 to 66      |
+| Paper            | 60 to 44     | 87 to 92       | 50 to 48    | 76 to 88      |
+| Studio           | 50 to 51     | 87 to 91       | 40 to 59    | 94 to 98      |
+| Blog post        | 58 to 42     | 92 to 84       | 52 to 45    | 94 to 90      |
 
+**What these numbers say:** the speed score did not clearly change. On this computer the score moves by up to 30 points between two runs of the same page. Most of that is main-thread blocking time, which changes from run to run. An earlier pair of runs, made at different times while other work ran, showed large gains. This same-hour pair does not confirm them, so this report does not claim them.
+
+**What did change, and does not move by chance:**
+
+- Page weight on a phone, gzip: Midnight 1,197 KiB to 712 KiB, Paper 1,207 KiB to 722 KiB, Studio 1,176 KiB to 691 KiB, Terminal 1,074 KiB to 859 KiB. The cause is SPD-2: two scenes below the first screen no longer load at the start. Classic and the blog post are the same weight.
+- Time until the largest content shows (LCP) on a phone, gzip: Classic 7.1 s to 5.3 s, Terminal 7.4 s to 4.8 s, Midnight 7.8 s to 4.8 s, Paper 8.3 s to 5.5 s, Studio 8.1 s to 5.2 s, blog post 6.0 s both.
 - Accessibility, Best Practices and SEO: 100 on every page, before and after.
-- Main-thread blocking time on a phone (plain): Classic 11,050 ms to 3,810 ms, Midnight 4,370 ms to 240 ms, blog post 5,460 ms to 140 ms.
-- Page weight on a phone (plain): Midnight 2,125 KiB to 1,641 KiB; Paper 1,959 KiB to 1,475 KiB; Studio 2,043 KiB to 1,558 KiB.
-- Classic on a phone is still slow (30 plain, 46 gzip). Most of the cost is the rotating headline during its one round, and the large page (SPD-1, SPD-5 to SPD-7 in "Left for later").
-- Layout shift: Terminal and the blog post still move a little while fonts load (SPD-4, left for later).
+- Layout shift: the same before and after. Terminal (0.095 on a phone, 0.127 on desktop) and the blog post move while fonts load (SPD-4, left for later).
+- Classic on a phone is still slow (28 plain, 40 gzip). The rotating headline's first round and the large page cost the most (SPD-1, SPD-5 to SPD-7 in "Left for later").
 - Accessibility checks (axe) run inside the e2e tests on every theme, palette and mode. They all pass.
 
 ## 7. Decisions
@@ -121,7 +125,8 @@ Lighthouse 12.8.2 on the demo page, built from the code before (`94ba49c`) and a
 - **SPD-1:** accepted as fixed in part. The headline stops after one round, but the first round on a slow phone costs the same. Reason: the rest is the page size (SPD-5 to SPD-7), a larger rebuild.
 - **Commit ids in audit notes:** removed from `docs/LAUNCH_AUDIT.md` and `docs/audit/security.md` where they point at the deny-list matches. Reason: they lead straight to the private words.
 - **Share template test name:** the test name changed from a three-part full name to "Hassaan Studio Lab". Reason: the demo person has a first name only.
-- **Terminal layout shift on a phone:** Lighthouse showed 0 before and 0.095 after. It is not from a fix. With the web font held back 1.5 s, the code from before shifts 0.091 and the code after 0.092. The two Lighthouse runs differed only in when the font arrived. It stays in SPD-4.
+- **Terminal layout shift on a phone:** an early Lighthouse run showed 0 before and 0.095 after. It is not from a fix. The same-hour runs show 0.095 before and after. With the web font held back 1.5 s, the code from before shifts 0.091 and the code after 0.092. It stays in SPD-4.
+- **Speed numbers:** part 6 uses only the same-hour pair of runs. Reason: the earlier pair was made hours apart on a busy computer and showed gains the same-hour pair does not confirm.
 - **Clock:** no new fixer after 09:45. A fix that is not merged and green by 10:15 goes to "Left for later".
 
 ## 8. Gates
