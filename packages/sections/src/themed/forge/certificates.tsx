@@ -21,7 +21,13 @@ export default function ForgeCertificates({ content, ctx }: VariantProps<Certifi
               <h3 className="forge-title">
                 <span className="forge-logo" aria-hidden>
                   {cert.logo ? (
-                    <Picture image={cert.logo} assets={ctx.assets} basePath={ctx.basePath} fallbackAlt="" />
+                    <Picture
+                      image={cert.logo}
+                      assets={ctx.assets}
+                      basePath={ctx.basePath}
+                      fallbackAlt=""
+                      className="size-full object-cover"
+                    />
                   ) : (
                     <AwardIcon />
                   )}

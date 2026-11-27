@@ -27,6 +27,8 @@ describe('built-in scenes on a page', () => {
     }
     expect(html).toContain('object-fit:cover');
     expect(html).toContain('class="size-full"');
+    // Theme rules written for photos skip it, so the scene keeps the shape it had as a drawing.
+    expect(html).toContain('data-scene=""');
   });
 
   it('a decorative scene keeps an empty alt', () => {

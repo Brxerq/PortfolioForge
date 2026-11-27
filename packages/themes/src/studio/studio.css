@@ -1141,7 +1141,7 @@ html[data-theme='studio'] .st-email {
   overflow-wrap: anywhere;
 }
 @media (min-width: 48rem) {
-  html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img {
+  html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img:not([data-scene]) {
     aspect-ratio: 21 / 9;
     object-fit: cover;
   }
@@ -1184,8 +1184,8 @@ html[data-theme='studio'] .sb-pics {
     grid-column: auto;
   }
 }
-html[data-theme='studio'] .sb-pics img,
-html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img {
+html[data-theme='studio'] .sb-pics img:not([data-scene]),
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img:not([data-scene]) {
   width: 100%;
   max-height: 60vh;
   aspect-ratio: 4 / 3;
@@ -1259,8 +1259,8 @@ html[data-theme='studio'] [data-kind='clients'] .st-row-title {
 }
 
 /* Gallery: the whole picture, never cut. */
-html[data-theme='studio'] .sb-pics img,
-html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img {
+html[data-theme='studio'] .sb-pics img:not([data-scene]),
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img:not([data-scene]) {
   object-fit: contain;
 }
 
@@ -1309,8 +1309,8 @@ html[data-theme='studio'] .st-big-link .st-meta {
 }
 
 /* Gallery and writing: each picture at its own shape, whole. */
-html[data-theme='studio'] .sb-pics img,
-html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img,
+html[data-theme='studio'] .sb-pics img:not([data-scene]),
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img:not([data-scene]),
 html[data-theme='studio'] .st-rows > .st-post > .st-post-cover,
 html[data-theme='studio'] .st-rows > .st-post > .st-post-cover img {
   height: auto;

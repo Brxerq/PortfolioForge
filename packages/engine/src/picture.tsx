@@ -35,6 +35,7 @@ export function Picture({ image, assets, basePath, fallbackAlt, className, eager
           width={1440}
           height={480}
           alt={fallbackAlt}
+          data-scene=""
           loading="lazy"
           decoding="async"
           style={{ objectFit: 'cover', objectPosition: '50% 0', background: 'var(--surface)' }}
