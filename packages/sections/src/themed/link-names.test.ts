@@ -13,7 +13,7 @@ const text = (html: string) =>
     .replace(/\s+/g, '');
 
 /** WCAG 2.5.3: a link's accessible name starts with its visible text. */
-describe.each(['classic', 'terminal', 'forge', 'paper'] as const)('%s link names', (id) => {
+describe.each(['classic', 'terminal', 'forge', 'paper', 'studio'] as const)('%s link names', (id) => {
   const config = visitorConfig(demoConfig, themes[id]!);
   const html = renderToStaticMarkup(createElement(Page, { config, registry }));
 

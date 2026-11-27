@@ -115,7 +115,7 @@ export function StudioShell({ name, shortName, socials, sections, chrome, string
             {strings.skipToContent}
           </a>
           <header className="st-bar">
-            <a href="#main" className="st-wordmark" aria-label={`${strings.home}: ${name}`}>
+            <a href="#main" className="st-wordmark" aria-label={`${name}: ${strings.home}`}>
               <bdi>{shortName ?? name}</bdi>
             </a>
             <nav aria-label={strings.sections} className="st-nav">
