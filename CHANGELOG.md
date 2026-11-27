@@ -14,11 +14,16 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 
 - Light and dark PortfolioForge logos for the project README and a matching favicon.
 - `DEPLOY.md` in an export now has steps for Vercel.
+- Football, volleyball and cricket on a phone: round touch buttons (arrows for the left thumb, the actions for the right thumb with the main one big in the corner), a press goes to the nearest button and a thumb can slide.
+- Full screen for football, volleyball and cricket: the Fullscreen API, or the game laid over the page where it is missing (iPhone Safari). Esc or the button leaves, and Tab stays inside while it is open.
+- A Buttons settings sheet on touch screens: size, opacity and height of the touch buttons, kept in that browser only.
 
 ### Changed
 
 - Studio and Paper are rebuilt to their reference design: new sections and front page, the reference look when a visitor or the builder switches to them, share images in the theme's colours, and better phone layout and spacing.
 - Launch audit fixes: accessibility, privacy of uploads, page speed and builder saves, and the docs now match what the code does.
+- Volleyball's Set button dives while you run; the separate Dive button is gone. Shorter touch hints in all 11 languages.
+- The repo's own GitHub Pages workflow sets up pnpm and Node only when Pages is on, so the run no longer fails on the pnpm cache step.
 - The Studio hero game Poster puzzle is replaced by Poster chase: steer a stamp through a maze, eat the dots and keep away from three erasers. A page that had the puzzle opens with the chase.
 
 ## [0.1.0] - 2026-11-23
