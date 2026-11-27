@@ -1430,14 +1430,24 @@ html[data-theme='terminal'] [data-terminal] .term-readme-text {
 html[data-theme='terminal'] [data-terminal] .term-readme .term-trail {
   margin-top: 0;
 }
+/* A row: the bullet, then the link, which wraps inside its own column, never under the bullet. */
+html[data-theme='terminal'] [data-terminal] .term-proj-link {
+  display: flex;
+  align-items: baseline;
+}
 html[data-theme='terminal'] [data-terminal] .term-proj-link::before {
-  content: '●  ' / '';
+  content: '● ' / '';
+  flex: none;
+  translate: 0 -0.15em;
+  white-space: pre;
   color: var(--term-ink-4, var(--link-color));
   font-size: 0.7em;
-  vertical-align: 0.15em;
 }
 html[data-theme='terminal'] [data-terminal] .term-proj-link a:not(.pf-btn) {
-  padding-block: 0.25rem; /* 24 px tall (WCAG 2.5.8); inline, so the link stays on its bullet's line */
+  min-width: 0;
+  /* 24 px tall (WCAG 2.5.8); the negative margin keeps the row's own height */
+  padding-block: 0.25rem;
+  margin-block: -0.25rem;
   overflow-wrap: anywhere;
   color: var(--foreground);
   font-weight: 400;
