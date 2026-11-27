@@ -5,6 +5,7 @@ import type { ProjectsContent } from '../../projects/schema';
 import type { Words } from '@portfolioforge/themes/words/studio';
 import { headOf, inkCount, unitsOf } from './kit';
 import { ProjectBoard } from './projects-board';
+import { folds } from '../../folds';
 
 /** The projects as a mosaic of site tiles (projects-board.tsx); the pictures are drawn here, on the server. */
 export default function StudioProjects({ content, ctx, tokens }: VariantProps<ProjectsContent>) {
@@ -17,6 +18,7 @@ export default function StudioProjects({ content, ctx, tokens }: VariantProps<Pr
       fewer={(ctx.words as Words).showFewerSites}
       inks={inkCount(tokens.themeOptions)}
       units={unitsOf(ctx, 'Site')}
+      fold={folds(ctx, content)}
       entries={content.items.map((project, index) => ({
         project,
         index,

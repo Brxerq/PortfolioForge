@@ -5,6 +5,7 @@ import { fill } from '../../fill';
 import { marks } from '../../hero/rich';
 import { More } from './more';
 import { Output, Step, wordsOf } from './tier2-kit';
+import { folds } from '../../folds';
 
 /** As many as Classic shows before its "Show more". */
 const MAX = 3;
@@ -49,7 +50,7 @@ export default function TerminalShowcase({ content, ctx }: VariantProps<Showcase
     <Output ctx={ctx}>
       <More
         className="term-out term-log"
-        max={MAX}
+        max={folds(ctx, content) ? MAX : Infinity}
         items={rows}
         labels={{ more: w.more, less: ctx.strings.shell.showLess }}
       />

@@ -15,7 +15,7 @@ type Shot = { thumb: ReactNode; full: ReactNode };
 type Entry = { project: ProjectItemData; index: number; cover: ReactNode; gallery: Shot[] };
 
 /** The work as cards in two columns, each with bracket corners: its picture, then its name with the link beside it. */
-export function ForgeWork({ entries: all, t }: { entries: Entry[]; t: SectionStrings }) {
+export function ForgeWork({ entries: all, t, fold }: { entries: Entry[]; t: SectionStrings; fold: boolean }) {
   const [more, setMore] = useState(false);
   // Only the picked category (CategoryFilter); each entry keeps its index for data-pf-item.
   const inPick = useShown();
@@ -61,8 +61,10 @@ export function ForgeWork({ entries: all, t }: { entries: Entry[]; t: SectionStr
   );
   return (
     <>
-      {list(more ? main : main.slice(0, MAX))}
-      {main.length > MAX ? <ShowMore className="forge-showmore" open={more} onToggle={() => setMore(!more)} /> : null}
+      {list(more || !fold ? main : main.slice(0, MAX))}
+      {fold && main.length > MAX ? (
+        <ShowMore className="forge-showmore" open={more} onToggle={() => setMore(!more)} />
+      ) : null}
       {clients.length ? (
         <>
           <h3 className="forge-label forge-clients-head">{t.forClients}</h3>

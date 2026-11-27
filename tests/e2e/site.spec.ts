@@ -82,7 +82,7 @@ test('writes only the files this config needs, and a 404 page in the site langua
   const res = await page.goto('/no-such-page/');
   expect(res?.status()).toBe(404);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page).toHaveTitle('Hassaan - Full-stack developer');
+  await expect(page).toHaveTitle('Page not found · Hassaan - Full-stack developer');
   // The 404 page wears the site's look and leads home.
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');

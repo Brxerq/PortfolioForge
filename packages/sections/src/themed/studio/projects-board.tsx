@@ -24,7 +24,8 @@ export function ProjectBoard({
   more,
   fewer,
   inks,
-  units
+  units,
+  fold
 }: {
   ctx: { headingId: string; title: string; number?: number };
   entries: Entry[];
@@ -35,13 +36,15 @@ export function ProjectBoard({
   inks: number;
   /** The count pill's words ("13 sites"). */
   units: Units;
+  /** False on a section's own page and on a home page with a View all link (`folds`): every tile shows. */
+  fold: boolean;
 }) {
   const [open, setOpen] = useState(false);
   // Only the picked category (CategoryFilter); each entry keeps its index for data-pf-item.
   const inPick = useShown();
   const entries = all.filter((e) => inPick(e.index));
   const ordered = [...entries.filter((e) => !e.project.client), ...entries.filter((e) => e.project.client)];
-  const shown = open ? ordered : folded(ordered);
+  const shown = open || !fold ? ordered : folded(ordered);
   const list = `${ctx.headingId.replace(/-title$/, '')}-list`;
   return (
     <Board>
@@ -51,7 +54,7 @@ export function ProjectBoard({
           <Site key={e.project.id} entry={e} ink={tile(i, inks)} lead={i === 0} t={t} />
         ))}
       </ul>
-      {ordered.length > SHOWN ? (
+      {fold && ordered.length > SHOWN ? (
         <div className="st-after">
           <button
             type="button"

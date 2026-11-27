@@ -4,6 +4,7 @@ import { fill } from '../../fill';
 import type { ProjectsContent } from '../../projects/schema';
 import { Heading } from './parts';
 import { ForgeWork } from './projects-view';
+import { folds } from '../../folds';
 
 /** A full-bleed showcase strip of tall slabs: one in focus in the middle, lit, the rest smaller and dim. */
 export default function ForgeProjects({ content, ctx }: VariantProps<ProjectsContent>) {
@@ -13,6 +14,7 @@ export default function ForgeProjects({ content, ctx }: VariantProps<ProjectsCon
       <Heading ctx={ctx} />
       <ForgeWork
         t={ctx.strings.section}
+        fold={folds(ctx, content)}
         entries={content.items.map((project, index) => ({
           project,
           index,

@@ -3,6 +3,7 @@ import { plain } from '@portfolioforge/schema/marks';
 import { fill } from '../../fill';
 import type { ProjectsContent } from '../schema';
 import { ProjectsView } from '../view';
+import { folds } from '../../folds';
 
 export default function Classic({ content, ctx }: VariantProps<ProjectsContent>) {
   const picture = { assets: ctx.assets, basePath: ctx.basePath, fallbackAlt: '' };
@@ -11,6 +12,7 @@ export default function Classic({ content, ctx }: VariantProps<ProjectsContent>)
       id={ctx.headingId.replace(/-title$/, '')}
       title={ctx.title ?? 'Projects'}
       t={ctx.strings.section}
+      fold={folds(ctx, content)}
       entries={content.items.map((project, index) => ({
         project,
         index,

@@ -19,17 +19,21 @@ export function ForgeRail({
   id,
   entries,
   t,
-  words
+  words,
+  fold
 }: {
   id: string;
   entries: Entry[];
   t: SectionStrings;
   words: Words;
+  /** False on a section's own page and on a home page with a View all link (`folds`): every item shows. */
+  fold: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const now = useNow();
   const main = entries.filter((e) => !e.item.side);
   const side = entries.filter((e) => e.item.side);
+  const max = fold ? MAX : Infinity;
   const rail = (group: Entry[], extra = Infinity) => (
     <ol className="forge-rows">
       {group.map(({ item, index, logo }, n) => {
@@ -159,9 +163,9 @@ export function ForgeRail({
         data-open={open ? '' : undefined}
         data-stops={stops.length > 1 && !open ? '' : undefined}
       >
-        {rail(main, MAX)}
+        {rail(main, max)}
       </div>
-      {main.length > MAX ? <ShowMore className="forge-showmore" open={open} onToggle={() => setOpen(!open)} /> : null}
+      {main.length > max ? <ShowMore className="forge-showmore" open={open} onToggle={() => setOpen(!open)} /> : null}
       {side.length ? (
         <>
           <h3 className="forge-label forge-sub">{t.partTime}</h3>

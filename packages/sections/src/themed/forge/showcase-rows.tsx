@@ -14,10 +14,18 @@ export function ShowcaseRows({
   title,
   items,
   kinds,
-  newTab
-}: ShowcaseContent & { id: string; title: string; kinds: Record<'model' | 'app', string>; newTab: string }) {
+  newTab,
+  fold
+}: ShowcaseContent & {
+  id: string;
+  title: string;
+  kinds: Record<'model' | 'app', string>;
+  newTab: string;
+  fold: boolean;
+}) {
   const [open, setOpen] = useState(false);
-  const visible = open ? items : items.slice(0, MAX);
+  const max = fold ? MAX : Infinity;
+  const visible = open ? items : items.slice(0, max);
   return (
     <Scene layout="showcase">
       <SceneTitle id={id} title={title} />
@@ -58,7 +66,7 @@ export function ShowcaseRows({
           </li>
         ))}
       </ul>
-      {items.length > MAX ? (
+      {items.length > max ? (
         <ShowMore className="forge-showmore" open={open} onToggle={() => setOpen((v) => !v)} />
       ) : null}
     </Scene>
