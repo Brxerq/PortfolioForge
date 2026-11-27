@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Board } from '../board';
 import { fill } from '../../../fill';
 import { useGameKeys } from '../keys';
+import { TouchPad } from '../touch';
 import type { GameProps } from '../registry';
 import { ART } from './art';
 import { H, MATCH, OPPONENT_NAME, W } from './config';
@@ -145,26 +146,11 @@ export default function Volleyball({ running, onScore, onOver, label, helpId, na
     press(a === 'set' && (k.has('left') || k.has('right')) ? 'dive' : a);
   };
   useGameKeys(canvas, key, () => input.current.held.clear());
-  // A step still running when the game goes away is dropped.
-  const steps = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => {
-    const list = steps.current;
-    return () => list.forEach(clearTimeout);
-  }, []);
-  // Hold to run, tap the others: buttons, not swipes (WCAG 2.5.7).
-  const hold = (a: Action) => ({
-    onPointerDown: () => press(a),
-    onPointerUp: () => release(a),
-    onPointerLeave: () => release(a),
-    onPointerCancel: () => release(a),
-    // Enter or Space on a focused button (a click with no pointer) runs a short step.
-    onClick: (e: { detail: number }) => {
-      if (e.detail !== 0) return;
-      press(a);
-      steps.current.push(setTimeout(() => release(a), 150));
-    }
-  });
-  const tap = (a: Action) => ({ onClick: () => press(a) });
+  // The set button while running is a dive, as the set key is.
+  const setOrDive = () => {
+    const k = input.current.held;
+    press(k.has('left') || k.has('right') ? 'dive' : 'set');
+  };
 
   return (
     <div className="pf-game-play">
@@ -186,30 +172,24 @@ export default function Volleyball({ running, onScore, onOver, label, helpId, na
         other={OPPONENT_NAME}
         timeLeft={t.timeLeft}
       />
-      {/* The arrows end in U+FE0E: drawn as text, not as a colour emoji (Windows does that to ◀ and ▶). */}
+      {/* Touch screens only: the left thumb runs, the right one sets (a dive while running), jumps and hits. */}
       <div className="pf-game-pad">
-        <span>
-          <button type="button" className="pf-button" aria-label={t.runLeft} disabled={!running} {...hold('left')}>
-            {'◀︎'}
-          </button>
-          <button type="button" className="pf-button" aria-label={t.runRight} disabled={!running} {...hold('right')}>
-            {'▶︎'}
-          </button>
-        </span>
-        <span>
-          <button type="button" className="pf-button" disabled={!running} {...tap('jump')}>
-            {t.jump}
-          </button>
-          <button type="button" className="pf-button" disabled={!running} {...tap('dive')}>
-            {t.dive}
-          </button>
-          <button type="button" className="pf-button" disabled={!running} {...tap('set')}>
-            {t.set}
-          </button>
-          <button type="button" className="pf-button" disabled={!running} {...tap('hit')}>
-            {t.hit}
-          </button>
-        </span>
+        <TouchPad
+          on={running}
+          buttons={[
+            { name: t.runLeft, icon: 'left', down: () => press('left'), up: () => release('left') },
+            { name: t.runRight, icon: 'right', down: () => press('right'), up: () => release('right') }
+          ]}
+        />
+        <TouchPad
+          on={running}
+          cluster
+          buttons={[
+            { name: t.setDive, label: t.set, icon: 'set', down: setOrDive },
+            { name: t.jump, label: t.jump, icon: 'jump', down: () => press('jump') },
+            { name: t.hit, label: t.hit, icon: 'hit', down: () => press('hit') }
+          ]}
+        />
       </div>
       <p className="sr-only" aria-live="polite">
         {said}

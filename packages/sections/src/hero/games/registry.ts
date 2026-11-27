@@ -59,6 +59,8 @@ export type GameEntry = {
   marks?: Record<string, string | number>;
   /** Plays on a field half as tall as it is wide (2:1) instead of the wide strip, like a pitch popped out. */
   tall?: boolean;
+  /** Has the round touch buttons (`touch.tsx`): the frame adds their settings and a Full screen button. */
+  pads?: boolean;
   /**
    * The field's shape on a narrow game (a phone), as a CSS aspect ratio such as '4 / 3', instead of the wide strip.
    * The game then draws to the canvas's own size (canvas.ts `View`) and keeps its play below the scoreboard.
@@ -93,7 +95,8 @@ export const GAMES: Record<GameId, GameEntry> = {
     score: 'Score',
     board: () => ({ score: '0', middle: clock(FOOTBALL.duration), otherScore: '0', other: OPPONENT_NAME }),
     marks: { time: clock(FOOTBALL.duration) },
-    tall: true
+    tall: true,
+    pads: true
   },
   volleyball: {
     theme: 'classic',
@@ -107,7 +110,8 @@ export const GAMES: Record<GameId, GameEntry> = {
       other: OPPONENT_NAME
     }),
     marks: { n: VOLLEYBALL.target },
-    tall: true
+    tall: true,
+    pads: true
   },
   cricket: {
     theme: 'classic',
@@ -120,7 +124,8 @@ export const GAMES: Record<GameId, GameEntry> = {
       other: OPPONENT_NAME
     }),
     marks: { opponent: OPPONENT_NAME, overs: CRICKET.overs, wickets: CRICKET.wickets },
-    tall: true
+    tall: true,
+    pads: true
   },
   runner: {
     phone: '4 / 3',

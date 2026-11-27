@@ -2,13 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Board } from '../board';
 import { useGameKeys } from '../keys';
+import { TouchPad } from '../touch';
 import type { GameStrings } from '@portfolioforge/themes';
 import { fill } from '../../../fill';
 import type { GameProps } from '../registry';
 import { ART } from './art';
 import { CONTROLS, H, MATCH, W } from './config';
 import { SCALE, draw, stadium } from './draw';
-import { ballsLeft, newMatch, step, won, type Aim, type State } from './rules';
+import { aimStep, ballsLeft, newMatch, step, won, type Aim, type State } from './rules';
 
 const GAME_KEYS = [CONTROLS.swing, ...CONTROLS.loft, ...CONTROLS.left, ...CONTROLS.straight, ...CONTROLS.right];
 const seed = () => Math.floor(Math.random() * 2 ** 31);
@@ -135,8 +136,7 @@ export default function Cricket({ running, onScore, onOver, label, helpId, name,
     input.current.loft = loft;
   };
   const turn = (by: -1 | 1) => {
-    const k = input.current;
-    k.aim = Math.max(-2, Math.min(2, k.aim + by)) as Aim;
+    input.current.aim = aimStep(input.current.aim, by);
   };
   // The aim keys held at a press give the aim: A left, W straight, D right, and two together the aim between them.
   const aimKeys = () => {
@@ -160,13 +160,6 @@ export default function Cricket({ running, onScore, onOver, label, helpId, name,
     else aimKeys();
   };
   useGameKeys(canvas, key, () => input.current.held.clear());
-  // The timing window is short, so a swing goes on pointer down, not on release. Enter on the button still swings.
-  const press = (loft: boolean) => ({
-    onPointerDown: () => swing(loft),
-    onClick: (e: { detail: number }) => {
-      if (e.detail === 0) swing(loft);
-    }
-  });
 
   return (
     <div className="pf-game-play">
@@ -190,36 +183,23 @@ export default function Cricket({ running, onScore, onOver, label, helpId, name,
         other={board.need}
         timeLeft={t.timeLeft}
       />
-      {/* The arrows end in U+FE0E: drawn as text, not as a colour emoji (Windows does that to ◀ and ▶). */}
+      {/* Touch screens only: the left thumb steps the aim, the right one swings, or lofts in one tap. */}
       <div className="pf-game-pad">
-        <span>
-          <button
-            type="button"
-            className="pf-button"
-            aria-label={t.aimLeft}
-            disabled={!running}
-            onClick={() => turn(-1)}
-          >
-            {'◀︎'}
-          </button>
-          <button
-            type="button"
-            className="pf-button"
-            aria-label={t.aimRight}
-            disabled={!running}
-            onClick={() => turn(1)}
-          >
-            {'▶︎'}
-          </button>
-        </span>
-        <span>
-          <button type="button" className="pf-button" disabled={!running} {...press(true)}>
-            {t.loft}
-          </button>
-          <button type="button" className="pf-button" disabled={!running} {...press(false)}>
-            {t.swing}
-          </button>
-        </span>
+        <TouchPad
+          on={running}
+          buttons={[
+            { name: t.aimLeft, icon: 'left', down: () => turn(-1) },
+            { name: t.aimRight, icon: 'right', down: () => turn(1) }
+          ]}
+        />
+        <TouchPad
+          on={running}
+          cluster
+          buttons={[
+            { name: t.loft, label: t.loft, icon: 'loft', down: () => swing(true) },
+            { name: t.swing, label: t.swing, icon: 'swing', down: () => swing() }
+          ]}
+        />
       </div>
       <p className="sr-only" aria-live="polite">
         {said}
