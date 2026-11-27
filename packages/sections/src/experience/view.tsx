@@ -127,7 +127,7 @@ function ExperiencePositionItem({ position, t }: { position: Position; t: Sectio
         <h4 className="flex-1 font-medium text-balance">{marks(position.title)}</h4>
       </div>
 
-      <dl className="flex items-center gap-2 ps-9 text-sm text-muted-foreground">
+      <dl className="flex flex-wrap items-center gap-2 ps-9 text-sm text-muted-foreground">
         <div>
           <dt className="sr-only">{t.employmentPeriod}</dt>
           <dd className="flex items-center gap-0.5 tabular-nums">

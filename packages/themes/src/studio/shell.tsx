@@ -182,10 +182,10 @@ export function StudioShell({ name, shortName, socials, sections, chrome, string
               {children}
             </div>
           </main>
-          {/* The close: the name again on a still strip of the ink, the year and the links under it (chrome.footer none and line). */}
+          {/* The close: the name again on a still strip of the ink, the year and the links under it (chrome.footer line; none draws no footer). */}
           {chrome.footer === 'columns' || chrome.footer === 'signature' ? (
             <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
-          ) : (
+          ) : chrome.footer === 'none' ? null : (
             <footer className="st-foot">
               <Strip items={[name]} run={false} pause={w.pauseMarquee} hidden className="st-foot-strip" />
               <div className="st-foot-line">
