@@ -21,7 +21,8 @@ export function ExperienceLog({
   content,
   t,
   labels,
-  language
+  language,
+  fold
 }: {
   id: string;
   content: ExperienceContent;
@@ -29,6 +30,8 @@ export function ExperienceLog({
   labels: { more: string; less: string };
   /** The page's language, `ctx.language`, for the dates. */
   language: string;
+  /** False on a section's own page and on a home page with a View all link (`folds`): every item shows. */
+  fold: boolean;
 }) {
   const now = useNow();
   const row = (item: ExperienceItemData, index: number) => {
@@ -103,5 +106,13 @@ export function ExperienceLog({
   // holds main jobs only: side work always shows.
   const rows = (side: boolean) =>
     content.items.flatMap((item, i) => (Boolean(item.side) === side ? [row(item, i)] : []));
-  return <More className="term-out term-log" max={MAX} items={rows(false)} tail={rows(true)} labels={labels} />;
+  return (
+    <More
+      className="term-out term-log"
+      max={fold ? MAX : Infinity}
+      items={rows(false)}
+      tail={rows(true)}
+      labels={labels}
+    />
+  );
 }

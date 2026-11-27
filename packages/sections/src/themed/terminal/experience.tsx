@@ -2,6 +2,7 @@ import type { VariantProps } from '@portfolioforge/engine';
 import type { ExperienceContent } from '../../experience/schema';
 import { Head, Screen, wordsOf } from './kit';
 import { ExperienceLog } from './timeline';
+import { folds } from '../../folds';
 
 /**
  * `$ cat experience.log`: a timeline, each position a dot with `title — company` in its company's colour and the dates
@@ -17,6 +18,7 @@ export default function TerminalExperience({ content, ctx }: VariantProps<Experi
         t={ctx.strings.section}
         labels={{ more: wordsOf(ctx).more, less: ctx.strings.shell.showLess }}
         language={ctx.language}
+        fold={folds(ctx, content)}
       />
     </Screen>
   );

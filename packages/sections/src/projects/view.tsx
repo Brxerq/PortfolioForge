@@ -74,12 +74,15 @@ export function ProjectsView({
   id,
   title,
   entries: all,
-  t
+  t,
+  fold
 }: {
   id: string;
   title: string;
   entries: Entry[];
   t: SectionStrings;
+  /** False on a section's own page and on a home page with a View all link (`folds`): every item shows. */
+  fold: boolean;
 }) {
   const [more, setMore] = useState(false);
   /** The row the visitor opened. With none, the first row is open. */
@@ -101,7 +104,8 @@ export function ProjectsView({
   const entries = all.filter((e) => inPick(e.index));
   const main = entries.filter((e) => !e.project.client);
   const forClients = entries.filter((e) => e.project.client);
-  const visible = more ? main : main.slice(0, MAX);
+  const max = fold ? MAX : Infinity;
+  const visible = more ? main : main.slice(0, max);
   /** Open at the start. It closes when the visitor opens a different row. */
   const first = entries[0]?.project.id;
 
@@ -151,7 +155,7 @@ export function ProjectsView({
 
       {list(visible)}
 
-      {main.length > MAX ? (
+      {main.length > max ? (
         <ShowMore
           className="screen-line-top"
           open={more}

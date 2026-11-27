@@ -6,6 +6,7 @@ import type { ProjectItemData, ProjectsContent } from '../../projects/schema';
 import { ext, Head, Screen, wordsOf } from './kit';
 import { More } from './more';
 import { Thumbs } from './thumbs';
+import { folds } from '../../folds';
 
 /** Five rows, the rest behind "more". */
 const MAX = 5;
@@ -99,7 +100,13 @@ export default function TerminalProjects({ content, ctx }: VariantProps<Projects
   return (
     <Screen>
       <Head ctx={ctx} cmd="ls" file={(name) => `~/${name}`} />
-      <More className="term-out term-ls" max={MAX} items={rows(false)} tail={rows(true)} labels={labels} />
+      <More
+        className="term-out term-ls"
+        max={folds(ctx, content) ? MAX : Infinity}
+        items={rows(false)}
+        tail={rows(true)}
+        labels={labels}
+      />
     </Screen>
   );
 }

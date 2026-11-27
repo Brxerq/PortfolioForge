@@ -315,6 +315,11 @@ describe('the missing list', () => {
       ]
     };
     expect(ids(added)).toContain('missing-sample:stats');
+    // It opens the first field with the sample text, not the section's heading.
+    const at = added.sections.length - 1;
+    expect(missing(added).find((m) => m.id === 'missing-sample:stats')?.path).toBe(
+      `sections[${at}].content.items[0].label`
+    );
   });
 });
 

@@ -13,10 +13,12 @@ export function ShowcaseView({
   id,
   title,
   items,
-  t
-}: ShowcaseContent & { id: string; title: string; t: SectionStrings }) {
+  t,
+  fold
+}: ShowcaseContent & { id: string; title: string; t: SectionStrings; fold: boolean }) {
   const [open, setOpen] = useState(false);
-  const visible = open ? items : items.slice(0, MAX);
+  const max = fold ? MAX : Infinity;
+  const visible = open ? items : items.slice(0, max);
 
   return (
     <Panel>
@@ -41,7 +43,7 @@ export function ShowcaseView({
         ))}
       </ul>
 
-      {items.length > MAX ? (
+      {items.length > max ? (
         <ShowMore className="screen-line-top" open={open} onToggle={() => setOpen((value) => !value)} />
       ) : null}
     </Panel>
