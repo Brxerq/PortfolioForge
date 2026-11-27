@@ -24,7 +24,9 @@ export type Problem = { path: string; where: string; message: string; opens: boo
 export function problemsOf(config: PortfolioConfig, issues: Issue[], m = messagesNow()): Problem[] {
   const seen = new Set<string>();
   return issues.flatMap((i) => {
-    const path = i.path.replace(/\.asset$/, '');
+    // An upload's own entry ("assets.<id>.alt") is named and opened by the first field that uses the picture.
+    const upload = /^assets\.([^.[]+)/.exec(i.path)?.[1];
+    const path = (upload && useOf(config, upload)) || i.path.replace(/\.asset$/, '');
     if (seen.has(path)) return [];
     seen.add(path);
     const section = /^sections\[(\d+)\]/.exec(path);
@@ -48,6 +50,22 @@ export function problemsOf(config: PortfolioConfig, issues: Issue[], m = message
       : path;
     return [{ path, where, message: plain(path, i.message), opens: stepFor(config, path) !== null }];
   });
+}
+
+/** The path of the first field that uses the upload `id` (a video's poster: the video's field). */
+export function useOf(config: PortfolioConfig, id: string): string | undefined {
+  let found: string | undefined;
+  const walk = (v: unknown, at: string) => {
+    if (found) return;
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    else if (v && typeof v === 'object')
+      for (const [k, x] of Object.entries(v))
+        if (k === 'asset' && x === id) found = at;
+        else if (k !== 'assets') walk(x, at ? `${at}.${k}` : k);
+  };
+  walk(config, '');
+  const video = found ? undefined : Object.entries(config.assets ?? {}).find(([, a]) => a?.poster === id)?.[0];
+  return found ?? (video && video !== id ? useOf(config, video) : undefined);
 }
 
 /** A "must match pattern /…/" check in the words of the field's form hint ("Like 2026-01-31"), when it has one. */
