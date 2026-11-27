@@ -37,7 +37,7 @@ describe('check', () => {
     const c = structuredClone(demoConfig);
     c.assets = { loose: meta('loose') };
     expect(Object.keys(check(c).config!.assets)).toEqual(['loose']);
-    c.assets.loose.alt = '';
+    c.assets = { loose: { ...meta('loose'), alt: '' } };
     expect(check(c)).toMatchObject({ issues: [] });
     expect(check(c).config!.assets).toEqual({});
   });
