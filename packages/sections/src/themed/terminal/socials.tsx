@@ -1,6 +1,5 @@
 import type { VariantProps } from '@portfolioforge/engine';
-import { PaletteSwitch, socialTitle } from '@portfolioforge/themes/classic';
-import type { SocialKind } from '@portfolioforge/schema';
+import { PaletteSwitch } from '@portfolioforge/themes/classic';
 import type { SocialsContent } from '../../socials/schema';
 import { ext, Head, Screen } from './kit';
 
@@ -22,15 +21,13 @@ export default function TerminalSocials({ content, tokens, ctx }: VariantProps<S
         {ctx.title}
       </h2>
     );
-  // The link's name in the page's language, as the shell's footer names it (classic/strings.ts socialLabel).
-  const label = (kind: SocialKind) => (ctx.strings.shell.socials as Record<string, string>)[kind] ?? socialTitle(kind);
   return (
     <Screen>
       <Head ctx={ctx} />
       <ul className="term-out term-links">
         {ctx.profile.socials.map((item, i) => (
           <li key={item.href + i}>
-            <a href={item.href} {...ext(item.href)} aria-label={`${label(item.kind)}: ${item.handle}`}>
+            <a href={item.href} {...ext(item.href)}>
               <bdi dir="ltr" className="term-link-kind">
                 {item.kind}
               </bdi>

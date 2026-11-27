@@ -13,8 +13,21 @@ const text = (html: string) =>
     .replace(/\s+/g, '');
 
 /** WCAG 2.5.3: a link's accessible name starts with its visible text. */
-describe.each(['classic', 'terminal', 'forge', 'paper', 'studio'] as const)('%s link names', (id) => {
-  const config = visitorConfig(demoConfig, themes[id]!);
+const cases = (['classic', 'terminal', 'forge', 'paper', 'studio'] as const).flatMap((id) => {
+  const base = visitorConfig(demoConfig, themes[id]!);
+  // A short name the full name does not start with, and a page without a hero (Terminal then draws its own links).
+  const other = {
+    ...base,
+    profile: { ...base.profile, shortName: 'Ace' },
+    sections: base.sections.filter((s) => s.kind !== 'hero')
+  };
+  return [
+    [id, base],
+    [`${id} (short name, no hero)`, other]
+  ] as const;
+});
+
+describe.each(cases)('%s link names', (_, config) => {
   const html = renderToStaticMarkup(createElement(Page, { config, registry }));
 
   it('every link name starts with its visible text', () => {
