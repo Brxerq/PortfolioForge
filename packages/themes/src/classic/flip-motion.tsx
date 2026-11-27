@@ -31,6 +31,7 @@ export default function FlipMotion({ line, index }: { line: string; index: numbe
       <motion.p
         key={index}
         className={LINE}
+        aria-hidden
         initial="initial"
         animate="animate"
         exit="exit"
