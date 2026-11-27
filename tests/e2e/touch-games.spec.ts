@@ -9,20 +9,15 @@ test.beforeEach(({ page }, testInfo) => {
   return noSavedSite(page);
 });
 
-/** Presses a touch button with a finger: down on the button's middle, in its pad, and up `hold` ms later. */
+/** Presses a touch button with a real finger (Chrome touch input): down on its middle, up `hold` ms later. */
 async function tap(page: Page, button: Locator, hold = 120) {
-  const pad = button.locator('xpath=..');
-  await button.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    const at = { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
-    el.parentElement!.dispatchEvent(
-      new PointerEvent('pointerdown', { ...at, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true })
-    );
-  });
+  const box = (await button.boundingBox())!;
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
   await page.waitForTimeout(hold);
-  await pad.evaluate((el) =>
-    el.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, pointerType: 'touch', bubbles: true }))
-  );
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
 }
 
 const GAMES = [
@@ -44,7 +39,9 @@ async function pick(page: Page, id: string, label: string) {
 }
 
 for (const g of GAMES) {
-  test(`${g.id} plays with the touch buttons only, goes full screen and back, keeps focus`, async ({ page }) => {
+  test(`${g.id} plays with the touch buttons only, goes full screen and back, keeps focus`, async ({
+    page
+  }, testInfo) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -78,13 +75,15 @@ for (const g of GAMES) {
     await expect(held).toHaveAttribute('data-down', 'true');
     await lift;
     await expect(held).toHaveAttribute('data-down', 'false');
-    // Still playing: Pause is there.
+    // Still playing: Pause is there. A picture for a person to look at (not compared).
+    await game.screenshot({ path: testInfo.outputPath(`${g.id}-pads.png`) });
     await expect(game.getByRole('button', { name: 'Pause' })).toBeVisible();
 
     // Full screen: the game fills the screen, Tab stays inside, Esc leaves and the focus is back on the button.
     await game.getByRole('button', { name: 'Full screen' }).tap();
     const leave = game.getByRole('button', { name: 'Leave full screen' });
     await expect(leave).toBeFocused();
+    await page.screenshot({ path: testInfo.outputPath(`${g.id}-full.png`) });
     await expect(game).toHaveAttribute('data-full', '');
     const fills = await game.evaluate((el) => {
       const r = el.getBoundingClientRect();
@@ -113,6 +112,7 @@ for (const g of GAMES) {
     await sheet.getByLabel('Button size').focus();
     await page.keyboard.press('End');
     await expect(sheet.getByText('150%')).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath(`${g.id}-settings.png`) });
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);
     await expect(settings).toBeFocused();

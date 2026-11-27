@@ -194,7 +194,7 @@ test('hero game tabs switch games; key caps on a mouse, touch buttons on a touch
     await expect(game.locator('.pf-game-pad')).toBeVisible();
     await expect(game.getByRole('button', { name: 'Run right' })).toBeVisible();
     await expect(bar.locator('.pf-game-keys')).toBeHidden();
-    await expect(bar.getByText('Hold ◀ ▶ to run, tap Jump, Dive, Set or Hit')).toBeVisible();
+    await expect(bar.getByText('Turn your phone sideways for a bigger court')).toBeVisible();
   } else {
     await expect(game.locator('.pf-game-pad')).toBeHidden();
     await expect(bar.locator('kbd', { hasText: 'Space' })).toBeVisible();
