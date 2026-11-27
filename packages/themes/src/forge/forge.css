@@ -612,6 +612,10 @@ html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
   html[data-theme='forge']:has([data-dock-at='top']) {
     scroll-padding-top: var(--forge-bar);
   }
+  /* The padding already clears the bar: keep a nav click landing where it did (bar + 1rem). */
+  html[data-theme='forge']:has([data-dock-at='top']) [data-forge] .pf-section {
+    scroll-margin-top: 1rem;
+  }
   /* chrome.nav pill: the bar as a bracketed capsule a little below the top edge, as wide as the column. */
   html[data-theme='forge'] [data-nav='pill'][data-dock-at='top'] .forge-dock {
     top: 0.75rem;
@@ -637,6 +641,7 @@ html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
   }
   html[data-theme='forge'] [data-dock-at='top'] .forge-nav {
     flex: 0 1 auto;
+    justify-content: flex-end;
     justify-content: safe flex-end;
     column-gap: 0.25rem;
     height: var(--forge-bar);
