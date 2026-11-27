@@ -95,7 +95,7 @@ describe('site strings', () => {
     c.site.language = 'es';
     const html = renderToStaticMarkup(createElement(Page, { config: c, registry }));
     expect(html).toContain('Saltar al contenido');
-    expect(html).toContain('aria-label="Abrir menú de comandos"');
+    expect(html).toContain('aria-label="Buscar… Ctrl K"');
   });
 
   it("draws the sections' fixed text and the hero game in the site's language", () => {

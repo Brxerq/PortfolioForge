@@ -79,7 +79,7 @@ test('a site in Urdu is right to left, has its words in English and passes axe',
   // The builder itself stays in its own language.
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   // Urdu page words are no longer shipped: they fall back to English.
-  await expect(site.getByRole('button', { name: 'Open command menu' })).toBeAttached();
+  await expect(site.getByRole('button', { name: /^Search… (Ctrl K|⌘K)$/ })).toBeAttached();
   await expect(site.getByRole('heading', { level: 1, name: 'Hassaan' })).toBeVisible();
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
@@ -90,7 +90,7 @@ test('a site in Urdu is right to left, has its words in English and passes axe',
   await showPane(page, isMobile, 'Preview');
   await expect(site.locator('html')).toHaveAttribute('lang', 'ja');
   await expect(site.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(site.getByRole('button', { name: 'コマンドメニューを開く' })).toBeAttached();
+  await expect(site.getByRole('button', { name: /^検索… (Ctrl K|⌘K)$/ })).toBeAttached();
 
   // Back to English: dir goes back too.
   await showPane(page, isMobile, 'Edit');
