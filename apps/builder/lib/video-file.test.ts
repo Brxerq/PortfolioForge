@@ -62,6 +62,39 @@ describe('blankMetadata', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('blanks an XMP uuid box at the file root and in the movie, and keeps any other uuid box', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'pf-mp4-'));
+    try {
+      const xmpId = Buffer.from('be7acfcb97a942e89c71999491e3afac', 'hex');
+      const xmp = (where: string) =>
+        Buffer.from(`<x:xmpmeta><exif:GPSLatitude>48,51.4N</exif:GPSLatitude><!--${where}--></x:xmpmeta>`);
+      const other = box('uuid', Buffer.alloc(16, 3), Buffer.from('keep me'));
+      const inMoov = box('uuid', xmpId, xmp('movie'));
+      const atRoot = wideBox('uuid', Buffer.concat([xmpId, xmp('root')]));
+      const bytes = Buffer.concat([
+        box('ftyp', Buffer.from('isom')),
+        atRoot,
+        box('moov', box('mvhd', Buffer.alloc(20, 5)), inMoov),
+        other,
+        box('mdat', Buffer.alloc(40, 9))
+      ]);
+      const file = path.join(dir, 'v.mp4');
+      writeFileSync(file, bytes);
+      await blankMetadata(file);
+      const out = readFileSync(file);
+      expect(out.length).toBe(bytes.length);
+      const text = out.toString('latin1');
+      for (const gone of ['GPS', '48,51.4N', 'xmpmeta', 'movie', 'root']) expect(text).not.toContain(gone);
+      expect(out.indexOf(xmpId)).toBe(-1);
+      const at = bytes.indexOf(inMoov);
+      expect(out.readUInt32BE(at)).toBe(inMoov.length);
+      expect(text.slice(at + 4, at + 8)).toBe('free');
+      expect(out.indexOf(other)).toBe(bytes.indexOf(other));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('saveVideo', () => {
