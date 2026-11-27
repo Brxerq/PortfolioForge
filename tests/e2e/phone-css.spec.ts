@@ -49,9 +49,8 @@ const clipped = (page: Page) =>
     return out;
   });
 
-// Classic at 320 px: its client grid, durations, testimonials and contact line need files outside this fix (see the report).
 for (const theme of ['classic', 'terminal', 'studio'])
-  for (const width of WIDTHS.filter((w) => theme !== 'classic' || w > 320))
+  for (const width of WIDTHS)
     test(`text size 24: ${theme} at ${width} px cuts no text off`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       const config = demo();

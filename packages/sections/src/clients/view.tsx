@@ -31,7 +31,7 @@ export function ClientsView({
         sup={fill(places.length === 1 ? t.placesOne : t.places, { count: places.length })}
       />
 
-      <div className="grid sm:grid-cols-[16rem_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[16rem_minmax(0,1fr)]">
         <figure className="flex flex-col items-center justify-center gap-3 border-b border-line p-6 sm:border-r sm:border-b-0">
           <canvas
             ref={canvas}
@@ -43,7 +43,7 @@ export function ClientsView({
             data-globe
           />
           <figcaption
-            className="min-h-[2.5rem] text-center text-xs text-pretty text-muted-foreground"
+            className="min-h-[2.5rem] text-center text-xs [overflow-wrap:anywhere] text-pretty text-muted-foreground"
             aria-live="polite"
           >
             {chosen ? marks(chosen.description) : fill(t.basedIn, { home: home.label })}
@@ -51,7 +51,7 @@ export function ClientsView({
         </figure>
 
         {/* The rows share the height of the globe column, so the list ends where the globe does. */}
-        <ol className="grid auto-rows-fr grid-cols-2" aria-label={t.clientPlaces}>
+        <ol className="grid auto-rows-fr grid-cols-[repeat(2,minmax(0,1fr))]" aria-label={t.clientPlaces}>
           {places.map((c, i) => (
             <li
               key={i}
@@ -72,7 +72,7 @@ export function ClientsView({
                   choose(active === i && (e.nativeEvent as PointerEvent).pointerType !== 'mouse' ? null : i)
                 }
                 className={cn(
-                  'flex h-full w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-[background-color] duration-150 hover:bg-accent-muted',
+                  'flex h-full w-full items-center gap-3 [overflow-wrap:anywhere] px-4 py-2.5 text-left text-sm transition-[background-color] duration-150 hover:bg-accent-muted',
                   active === i && 'bg-muted'
                 )}
               >
