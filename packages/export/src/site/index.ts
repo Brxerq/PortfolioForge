@@ -117,6 +117,14 @@ To change the site later: edit it in the builder, press **Export** again into th
 2. Follow GitHub's steps for the DNS records at your domain provider.
 3. In the builder, set the site address to your domain, for example \`https://example.com\`, and export again.
 
+## Vercel (free)
+
+1. Put this folder in a GitHub repo, as in step 1 of GitHub Pages.
+2. On vercel.com, click **Add New**, then **Project**, and import that repo.
+3. Keep **Framework Preset** on **Other**, with no build command. Click **Deploy**.
+
+Vercel serves the site at the root of \`<project>.vercel.app\`. A build made for a repo name (an address with a path) does not work there: set the site address in the builder to the Vercel address or your own domain, or leave it empty, and export again. Each push to \`main\` deploys again.
+
 ## Netlify
 
 Sign in, open **Add new site**, **Deploy manually**, and drop this folder on the page.
@@ -131,7 +139,7 @@ Upload every file in this folder to the folder your host serves, keeping the fol
 
 ## Notes
 
-- Netlify, Cloudflare Pages and other hosts serve the whole folder: every file in it goes online, \`DEPLOY.md\`, \`README.md\`, \`.portfolioforge-export\` and \`github-profile/\` too. Move out any file you do not want online before you upload.
+- Vercel, Netlify, Cloudflare Pages and other hosts serve the whole folder: every file in it goes online, \`DEPLOY.md\`, \`README.md\`, \`.portfolioforge-export\` and \`github-profile/\` too. Move out any file you do not want online before you upload.
 - Search engines read \`robots.txt\` only at the root of a host. Under a repo name it has no effect; the sitemap still works when you submit its address yourself.
 - \`.portfolioforge-export\` lists the files the export wrote. Keep it: the next export into this folder needs it.
 - \`.gitattributes\` tells git to keep every file as it is, so a clone on Windows does not change its line endings.
