@@ -1013,6 +1013,42 @@ export const en = {
         push: 'the files did not reach GitHub'
       }
     },
+    /** "Publish to Vercel" (lib/export/vercel.ts): the export, uploaded with the person's own Vercel key. */
+    vercel: {
+      open: 'Publish to Vercel',
+      checking: 'Checking with Vercel…',
+      key: 'Vercel key',
+      keyHint: 'Make a key on Vercel and paste it here. It is kept on this computer only and goes only to Vercel.',
+      keyLink: 'Make a key on vercel.com',
+      save: 'Save key',
+      as: 'Signed in to Vercel as {login}, key ending in {last4}.',
+      remove: 'Remove key',
+      removed: 'The Vercel key is removed.',
+      project: 'Project name',
+      projectHint: 'Lowercase letters, numbers, dots, dashes and underscores.',
+      public:
+        'Publish makes this project on your Vercel account, sets the site address to it and sends only the exported site files. Keep a copy of apps/site/portfolio.config.json and apps/site/public/uploads: Vercel gets only the built site.',
+      button: 'Publish',
+      working: 'Building and publishing. This takes a minute or two…',
+      done: 'Published. Your site is online at',
+      errors: {
+        noKey: 'Save a Vercel key first.',
+        badKey: 'Vercel did not take this key. Make a new key on vercel.com and save it again.',
+        badName: 'Use a project name of lowercase letters, numbers, dots, dashes and underscores, 100 at most.',
+        taken: 'You already have a Vercel project named {project} that the builder did not make. Pick another name.',
+        address: 'The site address must be a root address, such as https://name.vercel.app, to publish to Vercel.',
+        limit: 'Vercel says there were too many publishes. Wait a while, then try again.',
+        failed: 'Publish stopped: {step}. Try again.',
+        stopped: 'Publish stopped.',
+        unreachable: 'The builder could not reach Vercel. Check your internet connection, then try again.'
+      },
+      steps: {
+        project: 'Vercel did not make the project',
+        upload: 'the files did not reach Vercel',
+        deploy: 'Vercel did not start the site',
+        ready: 'Vercel did not put the site online'
+      }
+    },
     /** The site build's own problems (lib/export/build.ts sends these English ones; `buildText` names them). */
     build: {
       siteDirSet:

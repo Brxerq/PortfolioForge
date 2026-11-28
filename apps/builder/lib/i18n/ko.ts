@@ -984,6 +984,41 @@ export const ko: Messages = {
         push: '파일이 GitHub에 도달하지 않음'
       }
     },
+    vercel: {
+      open: 'Vercel에 게시',
+      checking: 'Vercel에서 확인하는 중…',
+      key: 'Vercel 키',
+      keyHint: 'Vercel에서 키를 만들어 여기에 붙여 넣으세요. 키는 이 컴퓨터에만 저장되고 Vercel로만 전송됩니다.',
+      keyLink: 'vercel.com에서 키 만들기',
+      save: '키 저장',
+      as: '{login}(으)로 Vercel에 로그인됨, 키 끝자리 {last4}.',
+      remove: '키 제거',
+      removed: 'Vercel 키를 제거했습니다.',
+      project: '프로젝트 이름',
+      projectHint: '소문자, 숫자, 점, 하이픈, 밑줄.',
+      public:
+        '게시하면 Vercel 계정에 이 프로젝트를 만들고, 사이트 주소를 여기에 맞추고, 내보낸 사이트 파일만 보냅니다. apps/site/portfolio.config.json과 apps/site/public/uploads의 사본을 보관하세요. Vercel은 완성된 사이트만 받습니다.',
+      button: '게시',
+      working: '빌드하고 게시하는 중입니다. 1~2분 걸립니다…',
+      done: '게시했습니다. 사이트 주소:',
+      errors: {
+        noKey: '먼저 Vercel 키를 저장하세요.',
+        badKey: 'Vercel이 이 키를 받지 않았습니다. vercel.com에서 새 키를 만들어 다시 저장하세요.',
+        badName: '프로젝트 이름은 소문자, 숫자, 점, 하이픈, 밑줄로 최대 100자까지 쓰세요.',
+        taken: '빌더가 만들지 않은 {project} Vercel 프로젝트가 이미 있습니다. 다른 이름을 고르세요.',
+        address: 'Vercel에 게시하려면 사이트 주소가 https://name.vercel.app 같은 루트 주소여야 합니다.',
+        limit: 'Vercel이 게시가 너무 많다고 합니다. 잠시 기다린 뒤 다시 시도하세요.',
+        failed: '게시가 멈췄습니다: {step}. 다시 시도하세요.',
+        stopped: '게시를 멈췄습니다.',
+        unreachable: '빌더가 Vercel에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.'
+      },
+      steps: {
+        project: 'Vercel이 프로젝트를 만들지 않았습니다',
+        upload: '파일이 Vercel에 도착하지 않았습니다',
+        deploy: 'Vercel이 사이트를 시작하지 않았습니다',
+        ready: 'Vercel이 사이트를 온라인에 올리지 않았습니다'
+      }
+    },
     build: {
       siteDirSet:
         '이 빌더는 PF_SITE_DIR의 폴더에 저장하지만, 사이트 빌드는 apps/site를 읽습니다. PF_SITE_DIR이 설정된 동안 내보내기는 꺼집니다.',

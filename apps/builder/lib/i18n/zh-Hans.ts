@@ -967,6 +967,41 @@ export const zhHans: Messages = {
         push: '文件未送达 GitHub'
       }
     },
+    vercel: {
+      open: '发布到 Vercel',
+      checking: '正在向 Vercel 确认…',
+      key: 'Vercel 密钥',
+      keyHint: '在 Vercel 上创建一个密钥并粘贴到这里。它只保存在这台电脑上，只发送给 Vercel。',
+      keyLink: '在 vercel.com 创建密钥',
+      save: '保存密钥',
+      as: '已用 {login} 登录 Vercel，密钥末尾为 {last4}。',
+      remove: '移除密钥',
+      removed: 'Vercel 密钥已移除。',
+      project: '项目名称',
+      projectHint: '小写字母、数字、点、连字符和下划线。',
+      public:
+        '发布会在你的 Vercel 账户中创建这个项目，把网站地址设为它，并且只发送导出的网站文件。请保留 apps/site/portfolio.config.json 和 apps/site/public/uploads 的副本：Vercel 只收到构建好的网站。',
+      button: '发布',
+      working: '正在构建并发布，需要一两分钟…',
+      done: '已发布。你的网站地址：',
+      errors: {
+        noKey: '请先保存 Vercel 密钥。',
+        badKey: 'Vercel 不接受这个密钥。请在 vercel.com 创建新密钥并重新保存。',
+        badName: '项目名称请使用小写字母、数字、点、连字符和下划线，最多 100 个。',
+        taken: '你已经有一个名为 {project} 的 Vercel 项目，它不是构建器创建的。请换一个名称。',
+        address: '要发布到 Vercel，网站地址必须是根地址，例如 https://name.vercel.app。',
+        limit: 'Vercel 表示发布次数过多。请稍等一会儿再试。',
+        failed: '发布已停止：{step}。请重试。',
+        stopped: '发布已停止。',
+        unreachable: '构建器无法连接 Vercel。请检查网络连接后重试。'
+      },
+      steps: {
+        project: 'Vercel 没有创建项目',
+        upload: '文件没有送达 Vercel',
+        deploy: 'Vercel 没有启动网站',
+        ready: 'Vercel 没有让网站上线'
+      }
+    },
     build: {
       siteDirSet:
         '此编辑器保存到 PF_SITE_DIR 中的文件夹，但网站构建读取的是 apps/site。设置了 PF_SITE_DIR 时，导出处于关闭状态。',

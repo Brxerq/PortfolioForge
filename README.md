@@ -36,7 +36,7 @@ PortfolioForge makes your portfolio website from one file. You fill in a builder
 
 1. **Start the builder** on your computer. It opens in your browser.
 2. **Fill in your details.** Pick a theme, add your work, projects and pictures. Everything goes into one file, `apps/site/portfolio.config.json`.
-3. **Press Export, then Publish to GitHub Pages.** Your site is online at `https://<user>.github.io/<repo>/` about a minute later.
+3. **Press Export, then Publish to GitHub Pages or Publish to Vercel.** Your site is online a minute or two later.
 
 ## Themes
 
@@ -60,8 +60,9 @@ The hero opens with a small game you can play (Classic, Terminal, Studio) or a p
 | [Git](https://git-scm.com)                   | Publish to GitHub Pages | Install it once                           |
 | [GitHub CLI](https://cli.github.com) (`gh`)  | Publish to GitHub Pages | Install it, then run `gh auth login` once |
 | A free [GitHub](https://github.com) account  | Publish to GitHub Pages | Sign up                                   |
+| A free [Vercel](https://vercel.com) account  | Publish to Vercel       | Sign up, then make a key                  |
 
-You need only Node.js to make the site. The other three are for the one-click publish.
+You need only Node.js to make the site. The rest is for the one-click publish: Git, the GitHub CLI and GitHub for GitHub Pages, or only a Vercel account for Vercel.
 
 ### Option 1: no terminal
 
@@ -110,6 +111,18 @@ The builder sets your site address, builds the site, makes a public repo on your
 > [!NOTE]
 > The builder uses the GitHub CLI's own login. It reads only your GitHub user name and id. It never reads or keeps a token, and it never force pushes.
 
+### One click: Publish to Vercel (no GitHub needed)
+
+1. Sign up at [vercel.com](https://vercel.com). The free Hobby plan is for personal, non-commercial sites.
+2. Make a key at [vercel.com/account/tokens](https://vercel.com/account/tokens).
+3. In the builder, press **Export**, then **Publish to Vercel**. Paste the key and press **Save key**.
+4. Type a project name, for example `portfolio`, and press **Publish**.
+
+The builder makes the project on your Vercel account, sets your site address to it, builds the site and uploads only the site files. The site is online at an address like `https://portfolio.vercel.app` a minute or two later. After a change, press **Publish** again.
+
+> [!NOTE]
+> The key stays in `.portfolioforge.local.json` on your computer and goes only to Vercel. Vercel gets only the built site, not your config file or the builder, so keep your own copy of `apps/site/portfolio.config.json` and `apps/site/public/uploads`.
+
 ### By hand
 
 Press **Export** in the builder. You get a folder that is a finished site: plain files, no build step. `DEPLOY.md` in the folder has every step.
@@ -139,7 +152,7 @@ Here is my CV as text. Fill my portfolio from it, then run pnpm validate.
 Start the site and show it to me.
 ```
 
-The agent does not invent facts about you: it asks. To put the site online, use **Publish to GitHub Pages** in the builder.
+The agent does not invent facts about you: it asks. To put the site online, use **Publish to GitHub Pages** or **Publish to Vercel** in the builder.
 
 The builder's own AI buttons ("Fill from my CV", "Edit with AI", "Translate") can also use your installed `claude` or `codex` program, or an API key. You see each change before you accept it.
 
@@ -227,14 +240,15 @@ Only when you press a button for it, such as **Publish**, "Get logo" or an AI bu
 
 ## Troubleshooting
 
-| Problem                                                  | Fix                                                                                           |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| "Node.js is missing or too old"                          | Install the LTS version from [nodejs.org](https://nodejs.org), then start again.              |
-| "Port 3200 is already in use"                            | The builder may already be running: open `http://127.0.0.1:3200`. Or close the other program. |
-| The browser tab stays blank                              | Wait. The first load can take up to a minute while the builder compiles.                      |
-| Publish says gh "is not installed" or "is not signed in" | Install the [GitHub CLI](https://cli.github.com), run `gh auth login`, then try again.        |
-| Publish says your login "may not change workflow files"  | Run `gh auth refresh -s workflow`, then try again.                                            |
-| `pnpm validate` lists problems                           | Each line gives the path and the allowed values. Fix each one.                                |
+| Problem                                                  | Fix                                                                                                 |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| "Node.js is missing or too old"                          | Install the LTS version from [nodejs.org](https://nodejs.org), then start again.                    |
+| "Port 3200 is already in use"                            | The builder may already be running: open `http://127.0.0.1:3200`. Or close the other program.       |
+| The browser tab stays blank                              | Wait. The first load can take up to a minute while the builder compiles.                            |
+| Publish says gh "is not installed" or "is not signed in" | Install the [GitHub CLI](https://cli.github.com), run `gh auth login`, then try again.              |
+| Publish says your login "may not change workflow files"  | Run `gh auth refresh -s workflow`, then try again.                                                  |
+| Publish to Vercel says Vercel "did not take this key"    | Make a new key at [vercel.com/account/tokens](https://vercel.com/account/tokens) and save it again. |
+| `pnpm validate` lists problems                           | Each line gives the path and the allowed values. Fix each one.                                      |
 
 Windows and Mac warnings when you open a start file: see [Start without coding](docs/start-without-coding.md).
 
