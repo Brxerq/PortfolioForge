@@ -6,27 +6,37 @@
 </picture>
 
 **Your own portfolio site, from one config file. Free, open source and private.**<br>
-Build it in a builder on your computer, or let an AI agent write it. Host the static site anywhere.
+Build it in a builder on your computer, or let an AI agent write it. Put it online free with one click.
 
 **English** · [简体中文](docs/i18n/README.zh-Hans.md) · [繁體中文](docs/i18n/README.zh-Hant.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Português](docs/i18n/README.pt.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Русский](docs/i18n/README.ru.md) · [العربية](docs/i18n/README.ar.md)
 
-[Live example][live-example] · [Themes](#themes) · [Quick start](#quick-start) · [Put it online](#put-it-online) · [GitHub README](#github-profile-readme) · [Features](#features) · [Privacy](#privacy) · [Help](#help-and-contributing)
+[Live example][live-example] · [Quick start](#quick-start) · [Put it online](#put-it-online) · [AI agents](#build-it-with-claude-code-or-codex) · [Features](#features) · [FAQ](#faq) · [Help](#help-and-contributing)
 
 [![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
-[![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#quick-start)
+[![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
 [![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
 [![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
 [![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
 </div>
 
-PortfolioForge makes your portfolio website from one file. Edit it in a builder on your computer, export it, and put it online for free. No account, no server, no tracking.
+PortfolioForge makes your portfolio website from one file. You fill in a builder that runs on your own computer, and you see the page change as you type. Then one button puts the site online for free.
+
+- **For:** developers, designers, students and anyone who wants a personal site without paying for a site builder.
+- **You get:** a fast static site (plain HTML, CSS and pictures), with SEO files, a 404 page and a GitHub profile README.
+- **You do not need:** an account with us, a server, a domain or coding skills. AI is optional.
 
 **See a real one:** [open a live portfolio made with PortfolioForge][live-example].
 
 [live-example]: https://hassaan.space
 
 ![The builder: sections on the left, live preview in the middle, the Profile form on the right](docs/images/screenshots/builder.png)
+
+## How it works
+
+1. **Start the builder** on your computer. It opens in your browser.
+2. **Fill in your details.** Pick a theme, add your work, projects and pictures. Everything goes into one file, `apps/site/portfolio.config.json`.
+3. **Press Export, then Publish to GitHub Pages.** Your site is online at `https://<user>.github.io/<repo>/` about a minute later.
 
 ## Themes
 
@@ -42,13 +52,33 @@ The hero opens with a small game you can play (Classic, Terminal, Studio) or a p
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+### Requirements
 
-**Without a terminal:** click **Code**, then **Download ZIP**, and unzip it. Double-click `start-windows.bat`, `start-mac.command` or `start-linux.sh`. The first run takes a few minutes, then the builder opens in your browser. Problems? Read [Start without coding](docs/start-without-coding.md).
+| You need                                     | For                     | Get it                                    |
+| -------------------------------------------- | ----------------------- | ----------------------------------------- |
+| [Node.js](https://nodejs.org) 22.12 or newer | Everything              | Install the **LTS** version               |
+| [Git](https://git-scm.com)                   | Publish to GitHub Pages | Install it once                           |
+| [GitHub CLI](https://cli.github.com) (`gh`)  | Publish to GitHub Pages | Install it, then run `gh auth login` once |
+| A free [GitHub](https://github.com) account  | Publish to GitHub Pages | Sign up                                   |
 
-**With a terminal:** clone this repo, then run:
+You need only Node.js to make the site. The other three are for the one-click publish.
+
+### Option 1: no terminal
+
+1. Click the green **Code** button on this page, then **Download ZIP**.
+2. Unzip it.
+3. Double-click the start file for your computer: `start-windows.bat`, `start-mac.command` or `start-linux.sh`.
+4. Wait. The first run installs what the builder needs and takes a few minutes.
+5. The builder opens in your browser at `http://127.0.0.1:3200`. Keep the black window open while you work.
+
+Problems? Read [Start without coding](docs/start-without-coding.md).
+
+### Option 2: with a terminal
+
+Clone this repo (copy its address from the green **Code** button), then run:
 
 ```bash
+cd PortfolioForge
 corepack enable   # or: npm install -g pnpm@12.5.1
 pnpm install
 pnpm dev:builder
@@ -56,23 +86,62 @@ pnpm dev:builder
 
 Open `http://127.0.0.1:3200`. The first load can take up to a minute.
 
-To see the finished site as a visitor sees it, run `pnpm dev` and open `http://127.0.0.1:3100`.
+### Make your page
 
-In the builder, fill in each section and watch the page change beside it. You can also ask a coding agent such as Claude Code or Codex to build it: [AGENTS.md](AGENTS.md) tells it what to do.
+1. On the welcome screen, type your name and headline, then pick a theme. You can change both later.
+2. Click a part on the left, such as **Profile** or a section, and fill in the form on the right.
+3. Replace the demo person's details with your own. **Score** lists what is still missing.
+4. Press **Save to site**. It writes your changes to `apps/site/portfolio.config.json`.
+
+To see the finished site as a visitor sees it, run `pnpm dev` and open `http://127.0.0.1:3100`.
 
 ## Put it online
 
-Press **Export** in the builder. You get a folder that is a finished site: plain files, no build step. Put it on any of these, free:
+### One click: Publish to GitHub Pages (recommended)
 
-- **GitHub Pages.** Upload the folder to a new public GitHub repo. In **Settings**, **Pages**, set **Source** to **GitHub Actions**. The workflow in the folder puts the site live, and each push updates it.
-- **Vercel.** Put the folder in a GitHub repo. In Vercel, click **Add New**, **Project**, and import it. Keep the preset **Other**, with no build command, and click **Deploy**.
-- **Vercel, from this repo.** [![Deploy with Vercel](https://vercel.com/button)][vercel-deploy] copies PortfolioForge to a new repo on your GitHub and builds the demo site there (`vercel.json`). Then change `apps/site/portfolio.config.json` in your copy, and each push updates the site.
+1. Install Git and the GitHub CLI (see [Requirements](#requirements)).
+2. In a terminal, run `gh auth login` once and follow the steps.
+3. In the builder, press **Export**, then **Publish to GitHub Pages**.
+4. Type a name for the repo, for example `portfolio`. The dialog shows your site address.
+5. Press **Publish**.
 
-[vercel-deploy]: https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FBrxerq%2FPortfolioForge
+The builder sets your site address, builds the site, makes a public repo on your account, turns on GitHub Pages and pushes the files. The site is online about a minute later. After a change, press **Publish** again.
 
+> [!NOTE]
+> The builder uses the GitHub CLI's own login. It reads only your GitHub user name and id. It never reads or keeps a token, and it never force pushes.
+
+### By hand
+
+Press **Export** in the builder. You get a folder that is a finished site: plain files, no build step. `DEPLOY.md` in the folder has every step.
+
+- **GitHub Pages.** Upload the folder to a new public repo. In **Settings**, **Pages**, set **Source** to **GitHub Actions**.
+- **Vercel.** Put the folder in a GitHub repo. In Vercel, import it with the preset **Other** and no build command.
 - **Netlify or Cloudflare Pages.** Drop the folder on their upload page.
 
-Before you export, set your site's address in the builder (Site, Web address): the build is made for that address. `DEPLOY.md` in the folder has every step. More in [Deploy to GitHub Pages](docs/deploy-github-pages.md).
+Before you export by hand, set your site address in the builder (**Site**, **Web address**). The build is made for that address. More in [Deploy to GitHub Pages](docs/deploy-github-pages.md).
+
+## Build it with Claude Code or Codex
+
+An AI coding agent can build the page for you. [AGENTS.md](AGENTS.md) tells the agent what to do. It asks for your details, edits only the config file and checks it with `pnpm validate`.
+
+1. Open this folder in [Claude Code](https://claude.com/claude-code) or [Codex](https://openai.com/codex).
+2. Ask it, for example:
+
+```text
+Build my portfolio. Ask me for my details first. Use the Terminal theme.
+```
+
+```text
+Here is my CV as text. Fill my portfolio from it, then run pnpm validate.
+```
+
+```text
+Start the site and show it to me.
+```
+
+The agent does not invent facts about you: it asks. To put the site online, use **Publish to GitHub Pages** in the builder.
+
+The builder's own AI buttons ("Fill from my CV", "Edit with AI", "Translate") can also use your installed `claude` or `codex` program, or an API key. You see each change before you accept it.
 
 ## GitHub profile README
 
@@ -89,6 +158,8 @@ A real profile made with PortfolioForge: [open it on GitHub][profile-example].
 
 [profile-example]: https://github.com/Brxerq
 
+To use it, press **Export**, then **GitHub README**. The files go to `github-profile/` in the export folder. Put them in a public repo that has the same name as your GitHub user name.
+
 ## Features
 
 - **5 themes** with their own palettes, fonts and layouts, in light and dark. Or use two colours of your own.
@@ -97,15 +168,80 @@ A real profile made with PortfolioForge: [open it on GitHub][profile-example].
 - **11 languages** for the builder and the page, right-to-left too. A site can add up to 7 more.
 - **Your own pictures**: cropped, made smaller and cleaned of camera data in the builder.
 - **A score** from 0 to 100 for content, SEO, accessibility and design, with fixes.
-- **Optional AI**: fill the page from your CV, edit any part, or translate the site. You see each change before you accept it.
+- **Optional AI**: fill the page from your CV, edit any part, or translate the site.
 - **SEO files** made for you: sitemap, favicon, share image, 404 page.
+- **One-click publish** to GitHub Pages, free.
 
 Every option is in [AGENTS.md](AGENTS.md).
+
+## FAQ
+
+<details>
+<summary><b>Is it free?</b></summary>
+
+Yes. PortfolioForge is free and open source ([MIT](LICENSE)). GitHub Pages hosts the site of a public repo for free.
+
+</details>
+
+<details>
+<summary><b>Do I need to know how to code?</b></summary>
+
+No. Download the ZIP, double-click the start file and fill in the forms. See [Start without coding](docs/start-without-coding.md).
+
+</details>
+
+<details>
+<summary><b>Do I need AI or an API key?</b></summary>
+
+No. Every part works without AI. AI only helps you write and edit text faster.
+
+</details>
+
+<details>
+<summary><b>Can I use my own domain?</b></summary>
+
+Yes. See "Your own domain" in [Deploy to GitHub Pages](docs/deploy-github-pages.md).
+
+</details>
+
+<details>
+<summary><b>How do I change my site later?</b></summary>
+
+Start the builder again, make the change and press **Publish** again. Your details stay in `apps/site/portfolio.config.json`.
+
+</details>
+
+<details>
+<summary><b>Can I add my own photo?</b></summary>
+
+Yes. Use "Upload a picture" on a picture field in the builder, then press **Save to site**. The builder crops it, makes it smaller and removes camera data.
+
+</details>
+
+<details>
+<summary><b>Does my data leave my computer?</b></summary>
+
+Only when you press a button for it, such as **Publish**, "Get logo" or an AI button. The line under each AI button says what it sends. See [Privacy](#privacy).
+
+</details>
+
+## Troubleshooting
+
+| Problem                                                  | Fix                                                                                           |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| "Node.js is missing or too old"                          | Install the LTS version from [nodejs.org](https://nodejs.org), then start again.              |
+| "Port 3200 is already in use"                            | The builder may already be running: open `http://127.0.0.1:3200`. Or close the other program. |
+| The browser tab stays blank                              | Wait. The first load can take up to a minute while the builder compiles.                      |
+| Publish says gh "is not installed" or "is not signed in" | Install the [GitHub CLI](https://cli.github.com), run `gh auth login`, then try again.        |
+| Publish says your login "may not change workflow files"  | Run `gh auth refresh -s workflow`, then try again.                                            |
+| `pnpm validate` lists problems                           | Each line gives the path and the allowed values. Fix each one.                                |
+
+Windows and Mac warnings when you open a start file: see [Start without coding](docs/start-without-coding.md).
 
 ## Privacy
 
 - **The site** has no analytics and calls no other site, except a contact form service or a YouTube or Vimeo video that you add yourself.
-- **The builder** runs only on your computer. It contacts another site only when you press a button for it, such as "Get logo".
+- **The builder** runs only on your computer. It contacts another site only when you press a button for it, such as "Get logo" or **Publish**.
 - **AI is optional.** Use your own `claude` or `codex` program, or an API key. The key stays on your computer, never in the site.
 
 Details in [SECURITY.md](SECURITY.md).
@@ -114,7 +250,8 @@ Details in [SECURITY.md](SECURITY.md).
 
 - A bug or an idea: [open an issue](../../issues/new/choose). A question: [Discussions](../../discussions).
 - A security problem: follow [SECURITY.md](SECURITY.md), not an issue.
-- To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). All docs are in the [docs index](docs/README.md).
+- To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- All docs are in the [docs index](docs/README.md).
 
 ## Licence
 
