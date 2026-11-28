@@ -968,7 +968,7 @@ export const zhHant: Messages = {
       }
     },
     vercel: {
-      open: '發佈到 Vercel',
+      open: '發布到 Vercel',
       checking: '正在向 Vercel 確認…',
       key: 'Vercel 金鑰',
       keyHint: '在 Vercel 上建立一把金鑰並貼到這裡。它只存在這台電腦上，只傳送給 Vercel。',
@@ -980,19 +980,19 @@ export const zhHant: Messages = {
       project: '專案名稱',
       projectHint: '小寫字母、數字、點、連字號和底線。',
       public:
-        '發佈會在你的 Vercel 帳戶中建立這個專案，把網站位址設為它，並且只傳送匯出的網站檔案。請保留 apps/site/portfolio.config.json 和 apps/site/public/uploads 的副本：Vercel 只收到建置好的網站。',
-      button: '發佈',
-      working: '正在建置並發佈，需要一兩分鐘…',
-      done: '已發佈。你的網站位址：',
+        '發布會在你的 Vercel 帳戶中建立這個專案，把網站位址設為它，並且只傳送匯出的網站檔案。請保留 apps/site/portfolio.config.json 和 apps/site/public/uploads 的副本：Vercel 只收到建置好的網站。',
+      button: '發布',
+      working: '正在建置並發布，需要一兩分鐘…',
+      done: '已發布。你的網站位址：',
       errors: {
         noKey: '請先儲存 Vercel 金鑰。',
         badKey: 'Vercel 不接受這把金鑰。請在 vercel.com 建立新金鑰並重新儲存。',
         badName: '專案名稱請使用小寫字母、數字、點、連字號和底線，最多 100 個。',
         taken: '你已經有一個名為 {project} 的 Vercel 專案，它不是建置器建立的。請換一個名稱。',
-        address: '要發佈到 Vercel，網站位址必須是根位址，例如 https://name.vercel.app。',
-        limit: 'Vercel 表示發佈次數過多。請稍等一下再試。',
-        failed: '發佈已停止：{step}。請重試。',
-        stopped: '發佈已停止。',
+        address: '要發布到 Vercel，網站位址必須是根位址，例如 https://name.vercel.app。',
+        limit: 'Vercel 表示發布次數過多。請稍等一下再試。',
+        failed: '發布已停止：{step}。請重試。',
+        stopped: '發布已停止。',
         unreachable: '建置器無法連線到 Vercel。請檢查網路連線後重試。'
       },
       steps: {
