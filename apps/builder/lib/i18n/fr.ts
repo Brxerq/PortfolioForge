@@ -963,6 +963,45 @@ export const fr: Messages = {
     cancel: 'Annuler',
     close: 'Fermer',
     savesFirst: 'Chaque bouton enregistre d’abord le brouillon dans apps/site, comme Enregistrer dans le site.',
+    publish: {
+      open: 'Publier sur GitHub Pages',
+      checking: 'Vérification du programme GitHub (gh)…',
+      as: 'Connecté à GitHub en tant que {login}.',
+      repo: 'Nom du dépôt',
+      repoHint: 'Lettres, chiffres, points, tirets et tirets bas. {login}.github.io donne votre adresse principale.',
+      address: 'Adresse du site : {url}',
+      public:
+        "Publier en fait un dépôt public sur votre compte GitHub, y règle l'adresse du site et n'envoie que les fichiers du site exporté.",
+      button: 'Publier',
+      working: 'Construction et publication. Cela prend une minute ou deux…',
+      done: 'Publié. GitHub le met en ligne en une minute environ à {url}',
+      progress: 'Voir la progression sur GitHub',
+      errors: {
+        noGh: "Le programme GitHub (gh) n'est pas installé. Installez-le depuis cli.github.com, lancez gh auth login dans un terminal, puis réessayez.",
+        noGit: "Git n'est pas installé. Installez-le depuis git-scm.com, puis réessayez.",
+        signedOut:
+          "Le programme GitHub (gh) n'est pas connecté. Lancez gh auth login dans un terminal, puis réessayez.",
+        badName: 'Utilisez un nom de dépôt fait de lettres, chiffres, points, tirets et tirets bas, 100 au plus.',
+        address: "L'adresse du site doit être {url} pour y publier.",
+        taken: 'Vous avez déjà un dépôt nommé {repo}. Choisissez un autre nom.',
+        otherRepo:
+          "Le dossier d'export appartient déjà à un autre dépôt. Utilisez le même nom de dépôt qu'avant, ou choisissez un dossier d'export vide.",
+        scope:
+          'Votre connexion gh ne peut pas modifier les fichiers de workflow. Lancez gh auth refresh -s workflow dans un terminal, puis réessayez.',
+        rejected:
+          "GitHub a refusé les fichiers : le dépôt contient des changements faits sur GitHub. Rien n'a été écrasé.",
+        failed: 'Publication arrêtée : {step}. Réessayez, ou lancez gh auth status dans un terminal.',
+        stopped: 'Publication arrêtée.',
+        unreachable:
+          "L'éditeur n'a pas pu joindre sa route de publication. Lancez-le sur votre propre ordinateur avec pnpm dev:builder."
+      },
+      steps: {
+        create: "GitHub n'a pas créé le dépôt",
+        pages: "GitHub Pages ne s'est pas activé",
+        files: "git n'a pas pu ajouter les fichiers",
+        push: 'les fichiers ne sont pas arrivés sur GitHub'
+      }
+    },
     build: {
       siteDirSet:
         "Cet éditeur enregistre dans le dossier de PF_SITE_DIR, mais la construction du site lit apps/site. L'export est désactivé tant que PF_SITE_DIR est défini.",

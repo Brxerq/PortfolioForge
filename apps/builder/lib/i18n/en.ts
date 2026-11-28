@@ -976,6 +976,43 @@ export const en = {
     cancel: 'Cancel',
     close: 'Close',
     savesFirst: 'Each button first saves the draft to apps/site, the same as Save to site.',
+    /** "Publish to GitHub Pages" (lib/export/publish.ts): the export, pushed with the person's own gh login. */
+    publish: {
+      open: 'Publish to GitHub Pages',
+      checking: 'Checking the GitHub program (gh)…',
+      as: 'Signed in to GitHub as {login}.',
+      repo: 'Repo name',
+      repoHint: 'Letters, numbers, dots, dashes and underscores. {login}.github.io gives your main address.',
+      address: 'Site address: {url}',
+      public:
+        'Publish makes this a public repo on your GitHub account, sets the site address to it and sends only the exported site files.',
+      button: 'Publish',
+      working: 'Building and publishing. This takes a minute or two…',
+      done: 'Published. GitHub puts it online in about a minute at {url}',
+      progress: 'See the progress on GitHub',
+      errors: {
+        noGh: 'The GitHub program (gh) is not installed. Install it from cli.github.com, run gh auth login in a terminal, then try again.',
+        noGit: 'Git is not installed. Install it from git-scm.com, then try again.',
+        signedOut: 'The GitHub program (gh) is not signed in. Run gh auth login in a terminal, then try again.',
+        badName: 'Use a repo name of letters, numbers, dots, dashes and underscores, 100 at most.',
+        address: 'The site address must be {url} to publish there.',
+        taken: 'You already have a repo named {repo}. Pick another name.',
+        otherRepo:
+          'The export folder already belongs to another repo. Use the same repo name as before, or pick an empty export folder.',
+        scope:
+          'Your gh login may not change workflow files. Run gh auth refresh -s workflow in a terminal, then try again.',
+        rejected: 'GitHub refused the files: the repo has changes made on GitHub. Nothing was overwritten.',
+        failed: 'Publish stopped: {step}. Try again, or run gh auth status in a terminal.',
+        stopped: 'Publish stopped.',
+        unreachable: 'The builder could not reach its publish route. Run it on your own computer with pnpm dev:builder.'
+      },
+      steps: {
+        create: 'GitHub did not make the repo',
+        pages: 'GitHub Pages did not turn on',
+        files: 'git could not add the files',
+        push: 'the files did not reach GitHub'
+      }
+    },
     /** The site build's own problems (lib/export/build.ts sends these English ones; `buildText` names them). */
     build: {
       siteDirSet:

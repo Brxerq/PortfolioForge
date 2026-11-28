@@ -934,6 +934,39 @@ export const zhHant: Messages = {
     cancel: '取消',
     close: '關閉',
     savesFirst: '每個按鈕都會先將草稿儲存至 apps/site，與「儲存至網站」相同。',
+    publish: {
+      open: '發布到 GitHub Pages',
+      checking: '正在檢查 GitHub 程式（gh）…',
+      as: '已以 {login} 身分登入 GitHub。',
+      repo: '存放庫名稱',
+      repoHint: '字母、數字、點、連字號和底線。使用 {login}.github.io 會得到你的主要網址。',
+      address: '網站網址：{url}',
+      public: '發布會把它設為你 GitHub 帳號上的公開存放庫，將網站網址設為該網址，並只傳送匯出的網站檔案。',
+      button: '發布',
+      working: '正在建置並發布，需要一兩分鐘…',
+      done: '已發布。GitHub 約一分鐘後會在此網址上線：{url}',
+      progress: '在 GitHub 上查看進度',
+      errors: {
+        noGh: '尚未安裝 GitHub 程式（gh）。請從 cli.github.com 安裝，在終端機中執行 gh auth login，然後再試一次。',
+        noGit: '尚未安裝 Git。請從 git-scm.com 安裝，然後再試一次。',
+        signedOut: 'GitHub 程式（gh）尚未登入。請在終端機中執行 gh auth login，然後再試一次。',
+        badName: '存放庫名稱請使用字母、數字、點、連字號和底線，最多 100 個字元。',
+        address: '要發布到該處，網站網址必須是 {url}。',
+        taken: '你已經有名為 {repo} 的存放庫。請選擇其他名稱。',
+        otherRepo: '匯出資料夾已屬於另一個存放庫。請使用與先前相同的存放庫名稱，或選擇空的匯出資料夾。',
+        scope: '你的 gh 登入無權變更 workflow 檔案。請在終端機執行 gh auth refresh -s workflow,然後再試一次。',
+        rejected: 'GitHub 拒絕了這些檔案：存放庫中有在 GitHub 上做的變更。沒有覆寫任何內容。',
+        failed: '發布已停止：{step}。請再試一次，或在終端機中執行 gh auth status。',
+        stopped: '發布已停止。',
+        unreachable: '建構器無法連到它的發布路由。請在你自己的電腦上以 pnpm dev:builder 執行。'
+      },
+      steps: {
+        create: 'GitHub 未建立存放庫',
+        pages: 'GitHub Pages 未開啟',
+        files: 'git 無法新增檔案',
+        push: '檔案未送達 GitHub'
+      }
+    },
     build: {
       siteDirSet:
         '此建構器會儲存至 PF_SITE_DIR 中的資料夾，但網站建置讀取的是 apps/site。設定 PF_SITE_DIR 時，「匯出」會停用。',

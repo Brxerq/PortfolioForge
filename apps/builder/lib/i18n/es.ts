@@ -959,6 +959,45 @@ export const es: Messages = {
     cancel: 'Cancelar',
     close: 'Cerrar',
     savesFirst: 'Cada botón guarda antes el borrador en apps/site, igual que Guardar en el sitio.',
+    publish: {
+      open: 'Publicar en GitHub Pages',
+      checking: 'Comprobando el programa de GitHub (gh)…',
+      as: 'Sesión iniciada en GitHub como {login}.',
+      repo: 'Nombre del repositorio',
+      repoHint: 'Letras, números, puntos, guiones y guiones bajos. {login}.github.io da tu dirección principal.',
+      address: 'Dirección del sitio: {url}',
+      public:
+        'Publicar hace de este un repositorio público en tu cuenta de GitHub, fija en él la dirección del sitio y envía solo los archivos del sitio exportado.',
+      button: 'Publicar',
+      working: 'Construyendo y publicando. Tarda uno o dos minutos…',
+      done: 'Publicado. GitHub lo pone en línea en un minuto más o menos en {url}',
+      progress: 'Ver el progreso en GitHub',
+      errors: {
+        noGh: 'El programa de GitHub (gh) no está instalado. Instálalo desde cli.github.com, ejecuta gh auth login en una terminal y vuelve a intentarlo.',
+        noGit: 'Git no está instalado. Instálalo desde git-scm.com y vuelve a intentarlo.',
+        signedOut:
+          'El programa de GitHub (gh) no tiene la sesión iniciada. Ejecuta gh auth login en una terminal y vuelve a intentarlo.',
+        badName: 'Usa un nombre de repositorio con letras, números, puntos, guiones y guiones bajos, 100 como máximo.',
+        address: 'La dirección del sitio debe ser {url} para publicar allí.',
+        taken: 'Ya tienes un repositorio llamado {repo}. Elige otro nombre.',
+        otherRepo:
+          'La carpeta de exportación ya pertenece a otro repositorio. Usa el mismo nombre de repositorio que antes o elige una carpeta de exportación vacía.',
+        scope:
+          'Tu sesión de gh no puede cambiar archivos de workflow. Ejecuta gh auth refresh -s workflow en una terminal y vuelve a intentarlo.',
+        rejected:
+          'GitHub rechazó los archivos: el repositorio tiene cambios hechos en GitHub. No se sobrescribió nada.',
+        failed: 'Publicación detenida: {step}. Vuelve a intentarlo o ejecuta gh auth status en una terminal.',
+        stopped: 'Publicación detenida.',
+        unreachable:
+          'El editor no pudo llegar a su ruta de publicación. Ejecútalo en tu propio ordenador con pnpm dev:builder.'
+      },
+      steps: {
+        create: 'GitHub no creó el repositorio',
+        pages: 'GitHub Pages no se activó',
+        files: 'git no pudo añadir los archivos',
+        push: 'los archivos no llegaron a GitHub'
+      }
+    },
     build: {
       siteDirSet:
         'Este editor guarda en la carpeta de PF_SITE_DIR, pero la compilación del sitio lee apps/site. Exportar está desactivado mientras PF_SITE_DIR esté definido.',

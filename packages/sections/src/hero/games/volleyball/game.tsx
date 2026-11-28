@@ -3,40 +3,68 @@ import { useEffect, useRef, useState } from 'react';
 import { Board } from '../board';
 import { fill } from '../../../fill';
 import { useGameKeys } from '../keys';
+import { tone } from '../sound';
+import { TouchPad } from '../touch';
 import type { GameProps } from '../registry';
 import { ART } from './art';
 import { H, MATCH, OPPONENT_NAME, W } from './config';
 import { SCALE, beach, draw } from './draw';
-import { newMatch, step, type Input } from './rules';
+import { demo as autoplay, newMatch, step, type Input } from './rules';
 
-type Action = 'left' | 'right' | 'jump' | 'hit' | 'set' | 'dive';
-const KEYS: Record<string, Action> = {
-  ArrowLeft: 'left',
-  KeyA: 'left',
-  ArrowRight: 'right',
-  KeyD: 'right',
-  ArrowUp: 'jump',
-  KeyW: 'jump',
-  Space: 'hit',
-  ArrowDown: 'set',
-  KeyS: 'set'
+type Action = 'left' | 'right' | 'jump' | 'hit' | 'set';
+const DEFAULT_KEYS: Record<Action, string> = { left: 'KeyA', right: 'KeyD', jump: 'KeyW', hit: 'Space', set: 'KeyS' };
+// The arrows always work too, so a bad key choice never locks the player out.
+const ARROWS: Partial<Record<Action, string>> = {
+  left: 'ArrowLeft',
+  right: 'ArrowRight',
+  jump: 'ArrowUp',
+  set: 'ArrowDown'
 };
+const ACTIONS = Object.keys(DEFAULT_KEYS) as Action[];
 // A hit pressed mid-swing waits briefly instead of being dropped.
 const HIT_BUFFER = 0.15;
+// A finger hits with a second tap inside this many ms; a lift would hit each time the thumb leaves the screen.
+const DOUBLE_TAP = 300;
 type Images = Record<keyof typeof ART, HTMLImageElement>;
+
+const touchSound = (spike: boolean) => tone(spike ? 520 : 400, spike ? 180 : 260, 0, 0.08, 0.22);
+// The person's point goes up two notes; a point against goes down.
+const pointSound = (yours: boolean) => {
+  tone(yours ? 523 : 392, yours ? 523 : 392, 0, 0.14, 0.2);
+  tone(yours ? 784 : 262, yours ? 784 : 262, 0.12, 0.3, 0.2);
+};
 
 /**
  * Beach volleyball, one on one against the computer. A ball that lands on your side is a point for the other
  * player; the first to the target wins. Drawn at 240 by 120 pixels and scaled up. The score is the person's points.
+ * In the demo the computer plays both sides, a match after a match, at 30 frames a second.
  */
-export default function Volleyball({ running, onScore, onOver, label, helpId, name, t }: GameProps) {
+export default function Volleyball({
+  running,
+  onScore,
+  onOver,
+  label,
+  helpId,
+  name,
+  t,
+  level,
+  length,
+  demo,
+  keys
+}: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const s = useRef(newMatch());
-  const input = useRef({ held: new Set<Action>(), jump: false, dive: false, hit: 0, set: false });
+  const s = useRef(demo ? newMatch() : newMatch(length, level));
+  // Held key codes and touch buttons, a jump and a dive to make, a buffered hit and whether it is a set.
+  const input = useRef({ held: new Set<string>(), jump: false, dive: false, hit: 0, set: false });
+  // A press on the court: the player runs under it, and jumps when it is well above the head.
+  const finger = useRef<{ id: number; x: number; y: number } | null>(null);
+  const lastTap = useRef(-Infinity);
   const [board, setBoard] = useState({ score: 0, cpu: 0 });
   const [said, setSaid] = useState('');
-  const latest = useRef({ onScore, onOver, name, t });
-  latest.current = { onScore, onOver, name, t };
+  const latest = useRef({ onScore, onOver, name, t, keys });
+  latest.current = { onScore, onOver, name, t, keys };
+  const codes = (a: Action) => [latest.current.keys?.[a] ?? DEFAULT_KEYS[a], ARROWS[a] ?? ''];
+  const down = (a: Action) => codes(a).some((c) => input.current.held.has(c)) || input.current.held.has(`pad-${a}`);
 
   useEffect(() => {
     const cv = canvas.current!;
@@ -78,39 +106,62 @@ export default function Volleyball({ running, onScore, onOver, label, helpId, na
 
     let raf = 0;
     let last = performance.now();
+    let painted = 0;
     let acc = 0;
-    const tick = (t: number) => {
+    const tick = (now: number) => {
       const g = s.current;
       const k = input.current;
-      acc += Math.min(MATCH.maxFrame, Math.max(0, (t - last) / 1000));
-      last = t;
+      acc += Math.min(MATCH.maxFrame, Math.max(0, (now - last) / 1000));
+      last = now;
       const before = { score: g.score, cpu: g.cpu };
       while (acc >= MATCH.step && !g.over) {
         acc -= MATCH.step;
+        if (demo) {
+          step(g, autoplay(g));
+          continue;
+        }
         const move: Input = {
-          x: Number(k.held.has('right')) - Number(k.held.has('left')),
-          jump: k.jump || k.held.has('jump'),
+          x: Number(down('right')) - Number(down('left')),
+          jump: k.jump || down('jump'),
           dive: k.dive,
           hit: k.hit > 0,
-          set: k.set || k.held.has('set')
+          set: k.set || down('set')
         };
-        k.jump = k.dive = false;
         k.hit -= MATCH.step;
+        const f = finger.current;
+        if (f && !k.held.size) {
+          const dx = f.x - g.p.x;
+          move.x = Math.abs(dx) > 3 ? Math.sign(dx) : 0;
+          move.jump = f.y < g.p.y - 30;
+        }
+        k.jump = k.dive = false;
         step(g, move);
+        // The buffered hit is spent once the swing starts.
+        if (g.p.swing >= 0 && g.p.swing <= MATCH.step) k.hit = 0;
+        if (g.impact.age === 0) touchSound(g.impact.spike);
       }
-      paint();
+      // A finished demo starts the next match.
+      if (demo && g.over) Object.assign(g, newMatch());
+      // The demo paints at 30 fps, half the main-thread cost; a match paints every frame.
+      if (!demo || now - painted >= 30) {
+        painted = now;
+        paint();
+      }
+      setBoard((b) => (b.score === g.score && b.cpu === g.cpu ? b : { score: g.score, cpu: g.cpu }));
+      if (demo) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      const { t: words, name: who } = latest.current;
       if (g.score !== before.score || g.cpu !== before.cpu) {
-        setBoard({ score: g.score, cpu: g.cpu });
+        pointSound(g.score > before.score);
         latest.current.onScore(g.score);
-        setSaid(
-          fill(latest.current.t.point, { name: latest.current.name, score: g.score, other: OPPONENT_NAME, cpu: g.cpu })
-        );
+        setSaid(fill(words.point, { name: who, score: g.score, other: OPPONENT_NAME, cpu: g.cpu }));
       }
       if (g.over) {
-        const won = g.score > g.cpu;
-        const winner = won ? latest.current.name : OPPONENT_NAME;
-        setSaid(fill(latest.current.t.matchOver, { winner, score: g.score, cpu: g.cpu }));
-        latest.current.onOver(fill(latest.current.t.wins, { winner, score: g.score, cpu: g.cpu }));
+        const winner = g.score > g.cpu ? who : OPPONENT_NAME;
+        setSaid(fill(words.matchOver, { winner, score: g.score, cpu: g.cpu }));
+        latest.current.onOver(fill(words.wins, { winner, score: g.score, cpu: g.cpu }));
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -120,51 +171,71 @@ export default function Volleyball({ running, onScore, onOver, label, helpId, na
       cancelAnimationFrame(raf);
       watch.disconnect();
       input.current.held.clear();
+      finger.current = null;
     };
-  }, [running]);
+  }, [running, demo]);
 
-  const press = (a: Action) => {
-    const k = input.current;
-    if (a === 'jump') k.jump = true;
-    else if (a === 'dive') k.dive = true;
-    else if (a === 'hit' || a === 'set') {
-      k.hit = HIT_BUFFER;
-      k.set = a === 'set';
-    } else k.held.add(a);
+  // The set is stored with the buffered hit: a short tap on S must not turn into a normal hit.
+  const swing = (set: boolean) => {
+    input.current.hit = HIT_BUFFER;
+    input.current.set = set;
   };
-  const release = (a: Action) => input.current.held.delete(a);
-  const key = (e: KeyboardEvent, down: boolean) => {
-    const a = KEYS[e.code];
-    if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+  // S while running dives. S standing still is a set, and so is Space with S held.
+  const setOrDive = () => {
+    if (down('left') || down('right')) input.current.dive = true;
+    else swing(true);
+  };
+  const key = (e: KeyboardEvent, isDown: boolean) => {
+    if (demo || e.ctrlKey || e.metaKey || e.altKey) return;
+    const actions = ACTIONS.filter((a) => codes(a).includes(e.code));
+    if (!actions.length) return;
     // A game key never scrolls the page, also while paused or over.
     e.preventDefault();
-    if (!down) return void release(a);
+    if (!isDown) {
+      input.current.held.delete(e.code);
+      return;
+    }
     if (!running || e.repeat) return;
-    // The set key while running is a dive.
-    const k = input.current.held;
-    press(a === 'set' && (k.has('left') || k.has('right')) ? 'dive' : a);
+    input.current.held.add(e.code);
+    if (actions.includes('jump')) input.current.jump = true;
+    if (actions.includes('hit')) swing(false);
+    if (actions.includes('set')) setOrDive();
   };
   useGameKeys(canvas, key, () => input.current.held.clear());
-  // A step still running when the game goes away is dropped.
-  const steps = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => {
-    const list = steps.current;
-    return () => list.forEach(clearTimeout);
-  }, []);
-  // Hold to run, tap the others: buttons, not swipes (WCAG 2.5.7).
-  const hold = (a: Action) => ({
-    onPointerDown: () => press(a),
-    onPointerUp: () => release(a),
-    onPointerLeave: () => release(a),
-    onPointerCancel: () => release(a),
-    // Enter or Space on a focused button (a click with no pointer) runs a short step.
-    onClick: (e: { detail: number }) => {
-      if (e.detail !== 0) return;
-      press(a);
-      steps.current.push(setTimeout(() => release(a), 150));
+
+  // The court itself, as in the app: the player follows the pointer; a mouse hits on release, a finger on a double tap.
+  const at = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return { id: e.pointerId, x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+  };
+  const pointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!running || demo || finger.current || e.button !== 0) return;
+    if (e.pointerType === 'touch') {
+      const double = e.timeStamp - lastTap.current < DOUBLE_TAP;
+      if (double) swing(false);
+      lastTap.current = double ? -Infinity : e.timeStamp;
     }
+    finger.current = at(e);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  };
+  const pointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (finger.current?.id === e.pointerId) finger.current = at(e);
+  };
+  const pointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (finger.current?.id !== e.pointerId) return;
+    if (e.type === 'pointerup' && e.pointerType !== 'touch') swing(false);
+    finger.current = null;
+  };
+  const pad = (a: Action) => ({
+    down: () => {
+      if (a === 'jump') input.current.jump = true;
+      else if (a === 'hit') swing(false);
+      else if (a === 'set') setOrDive();
+      input.current.held.add(`pad-${a}`);
+    },
+    up: () => input.current.held.delete(`pad-${a}`)
   });
-  const tap = (a: Action) => ({ onClick: () => press(a) });
 
   return (
     <div className="pf-game-play">
@@ -173,44 +244,45 @@ export default function Volleyball({ running, onScore, onOver, label, helpId, na
         className="pf-game-canvas pf-game-pixel"
         width={W * SCALE}
         height={H * SCALE}
-        tabIndex={0}
+        tabIndex={demo ? -1 : 0}
         role="application"
         aria-label={label}
         aria-describedby={helpId}
+        onPointerDown={pointerDown}
+        onPointerMove={pointerMove}
+        onPointerUp={pointerUp}
+        onPointerCancel={pointerUp}
+        onLostPointerCapture={pointerUp}
       />
       <Board
         name={name}
         score={String(board.score)}
-        middle={fill(t.firstTo, { n: MATCH.target })}
+        middle={fill(t.firstTo, { n: s.current.target })}
         otherScore={String(board.cpu)}
         other={OPPONENT_NAME}
         timeLeft={t.timeLeft}
       />
-      {/* The arrows end in U+FE0E: drawn as text, not as a colour emoji (Windows does that to ◀ and ▶). */}
-      <div className="pf-game-pad">
-        <span>
-          <button type="button" className="pf-button" aria-label={t.runLeft} disabled={!running} {...hold('left')}>
-            {'◀︎'}
-          </button>
-          <button type="button" className="pf-button" aria-label={t.runRight} disabled={!running} {...hold('right')}>
-            {'▶︎'}
-          </button>
-        </span>
-        <span>
-          <button type="button" className="pf-button" disabled={!running} {...tap('jump')}>
-            {t.jump}
-          </button>
-          <button type="button" className="pf-button" disabled={!running} {...tap('dive')}>
-            {t.dive}
-          </button>
-          <button type="button" className="pf-button" disabled={!running} {...tap('set')}>
-            {t.set}
-          </button>
-          <button type="button" className="pf-button" disabled={!running} {...tap('hit')}>
-            {t.hit}
-          </button>
-        </span>
-      </div>
+      {/* Touch screens only: the left thumb runs, the right one sets (a dive while running), jumps and hits. */}
+      {!demo && (
+        <div className="pf-game-pad">
+          <TouchPad
+            on={running}
+            buttons={[
+              { name: t.runLeft, icon: 'left', ...pad('left') },
+              { name: t.runRight, icon: 'right', ...pad('right') }
+            ]}
+          />
+          <TouchPad
+            on={running}
+            cluster
+            buttons={[
+              { name: t.setDive, label: t.set, icon: 'set', ...pad('set') },
+              { name: t.jump, label: t.jump, icon: 'jump', ...pad('jump') },
+              { name: t.hit, label: t.hit, icon: 'hit', ...pad('hit') }
+            ]}
+          />
+        </div>
+      )}
       <p className="sr-only" aria-live="polite">
         {said}
       </p>

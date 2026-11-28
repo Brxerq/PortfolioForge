@@ -66,6 +66,10 @@ Press **Export** in the builder. You get a folder that is a finished site: plain
 
 - **GitHub Pages.** Upload the folder to a new public GitHub repo. In **Settings**, **Pages**, set **Source** to **GitHub Actions**. The workflow in the folder puts the site live, and each push updates it.
 - **Vercel.** Put the folder in a GitHub repo. In Vercel, click **Add New**, **Project**, and import it. Keep the preset **Other**, with no build command, and click **Deploy**.
+- **Vercel, from this repo.** [![Deploy with Vercel](https://vercel.com/button)][vercel-deploy] copies PortfolioForge to a new repo on your GitHub and builds the demo site there (`vercel.json`). Then change `apps/site/portfolio.config.json` in your copy, and each push updates the site.
+
+[vercel-deploy]: https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FBrxerq%2FPortfolioForge
+
 - **Netlify or Cloudflare Pages.** Drop the folder on their upload page.
 
 Before you export, set your site's address in the builder (Site, Web address): the build is made for that address. `DEPLOY.md` in the folder has every step. More in [Deploy to GitHub Pages](docs/deploy-github-pages.md).

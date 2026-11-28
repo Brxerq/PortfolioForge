@@ -16,11 +16,10 @@ const MAX_BYTES = 1_000;
 export type What = 'site' | 'zip' | 'readme';
 const WHATS: What[] = ['site', 'zip', 'readme'];
 
-// One export at a time: two at once would race on the same folder and the same build folder.
 let running = false;
 
 /** The saved site's config: an export always uses what "Save to site" wrote, never what the request says. */
-async function savedConfig(): Promise<{ config: PortfolioConfig } | { error: string }> {
+export async function savedConfig(): Promise<{ config: PortfolioConfig } | { error: string }> {
   let raw: unknown;
   try {
     raw = JSON.parse(await readText(configFile()));
@@ -77,13 +76,29 @@ export async function handleExport(
   if ('refused' in body) return body.refused;
   const what = (body.value as { what?: unknown } | null)?.what;
   if (!WHATS.includes(what as What)) return send({ error: 'Say what to export: site, zip or readme.' }, 400);
+  return locked(() => run(what as What, dir, build, req.signal, places, zipMax));
+}
+
+/** One export or publish at a time: two at once would race on the same folder and the same build folder. */
+export async function locked(job: () => Promise<Response>): Promise<Response> {
   if (running) return send({ error: 'An export is already running.' }, 409);
   running = true;
   try {
-    return await run(what as What, dir, build, req.signal, places, zipMax);
+    return await job();
   } finally {
     running = false;
   }
+}
+
+/** The site export into the folder from the settings, for Publish (which holds the lock). Its answer as Export's. */
+export async function exportSite(signal: AbortSignal, build: Build = realBuild, places?: Places): Promise<Response> {
+  let dir: string;
+  try {
+    dir = exportDir(await readSettings());
+  } catch {
+    return send({ error: 'The settings file could not be read. Fix or delete it.' }, 500);
+  }
+  return run('site', dir, build, signal, places, ZIP_MAX);
 }
 
 async function run(

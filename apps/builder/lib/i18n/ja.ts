@@ -959,6 +959,46 @@ export const ja: Messages = {
     cancel: 'キャンセル',
     close: '閉じる',
     savesFirst: 'どのボタンも、まずサイトに保存と同じように下書きを apps/site に保存します。',
+    publish: {
+      open: 'GitHub Pages に公開',
+      checking: 'GitHub のプログラム (gh) を確認中…',
+      as: '{login} として GitHub にサインインしています。',
+      repo: 'リポジトリ名',
+      repoHint:
+        '英字、数字、ドット、ハイフン、アンダースコア。{login}.github.io にすると、メインのアドレスになります。',
+      address: 'サイトのアドレス: {url}',
+      public:
+        '公開すると、これを GitHub アカウントの公開リポジトリにし、サイトのアドレスをそこに設定して、エクスポートしたサイトのファイルだけを送ります。',
+      button: '公開',
+      working: 'ビルドして公開しています。1〜2 分かかります…',
+      done: '公開しました。約 1 分で GitHub が次のアドレスで公開します: {url}',
+      progress: 'GitHub で進行状況を見る',
+      errors: {
+        noGh: 'GitHub のプログラム (gh) がインストールされていません。cli.github.com からインストールし、ターミナルで gh auth login を実行してから、もう一度試してください。',
+        noGit: 'Git がインストールされていません。git-scm.com からインストールしてから、もう一度試してください。',
+        signedOut:
+          'GitHub のプログラム (gh) がサインインしていません。ターミナルで gh auth login を実行してから、もう一度試してください。',
+        badName: 'リポジトリ名には英字、数字、ドット、ハイフン、アンダースコアを使い、100 文字以内にしてください。',
+        address: 'そこに公開するには、サイトのアドレスを {url} にする必要があります。',
+        taken: '{repo} という名前のリポジトリがすでにあります。別の名前を選んでください。',
+        otherRepo:
+          'エクスポート先のフォルダーはすでに別のリポジトリのものです。前と同じリポジトリ名を使うか、空のエクスポート先フォルダーを選んでください。',
+        scope:
+          'gh のログインには workflow ファイルを変更する権限がありません。ターミナルで gh auth refresh -s workflow を実行してから、もう一度試してください。',
+        rejected:
+          'GitHub がファイルを拒否しました: リポジトリに GitHub 上で行われた変更があります。何も上書きしていません。',
+        failed: '公開を中止しました: {step}。もう一度試すか、ターミナルで gh auth status を実行してください。',
+        stopped: '公開を中止しました。',
+        unreachable:
+          'ビルダーは公開のルートにアクセスできませんでした。自分のコンピューターで pnpm dev:builder を実行してください。'
+      },
+      steps: {
+        create: 'GitHub がリポジトリを作成しませんでした',
+        pages: 'GitHub Pages がオンになりませんでした',
+        files: 'git がファイルを追加できませんでした',
+        push: 'ファイルが GitHub に届きませんでした'
+      }
+    },
     build: {
       siteDirSet:
         'このビルダーは PF_SITE_DIR のフォルダーに保存しますが、サイトのビルドは apps/site を読みます。PF_SITE_DIR が設定されている間、エクスポートはオフです。',

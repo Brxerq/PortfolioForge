@@ -6,6 +6,7 @@ import Editorial from './variants/c-editorial';
 import Classic from './variants/d-classic';
 import './hero.css';
 import './games/games.css';
+import './games/pads.css';
 
 export const hero = defineSection({
   kind: 'hero',

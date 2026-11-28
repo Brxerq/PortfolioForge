@@ -11,4 +11,10 @@ describe('volleyball rules', () => {
     expect(s.over).toBe(true);
     expect(Math.max(s.score, s.cpu)).toBeGreaterThanOrEqual(MATCH.target);
   });
+
+  it('starts a match at the picked target and level, kept inside the limits', () => {
+    expect(newMatch(9, 2)).toMatchObject({ target: 9, level: 2 });
+    expect(newMatch(99).target).toBe(MATCH.maxTarget);
+    expect(newMatch()).toMatchObject({ target: MATCH.target, level: 1 });
+  });
 });

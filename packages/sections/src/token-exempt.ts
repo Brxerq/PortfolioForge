@@ -16,5 +16,10 @@ export const tokenExempt: { file: string; reason: string }[] = [
   {
     file: 'hero/games/volleyball/draw.ts',
     reason: 'the net, post and shadows are drawn over the fixed-colour beach pictures in art.ts and must match them'
+  },
+  {
+    file: 'hero/games/pads.css',
+    reason:
+      'football, volleyball and cricket keep the dark panel, white touch buttons and amber main button of their fixed-colour pixel art in every theme'
   }
 ];
