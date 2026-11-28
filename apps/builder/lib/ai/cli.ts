@@ -119,6 +119,8 @@ export type CliRun = {
   maxBytes?: number;
   /** Variables set for this run on top of the few `childEnv` passes on. */
   env?: (paths: { dir: string; cwd: string }) => Record<string, string>;
+  /** A folder to run in instead of the empty one (Publish runs git in the export folder). */
+  cwd?: string;
 };
 
 // What the program may see of the builder's environment: where it is, where the person's home and login
@@ -237,9 +239,9 @@ export async function runCli(cmd: Command, run: CliRun): Promise<CliResult> {
   if (run.signal.aborted) return { ok: false, reason: 'stopped' };
   const max = run.maxBytes ?? 2_000_000;
   const dir = await mkdtemp(path.join(await runsDir(), 'pf-ai-'));
-  const cwd = path.join(dir, 'work');
+  const cwd = run.cwd ?? path.join(dir, 'work');
   try {
-    await mkdir(cwd);
+    if (!run.cwd) await mkdir(cwd);
     for (const [name, text] of Object.entries(run.files ?? {})) await writeFile(path.join(dir, name), text);
     const result = await new Promise<CliResult>((done) => {
       const env = { ...childEnv(), ...run.env?.({ dir, cwd }) };

@@ -1,0 +1,209 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { demoConfig } from '@portfolioforge/demo-data';
+import type { CliResult, Command } from '../ai/cli';
+import { MARKER } from './folder';
+import { pagesUrl, repoFromUrl, repoName, sameUrl } from './pages-url';
+import { ghHelper, handlePublish, type Run, type Tools } from './publish';
+import { markerText } from './write';
+
+// The export itself is tested in export.test.ts: here it is a stand-in that writes a marker and its files.
+const state = vi.hoisted(() => ({ dir: '', url: '' as string | undefined, exportError: '' }));
+vi.mock('./handler', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./handler')>();
+  const { send } = await import('../body');
+  return {
+    ...real,
+    savedConfig: async () => ({ config: { ...demoConfig, site: { ...demoConfig.site, url: state.url } } }),
+    exportSite: async () => {
+      if (state.exportError) return send({ error: state.exportError }, 500);
+      const files = {
+        'index.html': '<h1>Hassaan</h1>',
+        '.github/workflows/pages.yml': 'on: push',
+        'github-profile/README.md': '# Hassaan'
+      };
+      for (const [name, text] of Object.entries(files)) {
+        mkdirSync(path.dirname(path.join(state.dir, name)), { recursive: true });
+        writeFileSync(path.join(state.dir, name), text);
+      }
+      writeFileSync(path.join(state.dir, MARKER), markerText(files));
+      return send({ dir: state.dir, files: 3, kept: [] });
+    }
+  };
+});
+
+const gh: Command = { file: 'C:\\Program Files\\GitHub CLI\\gh.exe', prefix: [] };
+const git: Command = { file: '/usr/bin/git', prefix: [] };
+const ok = (stdout = '', code = 0, stderr = ''): CliResult => ({ ok: true, code, stdout, stderr, files: {} });
+
+type Call = { prog: 'gh' | 'git'; args: string[]; stdin?: string; cwd?: string };
+/** A fake gh and git: `answer` picks each reply by the call, every call is kept in order. */
+function fake(answer: (c: Call) => CliResult | undefined = () => undefined) {
+  const calls: Call[] = [];
+  const run: Run = async (cmd, args, { stdin, cwd }) => {
+    const c: Call = { prog: cmd === gh ? 'gh' : 'git', args, stdin, cwd };
+    calls.push(c);
+    const given = answer(c);
+    if (given) return given;
+    if (c.prog === 'gh' && args[0] === 'api' && args[1] === 'user') return ok('hassaan\t42\n');
+    // No repo of that name yet; Pages not on yet until it is turned on.
+    if (c.prog === 'gh' && args[0] === 'api' && args.length === 3) return ok('', 1);
+    // The staged files differ from the last commit.
+    if (c.prog === 'git' && args.includes('diff')) return ok('', 1);
+    return ok();
+  };
+  return { calls, tools: { gh, git, run } as Tools };
+}
+
+const request = (method: string, body?: unknown) =>
+  new Request('http://localhost:4342/api/publish', {
+    method,
+    headers: { host: 'localhost:4342', origin: 'http://localhost:4342' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+const answer = async (res: Response) => ({ status: res.status, body: (await res.json()) as Record<string, string> });
+const line = (c: Call) =>
+  [c.prog, ...c.args.filter((a) => !a.startsWith('--git-dir=') && !a.startsWith('--work-tree='))].join(' ');
+
+let scratch = '';
+beforeEach(() => {
+  scratch = mkdtempSync(path.join(tmpdir(), 'pf-publish-test-'));
+  state.dir = path.join(scratch, 'out');
+  mkdirSync(state.dir);
+  state.url = 'https://hassaan.github.io/portfolio/';
+  state.exportError = '';
+});
+afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+
+describe('the GitHub Pages address', () => {
+  it('takes GitHub repo names only', () => {
+    for (const name of ['portfolio', 'my.site', 'a_b-c', 'hassaan.github.io']) expect(repoName(name)).toBe(true);
+    for (const name of ['', '.', '..', 'a b', 'a/b', 'x.git', 'é', 'a'.repeat(101), 3])
+      expect(repoName(name)).toBe(false);
+  });
+
+  it('is the root for <login>.github.io and /<repo>/ for any other repo', () => {
+    expect(pagesUrl('Hassaan', 'portfolio')).toBe('https://hassaan.github.io/portfolio/');
+    expect(pagesUrl('Hassaan', 'Hassaan.github.io')).toBe('https://hassaan.github.io/');
+    expect(sameUrl('https://hassaan.github.io/portfolio', 'https://hassaan.github.io/portfolio/')).toBe(true);
+    expect(sameUrl(undefined, 'https://hassaan.github.io/')).toBe(false);
+    expect(repoFromUrl('https://hassaan.github.io/site/')).toBe('site');
+    expect(repoFromUrl('https://hassaan.github.io')).toBe('hassaan.github.io');
+    expect(repoFromUrl('https://example.com/x')).toBe('portfolio');
+    expect(repoFromUrl(undefined)).toBe('portfolio');
+  });
+
+  it('gives git a helper that asks gh for its login, quoted for the shell git uses', () => {
+    expect(ghHelper(gh)).toBe("!'C:/Program Files/GitHub CLI/gh.exe' auth git-credential");
+    expect(ghHelper({ file: "/o'dd/gh", prefix: [] })).toBeNull();
+  });
+});
+
+describe('Publish', () => {
+  it('says when gh or git is missing or gh is signed out, and names the user when ready', async () => {
+    const r = (tools: Tools) => handlePublish(request('GET'), tools).then(answer);
+    expect((await r({ ...fake().tools, gh: null })).body.error).toBe('noGh');
+    expect((await r({ ...fake().tools, git: null })).body.error).toBe('noGit');
+    expect((await r(fake((c) => (c.args[1] === 'user' ? ok('', 4) : undefined)).tools)).body.error).toBe('signedOut');
+    expect(await r(fake().tools)).toEqual({ status: 200, body: { login: 'hassaan' } });
+  });
+
+  it('refuses a bad name, and a site address that is not the Pages one, before anything is made', async () => {
+    const { calls, tools } = fake();
+    expect((await answer(await handlePublish(request('POST', { repo: 'a b' }), tools))).body.error).toBe('badName');
+    state.url = 'https://example.com/';
+    const res = await answer(await handlePublish(request('POST', { repo: 'portfolio' }), tools));
+    expect(res.body).toEqual({ error: 'address', url: 'https://hassaan.github.io/portfolio/' });
+    expect(calls.map(line)).toEqual(['gh api user --jq [.login, .id] | @tsv', 'gh api user --jq [.login, .id] | @tsv']);
+  });
+
+  it('never writes to a repo of that name it did not make', async () => {
+    const { calls, tools } = fake((c) => (c.args[1] === 'repos/hassaan/portfolio' ? ok() : undefined));
+    const res = await answer(await handlePublish(request('POST', { repo: 'portfolio' }), tools));
+    expect(res.body).toEqual({ error: 'taken', repo: 'portfolio' });
+    expect(calls.some((c) => c.args[0] === 'repo' || c.prog === 'git')).toBe(false);
+  });
+
+  it('makes a public repo, turns Pages on and pushes only the site files, with a no-reply email', async () => {
+    const { calls, tools } = fake();
+    const res = await answer(await handlePublish(request('POST', { repo: 'portfolio' }), tools));
+    expect(res).toEqual({
+      status: 200,
+      body: { url: 'https://hassaan.github.io/portfolio/', actions: 'https://github.com/hassaan/portfolio/actions' }
+    });
+    const helper = "credential.helper=!'C:/Program Files/GitHub CLI/gh.exe' auth git-credential";
+    expect(calls.map(line)).toEqual([
+      'gh api user --jq [.login, .id] | @tsv',
+      'gh api repos/hassaan/portfolio --silent',
+      'gh repo create hassaan/portfolio --public --description Portfolio site made with PortfolioForge',
+      `git init --initial-branch=main ${state.dir}`,
+      'git remote add origin https://github.com/hassaan/portfolio.git',
+      'gh api repos/hassaan/portfolio/pages --silent',
+      'gh api -X POST repos/hassaan/portfolio/pages -f build_type=workflow --silent',
+      'git read-tree --empty',
+      'git add --pathspec-from-file=- --pathspec-file-nul',
+      'git diff --cached --quiet',
+      'git -c user.name=hassaan -c user.email=42+hassaan@users.noreply.github.com commit --quiet --message Publish the portfolio site',
+      `git -c credential.helper= -c ${helper} push origin HEAD:main`
+    ]);
+    // Each git command names the export folder's own .git, so git never reaches a repo that holds the folder.
+    for (const c of calls.filter((c) => c.prog === 'git' && c.args[0] !== 'init')) {
+      expect(c.args[0]).toBe(`--git-dir=${path.join(state.dir, '.git')}`);
+      expect(c.cwd).toBe(state.dir);
+    }
+    const staged = calls
+      .find((c) => c.args.includes('--pathspec-file-nul'))!
+      .stdin!.split('\0')
+      .sort();
+    expect(staged).toEqual(['.github/workflows/pages.yml', MARKER, 'index.html'].sort());
+    expect(calls.some((c) => c.args.some((a) => /force|--no-verify/.test(a)))).toBe(false);
+  });
+
+  it('turns Pages on after the first push when GitHub would not before it, then runs the site workflow', async () => {
+    let pushed = false;
+    const { calls, tools } = fake((c) => {
+      if (c.args.includes('push')) return ((pushed = true), ok());
+      if (c.args.includes('POST')) return ok('', pushed ? 0 : 1);
+      return undefined;
+    });
+    expect((await handlePublish(request('POST', { repo: 'portfolio' }), tools)).status).toBe(200);
+    expect(calls.slice(-2).map(line)).toEqual([
+      'gh api -X POST repos/hassaan/portfolio/pages -f build_type=workflow --silent',
+      'gh workflow run pages.yml --repo hassaan/portfolio --ref main'
+    ]);
+  });
+
+  it('publishes again to its own repo, and refuses a folder that belongs to another', async () => {
+    mkdirSync(path.join(state.dir, '.git'));
+    const origin = (url: string) => (c: Call) => (c.args.includes('remote.origin.url') ? ok(`${url}\n`) : undefined);
+    const other = fake(origin('https://github.com/hassaan/else.git'));
+    expect((await answer(await handlePublish(request('POST', { repo: 'portfolio' }), other.tools))).body.error).toBe(
+      'otherRepo'
+    );
+    const own = fake(
+      (c) => origin('https://github.com/hassaan/portfolio.git')(c) ?? (c.args[1]?.endsWith('/pages') ? ok() : undefined)
+    );
+    expect((await handlePublish(request('POST', { repo: 'portfolio' }), own.tools)).status).toBe(200);
+    expect(own.calls.some((c) => c.args[0] === 'repo' || c.args[0] === 'init' || c.args.includes('POST'))).toBe(false);
+  });
+
+  it('says a push GitHub refused was refused, and passes an export problem on', async () => {
+    const { tools } = fake((c) =>
+      c.args.includes('push') ? ok('', 1, ' ! [rejected] HEAD -> main (fetch first)') : undefined
+    );
+    expect((await answer(await handlePublish(request('POST', { repo: 'portfolio' }), tools))).body.error).toBe(
+      'rejected'
+    );
+    state.exportError = 'The site build failed. Run pnpm build:site in a terminal to see why.';
+    const res = await answer(await handlePublish(request('POST', { repo: 'portfolio' }), fake().tools));
+    expect(res).toEqual({ status: 500, body: { error: state.exportError } });
+  });
+
+  it('names the step that failed, without passing on what gh said', async () => {
+    const { tools } = fake((c) => (c.args[0] === 'repo' ? ok('', 1, 'secret account detail') : undefined));
+    const res = await answer(await handlePublish(request('POST', { repo: 'portfolio' }), tools));
+    expect(res).toEqual({ status: 502, body: { error: 'failed', step: 'create' } });
+  });
+});
