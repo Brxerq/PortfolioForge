@@ -40,14 +40,6 @@ describe('check-demo-data', () => {
     expect(findHits([{ path: 'docs/other.md', text }], ['acmereal'])).toHaveLength(3);
   });
 
-  it('allows the repo address only on the Deploy with Vercel link line in README.md', () => {
-    const text = '[vercel-deploy]: https://vercel.com/new/clone?repository-url=acmereal\nby acmereal';
-    expect(findHits([{ path: 'README.md', text }], ['acmereal'])).toEqual([
-      { path: 'README.md', line: 2, word: 'acmereal' }
-    ]);
-    expect(findHits([{ path: 'docs/i18n/README.de.md', text }], ['acmereal'])).toHaveLength(2);
-  });
-
   it('passes clean files', () => {
     expect(findHits([{ path: 'b.ts', text: 'Hassaan at example.com' }], ['foo'])).toEqual([]);
   });

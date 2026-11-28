@@ -38,6 +38,8 @@ Put that address in `site.url` in `apps/site/portfolio.config.json`, with the re
 3. Change `site.url` to your domain, for example `https://example.com`.
 4. Run the workflow again. The site now builds for the root of your domain.
 
+For a folder from **Export**: set the Web address in the builder to your domain, export again and push. Its workflow does not build, so the export must already be made for the domain. **Publish to GitHub Pages** builds only for the `github.io` address, so use it without a custom domain.
+
 ## How it works
 
 A site at `https://<user>.github.io/<repo>/` lives under a sub-path, so every file address needs `/<repo>` in front. The workflow reads the sub-path from GitHub and passes it to the build as `PAGES_BASE_PATH`. It is empty for a `<user>.github.io` repo and for a custom domain.
