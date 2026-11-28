@@ -38,8 +38,6 @@ export function findHits(files, words) {
         /^\[(profile-example|live-example)\]: https:\/\//.test(line)
       )
         return;
-      // The Deploy with Vercel button's link names this repo; only on its link definition line in README.md.
-      if (path === 'README.md' && line.startsWith('[vercel-deploy]: https://vercel.com/new/clone?')) return;
       for (const word of words) if (line.includes(word)) hits.push({ path, line: i + 1, word });
     });
   }

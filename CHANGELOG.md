@@ -19,11 +19,11 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 - Football, volleyball and cricket work as in the maintainer's own games: Play pops the game out over the dimmed page (Close, Esc or a press outside pauses it), a Full screen icon while out, and the computer plays a demo match before Play.
 - Match settings for football, volleyball and cricket (a gear between matches): difficulty, match length, Sound, the touch buttons' size, opacity and height, and football's keys, kept in that browser only.
 - Football, volleyball and cricket: per-hit sounds, pointer and swipe controls, a golden goal and a low-time flash on the scoreboard; cricket shows the runs needed and each over's balls.
-- A Deploy with Vercel button in the README (`vercel.json`).
 - Football, volleyball and cricket keep the look of their pixel art in every theme: a dark panel, white touch buttons with an amber main button, and a near-black full screen.
 
 ### Changed
 
+- The README, CONTRIBUTING and Code of Conduct are clearer: requirements, step-by-step setup, one-click publish, an FAQ, troubleshooting, a repo map and how conduct reports are handled.
 - Studio and Paper are rebuilt to their reference design: new sections and front page, the reference look when a visitor or the builder switches to them, share images in the theme's colours, and better phone layout and spacing.
 - Launch audit fixes: accessibility, privacy of uploads, page speed and builder saves, and the docs now match what the code does.
 - Volleyball's Set button dives while you run; the separate Dive button is gone. Shorter touch hints in all 11 languages.
