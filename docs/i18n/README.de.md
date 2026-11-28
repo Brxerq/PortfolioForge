@@ -10,25 +10,55 @@ Bau sie in einem Editor auf deinem Computer, oder lass einen KI-Agenten sie schr
 
 [English](../../README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · **Deutsch** · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-[Live-Beispiel][live-example] · [Schnellstart](#quick-start) · [Veröffentlichen](#put-it-online) · [KI-Agenten](#build-it-with-claude-code-or-codex) · [Funktionen](#features) · [FAQ](#faq) · [Hilfe](#help-and-contributing)
+[Live-Beispiel][live-example] · [Was du bekommst](#what-you-get) · [Schnellstart](#quick-start) · [Veröffentlichen](#put-it-online) · [KI-Agenten](#build-it-with-claude-code-or-codex) · [FAQ](#faq)
 
 [![CI](../../../../actions/workflows/ci.yml/badge.svg?branch=main)](../../../../actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE)
 [![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
 [![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
-[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
-[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
+[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#what-you-get)
+[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](../../SECURITY.md)
 </div>
 
 PortfolioForge macht deine Portfolio-Website aus einer einzigen Datei. Du füllst einen Editor aus, der auf deinem eigenen Computer läuft, und siehst, wie sich die Seite beim Tippen ändert. Dann stellt ein Knopf die Website kostenlos online.
 
 - **Für:** Entwickler, Designer, Studierende und alle, die eine persönliche Website wollen, ohne für einen Website-Baukasten zu bezahlen.
-- **Du bekommst:** eine schnelle statische Website (einfaches HTML, CSS und Bilder), mit SEO-Dateien, einer 404-Seite und einem GitHub-Profil-README.
 - **Du brauchst nicht:** ein Konto bei uns, einen Server, eine Domain oder Programmierkenntnisse. KI ist optional.
 
 **Sieh dir eine echte an:** [ein Live-Portfolio öffnen, das mit PortfolioForge gemacht ist][live-example].
 
 [live-example]: https://hassaan.space
+
+<a id="what-you-get"></a>
+
+## Was du bekommst
+
+**Deine Website**
+
+- **5 Themes**, jedes mit eigenen Paletten, Schriften und Layouts, hell und dunkel. Oder nimm zwei eigene Farben.
+- **22 Abschnittsarten**, von Projekten und Berufserfahrung bis zu einem Blog, einer Galerie, einem Video und einem Kontaktformular.
+- **Ein Spiel oder eine Szene im Hero**: 9 kleine Spiele zum Spielen, oder 20 Panoramaszenen.
+- **Ein Blog** mit einer eigenen Seite für jeden Beitrag, und eigene Seiten für lange Listen.
+- **11 Sprachen**, auch von rechts nach links. Eine Website kann bis zu 7 weitere Sprachen hinzufügen, jede auf ihrer eigenen Seite.
+- **Schnell und privat**: einfache statische Dateien, keine Analyse, kein Tracking. Eine 404-Seite und ein sauberer Druckstil.
+
+**Gefunden und geteilt** (SEO, Suchmaschinenoptimierung: für dich gemacht, ohne Einrichtung)
+
+- **Teilen-Karten (Open Graph und Twitter Cards)**: Ein Link zu deiner Website zeigt deinen Titel, deine Beschreibung und dein Bild in LinkedIn, X, Slack und WhatsApp. Der Editor macht das Teilen-Bild aus deinem Namen und deinen Farben.
+- **Dateien für Suchmaschinen**: `sitemap.xml`, `robots.txt`, eine kanonische Adresse auf jeder Seite und Sprach-Links (`hreflang`).
+- **Strukturierte Daten** (JSON-LD): sagen Google, wer du bist, was du beruflich machst und wo deine Profile sind.
+- **Favicon und App-Icon**: aus deinen Initialen, oder aus deinem eigenen Bild.
+- **Eine Bewertung** von 0 bis 100 für Inhalt, SEO, Barrierefreiheit und Design, mit einer Korrektur für jedes Problem.
+
+**Mehr als eine Website**
+
+- **Ein GitHub-Profil-README** mit bewegten Karten im Look deiner Website: dein Spiel oder deine Szene, Fähigkeiten, Jobs und Projekte. [Siehe unten](#github-profile-readme).
+- **Veröffentlichen mit einem Klick** auf GitHub Pages oder Vercel, kostenlos.
+- **Optionale KI**: Füll die ganze Seite aus deinem Lebenslauf, bearbeite jeden Teil mit deinen eigenen Worten oder übersetze die Website.
+- **Deine eigenen Bilder und Videos**: im Editor zugeschnitten, verkleinert und von Kameradaten befreit. Hol dir mit einem Knopf ein Firmenlogo oder einen Screenshot deines Projekts.
+- **Ein Knopf zum Herunterladen des Lebenslaufs**, und ein Kontaktformular, das an Formspree, Web3Forms oder Getform sendet.
+
+Jede Option steht in [AGENTS.md](../../AGENTS.md).
 
 ![Der Editor: links die Abschnitte, in der Mitte die Live-Vorschau, rechts das Profil-Formular](../../docs/images/screenshots/builder.png)
 
@@ -187,22 +217,6 @@ Ein echtes Profil, gemacht mit PortfolioForge: [auf GitHub öffnen][profile-exam
 
 Um es zu nutzen, drück auf **Exportieren**, dann auf **GitHub-README**. Die Dateien kommen nach `github-profile/` im Export-Ordner. Leg sie in ein öffentliches Repo, das genauso heißt wie dein GitHub-Benutzername.
 
-<a id="features"></a>
-
-## Funktionen
-
-- **5 Themes** mit eigenen Paletten, Schriften und Layouts, hell und dunkel. Oder nimm zwei eigene Farben.
-- **22 Abschnittsarten**, von Projekten und Berufserfahrung bis zu einem Blog, einer Galerie und einem Video.
-- **9 kleine Spiele** für den Hero, oder 20 Panoramaszenen.
-- **11 Sprachen** für den Editor und die Seite, auch von rechts nach links. Eine Website kann bis zu 7 weitere hinzufügen.
-- **Deine eigenen Bilder**: im Editor zugeschnitten, verkleinert und von Kameradaten befreit.
-- **Eine Bewertung** von 0 bis 100 für Inhalt, SEO, Barrierefreiheit und Design, mit Korrekturen.
-- **Optionale KI**: Füll die Seite aus deinem Lebenslauf, bearbeite jeden Teil oder übersetze die Website.
-- **SEO-Dateien**, für dich erstellt: Sitemap, Favicon, Teilen-Bild, 404-Seite.
-- **Veröffentlichen mit einem Klick** auf GitHub Pages, kostenlos.
-
-Jede Option steht in [AGENTS.md](../../AGENTS.md).
-
 <a id="faq"></a>
 
 ## FAQ
@@ -252,47 +266,6 @@ Ja. Nimm "Bild hochladen" an einem Bildfeld im Editor und drück dann auf **In d
 <details>
 <summary><b>Verlassen meine Daten meinen Computer?</b></summary>
 
-Nur wenn du einen Knopf dafür drückst, etwa **Veröffentlichen**, "Logo holen" oder einen KI-Knopf. Die Zeile unter jedem KI-Knopf sagt, was er sendet. Siehe [Datenschutz](#privacy).
+Nur wenn du einen Knopf dafür drückst, etwa **Veröffentlichen**, "Logo holen" oder einen KI-Knopf. Die Zeile unter jedem KI-Knopf sagt, was er sendet. Details in [SECURITY.md](../../SECURITY.md).
 
 </details>
-
-<a id="troubleshooting"></a>
-
-## Fehlerbehebung
-
-| Problem                                                                       | Lösung                                                                                                                        |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| "Node.js is missing or too old"                                               | Installiere die LTS-Version von [nodejs.org](https://nodejs.org) und starte dann neu.                                         |
-| "Port 3200 is already in use"                                                 | Der Editor läuft vielleicht schon: Öffne `http://127.0.0.1:3200`. Oder schließ das andere Programm.                           |
-| Der Browser-Tab bleibt leer                                                   | Warte. Das erste Laden kann bis zu einer Minute dauern, während der Editor kompiliert.                                        |
-| Veröffentlichen meldet, gh sei nicht installiert oder nicht angemeldet        | Installiere die [GitHub CLI](https://cli.github.com), führe `gh auth login` aus und versuche es dann erneut.                  |
-| Veröffentlichen meldet, deine Anmeldung dürfe keine Workflow-Dateien ändern   | Führe `gh auth refresh -s workflow` aus und versuche es dann erneut.                                                          |
-| Bei Vercel veröffentlichen meldet, Vercel habe den Schlüssel nicht angenommen | Erstelle einen neuen Schlüssel unter [vercel.com/account/tokens](https://vercel.com/account/tokens) und speichere ihn erneut. |
-| `pnpm validate` listet Probleme auf                                           | Jede Zeile nennt den Pfad und die erlaubten Werte. Behebe jedes Problem.                                                      |
-
-Warnungen von Windows und Mac beim Öffnen einer Startdatei: siehe [Start without coding](../../docs/start-without-coding.md).
-
-<a id="privacy"></a>
-
-## Datenschutz
-
-- **Die Website** hat keine Analyse und ruft keine andere Website auf, außer einem Kontaktformular-Dienst oder einem YouTube- oder Vimeo-Video, das du selbst hinzufügst.
-- **Der Editor** läuft nur auf deinem Computer. Er kontaktiert eine andere Website nur, wenn du einen Knopf dafür drückst, etwa "Logo holen" oder **Veröffentlichen**.
-- **KI ist optional.** Nutze dein eigenes `claude`- oder `codex`-Programm oder einen API-Schlüssel. Der Schlüssel bleibt auf deinem Computer, nie in der Website.
-
-Details in [SECURITY.md](../../SECURITY.md).
-
-<a id="help-and-contributing"></a>
-
-## Hilfe und Mitmachen
-
-- Ein Fehler oder eine Idee: [Issue öffnen](../../../../issues/new/choose). Eine Frage: [Discussions](../../../../discussions).
-- Ein Sicherheitsproblem: Folge [SECURITY.md](../../SECURITY.md), kein Issue.
-- Wenn du mitmachen willst, lies [CONTRIBUTING.md](../../CONTRIBUTING.md) und den [Verhaltenskodex](../../CODE_OF_CONDUCT.md).
-- Alle Dokumente stehen im [Dokumentationsindex](../../docs/README.md).
-
-<a id="licence"></a>
-
-## Lizenz
-
-[MIT](../../LICENSE). Schriften und Grafiken: [docs/assets.md](../../docs/assets.md).

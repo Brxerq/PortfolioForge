@@ -10,25 +10,55 @@
 
 [English](../../README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-[실제 예시][live-example] · [빠른 시작](#quick-start) · [온라인에 올리기](#put-it-online) · [AI 에이전트](#build-it-with-claude-code-or-codex) · [기능](#features) · [FAQ](#faq) · [도움말](#help-and-contributing)
+[실제 예시][live-example] · [얻는 것](#what-you-get) · [빠른 시작](#quick-start) · [온라인에 올리기](#put-it-online) · [AI 에이전트](#build-it-with-claude-code-or-codex) · [FAQ](#faq)
 
 [![CI](../../../../actions/workflows/ci.yml/badge.svg?branch=main)](../../../../actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE)
 [![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
 [![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
-[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
-[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
+[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#what-you-get)
+[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](../../SECURITY.md)
 </div>
 
 PortfolioForge는 파일 하나로 포트폴리오 웹사이트를 만듭니다. 내 컴퓨터에서 실행되는 빌더를 채우면, 입력하는 대로 페이지가 바뀌는 것을 볼 수 있습니다. 그다음 버튼 하나로 사이트를 무료로 온라인에 올립니다.
 
 - **대상:** 개발자, 디자이너, 학생, 그리고 사이트 빌더에 돈을 내지 않고 개인 사이트를 갖고 싶은 모든 사람.
-- **얻는 것:** 빠른 정적 사이트(그냥 HTML, CSS, 사진). SEO 파일, 404 페이지, GitHub 프로필 README도 함께 만들어집니다.
 - **필요 없는 것:** 저희 계정, 서버, 도메인, 코딩 실력. AI는 선택 사항입니다.
 
 **실제 사이트 보기:** [PortfolioForge로 만든 포트폴리오 열기][live-example].
 
 [live-example]: https://hassaan.space
+
+<a id="what-you-get"></a>
+
+## 얻는 것
+
+**내 사이트**
+
+- **테마 5개**. 각각 고유한 팔레트, 글꼴, 레이아웃이 있고 라이트와 다크를 지원합니다. 직접 고른 두 가지 색을 쓸 수도 있습니다.
+- **섹션 종류 22개**. 프로젝트와 경력부터 블로그, 갤러리, 동영상, 문의 양식까지.
+- **히어로에 게임이나 장면**: 플레이할 수 있는 작은 게임 9개, 또는 파노라마 장면 20개.
+- **블로그**. 글마다 자기 페이지가 있고, 긴 목록도 자기 페이지를 가질 수 있습니다.
+- **11개 언어**. 오른쪽에서 왼쪽으로 쓰는 언어도 됩니다. 사이트에 언어를 최대 7개 더 추가할 수 있고, 언어마다 자기 페이지가 생깁니다.
+- **빠르고 사적인 사이트**: 그냥 정적 파일이고, 분석 도구도 추적도 없습니다. 404 페이지와 깔끔한 인쇄 스타일도 있습니다.
+
+**검색되고 공유되기**(SEO, 검색 엔진 최적화: 자동으로 만들어지며 설정이 필요 없습니다)
+
+- **공유 카드(Open Graph와 Twitter 카드)**: LinkedIn, X, Slack, WhatsApp에서 내 사이트 링크에 제목, 설명, 사진이 보입니다. 공유 사진은 빌더가 내 이름과 색으로 만듭니다.
+- **검색 엔진 파일**: `sitemap.xml`, `robots.txt`, 페이지마다 정식 주소, 언어 링크(`hreflang`).
+- **구조화된 데이터**(JSON-LD): 내가 누구인지, 직업, 프로필 링크를 Google에 알려 줍니다.
+- **파비콘과 앱 아이콘**: 이니셜로 만들거나, 내 사진을 씁니다.
+- **점수**: 콘텐츠, SEO, 접근성, 디자인을 0에서 100으로 매기고, 문제마다 수정 방법이 있습니다.
+
+**사이트 그 이상**
+
+- **GitHub 프로필 README**. 내 사이트와 같은 모습의 움직이는 카드로 게임이나 장면, 기술, 경력, 프로젝트를 보여 줍니다. [아래를 보세요](#github-profile-readme).
+- **원클릭 게시**: GitHub Pages나 Vercel에 무료로.
+- **AI는 선택 사항**: CV로 페이지 전체 채우기, 어떤 부분이든 내 말로 편집하기, 사이트 번역하기.
+- **내 사진과 동영상**: 빌더에서 자르고, 작게 만들고, 카메라 데이터를 지웁니다. 회사 로고나 프로젝트 스크린샷도 버튼 하나로 가져옵니다.
+- **CV 다운로드** 버튼, 그리고 Formspree, Web3Forms, Getform으로 보내는 문의 양식.
+
+모든 옵션은 [AGENTS.md](../../AGENTS.md)에 있습니다.
 
 ![빌더: 왼쪽에 섹션, 가운데에 실시간 미리보기, 오른쪽에 프로필 양식](../../docs/images/screenshots/builder.png)
 
@@ -187,22 +217,6 @@ PortfolioForge로 만든 실제 프로필: [GitHub에서 열기][profile-example
 
 사용하려면 **내보내기**를 누른 다음 **GitHub README**를 누릅니다. 파일은 내보내기 폴더의 `github-profile/`에 들어갑니다. 이 파일들을 내 GitHub 사용자 이름과 같은 이름의 공개 저장소에 넣으세요.
 
-<a id="features"></a>
-
-## 기능
-
-- **테마 5개**. 각각 고유한 팔레트, 글꼴, 레이아웃이 있고 라이트와 다크를 지원합니다. 직접 고른 두 가지 색을 쓸 수도 있습니다.
-- **섹션 종류 22개**. 프로젝트와 경력부터 블로그, 갤러리, 동영상까지.
-- 히어로용 **작은 게임 9개**, 또는 파노라마 장면 20개.
-- 빌더와 페이지는 **11개 언어**를 지원하며, 오른쪽에서 왼쪽으로 쓰는 언어도 됩니다. 사이트에 언어를 최대 7개 더 추가할 수 있습니다.
-- **내 사진**: 빌더에서 자르고, 작게 만들고, 카메라 데이터를 지웁니다.
-- 콘텐츠, SEO, 접근성, 디자인에 대한 0~100의 **점수**와 수정 방법.
-- **AI는 선택 사항**: CV로 페이지 채우기, 어떤 부분이든 편집하기, 사이트 번역하기.
-- 자동으로 만들어지는 **SEO 파일**: 사이트맵, 파비콘, 공유 이미지, 404 페이지.
-- GitHub Pages에 **원클릭 게시**. 무료입니다.
-
-모든 옵션은 [AGENTS.md](../../AGENTS.md)에 있습니다.
-
 <a id="faq"></a>
 
 ## FAQ
@@ -252,47 +266,6 @@ PortfolioForge로 만든 실제 프로필: [GitHub에서 열기][profile-example
 <details>
 <summary><b>내 데이터가 컴퓨터 밖으로 나가나요?</b></summary>
 
-그 일을 하는 버튼을 누를 때만 나갑니다. 예를 들면 **게시**, '로고 가져오기', AI 버튼입니다. 각 AI 버튼 아래 줄에 무엇을 보내는지 적혀 있습니다. [개인정보](#privacy)를 보세요.
+그 일을 하는 버튼을 누를 때만 나갑니다. 예를 들면 **게시**, '로고 가져오기', AI 버튼입니다. 각 AI 버튼 아래 줄에 무엇을 보내는지 적혀 있습니다. 자세한 내용은 [SECURITY.md](../../SECURITY.md)에 있습니다.
 
 </details>
-
-<a id="troubleshooting"></a>
-
-## 문제 해결
-
-| 문제                                                                            | 해결                                                                                                  |
-| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| "Node.js is missing or too old"                                                 | [nodejs.org](https://nodejs.org)에서 LTS 버전을 설치하고 다시 시작합니다.                             |
-| "Port 3200 is already in use"                                                   | 빌더가 이미 실행 중일 수 있습니다: `http://127.0.0.1:3200`을 여세요. 아니면 다른 프로그램을 닫습니다. |
-| 브라우저 탭이 빈 화면으로 남아 있음                                             | 기다리세요. 빌더가 컴파일하는 동안 처음 불러오기는 1분까지 걸릴 수 있습니다.                          |
-| 게시에서 gh가 '설치되어 있지 않습니다' 또는 '로그인되어 있지 않습니다'라고 나옴 | [GitHub CLI](https://cli.github.com)를 설치하고 `gh auth login`을 실행한 뒤 다시 시도합니다.          |
-| 게시에서 로그인에 'workflow 파일을 바꿀 권한이 없습니다'라고 나옴               | `gh auth refresh -s workflow`를 실행한 뒤 다시 시도합니다.                                            |
-| Vercel에 게시에서 Vercel이 '이 키를 받지 않았습니다'라고 나옴                   | [vercel.com/account/tokens](https://vercel.com/account/tokens)에서 새 키를 만들고 다시 저장합니다.    |
-| `pnpm validate`가 문제를 나열함                                                 | 각 줄에 경로와 허용되는 값이 나옵니다. 하나씩 고치세요.                                               |
-
-시작 파일을 열 때 나오는 Windows와 Mac 경고는 [코딩 없이 시작하기](../../docs/start-without-coding.md)를 보세요.
-
-<a id="privacy"></a>
-
-## 개인정보
-
-- **사이트**에는 분석 도구가 없고 다른 사이트를 호출하지 않습니다. 예외는 직접 추가한 문의 양식 서비스나 YouTube 또는 Vimeo 동영상뿐입니다.
-- **빌더**는 내 컴퓨터에서만 실행됩니다. '로고 가져오기'나 **게시**처럼 그 일을 하는 버튼을 누를 때만 다른 사이트에 연결합니다.
-- **AI는 선택 사항입니다.** 내 `claude` 또는 `codex` 프로그램이나 API 키를 쓰세요. 키는 내 컴퓨터에만 남고, 사이트에는 들어가지 않습니다.
-
-자세한 내용은 [SECURITY.md](../../SECURITY.md)에 있습니다.
-
-<a id="help-and-contributing"></a>
-
-## 도움말과 기여하기
-
-- 버그나 아이디어: [이슈 열기](../../../../issues/new/choose). 질문: [Discussions](../../../../discussions).
-- 보안 문제: 이슈가 아니라 [SECURITY.md](../../SECURITY.md)를 따르세요.
-- 기여하려면 [CONTRIBUTING.md](../../CONTRIBUTING.md)와 [행동 강령](../../CODE_OF_CONDUCT.md)을 읽어 보세요.
-- 모든 문서는 [문서 목차](../../docs/README.md)에 있습니다.
-
-<a id="licence"></a>
-
-## 라이선스
-
-[MIT](../../LICENSE). 글꼴과 아트워크: [docs/assets.md](../../docs/assets.md).

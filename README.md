@@ -10,25 +10,53 @@ Build it in a builder on your computer, or let an AI agent write it. Put it onli
 
 **English** · [简体中文](docs/i18n/README.zh-Hans.md) · [繁體中文](docs/i18n/README.zh-Hant.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Português](docs/i18n/README.pt.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Русский](docs/i18n/README.ru.md) · [العربية](docs/i18n/README.ar.md)
 
-[Live example][live-example] · [Quick start](#quick-start) · [Put it online](#put-it-online) · [AI agents](#build-it-with-claude-code-or-codex) · [Features](#features) · [FAQ](#faq) · [Help](#help-and-contributing)
+[Live example][live-example] · [What you get](#what-you-get) · [Quick start](#quick-start) · [Put it online](#put-it-online) · [AI agents](#build-it-with-claude-code-or-codex) · [FAQ](#faq)
 
 [![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
 [![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
-[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
-[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
+[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#what-you-get)
+[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](SECURITY.md)
 </div>
 
 PortfolioForge makes your portfolio website from one file. You fill in a builder that runs on your own computer, and you see the page change as you type. Then one button puts the site online for free.
 
 - **For:** developers, designers, students and anyone who wants a personal site without paying for a site builder.
-- **You get:** a fast static site (plain HTML, CSS and pictures), with SEO files, a 404 page and a GitHub profile README.
 - **You do not need:** an account with us, a server, a domain or coding skills. AI is optional.
 
 **See a real one:** [open a live portfolio made with PortfolioForge][live-example].
 
 [live-example]: https://hassaan.space
+
+## What you get
+
+**Your site**
+
+- **5 themes**, each with its own palettes, fonts and layouts, in light and dark. Or use two colours of your own.
+- **22 section kinds**, from projects and experience to a blog, a gallery, a video and a contact form.
+- **A game or a scene in the hero**: 9 small games to play, or 20 panoramic scenes.
+- **A blog** with its own page for each post, and own pages for long lists.
+- **11 languages**, right-to-left too. A site can add up to 7 more languages, each on its own page.
+- **Fast and private**: plain static files, no analytics, no tracking. A 404 page and a clean print style.
+
+**Found and shared** (SEO, search engine optimisation: made for you, no setup)
+
+- **Share cards (Open Graph and Twitter cards)**: a link to your site shows your title, description and picture in LinkedIn, X, Slack and WhatsApp. The builder makes the share picture from your name and colours.
+- **Search engine files**: `sitemap.xml`, `robots.txt`, a canonical address on each page and language links (`hreflang`).
+- **Structured data** (JSON-LD): tells Google who you are, your job and your profile links.
+- **Favicon and app icon**: from your initials, or your own picture.
+- **A score** from 0 to 100 for content, SEO, accessibility and design, with a fix for each problem.
+
+**More than a site**
+
+- **A GitHub profile README** with moving cards in your site's look: your game or scene, skills, jobs and projects. [See below](#github-profile-readme).
+- **One-click publish** to GitHub Pages or Vercel, free.
+- **Optional AI**: fill the whole page from your CV, edit any part in your own words, or translate the site.
+- **Your own pictures and videos**: cropped, made smaller and cleaned of camera data in the builder. Get a company logo or a screenshot of your project with one button.
+- **A CV download** button, and a contact form that sends to Formspree, Web3Forms or Getform.
+
+Every option is in [AGENTS.md](AGENTS.md).
 
 ![The builder: sections on the left, live preview in the middle, the Profile form on the right](docs/images/screenshots/builder.png)
 
@@ -173,20 +201,6 @@ A real profile made with PortfolioForge: [open it on GitHub][profile-example].
 
 To use it, press **Export**, then **GitHub README**. The files go to `github-profile/` in the export folder. Put them in a public repo that has the same name as your GitHub user name.
 
-## Features
-
-- **5 themes** with their own palettes, fonts and layouts, in light and dark. Or use two colours of your own.
-- **22 section kinds**, from projects and experience to a blog, a gallery and a video.
-- **9 small games** for the hero, or 20 panoramic scenes.
-- **11 languages** for the builder and the page, right-to-left too. A site can add up to 7 more.
-- **Your own pictures**: cropped, made smaller and cleaned of camera data in the builder.
-- **A score** from 0 to 100 for content, SEO, accessibility and design, with fixes.
-- **Optional AI**: fill the page from your CV, edit any part, or translate the site.
-- **SEO files** made for you: sitemap, favicon, share image, 404 page.
-- **One-click publish** to GitHub Pages, free.
-
-Every option is in [AGENTS.md](AGENTS.md).
-
 ## FAQ
 
 <details>
@@ -234,39 +248,6 @@ Yes. Use "Upload a picture" on a picture field in the builder, then press **Save
 <details>
 <summary><b>Does my data leave my computer?</b></summary>
 
-Only when you press a button for it, such as **Publish**, "Get logo" or an AI button. The line under each AI button says what it sends. See [Privacy](#privacy).
+Only when you press a button for it, such as **Publish**, "Get logo" or an AI button. The line under each AI button says what it sends. Details in [SECURITY.md](SECURITY.md).
 
 </details>
-
-## Troubleshooting
-
-| Problem                                                  | Fix                                                                                                 |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| "Node.js is missing or too old"                          | Install the LTS version from [nodejs.org](https://nodejs.org), then start again.                    |
-| "Port 3200 is already in use"                            | The builder may already be running: open `http://127.0.0.1:3200`. Or close the other program.       |
-| The browser tab stays blank                              | Wait. The first load can take up to a minute while the builder compiles.                            |
-| Publish says gh "is not installed" or "is not signed in" | Install the [GitHub CLI](https://cli.github.com), run `gh auth login`, then try again.              |
-| Publish says your login "may not change workflow files"  | Run `gh auth refresh -s workflow`, then try again.                                                  |
-| Publish to Vercel says Vercel "did not take this key"    | Make a new key at [vercel.com/account/tokens](https://vercel.com/account/tokens) and save it again. |
-| `pnpm validate` lists problems                           | Each line gives the path and the allowed values. Fix each one.                                      |
-
-Windows and Mac warnings when you open a start file: see [Start without coding](docs/start-without-coding.md).
-
-## Privacy
-
-- **The site** has no analytics and calls no other site, except a contact form service or a YouTube or Vimeo video that you add yourself.
-- **The builder** runs only on your computer. It contacts another site only when you press a button for it, such as "Get logo" or **Publish**.
-- **AI is optional.** Use your own `claude` or `codex` program, or an API key. The key stays on your computer, never in the site.
-
-Details in [SECURITY.md](SECURITY.md).
-
-## Help and contributing
-
-- A bug or an idea: [open an issue](../../issues/new/choose). A question: [Discussions](../../discussions).
-- A security problem: follow [SECURITY.md](SECURITY.md), not an issue.
-- To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
-- All docs are in the [docs index](docs/README.md).
-
-## Licence
-
-[MIT](LICENSE). Fonts and artwork: [docs/assets.md](docs/assets.md).

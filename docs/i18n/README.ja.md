@@ -10,25 +10,55 @@
 
 [English](../../README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-[実例][live-example] · [クイックスタート](#quick-start) · [公開する](#put-it-online) · [AI エージェント](#build-it-with-claude-code-or-codex) · [機能](#features) · [FAQ](#faq) · [ヘルプ](#help-and-contributing)
+[実例][live-example] · [得られるもの](#what-you-get) · [クイックスタート](#quick-start) · [公開する](#put-it-online) · [AI エージェント](#build-it-with-claude-code-or-codex) · [FAQ](#faq)
 
 [![CI](../../../../actions/workflows/ci.yml/badge.svg?branch=main)](../../../../actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE)
 [![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
 [![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
-[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
-[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
+[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#what-you-get)
+[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](../../SECURITY.md)
 </div>
 
 PortfolioForge は 1 つのファイルからポートフォリオサイトを作ります。自分のパソコンで動くビルダーに入力すると、入力しながらページが変わるのを見られます。最後に、ボタン 1 つでサイトを無料で公開できます。
 
 - **対象：** 開発者、デザイナー、学生、そしてサイトビルダーにお金を払わずに個人サイトを持ちたいすべての人。
-- **できるもの：** 速い静的サイト（ただの HTML、CSS、画像）。SEO 用のファイル、404 ページ、GitHub プロフィール README も付きます。
 - **いらないもの：** 私たちのアカウント、サーバー、ドメイン、コーディングの知識。AI は任意です。
 
 **実物を見る：** [PortfolioForge で作ったポートフォリオを開く][live-example]。
 
 [live-example]: https://hassaan.space
+
+<a id="what-you-get"></a>
+
+## 得られるもの
+
+**あなたのサイト**
+
+- **5 つのテーマ**。それぞれに専用のパレット、フォント、レイアウトがあり、ライトとダークに対応します。自分の 2 色を使うこともできます。
+- **22 種類のセクション**。プロジェクトや経歴から、ブログ、ギャラリー、動画、お問い合わせフォームまで。
+- **ヒーローにゲームかシーン**：遊べる 9 つの小さなゲーム、または 20 のパノラマのシーン。
+- **ブログ**。記事ごとに専用のページがあり、長いリストにも専用のページを作れます。
+- **11 の言語**。右から左に書く言語にも対応します。サイトにはさらに 7 つまで言語を追加でき、それぞれ専用のページになります。
+- **速くてプライベート**：ただの静的ファイルで、解析ツールもトラッキングもありません。404 ページときれいな印刷用スタイルも付きます。
+
+**見つけてもらう、シェアされる**（SEO、検索エンジン最適化：自動で作られ、設定は不要）
+
+- **シェアカード（Open Graph と Twitter カード）**：LinkedIn、X、Slack、WhatsApp でサイトへのリンクを貼ると、タイトル、説明、画像が表示されます。シェア用の画像は、ビルダーが名前と色から作ります。
+- **検索エンジン用のファイル**：`sitemap.xml`、`robots.txt`、各ページの正規アドレス、言語のリンク（`hreflang`）。
+- **構造化データ**（JSON-LD）：あなたが誰か、仕事、プロフィールのリンクを Google に伝えます。
+- **ファビコンとアプリのアイコン**：イニシャルから、または自分の画像から作ります。
+- **スコア**：内容、SEO、アクセシビリティ、デザインを 0 から 100 で評価し、問題ごとに修正があります。
+
+**サイトだけではありません**
+
+- **GitHub プロフィール README**。サイトと同じ見た目の動くカードで、ゲームかシーン、スキル、経歴、プロジェクトを見せます。[下を参照](#github-profile-readme)。
+- **ワンクリックで公開**：GitHub Pages か Vercel へ、無料で。
+- **AI は任意**：CV からページ全体を埋める、どの部分でも自分の言葉で編集する、サイトを翻訳する。
+- **自分の写真と動画**：ビルダーで切り抜き、小さくし、カメラのデータを消します。会社のロゴやプロジェクトのスクリーンショットもボタン 1 つで取得できます。
+- **CV のダウンロード** ボタンと、Formspree、Web3Forms、Getform に送るお問い合わせフォーム。
+
+すべてのオプションは [AGENTS.md](../../AGENTS.md) にあります。
 
 ![ビルダー：左にセクション、中央にライブプレビュー、右にプロフィールフォーム](../../docs/images/screenshots/builder.png)
 
@@ -187,22 +217,6 @@ PortfolioForge で作った実際のプロフィール：[GitHub で開く][prof
 
 使うには、**エクスポート** を押し、次に **GitHub README** を押します。ファイルはエクスポートフォルダの `github-profile/` に入ります。それを、自分の GitHub ユーザー名と同じ名前の公開リポジトリに入れます。
 
-<a id="features"></a>
-
-## 機能
-
-- **5 つのテーマ**。それぞれに専用のパレット、フォント、レイアウトがあり、ライトとダークに対応します。自分の 2 色を使うこともできます。
-- **22 種類のセクション**。プロジェクトや経歴から、ブログ、ギャラリー、動画まで。
-- ヒーロー用の **9 つの小さなゲーム**、または 20 のパノラマのシーン。
-- ビルダーとページは **11 の言語** に対応し、右から左に書く言語も使えます。サイトにはさらに 7 つまで言語を追加できます。
-- **自分の写真**：ビルダーで切り抜き、小さくし、カメラのデータを消します。
-- コンテンツ、SEO、アクセシビリティ、デザインの **スコア**（0〜100）と、その修正。
-- **AI は任意**：CV からページを埋める、どの部分でも編集する、サイトを翻訳する。
-- **SEO 用のファイル** を自動で作ります：サイトマップ、ファビコン、共有画像、404 ページ。
-- GitHub Pages への **ワンクリック公開**。無料です。
-
-すべてのオプションは [AGENTS.md](../../AGENTS.md) にあります。
-
 <a id="faq"></a>
 
 ## FAQ
@@ -252,47 +266,6 @@ PortfolioForge で作った実際のプロフィール：[GitHub で開く][prof
 <details>
 <summary><b>データはパソコンの外に出ますか？</b></summary>
 
-そのためのボタンを押したときだけです。たとえば **公開**、「ロゴを取得」、AI のボタンです。各 AI ボタンの下の行に、何を送るかが書いてあります。[プライバシー](#privacy) を見てください。
+そのためのボタンを押したときだけです。たとえば **公開**、「ロゴを取得」、AI のボタンです。各 AI ボタンの下の行に、何を送るかが書いてあります。詳しくは [SECURITY.md](../../SECURITY.md) を見てください。
 
 </details>
-
-<a id="troubleshooting"></a>
-
-## トラブルシューティング
-
-| 問題                                                                             | 対処                                                                                                               |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| "Node.js is missing or too old"                                                  | [nodejs.org](https://nodejs.org) から LTS 版をインストールし、もう一度起動します。                                 |
-| "Port 3200 is already in use"                                                    | ビルダーがすでに動いているかもしれません：`http://127.0.0.1:3200` を開きます。または、ほかのプログラムを閉じます。 |
-| ブラウザのタブが真っ白のまま                                                     | 待ちます。最初の読み込みは、ビルダーのコンパイル中に 1 分ほどかかることがあります。                                |
-| 公開で gh が「インストールされていません」または「サインインしていません」と出る | [GitHub CLI](https://cli.github.com) をインストールし、`gh auth login` を実行して、もう一度試します。              |
-| 公開で、ログインに「workflow ファイルを変更する権限がありません」と出る          | `gh auth refresh -s workflow` を実行して、もう一度試します。                                                       |
-| Vercel に公開で、Vercel が「このキーを受け付けませんでした」と出る               | [vercel.com/account/tokens](https://vercel.com/account/tokens) で新しいキーを作り、もう一度保存します。            |
-| `pnpm validate` が問題を並べる                                                   | 各行にパスと使える値が出ます。1 つずつ直します。                                                                   |
-
-スタートファイルを開いたときの Windows や Mac の警告については、[コードなしで始める](../../docs/start-without-coding.md) を見てください。
-
-<a id="privacy"></a>
-
-## プライバシー
-
-- **サイト** には解析ツールがなく、ほかのサイトを呼び出しません。例外は、自分で追加したお問い合わせフォームのサービスと、YouTube や Vimeo の動画だけです。
-- **ビルダー** は自分のパソコンの上だけで動きます。ほかのサイトに接続するのは、「ロゴを取得」や **公開** のような、そのためのボタンを押したときだけです。
-- **AI は任意です。** 自分の `claude` か `codex` プログラム、または API キーを使います。キーは自分のパソコンに残り、サイトには入りません。
-
-詳しくは [SECURITY.md](../../SECURITY.md) を見てください。
-
-<a id="help-and-contributing"></a>
-
-## ヘルプとコントリビュート
-
-- バグやアイデアは [issue を開く](../../../../issues/new/choose)。質問は [Discussions](../../../../discussions) へ。
-- セキュリティの問題は issue ではなく、[SECURITY.md](../../SECURITY.md) に従ってください。
-- コントリビュートするには、[CONTRIBUTING.md](../../CONTRIBUTING.md) と [行動規範](../../CODE_OF_CONDUCT.md) を読んでください。
-- すべてのドキュメントは [ドキュメントの目次](../../docs/README.md) にあります。
-
-<a id="licence"></a>
-
-## ライセンス
-
-[MIT](../../LICENSE)。フォントとアートワーク：[docs/assets.md](../../docs/assets.md)。
