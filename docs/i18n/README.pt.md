@@ -10,25 +10,55 @@ Monte no editor no seu computador, ou deixe um agente de IA escrever. Coloque no
 
 [English](../../README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Português** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-[Exemplo ao vivo][live-example] · [Início rápido](#quick-start) · [Coloque no ar](#put-it-online) · [Agentes de IA](#build-it-with-claude-code-or-codex) · [Recursos](#features) · [Perguntas frequentes](#faq) · [Ajuda](#help-and-contributing)
+[Exemplo ao vivo][live-example] · [O que você recebe](#what-you-get) · [Início rápido](#quick-start) · [Coloque no ar](#put-it-online) · [Agentes de IA](#build-it-with-claude-code-or-codex) · [Perguntas frequentes](#faq)
 
 [![CI](../../../../actions/workflows/ci.yml/badge.svg?branch=main)](../../../../actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE)
 [![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
 [![Temas: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
-[![Idiomas: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
-[![Sem rastreamento](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
+[![Idiomas: 11](https://img.shields.io/badge/languages-11-8a2be2)](#what-you-get)
+[![Sem rastreamento](https://img.shields.io/badge/tracking-none-brightgreen)](../../SECURITY.md)
 </div>
 
 O PortfolioForge cria o seu site de portfólio a partir de um só arquivo. Você preenche um editor que roda no seu próprio computador e vê a página mudar enquanto digita. Depois, um botão coloca o site no ar de graça.
 
 - **Para:** desenvolvedores, designers, estudantes e qualquer pessoa que queira um site pessoal sem pagar por um criador de sites.
-- **Você recebe:** um site estático rápido (HTML, CSS e imagens simples), com arquivos de SEO, uma página 404 e um README de perfil do GitHub.
 - **Você não precisa de:** uma conta conosco, um servidor, um domínio ou saber programar. A IA é opcional.
 
 **Veja um de verdade:** [abra um portfólio ao vivo feito com o PortfolioForge][live-example].
 
 [live-example]: https://hassaan.space
+
+<a id="what-you-get"></a>
+
+## O que você recebe
+
+**Seu site**
+
+- **5 temas**, cada um com suas próprias paletas, fontes e layouts, no modo claro e escuro. Ou use duas cores suas.
+- **22 tipos de seção**, de projetos e experiência a um blog, uma galeria, um vídeo e um formulário de contato.
+- **Um jogo ou uma cena no topo**: 9 pequenos jogos para jogar, ou 20 cenas panorâmicas.
+- **Um blog** com uma página própria para cada post, e páginas próprias para listas longas.
+- **11 idiomas**, inclusive da direita para a esquerda. Um site pode adicionar até mais 7 idiomas, cada um na sua própria página.
+- **Rápido e privado**: arquivos estáticos simples, sem análises, sem rastreamento. Uma página 404 e um estilo de impressão limpo.
+
+**Encontrado e compartilhado** (SEO, otimização para mecanismos de busca: feito para você, sem configuração)
+
+- **Cartões de compartilhamento (Open Graph e Twitter cards)**: um link para o seu site mostra seu título, descrição e imagem no LinkedIn, X, Slack e WhatsApp. O editor cria a imagem de compartilhamento a partir do seu nome e das suas cores.
+- **Arquivos para mecanismos de busca**: `sitemap.xml`, `robots.txt`, um endereço canônico em cada página e links de idioma (`hreflang`).
+- **Dados estruturados** (JSON-LD): dizem ao Google quem você é, seu trabalho e os links dos seus perfis.
+- **Favicon e ícone de app**: a partir das suas iniciais, ou da sua própria imagem.
+- **Uma nota** de 0 a 100 em conteúdo, SEO, acessibilidade e design, com uma correção para cada problema.
+
+**Mais que um site**
+
+- **Um README de perfil do GitHub** com cartões animados no visual do seu site: seu jogo ou cena, habilidades, empregos e projetos. [Veja abaixo](#github-profile-readme).
+- **Publicação com um clique** no GitHub Pages ou na Vercel, de graça.
+- **IA opcional**: preencha a página inteira a partir do seu currículo, edite qualquer parte com suas próprias palavras ou traduza o site.
+- **Suas próprias imagens e vídeos**: recortados, reduzidos e sem dados da câmera no editor. Busque o logo de uma empresa ou uma captura de tela do seu projeto com um botão.
+- **Um botão para baixar o currículo**, e um formulário de contato que envia para Formspree, Web3Forms ou Getform.
+
+Todas as opções estão no [AGENTS.md](../../AGENTS.md).
 
 ![O editor: seções à esquerda, pré-visualização ao vivo no meio, o formulário de perfil à direita](../../docs/images/screenshots/builder.png)
 
@@ -187,22 +217,6 @@ Um perfil real feito com o PortfolioForge: [abra no GitHub][profile-example].
 
 Para usar, clique em **Exportar**, depois em **README do GitHub**. Os arquivos vão para `github-profile/` na pasta de exportação. Coloque-os em um repositório público com o mesmo nome do seu usuário do GitHub.
 
-<a id="features"></a>
-
-## Recursos
-
-- **5 temas** com suas próprias paletas, fontes e layouts, no modo claro e escuro. Ou use duas cores suas.
-- **22 tipos de seção**, de projetos e experiência a um blog, uma galeria e um vídeo.
-- **9 pequenos jogos** para o topo, ou 20 cenas panorâmicas.
-- **11 idiomas** para o editor e a página, inclusive da direita para a esquerda. Um site pode adicionar até mais 7.
-- **Suas próprias imagens**: recortadas, reduzidas e sem dados da câmera no editor.
-- **Uma nota** de 0 a 100 em conteúdo, SEO, acessibilidade e design, com correções.
-- **IA opcional**: preencha a página a partir do seu currículo, edite qualquer parte ou traduza o site.
-- **Arquivos de SEO** feitos para você: sitemap, favicon, imagem de compartilhamento, página 404.
-- **Publicação com um clique** no GitHub Pages, de graça.
-
-Todas as opções estão no [AGENTS.md](../../AGENTS.md).
-
 <a id="faq"></a>
 
 ## Perguntas frequentes
@@ -252,47 +266,6 @@ Sim. Use "Enviar uma imagem" em um campo de imagem no editor, depois clique em *
 <details>
 <summary><b>Meus dados saem do meu computador?</b></summary>
 
-Só quando você clica em um botão para isso, como **Publicar**, "Buscar logo" ou um botão de IA. A linha abaixo de cada botão de IA diz o que ele envia. Veja [Privacidade](#privacy).
+Só quando você clica em um botão para isso, como **Publicar**, "Buscar logo" ou um botão de IA. A linha abaixo de cada botão de IA diz o que ele envia. Detalhes no [SECURITY.md](../../SECURITY.md).
 
 </details>
-
-<a id="troubleshooting"></a>
-
-## Solução de problemas
-
-| Problema                                                                   | Solução                                                                                                |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| "Node.js is missing or too old"                                            | Instale a versão LTS em [nodejs.org](https://nodejs.org), depois comece de novo.                       |
-| "Port 3200 is already in use"                                              | O editor pode já estar rodando: abra `http://127.0.0.1:3200`. Ou feche o outro programa.               |
-| A aba do navegador fica em branco                                          | Espere. A primeira abertura pode levar até um minuto enquanto o editor compila.                        |
-| Publicar diz que o gh "não está instalado" ou "não está conectado"         | Instale o [GitHub CLI](https://cli.github.com), rode `gh auth login`, depois tente de novo.            |
-| Publicar diz que o seu login do gh "não pode alterar arquivos de workflow" | Rode `gh auth refresh -s workflow`, depois tente de novo.                                              |
-| Publicar na Vercel diz que a Vercel "não aceitou esta chave"               | Crie uma nova chave em [vercel.com/account/tokens](https://vercel.com/account/tokens) e salve de novo. |
-| `pnpm validate` lista problemas                                            | Cada linha dá o caminho e os valores permitidos. Corrija cada um.                                      |
-
-Avisos do Windows e do Mac ao abrir um arquivo de início: veja [Start without coding](../../docs/start-without-coding.md).
-
-<a id="privacy"></a>
-
-## Privacidade
-
-- **O site** não tem analytics e não chama nenhum outro site, exceto um serviço de formulário de contato ou um vídeo do YouTube ou Vimeo que você mesmo adiciona.
-- **O editor** roda só no seu computador. Ele só contata outro site quando você clica em um botão para isso, como "Buscar logo" ou **Publicar**.
-- **A IA é opcional.** Use seu próprio programa `claude` ou `codex`, ou uma chave de API. A chave fica no seu computador, nunca no site.
-
-Detalhes no [SECURITY.md](../../SECURITY.md).
-
-<a id="help-and-contributing"></a>
-
-## Ajuda e contribuições
-
-- Um bug ou uma ideia: [abra uma issue](../../../../issues/new/choose). Uma pergunta: [Discussions](../../../../discussions).
-- Um problema de segurança: siga o [SECURITY.md](../../SECURITY.md), não abra uma issue.
-- Para contribuir, leia o [CONTRIBUTING.md](../../CONTRIBUTING.md) e o [Código de Conduta](../../CODE_OF_CONDUCT.md).
-- Toda a documentação está no [índice da documentação](../../docs/README.md).
-
-<a id="licence"></a>
-
-## Licença
-
-[MIT](../../LICENSE). Fontes e ilustrações: [docs/assets.md](../../docs/assets.md).

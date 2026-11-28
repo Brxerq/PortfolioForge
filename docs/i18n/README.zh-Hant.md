@@ -10,25 +10,55 @@
 
 [English](../../README.md) · [简体中文](README.zh-Hans.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-[線上範例][live-example] · [快速開始](#quick-start) · [上線](#put-it-online) · [AI 代理](#build-it-with-claude-code-or-codex) · [功能](#features) · [常見問題](#faq) · [說明](#help-and-contributing)
+[線上範例][live-example] · [你會得到什麼](#what-you-get) · [快速開始](#quick-start) · [上線](#put-it-online) · [AI 代理](#build-it-with-claude-code-or-codex) · [常見問題](#faq)
 
 [![CI](../../../../actions/workflows/ci.yml/badge.svg?branch=main)](../../../../actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE)
 [![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
 [![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
-[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
-[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
+[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#what-you-get)
+[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](../../SECURITY.md)
 </div>
 
 PortfolioForge 用一個檔案產生你的作品集網站。你在自己電腦上執行的建構器裡填寫內容，邊輸入邊看到頁面變化。然後一個按鈕就能把網站免費放到網路上。
 
 - **適合：** 開發者、設計師、學生，以及任何想要個人網站又不想為架站工具付費的人。
-- **你會得到：** 一個快速的靜態網站（一般的 HTML、CSS 和圖片），附有 SEO 檔案、404 頁面和 GitHub 個人檔案 README。
 - **你不需要：** 我們的帳號、伺服器、網域或程式設計技能。AI 是選用的。
 
 **看一個真實的例子：**[開啟一個用 PortfolioForge 製作的線上作品集][live-example]。
 
 [live-example]: https://hassaan.space
+
+<a id="what-you-get"></a>
+
+## 你會得到什麼
+
+**你的網站**
+
+- **5 個主題**，各有自己的配色、字型和版面，支援淺色和深色。也可以用你自己的兩種顏色。
+- **22 種區塊**，從專案和工作經歷到部落格、相簿、影片和聯絡表單。
+- **首屏的遊戲或場景**：9 個可以玩的小遊戲，或是 20 幅全景場景。
+- **部落格**，每篇文章都有自己的頁面；很長的清單也有自己的頁面。
+- **11 種語言**，也支援由右至左的語言。一個網站最多還可以再加 7 種語言，每種都有自己的頁面。
+- **快速又私密**：一般的靜態檔案，沒有統計分析，沒有追蹤。還有 404 頁面和乾淨的列印樣式。
+
+**被找到，被分享**（SEO，搜尋引擎最佳化：自動產生，不需設定）
+
+- **分享卡片（Open Graph 和 Twitter 卡片）**：在 LinkedIn、X、Slack 和 WhatsApp 中，你網站的連結會顯示你的標題、描述和圖片。建構器會用你的名字和顏色製作分享圖片。
+- **搜尋引擎檔案**：`sitemap.xml`、`robots.txt`、每個頁面的標準網址，以及語言連結（`hreflang`）。
+- **結構化資料**（JSON-LD）：告訴 Google 你是誰、你的工作和你的個人檔案連結。
+- **網站圖示和應用程式圖示**：用你的姓名縮寫產生，或是用你自己的圖片。
+- **評分**從 0 到 100，涵蓋內容、SEO、無障礙和設計，每個問題都有修正。
+
+**不只是一個網站**
+
+- **GitHub 個人檔案 README**，附有使用你網站外觀的動態卡片：你的遊戲或場景、技能、工作經歷和專案。[見下文](#github-profile-readme)。
+- **一鍵發布**到 GitHub Pages 或 Vercel，免費。
+- **選用的 AI**：用你的履歷填入整個頁面、用你自己的話編輯任一部分，或翻譯網站。
+- **你自己的圖片和影片**：在建構器中裁切、縮小並清除相機資料。一個按鈕就能取得公司標誌或你專案的截圖。
+- **履歷下載**按鈕，以及一個傳送到 Formspree、Web3Forms 或 Getform 的聯絡表單。
+
+所有選項都在 [AGENTS.md](../../AGENTS.md) 中。
 
 ![建構器：左邊是區塊，中間是即時預覽，右邊是個人資料表單](../../docs/images/screenshots/builder.png)
 
@@ -187,22 +217,6 @@ AI 程式設計代理可以幫你製作頁面。[AGENTS.md](../../AGENTS.md) 告
 
 使用方法：按下 **匯出**，然後按下 **GitHub README**。檔案會寫入匯出資料夾中的 `github-profile/`。把它們放進一個與你的 GitHub 使用者名稱同名的公開儲存庫。
 
-<a id="features"></a>
-
-## 功能
-
-- **5 個主題**，各有自己的配色、字型和版面，支援淺色和深色。也可以用你自己的兩種顏色。
-- **22 種區塊**，從專案和工作經歷到部落格、相簿和影片。
-- **9 個小遊戲**可放在首屏，或是 20 幅全景場景。
-- **11 種語言**用於建構器和頁面，也支援由右至左的語言。一個網站最多還可以再加 7 種。
-- **你自己的圖片**：在建構器中裁切、縮小並清除相機資料。
-- **評分**從 0 到 100，涵蓋內容、SEO、無障礙和設計，並附上修正建議。
-- **選用的 AI**：用你的履歷填入頁面、編輯任一部分，或翻譯網站。
-- **SEO 檔案**自動產生：網站地圖、網站圖示、分享圖片、404 頁面。
-- **一鍵發布**到 GitHub Pages，免費。
-
-所有選項都在 [AGENTS.md](../../AGENTS.md) 中。
-
 <a id="faq"></a>
 
 ## 常見問題
@@ -252,47 +266,6 @@ AI 程式設計代理可以幫你製作頁面。[AGENTS.md](../../AGENTS.md) 告
 <details>
 <summary><b>我的資料會離開我的電腦嗎？</b></summary>
 
-只有當你按下相應按鈕時才會，例如 **發布**、「取得標誌」或某個 AI 按鈕。每個 AI 按鈕下方的說明會寫明它傳送什麼。請見[隱私](#privacy)。
+只有當你按下相應按鈕時才會，例如 **發布**、「取得標誌」或某個 AI 按鈕。每個 AI 按鈕下方的說明會寫明它傳送什麼。詳情請見 [SECURITY.md](../../SECURITY.md)。
 
 </details>
-
-<a id="troubleshooting"></a>
-
-## 疑難排解
-
-| 問題                                         | 解決方法                                                                                 |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| “Node.js is missing or too old”              | 從 [nodejs.org](https://nodejs.org) 安裝 LTS 版本，然後重新啟動。                        |
-| “Port 3200 is already in use”                | 建構器可能已經在執行：開啟 `http://127.0.0.1:3200`。或者關閉另一個程式。                 |
-| 瀏覽器分頁一直是空白                         | 請等待。建構器編譯時，第一次載入可能要一分鐘。                                           |
-| 發布時提示 gh 未安裝或未登入                 | 安裝 [GitHub CLI](https://cli.github.com)，執行 `gh auth login`，然後重試。              |
-| 發布時提示你的 gh 登入無權變更 workflow 檔案 | 執行 `gh auth refresh -s workflow`，然後重試。                                           |
-| 發布到 Vercel 時提示 Vercel 不接受這組金鑰   | 在 [vercel.com/account/tokens](https://vercel.com/account/tokens) 建立新金鑰並重新儲存。 |
-| `pnpm validate` 列出了問題                   | 每一行都會列出路徑和允許的值。逐一修正。                                                 |
-
-開啟啟動檔時 Windows 和 Mac 出現警告：請見 [Start without coding](../../docs/start-without-coding.md)。
-
-<a id="privacy"></a>
-
-## 隱私
-
-- **網站**沒有統計分析，也不呼叫其他網站，除非是你自己加入的聯絡表單服務或 YouTube、Vimeo 影片。
-- **建構器**只在你的電腦上執行。只有當你按下相應按鈕（例如「取得標誌」或 **發布**）時，它才會連線到其他網站。
-- **AI 是選用的。** 使用你自己的 `claude` 或 `codex` 程式，或一組 API 金鑰。金鑰留在你的電腦上，從不進入網站。
-
-詳情請見 [SECURITY.md](../../SECURITY.md)。
-
-<a id="help-and-contributing"></a>
-
-## 說明與參與貢獻
-
-- 發現 bug 或有想法：[開一個 issue](../../../../issues/new/choose)。有問題：[Discussions](../../../../discussions)。
-- 安全問題：請依照 [SECURITY.md](../../SECURITY.md) 處理，不要開 issue。
-- 想參與貢獻，請閱讀 [CONTRIBUTING.md](../../CONTRIBUTING.md) 和[行為準則](../../CODE_OF_CONDUCT.md)。
-- 所有文件都在[文件索引](../../docs/README.md)中。
-
-<a id="licence"></a>
-
-## 授權
-
-[MIT](../../LICENSE)。字型和圖稿：[docs/assets.md](../../docs/assets.md)。

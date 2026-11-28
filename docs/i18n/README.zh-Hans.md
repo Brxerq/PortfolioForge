@@ -10,25 +10,55 @@
 
 [English](../../README.md) · **简体中文** · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-[在线示例][live-example] · [快速开始](#quick-start) · [部署上线](#put-it-online) · [AI 代理](#build-it-with-claude-code-or-codex) · [功能](#features) · [常见问题](#faq) · [帮助](#help-and-contributing)
+[在线示例][live-example] · [你会得到什么](#what-you-get) · [快速开始](#quick-start) · [部署上线](#put-it-online) · [AI 代理](#build-it-with-claude-code-or-codex) · [常见问题](#faq)
 
 [![CI](../../../../actions/workflows/ci.yml/badge.svg?branch=main)](../../../../actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE)
 [![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
 [![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
-[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#features)
-[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](#privacy)
+[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#what-you-get)
+[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](../../SECURITY.md)
 </div>
 
 PortfolioForge 用一个文件生成你的作品集网站。你在自己电脑上运行的构建器里填写内容，边输入边看到页面变化。然后一个按钮就能把网站免费放到网上。
 
 - **适合：** 开发者、设计师、学生，以及任何想要个人网站又不想为建站工具付费的人。
-- **你会得到：** 一个快速的静态网站（普通的 HTML、CSS 和图片），带有 SEO 文件、404 页面和 GitHub 个人资料 README。
 - **你不需要：** 我们的账号、服务器、域名或编程技能。AI 是可选的。
 
 **看一个真实的例子：**[打开一个用 PortfolioForge 制作的在线作品集][live-example]。
 
 [live-example]: https://hassaan.space
+
+<a id="what-you-get"></a>
+
+## 你会得到什么
+
+**你的网站**
+
+- **5 个主题**，各有自己的配色、字体和布局，支持浅色和深色。也可以用你自己的两种颜色。
+- **22 种区块**，从项目和工作经历到博客、相册、视频和联系表单。
+- **首屏的游戏或场景**：9 个可以玩的小游戏，或者 20 幅全景场景。
+- **博客**，每篇文章都有自己的页面；很长的列表也有自己的页面。
+- **11 种语言**，也支持从右到左的语言。一个网站最多还可以再加 7 种语言，每种都有自己的页面。
+- **快速又私密**：普通的静态文件，没有统计分析，没有跟踪。还有 404 页面和干净的打印样式。
+
+**被找到，被分享**（SEO，搜索引擎优化：自动生成，无需设置）
+
+- **分享卡片（Open Graph 和 Twitter 卡片）**：在 LinkedIn、X、Slack 和 WhatsApp 中，你网站的链接会显示你的标题、描述和图片。构建器会用你的名字和颜色制作分享图片。
+- **搜索引擎文件**：`sitemap.xml`、`robots.txt`、每个页面的规范地址，以及语言链接（`hreflang`）。
+- **结构化数据**（JSON-LD）：告诉 Google 你是谁、你的工作和你的个人资料链接。
+- **网站图标和应用图标**：用你的姓名首字母生成，或者用你自己的图片。
+- **评分**从 0 到 100，涵盖内容、SEO、无障碍和设计，每个问题都有修复。
+
+**不止一个网站**
+
+- **GitHub 个人资料 README**，带有使用你网站外观的动态卡片：你的游戏或场景、技能、工作经历和项目。[见下文](#github-profile-readme)。
+- **一键发布**到 GitHub Pages 或 Vercel，免费。
+- **可选的 AI**：用你的简历填充整个页面、用你自己的话编辑任意部分，或翻译网站。
+- **你自己的图片和视频**：在构建器中裁剪、缩小并清除相机数据。一个按钮就能获取公司标志或你项目的截图。
+- **简历下载**按钮，以及一个发送到 Formspree、Web3Forms 或 Getform 的联系表单。
+
+所有选项都在 [AGENTS.md](../../AGENTS.md) 中。
 
 ![构建器：左侧是区块，中间是实时预览，右侧是个人资料表单](../../docs/images/screenshots/builder.png)
 
@@ -187,22 +217,6 @@ AI 编程代理可以帮你制作页面。[AGENTS.md](../../AGENTS.md) 告诉代
 
 使用方法：点击 **导出**，然后点击 **GitHub README**。文件会写入导出文件夹中的 `github-profile/`。把它们放进一个与你的 GitHub 用户名同名的公开仓库。
 
-<a id="features"></a>
-
-## 功能
-
-- **5 个主题**，各有自己的配色、字体和布局，支持浅色和深色。也可以用你自己的两种颜色。
-- **22 种区块**，从项目和工作经历到博客、相册和视频。
-- **9 个小游戏**可放在首屏，或者 20 幅全景场景。
-- **11 种语言**用于构建器和页面，也支持从右到左的语言。一个网站最多还可以再加 7 种。
-- **你自己的图片**：在构建器中裁剪、缩小并清除相机数据。
-- **评分**从 0 到 100，涵盖内容、SEO、无障碍和设计，并附带修复建议。
-- **可选的 AI**：用你的简历填充页面、编辑任意部分，或翻译网站。
-- **SEO 文件**自动生成：站点地图、网站图标、分享图片、404 页面。
-- **一键发布**到 GitHub Pages，免费。
-
-所有选项都在 [AGENTS.md](../../AGENTS.md) 中。
-
 <a id="faq"></a>
 
 ## 常见问题
@@ -252,47 +266,6 @@ AI 编程代理可以帮你制作页面。[AGENTS.md](../../AGENTS.md) 告诉代
 <details>
 <summary><b>我的数据会离开我的电脑吗？</b></summary>
 
-只有当你点击相应按钮时才会，例如 **发布**、“获取标志”或某个 AI 按钮。每个 AI 按钮下方的说明会写明它发送什么。见[隐私](#privacy)。
+只有当你点击相应按钮时才会，例如 **发布**、“获取标志”或某个 AI 按钮。每个 AI 按钮下方的说明会写明它发送什么。详情见 [SECURITY.md](../../SECURITY.md)。
 
 </details>
-
-<a id="troubleshooting"></a>
-
-## 故障排除
-
-| 问题                                       | 解决方法                                                                                 |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| “Node.js is missing or too old”            | 从 [nodejs.org](https://nodejs.org) 安装 LTS 版本，然后重新启动。                        |
-| “Port 3200 is already in use”              | 构建器可能已经在运行：打开 `http://127.0.0.1:3200`。或者关闭另一个程序。                 |
-| 浏览器标签页一直是空白                     | 请等待。构建器编译时，第一次加载可能要一分钟。                                           |
-| 发布提示 gh 未安装或未登录                 | 安装 [GitHub CLI](https://cli.github.com)，运行 `gh auth login`，然后重试。              |
-| 发布提示你的 gh 登录无权更改 workflow 文件 | 运行 `gh auth refresh -s workflow`，然后重试。                                           |
-| 发布到 Vercel 提示 Vercel 不接受这个密钥   | 在 [vercel.com/account/tokens](https://vercel.com/account/tokens) 创建新密钥并重新保存。 |
-| `pnpm validate` 列出了问题                 | 每一行都给出路径和允许的值。逐个修正。                                                   |
-
-打开启动文件时 Windows 和 Mac 出现警告：见 [Start without coding](../../docs/start-without-coding.md)。
-
-<a id="privacy"></a>
-
-## 隐私
-
-- **网站**没有统计分析，也不调用其他网站，除非是你自己添加的联系表单服务或 YouTube、Vimeo 视频。
-- **构建器**只在你的电脑上运行。只有当你点击相应按钮（例如“获取标志”或 **发布**）时，它才会联系其他网站。
-- **AI 是可选的。** 使用你自己的 `claude` 或 `codex` 程序，或者一个 API 密钥。密钥留在你的电脑上，从不进入网站。
-
-详情见 [SECURITY.md](../../SECURITY.md)。
-
-<a id="help-and-contributing"></a>
-
-## 帮助与参与贡献
-
-- 发现 bug 或有想法：[提交 issue](../../../../issues/new/choose)。有问题：[Discussions](../../../../discussions)。
-- 安全问题：请按照 [SECURITY.md](../../SECURITY.md) 操作，不要提交 issue。
-- 想参与贡献，请阅读 [CONTRIBUTING.md](../../CONTRIBUTING.md) 和[行为准则](../../CODE_OF_CONDUCT.md)。
-- 所有文档都在[文档索引](../../docs/README.md)中。
-
-<a id="licence"></a>
-
-## 许可证
-
-[MIT](../../LICENSE)。字体和图稿：[docs/assets.md](../../docs/assets.md)。
