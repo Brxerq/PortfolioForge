@@ -1002,6 +1002,43 @@ export const fr: Messages = {
         push: 'les fichiers ne sont pas arrivés sur GitHub'
       }
     },
+    vercel: {
+      open: 'Publier sur Vercel',
+      checking: 'Vérification auprès de Vercel…',
+      key: 'Clé Vercel',
+      keyHint: 'Créez une clé sur Vercel et collez-la ici. Elle reste sur cet ordinateur et ne va qu’à Vercel.',
+      keyLink: 'Créer une clé sur vercel.com',
+      save: 'Enregistrer la clé',
+      as: 'Connecté à Vercel en tant que {login}, clé se terminant par {last4}.',
+      remove: 'Retirer la clé',
+      removed: 'La clé Vercel est retirée.',
+      project: 'Nom du projet',
+      projectHint: 'Minuscules, chiffres, points, tirets et tirets bas.',
+      public:
+        'Publier crée ce projet sur votre compte Vercel, y règle l’adresse du site et n’envoie que les fichiers du site exporté. Gardez une copie de apps/site/portfolio.config.json et apps/site/public/uploads : Vercel ne reçoit que le site construit.',
+      button: 'Publier',
+      working: 'Construction et publication. Cela prend une ou deux minutes…',
+      done: 'Publié. Votre site est en ligne à',
+      errors: {
+        noKey: 'Enregistrez d’abord une clé Vercel.',
+        badKey: 'Vercel n’a pas accepté cette clé. Créez-en une nouvelle sur vercel.com et enregistrez-la à nouveau.',
+        badName: 'Utilisez un nom de projet en minuscules, chiffres, points, tirets et tirets bas, 100 au plus.',
+        taken:
+          'Vous avez déjà un projet Vercel nommé {project} que le constructeur n’a pas créé. Choisissez un autre nom.',
+        address:
+          'L’adresse du site doit être une adresse racine, comme https://name.vercel.app, pour publier sur Vercel.',
+        limit: 'Vercel signale trop de publications. Attendez un moment, puis réessayez.',
+        failed: 'Publication arrêtée : {step}. Réessayez.',
+        stopped: 'Publication arrêtée.',
+        unreachable: 'Le constructeur n’a pas pu joindre Vercel. Vérifiez votre connexion internet, puis réessayez.'
+      },
+      steps: {
+        project: 'Vercel n’a pas créé le projet',
+        upload: 'les fichiers ne sont pas arrivés chez Vercel',
+        deploy: 'Vercel n’a pas lancé le site',
+        ready: 'Vercel n’a pas mis le site en ligne'
+      }
+    },
     build: {
       siteDirSet:
         "Cet éditeur enregistre dans le dossier de PF_SITE_DIR, mais la construction du site lit apps/site. L'export est désactivé tant que PF_SITE_DIR est défini.",

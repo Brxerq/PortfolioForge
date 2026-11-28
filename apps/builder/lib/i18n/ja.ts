@@ -999,6 +999,43 @@ export const ja: Messages = {
         push: 'ファイルが GitHub に届きませんでした'
       }
     },
+    vercel: {
+      open: 'Vercel に公開',
+      checking: 'Vercel で確認しています…',
+      key: 'Vercel のキー',
+      keyHint:
+        'Vercel でキーを作成して、ここに貼り付けます。キーはこのコンピューターにだけ保存され、Vercel にだけ送られます。',
+      keyLink: 'vercel.com でキーを作成',
+      save: 'キーを保存',
+      as: 'Vercel に {login} としてサインイン中、キーの末尾は {last4}。',
+      remove: 'キーを削除',
+      removed: 'Vercel のキーを削除しました。',
+      project: 'プロジェクト名',
+      projectHint: '小文字、数字、ドット、ハイフン、アンダースコア。',
+      public:
+        '公開すると、あなたの Vercel アカウントにこのプロジェクトを作り、サイトのアドレスをそこに設定し、書き出したサイトのファイルだけを送ります。apps/site/portfolio.config.json と apps/site/public/uploads の控えを保管してください。Vercel が受け取るのは完成したサイトだけです。',
+      button: '公開',
+      working: 'ビルドして公開しています。1〜2 分かかります…',
+      done: '公開しました。サイトのアドレス:',
+      errors: {
+        noKey: '先に Vercel のキーを保存してください。',
+        badKey: 'Vercel がこのキーを受け付けませんでした。vercel.com で新しいキーを作成し、もう一度保存してください。',
+        badName: 'プロジェクト名は小文字、数字、ドット、ハイフン、アンダースコアで、100 文字以内にしてください。',
+        taken: 'ビルダーが作っていない {project} という Vercel プロジェクトがすでにあります。別の名前にしてください。',
+        address:
+          'Vercel に公開するには、サイトのアドレスを https://name.vercel.app のようなルートのアドレスにしてください。',
+        limit: 'Vercel によると公開の回数が多すぎます。しばらく待ってから、もう一度試してください。',
+        failed: '公開が止まりました: {step}。もう一度試してください。',
+        stopped: '公開を止めました。',
+        unreachable: 'ビルダーが Vercel に接続できませんでした。インターネット接続を確認して、もう一度試してください。'
+      },
+      steps: {
+        project: 'Vercel がプロジェクトを作りませんでした',
+        upload: 'ファイルが Vercel に届きませんでした',
+        deploy: 'Vercel がサイトを開始しませんでした',
+        ready: 'Vercel がサイトを公開しませんでした'
+      }
+    },
     build: {
       siteDirSet:
         'このビルダーは PF_SITE_DIR のフォルダーに保存しますが、サイトのビルドは apps/site を読みます。PF_SITE_DIR が設定されている間、エクスポートはオフです。',

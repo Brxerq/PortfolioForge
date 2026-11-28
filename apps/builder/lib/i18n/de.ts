@@ -1001,6 +1001,46 @@ export const de: Messages = {
         push: 'die Dateien sind nicht bei GitHub angekommen'
       }
     },
+    vercel: {
+      open: 'Bei Vercel veröffentlichen',
+      checking: 'Prüfe bei Vercel…',
+      key: 'Vercel-Schlüssel',
+      keyHint:
+        'Erstelle einen Schlüssel bei Vercel und füge ihn hier ein. Er bleibt nur auf diesem Computer und geht nur an Vercel.',
+      keyLink: 'Schlüssel auf vercel.com erstellen',
+      save: 'Schlüssel speichern',
+      as: 'Bei Vercel angemeldet als {login}, Schlüssel endet auf {last4}.',
+      remove: 'Schlüssel entfernen',
+      removed: 'Der Vercel-Schlüssel ist entfernt.',
+      project: 'Projektname',
+      projectHint: 'Kleinbuchstaben, Ziffern, Punkte, Bindestriche und Unterstriche.',
+      public:
+        'Veröffentlichen erstellt dieses Projekt in deinem Vercel-Konto, setzt die Seitenadresse darauf und sendet nur die exportierten Seitendateien. Behalte eine Kopie von apps/site/portfolio.config.json und apps/site/public/uploads: Vercel bekommt nur die fertige Seite.',
+      button: 'Veröffentlichen',
+      working: 'Wird gebaut und veröffentlicht. Das dauert ein bis zwei Minuten…',
+      done: 'Veröffentlicht. Deine Seite ist online unter',
+      errors: {
+        noKey: 'Speichere zuerst einen Vercel-Schlüssel.',
+        badKey:
+          'Vercel hat diesen Schlüssel nicht angenommen. Erstelle auf vercel.com einen neuen und speichere ihn erneut.',
+        badName:
+          'Nutze einen Projektnamen aus Kleinbuchstaben, Ziffern, Punkten, Bindestrichen und Unterstrichen, höchstens 100.',
+        taken:
+          'Du hast schon ein Vercel-Projekt namens {project}, das der Builder nicht erstellt hat. Wähle einen anderen Namen.',
+        address:
+          'Die Seitenadresse muss eine Stammadresse sein, etwa https://name.vercel.app, um bei Vercel zu veröffentlichen.',
+        limit: 'Vercel meldet zu viele Veröffentlichungen. Warte eine Weile und versuche es dann erneut.',
+        failed: 'Veröffentlichen gestoppt: {step}. Versuche es erneut.',
+        stopped: 'Veröffentlichen gestoppt.',
+        unreachable: 'Der Builder hat Vercel nicht erreicht. Prüfe deine Internetverbindung und versuche es erneut.'
+      },
+      steps: {
+        project: 'Vercel hat das Projekt nicht erstellt',
+        upload: 'die Dateien sind nicht bei Vercel angekommen',
+        deploy: 'Vercel hat die Seite nicht gestartet',
+        ready: 'Vercel hat die Seite nicht online gestellt'
+      }
+    },
     build: {
       siteDirSet:
         'Dieser Editor speichert in den Ordner aus PF_SITE_DIR, aber der Website-Build liest apps/site. Export ist aus, solange PF_SITE_DIR gesetzt ist.',

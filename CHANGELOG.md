@@ -12,6 +12,7 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 
 ### Added
 
+- Publish to Vercel in the builder's Export dialog: with the person's own Vercel key (no Vercel program, Git or GitHub), it makes the project, sets the site address, builds and uploads only the site files.
 - Publish to GitHub Pages in the builder's Export dialog: with the person's own `gh` signed in, it sets the site address, builds, makes a public repo, turns Pages on and pushes the site.
 - Light and dark PortfolioForge logos for the project README and a matching favicon.
 - `DEPLOY.md` in an export now has steps for Vercel.

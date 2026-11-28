@@ -48,7 +48,9 @@ const Stored = z.looseObject({
     )
     .default({}),
   /** Where "Export" writes. Empty: the `export` folder in the repo root. */
-  exportDir: z.string().optional()
+  exportDir: z.string().optional(),
+  /** Publish to Vercel: the person's own Vercel key, and the ids of the projects the builder made with it. */
+  vercel: z.looseObject({ key: z.string().optional(), made: z.array(z.string()).default([]) }).optional()
 });
 export type Settings = z.infer<typeof Stored>;
 
@@ -274,3 +276,14 @@ export async function handleSettings(req: Request): Promise<Response> {
   return run;
 }
 let writing: Promise<unknown> = Promise.resolve();
+
+/** A change to the settings as they are on disk now, one at a time with the saves above. */
+export function updateSettings(change: (s: Settings) => Settings): Promise<Settings> {
+  const run = writing.then(async () => {
+    const next = change(await readSettings());
+    await writeSettings(next);
+    return next;
+  });
+  writing = run.catch(() => undefined);
+  return run;
+}
