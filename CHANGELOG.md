@@ -14,7 +14,7 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 
 - Publish to Vercel in the builder's Export dialog: with the person's own Vercel key (no Vercel program, Git or GitHub), it makes the project, sets the site address, builds and uploads only the site files.
 - Publish to GitHub Pages in the builder's Export dialog: with the person's own `gh` signed in, it sets the site address, builds, makes a public repo, turns Pages on and pushes the site.
-- Light and dark PortfolioForge logos for the project README and a matching favicon.
+- Light and dark PortfolioForge logos for the project README and a matching favicon. The builder shows the PortfolioForge mark in its top bar and uses the favicon.
 - `DEPLOY.md` in an export now has steps for Vercel.
 - Football, volleyball and cricket on a phone: round touch buttons (arrows for the left thumb, the actions for the right thumb with the main one big in the corner), a press goes to the nearest button and a thumb can slide.
 - Football, volleyball and cricket work as in the maintainer's own games: Play pops the game out over the dimmed page (Close, Esc or a press outside pauses it), a Full screen icon while out, and the computer plays a demo match before Play.
