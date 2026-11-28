@@ -33,6 +33,8 @@ PortfolioForge runs on your own machine and makes a static site. Problems we car
 - "Get screenshot" making the hidden browser load anything but public https addresses, or keeping anything after the run.
 - An AI reply that changes the config without the person's Accept, or a cleaned SVG that still runs code.
 
+Not a leak: `apps/builder/lib/fixtures/logo-test.key` is an invented private key for a test-only HTTPS server on 127.0.0.1 (`apps/builder/lib/logo.test.ts`). It protects nothing. GitHub secret scanning skips it (`.github/secret_scanning.yml`).
+
 ## What the builder does to stay safe
 
 - Keys and AI settings are kept in `.portfolioforge.local.json` in the repo root (gitignored, owner-only on Linux and macOS; on Windows the file gets the access rights of the folder it is in, so keep the repo in your own user folder on a shared computer). The browser sends a key once to save it; after that only the builder's server reads it. No route returns it; the screen shows its last 4 characters.
