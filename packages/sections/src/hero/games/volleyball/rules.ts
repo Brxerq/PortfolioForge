@@ -101,12 +101,13 @@ export function serve(s: State, server: Side) {
   holdBall(s, server);
 }
 
-export function newMatch(): State {
+/** A new match to `target` points against the CPU at `level`. The demo keeps the defaults. */
+export function newMatch(target: number = MATCH.target, level: 0 | 1 | 2 = 1): State {
   const s = {
     score: 0,
     cpu: 0,
-    target: MATCH.target,
-    level: 1,
+    target: clamp(target, MATCH.minTarget, MATCH.maxTarget),
+    level,
     over: false,
     t: 0,
     last: -1,

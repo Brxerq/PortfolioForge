@@ -11,24 +11,27 @@ export function Board({
   otherScore,
   other,
   low,
+  golden,
   timer,
   timeLeft
-}: BoardText & { name: string; low?: boolean; timer?: boolean; timeLeft: string }) {
+}: BoardText & { name: string; low?: boolean; golden?: boolean; timer?: boolean; timeLeft: string }) {
   return (
     <p className="pf-game-board">
       <span className="pf-game-team">
         <span className="pf-game-name">{name}</span>
-        {score !== undefined && <b>{score}</b>}
+        {/* A new key on each change replays the score's pop (games.css). */}
+        {score !== undefined && <b key={score}>{score}</b>}
       </span>
       <span
         className="pf-game-clock"
         data-low={low ? '' : undefined}
+        data-golden={golden ? '' : undefined}
         {...(timer ? { role: 'timer', 'aria-label': timeLeft } : {})}
       >
         {middle}
       </span>
       <span className="pf-game-team">
-        {otherScore !== undefined && <b>{otherScore}</b>}
+        {otherScore !== undefined && <b key={otherScore}>{otherScore}</b>}
         {other}
       </span>
     </p>

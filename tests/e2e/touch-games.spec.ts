@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { noSavedSite, open, preview, showPane } from './helpers';
 
 // Football, volleyball and cricket on a phone (the builder-phone project: Pixel 7, touch, a coarse pointer):
-// played with the round touch buttons only, Full screen in and out with the focus kept, and the Buttons settings.
+// played with the round touch buttons only, popped out over the page and back with the focus kept, and the match settings.
 
 test.beforeEach(({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'builder-phone', 'touch screens only');
@@ -79,129 +79,93 @@ for (const g of GAMES) {
     await game.screenshot({ path: testInfo.outputPath(`${g.id}-pads.png`) });
     await expect(game.getByRole('button', { name: 'Pause' })).toBeVisible();
 
-    // Full screen: the game fills the screen, Tab stays inside, Esc leaves and the focus is back on the button.
-    await game.getByRole('button', { name: 'Full screen' }).tap();
-    const leave = game.getByRole('button', { name: 'Leave full screen' });
-    await expect(leave).toBeFocused();
-    await page.screenshot({ path: testInfo.outputPath(`${g.id}-full.png`) });
+    // As in the app, Play popped the game out over the page. Tab stays inside; Close pauses, puts the game back in
+    // the page and gives the focus to Resume.
     await expect(game).toHaveAttribute('data-full', '');
-    const fills = await game.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return r.width >= innerWidth - 1 && r.height >= innerHeight - 1;
-    });
-    expect(fills).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`${g.id}-full.png`) });
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Tab');
       expect(await game.evaluate((el) => el.contains(el.ownerDocument.activeElement))).toBe(true);
     }
-    await leave.focus();
-    await page.keyboard.press('Enter');
-    const full = game.getByRole('button', { name: 'Full screen' });
-    await expect(full).toBeFocused();
+    await game.getByRole('button', { name: 'Close', exact: true }).tap();
     await expect(game).not.toHaveAttribute('data-full');
+    await expect(game.getByRole('button', { name: 'Resume' })).toBeFocused();
+    expect(errors).toEqual([]);
+  });
 
-    // Buttons: the settings open over the game, keep Tab inside, change the size, Esc gives the focus back.
-    const settings = game.getByRole('button', { name: 'Buttons', exact: true });
-    await settings.tap();
-    const sheet = game.getByRole('dialog', { name: 'Touch buttons' });
-    await expect(sheet.getByLabel('Button size')).toBeFocused();
-    for (let i = 0; i < 8; i++) {
+  test(`${g.id}: the match settings set the touch buttons, keep Tab inside, Esc gives the focus back`, async ({
+    page
+  }, testInfo) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page);
+    const game = await pick(page, g.id, g.label);
+    const gear = game.getByRole('button', { name: /^Match settings: / });
+    await gear.tap();
+    const card = game.getByRole('dialog', { name: 'Match settings' });
+    await expect(card.getByRole('button', { name: /Normal/ })).toBeFocused();
+    for (let i = 0; i < 10; i++) {
       await page.keyboard.press('Tab');
-      expect(await sheet.evaluate((el) => el.contains(el.ownerDocument.activeElement))).toBe(true);
+      expect(await card.evaluate((el) => el.contains(el.ownerDocument.activeElement))).toBe(true);
     }
-    await sheet.getByLabel('Button size').focus();
+    // Buttons a finger can hit.
+    for (const b of await card.getByRole('button').all())
+      expect((await b.boundingBox())!.height, await b.innerText()).toBeGreaterThanOrEqual(44);
+    await card.getByLabel('Button size').focus();
     await page.keyboard.press('End');
-    await expect(sheet.getByText('150%')).toBeVisible();
+    await expect(card.getByText('150%')).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`${g.id}-settings.png`) });
     await page.keyboard.press('Escape');
-    await expect(sheet).toHaveCount(0);
-    await expect(settings).toBeFocused();
+    await expect(card).toHaveCount(0);
+    await expect(gear).toBeFocused();
     expect(await game.evaluate((el) => el.style.getPropertyValue('--pf-pad-scale'))).toBe('1.5');
     expect(errors).toEqual([]);
   });
 }
 
-test('full screen without the Fullscreen API lays the game over the page; Esc leaves', async ({ page }, testInfo) => {
+test('football sideways: the popped-out bar stays on the screen and clear of the touch buttons', async ({
+  page
+}, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await open(page);
   const game = await pick(page, 'football', 'Pixel football');
-  // As iPhone Safari: no element full screen.
-  await game.evaluate((el) =>
-    Object.defineProperty(el.ownerDocument, 'fullscreenEnabled', { configurable: true, get: () => false })
-  );
-  await game.getByRole('button', { name: 'Play' }).tap();
-  await game.getByRole('button', { name: 'Full screen' }).tap();
-  await expect(game).toHaveAttribute('data-full', '');
-  await expect(game).toHaveCSS('position', 'fixed');
-  const box = await game.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return [r.left, r.top, r.width - innerWidth, r.height - innerHeight].map(Math.round);
-  });
-  expect(box).toEqual([0, 0, 0, 0]);
-  // The round still plays: the off-screen pause did not fire.
-  await expect(game.getByRole('button', { name: 'Pause' })).toBeVisible();
   // Sideways, as on a phone: the preview frame is made to fill the whole screen, so the game's screen is 780x360.
   await page.setViewportSize({ width: 780, height: 360 });
-  const frameStyle = await page.locator('iframe.pf-frame').evaluate((el: HTMLElement) => {
-    const was = el.getAttribute('style') ?? '';
-    el.setAttribute(
-      'style',
-      'position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;z-index:2147483647;border:0'
+  await page
+    .locator('iframe.pf-frame')
+    .evaluate((el: HTMLElement) =>
+      el.setAttribute(
+        'style',
+        'position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;z-index:2147483647;border:0'
+      )
     );
-    return was;
-  });
   await expect
     .poll(() =>
       game.evaluate((el) => [el.ownerDocument.defaultView!.innerWidth, el.ownerDocument.defaultView!.innerHeight])
     )
     .toEqual([780, 360]);
-  // The bar's buttons are all on the screen and never under a touch button; Kick is in the bottom right corner.
-  const layout = () =>
-    game.evaluate((el) => {
-      const box = (b: Element) => b.getBoundingClientRect();
-      const bar = [...el.querySelectorAll('.pf-game-bar button')].filter((b) => box(b).width > 0).map(box);
-      const discs = [...el.querySelectorAll('.pf-game-disc')].map(box);
-      const meet = (a: DOMRect, b: DOMRect) =>
-        a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-      const kick = discs.reduce((a, b) => (b.width > a.width ? b : a));
-      return {
-        offScreen: bar.filter((r) => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).length,
-        overlaps: bar.filter((r) => discs.some((d) => meet(r, d))).length,
-        kick: [Math.round(innerWidth - kick.right), Math.round(innerHeight - kick.bottom)]
-      };
-    });
-  let now = await layout();
-  expect(now.offScreen).toBe(0);
-  expect(now.overlaps).toBe(0);
-  expect(now.kick[0]).toBeLessThan(40);
-  expect(now.kick[1]).toBeLessThan(40);
-  await expect(game.getByRole('button', { name: 'Leave full screen' })).toBeInViewport({ ratio: 1 });
-  await game.screenshot({ path: testInfo.outputPath('football-sideways.png') });
-  // The biggest and highest touch buttons still leave the bar free.
-  await game.getByRole('button', { name: 'Buttons', exact: true }).tap();
-  const sheet = game.getByRole('dialog', { name: 'Touch buttons' });
-  await sheet.getByLabel('Button size').focus();
-  await page.keyboard.press('End');
-  await sheet.getByLabel('Raise buttons').focus();
-  await page.keyboard.press('End');
-  await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0);
-  // The sheet paused the round: play on, so the touch buttons show again.
-  await game.getByRole('button', { name: 'Resume' }).tap();
-  await expect(game.getByRole('button', { name: 'Kick', exact: true })).toBeEnabled();
-  await game.screenshot({ path: testInfo.outputPath('football-sideways-big.png') });
-  now = await layout();
-  expect(now.offScreen).toBe(0);
-  expect(now.overlaps).toBe(0);
-  await game.getByRole('button', { name: 'Leave full screen' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(game).not.toHaveAttribute('data-full');
-  await expect(game.getByRole('button', { name: 'Full screen' })).toBeFocused();
-  await page.locator('iframe.pf-frame').evaluate((el: HTMLElement, was) => el.setAttribute('style', was), frameStyle);
-  await page.setViewportSize({ width: 360, height: 780 });
-  await game.getByRole('button', { name: 'Full screen' }).tap();
+  await game.getByRole('button', { name: 'Play' }).tap();
   await expect(game).toHaveAttribute('data-full', '');
+  // The bar's buttons are all on the screen and never under a touch button; Kick is in the bottom right corner.
+  const layout = await game.evaluate((el) => {
+    const box = (b: Element) => b.getBoundingClientRect();
+    const bar = [...el.querySelectorAll('.pf-game-bar button')].filter((b) => box(b).width > 0).map(box);
+    const discs = [...el.querySelectorAll('.pf-game-disc')].map(box);
+    const meet = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const kick = discs.reduce((a, b) => (b.width > a.width ? b : a));
+    return {
+      offScreen: bar.filter((r) => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).length,
+      overlaps: bar.filter((r) => discs.some((d) => meet(r, d))).length,
+      kick: [Math.round(innerWidth - kick.right), Math.round(innerHeight - kick.bottom)]
+    };
+  });
+  expect(layout.offScreen).toBe(0);
+  expect(layout.overlaps).toBe(0);
+  expect(layout.kick[0]).toBeLessThan(40);
+  expect(layout.kick[1]).toBeLessThan(40);
+  await game.screenshot({ path: testInfo.outputPath('football-sideways.png') });
   await page.keyboard.press('Escape');
   await expect(game).not.toHaveAttribute('data-full');
-  await expect(game.getByRole('button', { name: 'Full screen' })).toBeFocused();
 });

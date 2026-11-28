@@ -33,6 +33,13 @@ export type GameProps = {
   name: string;
   /** The game text in the site's language (site strings `game`). */
   t: GameStrings;
+  /** From match settings, read at kickoff: the difficulty (0 easy, 1 normal, 2 hard) and the length (`match.kind`). */
+  level?: 0 | 1 | 2;
+  length?: number;
+  /** The demo before Play: the computer plays, the visitor's input is ignored and nothing is reported. */
+  demo?: boolean;
+  /** The visitor's keys from match settings (`remap`): action to key code. */
+  keys?: Record<string, string>;
 };
 
 /** The scoreboard over the field: [name, score] [middle] [other score, other side]. */
@@ -59,8 +66,19 @@ export type GameEntry = {
   marks?: Record<string, string | number>;
   /** Plays on a field half as tall as it is wide (2:1) instead of the wide strip, like a pitch popped out. */
   tall?: boolean;
-  /** Has the round touch buttons (`touch.tsx`): the frame adds their settings and a Full screen button. */
+  /**
+   * Has the round touch buttons (`touch.tsx`). Play pops the game out over the page, with Close; the bar has
+   * match settings (with the touch buttons' settings and Sound) and Full screen. Before Play, on a mouse and with
+   * motion on, the game plays a demo while it is on screen.
+   */
   pads?: boolean;
+  /**
+   * Match settings: the difficulty and the match's length, picked between matches (kept for the visit only).
+   * `kind` says what the length counts: seconds, points to win or overs.
+   */
+  match?: { kind: 'time' | 'points' | 'overs'; value: number; min: number; max: number; step: number };
+  /** Keys the visitor may change in match settings (kept in this browser): the action, its name, its default key and the arrow that always works too. */
+  remap?: { action: string; name: (t: GameStrings) => string; key: string; arrow?: string }[];
   /**
    * The field's shape on a narrow game (a phone), as a CSS aspect ratio such as '4 / 3', instead of the wide strip.
    * The game then draws to the canvas's own size (canvas.ts `View`) and keeps its play below the scoreboard.
@@ -96,7 +114,21 @@ export const GAMES: Record<GameId, GameEntry> = {
     board: () => ({ score: '0', middle: clock(FOOTBALL.duration), otherScore: '0', other: OPPONENT_NAME }),
     marks: { time: clock(FOOTBALL.duration) },
     tall: true,
-    pads: true
+    pads: true,
+    match: {
+      kind: 'time',
+      value: FOOTBALL.duration,
+      min: FOOTBALL.minDuration,
+      max: FOOTBALL.maxDuration,
+      step: FOOTBALL.durationStep
+    },
+    remap: [
+      { action: 'left', name: (t) => t.match.left, key: 'KeyA', arrow: 'ArrowLeft' },
+      { action: 'right', name: (t) => t.match.right, key: 'KeyD', arrow: 'ArrowRight' },
+      { action: 'jump', name: (t) => t.jump, key: 'KeyW', arrow: 'ArrowUp' },
+      { action: 'kick', name: (t) => t.kick, key: 'Space' },
+      { action: 'chip', name: (t) => t.chip, key: 'KeyS', arrow: 'ArrowDown' }
+    ]
   },
   volleyball: {
     theme: 'classic',
@@ -111,7 +143,14 @@ export const GAMES: Record<GameId, GameEntry> = {
     }),
     marks: { n: VOLLEYBALL.target },
     tall: true,
-    pads: true
+    pads: true,
+    match: {
+      kind: 'points',
+      value: VOLLEYBALL.target,
+      min: VOLLEYBALL.minTarget,
+      max: VOLLEYBALL.maxTarget,
+      step: VOLLEYBALL.targetStep
+    }
   },
   cricket: {
     theme: 'classic',
@@ -125,7 +164,8 @@ export const GAMES: Record<GameId, GameEntry> = {
     }),
     marks: { opponent: OPPONENT_NAME, overs: CRICKET.overs, wickets: CRICKET.wickets },
     tall: true,
-    pads: true
+    pads: true,
+    match: { kind: 'overs', value: CRICKET.overs, min: CRICKET.minOvers, max: CRICKET.maxOvers, step: 1 }
   },
   runner: {
     phone: '4 / 3',

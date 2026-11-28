@@ -629,7 +629,7 @@
 
 /* Arabic script joins its letters: a monospace stack draws them apart. Text takes the body font; key caps stay mono. */
 :is(:lang(ar), :lang(ur), :lang(fa))
-  :is(.pf-game-tab, .pf-game-board, .pf-game-result, .pf-game-bar, .pf-game-back, .pf-game-sheet, .pf-game-disc) {
+  :is(.pf-game-tab, .pf-game-board, .pf-game-result, .pf-game-bar, .pf-game-back, .pf-game-panel, .pf-game-disc) {
   font-family: var(--font-body);
 }
 :is(:lang(ar), :lang(ur), :lang(fa)) .pf-game-keys kbd {
@@ -785,30 +785,9 @@
   }
 }
 
-/* The touch button settings: a sheet over the whole game. */
+/* The touch button sliders in the match settings. */
 .pf-game {
   position: relative;
-}
-
-.pf-game-sheet {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: grid;
-  align-content: safe center;
-  gap: var(--space-2);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: var(--space-3);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  color: var(--fg);
-}
-
-.pf-game-sheet-title {
-  margin: 0;
-  font-weight: 700;
 }
 
 .pf-game-slider {
@@ -827,11 +806,6 @@
 .pf-game-slider output {
   text-align: end;
   font-variant-numeric: tabular-nums;
-}
-
-.pf-game-sheet-actions {
-  display: flex;
-  gap: var(--space-2);
 }
 
 /*
@@ -879,7 +853,7 @@ html[data-game-full] {
   overflow: hidden;
 }
 
-html[data-game-full] :has(.pf-game[data-full]) {
+html[data-game-full] :has(.pf-game[data-full], .pf-game-panel) {
   transform: none !important;
   filter: none !important;
   contain: none !important;

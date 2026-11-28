@@ -15,8 +15,10 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 - Light and dark PortfolioForge logos for the project README and a matching favicon.
 - `DEPLOY.md` in an export now has steps for Vercel.
 - Football, volleyball and cricket on a phone: round touch buttons (arrows for the left thumb, the actions for the right thumb with the main one big in the corner), a press goes to the nearest button and a thumb can slide.
-- Full screen for football, volleyball and cricket: the Fullscreen API, or the game laid over the page where it is missing (iPhone Safari). Esc or the button leaves, and Tab stays inside while it is open.
-- A Buttons settings sheet on touch screens: size, opacity and height of the touch buttons, kept in that browser only.
+- Football, volleyball and cricket work as in the maintainer's own games: Play pops the game out over the dimmed page (Close, Esc or a press outside pauses it), a Full screen icon while out, and the computer plays a demo match before Play.
+- Match settings for football, volleyball and cricket (a gear between matches): difficulty, match length, Sound, the touch buttons' size, opacity and height, and football's keys, kept in that browser only.
+- Football, volleyball and cricket: per-hit sounds, pointer and swipe controls, a golden goal and a low-time flash on the scoreboard; cricket shows the runs needed and each over's balls.
+- A Deploy with Vercel button in the README (`vercel.json`).
 - Football, volleyball and cricket keep the look of their pixel art in every theme: a dark panel, white touch buttons with an amber main button, and a near-black full screen.
 
 ### Changed

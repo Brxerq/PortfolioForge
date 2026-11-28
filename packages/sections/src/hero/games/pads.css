@@ -75,3 +75,362 @@
     color: ButtonText;
   }
 }
+
+/* As in the app, the touch buttons show only in the popped-out game. */
+.pf-game[data-pads]:not([data-full]) .pf-game-pad {
+  display: none;
+}
+
+/* Popped out on a touch screen: the field in the middle, the buttons in the screen's bottom corners. */
+.pf-game[data-pads][data-full] .pf-game-pad {
+  position: fixed;
+  inset-inline: max(var(--space-2), env(safe-area-inset-left)) max(var(--space-2), env(safe-area-inset-right));
+  bottom: calc(max(var(--space-2), env(safe-area-inset-bottom)) + var(--pf-pad-raise, 0rem));
+  padding: 0;
+  background: none;
+}
+
+/* Popped out with a mouse: a window in the middle of the screen, the page dimmed behind it. */
+@media not (pointer: coarse) {
+  .pf-game[data-pads][data-full]:not(:fullscreen) {
+    inset: 0;
+    display: block;
+    width: min(96vw, 68.75rem, calc((100dvh - 5.625rem) * 2));
+    height: fit-content;
+    margin: auto;
+    padding: 0;
+    border: calc(2 * var(--border-width)) solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 0 0 100vmax #080a14d9;
+  }
+
+  .pf-game[data-pads][data-full]:not(:fullscreen) .pf-game-field {
+    width: 100%;
+    margin: 0;
+  }
+
+  .pf-game[data-pads][data-full]:not(:fullscreen) .pf-game-bar {
+    border-top: var(--border-width) solid #596579;
+    border-bottom: 0;
+  }
+}
+
+/* The bar's settings button: a gear, the difficulty and the length. Full screen is an icon of the same size. */
+.pf-game-gear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  white-space: nowrap;
+}
+
+.pf-game-gear svg,
+.pf-game-icon svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.pf-game-icon {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+}
+
+/* Sideways on a phone, popped out: the settings button is the gear alone, so the corner stays clear. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .pf-game[data-pads][data-full] .pf-game-gear span {
+    display: none;
+  }
+}
+
+/* A score that goes up pops; the last 10 seconds flash; golden goal is gold. */
+.pf-game[data-pads] .pf-game-clock[data-golden] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-game[data-pads] .pf-game-team b {
+    animation: pf-game-pop 420ms steps(5);
+  }
+
+  .pf-game[data-pads] .pf-game-clock[data-low] {
+    animation: pf-game-urgent 1s steps(1) infinite;
+  }
+}
+
+@keyframes pf-game-pop {
+  0% {
+    transform: translateY(-0.25rem) scale(1.5);
+    color: #ffc873;
+  }
+}
+
+@keyframes pf-game-urgent {
+  0% {
+    background: #703049;
+  }
+
+  50% {
+    background: #a2405f;
+  }
+}
+
+/* Match settings: a card over the whole screen, so it never has to fit the short pitch. */
+.pf-game-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: var(--space-4);
+  background: #080a14d9;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  touch-action: auto;
+}
+
+.pf-game-card {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 35rem);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: calc(2 * var(--border-width)) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 0.25rem 0 var(--bg);
+}
+
+.pf-game-card :is(h3, h4) {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.pf-game-card h3 {
+  color: var(--accent);
+}
+
+.pf-game-card h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--fg-muted);
+}
+
+.pf-game-card small {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--fg-muted);
+}
+
+.pf-game-card button {
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid #8990a9;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pf-game-card button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pf-game-card button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pf-game-card :is(.pf-game-done, .pf-game-segment button[aria-pressed='true'], .pf-game-sound[aria-pressed='true']) {
+  border-color: #fff0c6;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.pf-game-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pf-game-cols {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 35rem) {
+  .pf-game-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pf-game-col {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.pf-game-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+}
+
+.pf-game-stepper {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pf-game-stepper output {
+  font-size: var(--step-0);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pf-game-hint {
+  display: inline-flex;
+  gap: 0.2em;
+}
+
+.pf-game-card :is(.pf-game-hint kbd, .pf-game-key) {
+  padding: 0 0.3em;
+  border: var(--border-width) solid #8990a9;
+  border-bottom-width: calc(2 * var(--border-width));
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pf-game-card .pf-game-key {
+  min-width: 4rem;
+  min-height: 1.75rem;
+}
+
+.pf-game-card .pf-game-key[data-listening] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pf-game-card .pf-game-reset {
+  min-height: 1.4rem;
+  padding: 0 var(--space-1);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pf-game-binds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1) var(--space-3);
+}
+
+.pf-game-binds > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pf-game-remap {
+  grid-column: 1 / -1;
+}
+
+.pf-game-card .pf-game-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-2);
+}
+
+.pf-game-card .pf-game-slider input {
+  grid-column: 1 / -1;
+  accent-color: var(--accent);
+}
+
+/* A touch screen has no keys to change, and its buttons need 44px. */
+@media (pointer: coarse) {
+  .pf-game-card :is(.pf-game-hint, .pf-game-remap) {
+    display: none;
+  }
+
+  .pf-game-card button {
+    min-height: 2.75rem;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .pf-game-card .pf-game-touch-only {
+    display: grid;
+  }
+}
+
+/*
+ * Cricket: "Need 18 off 12 balls" in the middle of the board stays on one line and a step smaller, the target box
+ * has the app's orange edge, and this over's balls sit as chips under the board (green for 4 or 6, red for out).
+ */
+.pf-game[data-pads] [data-cricket] .pf-game-clock {
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.pf-game[data-pads] [data-cricket] .pf-game-team:last-child {
+  border-inline-end-color: #fab387;
+  color: #f9e2af;
+}
+
+.pf-game[data-pads] .pf-game-overchips {
+  position: absolute;
+  top: calc(var(--space-2) * 2 + 2.25em);
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  gap: 0.2em;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.pf-game[data-pads] .pf-game-overchips i {
+  min-width: 1.4em;
+  padding: 0.05em 0.2em;
+  border: var(--border-width) solid #585b70;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font-style: normal;
+  text-align: center;
+}
+
+.pf-game[data-pads] .pf-game-overchips i[data-kind='four'] {
+  border-color: #a6e3a1;
+  background: #a6e3a1;
+  color: #11111b;
+}
+
+.pf-game[data-pads] .pf-game-overchips i[data-kind='out'] {
+  border-color: #f38ba8;
+  background: #f38ba8;
+  color: #11111b;
+}

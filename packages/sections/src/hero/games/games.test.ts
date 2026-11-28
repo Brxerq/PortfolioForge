@@ -132,19 +132,22 @@ describe('hero games', () => {
     expect(off).not.toContain('data-main');
   });
 
-  it.each(GAME_IDS)('%s: Full screen and touch Buttons only for the games with round touch buttons', (id) => {
+  // As in the app: the games with round touch buttons have match settings (a gear) before Play; full screen shows
+  // only once the game pops out.
+  it.each(GAME_IDS)('%s: match settings only for the games with round touch buttons', (id) => {
     const html = renderToStaticMarkup(createElement(HeroGame, { id, name: 'Hassaan', t }));
     const pads = id === 'football' || id === 'volleyball' || id === 'cricket';
     expect(GAMES[id].pads === true).toBe(pads);
-    expect(html.includes(`>${t.fullScreen}</button>`)).toBe(pads);
-    expect(html.includes(`aria-haspopup="dialog" aria-expanded="false">${t.buttons}</button>`)).toBe(pads);
+    expect(GAMES[id].match !== undefined).toBe(pads);
+    expect(html.includes('pf-game-gear" aria-haspopup="dialog" aria-expanded="false"')).toBe(pads);
+    expect(html.includes(t.fullScreen)).toBe(false);
   });
 
   it('draws Arabic-script text in the body font, so its letters join', () => {
     // One line per rule, however the formatter wraps a long selector.
     const css = readFileSync(fileURLToPath(new URL('./games.css', import.meta.url)), 'utf8').replace(/\s+/g, ' ');
     const rule = css.split(':is(:lang(ar), :lang(ur), :lang(fa)) :is(')[1]?.split('}')[0] ?? '';
-    for (const part of ['.pf-game-tab', '.pf-game-board', '.pf-game-bar', '.pf-game-sheet', '.pf-game-disc'])
+    for (const part of ['.pf-game-tab', '.pf-game-board', '.pf-game-bar', '.pf-game-panel', '.pf-game-disc'])
       expect(rule).toContain(part);
     expect(rule).toContain('font-family: var(--font-body)');
   });
