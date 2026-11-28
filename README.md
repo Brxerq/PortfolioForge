@@ -164,7 +164,7 @@ To use it, press **Export**, then **GitHub README**. The files go to `github-pro
 
 - **5 themes** with their own palettes, fonts and layouts, in light and dark. Or use two colours of your own.
 - **22 section kinds**, from projects and experience to a blog, a gallery and a video.
-- **9 small games** for the hero, or 16 panoramic scenes.
+- **9 small games** for the hero, or 20 panoramic scenes.
 - **11 languages** for the builder and the page, right-to-left too. A site can add up to 7 more.
 - **Your own pictures**: cropped, made smaller and cleaned of camera data in the builder.
 - **A score** from 0 to 100 for content, SEO, accessibility and design, with fixes.
@@ -200,7 +200,7 @@ No. Every part works without AI. AI only helps you write and edit text faster.
 <details>
 <summary><b>Can I use my own domain?</b></summary>
 
-Yes. See "Your own domain" in [Deploy to GitHub Pages](docs/deploy-github-pages.md).
+Yes, by hand. Set the Web address in the builder (**Site**) to your domain, press **Export** and push the folder. Then follow "Your own domain" in [Deploy to GitHub Pages](docs/deploy-github-pages.md). One-click **Publish** builds only for the `github.io` address.
 
 </details>
 

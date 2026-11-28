@@ -44,7 +44,7 @@ Proof: unit tests for the pad markup, the match settings only on pad games, the 
 ## 4. Docs, links, translations, licences
 
 - **Links.** Every relative link in the Markdown files resolves. Links with `../../` that point at GitHub's own pages (issues, discussions) are meant to work on GitHub only.
-- **Translations.** Every `docs/i18n/README.*.md` has the same sections, pictures and link definitions as `README.md`. They add English anchor ids on purpose.
+- **Translations.** Every `docs/i18n/README.*.md` has the same sections, pictures and link definitions as `README.md`. They add English anchor ids on purpose. The English README was rewritten on 2026-11-28; the translations follow once the maintainer checks the English.
 - **AGENTS.md** describes the touch buttons, the pop-out and Match settings (the "Hero game" line).
 - **Licences.** The code is MIT. Production dependencies: MIT (63), Apache-2.0 (11), OFL-1.1 (9, the fonts), ISC (2), BSD-3-Clause (1), 0BSD (1), CC-BY-4.0 (1, `caniuse-lite`, data only). No copyleft licence. Pictures and their licences are in `docs/assets.md`.
 - **Security.** `pnpm audit --prod`: no known vulnerabilities. `.gitignore` covers `.portfolioforge.local.json`, `.env*`, `export/`, `compare/`, `*_PROMPT.md` and the build folders. No gitleaks or trufflehog on this computer; a regex scan of the full history found only GL-4.
