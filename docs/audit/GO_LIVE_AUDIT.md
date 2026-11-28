@@ -58,7 +58,7 @@ Proof: unit tests for the pad markup, the match settings only on pad games, the 
 - **Export, sub-path (4.1).** The same with `site.url` set to a `/pf-sub/` address (the config was backed up and restored; `git diff apps/site` is empty): 145 files, served at `/pf-sub/`. Every asset and link carries `/pf-sub/`; `robots.txt` and `sitemap.xml` load. No console error, no failed request, no outside host.
 - **GitHub profile README (4.6).** Export, "GitHub README": `README.md` and 12 cards (6 cards, a light and a dark file each). Each card is under 6 KB (limit 300 KB), with no script, no event handler, no `foreignObject` and no outside link. Every card the README names exists. Motion stops under `prefers-reduced-motion: reduce`. Not tried: a live GitHub profile repo.
 - **Local static server (4.5).** Proven by the two exports above.
-- **GitHub Pages, live (the maintainer said yes).** A demo export built for `https://brxerq.github.io/pf-pages-test` (the config backed up and restored; `git diff apps/site` empty) was pushed to a new public repo `Brxerq/pf-pages-test` with Pages Source "GitHub Actions". The first run failed because it started before Pages was on ("No artifacts named github-pages"); a second run of the export's own `pages.yml` passed in 21 s. The home page, a CSS file, `404.html` and `sitemap.xml` answer 200 at `https://brxerq.github.io/pf-pages-test/`. The repo is to be deleted with the maintainer's yes.
+- **GitHub Pages, live (the maintainer said yes).** A demo export built for the maintainer's own `https://<user>.github.io/pf-pages-test` (the config backed up and restored; `git diff apps/site` empty) was pushed to a new public repo `pf-pages-test` on the maintainer's account with Pages Source "GitHub Actions". The first run failed because it started before Pages was on ("No artifacts named github-pages"); a second run of the export's own `pages.yml` passed in 21 s. The home page, a CSS file, `404.html` and `sitemap.xml` answer 200 at that address. The repo is to be deleted with the maintainer's yes.
 
 ## 6. Not proven live, waiting for the maintainer
 
@@ -95,7 +95,7 @@ The README's own links that start with `../../` (the CI badge, Discussions, new 
 
 ## 9. Gates
 
-One full run on commit `d485dd6` (the code of this branch; only this part of the audit changed after it). All pass:
+One full run on commit `e3a2ffa` (the code of this branch; only this audit changed after it). All pass:
 
 | Gate                   | Result                                                                   |
 | ---------------------- | ------------------------------------------------------------------------ |
@@ -107,6 +107,6 @@ One full run on commit `d485dd6` (the code of this branch; only this part of the
 | `pnpm check:demo-data` | pass                                                                     |
 | `pnpm build:site`      | pass                                                                     |
 | `pnpm build:builder`   | pass                                                                     |
-| `pnpm test:e2e`        | pass: 619 passed, 65 skipped (tests for the other screen size), 0 failed |
+| `pnpm test:e2e`        | pass: 622 passed, 68 skipped (tests for the other screen size), 0 failed |
 
-`git diff apps/site` is empty. An earlier full run on `4d31a63` failed two gates: `format:check` (two Markdown files) and one e2e test, the CSS weight budget (GL-11). Both are fixed. The baseline on `main` before this run: `pnpm test` and `pnpm test:e2e` each failed once on load flakes (GL-2, GL-3).
+`git diff apps/site` is empty. The run before it, on `fa02756`, failed 5 e2e tests: two tab tests still expected no demo and no pop-out, and the touch Reset buttons were 30 px high. All are fixed in `e3a2ffa`. The page's CSS is 27 KB gzip, at its budget (GL-11).
