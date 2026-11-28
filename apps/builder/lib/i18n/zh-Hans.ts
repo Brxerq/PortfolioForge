@@ -934,6 +934,74 @@ export const zhHans: Messages = {
     cancel: '取消',
     close: '关闭',
     savesFirst: '每个按钮都会先将草稿保存到 apps/site，与“保存到网站”相同。',
+    publish: {
+      open: '发布到 GitHub Pages',
+      checking: '正在检查 GitHub 程序（gh）…',
+      as: '已以 {login} 身份登录 GitHub。',
+      repo: '仓库名称',
+      repoHint: '字母、数字、点、短横线和下划线。用 {login}.github.io 会得到你的主地址。',
+      address: '网站地址：{url}',
+      public: '发布会把它设为你 GitHub 账号上的公开仓库，将网站地址设为该地址，并且只发送导出的网站文件。',
+      button: '发布',
+      working: '正在构建并发布，需要一两分钟…',
+      done: '已发布。GitHub 大约一分钟后会在此地址上线：{url}',
+      progress: '在 GitHub 上查看进度',
+      errors: {
+        noGh: '未安装 GitHub 程序（gh）。请从 cli.github.com 安装，在终端中运行 gh auth login，然后重试。',
+        noGit: '未安装 Git。请从 git-scm.com 安装，然后重试。',
+        signedOut: 'GitHub 程序（gh）尚未登录。请在终端中运行 gh auth login，然后重试。',
+        badName: '仓库名称请使用字母、数字、点、短横线和下划线，最多 100 个字符。',
+        address: '要发布到那里，网站地址必须是 {url}。',
+        taken: '你已经有一个名为 {repo} 的仓库。请换一个名称。',
+        otherRepo: '导出文件夹已属于另一个仓库。请使用与之前相同的仓库名称，或选择一个空的导出文件夹。',
+        scope: '你的 gh 登录无权更改 workflow 文件。请在终端运行 gh auth refresh -s workflow，然后重试。',
+        rejected: 'GitHub 拒绝了这些文件：该仓库有在 GitHub 上做的更改。没有覆盖任何内容。',
+        failed: '发布已停止：{step}。请重试，或在终端中运行 gh auth status。',
+        stopped: '发布已停止。',
+        unreachable: '编辑器无法访问其发布路由。请在你自己的电脑上用 pnpm dev:builder 运行。'
+      },
+      steps: {
+        create: 'GitHub 未创建仓库',
+        pages: 'GitHub Pages 未开启',
+        files: 'git 无法添加文件',
+        push: '文件未送达 GitHub'
+      }
+    },
+    vercel: {
+      open: '发布到 Vercel',
+      checking: '正在向 Vercel 确认…',
+      key: 'Vercel 密钥',
+      keyHint: '在 Vercel 上创建一个密钥并粘贴到这里。它只保存在这台电脑上，只发送给 Vercel。',
+      keyLink: '在 vercel.com 创建密钥',
+      save: '保存密钥',
+      as: '已用 {login} 登录 Vercel，密钥末尾为 {last4}。',
+      remove: '移除密钥',
+      removed: 'Vercel 密钥已移除。',
+      project: '项目名称',
+      projectHint: '小写字母、数字、点、连字符和下划线。',
+      public:
+        '发布会在你的 Vercel 账户中创建这个项目，把网站地址设为它，并且只发送导出的网站文件。请保留 apps/site/portfolio.config.json 和 apps/site/public/uploads 的副本：Vercel 只收到构建好的网站。',
+      button: '发布',
+      working: '正在构建并发布，需要一两分钟…',
+      done: '已发布。你的网站地址：',
+      errors: {
+        noKey: '请先保存 Vercel 密钥。',
+        badKey: 'Vercel 不接受这个密钥。请在 vercel.com 创建新密钥并重新保存。',
+        badName: '项目名称请使用小写字母、数字、点、连字符和下划线，最多 100 个。',
+        taken: '你已经有一个名为 {project} 的 Vercel 项目，它不是构建器创建的。请换一个名称。',
+        address: '要发布到 Vercel，网站地址必须是根地址，例如 https://name.vercel.app。',
+        limit: 'Vercel 表示发布次数过多。请稍等一会儿再试。',
+        failed: '发布已停止：{step}。请重试。',
+        stopped: '发布已停止。',
+        unreachable: '构建器无法连接 Vercel。请检查网络连接后重试。'
+      },
+      steps: {
+        project: 'Vercel 没有创建项目',
+        upload: '文件没有送达 Vercel',
+        deploy: 'Vercel 没有启动网站',
+        ready: 'Vercel 没有让网站上线'
+      }
+    },
     build: {
       siteDirSet:
         '此编辑器保存到 PF_SITE_DIR 中的文件夹，但网站构建读取的是 apps/site。设置了 PF_SITE_DIR 时，导出处于关闭状态。',

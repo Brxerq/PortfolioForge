@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_IDS } from '@portfolioforge/schema';
 import { contrast, GAME_EN as t, themes } from '@portfolioforge/themes';
 import { HeroGame, HeroGames } from './frame';
+import { TouchPad } from './touch';
 import { LOAD } from './loaders';
 import { GAMES, gameText, heroGames } from './registry';
 import { play, TUNES } from './sound';
@@ -114,11 +115,55 @@ describe('hero games', () => {
     expect(one).not.toContain('pf-game-tab');
   });
 
+  it('draws touch buttons as real named buttons, the main one last in a cluster, all off while not running', () => {
+    const buttons = [
+      { name: t.chip, label: t.chip, icon: 'chip', down: () => {} },
+      { name: t.jump, label: t.jump, icon: 'jump', down: () => {} },
+      { name: t.kick, label: t.kick, icon: 'kick', down: () => {} }
+    ] as const;
+    const on = renderToStaticMarkup(createElement(TouchPad, { buttons: [...buttons], on: true, cluster: true }));
+    expect(on.match(/<button type="button" class="pf-game-disc"/g)).toHaveLength(3);
+    for (const b of buttons) expect(on).toContain(`aria-label="${b.name}"`);
+    expect(on.match(/data-main/g)).toHaveLength(1);
+    expect(on).toMatch(/data-main="" aria-label="Kick"/);
+    expect(on).not.toContain('disabled');
+    const off = renderToStaticMarkup(createElement(TouchPad, { buttons: [...buttons], on: false }));
+    expect(off.match(/disabled=""/g)).toHaveLength(3);
+    expect(off).not.toContain('data-main');
+  });
+
+  // As in the app: the games with round touch buttons have match settings (a gear) before Play; full screen shows
+  // only once the game pops out.
+  it.each(GAME_IDS)('%s: match settings only for the games with round touch buttons', (id) => {
+    const html = renderToStaticMarkup(createElement(HeroGame, { id, name: 'Hassaan', t }));
+    const pads = id === 'football' || id === 'volleyball' || id === 'cricket';
+    expect(GAMES[id].pads === true).toBe(pads);
+    expect(GAMES[id].match !== undefined).toBe(pads);
+    expect(html.includes('pf-game-gear" aria-haspopup="dialog" aria-expanded="false"')).toBe(pads);
+    expect(html.includes(t.fullScreen)).toBe(false);
+  });
+
   it('draws Arabic-script text in the body font, so its letters join', () => {
-    const css = readFileSync(fileURLToPath(new URL('./games.css', import.meta.url)), 'utf8');
+    // One line per rule, however the formatter wraps a long selector.
+    const css = readFileSync(fileURLToPath(new URL('./games.css', import.meta.url)), 'utf8').replace(/\s+/g, ' ');
     const rule = css.split(':is(:lang(ar), :lang(ur), :lang(fa)) :is(')[1]?.split('}')[0] ?? '';
-    for (const part of ['.pf-game-tab', '.pf-game-board', '.pf-game-bar']) expect(rule).toContain(part);
+    for (const part of ['.pf-game-tab', '.pf-game-board', '.pf-game-bar', '.pf-game-panel', '.pf-game-disc'])
+      expect(rule).toContain(part);
     expect(rule).toContain('font-family: var(--font-body)');
+  });
+
+  // The pads games' own dark panel (pads.css): its text and Play pass AA too.
+  it('keeps the text of the pads games readable on their fixed dark panel', () => {
+    const css = readFileSync(fileURLToPath(new URL('./pads.css', import.meta.url)), 'utf8');
+    const v = (name: string) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))![1]!;
+    for (const [fg, bg] of [
+      ['fg', 'surface'],
+      ['fg-muted', 'surface'],
+      ['fg', 'surface-2'],
+      ['fg-muted', 'bg'],
+      ['accent-fg', 'accent']
+    ])
+      expect(contrast(v(fg!), v(bg!)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
   });
 
   // Text in the game and the colours under it (games.css): each pair must pass AA on every Classic palette.

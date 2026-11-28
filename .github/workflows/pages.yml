@@ -21,11 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-          cache: pnpm
       # base_path is "/<repo>" for a project site, and empty for a <user>.github.io repo or a custom domain.
       # Fails when Pages is not enabled for the repo (a private repo on a free plan, or Pages not switched on yet).
       # Then the rest is skipped, with a notice, so a push does not turn red.
@@ -34,6 +29,15 @@ jobs:
         continue-on-error: true
       - if: steps.pages.outcome != 'success'
         run: echo "::notice::GitHub Pages is not enabled for this repo, so nothing is built or deployed. Enable it under Settings, Pages (docs/deploy-github-pages.md)."
+      # pnpm and Node only when there is a build: setup-node's pnpm cache fails its post step when no install made
+      # the store folder.
+      - if: steps.pages.outcome == 'success'
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - if: steps.pages.outcome == 'success'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
       - if: steps.pages.outcome == 'success'
         run: pnpm install --frozen-lockfile
       - if: steps.pages.outcome == 'success'

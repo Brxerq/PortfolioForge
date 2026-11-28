@@ -3,7 +3,7 @@
 ## Guides
 
 - [Start without coding](start-without-coding.md): make your site on your own computer, without typing commands.
-- [Deploy to GitHub Pages](deploy-github-pages.md): put the built site online for free.
+- [Deploy to GitHub Pages](deploy-github-pages.md): put the built site online for free, with one click or by hand.
 
 ## Reference
 
@@ -18,4 +18,4 @@
 - [Translations of the README](i18n): the project README in 10 more languages.
 - [Images](images): logos, favicon, the screenshots and the GitHub README header cards used in the README.
 
-For contributing, see [CONTRIBUTING.md](../CONTRIBUTING.md). For coding agents, see [AGENTS.md](../AGENTS.md).
+For contributing, see [CONTRIBUTING.md](../CONTRIBUTING.md) and the [Code of Conduct](../CODE_OF_CONDUCT.md). For security and privacy, see [SECURITY.md](../SECURITY.md). For coding agents, see [AGENTS.md](../AGENTS.md).

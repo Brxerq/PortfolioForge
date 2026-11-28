@@ -55,3 +55,33 @@ export function play(tune: keyof typeof TUNES) {
     // No audio on this device or browser.
   }
 }
+
+/**
+ * One short note that slides from `from` to `to` Hz, as the games' own sounds (a kick, a goal, a bat): `delay` and
+ * `length` in seconds. Silent while the sound is off, or before the visitor's first press woke the audio.
+ */
+export function tone(
+  from: number,
+  to: number,
+  delay: number,
+  length: number,
+  gain: number,
+  type: OscillatorType = 'triangle'
+) {
+  try {
+    if (!soundOn() || ctx?.state !== 'running') return;
+    const at = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const volume = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, at);
+    osc.frequency.exponentialRampToValueAtTime(to, at + length * 0.85);
+    volume.gain.setValueAtTime(gain, at);
+    volume.gain.exponentialRampToValueAtTime(0.001, at + length);
+    osc.connect(volume).connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + length);
+  } catch {
+    // No audio on this device or browser.
+  }
+}

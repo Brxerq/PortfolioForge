@@ -959,6 +959,78 @@ export const pt: Messages = {
     cancel: 'Cancelar',
     close: 'Fechar',
     savesFirst: 'Cada botão primeiro salva o rascunho em apps/site, como Salvar no site.',
+    publish: {
+      open: 'Publicar no GitHub Pages',
+      checking: 'Verificando o programa do GitHub (gh)…',
+      as: 'Conectado ao GitHub como {login}.',
+      repo: 'Nome do repositório',
+      repoHint: 'Letras, números, pontos, hifens e sublinhados. {login}.github.io dá o seu endereço principal.',
+      address: 'Endereço do site: {url}',
+      public:
+        'Publicar torna este um repositório público na sua conta do GitHub, define o endereço do site para ele e envia só os arquivos do site exportado.',
+      button: 'Publicar',
+      working: 'Gerando e publicando. Isso leva um ou dois minutos…',
+      done: 'Publicado. O GitHub coloca no ar em cerca de um minuto em {url}',
+      progress: 'Ver o andamento no GitHub',
+      errors: {
+        noGh: 'O programa do GitHub (gh) não está instalado. Instale-o em cli.github.com, rode gh auth login em um terminal e tente de novo.',
+        noGit: 'O Git não está instalado. Instale-o em git-scm.com e tente de novo.',
+        signedOut: 'O programa do GitHub (gh) não está conectado. Rode gh auth login em um terminal e tente de novo.',
+        badName: 'Use um nome de repositório com letras, números, pontos, hifens e sublinhados, no máximo 100.',
+        address: 'O endereço do site precisa ser {url} para publicar lá.',
+        taken: 'Você já tem um repositório chamado {repo}. Escolha outro nome.',
+        otherRepo:
+          'A pasta de exportação já pertence a outro repositório. Use o mesmo nome de repositório de antes ou escolha uma pasta de exportação vazia.',
+        scope:
+          'O seu login do gh não pode alterar arquivos de workflow. Execute gh auth refresh -s workflow em um terminal e tente de novo.',
+        rejected: 'O GitHub recusou os arquivos: o repositório tem mudanças feitas no GitHub. Nada foi sobrescrito.',
+        failed: 'Publicação interrompida: {step}. Tente de novo ou rode gh auth status em um terminal.',
+        stopped: 'Publicação interrompida.',
+        unreachable:
+          'O editor não conseguiu acessar a rota de publicação. Rode-o no seu próprio computador com pnpm dev:builder.'
+      },
+      steps: {
+        create: 'o GitHub não criou o repositório',
+        pages: 'o GitHub Pages não foi ativado',
+        files: 'o git não conseguiu adicionar os arquivos',
+        push: 'os arquivos não chegaram ao GitHub'
+      }
+    },
+    vercel: {
+      open: 'Publicar na Vercel',
+      checking: 'Verificando com a Vercel…',
+      key: 'Chave da Vercel',
+      keyHint: 'Crie uma chave na Vercel e cole aqui. Ela fica só neste computador e vai só para a Vercel.',
+      keyLink: 'Criar uma chave em vercel.com',
+      save: 'Salvar chave',
+      as: 'Conectado à Vercel como {login}, chave terminada em {last4}.',
+      remove: 'Remover chave',
+      removed: 'A chave da Vercel foi removida.',
+      project: 'Nome do projeto',
+      projectHint: 'Letras minúsculas, números, pontos, hífens e sublinhados.',
+      public:
+        'Publicar cria este projeto na sua conta da Vercel, define o endereço do site para ele e envia só os arquivos do site exportado. Guarde uma cópia de apps/site/portfolio.config.json e apps/site/public/uploads: a Vercel recebe só o site pronto.',
+      button: 'Publicar',
+      working: 'Construindo e publicando. Leva um ou dois minutos…',
+      done: 'Publicado. Seu site está no ar em',
+      errors: {
+        noKey: 'Salve uma chave da Vercel primeiro.',
+        badKey: 'A Vercel não aceitou esta chave. Crie uma nova em vercel.com e salve de novo.',
+        badName: 'Use um nome de projeto com letras minúsculas, números, pontos, hífens e sublinhados, no máximo 100.',
+        taken: 'Você já tem um projeto da Vercel chamado {project} que o construtor não criou. Escolha outro nome.',
+        address: 'O endereço do site deve ser um endereço raiz, como https://name.vercel.app, para publicar na Vercel.',
+        limit: 'A Vercel diz que houve publicações demais. Espere um pouco e tente de novo.',
+        failed: 'A publicação parou: {step}. Tente de novo.',
+        stopped: 'A publicação parou.',
+        unreachable: 'O construtor não alcançou a Vercel. Verifique sua conexão com a internet e tente de novo.'
+      },
+      steps: {
+        project: 'a Vercel não criou o projeto',
+        upload: 'os arquivos não chegaram à Vercel',
+        deploy: 'a Vercel não iniciou o site',
+        ready: 'a Vercel não pôs o site no ar'
+      }
+    },
     build: {
       siteDirSet:
         'Este editor salva na pasta de PF_SITE_DIR, mas a geração do site lê apps/site. Exportar fica desligado enquanto PF_SITE_DIR estiver definida.',

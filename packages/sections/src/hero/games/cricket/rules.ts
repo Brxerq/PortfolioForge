@@ -22,6 +22,9 @@ import {
 export type Aim = -2 | -1 | 0 | 1 | 2;
 /** `swing` is a press. `loft` is held. `aim` is the direction set by the aim keys. */
 export type Input = { swing: boolean; loft: boolean; aim: Aim };
+
+/** A touch aim button: one place left or right, through all five, stopping at the ends. */
+export const aimStep = (aim: Aim, by: -1 | 1): Aim => Math.max(-2, Math.min(2, aim + by)) as Aim;
 /** `play` is the ball in the field, before its result is known. `shot` shows the result. */
 export type Phase = 'wait' | 'runup' | 'flight' | 'play' | 'shot' | 'over';
 /** What a ball gave, for the aria-live text in the site's language (game.tsx); `text` is the canvas banner. */

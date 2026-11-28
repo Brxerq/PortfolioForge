@@ -15,6 +15,8 @@ If Pages is not enabled, the run stays green: it prints a notice, builds nothing
 
 Or use the builder: press **Export** (`pnpm dev:builder`). The folder it writes is a ready repo with no build step, and `DEPLOY.md` in it lists the steps.
 
+The quickest way: in the builder's **Export** dialog, press **Publish to GitHub Pages**. It needs the [GitHub CLI](https://cli.github.com) and Git on your computer; run `gh auth login` once in a terminal. Type a repo name and press **Publish**: the builder sets your site address, builds the site, makes a public repo on your account, turns Pages on and pushes the site. It is online about a minute later. Press it again after a change to publish the change.
+
 ## Where your site is
 
 The address is on the run's page, and in **Settings**, **Pages**.
@@ -35,6 +37,8 @@ Put that address in `site.url` in `apps/site/portfolio.config.json`, with the re
 2. Follow GitHub's steps for the DNS records at your domain provider.
 3. Change `site.url` to your domain, for example `https://example.com`.
 4. Run the workflow again. The site now builds for the root of your domain.
+
+For a folder from **Export**: set the Web address in the builder to your domain, export again and push. Its workflow does not build, so the export must already be made for the domain. **Publish to GitHub Pages** builds only for the `github.io` address, so use it without a custom domain.
 
 ## How it works
 

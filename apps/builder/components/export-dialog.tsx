@@ -5,6 +5,8 @@ import { saveAiSettings, useAiSettings } from '../lib/ai/client';
 import { fill, messagesNow, useT } from '../lib/i18n';
 import { buildText } from '../lib/export/build-text';
 import { saveToSite } from '../lib/site-api';
+import { PublishPanel } from './publish-panel';
+import { VercelPanel } from './vercel-panel';
 import { Said } from './said';
 import type { SlotProps } from './slots/types';
 import './export-dialog.css';
@@ -259,6 +261,16 @@ export function ExportDialog({ config, issues, store, onClose }: SlotProps & { o
           </p>
         )}
       </form>
+      <PublishPanel
+        config={config}
+        store={store}
+        ready={siteReady && busy === null && !!folder && !folder.problem && !unsaved}
+      />
+      <VercelPanel
+        config={config}
+        store={store}
+        ready={siteReady && busy === null && !!folder && !folder.problem && !unsaved}
+      />
     </dialog>
   );
 }

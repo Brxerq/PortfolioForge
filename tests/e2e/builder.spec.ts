@@ -847,8 +847,11 @@ for (const g of GAME_PLAY) {
     await showPane(page, isMobile, 'Preview');
     const game = preview(page).getByRole('group', { name: g.label, exact: true });
     await expect(game).toBeVisible();
-    // Nothing loaded or moving before Play.
-    await expect(game.locator('canvas, .pf-game-tile')).toHaveCount(0);
+    // Nothing loaded or moving before Play, except the computer's demo match of the games with touch buttons (as in
+    // the app: with a mouse, motion allowed, once the game is on screen).
+    if (['football', 'volleyball', 'cricket'].includes(g.id))
+      await expect(game.locator('canvas')).toHaveCount(isMobile ? 0 : 1);
+    else await expect(game.locator('canvas, .pf-game-tile')).toHaveCount(0);
     await game.getByRole('button', { name: 'Play' }).click();
     if (g.id === 'pairs') {
       await game.getByRole('button', { name: /^Tile 1, / }).click();

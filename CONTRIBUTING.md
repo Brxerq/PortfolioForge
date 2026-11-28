@@ -14,14 +14,55 @@ Planned work is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 You need Node 22.12 or newer and pnpm 12.5.1.
 
+1. Fork the repo on GitHub, then clone your fork.
+2. Install and run the fast checks:
+
 ```bash
+corepack enable   # or: npm install -g pnpm@12.5.1
 pnpm install
 pnpm typecheck
 pnpm lint
 pnpm test
 ```
 
+3. Start what you work on:
+
+| Command            | Starts      | Address                 |
+| ------------------ | ----------- | ----------------------- |
+| `pnpm dev:builder` | The builder | `http://127.0.0.1:3200` |
+| `pnpm dev`         | The site    | `http://127.0.0.1:3100` |
+
+Both reload when you save a file. In the builder, do not press **Save to site** for a test: it writes `apps/site/portfolio.config.json`. Never commit a changed demo config by mistake.
+
 All scripts are Node scripts, so they run the same on Windows, macOS and Linux.
+
+## Where things are
+
+| Folder               | What it holds                                                                   |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `apps/site`          | The static site. `apps/site/portfolio.config.json` is the demo config.          |
+| `apps/builder`       | The builder: forms, preview, Export, Publish, the AI helper and its API routes. |
+| `packages/schema`    | The config schema, `SCHEMA_VERSION` and `migrate`.                              |
+| `packages/sections`  | Every section kind, its variants, the themed layouts and the hero games.        |
+| `packages/themes`    | The 5 themes: palettes, fonts, shells (nav, footer, dock) and their CSS.        |
+| `packages/engine`    | Draws a page from a config: tokens, built-in pictures, scenes and page words.   |
+| `packages/decor`     | Page effects: frame, grid, rulers, texture, pointer.                            |
+| `packages/export`    | The site export and the GitHub profile README cards.                            |
+| `packages/ui`        | Shared builder form parts.                                                      |
+| `packages/demo-data` | The demo person, Hassaan.                                                       |
+| `scripts`            | Scaffolds, generators and the demo-data check.                                  |
+| `tests`              | Unit tests (`tests/unit`) and browser tests (`tests/e2e`).                      |
+| `docs`               | Guides and reference. Start at `docs/README.md`.                                |
+
+## Your first contribution
+
+1. Pick an issue, or open one first for a large change, so we can agree on it.
+2. Make a branch: `git checkout -b short-topic-name`.
+3. Make the smallest change that fully solves it. Add or change a test that proves it.
+4. Run the checks below. All must pass.
+5. Push your branch and open a pull request against `main`. Fill in the form.
+
+Good first changes: a new section variant, a new style part option, a translation fix in `packages/engine/src/strings`, or a clearer sentence in the docs. The recipes for each are in `AGENTS.md`.
 
 ## Checks
 

@@ -628,7 +628,8 @@
 }
 
 /* Arabic script joins its letters: a monospace stack draws them apart. Text takes the body font; key caps stay mono. */
-:is(:lang(ar), :lang(ur), :lang(fa)) :is(.pf-game-tab, .pf-game-board, .pf-game-result, .pf-game-bar, .pf-game-back) {
+:is(:lang(ar), :lang(ur), :lang(fa))
+  :is(.pf-game-tab, .pf-game-board, .pf-game-result, .pf-game-bar, .pf-game-back, .pf-game-panel, .pf-game-disc) {
   font-family: var(--font-body);
 }
 :is(:lang(ar), :lang(ur), :lang(fa)) .pf-game-keys kbd {
@@ -644,4 +645,260 @@
 }
 :is(:lang(zh), :lang(ja), :lang(ko)) .pf-game-keys kbd {
   font-family: var(--font-mono);
+}
+
+/*
+ * Touch discs (football, volleyball, cricket): see-through rounds with a ring and a glyph, so the pitch shows
+ * through. The visitor's own size, opacity and raise (the frame's Buttons settings) come in as --pf-pad-* on .pf-game.
+ */
+.pf-game-pad:has(.pf-game-touchpad) {
+  align-items: flex-end;
+  bottom: calc(var(--space-2) + var(--pf-pad-raise, 0rem));
+  opacity: var(--pf-pad-opacity, 1);
+}
+
+.pf-game-touchpad {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  /* A finger a little outside a disc still presses it. */
+  margin: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  padding-top: var(--space-6);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The right thumb: the main action big in the corner, the first button to its left, the second above it. */
+.pf-game-touchpad[data-cluster] {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: end;
+  justify-items: center;
+}
+
+.pf-game-touchpad[data-cluster] > :first-child {
+  grid-area: 2 / 1;
+}
+
+.pf-game-touchpad[data-cluster] > :nth-child(2):not([data-main]) {
+  grid-area: 1 / 2;
+}
+
+.pf-game-touchpad[data-cluster] > [data-main] {
+  grid-area: 2 / 2;
+}
+
+.pf-game-disc {
+  --pf-disc: 4.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  /* Never under 44px; never so big that both pads miss a narrow upright phone. */
+  width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 22cqi));
+  aspect-ratio: 1;
+  padding: 0;
+  border: calc(3 * var(--border-width)) solid var(--fg);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 30%, transparent);
+  box-shadow: 0 0.125rem 0.5rem color-mix(in srgb, var(--bg) 55%, transparent);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: calc(var(--step--1) * 0.85);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0.0625rem 0.125rem var(--bg);
+  /* The pad takes the finger; the button keeps Enter and Space and its name. */
+  pointer-events: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.pf-game-disc svg {
+  width: 50%;
+  height: 50%;
+  filter: drop-shadow(0 0.0625rem 0.0625rem var(--bg));
+}
+
+.pf-game-touchpad[data-cluster] > .pf-game-disc {
+  --pf-disc: 3.75rem;
+  width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 19cqi));
+}
+
+.pf-game-touchpad[data-cluster] > .pf-game-disc[data-main] {
+  --pf-disc: 5.5rem;
+  width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 27cqi));
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Pressed: it shrinks, fills and glows past the edge of a thumb. */
+.pf-game-disc[data-down='true'] {
+  transform: scale(0.95);
+  background: color-mix(in srgb, var(--fg) 50%, transparent);
+  box-shadow:
+    0 0 0 0.5rem color-mix(in srgb, var(--fg) 35%, transparent),
+    0 0 1.75rem 0.75rem color-mix(in srgb, var(--fg) 70%, transparent);
+}
+
+.pf-game-disc[data-main][data-down='true'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow:
+    0 0 0 0.5rem color-mix(in srgb, var(--accent) 45%, transparent),
+    0 0 1.75rem 0.75rem color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+.pf-game-disc:disabled {
+  visibility: hidden;
+}
+
+.pf-game-disc:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .pf-game-disc {
+    border-color: ButtonText;
+    forced-color-adjust: none;
+    background: Canvas;
+    color: ButtonText;
+  }
+}
+
+/* Buttons (touch settings) shows on a touch screen only. */
+.pf-game-touch-only {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .pf-game-touch-only {
+    display: inline-flex;
+  }
+}
+
+/* The touch button sliders in the match settings. */
+.pf-game {
+  position: relative;
+}
+
+.pf-game-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pf-game-slider input {
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--accent);
+}
+
+.pf-game-slider output {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Full screen: the game fills the screen, the bar on top and the field as big as the height allows. Upright on a
+ * phone the touch buttons sit under the field (the narrow layout); sideways they lie in the screen's corners.
+ */
+.pf-game[data-full] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* A stray touch does not scroll the page behind. */
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.pf-game[data-full] .pf-game-bar {
+  order: -1;
+  border-top: 0;
+  border-bottom: var(--border-width) solid var(--border);
+}
+
+.pf-game[data-full] .pf-game-field {
+  width: min(100%, calc((100dvh - 6rem) * 2));
+  margin: auto;
+}
+
+@container (width > 33em) {
+  .pf-game[data-full] .pf-game-pad {
+    position: fixed;
+    inset-inline: max(var(--space-2), env(safe-area-inset-left));
+    bottom: calc(max(var(--space-2), env(safe-area-inset-bottom)) + var(--pf-pad-raise, 0rem));
+  }
+}
+
+/* The laid-over game (no Fullscreen API): the page stays still, and nothing above the game holds it in place. */
+html[data-game-full] {
+  overflow: hidden;
+}
+
+html[data-game-full] :has(.pf-game[data-full], .pf-game-panel) {
+  transform: none !important;
+  filter: none !important;
+  contain: none !important;
+  container-type: normal !important;
+}
+
+/*
+ * Sideways on a phone: the bar is one short row of buttons on top, and the field takes the rest of the height. The
+ * touch buttons lie in the screen's bottom corners, under the bar at every size and height.
+ */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .pf-game[data-full] .pf-game-bar {
+    flex-wrap: nowrap;
+    min-height: 0;
+    padding-block: var(--space-1);
+  }
+
+  .pf-game[data-full] :is(.pf-game-venue, .pf-game-how, .pf-game-rules) {
+    display: none;
+  }
+
+  .pf-game[data-full] .pf-game-side {
+    flex-wrap: nowrap;
+    margin-inline-start: auto;
+    gap: var(--space-1);
+  }
+
+  .pf-game[data-full] .pf-game-field {
+    width: min(100%, calc((100dvh - 3.5rem) * 2));
+  }
+
+  /* The height is short: the raise and the size give way, so the biggest, highest buttons stay under the bar. */
+  .pf-game[data-full] .pf-game-pad {
+    bottom: calc(max(var(--space-2), env(safe-area-inset-bottom)) + min(var(--pf-pad-raise, 0rem), 12dvh));
+  }
+
+  .pf-game[data-full] .pf-game-disc {
+    width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 22cqi, 30dvh));
+  }
+
+  .pf-game[data-full] .pf-game-touchpad[data-cluster] > .pf-game-disc {
+    width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 19cqi, 20dvh));
+  }
+
+  .pf-game[data-full] .pf-game-touchpad[data-cluster] > .pf-game-disc[data-main] {
+    width: max(2.75rem, min(calc(var(--pf-disc) * var(--pf-pad-scale, 1)), 27cqi, 30dvh));
+  }
 }

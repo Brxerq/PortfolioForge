@@ -18,7 +18,8 @@ export function sitePath(url: string | undefined): string {
 // Only the site goes online: a copy in _site leaves out the notes, the marker and the repo's own files. Each
 // action is pinned to the commit of its release tag (from each repo's tags on GitHub), so a moved tag cannot
 // change what runs.
-const PAGES_EXCLUDE = [
+/** The export's own files and folders that are not part of the site: no host gets them. */
+export const PAGES_EXCLUDE = [
   '_site',
   '.git',
   '.github',

@@ -7,7 +7,8 @@ import { expect, test } from '@playwright/test';
 // Sizes are gzip level 9 bytes. First-load JS is every <script src> in index.html but the noModule polyfill.
 // The budgets sit about 10% above the sizes when they were set (JS 220 KB, CSS 21 KB, index.html 66 KB): raise one
 // only for a change that needs the weight, and say why. CSS 24 -> 25 KB: Japanese and Korean fonts and script rules.
-const BUDGET_KB = { js: 242, css: 25, html: 73 };
+// CSS 25 -> 27 KB: the games' round touch buttons, full screen and the touch button settings (26 KB when set).
+const BUDGET_KB = { js: 242, css: 27, html: 73 };
 
 const OUT = path.resolve('apps', 'site', 'out');
 test.skip(({ isMobile }) => isMobile, 'Files on disk: once is enough');

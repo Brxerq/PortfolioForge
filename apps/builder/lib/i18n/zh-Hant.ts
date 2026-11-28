@@ -934,6 +934,74 @@ export const zhHant: Messages = {
     cancel: '取消',
     close: '關閉',
     savesFirst: '每個按鈕都會先將草稿儲存至 apps/site，與「儲存至網站」相同。',
+    publish: {
+      open: '發布到 GitHub Pages',
+      checking: '正在檢查 GitHub 程式（gh）…',
+      as: '已以 {login} 身分登入 GitHub。',
+      repo: '存放庫名稱',
+      repoHint: '字母、數字、點、連字號和底線。使用 {login}.github.io 會得到你的主要網址。',
+      address: '網站網址：{url}',
+      public: '發布會把它設為你 GitHub 帳號上的公開存放庫，將網站網址設為該網址，並只傳送匯出的網站檔案。',
+      button: '發布',
+      working: '正在建置並發布，需要一兩分鐘…',
+      done: '已發布。GitHub 約一分鐘後會在此網址上線：{url}',
+      progress: '在 GitHub 上查看進度',
+      errors: {
+        noGh: '尚未安裝 GitHub 程式（gh）。請從 cli.github.com 安裝，在終端機中執行 gh auth login，然後再試一次。',
+        noGit: '尚未安裝 Git。請從 git-scm.com 安裝，然後再試一次。',
+        signedOut: 'GitHub 程式（gh）尚未登入。請在終端機中執行 gh auth login，然後再試一次。',
+        badName: '存放庫名稱請使用字母、數字、點、連字號和底線，最多 100 個字元。',
+        address: '要發布到該處，網站網址必須是 {url}。',
+        taken: '你已經有名為 {repo} 的存放庫。請選擇其他名稱。',
+        otherRepo: '匯出資料夾已屬於另一個存放庫。請使用與先前相同的存放庫名稱，或選擇空的匯出資料夾。',
+        scope: '你的 gh 登入無權變更 workflow 檔案。請在終端機執行 gh auth refresh -s workflow,然後再試一次。',
+        rejected: 'GitHub 拒絕了這些檔案：存放庫中有在 GitHub 上做的變更。沒有覆寫任何內容。',
+        failed: '發布已停止：{step}。請再試一次，或在終端機中執行 gh auth status。',
+        stopped: '發布已停止。',
+        unreachable: '建構器無法連到它的發布路由。請在你自己的電腦上以 pnpm dev:builder 執行。'
+      },
+      steps: {
+        create: 'GitHub 未建立存放庫',
+        pages: 'GitHub Pages 未開啟',
+        files: 'git 無法新增檔案',
+        push: '檔案未送達 GitHub'
+      }
+    },
+    vercel: {
+      open: '發布到 Vercel',
+      checking: '正在向 Vercel 確認…',
+      key: 'Vercel 金鑰',
+      keyHint: '在 Vercel 上建立一把金鑰並貼到這裡。它只存在這台電腦上，只傳送給 Vercel。',
+      keyLink: '在 vercel.com 建立金鑰',
+      save: '儲存金鑰',
+      as: '已用 {login} 登入 Vercel，金鑰結尾為 {last4}。',
+      remove: '移除金鑰',
+      removed: 'Vercel 金鑰已移除。',
+      project: '專案名稱',
+      projectHint: '小寫字母、數字、點、連字號和底線。',
+      public:
+        '發布會在你的 Vercel 帳戶中建立這個專案，把網站位址設為它，並且只傳送匯出的網站檔案。請保留 apps/site/portfolio.config.json 和 apps/site/public/uploads 的副本：Vercel 只收到建置好的網站。',
+      button: '發布',
+      working: '正在建置並發布，需要一兩分鐘…',
+      done: '已發布。你的網站位址：',
+      errors: {
+        noKey: '請先儲存 Vercel 金鑰。',
+        badKey: 'Vercel 不接受這把金鑰。請在 vercel.com 建立新金鑰並重新儲存。',
+        badName: '專案名稱請使用小寫字母、數字、點、連字號和底線，最多 100 個。',
+        taken: '你已經有一個名為 {project} 的 Vercel 專案，它不是建置器建立的。請換一個名稱。',
+        address: '要發布到 Vercel，網站位址必須是根位址，例如 https://name.vercel.app。',
+        limit: 'Vercel 表示發布次數過多。請稍等一下再試。',
+        failed: '發布已停止：{step}。請重試。',
+        stopped: '發布已停止。',
+        unreachable: '建置器無法連線到 Vercel。請檢查網路連線後重試。'
+      },
+      steps: {
+        project: 'Vercel 沒有建立專案',
+        upload: '檔案沒有送達 Vercel',
+        deploy: 'Vercel 沒有啟動網站',
+        ready: 'Vercel 沒有讓網站上線'
+      }
+    },
     build: {
       siteDirSet:
         '此建構器會儲存至 PF_SITE_DIR 中的資料夾，但網站建置讀取的是 apps/site。設定 PF_SITE_DIR 時，「匯出」會停用。',

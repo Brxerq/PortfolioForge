@@ -963,6 +963,82 @@ export const fr: Messages = {
     cancel: 'Annuler',
     close: 'Fermer',
     savesFirst: 'Chaque bouton enregistre d’abord le brouillon dans apps/site, comme Enregistrer dans le site.',
+    publish: {
+      open: 'Publier sur GitHub Pages',
+      checking: 'Vérification du programme GitHub (gh)…',
+      as: 'Connecté à GitHub en tant que {login}.',
+      repo: 'Nom du dépôt',
+      repoHint: 'Lettres, chiffres, points, tirets et tirets bas. {login}.github.io donne votre adresse principale.',
+      address: 'Adresse du site : {url}',
+      public:
+        "Publier en fait un dépôt public sur votre compte GitHub, y règle l'adresse du site et n'envoie que les fichiers du site exporté.",
+      button: 'Publier',
+      working: 'Construction et publication. Cela prend une minute ou deux…',
+      done: 'Publié. GitHub le met en ligne en une minute environ à {url}',
+      progress: 'Voir la progression sur GitHub',
+      errors: {
+        noGh: "Le programme GitHub (gh) n'est pas installé. Installez-le depuis cli.github.com, lancez gh auth login dans un terminal, puis réessayez.",
+        noGit: "Git n'est pas installé. Installez-le depuis git-scm.com, puis réessayez.",
+        signedOut:
+          "Le programme GitHub (gh) n'est pas connecté. Lancez gh auth login dans un terminal, puis réessayez.",
+        badName: 'Utilisez un nom de dépôt fait de lettres, chiffres, points, tirets et tirets bas, 100 au plus.',
+        address: "L'adresse du site doit être {url} pour y publier.",
+        taken: 'Vous avez déjà un dépôt nommé {repo}. Choisissez un autre nom.',
+        otherRepo:
+          "Le dossier d'export appartient déjà à un autre dépôt. Utilisez le même nom de dépôt qu'avant, ou choisissez un dossier d'export vide.",
+        scope:
+          'Votre connexion gh ne peut pas modifier les fichiers de workflow. Lancez gh auth refresh -s workflow dans un terminal, puis réessayez.',
+        rejected:
+          "GitHub a refusé les fichiers : le dépôt contient des changements faits sur GitHub. Rien n'a été écrasé.",
+        failed: 'Publication arrêtée : {step}. Réessayez, ou lancez gh auth status dans un terminal.',
+        stopped: 'Publication arrêtée.',
+        unreachable:
+          "L'éditeur n'a pas pu joindre sa route de publication. Lancez-le sur votre propre ordinateur avec pnpm dev:builder."
+      },
+      steps: {
+        create: "GitHub n'a pas créé le dépôt",
+        pages: "GitHub Pages ne s'est pas activé",
+        files: "git n'a pas pu ajouter les fichiers",
+        push: 'les fichiers ne sont pas arrivés sur GitHub'
+      }
+    },
+    vercel: {
+      open: 'Publier sur Vercel',
+      checking: 'Vérification auprès de Vercel…',
+      key: 'Clé Vercel',
+      keyHint: 'Créez une clé sur Vercel et collez-la ici. Elle reste sur cet ordinateur et ne va qu’à Vercel.',
+      keyLink: 'Créer une clé sur vercel.com',
+      save: 'Enregistrer la clé',
+      as: 'Connecté à Vercel en tant que {login}, clé se terminant par {last4}.',
+      remove: 'Retirer la clé',
+      removed: 'La clé Vercel est retirée.',
+      project: 'Nom du projet',
+      projectHint: 'Minuscules, chiffres, points, tirets et tirets bas.',
+      public:
+        'Publier crée ce projet sur votre compte Vercel, y règle l’adresse du site et n’envoie que les fichiers du site exporté. Gardez une copie de apps/site/portfolio.config.json et apps/site/public/uploads : Vercel ne reçoit que le site construit.',
+      button: 'Publier',
+      working: 'Construction et publication. Cela prend une ou deux minutes…',
+      done: 'Publié. Votre site est en ligne à',
+      errors: {
+        noKey: 'Enregistrez d’abord une clé Vercel.',
+        badKey: 'Vercel n’a pas accepté cette clé. Créez-en une nouvelle sur vercel.com et enregistrez-la à nouveau.',
+        badName: 'Utilisez un nom de projet en minuscules, chiffres, points, tirets et tirets bas, 100 au plus.',
+        taken:
+          'Vous avez déjà un projet Vercel nommé {project} que le constructeur n’a pas créé. Choisissez un autre nom.',
+        address:
+          'L’adresse du site doit être une adresse racine, comme https://name.vercel.app, pour publier sur Vercel.',
+        limit: 'Vercel signale trop de publications. Attendez un moment, puis réessayez.',
+        failed: 'Publication arrêtée : {step}. Réessayez.',
+        stopped: 'Publication arrêtée.',
+        unreachable: 'Le constructeur n’a pas pu joindre Vercel. Vérifiez votre connexion internet, puis réessayez.'
+      },
+      steps: {
+        project: 'Vercel n’a pas créé le projet',
+        upload: 'les fichiers ne sont pas arrivés chez Vercel',
+        deploy: 'Vercel n’a pas lancé le site',
+        ready: 'Vercel n’a pas mis le site en ligne'
+      }
+    },
     build: {
       siteDirSet:
         "Cet éditeur enregistre dans le dossier de PF_SITE_DIR, mais la construction du site lit apps/site. L'export est désactivé tant que PF_SITE_DIR est défini.",
