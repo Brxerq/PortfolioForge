@@ -60,6 +60,8 @@ Proof: unit tests for the pad markup, the match settings only on pad games, the 
 - **Local static server (4.5).** Proven by the two exports above.
 - **GitHub Pages, live (the maintainer said yes).** A demo export built for the maintainer's own `https://<user>.github.io/pf-pages-test` (the config backed up and restored; `git diff apps/site` empty) was pushed to a new public repo `pf-pages-test` on the maintainer's account with Pages Source "GitHub Actions". The first run failed because it started before Pages was on ("No artifacts named github-pages"); a second run of the export's own `pages.yml` passed in 21 s. The home page, a CSS file, `404.html` and `sitemap.xml` answer 200 at that address. The page still answered 200 on 2026-11-28; the repo was then deleted with the maintainer's yes.
 
+- **Publish to GitHub Pages (builder, new).** Unit tests run it with a fake `gh` and `git`: the order of the steps, a taken name, a folder that belongs to another repo, a stopped first publish, a refused push, a gh login without the `workflow` scope, and that only the site files the marker lists are staged. The real `git` steps (init, remote, read-tree, add from a NUL list, diff, commit with a no-reply email, push) ran once against a local bare repo: only the listed files went up, and a file removed from the list was removed in the next commit. The gh credential helper, quoted as the builder quotes it, ran through git on Windows for one read-only `git ls-remote` of this private repo. In the builder, the first press showed the signed-in GitHub user name. A real Publish (a new public repo) was not run: it waits for the maintainer's own press.
+
 ## 6. Not proven live, waiting for the maintainer
 
 Each needs one yes from the maintainer. A stand-in reviewer said no to creating anything on the maintainer's accounts without that yes.
@@ -92,6 +94,7 @@ The README's own links that start with `../../` (the CI badge, Discussions, new 
 - **Volleyball and cricket sideways.** Only football is checked sideways; the three games share the same pad and frame CSS.
 - **The new controls by hand on a phone.** Swipe, drag-aim and double-tap were written from the app's code and run in Chrome only; the demo and pop-out were looked at on desktop.
 - **Known differences from the app.** Cricket's this-over chips sit under the scoreboard on the field (the app has them in the bar); its target box reads "22 Target" (the app: "Target 22"); before Play on a touch screen the cricket board shows the balls and CPU, not the target. Football's loading fallback (drawn only until the sprite picture loads) has PortfolioForge's own hair shape.
+- **A real Publish to GitHub Pages.** Not run: it makes a public repo on the account. The press also saves to `apps/site` and writes the real GitHub address into `apps/site/portfolio.config.json`; restore it with `git restore apps/site` after a test.
 - **A side-by-side look with the reference app.** The colours and places match the app's screenshots by eye; sizes were not compared to the pixel.
 
 ## 9. Gates
