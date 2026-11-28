@@ -934,6 +934,38 @@ export const zhHans: Messages = {
     cancel: '取消',
     close: '关闭',
     savesFirst: '每个按钮都会先将草稿保存到 apps/site，与“保存到网站”相同。',
+    publish: {
+      open: '发布到 GitHub Pages',
+      checking: '正在检查 GitHub 程序（gh）…',
+      as: '已以 {login} 身份登录 GitHub。',
+      repo: '仓库名称',
+      repoHint: '字母、数字、点、短横线和下划线。用 {login}.github.io 会得到你的主地址。',
+      address: '网站地址：{url}',
+      public: '发布会把它设为你 GitHub 账号上的公开仓库，将网站地址设为该地址，并且只发送导出的网站文件。',
+      button: '发布',
+      working: '正在构建并发布，需要一两分钟…',
+      done: '已发布。GitHub 大约一分钟后会在此地址上线：{url}',
+      progress: '在 GitHub 上查看进度',
+      errors: {
+        noGh: '未安装 GitHub 程序（gh）。请从 cli.github.com 安装，在终端中运行 gh auth login，然后重试。',
+        noGit: '未安装 Git。请从 git-scm.com 安装，然后重试。',
+        signedOut: 'GitHub 程序（gh）尚未登录。请在终端中运行 gh auth login，然后重试。',
+        badName: '仓库名称请使用字母、数字、点、短横线和下划线，最多 100 个字符。',
+        address: '要发布到那里，网站地址必须是 {url}。',
+        taken: '你已经有一个名为 {repo} 的仓库。请换一个名称。',
+        otherRepo: '导出文件夹已属于另一个仓库。请使用与之前相同的仓库名称，或选择一个空的导出文件夹。',
+        rejected: 'GitHub 拒绝了这些文件：该仓库有在 GitHub 上做的更改。没有覆盖任何内容。',
+        failed: '发布已停止：{step}。请重试，或在终端中运行 gh auth status。',
+        stopped: '发布已停止。',
+        unreachable: '编辑器无法访问其发布路由。请在你自己的电脑上用 pnpm dev:builder 运行。'
+      },
+      steps: {
+        create: 'GitHub 未创建仓库',
+        pages: 'GitHub Pages 未开启',
+        files: 'git 无法添加文件',
+        push: '文件未送达 GitHub'
+      }
+    },
     build: {
       siteDirSet:
         '此编辑器保存到 PF_SITE_DIR 中的文件夹，但网站构建读取的是 apps/site。设置了 PF_SITE_DIR 时，导出处于关闭状态。',

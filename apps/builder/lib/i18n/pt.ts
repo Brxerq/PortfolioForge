@@ -959,6 +959,41 @@ export const pt: Messages = {
     cancel: 'Cancelar',
     close: 'Fechar',
     savesFirst: 'Cada botão primeiro salva o rascunho em apps/site, como Salvar no site.',
+    publish: {
+      open: 'Publicar no GitHub Pages',
+      checking: 'Verificando o programa do GitHub (gh)…',
+      as: 'Conectado ao GitHub como {login}.',
+      repo: 'Nome do repositório',
+      repoHint: 'Letras, números, pontos, hifens e sublinhados. {login}.github.io dá o seu endereço principal.',
+      address: 'Endereço do site: {url}',
+      public:
+        'Publicar torna este um repositório público na sua conta do GitHub, define o endereço do site para ele e envia só os arquivos do site exportado.',
+      button: 'Publicar',
+      working: 'Gerando e publicando. Isso leva um ou dois minutos…',
+      done: 'Publicado. O GitHub coloca no ar em cerca de um minuto em {url}',
+      progress: 'Ver o andamento no GitHub',
+      errors: {
+        noGh: 'O programa do GitHub (gh) não está instalado. Instale-o em cli.github.com, rode gh auth login em um terminal e tente de novo.',
+        noGit: 'O Git não está instalado. Instale-o em git-scm.com e tente de novo.',
+        signedOut: 'O programa do GitHub (gh) não está conectado. Rode gh auth login em um terminal e tente de novo.',
+        badName: 'Use um nome de repositório com letras, números, pontos, hifens e sublinhados, no máximo 100.',
+        address: 'O endereço do site precisa ser {url} para publicar lá.',
+        taken: 'Você já tem um repositório chamado {repo}. Escolha outro nome.',
+        otherRepo:
+          'A pasta de exportação já pertence a outro repositório. Use o mesmo nome de repositório de antes ou escolha uma pasta de exportação vazia.',
+        rejected: 'O GitHub recusou os arquivos: o repositório tem mudanças feitas no GitHub. Nada foi sobrescrito.',
+        failed: 'Publicação interrompida: {step}. Tente de novo ou rode gh auth status em um terminal.',
+        stopped: 'Publicação interrompida.',
+        unreachable:
+          'O editor não conseguiu acessar a rota de publicação. Rode-o no seu próprio computador com pnpm dev:builder.'
+      },
+      steps: {
+        create: 'o GitHub não criou o repositório',
+        pages: 'o GitHub Pages não foi ativado',
+        files: 'o git não conseguiu adicionar os arquivos',
+        push: 'os arquivos não chegaram ao GitHub'
+      }
+    },
     build: {
       siteDirSet:
         'Este editor salva na pasta de PF_SITE_DIR, mas a geração do site lê apps/site. Exportar fica desligado enquanto PF_SITE_DIR estiver definida.',

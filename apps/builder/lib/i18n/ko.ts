@@ -947,6 +947,41 @@ export const ko: Messages = {
     cancel: '취소',
     close: '닫기',
     savesFirst: '각 버튼은 먼저 초안을 apps/site에 저장합니다. 사이트에 저장과 같습니다.',
+    publish: {
+      open: 'GitHub Pages에 게시',
+      checking: 'GitHub 프로그램(gh)을 확인하는 중…',
+      as: '{login}(으)로 GitHub에 로그인되어 있습니다.',
+      repo: '저장소 이름',
+      repoHint: '영문자, 숫자, 점, 대시, 밑줄. {login}.github.io로 하면 기본 주소가 됩니다.',
+      address: '사이트 주소: {url}',
+      public:
+        '게시하면 내 GitHub 계정에 공개 저장소로 만들고, 사이트 주소를 그 주소로 정하며, 내보낸 사이트 파일만 보냅니다.',
+      button: '게시',
+      working: '빌드하고 게시하는 중입니다. 1~2분 걸립니다…',
+      done: '게시했습니다. 약 1분 뒤 GitHub가 다음 주소에 올립니다: {url}',
+      progress: 'GitHub에서 진행 상황 보기',
+      errors: {
+        noGh: 'GitHub 프로그램(gh)이 설치되어 있지 않습니다. cli.github.com에서 설치하고, 터미널에서 gh auth login을 실행한 뒤 다시 시도하세요.',
+        noGit: 'Git이 설치되어 있지 않습니다. git-scm.com에서 설치한 뒤 다시 시도하세요.',
+        signedOut:
+          'GitHub 프로그램(gh)에 로그인되어 있지 않습니다. 터미널에서 gh auth login을 실행한 뒤 다시 시도하세요.',
+        badName: '저장소 이름은 영문자, 숫자, 점, 대시, 밑줄로 최대 100자까지 쓰세요.',
+        address: '그곳에 게시하려면 사이트 주소가 {url}이어야 합니다.',
+        taken: '이미 {repo}라는 저장소가 있습니다. 다른 이름을 고르세요.',
+        otherRepo:
+          '내보내기 폴더가 이미 다른 저장소에 속해 있습니다. 전과 같은 저장소 이름을 쓰거나 빈 내보내기 폴더를 고르세요.',
+        rejected: 'GitHub가 파일을 거부했습니다: 저장소에 GitHub에서 한 변경이 있습니다. 아무것도 덮어쓰지 않았습니다.',
+        failed: '게시를 멈췄습니다: {step}. 다시 시도하거나 터미널에서 gh auth status를 실행하세요.',
+        stopped: '게시를 멈췄습니다.',
+        unreachable: '빌더가 게시 경로에 접근할 수 없었습니다. 내 컴퓨터에서 pnpm dev:builder로 실행하세요.'
+      },
+      steps: {
+        create: 'GitHub가 저장소를 만들지 못함',
+        pages: 'GitHub Pages가 켜지지 않음',
+        files: 'git이 파일을 추가하지 못함',
+        push: '파일이 GitHub에 도달하지 않음'
+      }
+    },
     build: {
       siteDirSet:
         '이 빌더는 PF_SITE_DIR의 폴더에 저장하지만, 사이트 빌드는 apps/site를 읽습니다. PF_SITE_DIR이 설정된 동안 내보내기는 꺼집니다.',
