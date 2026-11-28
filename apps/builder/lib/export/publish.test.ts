@@ -137,9 +137,9 @@ describe('Publish', () => {
     expect(calls.map(line)).toEqual([
       'gh api user --jq [.login, .id] | @tsv',
       'gh api repos/hassaan/portfolio --silent',
-      'gh repo create hassaan/portfolio --public --description Portfolio site made with PortfolioForge',
       `git init --initial-branch=main ${state.dir}`,
       'git remote add origin https://github.com/hassaan/portfolio.git',
+      'gh repo create hassaan/portfolio --public --description Portfolio site made with PortfolioForge',
       'gh api repos/hassaan/portfolio/pages --silent',
       'gh api -X POST repos/hassaan/portfolio/pages -f build_type=workflow --silent',
       'git read-tree --empty',
@@ -183,10 +183,29 @@ describe('Publish', () => {
       'otherRepo'
     );
     const own = fake(
-      (c) => origin('https://github.com/hassaan/portfolio.git')(c) ?? (c.args[1]?.endsWith('/pages') ? ok() : undefined)
+      (c) =>
+        origin('https://github.com/hassaan/portfolio.git')(c) ?? (c.args[1]?.startsWith('repos/') ? ok() : undefined)
     );
     expect((await handlePublish(request('POST', { repo: 'portfolio' }), own.tools)).status).toBe(200);
     expect(own.calls.some((c) => c.args[0] === 'repo' || c.args[0] === 'init' || c.args.includes('POST'))).toBe(false);
+  });
+
+  it('makes the repo on the next press when a first publish stopped before GitHub made it', async () => {
+    mkdirSync(path.join(state.dir, '.git'));
+    const { calls, tools } = fake((c) =>
+      c.args.includes('remote.origin.url') ? ok('https://github.com/hassaan/portfolio.git\n') : undefined
+    );
+    expect((await handlePublish(request('POST', { repo: 'portfolio' }), tools)).status).toBe(200);
+    expect(calls.filter((c) => c.args[0] === 'repo' || c.args[0] === 'init').map(line)).toEqual([
+      'gh repo create hassaan/portfolio --public --description Portfolio site made with PortfolioForge'
+    ]);
+  });
+
+  it('names gh auth refresh when the gh login may not change workflow files', async () => {
+    const said =
+      ' ! [remote rejected] HEAD -> main (refusing to allow an OAuth App to create or update workflow `.github/workflows/pages.yml` without `workflow` scope)';
+    const { tools } = fake((c) => (c.args.includes('push') ? ok('', 1, said) : undefined));
+    expect((await answer(await handlePublish(request('POST', { repo: 'portfolio' }), tools))).body.error).toBe('scope');
   });
 
   it('says a push GitHub refused was refused, and passes an export problem on', async () => {

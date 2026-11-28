@@ -954,6 +954,7 @@ export const zhHans: Messages = {
         address: '要发布到那里，网站地址必须是 {url}。',
         taken: '你已经有一个名为 {repo} 的仓库。请换一个名称。',
         otherRepo: '导出文件夹已属于另一个仓库。请使用与之前相同的仓库名称，或选择一个空的导出文件夹。',
+        scope: '你的 gh 登录无权更改 workflow 文件。请在终端运行 gh auth refresh -s workflow，然后重试。',
         rejected: 'GitHub 拒绝了这些文件：该仓库有在 GitHub 上做的更改。没有覆盖任何内容。',
         failed: '发布已停止：{step}。请重试，或在终端中运行 gh auth status。',
         stopped: '发布已停止。',

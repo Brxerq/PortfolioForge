@@ -981,6 +981,8 @@ export const pt: Messages = {
         taken: 'Você já tem um repositório chamado {repo}. Escolha outro nome.',
         otherRepo:
           'A pasta de exportação já pertence a outro repositório. Use o mesmo nome de repositório de antes ou escolha uma pasta de exportação vazia.',
+        scope:
+          'O seu login do gh não pode alterar arquivos de workflow. Execute gh auth refresh -s workflow em um terminal e tente de novo.',
         rejected: 'O GitHub recusou os arquivos: o repositório tem mudanças feitas no GitHub. Nada foi sobrescrito.',
         failed: 'Publicação interrompida: {step}. Tente de novo ou rode gh auth status em um terminal.',
         stopped: 'Publicação interrompida.',

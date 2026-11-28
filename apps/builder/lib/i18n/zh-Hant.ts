@@ -954,6 +954,7 @@ export const zhHant: Messages = {
         address: '要發布到該處，網站網址必須是 {url}。',
         taken: '你已經有名為 {repo} 的存放庫。請選擇其他名稱。',
         otherRepo: '匯出資料夾已屬於另一個存放庫。請使用與先前相同的存放庫名稱，或選擇空的匯出資料夾。',
+        scope: '你的 gh 登入無權變更 workflow 檔案。請在終端機執行 gh auth refresh -s workflow,然後再試一次。',
         rejected: 'GitHub 拒絕了這些檔案：存放庫中有在 GitHub 上做的變更。沒有覆寫任何內容。',
         failed: '發布已停止：{step}。請再試一次，或在終端機中執行 gh auth status。',
         stopped: '發布已停止。',

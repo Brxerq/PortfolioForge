@@ -999,6 +999,8 @@ export const en = {
         taken: 'You already have a repo named {repo}. Pick another name.',
         otherRepo:
           'The export folder already belongs to another repo. Use the same repo name as before, or pick an empty export folder.',
+        scope:
+          'Your gh login may not change workflow files. Run gh auth refresh -s workflow in a terminal, then try again.',
         rejected: 'GitHub refused the files: the repo has changes made on GitHub. Nothing was overwritten.',
         failed: 'Publish stopped: {step}. Try again, or run gh auth status in a terminal.',
         stopped: 'Publish stopped.',

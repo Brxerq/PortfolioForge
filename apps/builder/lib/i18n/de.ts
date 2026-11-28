@@ -985,6 +985,8 @@ export const de: Messages = {
         taken: 'Du hast schon ein Repo namens {repo}. Wähle einen anderen Namen.',
         otherRepo:
           'Der Export-Ordner gehört schon zu einem anderen Repo. Nimm denselben Repo-Namen wie zuvor oder wähle einen leeren Export-Ordner.',
+        scope:
+          'Dein gh-Login darf keine Workflow-Dateien ändern. Führe gh auth refresh -s workflow in einem Terminal aus und versuche es dann erneut.',
         rejected:
           'GitHub hat die Dateien abgelehnt: Das Repo hat Änderungen, die auf GitHub gemacht wurden. Nichts wurde überschrieben.',
         failed: 'Veröffentlichen gestoppt: {step}. Versuche es erneut oder führe gh auth status in einem Terminal aus.',

@@ -986,6 +986,8 @@ export const fr: Messages = {
         taken: 'Vous avez déjà un dépôt nommé {repo}. Choisissez un autre nom.',
         otherRepo:
           "Le dossier d'export appartient déjà à un autre dépôt. Utilisez le même nom de dépôt qu'avant, ou choisissez un dossier d'export vide.",
+        scope:
+          'Votre connexion gh ne peut pas modifier les fichiers de workflow. Lancez gh auth refresh -s workflow dans un terminal, puis réessayez.',
         rejected:
           "GitHub a refusé les fichiers : le dépôt contient des changements faits sur GitHub. Rien n'a été écrasé.",
         failed: 'Publication arrêtée : {step}. Réessayez, ou lancez gh auth status dans un terminal.',

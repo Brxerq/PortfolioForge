@@ -16,7 +16,17 @@ import { owns } from './write';
 
 /** Why Publish cannot go on. The dialog shows each in the builder's language. */
 export type PublishError =
-  'noGh' | 'noGit' | 'signedOut' | 'badName' | 'address' | 'taken' | 'otherRepo' | 'rejected' | 'failed' | 'stopped';
+  | 'noGh'
+  | 'noGit'
+  | 'signedOut'
+  | 'badName'
+  | 'address'
+  | 'taken'
+  | 'otherRepo'
+  | 'rejected'
+  | 'scope'
+  | 'failed'
+  | 'stopped';
 /** The step a `failed` Publish stopped at. */
 export type PublishStep = 'create' | 'pages' | 'files' | 'push';
 
@@ -116,6 +126,8 @@ async function publish(
     run(git, [`--git-dir=${path.join(dir, '.git')}`, `--work-tree=${dir}`, ...args], { signal, cwd: dir, stdin });
 
   const dotGit = await lstat(path.join(dir, '.git')).catch(() => null);
+  const there = await run(gh, ['api', `repos/${login}/${repo}`, '--silent'], { signal });
+  if (!there.ok) return failed('create', there);
   if (dotGit) {
     if (!dotGit.isDirectory()) return fail('otherRepo');
     const origin = await g(['config', '--get', 'remote.origin.url']);
@@ -123,19 +135,20 @@ async function publish(
     if (origin.stdout.trim() !== remote) return fail('otherRepo');
   } else {
     // A repo of that name this folder did not make is never written to.
-    const there = await run(gh, ['api', `repos/${login}/${repo}`, '--silent'], { signal });
-    if (!there.ok) return failed('create', there);
     if (there.code === 0) return fail('taken', { repo });
+    // The folder is tied to the repo before the repo is made, so a publish stopped after this goes on next time.
+    const init = await run(git, ['init', '--initial-branch=main', dir], { signal, cwd: dir });
+    if (!init.ok || init.code !== 0) return failed('files', init);
+    const add = await g(['remote', 'add', 'origin', remote]);
+    if (!add.ok || add.code !== 0) return failed('files', add);
+  }
+  if (there.code !== 0) {
     const made = await run(
       gh,
       ['repo', 'create', `${login}/${repo}`, '--public', '--description', 'Portfolio site made with PortfolioForge'],
       { signal }
     );
     if (!made.ok || made.code !== 0) return failed('create', made);
-    const init = await run(git, ['init', '--initial-branch=main', dir], { signal, cwd: dir });
-    if (!init.ok || init.code !== 0) return failed('files', init);
-    const add = await g(['remote', 'add', 'origin', remote]);
-    if (!add.ok || add.code !== 0) return failed('files', add);
   }
   // Pages on with "GitHub Actions" as its source; the export's pages.yml then puts the site online on each push.
   const isOn = async () => {
@@ -199,7 +212,12 @@ async function publish(
   ]);
   if (!push.ok) return failed('push', push);
   if (push.code !== 0)
-    return /rejected|fetch first|non-fast-forward/i.test(push.stderr) ? fail('rejected') : failed('push', push);
+    // gh's login must be allowed to change workflow files (pages.yml); GitHub says so in its refusal.
+    return /workflow.*scope|scope.*workflow/i.test(push.stderr)
+      ? fail('scope')
+      : /\[rejected\]|fetch first|non-fast-forward/i.test(push.stderr)
+        ? fail('rejected')
+        : failed('push', push);
   if (!pagesOn) {
     // Pages could not be turned on before the first push: on now, then the site workflow runs again.
     if (!(await turnOn())) return fail('failed', { step: 'pages' }, 502);

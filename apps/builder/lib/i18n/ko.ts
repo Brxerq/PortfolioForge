@@ -970,6 +970,8 @@ export const ko: Messages = {
         taken: '이미 {repo}라는 저장소가 있습니다. 다른 이름을 고르세요.',
         otherRepo:
           '내보내기 폴더가 이미 다른 저장소에 속해 있습니다. 전과 같은 저장소 이름을 쓰거나 빈 내보내기 폴더를 고르세요.',
+        scope:
+          'gh 로그인에 workflow 파일을 바꿀 권한이 없습니다. 터미널에서 gh auth refresh -s workflow 를 실행한 뒤 다시 시도하세요.',
         rejected: 'GitHub가 파일을 거부했습니다: 저장소에 GitHub에서 한 변경이 있습니다. 아무것도 덮어쓰지 않았습니다.',
         failed: '게시를 멈췄습니다: {step}. 다시 시도하거나 터미널에서 gh auth status를 실행하세요.',
         stopped: '게시를 멈췄습니다.',

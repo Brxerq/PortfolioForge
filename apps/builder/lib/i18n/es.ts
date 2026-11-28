@@ -982,6 +982,8 @@ export const es: Messages = {
         taken: 'Ya tienes un repositorio llamado {repo}. Elige otro nombre.',
         otherRepo:
           'La carpeta de exportación ya pertenece a otro repositorio. Usa el mismo nombre de repositorio que antes o elige una carpeta de exportación vacía.',
+        scope:
+          'Tu sesión de gh no puede cambiar archivos de workflow. Ejecuta gh auth refresh -s workflow en una terminal y vuelve a intentarlo.',
         rejected:
           'GitHub rechazó los archivos: el repositorio tiene cambios hechos en GitHub. No se sobrescribió nada.',
         failed: 'Publicación detenida: {step}. Vuelve a intentarlo o ejecuta gh auth status en una terminal.',
