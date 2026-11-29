@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AssetId, HexColor, Href, ImageRef, MARKS_LINK, Slug } from './primitives';
 
-export const SCHEMA_VERSION = 33;
+export const SCHEMA_VERSION = 34;
 
 const text = (max: number) => z.string().max(max);
 const Intensity = z.number().int().min(0).max(100);
@@ -357,7 +357,9 @@ export const Site = z.strictObject({
   /** Shown in the top bar instead of the avatar. Added in schema version 2. */
   logo: ImageRef.optional(),
   /** A PDF CV uploaded to apps/site/public/uploads. Added in schema version 19. */
-  cv: z.strictObject({ path: z.string().regex(/^uploads\/[a-z0-9-]+\.pdf$/) }).optional()
+  cv: z.strictObject({ path: z.string().regex(/^uploads\/[a-z0-9-]+\.pdf$/) }).optional(),
+  /** false leaves out the small "Built with PortfolioForge" link in the footer; unset shows it. Added in schema version 34. */
+  credit: z.boolean().optional().meta({ default: true })
 });
 
 export const AssetMeta = z

@@ -20,7 +20,17 @@ const NAV_KINDS: SectionKind[] = ['experience', 'projects', 'open-source', 'cont
 const UNTITLED: SectionKind[] = ['hero', 'socials', 'about', 'activity'];
 
 /** The Classic page around the sections: top bar, guide rails, framed column, footer and the scoreboard dock. */
-export function ClassicShell({ name, avatar, socials, sections, rails, chrome, strings, children }: ShellProps) {
+export function ClassicShell({
+  name,
+  avatar,
+  socials,
+  sections,
+  rails,
+  chrome,
+  strings,
+  credit,
+  children
+}: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
   useSyncDark();
   // Runs again when the builder adds, removes or moves a section.
@@ -78,9 +88,16 @@ export function ClassicShell({ name, avatar, socials, sections, rails, chrome, s
             </div>
           </main>
           {chrome.footer === 'line' ? (
-            <Footer name={name} socials={socials} />
+            <Footer name={name} socials={socials} credit={credit} />
           ) : chrome.footer !== 'none' ? (
-            <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
+            <ChromeFooter
+              variant={chrome.footer}
+              name={name}
+              socials={socials}
+              links={titled}
+              strings={strings}
+              credit={credit}
+            />
           ) : null}
           {chrome.dock === 'themed' ? (
             <ScoreboardDock />

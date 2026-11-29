@@ -436,6 +436,7 @@ export const fr: Messages = {
     showForm: 'Afficher le formulaire',
     action: 'Adresse du formulaire',
     cv: 'CV',
+    credit: 'Afficher « Créé avec PortfolioForge »',
     form: 'Formulaire',
     navSections: 'Sections de la navigation',
     showLocation: 'Afficher le lieu',

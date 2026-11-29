@@ -50,6 +50,7 @@ export const pt: Strings = {
     noResults: 'Nenhum resultado.',
     pages: 'Páginas',
     onThisSite: 'Neste site',
+    builtWith: 'Feito com {name}',
     social: 'Redes',
     mode: 'Modo',
     navigate: 'Navegar',

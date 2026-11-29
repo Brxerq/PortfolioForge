@@ -50,6 +50,7 @@ export const ja: Strings = {
     noResults: '結果がありません。',
     pages: 'ページ',
     onThisSite: 'このサイト内',
+    builtWith: '{name} で作成',
     social: 'SNS',
     mode: 'モード',
     navigate: '移動',

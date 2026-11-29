@@ -5,6 +5,7 @@ import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
 import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
+import { Credit } from '../credit';
 import { StringsContext, socialLabel, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -84,7 +85,17 @@ function useCurrent(ids: string[]) {
  * The Studio page: a sticky bar (the name on a pill, the links as pills, the switches) over a wall of tiles on the
  * paper. The name closes the page again, in a strip on the ink.
  */
-export function StudioShell({ name, shortName, socials, sections, chrome, strings, words, children }: ShellProps) {
+export function StudioShell({
+  name,
+  shortName,
+  socials,
+  sections,
+  chrome,
+  strings,
+  words,
+  credit,
+  children
+}: ShellProps) {
   const w = words as Words;
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -184,7 +195,14 @@ export function StudioShell({ name, shortName, socials, sections, chrome, string
           </main>
           {/* The close: the name again on a still strip of the ink, the year and the links under it (chrome.footer line; none draws no footer). */}
           {chrome.footer === 'columns' || chrome.footer === 'signature' ? (
-            <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
+            <ChromeFooter
+              variant={chrome.footer}
+              name={name}
+              socials={socials}
+              links={titled}
+              strings={strings}
+              credit={credit}
+            />
           ) : chrome.footer === 'none' ? null : (
             <footer className="st-foot">
               <Strip items={[name]} run={false} pause={w.pauseMarquee} hidden className="st-foot-strip" />
@@ -192,6 +210,7 @@ export function StudioShell({ name, shortName, socials, sections, chrome, string
                 <p className="st-copy" suppressHydrationWarning>
                   {chrome.footer === 'line' ? <>© {new Date().getFullYear()} </> : null}
                   <bdi>{name}</bdi>
+                  {credit ? <Credit strings={strings} /> : null}
                 </p>
                 {socials.length ? (
                   <ul className="st-foot-links">

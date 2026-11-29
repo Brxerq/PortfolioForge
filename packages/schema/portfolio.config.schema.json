@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "number",
-      "const": 33
+      "const": 34
     },
     "profile": {
       "type": "object",
@@ -219,6 +219,10 @@
             "path"
           ],
           "additionalProperties": false
+        },
+        "credit": {
+          "default": true,
+          "type": "boolean"
         }
       },
       "required": [

@@ -98,6 +98,7 @@ export function migrate(raw: unknown): unknown {
   // v30 only adds the video section kind.
   // v31 only adds the optional `look.textSize`: the page's base text size in px (12 to 24), which scales all text, buttons and tags.
   // v33 only adds the optional `profile.shortName` (the name a theme sets large, like Studio's, and in the top bar) and the hero's optional `quote` (`text` and `by`, the pull quote on Paper's front page).
+  // v34 only adds the optional `site.credit` (false: no "Built with PortfolioForge" link in the footer).
   // v32 replaces the 'blocks' game (Poster puzzle) with 'chase' (Poster chase), in each hero's `game` and `games` (renameGame above).
   // (`pnpm new:section` adds a line here for each kind it adds.)
   if (typeof version === 'number' && Number.isInteger(version) && version >= 1 && version < SCHEMA_VERSION)

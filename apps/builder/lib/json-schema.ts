@@ -13,6 +13,8 @@ export type Json = {
   minItems?: number;
   minimum?: number;
   description?: string;
+  /** What an unset optional field means (a boolean that is on unless false). */
+  default?: unknown;
 };
 
 const cache = new WeakMap<z.ZodType, Json>();

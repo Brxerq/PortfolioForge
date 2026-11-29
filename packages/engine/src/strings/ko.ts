@@ -50,6 +50,7 @@ export const ko: Strings = {
     noResults: '결과가 없습니다.',
     pages: '페이지',
     onThisSite: '이 사이트에서',
+    builtWith: '{name}(으)로 제작',
     social: '소셜',
     mode: '모드',
     navigate: '이동',

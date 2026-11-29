@@ -432,6 +432,7 @@ export const zhHans: Messages = {
     showForm: '显示表单',
     action: '提交地址',
     cv: '简历',
+    credit: '显示"使用 PortfolioForge 构建"',
     form: '表单',
     navSections: '导航中的版块',
     showLocation: '显示所在地',

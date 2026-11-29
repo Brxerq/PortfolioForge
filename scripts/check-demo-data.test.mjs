@@ -32,6 +32,14 @@ describe('check-demo-data', () => {
     ]);
   });
 
+  it('allows the repo address only on the footer credit constant line', () => {
+    const text = "export const REPO_URL = 'https://github.com/acmereal/x';\nconst other = 'acmereal';";
+    expect(findHits([{ path: 'packages/themes/src/credit.tsx', text }], ['acmereal'])).toEqual([
+      { path: 'packages/themes/src/credit.tsx', line: 2, word: 'acmereal' }
+    ]);
+    expect(findHits([{ path: 'packages/themes/src/chrome.tsx', text }], ['acmereal'])).toHaveLength(2);
+  });
+
   it('allows the profile and portfolio only on the README example link lines', () => {
     const text =
       'See [it][profile-example]\n[profile-example]: https://github.com/acmereal\n[live-example]: https://acmereal.dev\nby acmereal';

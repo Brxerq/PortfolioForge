@@ -450,6 +450,7 @@ function Body({
         />
       ),
       logo: Boolean(config.site.logo),
+      credit: config.site.credit !== false,
       own,
       ...(profile.location && { location: profile.location }),
       ...(profile.timeZone && { timeZone: profile.timeZone }),
