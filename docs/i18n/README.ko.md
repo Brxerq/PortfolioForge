@@ -217,6 +217,21 @@ PortfolioForge로 만든 실제 프로필: [GitHub에서 열기][profile-example
 
 사용하려면 **내보내기**를 누른 다음 **GitHub README**를 누릅니다. 파일은 내보내기 폴더의 `github-profile/`에 들어갑니다. 이 파일들을 내 GitHub 사용자 이름과 같은 이름의 공개 저장소에 넣으세요.
 
+<a id="what-is-in-this-repo"></a>
+
+## 이 저장소에 있는 것
+
+| 폴더                                 | 무엇인가                                                                           |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| [`apps/builder`](../../apps/builder) | 브라우저에서 여는 빌더: 양식, 실시간 미리 보기, **내보내기**와 **게시**.           |
+| [`apps/site`](../../apps/site)       | 내 사이트. `apps/site/portfolio.config.json`이 사이트를 담는 단 하나의 파일입니다. |
+| [`packages`](../../packages)         | 둘 다 쓰는 부분: 테마, 섹션, 게임, 설정 스키마, 내보내기.                          |
+| [`docs`](../../docs)                 | 안내서, 이 README의 번역, 출시 전 점검.                                            |
+| [`scripts`](../../scripts)           | 기여자용 도우미: 새 섹션, 새 테마, 검사.                                           |
+| [`tests`](../../tests)               | 단위 테스트와 브라우저 테스트.                                                     |
+
+시작 파일(`start-windows.bat`, `start-mac.command`, `start-linux.sh`)은 터미널 없이 빌더를 시작합니다. [AGENTS.md](../../AGENTS.md)는 AI 코딩 에이전트용입니다. 전체 지도는 [CONTRIBUTING.md](../../CONTRIBUTING.md#where-things-are)에 있습니다.
+
 <a id="faq"></a>
 
 ## FAQ

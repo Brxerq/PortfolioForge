@@ -217,6 +217,21 @@ PortfolioForge で作った実際のプロフィール：[GitHub で開く][prof
 
 使うには、**エクスポート** を押し、次に **GitHub README** を押します。ファイルはエクスポートフォルダの `github-profile/` に入ります。それを、自分の GitHub ユーザー名と同じ名前の公開リポジトリに入れます。
 
+<a id="what-is-in-this-repo"></a>
+
+## このリポジトリの中身
+
+| フォルダ                             | 中身                                                                                          |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| [`apps/builder`](../../apps/builder) | ブラウザで開くビルダー：フォーム、ライブプレビュー、**エクスポート** と **公開**。            |
+| [`apps/site`](../../apps/site)       | あなたのサイト。`apps/site/portfolio.config.json` がサイトのすべてを持つ 1 つのファイルです。 |
+| [`packages`](../../packages)         | 両方が使う部品：テーマ、セクション、ゲーム、設定のスキーマ、エクスポート。                    |
+| [`docs`](../../docs)                 | ガイド、この README の翻訳、公開前の監査。                                                    |
+| [`scripts`](../../scripts)           | コントリビューター向けの補助：新しいセクション、新しいテーマ、チェック。                      |
+| [`tests`](../../tests)               | ユニットテストとブラウザテスト。                                                              |
+
+起動ファイル（`start-windows.bat`、`start-mac.command`、`start-linux.sh`）は、ターミナルなしでビルダーを起動します。[AGENTS.md](../../AGENTS.md) は AI コーディングエージェント向けです。全体の地図は [CONTRIBUTING.md](../../CONTRIBUTING.md#where-things-are) にあります。
+
 <a id="faq"></a>
 
 ## FAQ

@@ -217,6 +217,21 @@ AI 编程代理可以帮你制作页面。[AGENTS.md](../../AGENTS.md) 告诉代
 
 使用方法：点击 **导出**，然后点击 **GitHub README**。文件会写入导出文件夹中的 `github-profile/`。把它们放进一个与你的 GitHub 用户名同名的公开仓库。
 
+<a id="what-is-in-this-repo"></a>
+
+## 这个仓库里有什么
+
+| 文件夹                               | 它是什么                                                         |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| [`apps/builder`](../../apps/builder) | 在浏览器中打开的构建器：表单、实时预览、**导出**和**发布**。     |
+| [`apps/site`](../../apps/site)       | 你的网站。`apps/site/portfolio.config.json` 是保存它的唯一文件。 |
+| [`packages`](../../packages)         | 两者共用的部分：主题、版块、游戏、配置结构和导出。               |
+| [`docs`](../../docs)                 | 指南、本 README 的译本和上线前审查。                             |
+| [`scripts`](../../scripts)           | 给贡献者的辅助工具：新版块、新主题、检查。                       |
+| [`tests`](../../tests)               | 单元测试和浏览器测试。                                           |
+
+启动文件（`start-windows.bat`、`start-mac.command`、`start-linux.sh`）不用终端就能启动构建器。[AGENTS.md](../../AGENTS.md) 是给 AI 编程代理的。完整的目录说明在 [CONTRIBUTING.md](../../CONTRIBUTING.md#where-things-are) 中。
+
 <a id="faq"></a>
 
 ## 常见问题
