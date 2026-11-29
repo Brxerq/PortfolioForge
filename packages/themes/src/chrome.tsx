@@ -5,6 +5,7 @@ import type { ShellProps } from './types';
 import { socialLabel } from './classic/strings';
 import { socialIcon } from './classic/social-icons';
 import { useIsMac } from './classic/is-mac';
+import { Credit } from './credit';
 
 /**
  * The chrome parts each theme draws for the values that are not its own today (chrome.nav, footer and dock). The
@@ -45,13 +46,15 @@ export function ChromeFooter({
   name,
   socials,
   links,
-  strings
+  strings,
+  credit
 }: {
   variant: 'line' | 'columns' | 'signature';
   name: string;
   socials: ShellProps['socials'];
   links: Link[];
   strings: ShellProps['strings'];
+  credit?: boolean;
 }) {
   const social = (labelled: boolean) => (
     <ul className="pf-foot-social">
@@ -74,6 +77,7 @@ export function ChromeFooter({
   const copy = (
     <p className="pf-foot-copy" suppressHydrationWarning>
       © {new Date().getFullYear()} <bdi>{name}</bdi>
+      {credit ? <Credit strings={strings} /> : null}
     </p>
   );
   return (

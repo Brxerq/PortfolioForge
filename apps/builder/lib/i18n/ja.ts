@@ -438,6 +438,7 @@ export const ja: Messages = {
     showForm: 'フォームを表示',
     action: 'フォームの送信先',
     cv: '履歴書',
+    credit: '「PortfolioForge で作成」を表示',
     form: 'フォーム',
     navSections: 'ナビのセクション',
     showLocation: '所在地を表示',

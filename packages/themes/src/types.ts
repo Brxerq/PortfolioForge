@@ -116,6 +116,8 @@ export type ShellProps = {
   rails: boolean;
   footer: boolean;
   dock: boolean;
+  /** Draw the small "Built with PortfolioForge" link after the © line (site.credit is not false). */
+  credit?: boolean;
   /** The fixed text in the site's language (site.language). */
   strings: ShellStrings;
   /** This theme's own fixed words (`<theme>/strings.ts`) in the site's language, English where one is missing. */

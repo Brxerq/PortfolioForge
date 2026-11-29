@@ -4,6 +4,7 @@ import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
 import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
+import { Credit } from '../credit';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -229,6 +230,7 @@ export function TerminalShell({
   timeZone,
   themeOptions,
   words,
+  credit,
   children
 }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -320,13 +322,21 @@ export function TerminalShell({
                       </bdi>
                     </span>
                   ) : null}
+                  {credit ? <Credit strings={strings} /> : null}
                 </p>
                 <a href="#main" className="term-top">
                   {(words as Words).top} <span aria-hidden>↑</span>
                 </a>
               </footer>
             ) : chrome.footer !== 'none' ? (
-              <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
+              <ChromeFooter
+                variant={chrome.footer}
+                name={name}
+                socials={socials}
+                links={titled}
+                strings={strings}
+                credit={credit}
+              />
             ) : null}
           </div>
           {chrome.dock === 'themed' ? (

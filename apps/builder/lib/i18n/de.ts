@@ -437,6 +437,7 @@ export const de: Messages = {
     showForm: 'Formular zeigen',
     action: 'Formularadresse',
     cv: 'Lebenslauf',
+    credit: '„Erstellt mit PortfolioForge“ zeigen',
     form: 'Formular',
     navSections: 'Abschnitte in der Navigation',
     showLocation: 'Ort zeigen',

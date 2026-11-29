@@ -50,6 +50,7 @@ export const ar: Strings = {
     noResults: 'لا توجد نتائج.',
     pages: 'الصفحات',
     onThisSite: 'في هذا الموقع',
+    builtWith: 'صُنع باستخدام {name}',
     social: 'التواصل',
     mode: 'الوضع',
     navigate: 'تنقّل',

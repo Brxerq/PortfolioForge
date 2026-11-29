@@ -50,6 +50,7 @@ export const es: Strings = {
     noResults: 'No hay resultados.',
     pages: 'Páginas',
     onThisSite: 'En este sitio',
+    builtWith: 'Hecho con {name}',
     social: 'Redes',
     mode: 'Modo',
     navigate: 'Navegar',

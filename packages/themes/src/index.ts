@@ -11,6 +11,7 @@ export * from './part-colors';
 export * from './svg-file';
 export { namePlatePath, namePlateSvg, namePlateUnknown } from './forge/name-plate';
 export * from './types';
+export { REPO_URL } from './credit';
 export * from './shell-strings';
 export * from './theme-words';
 

@@ -432,6 +432,7 @@ export const zhHant: Messages = {
     showForm: '顯示表單',
     action: '表單網址',
     cv: '履歷',
+    credit: '顯示「使用 PortfolioForge 建置」',
     form: '表單',
     navSections: '導覽列中的區塊',
     showLocation: '顯示所在地',

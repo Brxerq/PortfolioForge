@@ -31,6 +31,8 @@ export const SHELL_EN = {
   noResults: 'No results found.',
   pages: 'Pages',
   onThisSite: 'On this site',
+  /** The small footer credit, a link to PortfolioForge's repo (site.credit). `{name}` is PortfolioForge, never translated. */
+  builtWith: 'Built with {name}',
   social: 'Social',
   mode: 'Mode',
   navigate: 'Navigate',

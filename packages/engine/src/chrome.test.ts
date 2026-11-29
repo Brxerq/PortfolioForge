@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { demoConfig } from '@portfolioforge/demo-data';
 import type { PortfolioConfig } from '@portfolioforge/schema';
 import { registry } from '@portfolioforge/sections';
-import { themes } from '@portfolioforge/themes';
+import { REPO_URL, themes } from '@portfolioforge/themes';
 import { Page, visitorConfig } from './index';
 
 const ALL = Object.values(themes);
@@ -92,5 +92,20 @@ describe('chrome.nav, footer and dock', () => {
     // The masthead's contents and the rail share "Sections": one shows on a wide screen, the other on a small one.
     expect(labels.filter((l) => l !== 'Sections')).toEqual([...new Set(labels.filter((l) => l !== 'Sections'))]);
     expect(html).toContain('data-dock="pill"');
+  });
+});
+
+describe('site.credit', () => {
+  const credits = (html: string) => html.split(`href="${REPO_URL}"`).length - 1;
+  it.each(ALL.map((t) => t.id))('%s: the footer links to PortfolioForge unless site.credit is false', (id) => {
+    const c = look(id);
+    expect(credits(draw(c))).toBe(1);
+    expect(credits(draw({ ...c, site: { ...c.site, credit: false } }))).toBe(0);
+    expect(credits(draw(look(id, { footer: 'none' })))).toBe(0);
+  });
+
+  it('says it in the page language, with PortfolioForge as it is', () => {
+    const html = draw({ ...look('classic'), site: { ...demoConfig.site, language: 'de' } });
+    expect(html).toMatch(/Erstellt mit <bdi>PortfolioForge<\/bdi>/);
   });
 });

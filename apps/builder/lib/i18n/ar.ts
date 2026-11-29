@@ -433,6 +433,7 @@ export const ar: Messages = {
     showForm: 'إظهار النموذج',
     action: 'رابط النموذج',
     cv: 'السيرة الذاتية',
+    credit: 'إظهار "صُنع باستخدام PortfolioForge"',
     form: 'النموذج',
     navSections: 'أقسام التنقل',
     showLocation: 'إظهار الموقع',

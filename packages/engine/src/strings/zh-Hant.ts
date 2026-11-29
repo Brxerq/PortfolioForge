@@ -50,6 +50,7 @@ export const zhHant: Strings = {
     noResults: '找不到結果。',
     pages: '頁面',
     onThisSite: '本站內容',
+    builtWith: '使用 {name} 建置',
     social: '社群',
     mode: '模式',
     navigate: '瀏覽',

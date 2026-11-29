@@ -31,6 +31,9 @@ export function findHits(files, words) {
       // issue form's links; only there.
       if (path === 'LICENSE' && line.startsWith('copyright (c) ')) return;
       if (path === '.github/ISSUE_TEMPLATE/config.yml' && line.trim().startsWith('url: https://github.com/')) return;
+      // The footer credit's link to the repo (site.credit): only its one constant line.
+      if (path === 'packages/themes/src/credit.tsx' && line.startsWith("export const repo_url = 'https://github.com/"))
+        return;
       // The maintainer's own GitHub profile and portfolio, shown as real examples in the README and its
       // translations; only on those link definition lines.
       if (

@@ -50,6 +50,7 @@ export const zhHans: Strings = {
     noResults: '未找到结果。',
     pages: '页面',
     onThisSite: '本站内容',
+    builtWith: '使用 {name} 构建',
     social: '社交',
     mode: '模式',
     navigate: '导航',

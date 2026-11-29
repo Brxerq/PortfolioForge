@@ -440,6 +440,7 @@ export const en = {
     showForm: 'Show form',
     action: 'Action',
     cv: 'CV',
+    credit: 'Show "Built with PortfolioForge"',
     form: 'Form',
     navSections: 'Nav sections',
     showLocation: 'Show location',

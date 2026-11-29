@@ -2,8 +2,19 @@ import type { Profile } from '@portfolioforge/schema';
 import { socialIcon } from './social-icons';
 import { socialLabel, useStrings } from './strings';
 import { cn } from './cn';
+import { Credit } from '../credit';
 
-const Footer = ({ className, name, socials }: { className?: string; name: string; socials: Profile['socials'] }) => {
+const Footer = ({
+  className,
+  name,
+  socials,
+  credit
+}: {
+  className?: string;
+  name: string;
+  socials: Profile['socials'];
+  credit?: boolean;
+}) => {
   const strings = useStrings();
   return (
     <footer className={cn('max-w-[100vw] overflow-x-clip px-2', className)}>
@@ -17,6 +28,7 @@ const Footer = ({ className, name, socials }: { className?: string; name: string
         <div className="flex w-full flex-col-reverse items-center justify-center gap-3 md:flex-row md:justify-between">
           <p className="text-center text-sm text-muted-foreground">
             © {new Date().getFullYear()} {name}
+            {credit ? <Credit strings={strings} /> : null}
           </p>
           <div className="text-center">
             {socials.map((sc) => (

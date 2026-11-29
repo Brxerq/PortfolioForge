@@ -4,6 +4,7 @@ import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
 import { ChromeDock, ChromeFooter, FloatNav, chromeAttrs } from '../chrome';
+import { Credit } from '../credit';
 import { fill } from '../shell-strings';
 import { StringsContext } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
@@ -162,6 +163,7 @@ export function PaperShell({
   own: ownPage,
   strings,
   words: own,
+  credit,
   children
 }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -266,6 +268,7 @@ export function PaperShell({
             <footer className="pp-colophon">
               <p suppressHydrationWarning>
                 © {new Date().getFullYear()} <bdi>{name}</bdi>
+                {credit ? <Credit strings={strings} /> : null}
               </p>
               <a href="#main">
                 {words.top}{' '}
@@ -275,7 +278,14 @@ export function PaperShell({
               </a>
             </footer>
           ) : chrome.footer !== 'none' ? (
-            <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
+            <ChromeFooter
+              variant={chrome.footer}
+              name={name}
+              socials={socials}
+              links={titled}
+              strings={strings}
+              credit={credit}
+            />
           ) : null}
           {/* No dock of its own: a saved `themed` keeps its old look, none (as before every theme drew the chrome). */}
           {chrome.dock === 'pill' || chrome.dock === 'command' ? (

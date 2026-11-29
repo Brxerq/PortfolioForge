@@ -435,6 +435,7 @@ export const ko: Messages = {
     showForm: '양식 표시',
     action: '보낼 주소',
     cv: '이력서',
+    credit: '"PortfolioForge(으)로 제작" 표시',
     form: '양식',
     navSections: '내비게이션 섹션',
     showLocation: '위치 표시',

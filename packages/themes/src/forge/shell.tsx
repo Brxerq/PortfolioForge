@@ -24,6 +24,7 @@ import type { SectionKind } from '@portfolioforge/schema';
 import type { ShellProps } from '../types';
 import { navSections } from '../nav-sections';
 import { ChromeDock, ChromeFooter, chromeAttrs } from '../chrome';
+import { Credit } from '../credit';
 import { StringsContext, useStrings } from '../classic/strings';
 import { CanvasFx } from '../classic/canvas-fx';
 import { CommandMenu, type CommandMenuSkin } from '../classic/command-menu';
@@ -156,6 +157,7 @@ export function ForgeShell({
   chrome,
   strings,
   words,
+  credit,
   children
 }: ShellProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -261,10 +263,18 @@ export function ForgeShell({
               {/* A static page built last year shows the build's year until it hydrates. */}
               <p suppressHydrationWarning>
                 © {new Date().getFullYear()} {name}
+                {credit ? <Credit strings={strings} /> : null}
               </p>
             </footer>
           ) : chrome.footer !== 'none' ? (
-            <ChromeFooter variant={chrome.footer} name={name} socials={socials} links={titled} strings={strings} />
+            <ChromeFooter
+              variant={chrome.footer}
+              name={name}
+              socials={socials}
+              links={titled}
+              strings={strings}
+              credit={credit}
+            />
           ) : null}
           {chrome.dock === 'pill' || chrome.dock === 'command' ? (
             <ChromeDock variant={chrome.dock} links={linked} strings={strings} />

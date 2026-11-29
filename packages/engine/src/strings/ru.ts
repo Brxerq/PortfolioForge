@@ -50,6 +50,7 @@ export const ru: Strings = {
     noResults: 'Ничего не найдено.',
     pages: 'Страницы',
     onThisSite: 'На этом сайте',
+    builtWith: 'Сделано на {name}',
     social: 'Соцсети',
     mode: 'Режим',
     navigate: 'Перейти',

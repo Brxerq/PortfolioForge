@@ -437,6 +437,7 @@ export const ru: Messages = {
     showForm: 'Показывать форму',
     action: 'Действие',
     cv: 'Резюме',
+    credit: 'Показывать «Сделано на PortfolioForge»',
     form: 'Форма',
     navSections: 'Разделы в навигации',
     showLocation: 'Показывать место',
