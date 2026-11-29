@@ -217,6 +217,21 @@ AI 程式設計代理可以幫你製作頁面。[AGENTS.md](../../AGENTS.md) 告
 
 使用方法：按下 **匯出**，然後按下 **GitHub README**。檔案會寫入匯出資料夾中的 `github-profile/`。把它們放進一個與你的 GitHub 使用者名稱同名的公開儲存庫。
 
+<a id="what-is-in-this-repo"></a>
+
+## 這個儲存庫裡有什麼
+
+| 資料夾                               | 它是什麼                                                         |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| [`apps/builder`](../../apps/builder) | 在瀏覽器中開啟的建構器：表單、即時預覽、**匯出**和**發布**。     |
+| [`apps/site`](../../apps/site)       | 你的網站。`apps/site/portfolio.config.json` 是保存它的唯一檔案。 |
+| [`packages`](../../packages)         | 兩者共用的部分：主題、區塊、遊戲、設定結構和匯出。               |
+| [`docs`](../../docs)                 | 指南、本 README 的譯本和上線前審查。                             |
+| [`scripts`](../../scripts)           | 給貢獻者的輔助工具：新區塊、新主題、檢查。                       |
+| [`tests`](../../tests)               | 單元測試和瀏覽器測試。                                           |
+
+啟動檔案（`start-windows.bat`、`start-mac.command`、`start-linux.sh`）不用終端機就能啟動建構器。[AGENTS.md](../../AGENTS.md) 是給 AI 程式設計代理的。完整的目錄說明在 [CONTRIBUTING.md](../../CONTRIBUTING.md#where-things-are) 中。
+
 <a id="faq"></a>
 
 ## 常見問題

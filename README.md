@@ -201,6 +201,19 @@ A real profile made with PortfolioForge: [open it on GitHub][profile-example].
 
 To use it, press **Export**, then **GitHub README**. The files go to `github-profile/` in the export folder. Put them in a public repo that has the same name as your GitHub user name.
 
+## What is in this repo
+
+| Folder                         | What it is                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| [`apps/builder`](apps/builder) | The builder you open in your browser: forms, live preview, Export and Publish. |
+| [`apps/site`](apps/site)       | Your site. `apps/site/portfolio.config.json` is the one file that holds it.    |
+| [`packages`](packages)         | The parts both use: themes, sections, games, the config schema and the export. |
+| [`docs`](docs)                 | Guides, translations of this README and the pre-launch audit.                  |
+| [`scripts`](scripts)           | Helpers for contributors: new section, new theme, checks.                      |
+| [`tests`](tests)               | Unit tests and browser tests.                                                  |
+
+The start files (`start-windows.bat`, `start-mac.command`, `start-linux.sh`) start the builder without a terminal. [AGENTS.md](AGENTS.md) is for AI coding agents. A full map is in [CONTRIBUTING.md](CONTRIBUTING.md#where-things-are).
+
 ## FAQ
 
 <details>

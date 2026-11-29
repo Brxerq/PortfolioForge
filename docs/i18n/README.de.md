@@ -217,6 +217,21 @@ Ein echtes Profil, gemacht mit PortfolioForge: [auf GitHub öffnen][profile-exam
 
 Um es zu nutzen, drück auf **Exportieren**, dann auf **GitHub-README**. Die Dateien kommen nach `github-profile/` im Export-Ordner. Leg sie in ein öffentliches Repo, das genauso heißt wie dein GitHub-Benutzername.
 
+<a id="what-is-in-this-repo"></a>
+
+## Was in diesem Repo ist
+
+| Ordner                               | Was es ist                                                                                                |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| [`apps/builder`](../../apps/builder) | Der Editor, den du im Browser öffnest: Formulare, Live-Vorschau, **Exportieren** und **Veröffentlichen**. |
+| [`apps/site`](../../apps/site)       | Deine Website. `apps/site/portfolio.config.json` ist die eine Datei, die sie enthält.                     |
+| [`packages`](../../packages)         | Die Teile, die beide nutzen: Themes, Abschnitte, Spiele, das Config-Schema und der Export.                |
+| [`docs`](../../docs)                 | Anleitungen, Übersetzungen dieses README und das Audit vor dem Start.                                     |
+| [`scripts`](../../scripts)           | Helfer für Mitwirkende: neuer Abschnitt, neues Theme, Prüfungen.                                          |
+| [`tests`](../../tests)               | Unit-Tests und Browser-Tests.                                                                             |
+
+Die Startdateien (`start-windows.bat`, `start-mac.command`, `start-linux.sh`) starten den Editor ohne Terminal. [AGENTS.md](../../AGENTS.md) ist für KI-Coding-Agenten. Eine vollständige Übersicht steht in [CONTRIBUTING.md](../../CONTRIBUTING.md#where-things-are).
+
 <a id="faq"></a>
 
 ## FAQ
