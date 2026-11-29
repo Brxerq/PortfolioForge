@@ -221,6 +221,7 @@
           "additionalProperties": false
         },
         "credit": {
+          "default": true,
           "type": "boolean"
         }
       },

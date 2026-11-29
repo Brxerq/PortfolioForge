@@ -359,7 +359,7 @@ export const Site = z.strictObject({
   /** A PDF CV uploaded to apps/site/public/uploads. Added in schema version 19. */
   cv: z.strictObject({ path: z.string().regex(/^uploads\/[a-z0-9-]+\.pdf$/) }).optional(),
   /** false leaves out the small "Built with PortfolioForge" link in the footer; unset shows it. Added in schema version 34. */
-  credit: z.boolean().optional()
+  credit: z.boolean().optional().meta({ default: true })
 });
 
 export const AssetMeta = z

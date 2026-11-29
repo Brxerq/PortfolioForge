@@ -173,8 +173,17 @@ function Field({ name, schema: s, required, value, path, errors, shot, onChange 
       />
     );
   switch (s.type) {
-    case 'boolean':
-      return <CheckField label={label} checked={value === true} onChange={onChange} />;
+    case 'boolean': {
+      // An unset field means its default; ticking it back to the default unsets it again.
+      const on = s.default === true;
+      return (
+        <CheckField
+          label={label}
+          checked={value === undefined ? on : value === true}
+          onChange={(v) => onChange(on && v ? undefined : v)}
+        />
+      );
+    }
     case 'number':
     case 'integer':
       return (
