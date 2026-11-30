@@ -273,22 +273,20 @@ async function publishProfile(
 
   const dotGit = await lstat(path.join(dir, '.git')).catch(() => null);
   const there = await run(gh, ['api', `repos/${login}/${repo}`, '--jq', '.default_branch'], { signal });
-  if (!there.ok) return failed('create', there);
+  // Only GitHub's "not found" means the repo is missing: any other failure stops here, so a network blip never
+  // counts as "missing" (that would make a .git below and skip the Replace tick box on the next press).
+  const missing = there.ok && there.code !== 0 && /HTTP 404/.test(there.stderr);
+  if (!there.ok || (there.code !== 0 && !missing)) return failed('create', there);
   if (dotGit) {
     if (!dotGit.isDirectory()) return fail('otherRepo');
     const origin = await g(['config', '--get', 'remote.origin.url']);
     if (!origin.ok) return failed('files', origin);
     if (origin.stdout.trim() !== remote) return fail('otherRepo');
-  } else {
+  } else if (!missing && !replace) {
     // A profile repo made elsewhere: its README is replaced only when the person ticked that.
-    if (there.code === 0 && !replace) return fail('profileExists', { repo });
-    const init = await run(git, ['init', '--initial-branch=main', dir], { signal, cwd: dir });
-    if (!init.ok || init.code !== 0) return failed('files', init);
-    const add = await g(['remote', 'add', 'origin', remote]);
-    if (!add.ok || add.code !== 0) return failed('files', add);
+    return fail('profileExists', { repo });
   }
-  let branch = 'main';
-  if (there.code !== 0) {
+  if (missing) {
     const made = await run(
       gh,
       [
@@ -302,7 +300,16 @@ async function publishProfile(
       { signal }
     );
     if (!made.ok || made.code !== 0) return failed('create', made);
-  } else {
+  }
+  // The local .git comes only after the repo is there: it marks the repo as one the person may write to.
+  if (!dotGit) {
+    const init = await run(git, ['init', '--initial-branch=main', dir], { signal, cwd: dir });
+    if (!init.ok || init.code !== 0) return failed('files', init);
+    const add = await g(['remote', 'add', 'origin', remote]);
+    if (!add.ok || add.code !== 0) return failed('files', add);
+  }
+  let branch = 'main';
+  if (!missing) {
     branch = there.stdout.trim() || 'main';
     if (!/^(?!-)[\w./-]{1,100}$/.test(branch)) return failed('files', there);
     // Build on what the repo holds now, so its other files and its history stay. An empty repo has nothing to fetch.

@@ -259,7 +259,11 @@ describe('Publish', () => {
     const profile = (replace?: boolean) => request('POST', { profile: true, ...(replace && { replace }) });
     // The profile repo hassaan/hassaan: `exists` gives its default branch, else gh says it is missing.
     const repoAnswer = (exists: boolean) => (c: Call) =>
-      c.prog === 'gh' && c.args[1] === 'repos/hassaan/hassaan' ? (exists ? ok('trunk\n') : ok('', 1)) : undefined;
+      c.prog === 'gh' && c.args[1] === 'repos/hassaan/hassaan'
+        ? exists
+          ? ok('trunk\n')
+          : ok('', 1, 'gh: Not Found (HTTP 404)')
+        : undefined;
 
     it('makes a missing profile repo public and pushes only the README and its cards', async () => {
       const { calls, tools } = fake(repoAnswer(false));
@@ -293,6 +297,17 @@ describe('Publish', () => {
       expect(at('reset --quiet --mixed FETCH_HEAD')).toBeGreaterThan(at('fetch'));
       expect(at('rm -r --cached --quiet --ignore-unmatch -- README.md cards')).toBeGreaterThan(at('reset'));
       expect(lines.at(-1)).toMatch(/push origin HEAD:trunk$/);
+    });
+
+    it('stops when GitHub cannot say whether the profile repo exists, and makes no .git', async () => {
+      const { calls, tools } = fake((c) =>
+        c.prog === 'gh' && c.args[1] === 'repos/hassaan/hassaan' ? ok('', 1, 'gh: Bad Gateway (HTTP 502)') : undefined
+      );
+      expect(await answer(await handlePublish(profile(), tools))).toEqual({
+        status: 502,
+        body: { error: 'failed', step: 'create' }
+      });
+      expect(calls.some((c) => c.prog === 'git' || c.args.includes('create'))).toBe(false);
     });
 
     it('says GitHub refused the README when the profile repo changed meanwhile', async () => {
