@@ -103,6 +103,17 @@ export async function exportSite(signal: AbortSignal, build: Build = realBuild, 
   return run('site', dir, build, signal, places, ZIP_MAX);
 }
 
+/** The GitHub README export into `github-profile/` of the export folder, for Publish (which holds the lock). */
+export async function exportReadme(signal: AbortSignal, places?: Places): Promise<Response> {
+  let dir: string;
+  try {
+    dir = exportDir(await readSettings());
+  } catch {
+    return send({ error: 'The settings file could not be read. Fix or delete it.' }, 500);
+  }
+  return run('readme', dir, realBuild, signal, places, ZIP_MAX);
+}
+
 async function run(
   what: What,
   dir: string,

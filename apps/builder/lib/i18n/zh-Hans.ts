@@ -959,7 +959,16 @@ export const zhHans: Messages = {
         rejected: 'GitHub 拒绝了这些文件：该仓库有在 GitHub 上做的更改。没有覆盖任何内容。',
         failed: '发布已停止：{step}。请重试，或在终端中运行 gh auth status。',
         stopped: '发布已停止。',
+        profileExists: '你已经有个人资料仓库 {repo}。勾选此框以替换它的 README，然后再按一次“发布 README”。',
         unreachable: '编辑器无法访问其发布路由。请在你自己的电脑上用 pnpm dev:builder 运行。'
+      },
+      profile: {
+        title: 'GitHub 个人资料 README',
+        hint: '把 GitHub README 和它的卡片发送到公开仓库 {repo}，GitHub 会在你的个人资料页显示它。',
+        replace: '替换 {repo} 中的 README。其他文件保留，旧的 README 留在仓库历史中。',
+        button: '发布 README',
+        working: '正在生成并发布 README…',
+        done: '已发布。GitHub 在你的个人资料 {url} 上显示它'
       },
       steps: {
         create: 'GitHub 未创建仓库',

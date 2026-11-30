@@ -5,9 +5,9 @@ import { readJson, send } from '../body';
 import { findCommand, runCli, type CliResult, type Command } from '../ai/cli';
 import { realBuild, type Build } from './build';
 import { MARKER, readMarker, type Places } from './folder';
-import { exportSite, locked, savedConfig } from './handler';
+import { exportReadme, exportSite, locked, savedConfig } from './handler';
 import { pagesUrl, repoName, sameUrl } from './pages-url';
-import { owns } from './write';
+import { owns, README_DIR } from './write';
 
 // Publish: the site export, pushed to a public repo on the person's own GitHub account, with GitHub Pages on.
 // It uses the person's installed `gh` (GitHub CLI) and `git` with gh's own login: no token is read or kept
@@ -26,7 +26,8 @@ export type PublishError =
   | 'rejected'
   | 'scope'
   | 'failed'
-  | 'stopped';
+  | 'stopped'
+  | 'profileExists';
 /** The step a `failed` Publish stopped at. */
 export type PublishStep = 'create' | 'pages' | 'files' | 'push';
 
@@ -82,6 +83,7 @@ const failed = (step: PublishStep, r: CliResult) =>
 /**
  * GET: whether Publish can run, and the GitHub user name. POST `{ repo }`: exports the saved site, then pushes
  * the export folder's files to `<login>/<repo>` (made public when new) and turns GitHub Pages on.
+ * POST `{ profile: true, replace? }`: exports the GitHub README and pushes it to the profile repo `<login>/<login>`.
  */
 export async function handlePublish(
   req: Request,
@@ -94,7 +96,10 @@ export async function handlePublish(
   if (req.method === 'GET') return send({ login: who.login });
   const body = await readJson(req, 1_000);
   if ('refused' in body) return body.refused;
-  const repo = (body.value as { repo?: unknown } | null)?.repo;
+  const value = body.value as { repo?: unknown; profile?: unknown; replace?: unknown } | null;
+  if (value?.profile === true)
+    return locked(() => publishProfile(who, value.replace === true, tools.run, req.signal, places));
+  const repo = value?.repo;
   if (!repoName(repo)) return fail('badName', {}, 400);
   return locked(() => publish(who, repo, tools.run, req.signal, build, places));
 }
@@ -232,4 +237,108 @@ async function publish(
     }
   }
   return send({ url, actions: `https://github.com/${login}/${repo}/actions` });
+}
+
+/**
+ * The GitHub README export (`github-profile/` in the export folder), pushed to the profile repo `<login>/<login>`,
+ * which GitHub shows on the person's profile page. The repo is made public when it is missing. An existing one is
+ * written to only with `replace` (the dialog's tick box): its README.md and cards/ are replaced in a new commit on
+ * top of what is there, its other files stay, and the old README stays in its history. Never a force push.
+ */
+async function publishProfile(
+  who: Extract<Account, { ok: true }>,
+  replace: boolean,
+  run: Run,
+  signal: AbortSignal,
+  places?: Places
+): Promise<Response> {
+  const { login, id, gh, git } = who;
+  const repo = login;
+  const remote = `https://github.com/${login}/${repo}.git`;
+  const helper = ghHelper(gh);
+  if (!helper) return fail('noGh');
+
+  const exported = await exportReadme(signal, places);
+  const out = (await exported.json()) as { dir?: string; error?: string };
+  if (!exported.ok || !out.dir) return send(out, exported.status);
+  const dir = out.dir;
+  // The README's own files, as the export's marker lists them, relative to github-profile/.
+  const files = Object.keys((await readMarker(path.dirname(dir))) ?? {})
+    .filter((f) => owns('readme', f))
+    .map((f) => f.slice(README_DIR.length + 1));
+  // Its own .git inside github-profile/: never the site's repo, never one that holds the folder.
+  const g = (args: string[], stdin?: string) =>
+    run(git, [`--git-dir=${path.join(dir, '.git')}`, `--work-tree=${dir}`, ...args], { signal, cwd: dir, stdin });
+  const auth = ['-c', 'credential.helper=', '-c', `credential.helper=${helper}`];
+
+  const dotGit = await lstat(path.join(dir, '.git')).catch(() => null);
+  const there = await run(gh, ['api', `repos/${login}/${repo}`, '--jq', '.default_branch'], { signal });
+  if (!there.ok) return failed('create', there);
+  if (dotGit) {
+    if (!dotGit.isDirectory()) return fail('otherRepo');
+    const origin = await g(['config', '--get', 'remote.origin.url']);
+    if (!origin.ok) return failed('files', origin);
+    if (origin.stdout.trim() !== remote) return fail('otherRepo');
+  } else {
+    // A profile repo made elsewhere: its README is replaced only when the person ticked that.
+    if (there.code === 0 && !replace) return fail('profileExists', { repo });
+    const init = await run(git, ['init', '--initial-branch=main', dir], { signal, cwd: dir });
+    if (!init.ok || init.code !== 0) return failed('files', init);
+    const add = await g(['remote', 'add', 'origin', remote]);
+    if (!add.ok || add.code !== 0) return failed('files', add);
+  }
+  let branch = 'main';
+  if (there.code !== 0) {
+    const made = await run(
+      gh,
+      [
+        'repo',
+        'create',
+        `${login}/${repo}`,
+        '--public',
+        '--description',
+        'GitHub profile README made with PortfolioForge'
+      ],
+      { signal }
+    );
+    if (!made.ok || made.code !== 0) return failed('create', made);
+  } else {
+    branch = there.stdout.trim() || 'main';
+    if (!/^(?!-)[\w./-]{1,100}$/.test(branch)) return failed('files', there);
+    // Build on what the repo holds now, so its other files and its history stay. An empty repo has nothing to fetch.
+    const fetched = await g([...auth, 'fetch', '--quiet', 'origin', branch]);
+    if (!fetched.ok) return failed('push', fetched);
+    if (fetched.code === 0) {
+      const reset = await g(['reset', '--quiet', '--mixed', 'FETCH_HEAD']);
+      if (!reset.ok || reset.code !== 0) return failed('files', reset);
+    }
+  }
+  // The README and its cards are replaced whole (a card the README no longer has goes); nothing else is touched.
+  for (const step of [
+    ['rm', '-r', '--cached', '--quiet', '--ignore-unmatch', '--', 'README.md', 'cards'],
+    ['add', '--pathspec-from-file=-', '--pathspec-file-nul']
+  ]) {
+    const r = await g(step, step[0] === 'add' ? files.join('\0') : undefined);
+    if (!r.ok || r.code !== 0) return failed('files', r);
+  }
+  const same = await g(['diff', '--cached', '--quiet']);
+  if (!same.ok) return failed('files', same);
+  if (same.code !== 0) {
+    const commit = await g([
+      '-c',
+      `user.name=${login}`,
+      '-c',
+      `user.email=${id}+${login}@users.noreply.github.com`,
+      'commit',
+      '--quiet',
+      '--message',
+      'Update the GitHub profile README'
+    ]);
+    if (!commit.ok || commit.code !== 0) return failed('files', commit);
+  }
+  const push = await g([...auth, 'push', 'origin', `HEAD:${branch}`]);
+  if (!push.ok) return failed('push', push);
+  if (push.code !== 0)
+    return /\[rejected\]|fetch first|non-fast-forward/i.test(push.stderr) ? fail('rejected') : failed('push', push);
+  return send({ url: `https://github.com/${login}` });
 }

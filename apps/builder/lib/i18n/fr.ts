@@ -993,8 +993,19 @@ export const fr: Messages = {
           "GitHub a refusé les fichiers : le dépôt contient des changements faits sur GitHub. Rien n'a été écrasé.",
         failed: 'Publication arrêtée : {step}. Réessayez, ou lancez gh auth status dans un terminal.',
         stopped: 'Publication arrêtée.',
+        profileExists:
+          'Tu as déjà le dépôt de profil {repo}. Coche la case pour remplacer son README, puis appuie encore sur Publier le README.',
         unreachable:
           "L'éditeur n'a pas pu joindre sa route de publication. Lancez-le sur votre propre ordinateur avec pnpm dev:builder."
+      },
+      profile: {
+        title: 'README du profil GitHub',
+        hint: 'Envoie le README GitHub et ses cartes dans le dépôt public {repo}, que GitHub affiche sur ta page de profil.',
+        replace:
+          "Remplacer le README de {repo}. Ses autres fichiers restent, et l'ancien README reste dans l'historique du dépôt.",
+        button: 'Publier le README',
+        working: 'Écriture et publication du README…',
+        done: "Publié. GitHub l'affiche sur ton profil à {url}"
       },
       steps: {
         create: "GitHub n'a pas créé le dépôt",

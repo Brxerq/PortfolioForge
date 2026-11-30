@@ -30,6 +30,15 @@ vi.mock('./handler', async (importOriginal) => {
       }
       writeFileSync(path.join(state.dir, MARKER), markerText(files));
       return send({ dir: state.dir, files: 3, kept: [] });
+    },
+    exportReadme: async () => {
+      const files = { 'github-profile/README.md': '# Hassaan', 'github-profile/cards/header-light.svg': '<svg/>' };
+      for (const [name, text] of Object.entries(files)) {
+        mkdirSync(path.dirname(path.join(state.dir, name)), { recursive: true });
+        writeFileSync(path.join(state.dir, name), text);
+      }
+      writeFileSync(path.join(state.dir, MARKER), markerText({ 'index.html': '<h1>Hassaan</h1>', ...files }));
+      return send({ dir: path.join(state.dir, 'github-profile'), files: 2, kept: [] });
     }
   };
 });
@@ -244,5 +253,53 @@ describe('Publish', () => {
     const { tools } = fake((c) => (c.args[0] === 'repo' ? ok('', 1, 'secret account detail') : undefined));
     const res = await answer(await handlePublish(request('POST', { repo: 'portfolio' }), tools));
     expect(res).toEqual({ status: 502, body: { error: 'failed', step: 'create' } });
+  });
+
+  describe('the GitHub profile README', () => {
+    const profile = (replace?: boolean) => request('POST', { profile: true, ...(replace && { replace }) });
+    // The profile repo hassaan/hassaan: `exists` gives its default branch, else gh says it is missing.
+    const repoAnswer = (exists: boolean) => (c: Call) =>
+      c.prog === 'gh' && c.args[1] === 'repos/hassaan/hassaan' ? (exists ? ok('trunk\n') : ok('', 1)) : undefined;
+
+    it('makes a missing profile repo public and pushes only the README and its cards', async () => {
+      const { calls, tools } = fake(repoAnswer(false));
+      const res = await answer(await handlePublish(profile(), tools));
+      expect(res).toEqual({ status: 200, body: { url: 'https://github.com/hassaan' } });
+      const lines = calls.map(line);
+      expect(lines).toContain(
+        'gh repo create hassaan/hassaan --public --description GitHub profile README made with PortfolioForge'
+      );
+      expect(lines.some((l) => l.includes(' fetch '))).toBe(false);
+      const add = calls.find((c) => c.args.includes('add') && c.args.includes('--pathspec-file-nul'))!;
+      expect(add.stdin!.split('\0').sort()).toEqual(['README.md', 'cards/header-light.svg']);
+      expect(add.cwd).toBe(path.join(state.dir, 'github-profile'));
+      expect(lines.at(-1)).toMatch(/push origin HEAD:main$/);
+      expect(calls.some((c) => c.args.some((a) => /force/.test(a)))).toBe(false);
+    });
+
+    it('asks before it replaces the README of a profile repo made elsewhere, then builds on what is there', async () => {
+      const first = fake(repoAnswer(true));
+      expect(await answer(await handlePublish(profile(), first.tools))).toEqual({
+        status: 409,
+        body: { error: 'profileExists', repo: 'hassaan' }
+      });
+      expect(first.calls.some((c) => c.prog === 'git')).toBe(false);
+
+      const { calls, tools } = fake(repoAnswer(true));
+      expect((await handlePublish(profile(true), tools)).status).toBe(200);
+      const lines = calls.map(line);
+      const at = (part: string) => lines.findIndex((l) => l.includes(part));
+      expect(at('fetch --quiet origin trunk')).toBeGreaterThan(-1);
+      expect(at('reset --quiet --mixed FETCH_HEAD')).toBeGreaterThan(at('fetch'));
+      expect(at('rm -r --cached --quiet --ignore-unmatch -- README.md cards')).toBeGreaterThan(at('reset'));
+      expect(lines.at(-1)).toMatch(/push origin HEAD:trunk$/);
+    });
+
+    it('says GitHub refused the README when the profile repo changed meanwhile', async () => {
+      const { tools } = fake((c) =>
+        c.args.includes('push') ? ok('', 1, ' ! [rejected] HEAD -> main (fetch first)') : repoAnswer(false)(c)
+      );
+      expect(await answer(await handlePublish(profile(), tools))).toEqual({ status: 409, body: { error: 'rejected' } });
+    });
   });
 });

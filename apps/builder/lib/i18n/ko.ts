@@ -976,7 +976,17 @@ export const ko: Messages = {
         rejected: 'GitHub가 파일을 거부했습니다: 저장소에 GitHub에서 한 변경이 있습니다. 아무것도 덮어쓰지 않았습니다.',
         failed: '게시를 멈췄습니다: {step}. 다시 시도하거나 터미널에서 gh auth status를 실행하세요.',
         stopped: '게시를 멈췄습니다.',
+        profileExists:
+          '프로필 저장소 {repo}가 이미 있습니다. README를 바꾸려면 상자에 체크한 뒤 README 게시를 다시 누르세요.',
         unreachable: '빌더가 게시 경로에 접근할 수 없었습니다. 내 컴퓨터에서 pnpm dev:builder로 실행하세요.'
+      },
+      profile: {
+        title: 'GitHub 프로필 README',
+        hint: 'GitHub README와 카드를 공개 저장소 {repo}로 보냅니다. GitHub는 이를 프로필 페이지에 보여 줍니다.',
+        replace: '{repo}의 README를 바꿉니다. 다른 파일은 그대로 두고, 이전 README는 저장소 기록에 남습니다.',
+        button: 'README 게시',
+        working: 'README를 만들고 게시하는 중…',
+        done: '게시했습니다. GitHub가 프로필 {url}에 보여 줍니다'
       },
       steps: {
         create: 'GitHub가 저장소를 만들지 못함',

@@ -1005,7 +1005,17 @@ export const en = {
         rejected: 'GitHub refused the files: the repo has changes made on GitHub. Nothing was overwritten.',
         failed: 'Publish stopped: {step}. Try again, or run gh auth status in a terminal.',
         stopped: 'Publish stopped.',
+        profileExists:
+          'You already have the profile repo {repo}. Tick the box to replace its README, then press Publish README again.',
         unreachable: 'The builder could not reach its publish route. Run it on your own computer with pnpm dev:builder.'
+      },
+      profile: {
+        title: 'GitHub profile README',
+        hint: 'Sends the GitHub README and its cards to the public repo {repo}, which GitHub shows on your profile page.',
+        replace: "Replace the README in {repo}. Its other files stay, and the old README stays in the repo's history.",
+        button: 'Publish README',
+        working: 'Writing and publishing the README…',
+        done: 'Published. GitHub shows it on your profile at {url}'
       },
       steps: {
         create: 'GitHub did not make the repo',

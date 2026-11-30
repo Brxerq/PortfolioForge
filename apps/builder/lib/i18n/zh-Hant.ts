@@ -959,7 +959,16 @@ export const zhHant: Messages = {
         rejected: 'GitHub 拒絕了這些檔案：存放庫中有在 GitHub 上做的變更。沒有覆寫任何內容。',
         failed: '發布已停止：{step}。請再試一次，或在終端機中執行 gh auth status。',
         stopped: '發布已停止。',
+        profileExists: '你已經有個人檔案存放庫 {repo}。勾選此框以取代它的 README，然後再按一次「發佈 README」。',
         unreachable: '建構器無法連到它的發布路由。請在你自己的電腦上以 pnpm dev:builder 執行。'
+      },
+      profile: {
+        title: 'GitHub 個人檔案 README',
+        hint: '把 GitHub README 和它的卡片傳送到公開存放庫 {repo}，GitHub 會在你的個人檔案頁面顯示它。',
+        replace: '取代 {repo} 中的 README。其他檔案保留，舊的 README 留在存放庫歷史中。',
+        button: '發佈 README',
+        working: '正在產生並發佈 README…',
+        done: '已發佈。GitHub 在你的個人檔案 {url} 上顯示它'
       },
       steps: {
         create: 'GitHub 未建立存放庫',

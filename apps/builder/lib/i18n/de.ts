@@ -992,8 +992,19 @@ export const de: Messages = {
           'GitHub hat die Dateien abgelehnt: Das Repo hat Änderungen, die auf GitHub gemacht wurden. Nichts wurde überschrieben.',
         failed: 'Veröffentlichen gestoppt: {step}. Versuche es erneut oder führe gh auth status in einem Terminal aus.',
         stopped: 'Veröffentlichen gestoppt.',
+        profileExists:
+          'Du hast das Profil-Repo {repo} schon. Setz das Häkchen, um sein README zu ersetzen, dann drück noch einmal auf README veröffentlichen.',
         unreachable:
           'Der Editor konnte seine Veröffentlichungs-Route nicht erreichen. Starte ihn auf deinem eigenen Computer mit pnpm dev:builder.'
+      },
+      profile: {
+        title: 'GitHub-Profil-README',
+        hint: 'Sendet das GitHub-README und seine Karten in das öffentliche Repo {repo}, das GitHub auf deiner Profilseite zeigt.',
+        replace:
+          'Das README in {repo} ersetzen. Seine anderen Dateien bleiben, und das alte README bleibt im Verlauf des Repos.',
+        button: 'README veröffentlichen',
+        working: 'README wird geschrieben und veröffentlicht…',
+        done: 'Veröffentlicht. GitHub zeigt es auf deinem Profil unter {url}'
       },
       steps: {
         create: 'GitHub hat das Repo nicht angelegt',

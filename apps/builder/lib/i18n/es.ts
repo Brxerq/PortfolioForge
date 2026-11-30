@@ -989,8 +989,19 @@ export const es: Messages = {
           'GitHub rechazó los archivos: el repositorio tiene cambios hechos en GitHub. No se sobrescribió nada.',
         failed: 'Publicación detenida: {step}. Vuelve a intentarlo o ejecuta gh auth status en una terminal.',
         stopped: 'Publicación detenida.',
+        profileExists:
+          'Ya tienes el repositorio de perfil {repo}. Marca la casilla para reemplazar su README y pulsa Publicar README otra vez.',
         unreachable:
           'El editor no pudo llegar a su ruta de publicación. Ejecútalo en tu propio ordenador con pnpm dev:builder.'
+      },
+      profile: {
+        title: 'README del perfil de GitHub',
+        hint: 'Envía el README de GitHub y sus tarjetas al repositorio público {repo}, que GitHub muestra en tu página de perfil.',
+        replace:
+          'Reemplazar el README de {repo}. Sus otros archivos se quedan, y el README anterior sigue en el historial del repositorio.',
+        button: 'Publicar README',
+        working: 'Escribiendo y publicando el README…',
+        done: 'Publicado. GitHub lo muestra en tu perfil en {url}'
       },
       steps: {
         create: 'GitHub no creó el repositorio',
