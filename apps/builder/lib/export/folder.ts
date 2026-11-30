@@ -179,6 +179,10 @@ export async function checkFolder(dir: string, places: Places = here()): Promise
       if (existsSync(path.join(up, 'pnpm-workspace.yaml'))) return no('it is inside a code project (pnpm workspace).');
       if (path.dirname(up) === up) break;
     }
+    // A git repo above it: the site would land in that project's files. Not the folder's own `.git` (Publish
+    // makes one), and not from the home folder up (a dotfiles repo there holds every folder of the person).
+    for (let up = path.dirname(at); path.dirname(up) !== up && !within(home, up); up = path.dirname(up))
+      if (existsSync(path.join(up, '.git'))) return no('it is inside a git repo. Use a folder outside any repo.');
   }
 
   let entries: string[];

@@ -221,11 +221,13 @@ async function publish(
   if (!pagesOn) {
     // Pages could not be turned on before the first push: on now, then the site workflow runs again.
     if (!(await turnOn())) return fail('failed', { step: 'pages' }, 502);
-    for (let i = 0; i < 5; i++) {
+    // GitHub may not know the new workflow for a few seconds: try again, and say so when it never starts.
+    for (let i = 0; ; i++) {
       const again = await run(gh, ['workflow', 'run', 'pages.yml', '--repo', `${login}/${repo}`, '--ref', 'main'], {
         signal
       });
-      if (!again.ok || again.code === 0) break;
+      if (again.ok && again.code === 0) break;
+      if (!again.ok || i === 4) return failed('pages', again);
       await new Promise((r) => setTimeout(r, 3000));
     }
   }

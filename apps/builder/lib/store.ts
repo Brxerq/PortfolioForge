@@ -151,12 +151,28 @@ function createStore() {
     emit();
   };
 
-  // A reload or a closed tab within SAVE_DELAY_MS of an edit would lose it: write the waiting save now.
+  // A reload or a closed tab within SAVE_DELAY_MS of an edit would lose it: write the waiting save now. The same
+  // when this tab loses focus, so another tab the person turns to has this edit before they type there.
+  const flush = () => {
+    if (snap.save !== 'pending') return;
+    clearTimeout(timer);
+    persist();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('blur', flush);
+  }
+
+  // Another tab of the builder saved its draft: take it, so this tab never writes over it with an older one, and
+  // a Save to site here does not delete the pictures that tab uploaded. One Undo step brings this tab's back.
   if (typeof window !== 'undefined')
-    window.addEventListener('pagehide', () => {
-      if (snap.save !== 'pending') return;
-      clearTimeout(timer);
-      persist();
+    window.addEventListener('storage', (e) => {
+      if (e.key !== CONFIG_KEY || e.newValue === null) return;
+      const theirs = check(json(e.newValue)).config;
+      if (!theirs || e.newValue === serializeConfig(snap.history.config)) return;
+      const atSite = read(localStorage, AT_SITE_KEY) === '1' ? e.newValue : snap.atSite;
+      snap = { ...snap, atSite, pickedMode: pickedFor(theirs, read(localStorage, PICKED_MODE_KEY)) };
+      set(edit(snap.history, 'other-tab', theirs, Date.now()));
     });
 
   // A draft without the at-site mark (an older builder, or the mark could not be written): read the site only to

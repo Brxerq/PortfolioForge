@@ -252,7 +252,7 @@ export async function handleSettings(req: Request): Promise<Response> {
   }
   // The check can take 30 s: the patch goes on the settings as they are now, so a save meanwhile stays. One
   // read and write at a time, so two saves at once cannot drop each other's change.
-  const run = writing.then(async (): Promise<Response> => {
+  const run = queue.writing.then(async (): Promise<Response> => {
     let now: Settings;
     try {
       now = await readSettings();
@@ -272,18 +272,22 @@ export async function handleSettings(req: Request): Promise<Response> {
     }
     return send(publicSettings(next.settings));
   });
-  writing = run.catch(() => undefined);
+  queue.writing = run.catch(() => undefined);
   return run;
 }
-let writing: Promise<unknown> = Promise.resolve();
+// On globalThis: Next may load this module once per route (Settings, Vercel), and every copy must wait in one line.
+const QUEUE = Symbol.for('portfolioforge.settings-queue');
+const queue = ((globalThis as Record<symbol, { writing: Promise<unknown> } | undefined>)[QUEUE] ??= {
+  writing: Promise.resolve()
+});
 
 /** A change to the settings as they are on disk now, one at a time with the saves above. */
 export function updateSettings(change: (s: Settings) => Settings): Promise<Settings> {
-  const run = writing.then(async () => {
+  const run = queue.writing.then(async () => {
     const next = change(await readSettings());
     await writeSettings(next);
     return next;
   });
-  writing = run.catch(() => undefined);
+  queue.writing = run.catch(() => undefined);
   return run;
 }

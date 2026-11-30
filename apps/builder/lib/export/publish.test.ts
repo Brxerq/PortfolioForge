@@ -175,6 +175,26 @@ describe('Publish', () => {
     ]);
   });
 
+  it('says the Pages step failed when the site workflow never starts after Pages is turned on', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    let pushed = false;
+    const { calls, tools } = fake((c) => {
+      if (c.args.includes('push')) return ((pushed = true), ok());
+      if (c.args.includes('POST')) return ok('', pushed ? 0 : 1);
+      if (c.args.includes('workflow')) return ok('', 1);
+      return undefined;
+    });
+    let r: Response | undefined;
+    const res = handlePublish(request('POST', { repo: 'portfolio' }), tools).then((x) => (r = x));
+    // The 3 s waits between tries pass at once; file work between them still runs for real.
+    while (!r) await vi.advanceTimersByTimeAsync(3000);
+    await res;
+    vi.useRealTimers();
+    expect(r.status).toBe(502);
+    expect(await r.json()).toEqual({ error: 'failed', step: 'pages' });
+    expect(calls.filter((c) => c.args.includes('workflow'))).toHaveLength(5);
+  });
+
   it('publishes again to its own repo, and refuses a folder that belongs to another', async () => {
     mkdirSync(path.join(state.dir, '.git'));
     const origin = (url: string) => (c: Call) => (c.args.includes('remote.origin.url') ? ok(`${url}\n`) : undefined);

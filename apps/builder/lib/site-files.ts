@@ -15,8 +15,12 @@ export const NAME = /^[a-f0-9]{16}\.(webp|png|jpg|gif|pdf|mp4)$/;
 export const hashName = (bytes: Uint8Array, ext: string) =>
   `${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.${ext}`;
 
-// One write at a time: on Windows two renames onto the same file at once fail with EPERM.
-let queue: Promise<unknown> = Promise.resolve();
+// One write at a time: on Windows two renames onto the same file at once fail with EPERM. On globalThis, as
+// Next may load this module once per route, and every copy must wait in the same line.
+const QUEUE = Symbol.for('portfolioforge.write-queue');
+const writes = ((globalThis as Record<symbol, { queue: Promise<unknown> } | undefined>)[QUEUE] ??= {
+  queue: Promise.resolve()
+});
 
 // Windows also refuses a rename or a read for a moment while another program has the file open (a reader,
 // antivirus). A read that fails this way must not look like "no saved site".
@@ -35,7 +39,7 @@ async function busyRetry<T>(run: () => Promise<T>): Promise<T> {
 
 /** Write to a side file, then rename, so a crash never leaves half a file. */
 export function writeAtomic(file: string, data: string | Uint8Array, mode?: number): Promise<void> {
-  const run = queue.then(async () => {
+  const run = writes.queue.then(async () => {
     await mkdir(path.dirname(file), { recursive: true });
     const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`;
     try {
@@ -48,7 +52,7 @@ export function writeAtomic(file: string, data: string | Uint8Array, mode?: numb
       throw error;
     }
   });
-  queue = run.catch(() => undefined);
+  writes.queue = run.catch(() => undefined);
   return run;
 }
 

@@ -6,10 +6,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Read only by default: the build job runs pnpm install, so it gets no write rights. Only deploy may publish.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deploy at a time; a running deploy is allowed to finish.
 concurrency:
@@ -19,6 +18,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # configure-pages reads whether Pages is on and its base path.
+      pages: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # base_path is "/<repo>" for a project site, and empty for a <user>.github.io repo or a custom domain.
@@ -57,6 +60,9 @@ jobs:
     needs: build
     if: needs.build.outputs.enabled == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

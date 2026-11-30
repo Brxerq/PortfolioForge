@@ -127,4 +127,11 @@ calendly.com/example twitch.tv/example https://example.com/@team`;
       ['mastodon', '@team@example.com']
     ]);
   });
+
+  it('takes a video or a site page for no one’s profile', () => {
+    const text = `Hassaan
+Demo: https://youtube.com/watch?v=abcdefghijk | https://youtu.be/abcdefghijk | https://vimeo.com/123456
+https://github.com/sponsors | https://youtube.com/@example`;
+    expect(cvLinks(text).map((l) => [l.kind, l.handle])).toEqual([['youtube', '@example']]);
+  });
 });

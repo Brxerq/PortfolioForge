@@ -2,7 +2,11 @@
 
 /** A name Vercel takes for a project: lowercase letters, numbers, `.`, `_` and `-`, 100 at most, no `---`. */
 export const projectName = (name: unknown): name is string =>
-  typeof name === 'string' && /^[a-z0-9._-]{1,100}$/.test(name) && !name.includes('---') && !/^prj_/.test(name);
+  typeof name === 'string' &&
+  /^[a-z0-9._-]{1,100}$/.test(name) &&
+  !/^\.\.?$/.test(name) &&
+  !name.includes('---') &&
+  !/^prj_/.test(name);
 
 /** The site address an own domain gives: a root address that is not a GitHub Pages or Vercel one, else null. */
 export function ownDomain(url: string | undefined): string | null {

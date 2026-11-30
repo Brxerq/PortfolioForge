@@ -635,6 +635,17 @@ describe('the repo the builder runs from', () => {
     expect((await checkFolder(path.join(other, 'apps', 'x'), places)).ok).toBe(false);
     expect((await checkFolder(other, places)).ok).toBe(false);
   });
+
+  it('refuses a folder inside another git repo, but not one that holds its own .git (Publish)', async () => {
+    const other = path.join(scratch, 'other-repo');
+    mkdirSync(path.join(other, '.git'), { recursive: true });
+    const r = await checkFolder(path.join(other, 'site'), places);
+    expect(r.ok ? '' : r.message).toMatch(/inside a git repo/);
+    const own = path.join(scratch, 'published');
+    mkdirSync(path.join(own, '.git'), { recursive: true });
+    writeFileSync(path.join(own, MARKER), markerText({}));
+    expect((await checkFolder(own, places)).ok).toBe(true);
+  });
 });
 
 describe('links, hard links and a folder that changes during the build', () => {
@@ -775,6 +786,19 @@ describe('one export at a time, Cancel and the build', () => {
     release();
     expect((await first).status).toBe(200);
     expect((await post('readme', fakeBuild(config))).status).toBe(200);
+  });
+
+  it('shares the one lock between copies of the module, as Next may load one per route', async () => {
+    vi.resetModules();
+    const a = await import('./handler');
+    vi.resetModules();
+    const b = await import('./handler');
+    expect(a.locked).not.toBe(b.locked);
+    let release = () => undefined as void;
+    const first = a.locked(() => new Promise<Response>((r) => (release = () => r(new Response('ok')))));
+    expect((await b.locked(async () => new Response('second'))).status).toBe(409);
+    release();
+    expect((await first).status).toBe(200);
   });
 
   it('writes nothing for a request cancelled before the write, site or README', async () => {
