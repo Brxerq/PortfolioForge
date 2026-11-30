@@ -990,8 +990,18 @@ export const ja: Messages = {
           'GitHub がファイルを拒否しました: リポジトリに GitHub 上で行われた変更があります。何も上書きしていません。',
         failed: '公開を中止しました: {step}。もう一度試すか、ターミナルで gh auth status を実行してください。',
         stopped: '公開を中止しました。',
+        profileExists:
+          'プロフィールリポジトリ {repo} はすでにあります。README を置き換えるにはチェックを入れ、もう一度「README を公開」を押してください。',
         unreachable:
           'ビルダーは公開のルートにアクセスできませんでした。自分のコンピューターで pnpm dev:builder を実行してください。'
+      },
+      profile: {
+        title: 'GitHub プロフィール README',
+        hint: 'GitHub README とカードを公開リポジトリ {repo} に送ります。GitHub はこれをプロフィールページに表示します。',
+        replace: '{repo} の README を置き換える。ほかのファイルは残り、古い README はリポジトリの履歴に残ります。',
+        button: 'README を公開',
+        working: 'README を作成して公開しています…',
+        done: '公開しました。GitHub はプロフィール {url} に表示します'
       },
       steps: {
         create: 'GitHub がリポジトリを作成しませんでした',

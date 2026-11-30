@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { PortfolioConfig } from '@portfolioforge/schema';
-import { TextField } from '@portfolioforge/ui';
+import { CheckField, TextField } from '@portfolioforge/ui';
 import { fill, messagesNow, useT } from '../lib/i18n';
 import { buildText } from '../lib/export/build-text';
 import { pagesUrl, repoFromUrl, repoName, sameUrl } from '../lib/export/pages-url';
@@ -19,7 +19,10 @@ export function PublishPanel({ config, store, ready }: { config: PortfolioConfig
   const t = useT().exporter.publish;
   const [login, setLogin] = useState<string | null>(null);
   const [repo, setRepo] = useState(() => repoFromUrl(config.site.url));
-  const [busy, setBusy] = useState<'check' | 'publish' | null>(null);
+  const [busy, setBusy] = useState<'check' | 'publish' | 'profile' | null>(null);
+  // The profile repo exists already: its README is replaced only once the person ticks the box.
+  const [askReplace, setAskReplace] = useState(false);
+  const [replace, setReplace] = useState(false);
   const [note, setNote] = useState<Note>(null);
   const abort = useRef<AbortController | null>(null);
   // Closing the dialog stops a check or a publish that is still running.
@@ -91,6 +94,23 @@ export function PublishPanel({ config, store, ready }: { config: PortfolioConfig
     );
   };
 
+  const publishProfile = async () => {
+    setBusy('profile');
+    setNote({ ok: true, text: t.profile.working });
+    const { ok, body } = await call({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: true, replace })
+    });
+    setBusy(null);
+    if (body.error === 'profileExists') setAskReplace(true);
+    setNote(
+      ok && body.url
+        ? { ok: true, text: fill(t.profile.done, { url: body.url }) }
+        : { ok: false, text: errorText(body) }
+    );
+  };
+
   return (
     <section className="pf-export-publish" aria-labelledby="pf-publish-title">
       <h3 id="pf-publish-title">{t.open}</h3>
@@ -128,6 +148,26 @@ export function PublishPanel({ config, store, ready }: { config: PortfolioConfig
                 {messagesNow().exporter.cancel}
               </button>
             )}
+          </div>
+          <h4>{t.profile.title}</h4>
+          <p className="pf-field-hint">{fill(t.profile.hint, { repo: `${login}/${login}` })}</p>
+          {askReplace && (
+            <CheckField
+              label={fill(t.profile.replace, { repo: `${login}/${login}` })}
+              checked={replace}
+              disabled={busy !== null}
+              onChange={setReplace}
+            />
+          )}
+          <div className="pf-actions">
+            <button
+              type="button"
+              className="pf-button"
+              disabled={!ready || busy !== null || (askReplace && !replace)}
+              onClick={publishProfile}
+            >
+              {t.profile.button}
+            </button>
           </div>
         </>
       )}

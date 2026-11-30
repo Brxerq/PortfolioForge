@@ -258,6 +258,25 @@ describe('the draft in this browser', () => {
     expect(again.store.get().history.config.profile.avatar).toEqual({ asset: 'bbbbbbbbbbbbbbbb' });
   });
 
+  it('takes the draft another tab saved, as one Undo step, and does not write it back (BLD-3)', async () => {
+    const page = new EventTarget();
+    vi.stubGlobal('window', page);
+    const { store } = await makeStore(serializeConfig(saved), undefined, { 'pf-builder-at-site': '1' });
+    const theirs = serializeConfig(setProfile(saved, { headline: 'Edited in the other tab' }));
+    localStorage.setItem('pf-builder-config', theirs);
+    localStorage.removeItem('pf-builder-at-site');
+    page.dispatchEvent(Object.assign(new Event('storage'), { key: 'pf-builder-config', newValue: theirs }));
+    expect(store.get().history.config.profile.headline).toBe('Edited in the other tab');
+    expect(store.get().atSite).toBe(serializeConfig(saved));
+    store.undo();
+    expect(store.get().history.config.profile.headline).toBe('The page saved in apps/site');
+    // The same draft again (this tab's own write coming back) changes nothing.
+    store.redo();
+    const before = store.get().history;
+    page.dispatchEvent(Object.assign(new Event('storage'), { key: 'pf-builder-config', newValue: theirs }));
+    expect(store.get().history).toBe(before);
+  });
+
   it('a save still waiting is written when the page goes away (BLD-8)', async () => {
     vi.useFakeTimers();
     const page = new EventTarget();

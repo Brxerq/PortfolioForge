@@ -62,8 +62,9 @@ export function chunks(config: PortfolioConfig, name = false, skip?: (text: stri
 
 /** Every link in a text, in order: a translation must keep them as they are. */
 // A bare link ends at the first character a URL cannot hold, so a CJK word right after it is not part of it.
+// A `[words](target)` link is read whole, as the page reads it (RICH_TOKEN): `(https://a.com。b.com)` opens b.com.
 const links = (text: string) =>
-  (text.match(/(?:https?:\/\/|mailto:|tel:)[\w\-.~:/?#[@!$&'*+,;=%]+|\]\(#[^)]*\)/g) ?? [])
+  (text.match(/\]\([^)\s]+\)|(?:https?:\/\/|mailto:|tel:)[\w\-.~:/?#[@!$&'*+,;=%]+/g) ?? [])
     .map((l) => l.replace(/[.,;:!?]+$/, ''))
     .join(' ');
 const count = (text: string, mark: string) => text.split(mark).length - 1;

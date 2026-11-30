@@ -44,6 +44,12 @@ const HOSTS: [RegExp, SocialKind][] = [
 ];
 /** Kinds whose person page has a fixed first part: linkedin.com/in/<name>, reddit.com/user/<name>. */
 const UNDER: Partial<Record<SocialKind, RegExp>> = { linkedin: /^in$/, reddit: /^(u|user)$/ };
+/** One-part pages that are a video or a site page, not a person: youtube.com/watch, vimeo.com/123, github.com/sponsors. */
+const NOT_A_PERSON: Partial<Record<SocialKind, RegExp>> = {
+  youtube: /^(watch|playlist|shorts|embed|live|results|feed)$/i,
+  vimeo: /^\d+$/,
+  github: /^(sponsors|features|topics|marketplace|explore|about|pricing|settings|orgs)$/i
+};
 
 // Each starts only where a word starts: from inside a long run of letters it would try again at every letter.
 const EMAIL = /(?<![\w.+-])[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
@@ -122,7 +128,7 @@ export function cvLinks(text: string): Social[] {
         ? parts.length === 2 && under.test(parts[0]!)
           ? parts[1]
           : undefined
-        : parts.length === 1
+        : parts.length === 1 && !NOT_A_PERSON[kind]?.test(parts[0]!) && host.replace(/^www\./, '') !== 'youtu.be'
           ? parts[0]
           : undefined;
       // Words like "linkedin.com/in/name" followed by the https address the PDF links them to: the address is the

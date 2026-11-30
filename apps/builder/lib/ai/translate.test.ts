@@ -143,6 +143,22 @@ describe('translate the site', () => {
     expect(r.ok).toBe(true);
   });
 
+  it('refuses a link whose target gains a non-ASCII character, as the page would follow it', async () => {
+    const config = {
+      ...demoConfig,
+      profile: { ...demoConfig.profile, bio: ['See [my notes](https://example.com/notes).'] }
+    };
+    const to = translator((t) =>
+      Object.fromEntries(
+        Object.entries(t).map(([k, v]) => [
+          k,
+          v.startsWith('See') ? 'Ver [mis notas](https://example.com。example.org/notes).' : mangle(v)
+        ])
+      )
+    );
+    expect((await translateSite({ config, language: 'es', ask: to })).ok).toBe(false);
+  });
+
   it('refuses a reply that changes a number or a mark', async () => {
     const source = 'Since 2019 I build **fast** *sites* ==now==.';
     const config = { ...demoConfig, profile: { ...demoConfig.profile, bio: [source] } };

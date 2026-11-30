@@ -100,8 +100,9 @@ afterEach(() => {
 
 describe('Vercel names', () => {
   it('takes Vercel project names only', () => {
-    for (const n of ['portfolio', 'my.site', 'a_b-c', 'a--b']) expect(projectName(n)).toBe(true);
-    for (const n of ['', 'Portfolio', 'a b', 'a---b', 'prj_x', 'a'.repeat(101), 3]) expect(projectName(n)).toBe(false);
+    for (const n of ['portfolio', 'my.site', 'a_b-c', 'a--b', 'ab', 'a', '...']) expect(projectName(n)).toBe(true);
+    for (const n of ['', '.', '..', 'Portfolio', 'a b', 'a---b', 'prj_x', 'a'.repeat(101), 3])
+      expect(projectName(n)).toBe(false);
   });
 
   it('keeps an own root domain, never a GitHub Pages, Vercel or sub-path address', () => {

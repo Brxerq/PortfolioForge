@@ -16,7 +16,9 @@ const MAX_BYTES = 1_000;
 export type What = 'site' | 'zip' | 'readme';
 const WHATS: What[] = ['site', 'zip', 'readme'];
 
-let running = false;
+// On globalThis: Next may load this module once per route (Export, Publish, Vercel), and they share one lock.
+const LOCK = Symbol.for('portfolioforge.export-lock');
+const lock = ((globalThis as Record<symbol, { running: boolean } | undefined>)[LOCK] ??= { running: false });
 
 /** The saved site's config: an export always uses what "Save to site" wrote, never what the request says. */
 export async function savedConfig(): Promise<{ config: PortfolioConfig } | { error: string }> {
@@ -81,12 +83,12 @@ export async function handleExport(
 
 /** One export or publish at a time: two at once would race on the same folder and the same build folder. */
 export async function locked(job: () => Promise<Response>): Promise<Response> {
-  if (running) return send({ error: 'An export is already running.' }, 409);
-  running = true;
+  if (lock.running) return send({ error: 'An export is already running.' }, 409);
+  lock.running = true;
   try {
     return await job();
   } finally {
-    running = false;
+    lock.running = false;
   }
 }
 
@@ -99,6 +101,17 @@ export async function exportSite(signal: AbortSignal, build: Build = realBuild, 
     return send({ error: 'The settings file could not be read. Fix or delete it.' }, 500);
   }
   return run('site', dir, build, signal, places, ZIP_MAX);
+}
+
+/** The GitHub README export into `github-profile/` of the export folder, for Publish (which holds the lock). */
+export async function exportReadme(signal: AbortSignal, places?: Places): Promise<Response> {
+  let dir: string;
+  try {
+    dir = exportDir(await readSettings());
+  } catch {
+    return send({ error: 'The settings file could not be read. Fix or delete it.' }, 500);
+  }
+  return run('readme', dir, realBuild, signal, places, ZIP_MAX);
 }
 
 async function run(

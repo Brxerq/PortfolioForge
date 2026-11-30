@@ -4,9 +4,14 @@ import { mkdir, open, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { uploadsDir } from './site-files';
 
-/** An MP4 file starts with an `ftyp` box: its type sits at bytes 4 to 8. */
+/** The MP4 brands (bytes 8 to 12). AVIF, HEIC, M4A and MOV start with `ftyp` too, under brands of their own. */
+const MP4_BRANDS = /^(isom|iso[2-9]|mp41|mp42|avc1|M4V |mmp4|dash|MSNV|f4v )$/;
+
+/** An MP4 file starts with an `ftyp` box: its type sits at bytes 4 to 8, its brand at 8 to 12. */
 export const isMp4 = (head: Uint8Array) =>
-  head.length >= 12 && String.fromCharCode(head[4]!, head[5]!, head[6]!, head[7]!) === 'ftyp';
+  head.length >= 12 &&
+  String.fromCharCode(...head.subarray(4, 8)) === 'ftyp' &&
+  MP4_BRANDS.test(String.fromCharCode(...head.subarray(8, 12)));
 
 /** Boxes that hold where, when and on what a video was made (`udta` with GPS in `©xyz`, the QuickTime `meta` keys). */
 const PRIVATE_BOXES = new Set(['udta', 'meta']);

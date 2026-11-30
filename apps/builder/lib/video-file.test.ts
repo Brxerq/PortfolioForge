@@ -135,5 +135,7 @@ describe('saveVideo', () => {
     expect(readdirSync(path.join(dir, 'public', 'uploads'))).toEqual([]);
     expect(isMp4(mp4(0))).toBe(true);
     expect(isMp4(Uint8Array.from([0, 0, 0]))).toBe(false);
+    for (const brand of ['avif', 'heic', 'M4A ', 'qt  '])
+      expect(isMp4(Uint8Array.from([0, 0, 0, 24, ...Buffer.from(`ftyp${brand}`)]))).toBe(false);
   });
 });

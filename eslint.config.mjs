@@ -13,6 +13,8 @@ export default tseslint.config(
       'test-results/**',
       // The builder's default export folder, not packages/export.
       'export/**',
+      // The maintainer's local promo video work (ignored in git, not in the repo).
+      'promo-video/**',
       // Agent worktrees and notes.
       '.claude/**',
       '**/next-env.d.ts'

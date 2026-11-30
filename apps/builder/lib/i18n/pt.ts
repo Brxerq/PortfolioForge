@@ -987,8 +987,19 @@ export const pt: Messages = {
         rejected: 'O GitHub recusou os arquivos: o repositório tem mudanças feitas no GitHub. Nada foi sobrescrito.',
         failed: 'Publicação interrompida: {step}. Tente de novo ou rode gh auth status em um terminal.',
         stopped: 'Publicação interrompida.',
+        profileExists:
+          'Você já tem o repositório de perfil {repo}. Marque a caixa para substituir o README dele e aperte Publicar README de novo.',
         unreachable:
           'O editor não conseguiu acessar a rota de publicação. Rode-o no seu próprio computador com pnpm dev:builder.'
+      },
+      profile: {
+        title: 'README do perfil do GitHub',
+        hint: 'Envia o README do GitHub e os cartões dele para o repositório público {repo}, que o GitHub mostra na sua página de perfil.',
+        replace:
+          'Substituir o README de {repo}. Os outros arquivos ficam, e o README antigo fica no histórico do repositório.',
+        button: 'Publicar README',
+        working: 'Escrevendo e publicando o README…',
+        done: 'Publicado. O GitHub mostra no seu perfil em {url}'
       },
       steps: {
         create: 'o GitHub não criou o repositório',

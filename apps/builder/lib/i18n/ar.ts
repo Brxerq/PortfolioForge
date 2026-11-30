@@ -969,7 +969,17 @@ export const ar: Messages = {
         rejected: 'رفض GitHub الملفات: في المستودع تغييرات أُجريت على GitHub. لم يُستبدل شيء.',
         failed: 'توقف النشر: {step}. حاول مجددًا، أو شغّل gh auth status في الطرفية.',
         stopped: 'توقف النشر.',
+        profileExists:
+          'لديك مستودع الملف الشخصي {repo} بالفعل. ضع علامة في المربع لاستبدال ملف README فيه، ثم اضغط نشر README مرة أخرى.',
         unreachable: 'تعذّر على المحرر الوصول إلى مسار النشر. شغّله على حاسوبك بالأمر pnpm dev:builder.'
+      },
+      profile: {
+        title: 'ملف README للملف الشخصي على GitHub',
+        hint: 'يرسل ملف README لـ GitHub وبطاقاته إلى المستودع العام {repo}، الذي يعرضه GitHub في صفحة ملفك الشخصي.',
+        replace: 'استبدال ملف README في {repo}. تبقى ملفاته الأخرى، ويبقى ملف README القديم في سجل المستودع.',
+        button: 'نشر README',
+        working: 'جارٍ كتابة ملف README ونشره…',
+        done: 'تم النشر. يعرضه GitHub في ملفك الشخصي على {url}'
       },
       steps: {
         create: 'لم ينشئ GitHub المستودع',

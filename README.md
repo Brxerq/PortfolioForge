@@ -199,7 +199,7 @@ A real profile made with PortfolioForge: [open it on GitHub][profile-example].
 
 [profile-example]: https://github.com/Brxerq
 
-To use it, press **Export**, then **GitHub README**. The files go to `github-profile/` in the export folder. Put them in a public repo that has the same name as your GitHub user name.
+To use it, press **Export**, then **GitHub README**. The files go to `github-profile/` in the export folder. Put them in a public repo that has the same name as your GitHub user name, or let the builder do it: **Publish to GitHub Pages**, then **Publish README**. It uses your own `gh` login, makes the repo when it is missing and asks before it replaces the README of one you already have.
 
 ## What is in this repo
 
