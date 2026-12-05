@@ -12,6 +12,7 @@ From `0.1.0`, versions follow [Semantic Versioning](https://semver.org/). The pu
 
 ### Added
 
+- The search (Ctrl+K) lists the page's other themes when `look.visitorThemes` is set, so a visitor can switch themes and come back by keyboard. Each theme also matches its id ("forge" finds Midnight).
 - A small "Built with PortfolioForge" link after the footer's © line in every theme, in the page's language, linking to the repo. `site.credit: false` (the Site step's switch) leaves it out. Schema version 34.
 - Publish to Vercel in the builder's Export dialog: with the person's own Vercel key (no Vercel program, Git or GitHub), it makes the project, sets the site address, builds and uploads only the site files.
 - Publish to GitHub Pages in the builder's Export dialog: with the person's own `gh` signed in, it sets the site address, builds, makes a public repo, turns Pages on and pushes the site.
