@@ -15,14 +15,17 @@ import {
   type LucideIcon,
   SearchIcon,
   SunMediumIcon,
-  CodeXmlIcon
+  CodeXmlIcon,
+  PaletteIcon
 } from 'lucide-react';
+import { useContext } from 'react';
 import type { SectionKind } from '@portfolioforge/schema';
 import { cn } from './cn';
 import type { CommandMenuProps, CommandMenuSkin } from './command-menu';
 import { modeSwitch } from './lens-switch';
 import { setMode } from './mode';
 import { socialLabel, useStrings } from './strings';
+import { applyTheme, useActiveTheme, VisitorThemes } from './theme-switch';
 
 const PAGE_LINKS = [{ title: 'Home', href: '#main', shortcut: 'GH', icon: HomeIcon, external: false }];
 
@@ -54,6 +57,9 @@ export default function CommandPanel({
 }) {
   const t = useStrings();
   const iconClass = cn('size-4', s.icon);
+  // The page's other themes (look.visitorThemes), so a visitor can go to each one and back by keyboard.
+  const themes = useContext(VisitorThemes);
+  const active = useActiveTheme(themes[0]?.id ?? '');
   return (
     <Command label={t.commandMenu} className="flex flex-col outline-none">
       <div className={s.inputRow}>
@@ -74,6 +80,28 @@ export default function CommandPanel({
             </CommandItem>
           ))}
         </Command.Group>
+
+        {themes.length > 1 ? (
+          <Command.Group heading={t.themes} className={s.group}>
+            {themes
+              .filter((theme) => theme.id !== active)
+              .map((theme) => (
+                <CommandItem
+                  className={s.item}
+                  key={theme.id}
+                  // The id too, so "forge" finds Midnight.
+                  keywords={[theme.id]}
+                  onSelect={() => {
+                    close();
+                    applyTheme(theme.id);
+                  }}
+                >
+                  <PaletteIcon className={iconClass} />
+                  <span>{theme.label}</span>
+                </CommandItem>
+              ))}
+          </Command.Group>
+        ) : null}
 
         <Command.Group heading={t.onThisSite} className={s.group}>
           {sections.map((link) => {
